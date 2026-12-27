@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { PaceResponse } from "../types";
 import { clampShare, fmtHours, fmtRate, rowFor, timesTheWindow } from "../pace";
 
@@ -8,8 +7,21 @@ import { clampShare, fmtHours, fmtRate, rowFor, timesTheWindow } from "../pace";
  * cap the floor allows. Every figure is the backend's estimate (pace.py), and
  * the constants behind it are listed under the answer.
  */
-export function PacePanel({ pace }: { pace: PaceResponse }) {
-  const [share, setShare] = useState(pace.capPct);
+export function PacePanel({
+  pace,
+  share,
+  onShare,
+  playing,
+  onPlay,
+}: {
+  pace: PaceResponse;
+  share: number;
+  onShare: (share: number) => void;
+  // Whether the join page plays the paced-copy scenario, which replays the
+  // trace with the copy at the slider's share.
+  playing: boolean;
+  onPlay: (on: boolean) => void;
+}) {
   const row = rowFor(pace, share);
   if (!row) return null;
   const times = timesTheWindow(pace, row.reducedHours);
@@ -29,8 +41,19 @@ export function PacePanel({ pace }: { pace: PaceResponse }) {
           step={1}
           value={row.copySharePct}
           aria-label="Copy priority, percent of the prior array"
-          onChange={(e) => setShare(clampShare(pace, Number(e.target.value)))}
+          onChange={(e) => onShare(clampShare(pace, Number(e.target.value)))}
         />
+      </label>
+      <label className="pace-play">
+        <input
+          type="checkbox"
+          checked={playing}
+          onChange={(e) => onPlay(e.target.checked)}
+        />
+        <span>
+          Play the join at this pace: the copy is charged to the prior array and
+          the clock runs for the hours it takes
+        </span>
       </label>
       <div className="stat">
         <span>hosts on the prior array</span>
@@ -53,13 +76,13 @@ export function PacePanel({ pace }: { pace: PaceResponse }) {
         <span className="pace-hours-unreduced">{fmtHours(row.unreducedHours)}</span>
       </div>
       <div className="stat">
-        <span>against the trace's {pace.windowHours} h window</span>
+        <span>against the default trace's {pace.windowHours} h window</span>
         <span className="pace-times">
           {times.toLocaleString("en-US", { maximumFractionDigits: 1 })} times as long
         </span>
       </div>
       <p className="pace-verdict">{pace.verdict}</p>
-      <p className="mini">{pace.traceNote}</p>
+      {!playing && <p className="mini">{pace.traceNote}</p>}
       <p className="mini">{pace.modelNote}</p>
       <ul className="mini pace-constants">
         {pace.constants.map((c) => (

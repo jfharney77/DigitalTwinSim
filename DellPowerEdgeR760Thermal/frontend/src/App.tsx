@@ -12,6 +12,7 @@ import { BuildPanel } from "./components/BuildPanel";
 import { CAP_DEFAULT_W, CAP_MAX_W, CAP_MIN_W, CAP_STEP_W, capAt } from "./powerCap";
 import { FanLoopPanel } from "./components/FanLoopPanel";
 import { RideThroughPanel } from "./components/RideThroughPanel";
+import { ON_UPS, ROOM_DEFAULTS, onUpsName, withRoom } from "./rideThrough";
 import { stillMovingText } from "./fanLoop";
 import { Instruments } from "./components/Instruments";
 import { airGrid, hottestText } from "./airField";
@@ -851,6 +852,47 @@ export function App() {
                     value={Math.round(1000 * (environment.leakAreaM2 ?? AISLE_DEFAULTS.leakAreaM2))}
                     onChange={(e) =>
                       setEnvironment({ ...environment, leakAreaM2: +e.target.value / 1000 })
+                    }
+                  />
+                </label>
+              </div>
+            )}
+            {events.some((e) => e.action === "cooling-stop") && (
+              <div className="room-controls">
+                <div className="mini">
+                  {level <= 2
+                    ? "The room's cooling stops during this run. From then on the servers breathe the room's own air, and it warms."
+                    : "The cooling plant stops during this run; from then on the room's air is the inlet. Room figures are estimates."}
+                </div>
+                <label className="field">
+                  {level <= 2 ? "Kept running on the battery" : "On the UPS"}
+                  <select
+                    className="room-on-ups"
+                    value={(environment.room ?? ROOM_DEFAULTS).onUps}
+                    onChange={(e) =>
+                      setEnvironment({
+                        ...environment,
+                        room: withRoom(environment.room, { onUps: e.target.value as (typeof ON_UPS)[number] }),
+                      })
+                    }
+                  >
+                    {ON_UPS.map((v) => (
+                      <option key={v} value={v}>{onUpsName(v, level <= 2)}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  {level <= 2 ? "Cold water in the pipes" : "Loop water"}{" "}
+                  {(environment.room ?? ROOM_DEFAULTS).loopWaterM3.toFixed(2)} m³
+                  <input
+                    className="room-loop"
+                    type="range" min={0} max={200}
+                    value={Math.round(100 * (environment.room ?? ROOM_DEFAULTS).loopWaterM3)}
+                    onChange={(e) =>
+                      setEnvironment({
+                        ...environment,
+                        room: withRoom(environment.room, { loopWaterM3: +e.target.value / 100 }),
+                      })
                     }
                   />
                 </label>

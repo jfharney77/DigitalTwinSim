@@ -7,6 +7,7 @@ import {
   fetchLinkLoads,
   fetchScenarios,
   fetchSpray,
+  fetchLinkForecast,
   fetchTour,
 } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
@@ -23,6 +24,7 @@ import {
 } from "./components/FabricCounters";
 import { LevelControl } from "./components/LevelControl";
 import { SprayPanel } from "./components/SprayPanel";
+import { ForecastPanel } from "./components/ForecastPanel";
 import { choiceFromHash, choiceToHash } from "./spray";
 import type { SprayChoice } from "./spray";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -35,6 +37,7 @@ import type {
   LinkLoadsResponse,
   Scenario,
   SprayResponse,
+  LinkForecastResponse,
 } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
@@ -186,6 +189,19 @@ export function App() {
     fetchSpray(scenario)
       .then((r) => !stale && setSpray(r))
       .catch(() => !stale && setSpray(null));
+    return () => {
+      stale = true;
+    };
+  }, [scenario, level]);
+  // The gray link's margin forecast (DCI-033): the days before the trace.
+  const [forecast, setForecast] = useState<LinkForecastResponse | null>(null);
+  useEffect(() => {
+    let stale = false;
+    setForecast(null);
+    if (scenario !== "gray-link") return;
+    fetchLinkForecast()
+      .then((r) => !stale && setForecast(r))
+      .catch(() => !stale && setForecast(null));
     return () => {
       stale = true;
     };
@@ -654,6 +670,7 @@ export function App() {
                 <p className="an-desc">{selectedRegion.description}</p>
               </section>
             )}
+            {forecast && scenario === "gray-link" && <ForecastPanel data={forecast} />}
             {spray && spray.scenario === scenario && (
               <SprayPanel
                 data={spray}

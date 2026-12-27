@@ -8,11 +8,13 @@ Pure module: no FastAPI, no IO — rules are data in, findings out.
 
 from __future__ import annotations
 
+from . import queuedepth
 from .constants import value as C
 from .engine import (
     ReadCache,
     drive_iops,
     group_size,
+    queue_depth_of,
     read_cache_active,
     rebuild_mbps,
 )
@@ -22,6 +24,11 @@ from .models import (
     Scenario,
     Validation,
     WRITE_PENALTY,
+)
+
+QD_SOURCE = (
+    "estimate — the twin's drive model (twinkit/hdd.py, Exos X20 rpm and "
+    "outer rate; seek curve and radii estimated), 4 KiB random reads"
 )
 
 RAID_MIN = {"1": 2, "5": 3, "6": 4, "10": 4, "adapt": 12}
@@ -279,6 +286,9 @@ def validate(scenario: Scenario) -> list[Validation]:
     # Rule 6 — offered load vs what the build can carry (warn, don't
     # block; the simulator shows the saturation).
     per_drive = drive_iops(cfg.drive_type)
+    qd = queue_depth_of(cfg)
+    if qd is not None:
+        per_drive = queuedepth.ceiling_iops(qd)
     wp = WRITE_PENALTY[cfg.raid_level]
     budget = max(group_n, 0) * per_drive
     rf = wl.read_pct / 100.0
@@ -314,5 +324,32 @@ def validate(scenario: Scenario) -> list[Validation]:
             ),
             source="drive-IOPS budget ÷ RAID write penalty",
         ))
+
+    # Rule 7 (DCI-278) — a queue depth has a drive model behind it only on
+    # 7.2k drives. Reported only when a depth is set, so every earlier
+    # scenario's validation list is unchanged.
+    if cfg.queue_depth is not None:
+        if qd is None:
+            out.append(Validation(
+                rule_id="queue-depth", level="warning",
+                message=(
+                    f"Queue depth {cfg.queue_depth} is ignored: the twin's "
+                    "drive model is a 7.2k drive, and this build uses "
+                    f"{cfg.drive_type}. The pinned drive constants apply."
+                ),
+                source=QD_SOURCE,
+            ))
+        else:
+            out.append(Validation(
+                rule_id="queue-depth", level="ok",
+                message=(
+                    f"Queue depth {qd}: each drive serves up to "
+                    f"{queuedepth.ceiling_iops(qd):.1f} small random IOPS "
+                    f"(the pinned figure is {C('hdd_72k_iops'):g}) and one "
+                    f"I/O alone takes {queuedepth.unloaded_ms(qd):.2f} ms "
+                    f"(pinned: {C('hdd_72k_latency_ms'):g} ms)."
+                ),
+                source=QD_SOURCE,
+            ))
 
     return out

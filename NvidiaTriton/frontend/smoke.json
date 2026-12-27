@@ -279,6 +279,28 @@
       }
     },
     {
+      "hash": "#generate",
+      "name": "generate-prefill-lab",
+      "visible": [
+        ".prefill-lab .lab-goal",
+        ".prefill-lab .lab-run",
+        ".prefill-mfu input[type='range']",
+        ".prefill-outcome"
+      ],
+      "text": [
+        "Try it: chunk, whole or split",
+        "Chunk, whole or split",
+        "Utilisation estimate",
+        "The slowest gap, 15.14 ms, misses 12 ms",
+        "That rule keeps every decoding GPU at 32 sequences"
+      ],
+      "play": {
+        "click": ".prefill-lab .lab-run",
+        "watch": ".prefill-lab .lab-results",
+        "times": 1
+      }
+    },
+    {
       "hash": "#tour/writes-without-waiting",
       "name": "tour-generate",
       "svg": true,

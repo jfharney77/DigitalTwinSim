@@ -18,7 +18,8 @@ two fractions (76.7 % of failed drives flagged, 4.2 % of working drives),
 three Backblaze fleet failure rates, and Dell's description of SmartFail.
 Everything else is an estimate: the split of flagged drives into static and
 growing, how much faster a growing drive fails, the service life, and all
-three costs. Nothing here was fitted to drive data.
+three costs. The served default is not fitted to drive data; ``backtest()``
+(added 2026-12-26) sets it beside one quarter of Backblaze's daily data.
 
 Two sets of yearly rates are computed. ``steady=True`` lets each policy
 settle: a retired drive's bay holds a new clean drive, so the fleet's mix
@@ -38,6 +39,8 @@ from enum import Enum
 
 from .engine import CONSTANTS, HDD_SIZES_TB, pool_spec
 from .models import (
+    BacktestResponse,
+    BacktestRow,
     DriveDay,
     DriveDecision,
     DriveHealthResponse,
@@ -517,4 +520,129 @@ def drive_health(afr_id: str = AFR_DEFAULT) -> DriveHealthResponse:
         unplanned_cost_default=U_DEFAULT,
         runs=runs,
         anchors=_anchors(afr_id),
+    )
+
+
+# --- The backtest on Backblaze's data (DCI-268, 2026-12-26) ---------------------
+#
+# Fitted by ``tools/h710_smart_backtest.py --fit-zip`` on Backblaze's Q3 2026
+# daily files, drives of 2 to 24 TB. The derived summary, with the file's
+# address, size and hash, is ``DellPowerScaleH710/data/backblaze_2026q3_smart_fit.json``;
+# ``tests/test_drivehealth.py`` holds these figures to it. Nothing above
+# changes: the served default is still the calibration from the 2016 anchors.
+
+BACKBLAZE_DATA = "https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data"
+BACKBLAZE_Q3_2026_FILE = "https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_Q3_2026.zip"
+
+BACKTEST_Q3_2026 = {
+    "first_day": "2026-07-01", "last_day": "2026-09-30",
+    "drives": 363169, "drive_days": 32313068, "failures": 1102,
+    "failures_with_history": 945,
+    "p": 0.012447904977639387,
+    "hit": 0.8393829401088929,
+    "false_alarm": 0.08837699736761777,
+    "pi_f": 0.08141142373804396, "pi_g": 0.008202853292828202,
+    "static_per_growing": 9.924768959262309,
+    "growing_faster": 18.47311010665612,
+    "lam_h": 0.0021680796908838196, "lam_f": 0.041261025390733785,
+    "lam_g": 0.762219465156559,
+    "a": 0.04843840154105031, "b": 2.7604228337136534,
+    "h_to_flag": 3597, "f_to_g": 18331,
+    "precision_f": 0.004600144962551341, "precision_g": 0.047990275939313716,
+    "precision_fg": 0.008589092011108895,
+    "recall_f": 0.5650793650793651, "recall_g": 0.6656084656084656,
+    "recall_fg": 0.8296296296296296,
+    "lead_p25": 13.0, "lead_median": 32.0, "lead_p75": 55.0, "lead_count": 649,
+}
+
+
+def _crossovers(k: Rates) -> dict[str, float]:
+    return {"growthBeatsWaiting": round(crossover("growth", "wait", k), 3),
+            "anyFlagBeatsWaiting": round(crossover("any-flag", "wait", k), 3),
+            "anyFlagBeatsGrowth": round(crossover("any-flag", "growth", k), 3)}
+
+
+def backtest_rates() -> Rates:
+    """The twin's calibration rerun on the quarter's own anchors: its fleet
+    rate, its two fractions and its two structural ratios."""
+    q = BACKTEST_Q3_2026
+    return calibrate(q["p"], hit=q["hit"], false_alarm=q["false_alarm"],
+                     split=q["static_per_growing"], faster=q["growing_faster"])
+
+
+def backtest() -> BacktestResponse:
+    q = BACKTEST_Q3_2026
+    served = calibrate(AFR[AFR_DEFAULT])
+    refit = backtest_rates()
+    flagged, clean = bayes(q["p"], q["hit"], q["false_alarm"])
+    rates = {name: policy_rates(name, refit) for name in POLICIES}
+
+    def row(i, label, unit, assumed, basis, measured, note=""):
+        return BacktestRow(id=i, label=label, unit=unit, assumed=_sig(assumed),
+                           assumed_basis=basis, measured=_sig(measured), note=note)
+
+    rows = [
+        row("afr", "Fleet failure rate", "% a year", AFR[AFR_DEFAULT] * 100, "Backblaze 2024",
+            q["p"] * 100, "2 to 24 TB drives only; Backblaze's page gives 1.30% for the whole fleet"),
+        row("hit", "Failed drives flagged on the day they failed", "%", HIT_RATE * 100,
+            "Backblaze 2016", q["hit"] * 100),
+        row("false_alarm", "Working drives showing a flag", "% of drive-days", FALSE_ALARM * 100,
+            "Backblaze 2016", q["false_alarm"] * 100, "drives that did not fail in the quarter"),
+        row("split", "Static flags per growing flag", "to 1", STATIC_TO_GROWING, "estimate",
+            q["static_per_growing"]),
+        row("faster", "A growing drive fails faster by", "times", GROWING_FASTER, "estimate",
+            q["growing_faster"]),
+        row("lam_h", "Failure rate, clean", "% a year", served.lam_h * 100, "calibrated",
+            q["lam_h"] * 100),
+        row("lam_f", "Failure rate, flagged", "% a year", served.lam_f * 100, "calibrated",
+            q["lam_f"] * 100),
+        row("lam_g", "Failure rate, growing", "% a year", served.lam_g * 100, "calibrated",
+            q["lam_g"] * 100),
+        row("a", "New flags", "% of clean drives a year", served.a * 100, "calibrated",
+            q["a"] * 100),
+        row("b", "A flag starts growing", "% of flagged drives a year", served.b * 100,
+            "calibrated", q["b"] * 100,
+            "counts every return to growing: in the data a drive goes back and forth"),
+    ]
+    findings = [
+        "The served model's two Backblaze 2016 fractions are out of date for this fleet: "
+        f"{q['hit']:.0%} of failed drives were flagged on the day they failed (2016: 76.7%), "
+        f"and {q['false_alarm']:.1%} of working drive-days showed a flag (2016: 4.2%).",
+        f"Both structural estimates are low: static flags outnumber growing ones about "
+        f"{q['static_per_growing']:.0f} to 1 (estimate 5), and a growing drive fails about "
+        f"{q['growing_faster']:.0f} times as fast as a static one (estimate 10).",
+        "Growing is not a one-way state. The quarter has "
+        f"{q['f_to_g']:,} entries into growing against {q['h_to_flag']:,} new flags: counters "
+        "rise, pause, and rise again, so the fitted rate of a flag starting to grow is far above "
+        "the model's, which lets a drive grow only once.",
+        f"Of drive-days spent growing, {q['precision_g']:.1%} were followed by a failure within "
+        f"30 days; of failures with a week's history, {q['recall_g']:.0%} had grown and "
+        f"{q['recall_fg']:.0%} had been flagged in the 30 days before. From the first growing "
+        f"day seen in the quarter, half failed within {q['lead_median']:.0f} days.",
+        "Refitted on this quarter, retiring on growth still beats waiting from a small unplanned "
+        "cost, and retiring on any flag needs a dearer rebuild than before, because there are "
+        "more static flags and each is less dangerous.",
+    ]
+    return BacktestResponse(
+        quarter="Q3 2026", first_day=q["first_day"], last_day=q["last_day"],
+        drives=q["drives"], drive_days=q["drive_days"], failures=q["failures"],
+        size_tb=[2.0, 24.0], source=BACKBLAZE_DATA, data_file=BACKBLAZE_Q3_2026_FILE,
+        downloaded="2026-12-26", rows=rows,
+        precision={"flagged": _sig(q["precision_f"]), "growing": _sig(q["precision_g"]),
+                   "either": _sig(q["precision_fg"])},
+        recall={"flagged": _sig(q["recall_f"]), "growing": _sig(q["recall_g"]),
+                "either": _sig(q["recall_fg"])},
+        horizon_days=30,
+        lead_days={"p25": q["lead_p25"], "median": q["lead_median"], "p75": q["lead_p75"],
+                   "count": float(q["lead_count"])},
+        flag_entries=q["h_to_flag"], growth_entries=q["f_to_g"],
+        fail_if_flagged=round(flagged, 4), fail_if_clean=round(clean, 5),
+        policies=[PolicyRow(id=name, name=_POLICY_NAMES[name],
+                            unplanned=round(rates[name].unplanned, 3),
+                            retirements=round(rates[name].retirements, 3),
+                            needless=round(rates[name].false_retirements, 3))
+                  for name in POLICIES],
+        crossovers=_crossovers(refit),
+        served_crossovers=_crossovers(served),
+        findings=findings,
     )

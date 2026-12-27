@@ -760,3 +760,37 @@ select:hover {
   stroke-dasharray: 5 3;
   opacity: 0.55;
 }
+
+/* The per-frame settle strip (DCI-313). */
+.settle-strip {
+  margin-top: 20px;
+}
+.settle-strip h2 {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+.settle-strip .settle-reading {
+  font-size: 13px;
+  margin: 8px 0;
+}
+.settle-strip svg {
+  width: 100%;
+}
+
+/* The model against a measured matrix (DCI-313). */
+.lc-fit {
+  overflow-x: auto;
+}
+.lc-fit h3 {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 14px 0 4px;
+}
+.lc-fit-matrix td {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.lc-fit a {
+  margin-left: 4px;
+}

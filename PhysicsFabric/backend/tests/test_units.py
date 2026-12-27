@@ -34,7 +34,7 @@ SPEC = TwinUnits(
         "SimEvent.value": lambda ev: "dB" if ev.action == "gray-failure" else None,
     },
     # The FEC's bits are Bernoulli trials here, not amounts of information:
-    # twinkit/linkphy.py:135 and :139 raise a per-bit survival probability to the
+    # twinkit/linkphy.py (symbol_error_probability and its inverse) raise a per-bit survival probability to the
     # power of bits_per_symbol, which needs a pure count. HARNESS: with
     # "bits per symbol" left as information bits (the vocabulary's ``bit``)
     # that exponent cannot be expressed, so the symbol width is a count and
@@ -46,8 +46,9 @@ SPEC = TwinUnits(
     ], "linkphy": [
         # Eight bit-trials to a byte of frame.
         ("frame_bytes * 8 / code.payload_bits", 8, "1/B"),
-        # 1e9 bit-trials to a gigabit of line rate: codewords per second.
-        ("lane.line_rate_gbps * 1e9 / code.codeword_bits", 1e9, "1/Gb"),
+        # 1e9 bit-trials to a gigabit of the RS decoder's rate (the line rate
+        # unless the lane names another): codewords per second.
+        ("lane.rs_rate_gbps * 1e9 / code.codeword_bits", 1e9, "1/Gb"),
     ]},
     module_units={"engine": {"DT": "s"}},
     field_units={
@@ -77,7 +78,7 @@ class _FsumMath:
     """``math`` for one module, with a unit-aware ``fsum``.
 
     HARNESS: twinkit's math shim has no ``fsum``, so ``math.fsum`` of
-    quantities (rocecc.py:98, ecmp.py:135, twinkit/linkphy.py:171 and others) falls
+    quantities (rocecc.py:98, ecmp.py:135, twinkit/linkphy.py and others) falls
     through to the real ``fsum``, which calls ``float()`` on each term and
     raises. Here the terms are added as quantities (so unlike terms still
     fail) and the number is the real ``fsum``'s, so the float run is

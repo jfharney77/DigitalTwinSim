@@ -10,9 +10,7 @@
    "The sled air flow is controlled by the rear 80 mm fans"
   ],
   "citedIn": [
-   "backend/app/anatomy.py",
-   "backend/app/validation.py",
-   "backend/app/constants.py"
+   "backend/app/anatomy.py"
   ]
  },
  {

@@ -224,6 +224,36 @@
         "watch": ".reach-panel details",
         "times": 1
       }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-controls",
+        ".lab-preview"
+      ],
+      "text": [
+        "1,200 km: distance or frame rate?",
+        "51.67 ms"
+      ]
+    },
+    {
+      "hash": "#lab=distance-or-frame-rate",
+      "name": "lab-distance-or-frame-rate",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-goal"
+      ],
+      "text": [
+        "1,200 km: distance or frame rate?"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results"
+      }
     }
   ]
 }

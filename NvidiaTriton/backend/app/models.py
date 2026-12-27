@@ -696,3 +696,47 @@ class PrefillResponse(CamelModel):
     sensitivity: list[PrefillSensitivity]
     runs: list[PrefillRun]
     resume: PrefillResume
+
+
+# --- the prefill lab and the utilisation control (DCI-303, app/prefill_lab.py) --
+
+
+class PrefillAttempt(CamelModel):
+    """One way to run prompts beside decode: the body of ``POST
+    /api/prefill/attempt`` and of the prefill lab's grade route. ``mfu`` is
+    the utilisation estimate the reader may move; the twin's own value is
+    0.6 and nothing sources it. ``chunk_tokens`` (chunked only): ``None`` is
+    the scheduler's rule, the larger of what fits under the memory time and
+    the steady-state need."""
+
+    mode: Literal["whole", "chunked", "split"] = "chunked"
+    prompt_tokens: int = Field(4_096, ge=128, le=16_384)
+    batch: int = Field(32, ge=0, le=128)
+    chunk_tokens: int | None = Field(None, ge=1, le=16_384)
+    decode_gpus: int = Field(1, ge=0, le=16)
+    prefill_gpus: int = Field(0, ge=0, le=16)
+    mfu: float = Field(0.6, ge=0.2, le=0.9)
+
+
+class PrefillOutcome(CamelModel):
+    """What the roofline makes of one attempt, at full decode load. Every
+    figure is an estimate. ``slowest_gap_ms`` is the step that carries a
+    full prompt budget; ``mean_gap_ms`` averages it with the steps that
+    carry none, weighted by how often each happens in steady state."""
+
+    attempt: PrefillAttempt
+    gpus: int
+    memory_ms: float
+    need_tokens_per_step: float
+    free_tokens_per_step: float
+    budget_tokens_per_step: float
+    prompt_tokens_per_step: float
+    hidden_limit_tokens: float
+    compute_bound: bool
+    mean_gap_ms: float
+    slowest_gap_ms: float
+    requests_per_s: float
+    requests_per_s_per_gpu: float
+    prefill_ms: float
+    lone_first_token_ms: float
+    limited_by: str

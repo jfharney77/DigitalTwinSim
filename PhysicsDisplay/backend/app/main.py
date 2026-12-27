@@ -12,6 +12,7 @@ from .constants import CONSTANTS
 from .contrast import contrast_curve, contrast_table, half_advantage_lux
 from .engine import ALS_CLASSES, CONTRAST_CLASSES, VIEWING_CLASSES, class_value, simulate
 from .hdr import HDR_WINDOW
+from .response import RESPONSE
 from .link import InputsResponse, inputs_for
 from .leveling import leveled, leveled_all
 from .models import (
@@ -22,6 +23,7 @@ from .models import (
     HdrWindow,
     ModelPreset,
     PanelMap,
+    ResponseMatrix,
     Scenario,
     SimResponse,
     ViewingProfile,
@@ -187,6 +189,14 @@ def get_viewing() -> ViewingResponse:
             flat=contrast_profile(width, None, seat * 10.0, native, phi_half))
             for seat in PROFILE_SEATS_CM],
     )
+
+
+@app.get("/api/response", response_model=ResponseMatrix)
+def get_response(level: int = Level) -> ResponseMatrix:
+    """DCI-313: the VA class's grey-to-grey matrix in Dell's three response
+    settings, from the director model with estimated constants and estimated
+    overdrive strengths. Read by no trace, scenario or lab."""
+    return leveled(RESPONSE, level)
 
 
 @app.get("/api/hdr-window", response_model=HdrWindow)

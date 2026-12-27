@@ -1,5 +1,5 @@
-import type { FanBackflow, SimEvent, SimState, Summary } from "../types";
-import { fanActions, fanStates, stateLabel, wallAdvice, zoneLine } from "../fanWall";
+import type { Explain, FanBackflow, SimEvent, SimState, Summary } from "../types";
+import { fanActions, fanStates, speedLine, stateLabel, wallAdvice, zoneLine } from "../fanWall";
 import type { FanAction } from "../fanWall";
 import { humidityLine, leansOn, percent, ratioLine, years } from "../siteAir";
 
@@ -7,18 +7,33 @@ import { humidityLine, leansOn, percent, ratioLine, years } from "../siteAir";
 // model (DCI-298), the site-air card with a humidity set (DCI-288). Both
 // show the backend's numbers; the wording helpers are pure and tested.
 
+function ExplainCard({ explain, on }: { explain?: Explain; on: boolean }) {
+  if (!on || !explain) return null;
+  return (
+    <div className="mini explain-card">
+      <div className="explain-eq">{explain.equation}</div>
+      <div>{explain.explanation}</div>
+      <div className="explain-chain">{explain.inputs.join(" → ")}</div>
+    </div>
+  );
+}
+
 export function FanWallPanel({
   state,
   events,
   fanCount,
   backflow,
   onFanAction,
+  explain,
+  explainOn = false,
 }: {
   state: SimState | null;
   events: SimEvent[];
   fanCount: number;
   backflow: FanBackflow;
   onFanAction: (action: FanAction["action"], index: number) => void;
+  explain?: Explain;
+  explainOn?: boolean;
 }) {
   if (!state || !state.zoneCfm) return null;
   const states = fanStates(events, state.t, fanCount, backflow);
@@ -31,6 +46,12 @@ export function FanWallPanel({
         <span>air through each duct</span>
         <span className="zone-flows">{zoneLine(state.zoneCfm)}</span>
       </div>
+      {state.zoneRpmPct && (
+        <div className="stat">
+          <span>fan speed in each duct</span>
+          <span className="zone-speeds">{speedLine(state.zoneRpmPct)}</span>
+        </div>
+      )}
       <div className="stat">
         <span>air coming back through dead fans</span>
         <span className="backflow">{(state.backflowCfm ?? 0).toFixed(1)} CFM</span>
@@ -58,12 +79,24 @@ export function FanWallPanel({
         Estimates: the fan curve, the duct resistances and what a dead fan
         lets through are ours, not Dell's. The order of the outcomes holds
         across the range we tried; the percentages do not.
+        {state.zoneRpmPct && " Zone-first control is this twin's controller, not Dell's firmware."}
       </div>
+      <ExplainCard explain={explain} on={explainOn} />
     </div>
   );
 }
 
-export function SiteAirPanel({ state, summary }: { state: SimState | null; summary: Summary | null }) {
+export function SiteAirPanel({
+  state,
+  summary,
+  explain,
+  explainOn = false,
+}: {
+  state: SimState | null;
+  summary: Summary | null;
+  explain?: Explain;
+  explainOn?: boolean;
+}) {
   const air = summary?.siteAir;
   if (!air) return null;
   const lean = leansOn(air);
@@ -108,6 +141,7 @@ export function SiteAirPanel({ state, summary }: { state: SimState | null; summa
       </div>
       {lean && <div className="mini">Leans most on our {lean}</div>}
       <div className="mini">{air.note}</div>
+      <ExplainCard explain={explain} on={explainOn} />
     </div>
   );
 }

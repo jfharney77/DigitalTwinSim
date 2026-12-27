@@ -31,6 +31,8 @@ guardrail).
 
 from __future__ import annotations
 
+from twinkit import air
+
 from .anatomy import ANATOMY, MAX_SECTORS, RATED_MAX_C, RATED_MIN_C
 from .leveling import L
 from .models import (HEAT_KINDS, PowerOnState, WeatherHour, WeatherResponse,
@@ -73,7 +75,7 @@ COLD_BOOT_MIN_C = 0.0
 #: with no leak to the shell; ``coldstart.py`` adds one.
 WARMED_MASS_J_PER_K = 3600.0
 #: Air-side constants for turning vented heat into an airflow figure.
-AIR_J_PER_M3_K = 1.2 * 1005.0
+AIR_J_PER_M3_K = air.CONSTANT_DENSITY * air.CP_AIR  # 1206 J/(m3 K), twinkit.air
 AIR_RISE_K = 15.0
 M3S_TO_CFM = 2118.88
 

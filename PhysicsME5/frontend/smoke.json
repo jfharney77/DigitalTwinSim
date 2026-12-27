@@ -226,6 +226,26 @@
       }
     },
     {
+      "hash": "#lab=close-the-window",
+      "name": "lab-close-the-window",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".qd-select"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "Drive queue depth"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
       "hash": "#lab=smallest-read-cache",
       "name": "lab-smallest-read-cache",
       "svg": true,
@@ -288,6 +308,19 @@
         "watch": ".dm-cell",
         "times": 1
       }
+    },
+    {
+      "hash": "#drive-model",
+      "name": "drive-model-queue-depth",
+      "visible": [
+        ".dm-qd-table"
+      ],
+      "text": [
+        "Queue depth: what the engine reads when you set one",
+        "198.5",
+        "past the ceiling",
+        "Unset, the engine reads 80 IOPS and 10 ms"
+      ]
     }
   ]
 }

@@ -2,6 +2,8 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   ClusterAnatomy,
+  DurabilityQuery,
+  DurabilityResponse,
   NamespaceResponse,
   OverheadResponse,
   ProtectionQuery,
@@ -95,5 +97,22 @@ export async function fetchFileSize(
   if (body) return fetchProtection(body);
   const r = await apiFetch(`${url("/protection")}&file_kib=${defaultKib}`);
   if (!r.ok) throw new Error(`protection ${r.status}`);
+  return r.json();
+}
+
+// Mirroring, neighborhoods and outages that end (DCI-008). The default pool is
+// a GET (snapshotted at every level); any other is a POST, which the hosted
+// site answers by running the backend's pure module under Pyodide.
+export async function fetchDurability(
+  query: DurabilityQuery | null,
+): Promise<DurabilityResponse> {
+  const r = query
+    ? await apiFetch(url("/durability"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(query),
+      })
+    : await apiFetch(url("/durability"));
+  if (!r.ok) throw new Error(`durability ${r.status}`);
   return r.json();
 }

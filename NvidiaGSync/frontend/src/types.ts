@@ -388,3 +388,79 @@ export interface LcResponseModel {
   curveLong: number[][];
   sources: { label: string; url: string }[];
 }
+
+// GET /api/lcsettle (DCI-313): each frame as one grey step on the VA cell.
+export type LcSettleTransition = "0-63" | "63-127" | "0-255" | "255-0";
+export type LcSettlePolicy = "off" | "fixed" | "variable";
+
+export interface LcSettleFrame {
+  index: number;
+  holdMs: number;
+  expectedHoldMs: number | null;
+  volts: number;
+  clipped: boolean;
+  persistenceMs: number;
+  pixelSettleMs: number;
+  settledInHold: boolean;
+  overshootOfWhite: number;
+  atNextScanOfWhite: number;
+  blurPx: number;
+  blurWithSettlePx: number;
+}
+
+export interface LcSettlePolicyRun {
+  policy: LcSettlePolicy;
+  label: string;
+  framesSettledInHold: number;
+  worstSettleMs: number;
+  worstSettleFrame: number | null;
+  worstOvershootOfWhite: number;
+  worstOvershootFrame: number | null;
+  frames: LcSettleFrame[];
+}
+
+export interface LcSettleModel {
+  scenario: string;
+  transition: LcSettleTransition;
+  start: number;
+  end: number;
+  startOfWhite: number;
+  targetOfWhite: number;
+  speedPxPerS: number;
+  transitions: LcSettleTransition[];
+  policies: LcSettlePolicyRun[];
+  title: string;
+  note: string;
+  limits: string;
+  sources: { label: string; url: string }[];
+}
+
+// GET /api/lcfit (DCI-313): the director model against a measured matrix.
+export interface LcFitCell {
+  start: number;
+  end: number;
+  measuredMs: number;
+  fittedMs: number;
+  publishedMs: number;
+  fittedErrorPercent: number;
+}
+
+export interface LcFitModel {
+  title: string;
+  note: string;
+  limits: string;
+  levels: number;
+  transitions: number;
+  withinPercent: number;
+  fittedWithin: number;
+  publishedWithin: number;
+  fittedRmsPercent: number;
+  publishedRmsPercent: number;
+  measuredThresholdVolts: number;
+  fittedThresholdVolts: number;
+  publishedThresholdVolts: number;
+  params: { name: string; paper: string; fitted: string }[];
+  cells: LcFitCell[];
+  misses: LcFitCell[];
+  sources: SourceLink[];
+}

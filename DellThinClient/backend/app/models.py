@@ -369,6 +369,33 @@ class LatencyResponse(CamelModel):
     caveat: str
 
 
+class Explain(CamelModel):
+    """One equation the lab tests, with the prose that explains it."""
+
+    id: str
+    title: str
+    equation: str
+    explanation: str
+
+
+class LatencyLabInputs(CamelModel):
+    """The lab's inputs: the reach panel's sliders as one body (DCI-289).
+
+    The defaults are the lab's start: users 1,200 km from the region, a host
+    at Citrix's and RDP's default 30 frames a second, and the twin's own
+    labelled estimates for every part. ``fps`` 0 is a host that sends nothing.
+    """
+
+    distance_km: float = Field(1200.0, ge=0, le=20000)
+    fps: float = Field(30.0, ge=0, le=240)
+    input_ms: float = Field(1.0, ge=0, le=100)
+    render_ms: float = Field(3.0, ge=0, le=100)
+    encode_ms: float = Field(5.0, ge=0, le=100)
+    decode_ms: float = Field(3.0, ge=0, le=100)
+    jitter_ms: float = Field(5.0, ge=0, le=100)
+    route_factor: float = Field(1.5, ge=1.0, le=4.0)
+
+
 # --- the fanless box (DCI-213) -------------------------------------------------
 
 Mount = Literal["flat", "vertical", "behind-monitor"]

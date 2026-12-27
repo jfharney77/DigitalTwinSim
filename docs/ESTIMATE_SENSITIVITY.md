@@ -38,7 +38,7 @@ How to read a flip. Most references are the leanest build that passes (the fewes
 | PhysicsXR | 80 | 56 | 22 | 5 | 4 | 21 | 28 | yes |
 | **All** | **679** | **532** | **161** | **34** | **66** | **250** | **168** | |
 
-Apps with graded labs that were not swept, because their constants are not in a registry the sweep can move: DellAlienware, DellPowerSwitchE3200, DellPro7Webcam, NvidiaGSync, NvidiaKyber800VDC, NvidiaMIG, NvidiaRunAI, NvidiaTriton. Their engines hold their numbers inline; covering them means moving those numbers into a `constants.py` first.
+Apps with graded labs that were not swept, because their constants are not in a registry the sweep can move: DellAlienware, DellPowerSwitchE3200, DellPro7Webcam, DellThinClient, NvidiaGSync, NvidiaKyber800VDC, NvidiaMIG, NvidiaRunAI, NvidiaTriton. Their engines hold their numbers inline; covering them means moving those numbers into a `constants.py` first.
 
 ## Lessons that hinge on a guess
 

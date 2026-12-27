@@ -1,6 +1,6 @@
 // Pure helpers for the director-model strip (DCI-313). Every number is the
 // backend's (app/lcresponse.py); this file only words and places them.
-import type { LcResponseModel } from "./types.ts";
+import type { LcFitCell, LcResponseModel } from "./types.ts";
 
 export type LcMode = "plain" | "overdriven";
 
@@ -53,4 +53,10 @@ export function ceilingSummary(model: Pick<LcResponseModel, "ceiling" | "ceiling
       ? `none of the ${fromBlack.length} from black does`
       : `${blackLanded} of the ${fromBlack.length} from black do`;
   return `In one ${scan} ms scan at ${model.ceilingHz} Hz, ${landed} of ${model.ceiling.length} rises land at the drive limit; ${black}.`;
+}
+
+/** One cell of the measured-matrix check: "model (measured)". */
+export function fitCellText(cells: LcFitCell[], start: number, end: number): string {
+  const c = cells.find((x) => x.start === start && x.end === end);
+  return c ? `${c.fittedMs.toFixed(2)} (${c.measuredMs.toFixed(2)})` : "";
 }

@@ -658,3 +658,43 @@ select:hover {
 .spray-panel .stat span:first-child {
   flex: 0 1 46%;
 }
+
+/* Margin forecast (DCI-033): beside the gray-link trace. */
+.forecast-panel .stat span:first-child {
+  flex: 0 1 52%;
+}
+.forecast-panel .forecast-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 8px;
+}
+.forecast-panel .forecast-lanes-title {
+  font-size: 13px;
+  margin: 14px 0 6px;
+}
+.forecast-panel .forecast-lanes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  color: var(--dell-text);
+}
+.forecast-panel .forecast-lanes li {
+  display: grid;
+  gap: 2px;
+}
+.forecast-panel .forecast-lane-label {
+  font-size: 12px;
+}
+.forecast-panel .forecast-lane-in-use .forecast-lane-label {
+  font-weight: 600;
+}
+.forecast-panel ul.mini {
+  padding-left: 16px;
+  margin: 6px 0;
+}
+.forecast-panel .forecast-sources a {
+  color: var(--dell-blue);
+}

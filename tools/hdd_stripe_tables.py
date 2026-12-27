@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import heapq
 import json
+import math
 import random
 import statistics
 
@@ -294,6 +295,32 @@ def tables(outer_mbs=285.0, seeds=10, measured=5000, warm=500, drives=12):
                 out["chunks"].append({"chunkBytes": chunk, "stripBytes": strip,
                                       "readers": readers, "mbs": mean, "half": half})
     return out
+
+
+def queue_time_ms(rate, depth, depths, rates, states=20000):
+    """Queue depth on one drive (DCI-278), worked a second way: the mean time
+    an I/O spends at a drive whose service rate with n commands present is
+    the simulated rate at min(n, depth), interpolated as a power law between
+    simulated depths. Summed state by state to a large population (the
+    backend uses the closed geometric tail), then Little's law."""
+
+    def rate_at(n):
+        n = min(max(n, depths[0]), depths[-1])
+        for (x0, y0), (x1, y1) in zip(zip(depths, rates), zip(depths[1:], rates[1:])):
+            if x0 <= n <= x1:
+                return y0 * (n / x0) ** (math.log(y1 / y0) / math.log(x1 / x0))
+        return rates[-1]
+
+    if rate <= 0:
+        return 1000.0 / rate_at(1)
+    weight, mass, mean = 1.0, 1.0, 0.0
+    for n in range(1, states):
+        weight *= rate / rate_at(min(n, depth))
+        mass += weight
+        mean += n * weight
+        if weight < 1e-300:
+            break
+    return 1000.0 * (mean / mass) / rate
 
 
 def main() -> int:

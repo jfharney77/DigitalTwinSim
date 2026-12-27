@@ -1,6 +1,6 @@
 import { apiFetch } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
-import type { DriveModel } from "./driveModel";
+import type { DriveModel, QueueDepthTable } from "./driveModel";
 import type {
   ArrayMap,
   ConfigPreset,
@@ -70,5 +70,12 @@ export async function simulate(scenario: Scenario): Promise<SimResponse> {
 export async function fetchDriveModel(): Promise<DriveModel> {
   const r = await apiFetch(url("/drive-model"));
   if (!r.ok) throw new Error(`drive model ${r.status}`);
+  return r.json();
+}
+
+// Queue depth on a 7.2k drive (DCI-278).
+export async function fetchQueueDepth(): Promise<QueueDepthTable> {
+  const r = await apiFetch(url("/queue-depth"));
+  if (!r.ok) throw new Error(`queue depth ${r.status}`);
   return r.json();
 }

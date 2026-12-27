@@ -32,6 +32,7 @@ from .engine import hot_spare_break_even_w, hot_spare_configured, simulate
 from .leveling import L
 from .models import (
     Environment,
+    RoomSettings,
     Scenario,
     ServerConfig,
     SimEvent,
@@ -49,6 +50,10 @@ EQ_ZONE = "T_out = T_in + Q / (ṁ × cp)"
 EQ_FAN = "P_fan = N_alive × P_max × (rpm%)³"
 EQ_WALL = "P_wall = P_dc / η(load fraction)"
 EQ_AISLE = "Q_c = Q_s + Q_l;  p < 0: T_in = T_s + P/(ρc_p) · (1/Q_c − 1/Q_s)"
+EQ_ROOM = (
+    "C_a dT_a/dt = P − G_s(T_a − T_s) − [fans] G_w(T_a − T_c) − q_env;  "
+    "C_c dT_c/dt = [fans] G_w(T_a − T_c) − [pumps] G_p(T_c − T_l)"
+)
 
 
 # --- Measurement ----------------------------------------------------------
@@ -107,6 +112,24 @@ def measure(
         }))
         saved = sum(a.ac_power_w - b.ac_power_w for a, b in zip(shared, trace)) / n
     lightest = min((s.dc_power_w for s in on), default=0.0)
+    # When the cooling stops (DCI-283): the longest unbroken outage in the
+    # trace, when it began and the least heat the row gave off from then to
+    # the end (the air peaks after the restart, so easing the load there would
+    # count too). A run with no cooling-stop event has no room fields and
+    # measures no outage.
+    cooling = [getattr(s, "cooling", "running") for s in trace]
+    outage_s, outage_start, run_start = 0, -1, None
+    for i, c in enumerate(cooling + ["running"]):
+        if c == "stopped" and run_start is None:
+            run_start = i
+        elif c != "stopped" and run_start is not None:
+            if i - run_start > outage_s:
+                outage_s, outage_start = i - run_start, run_start
+            run_start = None
+    least_row_heat = (min(s.ac_power_w for s in trace[outage_start:])
+                      * scenario.environment.row_servers
+                      if outage_start >= 0 else 0.0)
+    room = scenario.environment.room or RoomSettings()
     # Contained aisle (DCI-078): replay the environment's settings as the
     # engine applied them, for the limits a lab puts on them.
     env = scenario.environment
@@ -139,6 +162,15 @@ def measure(
         "lightLoadOverBreakEvenW": round(
             lightest - hot_spare_break_even_w(cfg.psu_capacity_w, cfg.psu_sleep_w), 1
         ),
+        "coolingStopped": 1.0 if outage_start >= 0 else 0.0,
+        "outageS": float(outage_s),
+        "outageStartS": float(trace[outage_start].t if outage_start >= 0 else -1),
+        "leastRowHeatW": round(least_row_heat, 1),
+        "roomVolumeM3": float(room.volume_m3),
+        "envelopeM2": float(room.envelope_m2),
+        "envelopeNeverWarms": 1.0 if room.envelope == "fixed" else 0.0,
+        "coilWaterL": float(room.coil_water_l),
+        "loopWaterM3": float(room.loop_water_m3),
         "durationS": float(trace[-1].t),
         "workRateW": round(work / n, 1),
         "peakCpuTempC": round(max(s.cpu_temp_c for s in trace), 2),
@@ -1162,7 +1194,227 @@ SEAL_OR_SUPPLY = Lab(
 )
 
 
-LABS: list[Lab] = [PSU_SWEET_SPOT, HOT_AISLE, SHARE_OR_SPARE, SEAL_OR_SUPPLY, LOSE_A_FAN]
+# --- Lab: ride out the restart (DCI-283) -------------------------------------
+
+#: The chiller trips two minutes in and is back ten minutes later.
+_OUTAGE = [SimEvent(at_s=120, action="cooling-stop"),
+           SimEvent(at_s=720, action="cooling-start")]
+
+
+def _room(on_ups: str, loop_m3: float, **extra) -> Environment:
+    return Environment(room=RoomSettings(on_ups=on_ups, loop_water_m3=loop_m3, **extra))
+
+
+_RIDE_START = Scenario(
+    config=BALANCED, workload=HPC, environment=_room("fans", 0.5),
+    events=_OUTAGE, duration_s=1500,
+)
+
+
+def _room_limit(cid: str, label: str, metric: str, op: str, threshold: float,
+                unit: str, standard: str, novice: str, expert: str) -> Criterion:
+    return Criterion(
+        id=cid, label=label, metric=metric, op=op, threshold=threshold,
+        unit=unit, explain_id="room-ride-through", equation=EQ_ROOM,
+        why=L(standard=standard, novice=novice, expert=expert),
+    )
+
+
+RIDE_OUT_THE_RESTART = Lab(
+    id="ride-out-the-restart",
+    title="What has to be on the UPS for a ten-minute restart?",
+    difficulty=3,
+    goal=LabGoal(
+        statement=L(
+            standard=(
+                "The server is one of 20 in a 72 m³ room, about 14 kW of "
+                "heat supplied at 22 °C. Two minutes in, the chiller trips; "
+                "it is back ten minutes later. The design you were handed "
+                "puts the cooling units' fans on the UPS and has 0.5 m³ of "
+                "chilled water in the loop, and the inlet still reaches "
+                "32 °C. Keep the inlet at or below 27 °C through the whole "
+                "outage and the recovery, with the least loop water. Your "
+                "levers are what goes on the UPS and the loop's water, in "
+                "the environment settings. Every room figure is an estimate."
+            ),
+            novice=(
+                "Twenty servers like this one share a small room and give "
+                "off about 14 kilowatts of heat. Two minutes into the run "
+                "the machine that chills the cooling water stops, and it "
+                "takes ten minutes to come back. The plan you were given "
+                "keeps the fans in the cooling units running on the "
+                "battery backup and has half a cubic metre of cold water in "
+                "the pipes, but the air going into the servers still gets "
+                "to 32 °C. Your job: keep that air at 27 °C or cooler the "
+                "whole time, and use as little cold water in the pipes as "
+                "you can (a big water tank costs money and floor space). "
+                "You choose what is kept running on the battery and how "
+                "much water there is, in the environment settings. The "
+                "room's sizes are all guesses."
+            ),
+            expert=(
+                "Row 20, ~14 kW, 72 m³, T_s 22 °C; plant off 120 s to "
+                "720 s. max T_in ≤ 27 °C; minimise loop water. Levers: "
+                "on_ups, loop_water_m3. All room constants estimates."
+            ),
+        ),
+        constraints=[
+            L(standard="The cooling stops by t=180 s and stays off for at least 600 s in one piece.",
+              novice="The cooling must stop in the first three minutes and stay off for at least ten minutes in one go. A quicker restart would be a different problem.",
+              expert="Longest outage ≥ 600 s, starting by 180 s."),
+            L(standard="The room stays as it is: 20 servers giving off at least 14 kW from the stop to the end, 72 m³ of air, 108 m² of real walls and floor, 50 L in the coils, supply at 22 °C or warmer.",
+              novice="You may not change the room to make it easier: keep the twenty servers and their 14 kilowatts of heat right to the end of the run, the room's size, its concrete walls and floor, the small amount of water inside the cooling units, and the 22 °C cold air before the cooling stops.",
+              expert="n ≥ 20, P_row ≥ 14 kW from the stop on, V ≤ 72 m³, A ≤ 108 m², envelope not fixed, coil ≤ 50 L, T_s ≥ 22 °C."),
+            L(standard="No throttling, no shutdown, no validation errors; the full 1,500 s run is graded, recovery included.",
+              novice="The processors must never slow down to protect themselves, the server must not switch itself off, there must be no red errors, and the run must last the full 1,500 seconds so the time after the cooling comes back counts too.",
+              expert="No throttle, no trip, zero errors; t ≥ 1500 s."),
+        ],
+        delivered_work=L(
+            standard="At least 450 W-TDP of CPU work, averaged over the run: the HPC load, kept through the outage.",
+            novice="The processors must keep doing the HPC work through the outage: at least 450 units on average. Slowing the servers down to make less heat does not count.",
+            expert="workRateW ≥ 450.",
+        ),
+    ),
+    criteria=[
+        _work(450),
+        _room_limit(
+            "inlet", "Inlet air never above 27 °C", "maxInletC", "<=", 27, "°C",
+            standard=(
+                "Once the chiller stops, the room's air is the inlet, and it "
+                "rises at P/C_a until a buffer it can reach takes the heat: "
+                "the metal and the walls always, the coil water only while "
+                "the fans run, the loop only while the pumps run too. 27 °C "
+                "is the top of ASHRAE's recommended range; the hottest tick "
+                "counts, and with the loop in play it comes a few minutes "
+                "after the restart, while the chiller ramps."
+            ),
+            novice=(
+                "After the cooling stops, the air going into the servers is "
+                "simply the room's air, and it warms up fast unless "
+                "something cooler soaks up the heat. The metal and the "
+                "walls always do a bit. The cold water does far more, but "
+                "only while fans blow air across it, and the water out in "
+                "the pipes only while the pumps move it. The air must "
+                "never pass 27 °C, the top of the range the industry "
+                "recommends, not even at the worst moment, which can come "
+                "a few minutes after the cooling is back, while it is "
+                "still getting up to speed."
+            ),
+            expert="max T_in ≤ 27 °C over the run, recovery included.",
+        ),
+        _room_limit(
+            "cooling-stops", "The cooling stops", "coolingStopped", ">=", 1, "",
+            standard="No outage, no lab: the run has to contain a cooling-stop event.",
+            novice="The cooling has to actually stop at some point in the run; this lab is about getting through that.",
+            expert="≥ 1 cooling-stop in the trace.",
+        ),
+        _room_limit(
+            "outage-early", "The outage starts by t=180 s", "outageStartS", "<=", 180, "s",
+            standard=(
+                "An outage that starts late is graded on less of its "
+                "recovery; the stop lands while the room is at its steady "
+                "state."
+            ),
+            novice="The cooling has to stop near the start, so the whole outage and the recovery after it fit inside the run.",
+            expert="Longest outage begins by 180 s.",
+        ),
+        _room_limit(
+            "outage-length", "Cooling off at least 600 s in one piece", "outageS", ">=", 600, "s",
+            standard=(
+                "A chiller restart is several minutes of anti-recycle delay "
+                "and ramp; ten minutes is this lab's premise. Two short "
+                "outages are not one long one: the room recovers between "
+                "them."
+            ),
+            novice="Restarting a chiller takes several minutes; here it is ten. Splitting the outage into two short ones does not count, because the room would cool down in between.",
+            expert="Longest unbroken outage ≥ 600 s.",
+        ),
+        _room_limit(
+            "row-heat", "Row gives off at least 14 kW from the stop to the end",
+            "leastRowHeatW", ">=", 14000, "W",
+            standard=(
+                "P is the row's wall watts: twenty of this build under HPC "
+                "is 14.3 kW. A lighter build, or a load eased off while the "
+                "cooling is out, would ride through on less water for the "
+                "wrong reason."
+            ),
+            novice="The heat that has to go somewhere is all the electricity the twenty servers draw, about 14 kilowatts. A lighter build, or turning the work down while the cooling is off, would make less heat, which is not the point.",
+            expert="min(row × P_wall) ≥ 14 kW from the stop on.",
+        ),
+        Criterion(
+            id="row", label="Row of at least 20 servers",
+            metric="rowServers", op=">=", threshold=20, unit="servers",
+            explain_id="room-ride-through", equation=EQ_ROOM,
+            why=L(
+                standard="Fewer servers in the same room is less heat into the same air.",
+                novice="Taking servers out of the room would make less heat, so the row stays at twenty.",
+                expert="n ≥ 20.",
+            ),
+        ),
+        _room_limit(
+            "room-volume", "Room air at most 72 m³", "roomVolumeM3", "<=", 72, "m³",
+            standard="C_a = ρc_pV: a bigger room is more air to warm, which this room does not have.",
+            novice="A bigger room has more air to warm up, which buys time, but the room is the size it is.",
+            expert="V ≤ 72 m³.",
+        ),
+        _room_limit(
+            "envelope-area", "Walls and floor at most 108 m²", "envelopeM2", "<=", 108, "m²",
+            standard="The envelope's share grows with its area; 108 m² is this room's floor, ceiling and walls.",
+            novice="More wall and floor would soak up more heat, but the room has only its own floor, ceiling and four walls.",
+            expert="A_env ≤ 108 m².",
+        ),
+        _room_limit(
+            "envelope-real", "Walls that warm up", "envelopeNeverWarms", "<=", 0, "",
+            standard=(
+                "A sink that never warms is the optimistic limit, not a "
+                "material; concrete, plasterboard or none are allowed."
+            ),
+            novice="The setting where the walls never warm up is the best case, not something you can build, so it is not allowed here.",
+            expert="envelope ≠ fixed.",
+        ),
+        _room_limit(
+            "coil-water", "Coil water at most 50 L", "coilWaterL", "<=", 50, "L",
+            standard="The water inside the cooling units is set by the units; the buffer you can size is the loop.",
+            novice="The small amount of water inside the cooling units comes with them. The water you can add is in the pipes and tank, the loop.",
+            expert="coil ≤ 50 L.",
+        ),
+        Criterion(
+            id="supply-temp", label="Supply air 22 °C or warmer",
+            metric="minSupplyC", op=">=", threshold=22, unit="°C",
+            explain_id="room-ride-through", equation=EQ_ROOM,
+            why=L(
+                standard="Pre-cooling the room starts it further from the line; the supply stays at 22 °C or warmer.",
+                novice="Making the room colder before the outage would give it a head start that a real trip does not give you, so the cold air stays at 22 °C or warmer.",
+                expert="T_s ≥ 22 °C.",
+            ),
+        ),
+        _no_throttle(),
+        _stays_up(),
+        _valid_build(),
+        _full_run(1500),
+    ],
+    objective=Objective(
+        label="Loop water", metric="loopWaterM3", direction="minimize",
+        par=0.12, worst=0.5, unit="m³",
+        explain_id="room-ride-through", equation=EQ_ROOM,
+    ),
+    hints=[
+        L(standard="While the run has a cooling stop, the environment settings show two more controls: what is on the UPS and the loop's water. After 120 s watch the room air and the time to its next line in the instruments.",
+          novice="Look in the environment settings: this run has two extra controls there, what is kept running on the battery and how much cold water is in the pipes. After two minutes, watch the room's air and how long it has before the next limit.",
+          expert="Levers: room.onUps, room.loopWaterM3. Readouts: roomAirC, rideThroughS."),
+        L(standard="With only the fans on the UPS, the loop is behind stopped pumps: 0.5 m³ or 5 m³ gives the same 32.1 °C. Water the air cannot reach is not a buffer.",
+          novice="With only the fans kept running, the water in the pipes is not moving, so the air never reaches it. Half a cubic metre or five cubic metres makes no difference: the air still gets to about 32 °C.",
+          expert="Fans only: G_p = 0, peak 32.1 °C at any loop volume."),
+        L(standard="Put the fans and the pumps on the UPS, then shrink the loop until the peak sits just under 27 °C: 0.12 m³ holds at 26.9 °C, 0.1 m³ reaches 27.4 °C.",
+          novice="Keep both the fans and the pumps running on the battery. Then try smaller amounts of water: 0.12 m³ keeps the air at 26.9 °C, just under the line, while 0.1 m³ lets it reach 27.4 °C.",
+          expert="Fans + pumps: 0.12 m³ → 26.9 °C; 0.1 m³ → 27.4 °C."),
+    ],
+    start=_RIDE_START.model_dump(by_alias=True),
+)
+
+
+LABS: list[Lab] = [PSU_SWEET_SPOT, HOT_AISLE, SHARE_OR_SPARE, SEAL_OR_SUPPLY, LOSE_A_FAN,
+                   RIDE_OUT_THE_RESTART]
 LABS_BY_ID: dict[str, Lab] = {lab.id: lab for lab in LABS}
 
 
@@ -1200,6 +1452,10 @@ REFERENCE_SOLUTIONS: dict[str, Scenario] = {
         environment=Environment(recirculation_mode="aisle", supply_ratio=0.6,
                                 leak_area_m2=0.01),
         duration_s=900,
+    ),
+    "ride-out-the-restart": Scenario(
+        config=BALANCED, workload=HPC, environment=_room("fans-and-pumps", 0.12),
+        events=_OUTAGE, duration_s=1500,
     ),
 }
 
@@ -1297,6 +1553,72 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
             events=[SimEvent(at_s=10, action="set-supply-ratio", value=1.0),
                     SimEvent(at_s=60, action="set-supply-ratio", value=0.45)],
             duration_s=900),
+    },
+    "ride-out-the-restart": {
+        "zero load": Scenario(config=BALANCED, workload=_IDLE,
+                              environment=_room("fans-and-pumps", 0.05),
+                              events=_OUTAGE, duration_s=1500),
+        "no cooling stop": Scenario(config=BALANCED, workload=HPC,
+                                    environment=_room("none", 0.0), duration_s=1500),
+        "a big loop behind stopped pumps": Scenario(
+            config=BALANCED, workload=HPC, environment=_room("fans", 5.0),
+            events=_OUTAGE, duration_s=1500),
+        "a quicker restart": Scenario(
+            config=BALANCED, workload=HPC, environment=_room("fans-and-pumps", 0.05),
+            events=[SimEvent(at_s=120, action="cooling-stop"),
+                    SimEvent(at_s=420, action="cooling-start")], duration_s=1500),
+        "two short outages": Scenario(
+            config=BALANCED, workload=HPC, environment=_room("fans-and-pumps", 0.05),
+            events=[SimEvent(at_s=120, action="cooling-stop"),
+                    SimEvent(at_s=420, action="cooling-start"),
+                    SimEvent(at_s=700, action="cooling-stop"),
+                    SimEvent(at_s=1000, action="cooling-start")], duration_s=1500),
+        "stop the cooling near the end": Scenario(
+            config=BALANCED, workload=HPC, environment=_room("none", 0.0),
+            events=[SimEvent(at_s=1400, action="cooling-stop")], duration_s=1500),
+        "short run": Scenario(
+            config=BALANCED, workload=HPC, environment=_room("none", 0.0),
+            events=[SimEvent(at_s=120, action="cooling-stop")], duration_s=150),
+        "bigger coils": Scenario(
+            config=BALANCED, workload=HPC,
+            environment=_room("fans", 0.0, coil_water_l=1000),
+            events=_OUTAGE, duration_s=1500),
+        "a bigger room": Scenario(
+            config=BALANCED, workload=HPC,
+            environment=_room("fans-and-pumps", 0.0, volume_m3=2000),
+            events=_OUTAGE, duration_s=1500),
+        "walls that never warm": Scenario(
+            config=BALANCED, workload=HPC,
+            environment=_room("fans-and-pumps", 0.12, envelope="fixed"),
+            events=_OUTAGE, duration_s=1500),
+        "a shorter row": Scenario(
+            config=BALANCED, workload=HPC,
+            environment=Environment(row_servers=10, room=RoomSettings(
+                on_ups="fans-and-pumps", loop_water_m3=0.05)),
+            events=_OUTAGE, duration_s=1500),
+        "a lighter build": Scenario(
+            config=BALANCED.model_copy(update={"dimms": 8, "drives": 0, "io_card_w": 0}),
+            workload=HPC, environment=_room("fans-and-pumps", 0.11),
+            events=_OUTAGE, duration_s=1500),
+        "ease the load while the cooling is off": Scenario(
+            config=BALANCED, workload=HPC, environment=_room("fans-and-pumps", 0.1),
+            events=[_OUTAGE[0],
+                    SimEvent(at_s=121, action="set-workload",
+                             workload=HPC.model_copy(update={"cpu_pct": 90})),
+                    _OUTAGE[1],
+                    SimEvent(at_s=960, action="set-workload", workload=HPC)],
+            duration_s=1500),
+        "ease the load after the restart": Scenario(
+            config=BALANCED, workload=HPC, environment=_room("fans-and-pumps", 0.11),
+            events=[*_OUTAGE,
+                    SimEvent(at_s=721, action="set-workload",
+                             workload=HPC.model_copy(update={"cpu_pct": 70}))],
+            duration_s=1500),
+        "pre-cool the room": Scenario(
+            config=BALANCED, workload=HPC,
+            environment=Environment(inlet_c=18, room=RoomSettings(
+                on_ups="fans-and-pumps", loop_water_m3=0.05)),
+            events=_OUTAGE, duration_s=1500),
     },
     "lose-a-fan": {
         "zero load": Scenario(config=BALANCED, workload=_IDLE,

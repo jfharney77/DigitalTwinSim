@@ -214,6 +214,51 @@ class PaceResponse(CamelModel):
     constants: list[PaceConstant]
 
 
+class ScenarioInfo(CamelModel):
+    """One trace ``GET /api/join`` can serve (``?scenario=<id>``)."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What is sourced and what is not.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class PacedPlan(CamelModel):
+    """The pace the ``paced-copy`` scenario runs at (DCI-314): the pace
+    model's estimates, not measurements."""
+
+    copy_share_pct: int
+    # The largest share the floor allows.
+    cap_pct: int
+    floor_pct: int
+    # What hosts still on the prior array are served, thousands of IOPS.
+    prior_hosts_iops_thousands: float
+    copy_rate_mb_per_s: float
+    moved_tb: int
+    reduction: float
+    copy_seconds: int
+    copy_hours: float
+    copy_end_seconds: int
+    # The default trace's copy window, for comparison.
+    default_copy_hours: float
+    # How far every step after the copy moves against the default trace.
+    shift_seconds: int
+
+
+class PacedJoinResponse(CamelModel):
+    """``GET /api/join?scenario=paced-copy``: the join with the copy paced
+    from the service floor. The default answer is ``JoinResponse``."""
+
+    scenario: ScenarioInfo
+    pace: PacedPlan
+    trace: list[JoinState]
+    viz: Viz | None = None
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

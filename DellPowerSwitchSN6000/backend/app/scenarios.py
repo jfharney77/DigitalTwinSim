@@ -81,10 +81,15 @@ link an SNR margin over the FEC's design threshold, and ``twinkit.linkphy``
 carries it through PAM4 symbol errors and RS(544,514) to the corrected-symbol
 count, the correction histogram, the uncorrectable codewords, the frame loss
 ratio and the go-back-N goodput. The margins are chosen (illustrative); what
-follows from them is the model. The port is modelled as eight 100 Gb/s PAM4
-lanes, the case the model is confirmed for; Spectrum-6 runs 200 Gb/s lanes,
-which the model does not cover, so the counts are of the right kind and
-order, not a reading from an SN6000. Rates and times are illustrative. The
+follows from them is the model. The port is modelled as four 200 Gb/s PAM4
+lanes, as NVIDIA's SN6000 hardware manual lists it, under RS(544,514) alone
+(``linkphy.LANE_200G``, IEEE P802.3dj's RS-only mode, read 2026-12-26; the
+manual names no FEC mode, so that part is assumed). Until 2026-12-26 it was eight 100 Gb/s
+lanes; under independent errors the two give the same port counts to the
+last digit (each 200 Gb/s lane carries twice the codewords at the same
+per-codeword odds), and ``tests/test_gray_link.py`` holds that. The counts
+are of the right kind and order, not a reading from an SN6000. Rates and
+times are illustrative. The
 ordering is the content. PhysicsFabric's gray-failure margin is the same
 lesson with a dial on it.
 """
@@ -174,12 +179,14 @@ GRAY_LINK_SOURCES = [
 
 # --- The sick link's physics (DCI-033) ----------------------------------------
 #
-# One 800 Gb/s port, modelled as eight 100 Gb/s PAM4 lanes at one margin, each
-# under RS(544,514) (twinkit.linkphy.LANE_100G and KP4). A 4 KiB RoCE frame
-# with headers (4,158 bytes, seven codewords) and 122 frames in flight are the
-# model's own defaults; go-back-N is the retransmission mode assumed.
-PORT_LANES = 8
+# One 800 Gb/s port, modelled as four 200 Gb/s PAM4 lanes at one margin, each
+# under RS(544,514) alone (twinkit.linkphy.LANE_200G and KP4; Spectrum-6 runs
+# 200 Gb/s lanes). A 4 KiB RoCE frame with headers (4,158 bytes, seven
+# codewords) and 122 frames in flight are the model's own defaults; go-back-N
+# is the retransmission mode assumed.
+LANE = linkphy.LANE_200G
 PORT_GBPS = 800
+PORT_LANES = linkphy.lanes_per_port(PORT_GBPS, LANE)
 FRAME_BYTES = 4158
 WINDOW_FRAMES = 122.0
 
@@ -192,7 +199,7 @@ MARGIN_GRAY_DB = -1.25     # inside the cliff: one frame in ~180 fails
 
 def _health(margin_db: float) -> linkphy.LinkHealth:
     return linkphy.link_health(
-        margin_db, frame_bytes=FRAME_BYTES, window_frames=WINDOW_FRAMES
+        margin_db, LANE, frame_bytes=FRAME_BYTES, window_frames=WINDOW_FRAMES
     )
 
 

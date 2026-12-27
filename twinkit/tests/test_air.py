@@ -266,12 +266,24 @@ def test_no_backend_types_a_new_air_density():
         f"{f.component}/backend/app/{f.file}:{f.line} {f.name} = {f.value}" for f in bad)
     # An allow-list row for a literal that is gone is a hole for a new one.
     assert {(f.component, f.file, f.name) for f in found} == set(audit.ALLOWED)
-    # The six sites the catalog item names are all seen.
+    # All six sites the catalog item names now name twinkit.air's
+    # constant-mode figure (2026-12-26) and are read as adopters.
     seen = {(f.component, f.name) for f in found}
-    assert {("DellPowerEdgeR760Thermal", "air_density_sl"), ("PhysicsXR", "air_density_sl"),
-            ("PhysicsMX7000", "air_density"), ("DellIDRAC", "air_density"),
-            ("DellPowerEdgeR6725", "RHO_AIR"),
-            ("DellAlienwareArea51", "AIR_W_PER_CFM_K")} <= seen
+    assert ("DellPowerEdgeR760Thermal", "air_density_sl") not in seen
+    readers = {component for component, _ in audit.readers()}
+    assert {"PhysicsXR", "PhysicsMX7000", "DellIDRAC", "DellPowerEdgeR6725",
+            "DellAlienwareArea51", "DellPowerEdgeR760Thermal"} <= readers
+
+
+def test_the_constant_mode_is_twinkits_and_bit_for_bit():
+    """What the twins typed, named once: 1.2, 0.09, and the products they
+    folded it into, all identical as floats."""
+    assert air.CONSTANT_DENSITY == 1.2 and air.CONSTANT_LAPSE_PER_KM == 0.09
+    assert air.CONSTANT_DENSITY * air.CP_AIR == 1.2 * 1005 == 1206.0
+    assert air.CONSTANT_DENSITY * air.CP_AIR * 0.000471947 == 1.2 * 1005 * 0.000471947
+    for h in (0, 900, 1609, 2500, 3000):
+        assert air.constant_density(h) == 1.2 * (1.0 - 0.09 * h / 1000.0)
+    assert abs(air.CONSTANT_DENSITY / air.density(0.0, 20.0) - 1) < 0.0035
 
 
 @pytest.mark.parametrize("source,kind", [

@@ -330,6 +330,36 @@
       "file": "presets.py",
       "contains": "hottest sled",
       "reason": "An Explain panel's input name: the hottest_slot readout. The controller's choice is claimed on the map and in the narration."
+    },
+    {
+      "component": "DellExascale",
+      "file": "tour.py",
+      "contains": "answering it would set the speed",
+      "reason": "'Set the speed' means the metadata lookups would limit throughput; it names no fan, part or temperature, and the tour orders nothing on a trace. Added 2026-12-26."
+    },
+    {
+      "component": "DellPowerEdgeXE8545",
+      "file": "tour.py",
+      "contains": "What is the warmest room Dell supports the 80 GB version in",
+      "reason": "A tour question about Dell's ambient rating for the 80 GB build; nothing in a run is ranked. The answer is checked by the tour question's own test. Added 2026-12-26."
+    },
+    {
+      "component": "DellPowerSwitchZ9432F",
+      "file": "anatomy.py",
+      "contains": "so those optics get the coolest air",
+      "reason": "Restates the airflow condition Dell attaches to its high-power optics (I/O-to-PSU airflow, intake at the port end); the twin's trace paints no region temperatures, so there is no run to rank. Added 2026-12-26."
+    },
+    {
+      "component": "DellPowerSwitchZ9432F",
+      "file": "anatomy.py",
+      "contains": "the optics get the coolest air in the chassis",
+      "reason": "Same Dell airflow condition as the overview's sentence, on the port-face region; the trace paints no region temperatures. Added 2026-12-26."
+    },
+    {
+      "component": "PhysicsFabric",
+      "file": "presets.py",
+      "contains": "Why did the hottest wire not cool",
+      "reason": "'Hottest' is the most loaded wire, a figure of speech for utilisation, not a temperature; the trace has no thermal model. The 8.344-flow worst wire with and without the LAG is pinned in PhysicsFabric/backend/tests/test_polarization.py. Added 2026-12-26."
     }
   ]
 }

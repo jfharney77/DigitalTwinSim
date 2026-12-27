@@ -51,10 +51,13 @@ export interface ServerConfig {
   // The fan wall (DCI-298): absent means the linear rule.
   airflowModel?: AirflowModel;
   fanBackflow?: FanBackflow;
+  // DCI-298 §5: absent means one speed for every fan.
+  fanZoning?: FanZoning;
 }
 
 export type AirflowModel = "linear" | "network";
 export type FanBackflow = "stopped" | "flap";
+export type FanZoning = "common" | "zone-first";
 
 export interface Workload {
   cpuPct: number;
@@ -75,6 +78,8 @@ export interface Environment {
   copperRateAMonth?: number;
   chemFilterEff?: number;
   poweredFraction?: number;
+  // Air density (DCI-320): absent means the constant 1.2 kg/m³ less 9% per km.
+  airModel?: "constant" | "ideal-gas";
 }
 
 export type EventAction =
@@ -171,6 +176,10 @@ export interface SimState {
   zoneCfm?: Record<string, number>;
   backflowCfm?: number;
   nearZoneShortfallPct?: number;
+  // Zone-first fan control only: each duct's fan speed, and the part its
+  // loop watches.
+  zoneRpmPct?: Record<string, number>;
+  zoneTempC?: Record<string, number>;
   // Site-air model only (DCI-288).
   boardRhPct?: number;
   dewPointC?: number | null;

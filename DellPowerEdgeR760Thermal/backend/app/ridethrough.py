@@ -2,8 +2,10 @@
 of heat capacity, and how long each buffer holds the inlets under a line.
 
 Pure, like the engine: it runs the engine and ``twinkit.roomthermal`` and
-does arithmetic on the results. ``POST /api/ridethrough`` serves it;
-``/api/simulate`` is untouched, and the engine never reads the room.
+does arithmetic on the results. ``POST /api/ridethrough`` serves it. The
+engine ticks the same room itself only in a run with a ``cooling-stop``
+event; this route models the outage from the room's settings instead and
+takes those events out of the scenario it runs.
 
 The row's heat is the engine's own: the wall watts of this server at the
 moment the cooling stops, times ``row_servers`` (every wall watt, supply
@@ -15,8 +17,8 @@ The servers answer back. As the room warms, their fans speed up and draw
 more, they may throttle, and at the inlet limit they power off. So the room
 and the engine are run in turn: the room's air becomes timed ``set-inlet``
 events, the engine's wall watts become the room's heat, twice over, and the
-last change in the air is reported as the residual. The engine is not
-changed and the room is not inside its tick.
+last change in the air is reported as the residual. The engine's own room
+(``tests/test_room_events.py``) agrees with this coupling to 0.05 K.
 
 Derivation, the three independent routes to each number and the deviations
 from the catalog spec: ``spec_room_ride_through.md``.
@@ -26,11 +28,19 @@ from __future__ import annotations
 
 import math
 
-from twinkit import fluids, roomthermal as rt
+from twinkit import roomthermal as rt
 
 from .constants import value as C
 from .engine import DT, simulate
 from .leveling import L
+from .room import (  # noqa: F401  (re-exported: the tests and the tool's check read them here)
+    WATER_AT_C,
+    build_room,
+    lines,
+    outage_plant,
+    racks_for,
+    restart_plant,
+)
 from .room_constants import ROOM_CONSTANTS, room_value as R
 from .models import (
     RideThroughVariant,
@@ -43,6 +53,10 @@ from .models import (
     Scenario,
     SimEvent,
 )
+
+#: The engine's own outage events. The route models the outage from the
+#: room's settings, so it takes them out of the scenario it runs.
+ROOM_EVENTS = ("cooling-stop", "cooling-start")
 
 VARIANTS = ("none", "fans", "fans-and-pumps")
 
@@ -58,9 +72,6 @@ COUPLING_TOLERANCE_K = 0.05
 UNBROKEN_DT = 2.0
 UNBROKEN_MAX_S = 8 * 3600.0
 SWEEP_DT = 5.0
-#: The chilled water's properties are read at this temperature, °C: the
-#: coldest row ``twinkit.fluids`` has for water, and about where a coil runs.
-WATER_AT_C = 10.0
 
 NOTE = L(
     novice=(
@@ -103,69 +114,8 @@ NOTE = L(
 )
 
 
-def lines() -> list[RoomLine]:
-    return [
-        RoomLine(id="recommended", label="ASHRAE recommended",
-                 temp_c=C("ashrae_a2_recommended_c")),
-        RoomLine(id="a1", label="ASHRAE A1 allowable", temp_c=R("room_a1_allowable_c")),
-        RoomLine(id="a2", label="ASHRAE A2 allowable", temp_c=C("ashrae_a2_allowable_c")),
-        RoomLine(id="shutdown", label="inlet power-off (estimate)",
-                 temp_c=C("inlet_shutdown_c")),
-    ]
-
-
 def settings_of(scenario: Scenario) -> RoomSettings:
     return scenario.environment.room or RoomSettings()
-
-
-def _envelope(kind: str, area_m2: float, film: float) -> rt.Envelope:
-    if kind == "none" or area_m2 <= 0:
-        return rt.NO_ENVELOPE
-    if kind == "fixed":
-        return rt.Envelope("fixed", area_m2, film)
-    cells = int(R("room_slab_cells"))
-    if kind == "gypsum":
-        # A thin board: a sixth of the layers keeps each about 2 mm.
-        return rt.Envelope("slab", area_m2, film, R("room_gypsum_k"),
-                           R("room_gypsum_rho"), R("room_gypsum_c"),
-                           R("room_gypsum_thickness_m"), max(1, cells // 6))
-    return rt.Envelope("slab", area_m2, film, R("room_concrete_k"),
-                       R("room_concrete_rho"), R("room_concrete_c"),
-                       R("room_concrete_thickness_m"), cells)
-
-
-def racks_for(row_servers: int) -> int:
-    return max(1, math.ceil(row_servers / C("aisle_row_servers")))
-
-
-def build_room(settings: RoomSettings, row_servers: int, row_heat_w: float,
-               altitude_m: float = 0.0, *, envelope: str | None = None,
-               scale: dict[str, float] | None = None) -> rt.Room:
-    """The room for these settings. ``scale`` multiplies named estimates
-    (the sensitivity sweep); ``envelope`` overrides the settings' kind."""
-    k = scale or {}
-    density = C("air_density_sl") * (
-        1.0 - C("altitude_density_per_km") * altitude_m / 1000.0)
-    water = fluids.rho_cp(fluids.WATER, WATER_AT_C) * 1000.0      # J/(m³·K)
-    metal = (row_servers * R("room_server_metal_kj_per_k")
-             + racks_for(row_servers) * R("room_rack_kj_per_k")) * 1000.0
-    heat = max(row_heat_w, 1.0)
-    return rt.Room(
-        air_j_per_k=density * C("air_cp") * settings.volume_m3 * k.get("volume", 1.0),
-        metal_j_per_k=metal * k.get("metal", 1.0),
-        metal_w_per_k=row_servers * R("room_server_coupling_w_per_k") * k.get("coupling", 1.0),
-        coil_j_per_k=settings.coil_water_l / 1000.0 * water * k.get("coil", 1.0),
-        loop_j_per_k=settings.loop_water_m3 * water * k.get("loop", 1.0),
-        coil_w_per_k=heat / (R("room_coil_approach_k") * k.get("coil_approach", 1.0)),
-        pump_w_per_k=heat / (R("room_loop_approach_k") * k.get("loop_approach", 1.0)),
-        envelope=_envelope(envelope or settings.envelope, settings.envelope_m2,
-                           R("room_film_w_m2k") * k.get("film", 1.0)),
-    )
-
-
-def outage_plant(on_ups: str) -> rt.Plant:
-    return rt.Plant(fans=on_ups != "none", pumps=on_ups == "fans-and-pumps",
-                    chiller_w=0.0)
 
 
 def run_room(room: rt.Room, supply_c: float, heat_w: list[float], on_ups: str,
@@ -175,8 +125,6 @@ def run_room(room: rt.Room, supply_c: float, heat_w: list[float], on_ups: str,
     state for the heat at the stop; after it, the buffers take it."""
     design = heat_w[min(stop_at, len(heat_w) - 1)]
     start = rt.steady(room, supply_c, design)
-    available = R("room_chiller_capacity_ratio") * design
-    ramp = R("room_chiller_ramp_s")
     outage = outage_plant(on_ups)
     out: list[rt.State] = []
     state = start
@@ -186,9 +134,7 @@ def run_room(room: rt.Room, supply_c: float, heat_w: list[float], on_ups: str,
         if t < stop_at:
             continue
         if restart_at is not None and t >= restart_at:
-            back = available * -math.expm1(-(t - restart_at) / ramp)
-            hold = rt.chiller_hold_w(state, room, True, start.loop_c, back, dt)
-            plant = rt.Plant(True, True, hold)
+            plant = restart_plant(state, room, start, design, t - restart_at, dt)
         else:
             plant = outage
         state = rt.step(state, p, plant, room, dt)
@@ -429,7 +375,8 @@ def compute(scenario: Scenario) -> dict:
     settings = settings_of(scenario)
     env = scenario.environment
     bare = scenario.model_copy(update={
-        "environment": env.model_copy(update={"room": None})})
+        "environment": env.model_copy(update={"room": None}),
+        "events": [e for e in scenario.events if e.action not in ROOM_EVENTS]})
     base_trace, _, _ = simulate(bare)
     n = env.row_servers
     base_heat = [s.ac_power_w * n for s in base_trace]

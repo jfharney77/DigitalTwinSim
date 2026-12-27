@@ -12,6 +12,12 @@ lists no power supply. The two supplies, the processor list and the card list
 are quoted from the catalog item's reading of a reseller's copy of Dell's data
 sheet; Intel's 182 W turbo figure is quoted from its reading of intel.com,
 whose address redirected to a different processor today.
+
+Since 2026-12-26 the machine also lives where the catalog item wanted it:
+``DellProMaxTowerT2`` serves it on ``GET /api/t1`` (``app/t1.py`` there), with
+the turbo clamp the owner asked for as an opt-in (``?enforce=true``). This row
+is kept, unchanged, so every PhysicsClient answer stays byte-identical; this
+simulator's engine still does not clamp the turbo.
 """
 
 from __future__ import annotations

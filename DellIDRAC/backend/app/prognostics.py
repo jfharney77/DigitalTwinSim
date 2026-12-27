@@ -34,7 +34,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from twinkit import eightyplus
+from twinkit import air, eightyplus
 
 
 class Constant(NamedTuple):
@@ -51,7 +51,7 @@ CONSTANTS: dict[str, Constant] = {
     "fan_pmax_w": Constant(15, "W per fan at 100% duty", f"{_R760T} (fan_pmax_std_w, an estimate there)"),
     "fan_cfm": Constant(22, "CFM per fan at 100% duty", f"{_R760T} (fan_cfm_std, an estimate there)"),
     "air_cp": Constant(1005, "J/(kg K)", f"{_R760T} (air_cp, physical constant)"),
-    "air_density": Constant(1.2, "kg/m3", f"{_R760T} (air_density_sl, sea level, about 20 C)"),
+    "air_density": Constant(air.CONSTANT_DENSITY, "kg/m3", f"{_R760T} (air_density_sl, sea level, about 20 C)"),
     "cfm_to_m3s": Constant(0.000472, "(m3/s)/CFM", f"{_R760T} (cfm_to_m3s, unit conversion)"),
     "psu_trip_fraction": Constant(1.05, "x one supply's rating", f"{_R760T} (psu_overcurrent_trip_fraction, an estimate there)"),
     "psu_trip_seconds": Constant(30, "s", f"{_R760T} (psu_overcurrent_trip_seconds, an estimate there)"),

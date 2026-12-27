@@ -431,3 +431,196 @@ def cluster_durability(
         "drive_share": shares["drive"],
         "dominant": max(shares, key=lambda k: shares[k]),
     }
+
+
+# --- Node outages that end with the node back (DCI-008, 2026-12-26) -------------
+#
+# ``node_chain`` treats every node failure as permanent: the node's data is
+# reprotected onto the others. An outage can also end: a
+# node reboots, or a part is swapped, and it comes back with its drives and
+# their data. ``node_chain_transient`` adds those outages as a third count, so
+# the two kinds can be priced side by side. With no transient outages it is
+# ``node_chain`` exactly (the tests hold it to that).
+
+
+def node_chain_transient(
+    *, nodes: int, drives_per_node: int, units_per_node: int, parity: int,
+    lam_node: float, lam_transient: float, lam_drive: float,
+    mu_node: float, mu_return: float, mu_drive: float,
+    p_ure_node: float = 0.0, p_ure_drive: float = 0.0,
+    drive_limit: int | None = None, stress: float = 1.0,
+    max_out: int | None = None,
+) -> Rates:
+    """``node_chain`` with a second kind of node outage, one that ends.
+
+    State ``(a, c, b)``: ``a`` nodes failed for good, ``c`` nodes out for a
+    while (rebooting, waiting for a part), ``b`` drives failed. Units a
+    stripe has lost for good: ``u*a + b``; units it cannot read right now:
+    ``u*(a + c) + b``. The rules, and which way each leans:
+
+    * Loss is only ever permanent units beyond parity (``u*a + b > m``, or
+      ``b`` beyond the drive limit). A stripe that cannot be read while a
+      node is out is unavailable, not lost: when the node returns, so do its
+      units.
+    * An outage ends at ``mu_return`` per node out, and needs no reprotect.
+    * A reprotect runs only while every stripe can still be read
+      (``u*(a + c) + b <= m``); otherwise it waits for a node to come back.
+    * The URE term applies as in ``node_chain``, only to a reprotect with no
+      parity left and nothing temporarily out: a sector that cannot be read
+      while a node is out can be rebuilt once it returns.
+    * At most ``max_out`` nodes are out at once (default ``m // u + 1``,
+      enough to make every stripe unreadable); a further outage while that
+      many are out is not modelled. Slightly optimistic, at order
+      ``(lam_transient / mu_return)^(max_out + 1)``.
+    * A node that is out still ages: its drives can fail, and it can turn
+      out to be lost for good (``(a, c, b) -> (a+1, c-1, b)``). A drive that
+      fails on a node already out is counted once more against parity,
+      which is pessimistic.
+    * ``stress`` multiplies every failure rate once anything is down.
+    """
+    u, m = units_per_node, parity
+    limit = m if drive_limit is None else drive_limit
+    if nodes < 1 or drives_per_node < 1 or u < 1 or m < 0 or not 0 <= limit <= m \
+            or nodes * drives_per_node <= limit:
+        raise ValueError(
+            f"bad layout: nodes={nodes} drives_per_node={drives_per_node} "
+            f"units_per_node={u} parity={m} drive_limit={limit}")
+    cap = (m // u + 1) if max_out is None else max_out
+    if lam_transient <= 0.0:
+        cap = 0
+
+    def ok(a: int, c: int, b: int) -> bool:
+        return a + c < nodes and u * a + b <= m and b <= limit and 0 <= c <= cap
+
+    rates: Rates = {}
+    for a in range(m // u + 1):
+        for c in range(cap + 1):
+            for b in range(limit + 1):
+                if not ok(a, c, b):
+                    continue
+                out: dict[object, float] = {}
+                s = stress if a + b + c >= 1 else 1.0
+
+                def add(t: object, r: float) -> None:
+                    if r > 0.0:
+                        out[t] = out.get(t, 0.0) + r
+
+                up = nodes - a - c
+                with_drive = min(b, up)
+                add((a + 1, c, b - 1) if ok(a + 1, c, b - 1) else LOSS_NODE,
+                    with_drive * lam_node * s)
+                add((a + 1, c, b) if ok(a + 1, c, b) else LOSS_NODE,
+                    (up - with_drive) * lam_node * s)
+                # A node that is out can still turn out to be lost for good.
+                add((a + 1, c - 1, b) if ok(a + 1, c - 1, b) else LOSS_NODE,
+                    c * lam_node * s)
+                if c < cap and a + c + 1 < nodes:
+                    add((a, c + 1, b), up * lam_transient * s)
+                # Drives fail on every node not lost for good, out or up.
+                add((a, c, b + 1) if ok(a, c, b + 1) else LOSS_DRIVE,
+                    max(0, (nodes - a) * drives_per_node - b) * lam_drive * s)
+                if c >= 1:
+                    add((a, c - 1, b), c * mu_return)
+                readable = u * (a + c) + b <= m
+                critical = c == 0 and u * a + b == m
+                if readable:
+                    for gone, mu, p, back in (
+                        (a, mu_node, p_ure_node, (a - 1, c, b)),
+                        (b, mu_drive, p_ure_drive, (a, c, b - 1)),
+                    ):
+                        if gone < 1:
+                            continue
+                        p = p if critical else 0.0
+                        if p < 1.0:
+                            add(back, mu * (1.0 - p))
+                        if p > 0.0:
+                            add(LOSS_URE, mu * p)
+                rates[(a, c, b)] = out
+    return rates
+
+
+def unavailable_share(rates: Rates, *, units_per_node: int, parity: int,
+                      start: object = (0, 0, 0)) -> float:
+    """Long-run share of time some stripe cannot be read, on the way to loss.
+
+    Of the expected time before absorption, the share spent in states
+    ``(a, c, b)`` with ``u*(a + c) + b > m``: the cluster is up, but some
+    files wait for a node to come back. Computed by solving the chain twice,
+    once as it is and once with the unreadable states' holding time counted
+    as zero, so it shares ``absorb`` and its exactness.
+    """
+    u, m = units_per_node, parity
+    total, _ = absorb(rates, start)
+    if not math.isfinite(total) or total <= 0.0:
+        return 0.0
+    # Expected time in the readable states: make each unreadable state pass
+    # straight on by scaling its rates up enormously, which leaves the jump
+    # probabilities unchanged and its holding time negligible.
+    fast: Rates = {}
+    for s, out in rates.items():
+        a, c, b = s  # type: ignore[misc]
+        k = 1e30 if u * (a + c) + b > m else 1.0
+        fast[s] = {t: r * k for t, r in out.items()}
+    readable, _ = absorb(fast, start)
+    return max(0.0, 1.0 - readable / total)
+
+
+def transient_cluster_durability(
+    *, nodes: int, drives_per_node: int, units_per_node: int, parity: int,
+    data_units: int, drive_tb: float, fill: float,
+    afr_drive: float, afr_node: float, permanent_share: float,
+    return_hours: float, bits_per_error: float,
+    drive_repair_hours: float, node_repair_hours: float,
+    drive_limit: int | None = None, stress: float = 1.0,
+) -> dict[str, float | str] | None:
+    """``cluster_durability`` with node outages split into two kinds.
+
+    ``afr_node`` is every node outage a year; ``permanent_share`` of them
+    need the node's data reprotected, the rest end after ``return_hours``
+    with the node back. ``permanent_share = 1`` gives ``cluster_durability``'s
+    answer. Times are in years.
+    """
+    if not 0.0 <= permanent_share <= 1.0 or return_hours <= 0.0:
+        return None
+    lam_d = failure_rate_per_hour(afr_drive)
+    lam_all = failure_rate_per_hour(afr_node)
+    lam_p = lam_all * permanent_share
+    lam_t = lam_all - lam_p if permanent_share < 1.0 else 0.0
+    if (lam_d <= 0.0 and lam_p <= 0.0) or drive_repair_hours <= 0.0 \
+            or node_repair_hours <= 0.0 or data_units < 1:
+        return None
+    drive_bits = drive_tb * 1e12 * 8.0 * fill
+    node_bits = drive_bits * drives_per_node
+    p_drive = ure_probability(drive_bits * data_units, bits_per_error)
+    p_node = ure_probability(node_bits * data_units / units_per_node, bits_per_error)
+
+    def build(pn: float, pd: float, s: float) -> Rates:
+        return node_chain_transient(
+            nodes=nodes, drives_per_node=drives_per_node,
+            units_per_node=units_per_node, parity=parity,
+            lam_node=lam_p, lam_transient=lam_t, lam_drive=lam_d,
+            mu_node=1.0 / node_repair_hours, mu_return=1.0 / return_hours,
+            mu_drive=1.0 / drive_repair_hours,
+            p_ure_node=pn, p_ure_drive=pd, drive_limit=drive_limit, stress=s)
+
+    start = (0, 0, 0)
+    chain = build(p_node, p_drive, 1.0)
+    hours, split = absorb(chain, start)
+    hours_no_ure, _ = absorb(build(0.0, 0.0, 1.0), start)
+    hours_stressed, _ = absorb(build(p_node, p_drive, stress), start)
+    shares = {
+        "ure": split.get(LOSS_URE, 0.0),
+        "node": split.get(LOSS_NODE, 0.0),
+        "drive": split.get(LOSS_DRIVE, 0.0),
+    }
+    return {
+        "mttdl_years": hours / HOURS_PER_YEAR,
+        "mttdl_years_no_ure": hours_no_ure / HOURS_PER_YEAR,
+        "mttdl_years_correlated": hours_stressed / HOURS_PER_YEAR,
+        "unavailable_share": unavailable_share(
+            chain, units_per_node=units_per_node, parity=parity, start=start),
+        "ure_share": shares["ure"],
+        "node_share": shares["node"],
+        "drive_share": shares["drive"],
+        "dominant": max(shares, key=lambda k: shares[k]),
+    }

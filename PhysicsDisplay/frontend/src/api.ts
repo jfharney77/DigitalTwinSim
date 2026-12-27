@@ -10,6 +10,7 @@ import type {
   HdrWindow,
   ModelPreset,
   PanelMap,
+  ResponseMatrix,
   Scenario,
   SimResponse,
   ViewingResponse,
@@ -90,5 +91,12 @@ export async function fetchContrast(): Promise<ContrastResponse> {
 export async function fetchViewing(): Promise<ViewingResponse> {
   const r = await apiFetch(`${BASE}/viewing`);
   if (!r.ok) throw new Error(`viewing ${r.status}`);
+  return r.json();
+}
+
+// DCI-313: the VA class's response matrix in Dell's three settings.
+export async function fetchResponse(): Promise<ResponseMatrix> {
+  const r = await apiFetch(url("/response"));
+  if (!r.ok) throw new Error(`response ${r.status}`);
   return r.json();
 }

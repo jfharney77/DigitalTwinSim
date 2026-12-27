@@ -311,14 +311,17 @@
         ".drive-health .health-grid",
         ".health-policies tbody tr",
         ".health-decisions tbody tr",
-        ".health-exposure tbody tr"
+        ".health-exposure tbody tr",
+        ".health-backtest[data-quarter='Q3 2026'] .health-backtest-table tr[data-row='split']"
       ],
       "text": [
         "Which drives to retire before they fail",
         "from 0.39% to 22.6%",
         "only automatically",
         "Durability is not the reason",
-        "SmartFail starts day 13"
+        "SmartFail starts day 13",
+        "Checked against Backblaze's data",
+        "363,169 drives"
       ],
       "play": {
         "click": ".health-day .sweep-buttons button:text-is('20')",

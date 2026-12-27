@@ -53,8 +53,9 @@ drives on four different nodes; Dell states three, so the twin caps drives at
 three (`drive_limit`). The `u` for +4d:1n and +4d:2n is not stated in the
 paper; it is the reading that matches the table.
 
-The mirroring policies (2x to 8x) are not priced. Small files are mirrored
-under every policy: see "File size" below.
+The mirroring policies (2x to 8x) are priced on `/api/durability` ("Mirroring,
+neighborhoods and outages that end" below). Small files are mirrored under
+every policy: see "File size" below.
 
 **Stripe width.** A stripe spreads `u` units over each node, so it has
 `u·nodes − m` data units, capped at 16 (an estimate: the white paper says a
@@ -242,13 +243,143 @@ Dell: https://www.dell.com/en-us/infohub/articles/high-availability-and-data-pro
 seven-node minimum, the +2d:1n default, the parallel reprotect, and the
 5,000-year aim.
 
+## Mirroring, neighborhoods and outages that end
+
+Added 2026-12-26 (DCI-008, second pass). `GET`/`POST /api/durability`,
+`backend/app/durability_views.py`, the "Mirroring, neighborhoods and outages
+that end" card on `#protection`. A route of its own: `/api/protection` answers
+byte for byte as before, at every level. Its query is the explorer's
+pool plus `nodeStyle` (`stand-alone`, the default, since the twin draws F600
+nodes; or `chassis`), `permanentSharePct` (10) and `returnHours` (24).
+
+**Sources, read 2026-12-26.** Dell's Info Hub and delltechnologies.com
+returned 403 to curl and to a headless browser today, so nothing below was
+re-read from a Dell page. Four posts on Nick Trimbee's blog (a Dell
+engineer's own site, not a Dell page) were opened:
+
+- "OneFS Protection Overhead": the protection table, now including "2x to
+  8x: Mirrored over 2 to 8 nodes, depending on configuration"; beyond the
+  protection level OneFS "will re-protect everything possible and report
+  errors on the individual files affected"; neighborhoods are "fault domains
+  within a node pool".
+- "OneFS Neighborhoods": each file is "fully contained within a single disk
+  pool"; neighborhood sizes (stand-alone smallest 3, ideal 20, maximum 39;
+  chassis smallest 4, ideal 10, maximum 19), the split at the 40th and 20th
+  node, the growth patterns, partner nodes in different neighborhoods from
+  20 nodes, each node of a chassis in its own neighborhood at 40.
+- "PowerScale H and A-series Journal Mirroring and Hardware Resilience": after
+  a persistent reset the node reboots and "the journal is marked as intact
+  and no further repair action is needed".
+- "OneFS FlexProtect": FlexProtect repairs smartfailed and dead devices; a
+  "temporarily unavailable device" is a separate case.
+
+**Mirroring.** `k`x is `node_chain` with `u = 1`, `m = k − 1` and one data
+unit, so a reprotect reads one unit per unit it rebuilds. "k copies on k
+nodes survive k − 1 drives or nodes" is the twin's reading of the blog's
+one line. Needs `k` nodes. Without the URE term 3x and +2n are the same
+chain on six nodes (pinned); with it, 3x does better, because +2n's
+reprotect reads four units for each one it rebuilds. On the default pool:
+
+| Policy | MTTDL, URE ceiling to none | Usable |
+|---|---|---|
+| 2x | about 10 to 500 years | 50 % |
+| 3x | about 10,000 to 900,000 years | 33 % |
+| 4x | about 2 × 10^7 to 2 × 10^9 years | 25 % |
+
+**Neighborhoods.** `neighborhoods(nodes, style)`: stand-alone pools are one
+neighborhood to 39 nodes, then twenty to a neighborhood with the last one
+growing; chassis pools are one to 19, two grown evenly from 20 to 39 (the
+blog's own pattern ends "(19, 20)", one over its stated maximum; the twin
+follows the pattern), four of ten at 40. The page stops at 40 nodes, so no
+rule past it is encoded. Each neighborhood is priced as its own chain, on
+its own nodes, with its own stripe width (`min(u·n − m, 16)`) and with
+reprotect work shared only by its own drives (each file lives in one disk
+pool). Neighborhoods fail independently, so loss rates add:
+`1/MTTDL = Σ 1/MTTDL_i`. Below the split the answer equals the one-group
+figure (pinned). Above it, splitting always helps without the URE term
+(pinned at 40 nodes); with the URE ceiling, policies where one node takes all
+the parity stay URE-bound either way (40 chassis nodes, +2d:1n: about one
+year both ways). A chassis failure, which takes up to four nodes of one
+neighborhood below 20 nodes, two from 20 and one at 40, is stated in words
+and not priced.
+
+**Outages that end.** `twinkit.durability.node_chain_transient`, state
+`(a, c, b)`: nodes lost for good, nodes out for a while, failed drives.
+
+    (a, c, b) → (a+1, c, b) / (a+1, c, b−1)   lost for good, as node_chain, from nodes up
+    (a, c, b) → (a+1, c−1, b)                 a node that is out turns out lost, c·λp
+    (a, c, b) → (a, c+1, b)                   an outage that will end, (nodes − a − c)·λt
+    (a, c, b) → (a, c, b+1)                   a drive on any node not lost, ((nodes − a)·D − b)·λd
+    (a, c, b) → (a, c−1, b)                   a node comes back, c·μr
+    reprotects as node_chain, only while u(a+c) + b ≤ m
+    URE loss only when c = 0 and u·a + b = m
+    loss only when u·a + b > m or b > drive limit
+
+`λp + λt` is the explorer's node rate (2 %/yr); `permanentSharePct` splits
+it. A stripe that cannot be read while a node is out is unavailable, not
+lost (the blog: beyond its protection level OneFS reports errors on the
+files affected; a node back from a reset needs "no further repair action").
+At most `m//u + 1` nodes are out at once; one more outage then is dropped,
+which is optimistic at order `(λt/μr)^(m//u+2)`. The page also reports the
+expected hours a year in which some stripe cannot be read
+(`unavailable_share`, computed with `absorb` by making the unreadable
+states instantaneous and differencing).
+
+What it does to the default pool (one significant figure, as the page):
+
+| Policy | Every outage permanent | 10 % permanent, back in 24 h |
+|---|---|---|
+| +1n | 3 to 500 years | 5 to 1,000 |
+| +2d:1n | 9 to 800 | 90 to 8,000 |
+| +2n | 4,000 to 900,000 | 20,000 to 5,000,000 |
+| +3d:1n1d | 2,000 to 10,000 | 30,000 to 1,000,000 |
+| +4d:2n | 20,000 to 1,000,000 | 2,000,000 to 200,000,000 |
+
+So for Dell's default the 5,000-year aim falls inside the bracket only once
+most outages end, and then only at the "no unreadable sectors" end. With
+the datasheet ceiling as a rate, +2d:1n stays URE-bound: one node lost for
+good spends all its parity, and the reprotect then reads about 2 × 10^15 bits
+with none left. The two inputs are estimates with no published figure.
+
+**When outages that end are worse.** An outage longer than a reprotect
+leaves stripes short of parity for longer and stalls the drive reprotects
+behind it, so with long outages the "ends" model can come out below the
+permanent one (pinned: +1n on three one-drive nodes with three-week outages,
+and +1n on the default pool with half the outages lasting 30 days). It needs
+an outage much longer than a reprotect: at the slider's 168 hours, with a
+tenth permanent, every policy on the default pool still comes out ahead. The
+page says "can" beside the sliders for that reason.
+
+**How it was verified.**
+
+- `twinkit/tests/test_durability.py`: with no outages that end the chain is
+  `node_chain` transition by transition, absorption split included
+  (property test); exact rational solve over random layouts; a seeded
+  random walk (20,000 walks, mean within 3 %, each loss path within 1.5
+  points); one layout by hand, every transition pinned; the URE term never
+  helps; splitting the rate lands between "all permanent" and "outages left
+  out" when nodes come back no slower than a reprotect and without the URE
+  term (with it, a stalled reprotect that was bound to meet a bad sector
+  delays the loss, the same effect that lets a slower rebuild raise MTTDL);
+  the inversion above.
+- `tools/onefs_durability_check.py`, a second implementation sharing no
+  code: it places every node and drive of one configuration and adds each
+  one's events, solves `(−Q)t = 1` over the rationals, prices the default
+  pool from first principles, and re-grows the neighborhoods one node at a
+  time from the blog's patterns. `backend/tests/test_durability_views.py`
+  holds the two to 1e-9 on ten cases (four small layouts with arbitrary
+  rates, six default-pool cases), on the split and one-group figures of a
+  40-node stand-alone and a 21-node chassis pool, and to equality on
+  neighborhood sizes for 4 to 40 nodes of both styles.
+
 ## Not built
 
-- Mirroring policies (2x to 8x) as choices for a whole pool.
 - Small-file packing, inode inlining, metadata and data reduction ("File
   size" below).
-- Neighborhoods and disk pools as separate failure domains (the paper calls
-  neighborhoods "fault domains within a node pool").
+- A chassis failure (several nodes of one neighborhood at once) as a priced
+  event; disk pools inside a neighborhood as separate failure domains, and
+  sled protection (each drive of a sled in a different disk pool).
 - Partial stripe overlap on pools wider than the stripe.
 - Expected bytes lost per mission (Greenan, Plank and Wylie's alternative to
   MTTDL).
+- A field rate for unreadable sectors to replace the datasheet ceiling.

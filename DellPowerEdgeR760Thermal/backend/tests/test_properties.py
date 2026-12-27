@@ -80,6 +80,9 @@ ACTIONS = {
     "set-leak-area": {"value": like(Environment, "leak_area_m2")},
     # TI-104. 0 removes the cap.
     "set-power-cap": {"value": st.one_of(st.just(0.0), st.floats(100, 3000))},
+    # DCI-283. What the outage leaves on the UPS; absent reads the room's.
+    "cooling-stop": {"index": st.one_of(st.none(), st.integers(0, 2))},
+    "cooling-start": {},
 }
 
 SCENARIOS = scenarios(
@@ -110,7 +113,12 @@ def check_every_tick(scenario: Scenario) -> None:
                         signed=(("aisle_pressure_pa",) if aisle else ())
                         # Cap minus wall watts: negative is the excess.
                         + (("cap_headroom_w",)
-                           if hasattr(trace[0], "cap_headroom_w") else ()))
+                           if hasattr(trace[0], "cap_headroom_w") else ())
+                        # DCI-283: the water sits a fixed 12 K and 17 K below
+                        # the supply (estimates), so a supply under 17 °C puts
+                        # the loop below 0 °C. A known limit of the room model.
+                        + (("coil_water_c", "loop_water_c")
+                           if hasattr(trace[0], "loop_water_c") else ()))
     if aisle:
         for s in trace:
             # Mass balance of the aisle, to the rounding of four figures.
@@ -122,7 +130,13 @@ def check_every_tick(scenario: Scenario) -> None:
             # server breathes air no colder than the supply.
             assert (s.recirc_m3s > 0) <= (s.aisle_pressure_pa <= 0), f"t={s.t}"
             assert not (s.recirc_m3s > 0 and s.bypass_m3s > 0), f"t={s.t}"
-            assert 0 <= s.recirc_pct < 100, f"t={s.t}: recirculation {s.recirc_pct}%"
+            # With the cooling units' fans stopped (DCI-283) nothing is
+            # supplied and everything breathed is the room's air.
+            crah_off = (getattr(s, "cooling", "running") == "stopped"
+                        and s.cooling_on_ups == "none")
+            assert 0 <= s.recirc_pct and (
+                s.recirc_pct < 100 or (crah_off and s.recirc_pct == 100)
+            ), f"t={s.t}: recirculation {s.recirc_pct}%"
 
     was_on = True
     psus = cfg.psu_count

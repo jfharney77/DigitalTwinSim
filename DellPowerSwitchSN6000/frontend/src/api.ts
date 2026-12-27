@@ -5,6 +5,7 @@ import type {
   CatalogCategory,
   FabricAnatomy,
   FabricResponse,
+  LinkForecastResponse,
   LinkLoadsResponse,
   Scenario,
   SprayResponse,
@@ -78,5 +79,13 @@ export async function fetchSpray(scenario = "healthy"): Promise<SprayResponse> {
   const q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
   const r = await apiFetch(url("/spray") + q);
   if (!r.ok) throw new Error(`spray ${r.status}`);
+  return r.json();
+}
+
+// The gray link's margin over the 20 days before its trace (DCI-033). Beside
+// the trace, not in it; only the level is sent, so a snapshot can answer.
+export async function fetchLinkForecast(): Promise<LinkForecastResponse> {
+  const r = await apiFetch(url("/linkforecast"));
+  if (!r.ok) throw new Error(`linkforecast ${r.status}`);
   return r.json();
 }

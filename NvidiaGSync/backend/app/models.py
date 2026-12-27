@@ -551,3 +551,100 @@ class LcResponseModel(CamelModel):
     curve_short: list[list[float]]
     curve_long: list[list[float]]
     sources: list[SourceLink]
+
+
+# --- GET /api/lcsettle (DCI-313, app/lcsettle.py) ------------------------------
+
+class LcSettleFrame(CamelModel):
+    """One frame of a trace taken as one grey step from rest on the director
+    model's cell. Levels in percent of white."""
+
+    index: int
+    # Scan start to the next scan start: how long the frame's drive acts.
+    hold_ms: float
+    # The hold the drive was chosen for; None with overdrive off.
+    expected_hold_ms: float | None
+    volts: float
+    # The policy wanted a voltage outside 0 to the drive limit.
+    clipped: bool
+    # How long the frame stays lit (app/blur.py).
+    persistence_ms: float
+    # From the scan until the pixel is within 10 % of the step for good.
+    pixel_settle_ms: float
+    settled_in_hold: bool
+    overshoot_of_white: float
+    at_next_scan_of_white: float
+    blur_px: float = camel("blurPx")
+    # Speed x (persistence + settle): the spec's sum, an upper estimate.
+    blur_with_settle_px: float = camel("blurWithSettlePx")
+
+
+class LcSettlePolicyRun(CamelModel):
+    policy: Literal["off", "fixed", "variable"]
+    label: str
+    frames_settled_in_hold: int
+    worst_settle_ms: float
+    worst_settle_frame: int | None
+    worst_overshoot_of_white: float
+    worst_overshoot_frame: int | None
+    frames: list[LcSettleFrame]
+
+
+class LcSettleModel(CamelModel):
+    """``GET /api/lcsettle``: the trace's own frames with the pixel's settle
+    time added to the smear. Estimated cell constants throughout."""
+
+    scenario: str
+    transition: Literal["0-63", "63-127", "0-255", "255-0"]
+    start: int
+    end: int
+    start_of_white: float
+    target_of_white: float
+    speed_px_per_s: int = camel("speedPxPerS")
+    transitions: list[str]
+    policies: list[LcSettlePolicyRun]
+    title: str
+    note: str
+    limits: str
+    sources: list[SourceLink]
+
+
+# --- the model against a measured matrix (DCI-313, GET /api/lcfit) -----------
+
+
+class LcFitCell(CamelModel):
+    """One transition of the measured 8 x 8 matrix. Levels are 1 to 8."""
+
+    start: int
+    end: int
+    measured_ms: float
+    fitted_ms: float
+    published_ms: float
+    # fitted / measured - 1, percent
+    fitted_error_percent: float
+
+
+class LcFitParam(CamelModel):
+    name: str
+    paper: str
+    fitted: str
+
+
+class LcFitModel(CamelModel):
+    title: str
+    note: str
+    limits: str
+    levels: int
+    transitions: int
+    within_percent: int
+    fitted_within: int
+    published_within: int
+    fitted_rms_percent: float
+    published_rms_percent: float
+    measured_threshold_volts: float
+    fitted_threshold_volts: float
+    published_threshold_volts: float
+    params: list[LcFitParam]
+    cells: list[LcFitCell]
+    misses: list[LcFitCell]
+    sources: list[SourceLink]

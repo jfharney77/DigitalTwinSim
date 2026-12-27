@@ -90,7 +90,7 @@
  },
  {
   "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/deployment/kubernetes-deployment/helm-k8s.html",
-  "label": "NVIDIA: NIM for LLMs and VLMs 2.1.6, Helm and Kubernetes",
+  "label": "NVIDIA: NIM for LLMs and VLMs 2.1.6, Helm and Kubernetes (chart startup probe: 120 failures at 30 s)",
   "publisher": "docs.nvidia.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-12",
@@ -103,7 +103,7 @@
  },
  {
   "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/deployment/kubernetes-deployment/nim-operator-deployment.html",
-  "label": "NVIDIA: NIM for LLMs and VLMs 2.1.6, NIM Operator Deployment",
+  "label": "NVIDIA: NIM for LLMs and VLMs 2.1.6, NIM Operator Deployment (default startup probe, NIMCache)",
   "publisher": "docs.nvidia.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-12",
@@ -223,7 +223,7 @@
  },
  {
   "url": "https://kubernetes.io/docs/reference/storage/volume-types/",
-  "label": "Kubernetes: Volume types",
+  "label": "Kubernetes: Volume types (emptyDir survives a container crash)",
   "publisher": "kubernetes.io",
   "howRead": "summarised",
   "dateAccessed": "2026-12-12",

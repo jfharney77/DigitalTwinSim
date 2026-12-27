@@ -486,3 +486,163 @@ def test_cluster_durability_names_the_dominant_path_and_brackets_its_answer():
     assert a["dominant"] == "ure" and b["mttdl_years"] > 10 * a["mttdl_years"]
     assert D.cluster_durability(units_per_node=2, parity=2, **{**kw, "afr_drive": 0.0,
                                 "afr_node": 0.0}) is None
+
+
+# --- Node outages that end (node_chain_transient, 2026-12-26) ---------------------
+
+def tchain(nodes=6, dpn=4, policy="+2d:1n", lam_p=2e-6, lam_t=2e-5, lam_d=2e-6,
+           mu_n=0.02, mu_r=0.1, mu_d=0.2, pn=0.0, pd=0.0, stress=1.0):
+    u, m, lim = POLICIES[policy]
+    return D.node_chain_transient(
+        nodes=nodes, drives_per_node=dpn, units_per_node=u, parity=m,
+        lam_node=lam_p, lam_transient=lam_t, lam_drive=lam_d,
+        mu_node=mu_n, mu_return=mu_r, mu_drive=mu_d,
+        p_ure_node=pn, p_ure_drive=pd, drive_limit=lim, stress=stress)
+
+
+@property_settings(60)
+@given(NODES, DPN, st.sampled_from(sorted(POLICIES)), LAM, LAM, MU, MU, P, P, STRESS)
+def test_with_no_outages_that_end_it_is_the_node_chain(nodes, dpn, policy, ln, ld, mn, md, pn, pd, s):
+    u, m, lim = POLICIES[policy]
+    assume(nodes * u > 2 * m and nodes * dpn > (m if lim is None else lim))
+    old = chain(nodes, dpn, policy, ln, ld, mn, md, pn, pd, s)
+    new = tchain(nodes, dpn, policy, ln, 0.0, ld, mn, 0.5, md, pn, pd, s)
+    assert set(new) == {(a, 0, b) for a, b in old}
+    for (a, b), out in old.items():
+        want = {(t if isinstance(t, str) else (t[0], 0, t[1])): r for t, r in out.items()}
+        assert new[(a, 0, b)] == pytest.approx(want, rel=1e-15)
+    t_old, split_old = D.absorb(old, (0, 0))
+    t_new, split_new = D.absorb(new, (0, 0, 0))
+    assert t_new == pytest.approx(t_old, rel=1e-12)
+    assert split_new == pytest.approx(split_old, rel=1e-9, abs=1e-15)
+
+
+@property_settings(30)
+@given(st.integers(3, 8), st.integers(1, 3), st.sampled_from(sorted(POLICIES)),
+       LAM, LAM, LAM, MU, MU, MU, P, P, STRESS)
+def test_transient_chain_matches_an_exact_rational_solve(nodes, dpn, policy, lp, lt, ld,
+                                                         mn, mr, md, pn, pd, s):
+    u, m, lim = POLICIES[policy]
+    assume(nodes * u > 2 * m and nodes * dpn > (m if lim is None else lim))
+    rates = tchain(nodes, dpn, policy, lp, lt, ld, mn, mr, md, pn, pd, s)
+    got = D.absorb(rates, (0, 0, 0))[0]
+    assert got == pytest.approx(float(exact_time(rates, (0, 0, 0))), rel=REL)
+
+
+def test_transient_chain_by_hand():
+    """+1n on three one-drive nodes, no drive failures, no URE. States
+    (0,0,0), (1,0,0), (0,1,0), (0,2,0) (max_out = m//u + 1 = 2) and
+    (1,1,0), where u*a + b = 1 <= m keeps it tolerated but every stripe is
+    unreadable, so the reprotect waits. Each state's transitions are pinned
+    by hand and the mean time checked against the rational solve."""
+    lp, lt, mn, mr = 1e-3, 5e-3, 0.1, 0.4
+    r = D.node_chain_transient(nodes=3, drives_per_node=1, units_per_node=1, parity=1,
+                               lam_node=lp, lam_transient=lt, lam_drive=0.0,
+                               mu_node=mn, mu_return=mr, mu_drive=1.0)
+    # States with a failed drive exist but cannot be reached (no drive failures).
+    assert {s for s in r if s[2] == 0} == {(0, 0, 0), (1, 0, 0), (0, 1, 0), (1, 1, 0), (0, 2, 0)}
+    assert r[(0, 0, 0)] == {(1, 0, 0): 3 * lp, (0, 1, 0): 3 * lt}
+    # One node lost: another loss is data loss; another outage pauses the reprotect.
+    assert r[(1, 0, 0)] == {D.LOSS_NODE: 2 * lp, (1, 1, 0): 2 * lt, (0, 0, 0): mn}
+    # One node out: it can be lost after all, the others can be lost or go out.
+    assert r[(0, 1, 0)] == {(1, 0, 0): lp, (1, 1, 0): 2 * lp, (0, 2, 0): 2 * lt, (0, 0, 0): mr}
+    # Lost one, another out: unreadable, so no reprotect; the out node returns
+    # or is lost (loss), the last node is lost (loss). No third outage: a+c+1 = nodes.
+    assert r[(1, 1, 0)] == {D.LOSS_NODE: 1 * lp + 1 * lp, (1, 0, 0): mr}
+    assert D.absorb(r, (0, 0, 0))[0] == pytest.approx(float(exact_time(r, (0, 0, 0))), rel=1e-12)
+
+
+def test_transient_chain_agrees_with_a_seeded_random_walk():
+    rates = tchain(5, 2, "+2d:1n", 0.02, 0.2, 0.03, 1.0, 3.0, 2.0, 0.3, 0.1, 1.5)
+    rng = random.Random(26)
+    runs = [walk(rates, rng, (0, 0, 0)) for _ in range(20_000)]
+    mean = sum(t for t, _ in runs) / len(runs)
+    want, split = D.absorb(rates, (0, 0, 0))
+    assert mean == pytest.approx(want, rel=0.03)
+    for end in (D.LOSS_URE, D.LOSS_NODE, D.LOSS_DRIVE):
+        share = sum(1 for _, s in runs if s == end) / len(runs)
+        assert share == pytest.approx(split.get(end, 0.0), abs=0.015), end
+
+
+def test_an_outage_slower_than_a_reprotect_can_be_worse_than_a_permanent_failure():
+    """The flip side. +1n on three one-drive nodes: a node that is out for
+    three weeks leaves every stripe at zero parity and stalls the drive
+    reprotects for three weeks, where a node reprotect would have restored
+    parity in an hour. Treating half the failures as outages that end makes
+    the answer worse (hypothesis found this case)."""
+    def t(lp, lt, mr):
+        return D.absorb(tchain(3, 1, "+1n", lp, lt, 2.884e-6, 1.0, mr, 1.0), (0, 0, 0))[0]
+    lam = 7.832e-6
+    every = t(lam, 0.0, 1.0)
+    assert t(lam * 0.5, lam * 0.5, 1.0) > every            # back in an hour: better
+    assert t(lam * 0.5, lam * 0.5, 1 / 512) < every        # back in three weeks: worse
+
+
+@property_settings()
+@given(NODES, DPN, st.sampled_from(sorted(POLICIES)), LAM, LAM, MU, MU, MU, STRESS,
+       st.floats(0.01, 0.99))
+def test_outages_that_end_sit_between_the_two_permanent_answers(nodes, dpn, policy, ln, ld,
+                                                                mn, mr, md, s, share):
+    """Splitting a node failure rate into a permanent share and outages that
+    end lands between treating it all as permanent and leaving out the
+    outages altogether, as long as a node that comes back does so no slower
+    than a reprotect would have restored it (``mr >= mn``; the test above
+    shows the other case), and without the URE term: with it, an outage
+    that stalls a reprotect bound to meet an unreadable sector delays the
+    loss, the same effect that lets a slower rebuild raise MTTDL. Not a
+    theorem even then: the outage cap is a little optimistic, so the bounds
+    hold to 1e-4."""
+    pn = pd = 0.0
+    u, m, lim = POLICIES[policy]
+    assume(nodes * u > 2 * m and nodes * dpn > (m if lim is None else lim))
+    assume(mr >= mn)
+
+    def t(lp, lt):
+        return D.absorb(tchain(nodes, dpn, policy, lp, lt, ld, mn, mr, md, pn, pd, s), (0, 0, 0))[0]
+
+    every = t(ln, 0.0)
+    split = t(ln * share, ln * (1 - share))
+    only = t(ln * share, 0.0)
+    assert every <= split * (1 + 1e-4)
+    assert split <= only * (1 + 1e-4)
+
+
+@property_settings()
+@given(NODES, DPN, st.sampled_from(sorted(POLICIES)), LAM, LAM, LAM, MU, MU, MU, P, P, STRESS)
+def test_the_ure_term_never_helps_with_outages_that_end(nodes, dpn, policy, lp, lt, ld,
+                                                       mn, mr, md, pn, pd, s):
+    u, m, lim = POLICIES[policy]
+    assume(nodes * u > 2 * m and nodes * dpn > (m if lim is None else lim))
+    with_ure = D.absorb(tchain(nodes, dpn, policy, lp, lt, ld, mn, mr, md, pn, pd, s), (0, 0, 0))[0]
+    clean = D.absorb(tchain(nodes, dpn, policy, lp, lt, ld, mn, mr, md, 0.0, 0.0, s), (0, 0, 0))[0]
+    assert with_ure <= clean * (1 + 1e-12)
+
+
+def test_loss_only_ever_comes_from_permanent_units():
+    """No transition into loss leaves a state for an outage, and every
+    state with parity exceeded only by nodes that are out is transient."""
+    r = tchain(6, 3, "+2d:1n", lam_t=1e-3)
+    unreadable = [s for s in r if 2 * (s[0] + s[1]) + s[2] > 2]
+    assert unreadable, "an outage on top of a failure makes stripes unreadable"
+    for s, out in r.items():
+        for t in out:
+            if isinstance(t, tuple) and t[1] == s[1] + 1:
+                assert t in r
+
+
+def test_transient_cluster_durability_at_full_permanent_share_is_cluster_durability():
+    kw = dict(nodes=6, drives_per_node=20, units_per_node=2, parity=2, data_units=10,
+              drive_tb=5.0, fill=0.57, afr_drive=0.0157, afr_node=0.02,
+              bits_per_error=1e15, drive_repair_hours=1.33, node_repair_hours=55.7,
+              stress=2.0)
+    a = D.cluster_durability(**kw)
+    b = D.transient_cluster_durability(**kw, permanent_share=1.0, return_hours=24.0)
+    for key in ("mttdl_years", "mttdl_years_no_ure", "mttdl_years_correlated",
+                "ure_share", "node_share", "drive_share"):
+        assert b[key] == pytest.approx(a[key], rel=1e-12), key
+    assert b["unavailable_share"] == 0.0
+    c = D.transient_cluster_durability(**kw, permanent_share=0.1, return_hours=24.0)
+    # A tenth of the outages permanent: about ten times the MTTDL.
+    assert 9.0 < c["mttdl_years"] / a["mttdl_years"] < 10.5
+    assert c["unavailable_share"] > 0.0
+    assert D.transient_cluster_durability(**kw, permanent_share=1.5, return_hours=1) is None

@@ -163,6 +163,7 @@
    "Also on the page and not used: Dell Price $379.99 (list $419.99); 95% DCI-P3, 99% sRGB; 1 ms GTG (Extreme), 3 ms (Fast), 5 ms; Vertical Frequency 48 Hz to 120 Hz; AMD FreeSync Premium. Dell's support pages for the User's Guide answered HTTP 403 on 2026-12-19 and were not read"
   ],
   "citedIn": [
+   "README.md",
    "backend/app/constants.py"
   ]
  },
@@ -182,6 +183,7 @@
    "Also on the page and not used: Dell Price $439.99; 100% sRGB, 100% BT.709, 98% DCI-P3; 5 ms GtG (Fast), 8 ms GtG; pixel pitch 0.2331 mm"
   ],
   "citedIn": [
+   "README.md",
    "backend/app/constants.py"
   ]
  },
@@ -207,6 +209,54 @@
   "citedIn": [
    "backend/app/anatomy.py",
    "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/210-BRMV/",
+  "label": "Dell, 34 Plus USB-C Monitor S3425DW: a VA panel, vertical frequency 48 Hz to 120 Hz, and three response times (5 ms, 3 ms Fast, 1 ms Extreme)",
+  "publisher": "Dell",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "Read as raw page text (curl) on 19 December 2026 and again, with the same words, on 26 December 2026. A separate attempt on 26 December returned HTTP 403.",
+   "'Panel Technology Vertical Alignment (VA) Response Time Details 3ms GTG (Fast) 5ms GTG 1ms GTG (Extreme Mode)'",
+   "'Refresh Rate 120 Hz'; 'Vertical Frequency 48 Hz to 120 Hz'; 'Adaptive Sync AMD FreeSync™ Premium'",
+   "Supports only Dell's words for the three settings shown beside the model. Dell does not say how each setting drives the pixel, and no figure in the matrix is Dell's or a measurement of this monitor."
+  ],
+  "citedIn": [
+   "backend/app/response.py"
+  ]
+ },
+ {
+  "url": "https://www.mdpi.com/2073-4352/3/3/483",
+  "label": "Chen, Peng, Yamaguchi, Song and Wu, Crystals 2013: negative dielectric anisotropy mixtures for VA cells (rotational viscosity 93 to 123 mPa s, anisotropy -3.1 to -4.4, birefringence 0.098 to 0.119 at 550 nm)",
+  "publisher": "MDPI Crystals (University of Central Florida)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Read as raw page text (curl, tags stripped) on 19 December 2026.",
+   "Table 1 (633 nm, about 22 °C, 1 kHz): MLC 6882 Δn(550 nm) 0.098, γ1/K33 8.44 ms/µm², γ1 108 mPa·s, Δε -3.1; UCF-N1 0.119, 9.06, 122.8, -3.82; ZOC 0.103, 5.60, 93.34, -4.36; UCF-N2 0.117, 6.00, 94.71, -3.77. No K11, ε∥ or ε⊥.",
+   "Supports the ranges the director model's estimated constants sit in; read for NvidiaGSync's DCI-313 strip and reused here for the same cell."
+  ],
+  "citedIn": [
+   "backend/app/response.py"
+  ]
+ },
+ {
+  "url": "https://sid.org/Portals/sid/Files/SID-Digest/docs/P-265.pdf",
+  "label": "Liu and others (TCL CSOT), SID 2025 Digest P-265: K11 13.3 to 13.6 pN and K33 14.6 to 15.3 pN for three negative mixtures, cell gaps near 3 micrometres",
+  "publisher": "Society for Information Display",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "PDF downloaded and read page by page on 19 December 2026.",
+   "Table 1 'Host': Δn (589 nm) 0.1153, Δε (1 kHz) -3.86, K11 13.6 pN, K33 14.6 pN, γ1 75.0 mPa·s.",
+   "Table 3 'Ref-RT': Δn 0.0991, Δε -3.56, K11 13.3, K33 15.3, γ1 78.3; 'DBDF-LC1': 0.1006, -3.57, 13.4, 15.2, 73.5. Cell gaps 2.99 and 2.95 µm; 6.4 V drive.",
+   "No measurement temperature and no ε∥ or ε⊥. The paper discusses response time for FFS; its test cell is not called VA.",
+   "Supports the two-constant refinement row (K11 13.3 pN, K33 15.3 pN, used as an example with the model's other estimates) and the one-constant estimate of 14 pN lying between them."
+  ],
+  "citedIn": [
+   "backend/app/response.py"
   ]
  }
 ]

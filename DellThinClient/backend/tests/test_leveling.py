@@ -13,6 +13,7 @@ import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 import app.drops_panel  # noqa: F401
 import app.thermal  # noqa: F401
 import app.call_panel  # noqa: F401
+import app.labs  # noqa: F401  (lab prose and the Explain entries)
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import (

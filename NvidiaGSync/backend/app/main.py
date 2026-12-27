@@ -13,7 +13,9 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, FRAMES_INTRO, FRAMES_INTRO_TITLE
 from .blur import blur_model
+from .lcfit import lc_fit_model
 from .lcresponse import lc_response_model
+from .lcsettle import DEFAULT_TRANSITION, lc_settle_model
 from .overdrive import TAU_MS, TAU_MS_MAX, TAU_MS_MIN, overdrive_model
 from .catalog import CATALOG
 from .engine import (
@@ -35,7 +37,9 @@ from .models import (
     ChainAnatomy,
     FixedRefreshRow,
     FramesResponse,
+    LcFitModel,
     LcResponseModel,
+    LcSettleModel,
     OverdriveModel,
     ScenarioFramesResponse,
     ScenarioInfo,
@@ -177,6 +181,40 @@ def get_lcresponse(level: int = Level) -> LcResponseModel:
     """A VA cell's grey-to-grey matrix, one-frame overdrive and the
     variable-refresh study, from the director equation (estimates)."""
     return leveled(lc_response_model(), level)
+
+
+@app.get("/api/lcfit", response_model=LcFitModel)
+def get_lcfit(level: int = Level) -> LcFitModel:
+    """The director model fitted to a measured grey-to-grey matrix (a VA
+    laboratory cell, Chen and others 2016)."""
+    return leveled(lc_fit_model(), level)
+
+
+@app.get("/api/lcsettle", response_model=LcSettleModel)
+def get_lcsettle(
+    level: int = Level,
+    scenario: str = DEFAULT_ID,
+    step: Literal["0-63", "63-127", "0-255", "255-0"] = DEFAULT_TRANSITION,
+    policy: Literal["off", "fixed", "variable"] | None = None,
+) -> LcSettleModel:
+    """Every frame of a trace as one grey step on the director model's VA
+    cell: its settle time, overshoot, and smear with settle added
+    (estimates). ``step`` is the grey step (named apart from
+    ``/api/overdrive``'s ``transition``, whose values differ). All three
+    overdrive policies unless ``policy`` names one."""
+    if scenario == DEFAULT_ID:
+        frames, trace = ALL_FRAMES, simulate()
+    elif scenario == SCENARIO_ID:
+        frames, trace = SCENARIO_FRAMES, simulate_below_the_floor()
+    elif scenario == BLUR_CLIFF_ID:
+        frames = [d for _, batch in BLUR_CLIFF_FRAMES for d in batch]
+        trace = simulate_blur_cliff()
+    else:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
+    return leveled(lc_settle_model(frames, trace, scenario, step, policy), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

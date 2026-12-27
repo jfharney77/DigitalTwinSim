@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { fetchLcResponse } from "../api";
+import { fetchLcFit, fetchLcResponse } from "../api";
 import { useLevel } from "../level";
-import { cellText, ceilingSummary, levelAt, polyline, type LcMode } from "../lcStrip";
-import type { LcResponseModel } from "../types";
+import { cellText, ceilingSummary, fitCellText, levelAt, polyline, type LcMode } from "../lcStrip";
+import type { LcFitModel, LcResponseModel } from "../types";
 
 // A VA cell worked out from its director equation (DCI-313): the
 // grey-to-grey table the overdrive strip's single time constant stands in
@@ -18,6 +18,7 @@ const BOTTOM = 22;
 
 export function LcResponseStrip() {
   const [model, setModel] = useState<LcResponseModel | null>(null);
+  const [fit, setFit] = useState<LcFitModel | null>(null);
   const [mode, setMode] = useState<LcMode>("plain");
   const level = useLevel();
 
@@ -26,6 +27,9 @@ export function LcResponseStrip() {
     fetchLcResponse()
       .then((m) => !stale && setModel(m))
       .catch(() => !stale && setModel(null)); // no strip; the trace still plays
+    fetchLcFit()
+      .then((m) => !stale && setFit(m))
+      .catch(() => !stale && setFit(null)); // the strip without its check
     return () => {
       stale = true;
     };
@@ -187,6 +191,70 @@ export function LcResponseStrip() {
           ))}
         </tbody>
       </table>
+
+      {fit && (
+        <div className="lc-fit">
+          <h3>{fit.title}</h3>
+          <p className="od-reading lc-fit-reading">
+            {fit.fittedWithin} of {fit.transitions} measured times matched within{" "}
+            {fit.withinPercent}% after fitting three values ({fit.publishedWithin} with the
+            paper&apos;s values as published). Threshold {fit.fittedThresholdVolts.toFixed(2)} V
+            fitted, {fit.measuredThresholdVolts} V measured.
+          </p>
+          <table className="lc-table">
+            <caption>The three fitted values</caption>
+            <thead>
+              <tr>
+                <th scope="col">Value</th>
+                <th scope="col">Published</th>
+                <th scope="col">Fitted</th>
+              </tr>
+            </thead>
+            <tbody>
+              {fit.params.map((p) => (
+                <tr key={p.name}>
+                  <th scope="row">{p.name}</th>
+                  <td>{p.paper}</td>
+                  <td>{p.fitted}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <table className="lc-table lc-fit-matrix">
+            <caption>
+              Model (measured), ms, 10% to 90%, between {fit.levels} levels of a laboratory cell
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">From</th>
+                {Array.from({ length: fit.levels }, (_, i) => (
+                  <th key={i} scope="col">
+                    to {i + 1}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: fit.levels }, (_, a) => (
+                <tr key={a}>
+                  <th scope="row">{a + 1}</th>
+                  {Array.from({ length: fit.levels }, (_, b) => (
+                    <td key={b}>{fitCellText(fit.cells, a + 1, b + 1)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mini">
+            {fit.note} {fit.limits}{" "}
+            {fit.sources.map((s) => (
+              <a key={s.url} href={s.url} target="_blank" rel="noreferrer">
+                {s.label}.
+              </a>
+            ))}
+          </p>
+        </div>
+      )}
 
       <p className="mini">
         {model.note} {model.limits}

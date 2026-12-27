@@ -233,15 +233,38 @@ def test_every_typed_curve_is_registered_and_equal_to_its_row():
 def test_the_twins_that_moved_read_the_table():
     readers = set(_audit().readers())
     assert {("DellPowerEdgeR760Thermal", "constants.py"), ("PhysicsMX7000", "constants.py"),
-            ("DellIDRAC", "prognostics.py"), ("DellProMaxTowerT2", "engine.py")} <= readers
+            ("DellIDRAC", "prognostics.py"), ("DellProMaxTowerT2", "engine.py"),
+            ("PhysicsClient", "constants.py"), ("PhysicsCompute", "constants.py"),
+            ("PhysicsXR", "constants.py"), ("DellPowerEdgeT160", "engine.py"),
+            ("DellProMaxSlim", "engine.py")} <= readers
 
 
 def test_the_three_open_labels_are_listed_as_open():
+    """They moved to the table with their served numbers unchanged (2026-12-26);
+    the label is still the owner's to settle, so the audit keeps listing them."""
     audit = _audit()
-    waiting = {(f.component, f.name) for f in audit.open_items(audit.audit())}
-    assert waiting == {("PhysicsClient", "PSU_EFFICIENCY_CURVE"),
-                       ("PhysicsCompute", "PSU_EFFICIENCY_CURVE"),
-                       ("PhysicsXR", "PSU_EFFICIENCY_CURVE")}
+    assert audit.open_items(audit.audit()) == []
+    declared = audit.declarations()
+    assert audit.declared_errors(declared) == []
+    waiting = {(d.component, d.name) for d, _ in audit.open_declared(declared)}
+    assert waiting == {("PhysicsClient", "PSU_SUPPLY"),
+                       ("PhysicsCompute", "PSU_SUPPLY"),
+                       ("PhysicsXR", "PSU_SUPPLY")}
+
+
+def test_the_audit_reads_a_declaration_and_flags_a_stale_open_entry(monkeypatch):
+    audit = _audit()
+    found = audit.scan_declarations(
+        "S = eightyplus.SupplyCurve(grade='titanium', input='230v-redundant',\n"
+        "    above_minimum=((1.00, 0.94),), above_minimum_reason='x')", "Toy", "c.py")
+    assert found == [audit.Declared("Toy", "c.py", 1, "S", "titanium", "230v-redundant", (1.0,))]
+    monkeypatch.setattr(audit, "OPEN_DECLARED", {
+        ("Toy", "c.py", "S"): audit.Site("platinum", "230v-redundant", (), "OPEN: x")})
+    assert len(audit.declared_errors(found)) == 1
+    monkeypatch.setattr(audit, "OPEN_DECLARED", {
+        ("Toy", "c.py", "S"): audit.Site("titanium", "230v-redundant", (1.0,), "OPEN: x")})
+    assert audit.declared_errors(found) == []
+    assert "no such SupplyCurve" in audit.declared_errors([])[0]
 
 
 @pytest.mark.parametrize("source", [

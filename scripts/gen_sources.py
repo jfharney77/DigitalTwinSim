@@ -138,6 +138,11 @@ def merged(component: dict) -> list[dict]:
         for field in HAND_FIELDS:
             if e["url"] in old and field in old[e["url"]]:
                 e[field] = old[e["url"]][field]
+        # A label or note someone wrote by hand survives when the scan finds
+        # nothing to put in its place (it reads whole URL literals only).
+        for field, value in old.get(e["url"], {}).items():
+            if value and not e.get(field):
+                e[field] = value
     return entries
 
 

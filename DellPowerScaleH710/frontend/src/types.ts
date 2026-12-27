@@ -382,3 +382,40 @@ export interface DriveHealthResponse {
   runs: HealthRun[];
   anchors: HealthAnchor[];
 }
+
+// DCI-268's backtest on Backblaze's Q3 2026 daily data (/api/drive-health/backtest).
+export interface BacktestRow {
+  id: string;
+  label: string;
+  unit: string;
+  assumed: number;
+  assumedBasis: string;
+  measured: number;
+  note: string;
+}
+
+export interface BacktestResponse {
+  quarter: string;
+  firstDay: string;
+  lastDay: string;
+  drives: number;
+  driveDays: number;
+  failures: number;
+  sizeTb: number[];
+  source: string;
+  dataFile: string;
+  downloaded: string;
+  rows: BacktestRow[];
+  precision: Record<string, number>;
+  recall: Record<string, number>;
+  horizonDays: number;
+  leadDays: Record<string, number>;
+  flagEntries: number;
+  growthEntries: number;
+  failIfFlagged: number;
+  failIfClean: number;
+  policies: PolicyRow[];
+  crossovers: Record<string, number>;
+  servedCrossovers: Record<string, number>;
+  findings: string[];
+}

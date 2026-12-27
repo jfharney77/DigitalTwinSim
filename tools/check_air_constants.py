@@ -25,9 +25,12 @@ modules, and reports three kinds of finding:
   1005 or 1006), or a name with ``air`` in it bound to 1206.
 
 Every site that existed when the helper was written is in ``ALLOWED`` with
-its reason: those twins are in what the catalog item calls "constant" mode,
-and moving one changes numbers it serves, so each move is the owner's, with a
-re-accepted golden. A finding outside ``ALLOWED`` is an error.
+its reason, or has moved. A twin in what the catalog item calls "constant"
+mode names ``air.CONSTANT_DENSITY`` (1.2) and ``air.CONSTANT_LAPSE_PER_KM``
+(0.09) instead of typing them, which serves the same numbers bit for bit
+(done 2026-12-26 for twelve sites). The rows left differ from those figures, so
+moving one changes numbers it serves and is the owner's, with a re-accepted
+golden. A finding outside ``ALLOWED`` is an error.
 
 What it cannot see: a density used inline without a name
 (``watts / (1.2 * cp * rise)`` with ``cp`` a variable), and a figure typed
@@ -61,30 +64,7 @@ _CONSTANT_MODE = (
 #: Sites that predate ``twinkit.air.density``, with the reason each stays.
 #: (component, file, name)
 ALLOWED: dict[tuple[str, str, str], str] = {
-    ("DellPowerEdgeR760Thermal", "constants.py", "air_density_sl"):
-        "1.2 kg/m3 at every inlet. " + _CONSTANT_MODE,
-    ("DellPowerEdgeR760Thermal", "constants.py", "altitude_density_per_km"):
-        "the 9 % per km rule (22.5 % at the altitude preset's 2,500 m, where "
-        "pressure is down 26.3 %). " + _CONSTANT_MODE,
-    ("PhysicsXR", "constants.py", "air_density_sl"):
-        "1.2 kg/m3 from -25 to 55 °C, where dry air runs 1.422 to 1.076; the "
-        "catalog item names this twin as the first to switch. " + _CONSTANT_MODE,
-    ("PhysicsXR", "constants.py", "altitude_density_per_km"):
-        "the 9 % per km rule. " + _CONSTANT_MODE,
-    ("PhysicsMX7000", "constants.py", "air_density"):
-        "1.2 kg/m3, no altitude input. " + _CONSTANT_MODE,
-    ("DellIDRAC", "prognostics.py", "air_density"):
-        "copied from R760Thermal's air_density_sl and moves with it. " + _CONSTANT_MODE,
-    ("DellPowerEdgeR6725", "engine.py", "RHO_AIR"):
-        "1.2 kg/m3 for the airflow a build needs, at inlets up to 35 °C. " + _CONSTANT_MODE,
-    ("DellAlienwareArea51", "engine.py", "AIR_W_PER_CFM_K"):
-        "1.2 * 1005 * 0.000471947, the 0.569 W/(CFM·K) the trace and the "
-        "anatomy text quote. " + _CONSTANT_MODE,
     # Found by this tool, not listed in the catalog item:
-    ("DellPowerEdgeHS5610", "engine.py", "RHO_AIR"):
-        "1.2 kg/m3; the trace and tour quote 1206 J/(m3·K) from it. " + _CONSTANT_MODE,
-    ("DellPowerEdgeR760xd2", "engine.py", "RHO_AIR"):
-        "1.2 kg/m3 for the watts a CFM carries per kelvin. " + _CONSTANT_MODE,
     ("DellPowerEdgeXE8640", "engine.py", "AIR_DENSITY_KG_M3"):
         "1.15 kg/m3 at sea level (dry air at about 34 °C), already scaled by "
         "standard pressure with altitude; its exponent is 5.2559 where "
@@ -94,11 +74,6 @@ ALLOWED: dict[tuple[str, str, str], str] = {
         "1.205 kg/m3 at 20 °C, read from a page the module names, for the "
         "heat a closed room's air stores; a room at one temperature, not an "
         "inlet that varies",
-    ("DellPowerEdgeR360", "room.py", "AIR_J_PER_M3_K"):
-        "1206 J/(m3·K) for the air in a closet (1.2041 kg/m3 at 20 °C by its "
-        "own comment). " + _CONSTANT_MODE,
-    ("DellPowerEdgeXR9700", "engine.py", "AIR_J_PER_M3_K"):
-        "1.2 * 1005 for the sealed enclosure's internal air. " + _CONSTANT_MODE,
     ("twinkit", "nvme_thermal.py", "RHO_AIR_KG_M3"):
         "1.16 kg/m3, 'air at about 30 degrees and sea level' (air.density(0, "
         "30) is 1.164); the drive-cooling tables in spec_nvme_thermal.md are "
@@ -241,8 +216,10 @@ def audit(repo: Path = REPO) -> list[Finding]:
     return out
 
 
-_READS = re.compile(r"\bair\.(density|density_ratio|p_atm_kpa|pressure_ratio)\b"
-                    r"|from twinkit\.air import[^\n]*\b(density|p_atm_kpa|pressure_ratio)\b")
+_READS = re.compile(r"\bair\.(density|density_ratio|p_atm_kpa|pressure_ratio"
+                    r"|CONSTANT_DENSITY|CONSTANT_LAPSE_PER_KM|constant_density)\b"
+                    r"|from twinkit\.air import[^\n]*\b(density|p_atm_kpa|pressure_ratio"
+                    r"|CONSTANT_DENSITY|CONSTANT_LAPSE_PER_KM)\b")
 
 
 def readers(repo: Path = REPO) -> list[tuple[str, str]]:

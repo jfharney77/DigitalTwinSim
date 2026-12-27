@@ -154,11 +154,13 @@ The same room behind 150 mm of concrete:
 | Sensitivity: half the metal gives 4.7 min | 4.6 min | 4.645 min by the exact solution; the spec rounded up. The other six figures match. |
 | `P` on the air node in every mode | at the node the plant stopped serving | §3. |
 | Envelope "may use a fixed sink, flagged as optimistic beyond about 10 minutes" | conducting slab by default, fixed sink and plasterboard in the sweep | For concrete the fixed sink is about 3 % optimistic at 7 minutes and 5 % at 76. |
-| `Environment.room` settings and `cooling-stop` / `cooling-start` events inside the engine's tick; trace fields on `SimState` | `Environment.room` (settings and the stop and restart times) read only by `POST /api/ridethrough`; the fields are on that response | This engine is copied by the Physics apps and its traces are pinned by the course; the room is coupled to it from outside instead (§7). No new event action exists. |
+| `Environment.room` settings and `cooling-stop` / `cooling-start` events inside the engine's tick; trace fields on `SimState` | Built on 2026-12-26 as an opt-in path (§10): the events exist, the room ticks inside the engine only in a run that has a `cooling-stop`, and the fields are on `RoomSimState` (and its seven combinations), not on `SimState`. `stop_at_s` / `restart_after_s` stay the route's alone. | Every run without the event, the default, every guided scenario and every earlier lab, is byte-identical (golden digests unchanged). |
+| Event `value` one of `all`, `chiller`, `chiller-and-pumps` | `index` 0, 1, 2: nothing, the cooling units' fans, or fans and pumps on the UPS; absent reads `room.on_ups` | `SimEvent.value` is a number; `index` is the field the twin already uses for a choice. The spec's names describe what stops, the twin's what keeps running. |
+| Trace fields `roomAirC`, `metalC`, `chilledWaterC`, `rideThroughS` | `roomAirC`, `metalC`, `coilWaterC`, `loopWaterC`, `cooling`, `coolingOnUps`, `rideThroughS` | The water is two nodes, coil and loop, as in the route. |
 | Row heat "from the engine (already computed for the aisle), plus fan watts" | wall watts × row | The aisle's figure is the heat in the air stream. The wall figure adds the supply losses and already contains the fans; all of it ends up in the room. |
 | `twinkit.roomthermal.step(state, p_w, plant_mode, dt)` | `step(state, p_w, plant, room, dt)` | The room is an argument, not module state. |
-| A graded lab, "what must be on the UPS for a 10-minute restart?" | the guided scenario's closing question, answered by `min_loop_m3` in the panel | A lab grades a `Scenario` through the engine's trace; this result is not in that trace. Not built. |
-| Supply through DCI-078's aisle balance (step 3 of the algorithm) | the room's air is the engine's inlet; in aisle mode it is the supply temperature and the aisle's flows stay as the scenario set them | Stopping the cooling units' fans also stops the aisle's supply flow; that coupling is not built. |
+| A graded lab, "what must be on the UPS for a 10-minute restart?" | `ride-out-the-restart` (difficulty 3, §11), graded from the engine's own room | Built on 2026-12-26, once the events put the room in the trace. Its answer is 0.12 m³ with fans and pumps on the UPS, not 0.26 m³ (the one-lump figure above). |
+| Supply through DCI-078's aisle balance (step 3: `Tw + approach` when fans run, `Ta` through the leak paths when they do not) | fans running: the aisle balance as before with the room's air as its supply temperature; fans stopped: no supply, the servers' flow is what the leak paths let in and their inlet the room's air | Built on 2026-12-26 (§10). The room has one air node, so the supply is `Ta`, not `Tw + approach`: the coil's approach is already the `Gw` between air and water. With no supply `twinkit.aisle.point` divides by zero, so `engine.aisle_point_no_supply` takes the pressure from `aisle.solve_pressure` and the flows from its two laws. |
 | DCI-050's sensitivity sweep | a one-at-a-time sweep in the route (nine estimates, halved and doubled or swapped) | Kept inside the route so the panel can show the range beside the number. |
 
 ## 7. Coupling to the engine without changing it
@@ -227,3 +229,90 @@ Row heat 14.25 kW (20 × 712.6 W).
   loaded row gets a small coil.
 - No humidity, no latent load, no lights or people.
 - Every room constant is an estimate (`backend/app/room_constants.py`); the only cited figure is the ASHRAE A1 line.
+- With the cooling units' fans stopped in aisle mode no air comes back
+  through the stopped units (estimate: their dampers shut), so the row
+  breathes through the containment's gaps alone. Units that leave an open
+  path would starve it less; at a free-air flow the same run would peak at
+  38.5 °C of room air without throttling, as in fixed mode.
+- The route (`POST /api/ridethrough`) keeps the aisle's supply flowing in
+  aisle mode; only the engine's events stop it.
+- A loop of 0 m³ gives the restarted chiller nothing to act on, so the room
+  never recovers.
+- The water sits a fixed 12 K and 17 K below the supply (estimates), so a
+  supply under 17 °C puts the loop water below 0 °C.
+
+## 10. The room inside the engine (opt-in)
+
+A scenario with a `cooling-stop` event runs the same room inside the
+engine's 1 s tick. Nothing else does: the run is selected by the event, not
+by `Environment.room`, so every existing scenario (the `cooling-stops`
+guided scenario included, which carries a room and no event) simulates
+byte-for-byte as before.
+
+- **Before the stop** the plant holds the room at `steady()` for this
+  tick's row heat. The fields show it; the inlet is the supply as always.
+- **At the stop** the room is built for the row heat at that tick (the coil
+  and pumps sized for it, as in the route) and starts from its steady state.
+  The event's `index` (or `room.on_ups`) says what stays on the UPS.
+- **Each tick after it** `env.inlet_c` is the room's air, so fixed-mode
+  recirculation, the aisle balance, the fan controller and the inlet
+  power-off all see it; then the row's heat (`ac_power_w × row_servers`)
+  steps the room by one explicit-Euler second. A `set-inlet` event is logged
+  and ignored once the room sets the inlet.
+- **Aisle mode.** With the cooling units' fans running the aisle balance is
+  unchanged except that its supply temperature is the room's air. With them
+  stopped there is no supply: `aisleSupplyM3S` is 0 and every cubic metre
+  the servers pull (`aisleServerM3S`, `recircPct` 100) comes in from the
+  room through the gaps. With `Q_c = 0` the two flow laws give the share of
+  the free-air flow in closed form, `K/√(K² + Q²/a)` with `K = C_d A √(2/ρ)`,
+  `Q` the row's free flow and `a` its shut-off pressure, at any fan speed:
+  23.5 % at the default 0.03 m². In a pressurised aisle that is a second
+  effect of the stop beside the warming: BALANCED under HPC, 20 servers,
+  supply ratio 1, goes from the 15 % fan floor to 100 % within ten seconds
+  and throttles for 608 of the 1,500 s, where the fixed-mode run does not
+  throttle at all; giving off less heat, its room peaks at 34.2 °C, not
+  38.5 °C. With no gaps at all the flow is held at 1 % of free air
+  (`room.SEALED_FLOW_FLOOR`, a numerical guard). The bistable-speed search
+  rests while there is no supply.
+- **`cooling-start`** brings back fans, pumps and the chiller on the same
+  60 s ramp the route uses (`room.restart_plant`).
+- **`rideThroughS`** is the time to the next line at this tick's rate of
+  rise, as in the route.
+
+The engine's room and the route's coupled run agree to 0.02 K of room air
+at every tick in fixed mode (`test_the_engine_room_is_the_routes_room`): the
+route feeds the air in steps of 0.25 K, the engine every tick. In aisle mode
+with nothing on the UPS they differ by up to 3.3 K, which is the aisle
+coupling: the route keeps the cooling units' supply flowing.
+
+The tool drives its own room (rises above the pre-event state, explicit
+Euler at 1 s, a semi-infinite wall by Duhamel's integral) with the row heat the engine
+reported, tick by tick, and compares the air:
+
+<!-- table:events -->
+| On the UPS | Loop | Engine's peak | This file's peak | Engine: 27 °C after | This file: 27 °C after |
+|---|---|---|---|---|---|
+| none | 0.5 m³ | 38.50 °C | 38.49 °C | 47 s | 47 s |
+| fans | 0.5 m³ | 32.11 °C | 32.11 °C | 4.6 min | 4.6 min |
+| fans-and-pumps | 0.5 m³ | 23.84 °C | 23.84 °C | never | never |
+| fans-and-pumps | 0.12 m³ | 26.90 °C | 26.90 °C | never | never |
+| fans-and-pumps | 0.11 m³ | 27.14 °C | 27.14 °C | 12.2 min | 12.2 min |
+<!-- /table -->
+
+## 11. The lab: ride out the restart
+
+`ride-out-the-restart` (difficulty 3). Twenty Balanced servers under HPC,
+the default room, the chiller off from 120 s to 720 s. The start puts the
+fans on the UPS with 0.5 m³ of loop water and peaks at 32.1 °C: water behind
+stopped pumps is no buffer, and 5 m³ gives the same 32.1 °C. Fans and pumps
+on the UPS pass, and the objective (least loop water, par 0.12 m³, worst
+0.5 m³) asks for the smallest loop: 0.12 m³ peaks at 26.90 °C, 0.11 m³ at
+27.14 °C. The engine's answer is the route's `min_loop_m3` (0.12 m³).
+
+Every constraint is measured from the trace or the scenario: the longest
+unbroken outage (≥ 600 s, starting by 180 s), the row's least heat from the
+stop to the end (≥ 14 kW), the row (≥ 20), the room's volume, envelope area
+and kind, the coil water, the supply temperature, no throttling and a valid
+build. The least heat matters: 90 % load while the cooling is off averages
+472 W-TDP, over the work floor, and holds 26.55 °C on 0.1 m³, less than the
+par. Fifteen gaming attempts are pinned as failing, that one included.

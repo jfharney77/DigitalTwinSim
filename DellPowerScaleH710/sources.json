@@ -247,5 +247,39 @@
   "citedIn": [
    "backend/app/drivehealth.py"
   ]
+ },
+ {
+  "url": "https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data",
+  "label": "Backblaze Drive Stats: Hard Drive Reliability Test Data (dataset page; read 2026-12-26)",
+  "publisher": "backblaze.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "Q3 2026 snapshot: 32,898,129 drive days, 1,170 drives failed, AFR 1.30%",
+   "terms: cite Backblaze as the source; the data is free and may not be sold"
+  ],
+  "citedIn": [
+   "README.md",
+   "spec_drive_health.md",
+   "backend/app/drivehealth.py",
+   "data/backblaze_2026q3_smart_fit.json"
+  ]
+ },
+ {
+  "url": "https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_Q3_2026.zip",
+  "label": "Backblaze Drive Stats daily files, Q3 2026 (1,831,909,793 bytes, sha256 1f301a27...2088; downloaded 2026-12-26, reduced to data/backblaze_2026q3_smart_fit.json, raw data not kept)",
+  "publisher": "backblazeb2.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "92 daily files 2026-07-01 to 2026-09-30; 2 to 24 TB drives: 363,169 drives, 32,313,068 drive-days, 1,102 failures",
+   "the backtest's fitted rates, fractions, precision, recall and lead time"
+  ],
+  "citedIn": [
+   "README.md",
+   "spec_drive_health.md",
+   "backend/app/drivehealth.py",
+   "data/backblaze_2026q3_smart_fit.json"
+  ]
  }
 ]

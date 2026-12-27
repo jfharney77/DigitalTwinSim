@@ -218,3 +218,37 @@ estate (the trace's own figure), that the estate reduces at the guaranteed
 5:1, and the floor itself. They move the hours by large factors; the result
 to keep is the structure. A real array may hold a copy back by host latency
 and not by a fixed share; the model treats the two as one.
+
+### The trace with the copy paced from the floor (`?scenario=paced-copy`)
+
+`GET /api/join?scenario=paced-copy` (`backend/app/paced.py`, pure) replays the
+join with the copy charged to the prior array. `&share=<1..15>` sets the copy's
+percent of that array; left out, it is the floor's 15 % cap. `GET
+/api/scenarios` lists it beside the default (`live-join`); an unknown id is a
+404, and a share outside the range, or on the default trace, is a 422. The UI
+reads `#scenario=paced-copy`, with `&share=N` and with `&step=N` or
+`&phase=<name>`. It has a picker in the playback panel and, under the pace
+panel's slider, a box that plays the join at the slider's share. The default
+answer, with no `scenario` or with `scenario=live-join`, is byte-identical to
+before, and the tour always plays the default (its signature step
+`zero-downtime-join` and every cursor are unchanged).
+
+- At share u the copy runs at u × 400,000 / 32 MB/s. At the cap that is
+  1,875 MB/s, and 240 TB of reduced data takes 128,000 s (35.6 h); at 8 %,
+  66.7 h; at 1 %, 533.3 h. The window ends that long after the mesh step
+  (720 s), and the cutover, repurpose and steady steps move by the same amount
+  (107,120 s at the cap).
+- Hosts still on the prior array get 1 − u of their rate; moved volumes are
+  served as in the default trace. Served IOPS is `250(1 − m)(1 − u) + 300m`
+  thousands, rounded half up. The Elite's side is not charged.
+- One step is added an hour into the copy so the dip shows (215K at the cap,
+  with 3 % moved). The default's mid-copy step keeps its place in the window,
+  so 66 % have moved there: 270K at the cap, 276K at 8 %, 282K at 1 %, against
+  the default's 283K. The trace has 12 steps, and its `#step=` numbers are its
+  own.
+- Every default invariant still holds at every share: downtime 0, the 85 %
+  floor, ≤ 1.2x before cutover and ≥ 3x after, the rebalance the unique longest
+  stage, data only moving forward (`backend/tests/test_paced.py`).
+- The catalog item expected 44 hours from 4:1; Dell's 5:1 guarantee for the
+  prior generation gives 35.6. Whether the default trace's 5.8-hour copy
+  should be stretched to match is the owner's call; it is not changed.

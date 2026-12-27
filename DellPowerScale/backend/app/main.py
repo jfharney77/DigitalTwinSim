@@ -17,6 +17,8 @@ from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     ClusterAnatomy,
+    DurabilityQuery,
+    DurabilityResponse,
     NamespaceResponse,
     OverheadResponse,
     ProtectionQuery,
@@ -24,6 +26,7 @@ from .models import (
     Scenario,
     UseCase,
 )
+from .durability_views import durability
 from .protection import explore
 from .scenarios import HAPPY, SCENARIOS, overhead_response, trace_for
 from .tour import TOUR_RESPONSE
@@ -87,6 +90,19 @@ def get_protection(
 @app.post("/api/protection", response_model=ProtectionResponse)
 def post_protection(query: ProtectionQuery, level: int = Level) -> ProtectionResponse:
     return leveled(explore(query), level)
+
+
+# Mirroring, neighborhoods and node outages that end (DCI-008, 2026-12-26):
+# a route of its own, so /api/protection answers exactly as before. GET is
+# the default pool (prebaked on the hosted site); POST prices any pool.
+@app.get("/api/durability", response_model=DurabilityResponse)
+def get_durability(level: int = Level) -> DurabilityResponse:
+    return leveled(durability(DurabilityQuery()), level)
+
+
+@app.post("/api/durability", response_model=DurabilityResponse)
+def post_durability(query: DurabilityQuery, level: int = Level) -> DurabilityResponse:
+    return leveled(durability(query), level)
 
 
 @app.get("/api/scenarios", response_model=list[Scenario])

@@ -1,11 +1,13 @@
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
+import { DEFAULT_SCENARIO } from "./scenarioHash";
 import type {
   CatalogCategory,
   ChassisAnatomy,
   JoinResponse,
   PaceResponse,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 
@@ -24,8 +26,18 @@ export async function fetchAnatomy(): Promise<ChassisAnatomy> {
   return r.json();
 }
 
-export async function fetchJoin(): Promise<JoinResponse> {
-  const r = await apiFetch(url("/join"));
+// The join trace, or the paced-copy scenario from the same endpoint, with the
+// copy's share of the prior array (null: the floor's cap). The default
+// scenario sends no parameter, so that request is unchanged.
+export async function fetchJoin(
+  scenario: string = DEFAULT_SCENARIO,
+  share: number | null = null,
+): Promise<JoinResponse> {
+  const extra =
+    scenario === DEFAULT_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}${share === null ? "" : `&share=${share}`}`;
+  const r = await apiFetch(url("/join") + extra);
   if (!r.ok) throw new Error(`join ${r.status}`);
   return r.json();
 }
@@ -51,5 +63,11 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchPace(): Promise<PaceResponse> {
   const r = await apiFetch(url("/pace"));
   if (!r.ok) throw new Error(`pace ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }

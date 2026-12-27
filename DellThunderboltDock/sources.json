@@ -36,8 +36,7 @@
    "PCIe: 64 Gbps (Figure 2, PC data requirements), the drive ceiling's PCIe limit (TI-025)"
   ],
   "citedIn": [
-   "backend/app/anatomy.py",
-   "backend/app/drive.py"
+   "backend/app/anatomy.py"
   ]
  },
  {

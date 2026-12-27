@@ -50,8 +50,7 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py",
-   "backend/app/cadence.py",
-   "spec_cadence.md"
+   "backend/app/cadence.py"
   ]
  },
  {
@@ -80,8 +79,7 @@
   ],
   "citedIn": [
    "README.md",
-   "backend/app/cadence.py",
-   "spec_cadence.md"
+   "backend/app/cadence.py"
   ]
  },
  {

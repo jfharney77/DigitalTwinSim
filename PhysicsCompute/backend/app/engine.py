@@ -63,8 +63,11 @@ def steady_air_c(inlet_c: float, rise_at_full_cooling: float, rpm: float) -> flo
     tick's ``seat_in + P·R / cool`` with ``cool = 0.35 + 0.65·rpm``."""
     return inlet_c + rise_at_full_cooling / (0.35 + 0.65 * (rpm / 100.0))
 
-def psu_efficiency(load_fraction: float) -> float:
-    pts = PSU_EFFICIENCY_CURVE
+def psu_efficiency(load_fraction: float,
+                   curve: list[tuple[float, float]] | None = None) -> float:
+    """Piecewise-linear interpolation over the supply's curve: the default
+    one, or ``constants.PSU_CERTIFIED_CURVE`` (opt-in, DCI-275)."""
+    pts = PSU_EFFICIENCY_CURVE if curve is None else curve
     if load_fraction <= pts[0][0]:
         return pts[0][1]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):

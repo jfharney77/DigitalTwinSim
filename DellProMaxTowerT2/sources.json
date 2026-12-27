@@ -109,6 +109,23 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/spd/dellproprecision7t1pw7t1260",
+  "label": "Dell Pro Precision 7 T1 (PW7T1260), US product page",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "15L tower design (page description)",
+   "324.30 x 154.00 x 293.00 mm, 4.61 to 7.56 kg",
+   "slot list: one full-height Gen4 PCIe x16, Gen3 x4 open-end, Gen3 x1, Gen3 x4 wired x2",
+   "listed builds: Core Ultra 5 245 with Intel graphics, Core Ultra 7 265 with RTX A400 or RTX A1000, processors at 65 W",
+   "the page lists no power supply"
+  ],
+  "citedIn": [
+   "backend/app/t1.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/manuals/en-us/dell-pro-max-fct2250-desktop/dell-pro-max-tower-fct2250-owners-manual/power-ratings?guid=guid-9d08002d-dddc-43a3-9e26-279d290da460&lang=en-us",
   "label": "Dell — FCT2250 owner's manual, power ratings (360 / 500 / 1500 W, input current, 12 V rails)",
   "publisher": "dell.com",
@@ -172,6 +189,71 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-2000/",
+  "label": "NVIDIA RTX PRO 2000 Blackwell product page",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "Max Power Consumption 70 W"
+  ],
+  "citedIn": [
+   "backend/app/t1.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4000/",
+  "label": "NVIDIA RTX PRO 4000 Blackwell product page",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "Max Power Consumption 145 W, single slot"
+  ],
+  "citedIn": [
+   "backend/app/t1.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/rtx-2000/",
+  "label": "NVIDIA RTX 2000 Ada page — Max Power Consumption 70 W, dual slot",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "the RTX 2000 Ada's 70 W in the T1 allowance table"
+  ],
+  "citedIn": [
+   "backend/app/t1.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a1000/",
+  "label": "NVIDIA RTX A1000 product page",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "Max Power Consumption 50 W"
+  ],
+  "citedIn": [
+   "backend/app/t1.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a400/",
+  "label": "NVIDIA RTX A400 product page",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "Max Power Consumption 50 W"
+  ],
+  "citedIn": [
+   "backend/app/t1.py"
   ]
  }
 ]

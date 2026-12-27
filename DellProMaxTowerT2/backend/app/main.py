@@ -21,11 +21,15 @@ from .models import (
     BudgetResponse,
     CatalogCategory,
     EnergyResponse,
+    Scenario,
     SpikesResponse,
+    T1Response,
     TowerAnatomy,
     UseCase,
 )
 from .spikes import SPIKES_RESPONSE
+from .surge import FITTED, SCENARIO_IDS, SCENARIOS, SURGE, simulate_surge
+from .t1 import t1_response
 from .tour import TOUR_RESPONSE
 from .turbo import turbo_response
 from .viz import VIZ
@@ -43,10 +47,17 @@ def get_anatomy(level: int = Level) -> TowerAnatomy:
 
 
 @app.get("/api/budget", response_model=BudgetResponse)
-def get_budget(level: int = Level) -> BudgetResponse:
+def get_budget(
+    level: int = Level,
+    scenario: str = Query(FITTED, description="A scenario id from /api/scenarios"),
+) -> BudgetResponse:
+    """The fitted build's trace, or ``?scenario=surge`` (DCI-273): the same
+    trace with a 20 ms card surge added. The default answer is unchanged."""
+    if scenario not in SCENARIO_IDS:
+        raise HTTPException(404, f"unknown scenario {scenario!r}; see /api/scenarios")
     return leveled(
         BudgetResponse(
-            trace=simulate(),
+            trace=simulate_surge() if scenario == SURGE else simulate(),
             viz=VIZ,
             matrix=fit_matrix(),
             efficiency_curve=efficiency_curve(),
@@ -55,6 +66,20 @@ def get_budget(level: int = Level) -> BudgetResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[Scenario])
+def get_scenarios(level: int = Level) -> list[Scenario]:
+    """The selectable traces, the fitted build's first."""
+    return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/t1", response_model=T1Response)
+def get_t1(level: int = Level, enforce: bool = False) -> T1Response:
+    """The Pro Precision 7 T1's supply ledger (DCI-297). ``enforce=true`` is
+    the opt-in that holds the turbo to what the supply leaves (this twin's
+    rule). Additive: nothing else in this twin uses it."""
+    return leveled(t1_response(enforce), level)
 
 
 @app.get("/api/energy", response_model=EnergyResponse)

@@ -338,3 +338,43 @@ export interface AlsResponse {
   tauS: number;
   classes: PanelModel[];
 }
+
+// GET /api/response (DCI-313): the va-34c grey-to-grey matrix, estimates.
+export interface ResponseCell {
+  start: number;
+  end: number;
+  volts: number;
+  ms: number | null;
+  overshootPercent: number;
+  residualPercent: number;
+}
+
+export interface ResponseMode {
+  key: "normal" | "fast" | "extreme";
+  label: string;
+  dellMs: number;
+  dellWords: string;
+  strength: number;
+  fastestMs: number;
+  medianMs: number;
+  slowestMs: number;
+  landed: number;
+  summary: string;
+  rows: string[][][];
+  cells: ResponseCell[];
+}
+
+export interface ResponseMatrix {
+  estimated: boolean;
+  model: string;
+  title: string;
+  note: string;
+  limits: string;
+  frameHz: number;
+  levels: number[];
+  levelPercentOfWhite: number[];
+  modes: ResponseMode[];
+  caption: string;
+  dellSource: string;
+  sources: { label: string; url: string }[];
+}

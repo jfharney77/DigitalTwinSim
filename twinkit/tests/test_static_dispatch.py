@@ -80,3 +80,12 @@ def test_an_aliased_parameter_is_read_by_its_wire_name(module):
     assert route_params(route)["telemetry_delay"]["wire"] == "telemetryDelay"
     assert dispatch(app, "GET", "/api/delay", {"telemetryDelay": "5"}) == (200, {"doubledPct": 10})
     assert dispatch(app, "GET", "/api/delay", {}) == (200, {"doubledPct": 2})
+
+
+def test_a_pep604_optional_query_parameter_is_coerced():
+    """``float | None`` is coerced like ``Optional[float]`` (DCI-303 found it was not)."""
+    from twinkit.static_dispatch import _coerce
+
+    assert _coerce("0.45", float | None) == 0.45
+    assert _coerce("3", int | None) == 3
+    assert _coerce("true", bool | None) is True

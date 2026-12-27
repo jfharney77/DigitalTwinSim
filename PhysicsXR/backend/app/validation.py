@@ -412,6 +412,44 @@ def validate(scenario: Scenario) -> list[Validation]:
             ),
             source="estimate — twinkit.fannetwork, spec_fan_network.md",
         ))
+    if cfg.fan_zoning == "zone-first":
+        if cfg.airflow_model != "network":
+            message = (
+                "Zone-first fan control needs the network airflow model: the "
+                "linear rule has one airflow for the whole box, so the "
+                "setting is ignored."
+            )
+        elif cfg.fan_controller != "integral":
+            message = (
+                "Zone-first fan control runs the default integral law in each "
+                "duct; the PI setting is ignored while it is on. Each duct's "
+                "fans answer the part that duct cools, an estimate of how a "
+                "zoned controller behaves, not Dell's fan tables."
+            )
+        else:
+            message = (
+                "Zone-first fan control: each duct's fans answer the part "
+                "that duct cools, so a dead fan's neighbours speed up first. "
+                "An estimate of how a zoned controller behaves, not Dell's "
+                "fan tables."
+            )
+        out.append(Validation(
+            rule_id="fan-zoning", level="warning", message=message,
+            source="estimate — twinkit.fannetwork, spec_fan_network.md",
+        ))
+    if env.air_model == "ideal-gas":
+        out.append(Validation(
+            rule_id="air-ideal-gas", level="ok",
+            message=(
+                "Air density from the site's standard pressure and the inlet's "
+                "own temperature (dry air, ideal gas): denser air carries more "
+                "heat per CFM on a cold day, thinner air less on a hot or high "
+                "one. The default uses one figure, 1.2 kg/m³ less 9% per "
+                "1,000 m, for every inlet."
+            ),
+            source="U.S. Standard Atmosphere 1976 (troposphere) and R = 287.05 "
+                   "J/(kg·K), as twinkit.air cites them",
+        ))
     if env.rh_pct is not None:
         wet = env.rh_pct >= 60
         out.append(Validation(

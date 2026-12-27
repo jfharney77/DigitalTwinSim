@@ -1,6 +1,6 @@
 # spec: humidity, corrosion and the server left off (DCI-288)
 
-Status: built on 2026-12-19, without the graded lab. Opt-in:
+Status: built on 2026-12-19; the graded lab added on 2026-12-26. Opt-in:
 `Environment.rh_pct`. When it is absent the request, the trace and the
 summary are byte-identical to before. (The catalog item names this file
 MODEL_CORROSION.md; the house brief asks for `spec_<topic>.md`.)
@@ -124,7 +124,48 @@ Moving one guess at a time, the 10 K copper ratio (36.7 x) runs from 12 x
 | Engine computes board humidity | `siteair.py` does it after the engine | the units check runs the engine on quantities; Magnus is a fit in plain numbers |
 | Sensitivities through DCI-050's harness | `corrosion.sensitivities` | the harness was not needed for five constants |
 | — | `set-humidity` event | the cold-box scenario needs weather to change |
-| Lab "Cold spare or running spare?" | Not built | |
+| Lab "Cold spare or running spare?" | Built 2026-12-26 (below) | |
+
+## The lab: cold spare or running spare? (built 2026-12-26)
+
+Lab `cold-or-running-spare`, difficulty 3. The coastal cabinet of the guided
+scenario (30 °C, 80 %, silver 600 and copper 800 Å a month, no gas filter).
+The start is the cold spare: powered share `u` = 0, idle. The learner sets
+`u` and the load.
+
+- `siteWorkRateW ≥ 150`: the run's work rate times `u`, so a cold spare or
+  an idle one earns nothing.
+- `fiveYearLossPct ≤ 0.5` from `Summary.siteAir`.
+- The site, the coupons and "no chemical filter" are criteria measured from
+  the scenario (minimum inlet humidity over every `set-humidity` step).
+- Objective: `siteWallW = u × mean wall W`, par 253 W, worst 370 W.
+
+The 0.5 % limit and the 150 W-TDP floor are this lab's choices. They are set
+so that a server switched off every night fails, on the loss line alone.
+
+| Powered share `u` | Five-year loss |
+|---|---|
+| 0 | 7.28 % |
+| 0.4 | 1.69 to 1.74 % |
+| 0.5 | 0.95 to 0.99 % |
+| 0.55 | 0.67 to 0.71 % |
+| 0.6 | 0.45 to 0.47 % |
+
+The spread in each row is the load, from idle to everything at 100 %: the
+board's humidity settles between 34 and 45 %, so the hours decide and the
+load barely does. 0.6 is the first 5 % step of the slider that passes. At 0.6
+an idle sled already draws 220 W, so the cheapest work found is a busy few
+hours: CPU 80 %, accelerators 60 %, memory and storage 0, which gives 0.45 %,
+152.4 W-TDP and 252.7 W over the day (the reference).
+
+Second implementation: `tools/corrosion_tables.py` has `five_year_loss` and
+`break_even_fraction` (golden-section narrowing on its own lognormal). From
+the engine's settled air rise alone it puts the break-even share between
+0.55 and 0.6, and the lab passes 0.02 above it and fails 0.02 below
+(`tests/test_zone_first.py`). The copy says what the item asked: every
+powered hour costs wall watts, and a spare on a shelf in a sealed bag with
+desiccant avoids both, which the model does not include. The years remain
+illustrative.
 
 ## Wire
 

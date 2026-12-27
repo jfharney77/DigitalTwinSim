@@ -35,6 +35,8 @@ from __future__ import annotations
 
 from typing import Mapping, NamedTuple
 
+from twinkit import air
+
 from .leveling import L
 from .models import AirflowState, ClogState, LayoutRow, Scenario, SymptomRow
 
@@ -76,7 +78,7 @@ VENT_K = 120.0
 
 # Heat carried by air: watts per CFM per kelvin, from air's density
 # (1.2 kg/m3), specific heat (1005 J/kg.K) and 1 CFM = 0.000471947 m3/s.
-AIR_W_PER_CFM_K = 1.2 * 1005 * 0.000471947  # about 0.569
+AIR_W_PER_CFM_K = air.CONSTANT_DENSITY * air.CP_AIR * 0.000471947  # about 0.569
 
 # Published limits for the build the trace plays. AMD rates the Ryzen 7
 # 9850X3D at 120 W TDP; AM5 parts of that class may draw up to 162 W at the

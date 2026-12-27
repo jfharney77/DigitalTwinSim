@@ -452,3 +452,57 @@ class SprayResponse(CamelModel):
     estimate_note: str
     steps: list[SprayStep]
     sources: list[SourceLink] = Field(default_factory=list)
+
+
+# --- The gray link, seen coming (DCI-033's prediction, GET /api/linkforecast) --
+
+
+class ForecastDay(CamelModel):
+    """One day of the drain forecast before the gray-link trace begins."""
+
+    day: int
+    margin_db: float
+    slope_db_per_day: float
+    days_to_drain: float | None
+    days_to_gray: float | None
+    state: Literal["healthy", "watch", "drain"]
+    corrected_per_sec: float
+    tail_bin: int
+    uncorrectable_per_sec: int
+    retransmits_per_sec: int
+
+
+class LaneClassRow(CamelModel):
+    """One lane class of twinkit.linkphy, on an 800 Gb/s port."""
+
+    id: str
+    label: str
+    lanes: int
+    line_rate_gbps: float
+    symbol_rate_gbd: float
+    threshold_ber: float
+    snr_threshold_db: float
+    corrected_per_sec: float
+    cliff_top_db: float
+    cliff_bottom_db: float
+    gray_line_ber: float
+    in_use: bool
+    note: str
+
+
+class LinkForecastResponse(CamelModel):
+    lane: str
+    lanes: int
+    start_margin_db: float
+    drift_db_per_day: float
+    swing_db: float
+    fit_days: int
+    watch_db: float
+    drain_db: float
+    gray_db: float
+    horizon_days: float
+    intro: str
+    note: str
+    days: list[ForecastDay]
+    lane_classes: list[LaneClassRow]
+    sources: list[SourceLink] = Field(default_factory=list)

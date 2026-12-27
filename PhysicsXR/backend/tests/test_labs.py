@@ -37,7 +37,15 @@ def test_lab_invariants():
 
 
 def test_there_are_three_labs_of_rising_difficulty():
-    assert [lab.difficulty for lab in LABS] == [1, 2, 3]
+    # Learn cites this test: the labs on the engine's acceptance scenarios.
+    assert [lab.difficulty for lab in LABS[:3]] == [1, 2, 3]
+    assert [lab.id for lab in LABS[:3]] == ["dust-and-heat", "ride-the-sag", "worst-afternoon"]
+
+
+def test_the_opt_in_models_labs_come_after_the_first_three():
+    # One for each opt-in model: the fan network (DCI-298), the site air (DCI-288).
+    assert [(lab.id, lab.difficulty) for lab in LABS[3:]] == [
+        ("one-fan-down", 3), ("cold-or-running-spare", 3)]
 
 
 def test_equations_are_the_explain_entries_verbatim():
@@ -87,8 +95,8 @@ def test_throttling_accelerators_stop_earning_their_share():
 
 
 def test_every_metric_a_lab_names_is_measured():
-    m = _metrics(Scenario(duration_s=30))
     for lab in LABS:
+        m = grade_scenario(lab.id, Scenario(duration_s=30)).metrics
         for c in lab.criteria:
             assert c.metric in m, (lab.id, c.id, c.metric)
         assert lab.objective.metric in m
@@ -159,7 +167,7 @@ def test_grading_a_lab_needs_only_data():
     metrics dict is everything grade() needs."""
     for lab in LABS:
         rebuilt = Lab.model_validate(lab.model_dump(by_alias=True))
-        m = _metrics(REFERENCE_SOLUTIONS[lab.id])
+        m = grade_scenario(lab.id, REFERENCE_SOLUTIONS[lab.id]).metrics
         assert grade(rebuilt, m).model_dump() == grade(lab, m).model_dump()
 
 
@@ -186,7 +194,9 @@ def test_api_serves_labs_and_grades_without_leaking_solutions():
     # The start scenario is the naive default, never the answer.
     for x in body:
         ref = REFERENCE_SOLUTIONS[x["id"]].model_dump(by_alias=True)
-        assert x["start"]["workload"] != ref["workload"]
+        assert x["start"] != ref
+        if x["id"] in ("dust-and-heat", "ride-the-sag", "worst-afternoon"):
+            assert x["start"]["workload"] != ref["workload"]
 
     ref = REFERENCE_SOLUTIONS["ride-the-sag"].model_dump(by_alias=True)
     graded = client.post("/api/labs/ride-the-sag/grade?level=5", json=ref)

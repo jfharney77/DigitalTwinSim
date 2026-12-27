@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://arxiv.org/abs/2310.10537",
+  "label": "Microscaling Data Formats for Deep Learning (arXiv 2310.10537): block of 32, 8-bit scale",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "The four concrete MX formats use a block of 32 with one 8-bit scale; MXINT4 is not one of them"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/fit.py"
+  ]
+ },
+ {
   "url": "https://arxiv.org/abs/2507.00418",
   "label": "Serving LLMs on Cloud AI 100 Ultra vs NVIDIA GPUs (arXiv 2507.00418)",
   "publisher": "arxiv.org",
@@ -142,34 +156,8 @@
   ]
  },
  {
-  "url": "https://www.storagereview.com/review/dell-pro-max-16-plus-with-qualcomm-aic100-review-excellent-workstation-experimental-accelerator",
-  "label": "StorageReview — Dell Pro Max 16 Plus with Qualcomm AIC100 review (2 × 32 GB, ~450 TOPS, replaces the GPU)",
-  "publisher": "storagereview.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
-  "citedIn": [
-   "README.md",
-   "backend/app/anatomy.py"
-  ]
- },
- {
-  "url": "https://arxiv.org/abs/2310.10537",
-  "label": "Microscaling Data Formats for Deep Learning (arXiv 2310.10537)",
-  "publisher": "arxiv.org",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "The four concrete MX formats use a block of 32 with one 8-bit scale; MXINT4 is not one of them"
-  ],
-  "citedIn": [
-   "README.md",
-   "backend/app/fit.py"
-  ]
- },
- {
   "url": "https://www.qualcomm.com/developer/blog/2024/01/qualcomm-cloud-ai-100-accelerates-large-language-model-inference-2x-using-microscaling-mx",
-  "label": "Qualcomm: Cloud AI 100 and Microscaling formats",
+  "label": "Qualcomm: Cloud AI 100 and Microscaling formats (MXFP6 weight compression)",
   "publisher": "qualcomm.com",
   "howRead": "opened",
   "dateAccessed": "2026-12-12",
@@ -179,6 +167,18 @@
   "citedIn": [
    "README.md",
    "backend/app/fit.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-pro-max-16-plus-with-qualcomm-aic100-review-excellent-workstation-experimental-accelerator",
+  "label": "StorageReview — Dell Pro Max 16 Plus with Qualcomm AIC100 review (2 × 32 GB, ~450 TOPS, replaces the GPU)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
   ]
  }
 ]

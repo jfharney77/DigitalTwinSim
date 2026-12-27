@@ -164,3 +164,27 @@ export function chartDescription(cells: ChunkCell[], chunkBytes: number, s: Stre
     parts.join(". ") + `. Streaming: ${s.setMbs.toFixed(0)} MB/s.`
   );
 }
+
+// Queue depth on a 7.2k drive (DCI-278): GET /api/queue-depth.
+export interface QueueDepthRow { queueDepth: number; ceilingIops: number; unloadedMs: number; timeAtDriveMs: (number | null)[] }
+export interface QueueDepthTable {
+  note: string;
+  pinnedIops: number;
+  pinnedLatencyMs: number;
+  loadIops: number[];
+  rows: QueueDepthRow[];
+  basis: string;
+}
+
+export const QUEUE_DEPTHS = [1, 2, 4, 8, 16, 32];
+
+// The build panel's option for a depth; "" is the pinned default.
+export function queueDepthOption(q: number | undefined, pinnedIops = 80, pinnedMs = 10): string {
+  if (q === undefined) return `Twin default (${pinnedIops} IOPS, ${pinnedMs} ms)`;
+  return q === 1 ? "1 command at a time (drive model)" : `${q} commands (drive model)`;
+}
+
+// A table cell: a time, or the reason there is none.
+export function timeCell(v: number | null): string {
+  return v === null ? "past the ceiling" : `${v.toFixed(1)} ms`;
+}

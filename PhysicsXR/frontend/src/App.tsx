@@ -711,6 +711,21 @@ export function App() {
                 <option value="vehicle">Vehicle (the rack is moving)</option>
               </select>
             </label>
+            <label className="field air-model-toggle">
+              <span>
+                <input
+                  type="checkbox"
+                  checked={environment.airModel === "ideal-gas"}
+                  onChange={(e) => {
+                    const next = { ...environment };
+                    if (e.target.checked) next.airModel = "ideal-gas";
+                    else delete next.airModel;
+                    setEnvironment(next);
+                  }}
+                />{" "}
+                Air density from the site's pressure and the inlet's temperature
+              </span>
+            </label>
             <label className="field site-air-toggle">
               <span>
                 <input
@@ -795,8 +810,15 @@ export function App() {
             fanCount={fanCount}
             backflow={config.fanBackflow ?? "stopped"}
             onFanAction={fanAction}
+            explain={explains.find((e) => e.id === "fan-network")}
+            explainOn={explainOn}
           />
-          <SiteAirPanel state={state} summary={result?.summary ?? null} />
+          <SiteAirPanel
+            state={state}
+            summary={result?.summary ?? null}
+            explain={explains.find((e) => e.id === "site-air")}
+            explainOn={explainOn}
+          />
           <SparesPanel
             plan={sparesPlan}
             site={site}

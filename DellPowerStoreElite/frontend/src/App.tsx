@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchJoin, fetchPace, fetchTour } from "./api";
+import { fetchAnatomy, fetchJoin, fetchPace, fetchScenarios, fetchTour } from "./api";
+import {
+  DEFAULT_SCENARIO,
+  PACED_SCENARIO,
+  initialStep,
+  scenarioFromHash,
+  scenarioHash,
+  shareFromHash,
+} from "./scenarioHash";
 import { AnatomyPage } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,7 +21,14 @@ import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { readout } from "./chassisGlyphs";
-import type { ChassisAnatomy, JoinState, PaceResponse, RegionKind } from "./types";
+import type {
+  ChassisAnatomy,
+  JoinState,
+  PacedPlan,
+  PaceResponse,
+  RegionKind,
+  ScenarioInfo,
+} from "./types";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { Legend } from "@twinsim/twin-ui";
@@ -49,20 +64,10 @@ function tourStepFromHash(): string | null {
 // the orientation labels, so the tour stage keeps that ratio.
 const STAGE_ASPECT = 105 / 79;
 
-// Deep-link into the trace: /#step=N or /#phase=<name>. Returns the starting
-// cursor, or null when the hash matches neither pattern (or names an unknown
-// phase) — in which case playback starts at 0 as before.
+// Deep-link into the trace: /#step=N, /#phase=<name>, and either after
+// #scenario=<id>& (see scenarioHash.ts). An unmatched hash starts at 0.
 function initialStepFromHash(states: { phase: string }[]): number | null {
-  if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/#phase=([a-z0-9_-]+)$/i);
-  if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
-    return i >= 0 ? i : null;
-  }
-  return null;
+  return initialStep(window.location.hash, states);
 }
 
 // Keep in sync with KIND_STYLE in ChassisView.tsx.
@@ -83,6 +88,24 @@ const KIND_LABEL: Record<RegionKind, string> = {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  // Which trace the join page plays (DCI-314); the tour always plays the
+  // default, because its cursors point into that trace.
+  const [scenario, setScenario] = useState<string>(() =>
+    scenarioFromHash(window.location.hash),
+  );
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const liveScenario = page === "tour" ? DEFAULT_SCENARIO : scenario;
+  // The pace panel's slider: the copy's share of the prior array, null for
+  // the cap. The paced scenario plays at it; the default trace ignores it.
+  const [share, setShare] = useState<number | null>(() =>
+    shareFromHash(window.location.hash),
+  );
+  const shareRef = useRef(share);
+  shareRef.current = share;
+  const liveShare = liveScenario === PACED_SCENARIO ? share : null;
+  const [plan, setPlan] = useState<PacedPlan | null>(null);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; pages may append their
     // own deep-link segments (e.g. #anatomy/<regionId>).
@@ -91,7 +114,13 @@ export function App() {
     const onPage = want
       ? h.startsWith(`#${want}`)
       : !/^#(anatomy|components|usecases|tour)/.test(h);
-    if (!onPage) window.location.hash = want;
+    if (!onPage) {
+      // Coming back to the join page keeps a chosen scenario in the hash.
+      window.location.hash =
+        page === "join"
+          ? scenarioHash(scenarioRef.current, shareRef.current)
+          : want;
+    }
     document.body.classList.add("dell-body");
   }, [page]);
 
@@ -112,9 +141,9 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply a #step=/#phase= deep link only on the first successful trace load,
-  // so a reading-level refetch does not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply a #step=/#phase= deep link once per scenario, so a reading-level
+  // refetch does not yank the cursor back but a new trace starts fresh.
+  const hashApplied = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
 
@@ -129,18 +158,33 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchJoin()])
+    Promise.all([fetchAnatomy(), fetchJoin(liveScenario, liveShare)])
       .then(([an, jn]) => {
         setAnatomy(an);
         setTrace(jn.trace);
         setViz(jn.viz ?? null);
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        setPlan(jn.pace ?? null);
+        if (hashApplied.current !== liveScenario) {
+          const first = hashApplied.current === null;
+          hashApplied.current = liveScenario;
           const start = initialStepFromHash(jn.trace);
           if (start !== null) setCursor(start);
+          else if (!first) setCursor(0);
         }
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => {
+        // A link to a scenario or share the backend refuses plays the default.
+        if (liveScenario !== DEFAULT_SCENARIO) {
+          setScenario(DEFAULT_SCENARIO);
+          setShare(null);
+        } else setError(String(e));
+      });
+  }, [level, liveScenario, liveShare]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch(() => setScenarios([]));
   }, [level]);
 
   // The pace estimate (DCI-314) sits beside the trace and never drives it;
@@ -207,6 +251,16 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const next = scenarioFromHash(window.location.hash);
+      if (pageFromHash() === "join" && next !== scenarioRef.current) {
+        stop();
+        setShare(shareFromHash(window.location.hash));
+        setScenario(next);
+        return;
+      }
+      if (next === PACED_SCENARIO) {
+        setShare(shareFromHash(window.location.hash));
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -224,6 +278,31 @@ export function App() {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
+
+  // The picker: a new scenario is a new trace, so playback stops and the
+  // cursor goes back to the start.
+  const chooseScenario = useCallback(
+    (id: string) => {
+      stop();
+      setScenario(id);
+      window.history.replaceState(
+        null,
+        "",
+        scenarioHash(id, shareRef.current) ||
+          window.location.pathname + window.location.search,
+      );
+    },
+    [stop],
+  );
+  // The slider: while the paced scenario plays, its trace follows the share
+  // and the cursor stays on its step (every paced trace has the same steps).
+  const chooseShare = useCallback((next: number) => {
+    setShare(next);
+    if (scenarioRef.current === PACED_SCENARIO) {
+      window.history.replaceState(null, "", scenarioHash(PACED_SCENARIO, next));
+    }
+  }, []);
+  const current = scenarios.find((sc) => sc.id === scenario);
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -336,6 +415,19 @@ export function App() {
         <>
           <div className="an-hero">
             <h2>The modernization that isn't a project</h2>
+            {current && current.id !== DEFAULT_SCENARIO && (
+              <p className="scenario-banner">
+                Playing: {current.name}.{" "}
+                {plan && (
+                  <>
+                    The copy takes {plan.copySharePct}% of the prior array and
+                    about {plan.copyHours} hours.{" "}
+                  </>
+                )}
+                The scenario picker beside the map switches back to the default
+                trace.
+              </p>
+            )}
             <p>
               PowerStore Elite's signature move is not a boot sequence — it
               is a cluster join. An array a company already owns keeps
@@ -402,12 +494,25 @@ export function App() {
                 part is described under Inside the cluster, and the Guided
                 tour narrates the join beat by beat.
               </div>
-              {pace && <PacePanel pace={pace} />}
+              {pace && (
+                <PacePanel
+                  pace={pace}
+                  share={share ?? pace.capPct}
+                  onShare={chooseShare}
+                  playing={scenario === PACED_SCENARIO}
+                  onPlay={(on) =>
+                    chooseScenario(on ? PACED_SCENARIO : DEFAULT_SCENARIO)
+                  }
+                />
+              )}
             </div>
           </div>
 
           <aside className="controls">
             <JoinControls
+              scenarios={scenarios}
+              scenarioId={scenario}
+              onScenario={chooseScenario}
               speed={speed}
               running={running}
               done={done}

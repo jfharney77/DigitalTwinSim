@@ -8,7 +8,7 @@ Changing a value here changes behavior without touching engine code.
 
 from __future__ import annotations
 
-from twinkit import eightyplus
+from twinkit import air, eightyplus
 
 from .models import Constant
 
@@ -203,7 +203,7 @@ CONSTANTS: dict[str, Constant] = {
         blurb="Specific heat capacity of air at constant pressure.",
     ),
     "air_density": Constant(
-        value=1.2, unit="kg/m³",
+        value=air.CONSTANT_DENSITY, unit="kg/m³",  # twinkit.air (DCI-320)
         source="air density at sea level, ~20 °C — physical constant",
         estimated=False,
         blurb="Air density used for mass-flow conversion.",

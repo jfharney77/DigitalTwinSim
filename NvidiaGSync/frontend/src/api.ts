@@ -1,7 +1,10 @@
 import { getLevel } from "./level";
 import type {
   BlurModel,
+  LcFitModel,
   LcResponseModel,
+  LcSettleModel,
+  LcSettleTransition,
   OverdriveModel,
   CatalogCategory,
   FramesResponse,
@@ -107,5 +110,26 @@ export async function fetchOverdrive(
 export async function fetchLcResponse(): Promise<LcResponseModel> {
   const r = await apiFetch(url("/lcresponse"));
   if (!r.ok) throw new Error(`lcresponse ${r.status}`);
+  return r.json();
+}
+
+// The per-frame settle strip (DCI-313). Defaults are left out of the query so
+// the hosted build finds its snapshot.
+export async function fetchLcSettle(
+  scenario: string,
+  transition: LcSettleTransition,
+): Promise<LcSettleModel> {
+  let q = url("/lcsettle");
+  if (scenario !== DEFAULT_SCENARIO) q += `&scenario=${encodeURIComponent(scenario)}`;
+  if (transition !== "0-63") q += `&step=${transition}`;
+  const r = await apiFetch(q);
+  if (!r.ok) throw new Error(`lcsettle ${r.status}`);
+  return r.json();
+}
+
+// The director model against a measured matrix (DCI-313).
+export async function fetchLcFit(): Promise<LcFitModel> {
+  const r = await apiFetch(url("/lcfit"));
+  if (!r.ok) throw new Error(`lcfit ${r.status}`);
   return r.json();
 }

@@ -500,3 +500,36 @@ export interface ShapesResponse {
   shapeLengths: number[];
   rows: ShapeRow[];
 }
+
+// The prefill lab and the utilisation control (DCI-303,
+// backend/app/prefill_lab.py). Estimates from the roofline.
+export type PrefillMode = "whole" | "chunked" | "split";
+
+export interface PrefillAttempt {
+  mode: PrefillMode;
+  promptTokens: number;
+  batch: number;
+  chunkTokens: number | null;
+  decodeGpus: number;
+  prefillGpus: number;
+  mfu: number;
+}
+
+export interface PrefillOutcome {
+  attempt: PrefillAttempt;
+  gpus: number;
+  memoryMs: number;
+  needTokensPerStep: number;
+  freeTokensPerStep: number;
+  budgetTokensPerStep: number;
+  promptTokensPerStep: number;
+  hiddenLimitTokens: number;
+  computeBound: boolean;
+  meanGapMs: number;
+  slowestGapMs: number;
+  requestsPerS: number;
+  requestsPerSPerGpu: number;
+  prefillMs: number;
+  loneFirstTokenMs: number;
+  limitedBy: string;
+}

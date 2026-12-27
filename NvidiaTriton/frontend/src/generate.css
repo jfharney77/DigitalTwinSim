@@ -61,3 +61,13 @@
 .app.dell .prefill-table tr[data-decision="neither"] .prefill-decision {
   color: var(--dell-muted);
 }
+
+/* The prefill lab and the utilisation control (DCI-303). Tokens only. */
+.app.dell .prefill-lab { margin-top: 24px; }
+.app.dell .prefill-lab .lab-panel { padding: 20px 0 8px; background: transparent; }
+.app.dell .prefill-lab .lab-panel h2 { font-size: 24px; font-weight: 400; }
+.app.dell .prefill-try { margin: 8px 0 4px; }
+.app.dell .prefill-mfu { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; font-size: 13px; color: var(--dell-muted); max-width: 520px; }
+.app.dell .prefill-mfu strong { color: var(--dell-text); font-weight: 500; }
+.app.dell .prefill-mfu input[type="range"] { width: 100%; accent-color: var(--dell-blue); }
+.app.dell .prefill-outcome p { margin: 4px 0; }

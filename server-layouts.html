@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DigitalTwinSim — PowerEdge R740 to R770 drawn to one scale</title>
+<script>
+  // The theme every twin shares (localStorage "twin-theme"), applied before
+  // the first paint so a dark-theme reader never sees a light frame.
+  (function () {
+    try {
+      var t = window.localStorage.getItem("twin-theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) { /* storage blocked: follow the system */ }
+  })();
+</script>
+<style>
+  /* The chrome tokens of packages/twin-ui/src/tokens.css, light and dark, as
+     glossary.html carries them. The drawings name the same tokens. */
+  :root {
+    --dell-blue: #0672cb; --dell-blue-hover: #0059a8; --dell-tint: #f2f8fd;
+    --dell-text: #161616; --dell-muted: #636363; --dell-border: #d2d2d2;
+    --dell-page: #f5f6f7; --dell-surface: #fff; --dell-track: #e8eaed; --dell-on-blue: #fff;
+    --dell-error: #ce1126; --dell-warning: #8a5a00; --dell-ok: #1f6b3a;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --dell-blue: #6cb4f5; --dell-blue-hover: #9ccdf9; --dell-tint: #17293b;
+      --dell-text: #e6e8eb; --dell-muted: #a9afb8; --dell-border: #3d444e;
+      --dell-page: #121417; --dell-surface: #1b1e23; --dell-track: #2b3038; --dell-on-blue: #0b1220;
+      --dell-error: #ff7d8c; --dell-warning: #e3b34a; --dell-ok: #74d291;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --dell-blue: #6cb4f5; --dell-blue-hover: #9ccdf9; --dell-tint: #17293b;
+    --dell-text: #e6e8eb; --dell-muted: #a9afb8; --dell-border: #3d444e;
+    --dell-page: #121417; --dell-surface: #1b1e23; --dell-track: #2b3038; --dell-on-blue: #0b1220;
+    --dell-error: #ff7d8c; --dell-warning: #e3b34a; --dell-ok: #74d291;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; min-width: 0; }
+  body { background: var(--dell-page); color: var(--dell-text); overflow-x: clip;
+         font: 16px/1.5 "Roboto", "Helvetica Neue", Arial, sans-serif; }
+  button, select { font: inherit; color: inherit; }
+  a { color: var(--dell-blue); text-decoration: none; }
+  a:hover { color: var(--dell-blue-hover); text-decoration: underline; }
+  p a { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--dell-blue); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .hero { background: var(--dell-surface); border-bottom: 1px solid var(--dell-border); }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  .hero .wrap { padding-top: 32px; padding-bottom: 28px; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  h1 { font-size: clamp(30px, 4.4vw, 40px); font-weight: 300; line-height: 1.15; }
+  h2 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 400; line-height: 1.2; }
+  h3 { font-size: 18px; font-weight: 500; line-height: 1.3; }
+  p { max-width: 78ch; }
+  .lede { margin-top: 12px; color: var(--dell-muted); }
+  .muted { color: var(--dell-muted); }
+  main.wrap { padding-top: 24px; padding-bottom: 64px; display: grid; gap: 24px; }
+  .card { background: var(--dell-surface); border: 1px solid var(--dell-border); border-radius: 4px;
+          padding: clamp(18px, 3vw, 36px); display: grid; gap: 18px; }
+
+  .seg { display: inline-flex; border: 1px solid var(--dell-border); border-radius: 4px; overflow: hidden;
+         background: var(--dell-surface); }
+  .seg button { font-size: 14px; min-height: 44px; padding: 0 14px; border: 0; background: transparent; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--dell-blue); color: var(--dell-on-blue); font-weight: 700; }
+  .seg button:focus-visible { outline-offset: -2px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { font-size: 14px; min-height: 44px; padding: 0 16px; border-radius: 22px; cursor: pointer;
+                  border: 1px solid var(--dell-border); background: var(--dell-surface); color: var(--dell-text); }
+  .chips button:hover { border-color: var(--dell-blue); color: var(--dell-blue); }
+  .chips button[aria-pressed="true"] { background: var(--dell-blue); border-color: var(--dell-blue);
+                                       color: var(--dell-on-blue); font-weight: 700; }
+  select { font-size: 16px; min-height: 44px; padding: 0 10px; border: 1px solid var(--dell-border); border-radius: 2px;
+           background: var(--dell-surface); }
+  select:focus-visible { border-color: var(--dell-blue); outline-offset: 0; }
+
+  .configs { background: var(--dell-tint); border-radius: 4px; padding: 14px 16px; display: grid; gap: 6px; font-size: 15px; }
+  .configs ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+
+  .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 20px; }
+  figure { margin: 0; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  figcaption { padding-top: 8px; font-size: 15px; line-height: 1.4; }
+  figcaption b { font-size: 20px; font-weight: 500; display: block; }
+  .sz { font-weight: 500; font-size: 17px; white-space: nowrap; }
+  .in2 { color: var(--dell-muted); font-size: 14px; display: block; }
+  .t { color: var(--dell-muted); font-size: 13px; white-space: nowrap; }
+  .say { font-size: 17px; }
+  .key { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; color: var(--dell-muted); }
+  .key b { color: var(--dell-text); font-weight: 500; }
+  svg text { font-family: "Roboto", "Helvetica Neue", Arial, sans-serif; fill: var(--dell-text);
+             text-anchor: middle; dominant-baseline: central; }
+
+  .finds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .finds .big { font-size: clamp(30px, 3.2vw, 40px); font-weight: 300; white-space: nowrap; color: var(--dell-blue); line-height: 1.1; }
+  .finds .u { font-size: .5em; }
+  .finds p { margin-top: 8px; }
+
+  .det { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .bar { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; font-weight: 500; }
+  .bar + .bar { margin-top: 6px; }
+  .bar > div { display: flex; height: 46px; }
+  .bar i { font-style: normal; font-size: 13px; font-weight: 400; display: grid; place-items: center; overflow: hidden;
+           line-height: 1.1; text-align: center; border: 1px solid var(--dell-muted); background: var(--dell-surface);
+           border-right-width: 0; }
+  .bar i:last-child { border-right-width: 1px; }
+  .bar i.g { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dell-warning) 60%, transparent) 0 1px, transparent 1px 9px);
+             border-color: var(--dell-warning); }
+  .bar i b { font-weight: 700; }
+
+  .gaps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 48px; }
+  .gaps ul { list-style: none; margin: 8px 0 0; padding: 0; font-size: 15px; }
+  .gaps li { display: grid; grid-template-columns: 48px minmax(0, 1fr) 122px; gap: 8px; align-items: center; min-height: 26px; }
+  .gaps li s { display: block; height: 12px; background: var(--dell-warning); min-width: 2px; text-decoration: none; }
+  .gaps li b { font-weight: 500; }
+  .gaps li em { font-style: normal; color: var(--dell-muted); font-size: 13px; }
+  .gaps p { color: var(--dell-muted); font-size: 15px; margin-top: 4px; }
+
+  #over svg { max-width: 520px; }
+  .pick { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-weight: 500; vertical-align: top; }
+  td { vertical-align: top; }
+  th, td { padding: 10px 12px; }
+  tbody tr:nth-child(odd), table.plain tr:nth-child(odd) { background: var(--dell-page); }
+  td .in2 { font-size: 13px; }
+  .src { padding-left: 20px; margin: 0; font-size: 15px; display: grid; gap: 6px; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .cols > div { display: grid; gap: 12px; align-content: start; }
+  #fail { color: var(--dell-error); }
+
+  @media (max-width: 860px) {
+    .det, .cols, .gaps { grid-template-columns: minmax(0, 1fr); }
+    #bigt .t { white-space: normal; }
+    .finds { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 16px; }
+    .four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+    .gaps li { grid-template-columns: 46px minmax(0, 1fr) 112px; }
+    .stack thead { display: none; }
+    .stack tr { display: grid; padding: 12px 10px; }
+    .stack th, .stack td { padding: 3px 0; }
+    .stack th { font-size: 17px; }
+    .stack td { display: grid; grid-template-columns: 58px minmax(0, 1fr); }
+    .stack td::before { content: attr(data-l); font-weight: 500; }
+    .ovt th, .ovt td { padding: 8px 6px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="top">
+    <h1>PowerEdge R740 to R770, drawn to one scale</h1>
+    <div class="seg" role="group" aria-label="Page theme" id="theme">
+      <button type="button" data-theme-choice="light">Light</button>
+      <button type="button" data-theme-choice="dark">Dark</button>
+      <button type="button" data-theme-choice="system">Auto</button>
+    </div>
+  </div>
+  <p class="lede" id="lede">
+    Four generations of Dell's two-socket 2U server, seen from above with the front at the bottom
+    and the rack ears on one line.<span id="body-w"></span> The drawings, sizes and gaps come from
+    <code>server_layouts.json</code>, which <code>scripts/gen_server_layouts.py</code> writes.
+    Back to <a href="index.html">all twins</a>.
+  </p>
+</div></header>
+
+<main class="wrap">
+  <p id="fail" hidden></p>
+
+  <section class="card" aria-labelledby="h-plans">
+    <h2 id="h-plans">Pick a part to see it in all four</h2>
+    <div class="configs" id="configs"></div>
+    <div class="chips" id="chips" role="group" aria-label="Part to show"></div>
+    <div class="four" id="four"></div>
+    <p class="say" id="say" aria-live="polite"></p>
+    <div class="key" id="key"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-finds">
+    <h2 id="h-finds">Three changes from the R740 to the R770</h2>
+    <div class="finds" id="finds"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-one">
+    <h2 id="h-one">One server with its sizes written on it</h2>
+    <div class="chips" id="one" role="group" aria-label="Server"></div>
+    <div class="det"><figure id="big"></figure>
+      <div><h3 id="bigh"></h3><p id="bigp" style="margin:10px 0 14px"></p><table class="plain" id="bigt"></table>
+      <p id="twins" class="muted" style="margin-top:14px"></p></div></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-dep">
+    <h2 id="h-dep">Front to rear, where the length goes</h2>
+    <p>A line from the front edge to the rear wall, through the left memory bank and the left power supply.
+      Hatched stretches are empty space. Sizes are in mm and measured, except where the size table says otherwise;
+      inches and the basis of each are in the two sections below.</p>
+    <div id="dep"></div>
+    <h2 style="margin-top:12px">Side to side, at the processors</h2>
+    <p id="widp"></p>
+    <div id="wid"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-gaps">
+    <h2 id="h-gaps">Every gap, compared</h2>
+    <p>Each gap is worked out from the measured positions, so its basis is measured, except the last, which Dell publishes.</p>
+    <div class="gaps" id="gaps"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-over">
+    <h2 id="h-over">Lay one server over another</h2>
+    <div class="pick"><label for="a">Outline</label><select id="a"></select><label for="b">over filled</label><select id="b"></select></div>
+    <div class="det"><figure id="over"></figure><div><h3 id="ovh"></h3>
+      <p style="margin:8px 0 6px">Both are lined up at the rack ears, where a server bolts to the rack.</p>
+      <table class="ovt" id="ovt"></table></div></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-all">
+    <h2 id="h-all">All the sizes</h2>
+    <p>Width runs side to side and length runs front to rear, in mm with inches under each size. Where a server
+      has several of a part, the size is for the left one. The mark and word under each size are its basis.</p>
+    <table class="stack" id="all"></table>
+  </section>
+
+  <section class="card" aria-labelledby="h-src">
+    <h2 id="h-src">Where the numbers come from</h2>
+    <div class="cols">
+      <div>
+        <p><b>Dell does not publish the size or position of the parts inside these servers.</b> It publishes the
+          outside of each chassis and the width class of the power supplies. The other sizes were measured on the
+          top-view figures in Dell's own service manuals, scaled to the published chassis size.</p>
+        <p id="cnt"></p>
+        <p id="trust"></p>
+      </div>
+      <div>
+        <p><b>The four drawings show different configurations.</b> Each server is drawn as Dell's own inside view
+          shows it, because that is where the measurements come from:</p>
+        <ul class="src" id="fit"></ul>
+        <p id="cautions"></p>
+      </div>
+    </div>
+    <h3 id="srch"></h3>
+    <p id="reread" class="muted"></p>
+    <ul class="src" id="src"></ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); };
+
+  // --- theme: the key every twin shares.
+  function currentTheme() {
+    try {
+      var t = window.localStorage.getItem("twin-theme");
+      return t === "light" || t === "dark" ? t : "system";
+    } catch (e) { return document.documentElement.getAttribute("data-theme") || "system"; }
+  }
+  function showTheme(t) {
+    if (t === "system") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", t);
+    [].forEach.call($("theme").querySelectorAll("button"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-theme-choice") === t ? "true" : "false");
+    });
+  }
+  [].forEach.call($("theme").querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () {
+      var t = b.getAttribute("data-theme-choice");
+      try { window.localStorage.setItem("twin-theme", t); } catch (e) { /* not kept; still applied */ }
+      showTheme(t);
+    });
+  });
+  showTheme(currentTheme());
+  window.addEventListener("storage", function (ev) { if (ev.key === "twin-theme") showTheme(currentTheme()); });
+
+  function fail(msg) { $("fail").hidden = false; $("fail").textContent = msg; }
+
+  Promise.all([
+    fetch("server_layouts.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+    fetch("components.json").then(function (r) { return r.ok ? r.json() : { components: [] }; }).catch(function () { return { components: [] }; })
+  ]).then(function (v) { run(v[0], v[1].components || []); }).catch(function (e) {
+    fail("The layout data did not load (" + e.message + "). Serve the repository root over HTTP, for example with " +
+         "python3 -m http.server, and reload this page.");
+  });
+
+  function run(J, comps) {
+    var D = J.servers, N = J.notes;
+    var inch = function (m, d) { return (m / 25.4).toFixed(d == null ? 1 : d); };
+    var B = { published: "●", standard: "◆", measured: "○", estimate: "△" };
+    var KIND = { psus: "Power supplies", memory: "Memory", cpus: "Processors", fans: "Fans", drives: "Drive bay",
+                 risers: "Risers", board: "System board", network: "Network card", mgmt: "Rear I/O",
+                 boot: "Boot drives", raid: "RAID card", backplane: "Backplane" };
+    var SHORT = { psus: "PSU", memory: "Mem", cpus: "CPU", fans: "Fans", drives: "Drives", network: "Net" };
+    var get = function (s, k) { return s.parts.filter(function (p) { return p.kind === k; }); };
+    var S = {}; D.forEach(function (s) { S[s.name] = s; });
+    var n1 = function (v) { return Number.isInteger(v) ? "" + v : v.toFixed(1); };
+    var mid = function (s, k) { var p = get(s, k)[0]; return Math.round((p.x0 + p.x1) / 2); };
+    var g = function (s, k) { return S[s].gaps[k]; };
+    var first = D[0], last = D[D.length - 1];
+    var mm = function (v) { return n1(v) + " mm"; };
+    var bays = D.map(function (s) { return get(s, "drives")[0].y1; });
+    var pkgs = function (names) { return names.map(function (n) { return S[n].pkg[0] + " × " + S[n].pkg[1].toFixed(1); }); };
+    var SOCKET = get(first, "memory")[0].l;
+
+    var SAY = {
+      psus: "The " + first.name + " puts both supplies side by side on the left, " + mm(g(first.name, "psu_psu")) +
+        " apart. From the R750 there is one in each rear corner, with " + g("R750", "psu_psu") + " to " +
+        mm(g(last.name, "psu_psu")) + " between them. The R750 and R760 supplies are the same class, so the few mm between their measured lengths is probably measuring error.",
+      memory: "The " + first.name + " has " + first.dimms + " slots about " + mm(g(first.name, "mem_pitch")) +
+        " apart. The later three have " + last.dimms + ", and the spacing tightens to " + mm(g(last.name, "mem_pitch")) +
+        " so that they fit between the same side walls.",
+      cpus: "The sizes here are for the socket frame. The processor package inside it is " + pkgs([first.name])[0] +
+        " mm in the " + first.name + " and " + pkgs([last.name])[0] + " mm in the other three (Intel). The processors sit " +
+        mm(g(first.name, "cpu_cpu")) + " apart in the " + first.name + " and " + mm(g(last.name, "cpu_cpu")) +
+        " apart in the " + last.name + ", centre to centre.",
+      fans: "Every server has six fans at nearly the same spacing. They get about " +
+        mm(get(S.R750, "fans")[0].l - get(first, "fans")[0].l) + " deeper after the " + first.name + ".",
+      drives: "The bay ends " + Math.min.apply(null, bays) + " to " + mm(Math.max.apply(null, bays)) +
+        " behind the rack ears in all four, so the fans start in nearly the same place. Length is without the bezel.",
+      risers: "Risers hold the expansion cards above the board. From the R750, the outer two sit on top of the power supplies. In the R740 only riser 3 does.",
+      board: "The R740's board is L-shaped, because both supplies take one corner. From the R750 it is a T, with a supply on each side of the stem.",
+      network: "The R740 uses Dell's own daughter card. The R750 and R760 have a standard OCP 3.0 card right of centre, and the R770 moves it about " +
+        mm(mid(S.R760, "network") - mid(S.R770, "network")) + " to the left.",
+      mgmt: "These ports are part of the system board in the R740. The R750 and R760 use a separate card on the left, and in the R770 it is a management card on the right.",
+      boot: "The R750 and R760 have a slot for the boot drives between risers 3 and 1. The R740 and R770 pictures show no such bay, so there is no size to give.",
+      raid: "The R740's RAID card sits behind its right-hand processor. In the R760 it is up front, behind the drives. The R750 and R770 pictures don't show one.",
+      backplane: "This is the board the drives plug into. It is hidden in the R750 picture, and in the R770 only the part behind the bay shows."
+    };
+    var kind = "psus", one = last.name;
+    var LINE = 'vector-effect="non-scaling-stroke"';
+    var outline = function (p, c) {
+      return p.poly ? '<polygon points="' + p.poly.map(function (q) { return q[0] + "," + -q[1]; }).join(" ") + '" ' + c + "/>"
+        : '<rect x="' + p.x0 + '" y="' + -p.y1 + '" width="' + (p.x1 - p.x0) + '" height="' + (p.y1 - p.y0) + '" ' + c + "/>";
+    };
+    var est = function (p) { return p.bw === "estimate" || p.bl === "estimate"; };
+    var HANDLE = function (s) {
+      return get(s, "psus").map(function (p) {
+        return '<path d="M' + (p.x0 + 14) + " " + -s.Zb + "V" + -s.Zc + "H" + (p.x1 - 14) + "V" + -s.Zb +
+          '" fill="none" stroke="var(--dell-muted)" stroke-width="1" ' + LINE + "/>";
+      }).join("") +
+        '<path d="M-217 ' + s.Za + "V" + -s.Zb + "H217V" + s.Za + 'Z" fill="var(--dell-surface)" stroke="var(--dell-text)" stroke-width="1.6" ' + LINE + "/>" +
+        '<path d="M-217 0H-241V' + s.Za + "H241V0H217" + '" fill="var(--dell-surface)" stroke="var(--dell-text)" stroke-width="1.6" ' + LINE + "/>";
+    };
+    var ORDER = ["board", "drives", "backplane", "raid", "fans", "memory", "cpus", "network", "mgmt", "boot", "psus"];
+    var slots = function (p, c) {
+      var o = "";
+      for (var i = 0; i < p.n - 1; i++) {
+        var x = p.x0 + (p.x1 - p.x0) * (i + 1) / p.n;
+        o += '<path d="M' + x + " " + (-p.y0 - 4) + "V" + (-p.y1 + 4) + '" stroke="' + c + '" stroke-width=".7" ' + LINE + "/>";
+      }
+      return o;
+    };
+    var plan = function (s, px, sel) {        // px: screen pixels per mm
+      var f = function (v) { return v / px; }, o = HANDLE(s);
+      var ks = ORDER.filter(function (k) { return k !== sel; }).concat(sel ? [sel] : []);
+      ks.forEach(function (k) {
+        get(s, k).forEach(function (p) {
+          var on = k === sel;
+          o += outline(p, (on ? 'class="on" data-kind="' + k + '" ' : 'data-kind="' + k + '" ') +
+            'fill="' + (on ? "var(--dell-blue)" : k === "board" ? "var(--dell-tint)" : "var(--dell-surface)") + '" ' +
+            (on && k === "board" ? 'fill-opacity=".9" ' : "") +
+            'stroke="' + (on ? "var(--dell-blue)" : "var(--dell-muted)") + '" stroke-width="1" ' + LINE +
+            (est(p) ? ' stroke-dasharray="3 3"' : ""));
+          if (k === "memory") o += slots(p, on ? "var(--dell-on-blue)" : "var(--dell-muted)");
+          if (k === "cpus") {
+            var w = s.pkg[0], h = s.pkg[1], cx = (p.x0 + p.x1) / 2, cy = (p.y0 + p.y1) / 2;
+            o += '<rect x="' + (cx - w / 2) + '" y="' + (-cy - h / 2) + '" width="' + w + '" height="' + h +
+              '" fill="none" stroke="' + (on ? "var(--dell-on-blue)" : "var(--dell-muted)") + '" stroke-width="1" ' + LINE + "/>";
+          }
+        });
+      });
+      Object.keys(SHORT).forEach(function (k) {
+        get(s, k).forEach(function (p, i) {
+          if (k === "fans" && i) return;
+          if (k === "memory" && i !== 1) return;
+          if ((sel === "board" && k !== "psus" && k !== "drives") || (sel === "risers" && (k === "psus" || k === "network"))) return;
+          var x = (p.x0 + p.x1) / 2, y = -(p.y0 + p.y1) / 2, w = p.x1 - p.x0;
+          if (k === "fans") { x = 0; w = 400; }
+          var t = SHORT[k], fs = 13;
+          if (t.length * fs * .62 + 4 > w * px) return;   // keep a margin, so neighbouring labels never touch
+          var on = k === sel, bw = f(t.length * fs * .62 + 4);
+          if (k === "memory" || k === "fans")
+            o += '<rect x="' + (x - bw / 2) + '" y="' + (y - f(9)) + '" width="' + bw + '" height="' + f(18) + '" fill="' +
+              (on ? "var(--dell-blue)" : "var(--dell-surface)") + '"/>';
+          o += '<text x="' + x + '" y="' + y + '" font-size="' + f(fs) + '"' +
+            (on ? ' style="fill:var(--dell-on-blue);font-weight:700"' : "") + ">" + t + "</text>";
+        });
+      });
+      return o;
+    };
+    var VB = "-245 -776 490 812";
+    var size = function (p) {
+      return '<span class="sz">' + n1(p.w) + " × " + n1(p.l) + ' mm</span><span class="in2">' + inch(p.w) + " × " + inch(p.l) + " in</span>";
+    };
+    var tag = function (p) {
+      return p.bw === p.bl ? '<span class="t">' + B[p.bw] + " " + p.bw + "</span>"
+        : '<span class="t">' + B[p.bw] + " width " + p.bw + '</span><br><span class="t">' + B[p.bl] + " length " + p.bl + "</span>";
+    };
+    var sizes = function (ps) {
+      var u = [];
+      ps.forEach(function (p) { if (!u.some(function (q) { return q.w === p.w && q.l === p.l; })) u.push(p); });
+      return u;
+    };
+    var missing = function (s, k) { return k === "mgmt" && s.name === "R740" ? "On the system board" : "Not shown in Dell's picture"; };
+    var cap = function (s, k) {
+      var ps = get(s, k);
+      if (!ps.length) return '<span class="t" data-missing="1">' + missing(s, k) + "</span>";
+      var u = k === "memory" ? [ps[0], ps[1]] : (k === "cpus" || k === "fans" || k === "backplane") ? [ps[0]] : sizes(ps);
+      return u.map(function (p) {
+        var lead = k === "memory" ? '<span class="t">' + p.n + "-slot bank</span><br>"
+          : k === "risers" ? '<span class="t">' + ps.filter(function (q) { return q.w === p.w && q.l === p.l; })
+              .map(function (q) { return q.label; }).join(", ") + "</span><br>" : "";
+        return lead + size(p);
+      }).join("") + tag(ps[0]);
+    };
+    var plainSize = function (p) { return n1(p.w) + " × " + n1(p.l) + " mm"; };
+    var four = function () {
+      var w = $("four").clientWidth, c = innerWidth <= 640 ? 2 : 4, px = ((w - (c === 2 ? 14 : 60)) / c) / 490;
+      $("four").innerHTML = D.map(function (s) {
+        var ps = get(s, kind);
+        var said = ps.length ? ", " + plainSize(ps[0]) : ", " + missing(s, kind).toLowerCase();
+        return '<figure data-server="' + s.name + '"><svg viewBox="' + VB + '" role="img" aria-label="' + s.name +
+          " from above, " + KIND[kind].toLowerCase() + " highlighted" + said + '">' + plan(s, px, kind) +
+          "</svg><figcaption><b>" + s.name + "</b>" + cap(s, kind) + "</figcaption></figure>";
+      }).join("");
+      $("say").textContent = SAY[kind];
+    };
+    $("chips").innerHTML = Object.keys(KIND).map(function (k) {
+      return '<button type="button" data-k="' + k + '" aria-pressed="' + (k === kind) + '">' + KIND[k] + "</button>";
+    }).join("");
+    $("chips").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      kind = b.dataset.k;
+      [].forEach.call($("chips").children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      four();
+    });
+    $("key").innerHTML = Object.keys(B).map(function (k) {
+      return "<span>" + B[k] + " <b>" + k[0].toUpperCase() + k.slice(1) + "</b> " + J.basis[k] +
+        (k === "estimate" ? ", drawn dashed" : "") + "</span>";
+    }).join("");
+    $("configs").innerHTML = "<p><b>The four drawings show different configurations.</b> Each is the one Dell's inside view shows. " +
+      "The R770 has E3.S drives and the others 2.5-inch, and the R760 has two backplanes.</p><ul>" +
+      D.map(function (s) { return "<li><b>" + s.name + ":</b> " + s.fit + ".</li>"; }).join("") + "</ul>";
+    $("body-w").textContent = " The body is " + first.Xb + " mm wide in all four, and everything inside it moves.";
+
+    // --- findings
+    $("finds").innerHTML = [
+      [g(first.name, "psu_psu") + " to " + g(last.name, "psu_psu") + ' <span class="u">mm</span>',
+        "The space between the two power supplies (measured). They were a pair in one corner and are now one in each, so the board has a clear stem down the middle. The " +
+        last.name + "'s supplies are also narrower: " + n1(get(last, "psus")[0].w) + " mm against " + n1(get(first, "psus")[0].w) + " mm."],
+      [g(first.name, "mem_pitch") + " to " + g(last.name, "mem_pitch") + ' <span class="u">mm</span>',
+        "The distance from one memory slot to the next (measured). It is how " + last.dimms + " slots fit in a body that held " + first.dimms +
+        ", and it leaves less room for air between modules."],
+      [(first.Za + first.Zc).toFixed(1) + " to " + (last.Za + last.Zc).toFixed(1) + ' <span class="u">mm</span>',
+        "Front edge to power supply handle, without a bezel (published). The rear wall moved back " + (S.R750.Zb - first.Zb).toFixed(1) +
+        " mm with the R750, and the " + last.name + "'s supply handles reach " + (g(last.name, "psu_handle") - g(first.name, "psu_handle")).toFixed(1) +
+        " mm further past it. The fans grew from " + get(first, "fans")[0].l + " to " + mm(get(last, "fans")[0].l) + " deep (measured)."]
+    ].map(function (a) { return '<div><div class="big">' + a[0] + "</div><p>" + a[1] + "</p></div>"; }).join("");
+
+    // --- one server
+    var big = function () {
+      var s = S[one], w = Math.min($("big").clientWidth || 640, 640), px = w / 560, f = function (v) { return v / px; };
+      var o = plan(s, px, null).replace(/<text[^]*?<\/text>/g, "");
+      var T = function (x, y, ls, rot, bg) {
+        var L = Array.isArray(ls) ? ls : [ls], fs = f(12.5);
+        var wd = Math.max.apply(null, L.map(function (t) { return t.length; })) * fs * .56, h = fs * 1.25 * L.length;
+        return '<g transform="translate(' + x + " " + y + ")" + (rot ? " rotate(-90)" : "") + '">' +
+          (bg ? '<rect x="' + (-wd / 2) + '" y="' + (-h / 2) + '" width="' + wd + '" height="' + h + '" fill="var(--dell-surface)"/>' : "") +
+          L.map(function (t, i) {
+            return '<text y="' + ((i - (L.length - 1) / 2) * fs * 1.25) + '" font-size="' + fs + '"' +
+              (i === L.length - 1 ? ' font-weight="500"' : "") + ">" + t + "</text>";
+          }).join("") + "</g>";
+      };
+      var z = function (p) { return n1(p.w) + " × " + n1(p.l) + " " + B[p.bw] + B[p.bl]; };
+      var c = function (p) { return [(p.x0 + p.x1) / 2, -(p.y0 + p.y1) / 2]; };
+      // A name and its size on two lines, or on three when the size is wider than the part on screen.
+      var fit = function (p, name, along) {
+        var s = z(p), room = (along ? p.y1 - p.y0 : p.x1 - p.x0) * px;
+        if (Math.max(s.length, name.length) * 12.5 * .56 + 4 <= room) return [name, s];
+        return [name, n1(p.w) + " ×", n1(p.l) + " " + B[p.bw] + B[p.bl]];
+      };
+      var p = get(s, "drives")[0]; o += T(0, -(p.y0 + p.y1) / 2, ["Drive bay", z(p)]);
+      var fs_ = get(s, "fans"); o += T(0, -(fs_[0].y0 + fs_[0].y1) / 2, "Six fans, " + z(fs_[0]) + " each", 0, 1);
+      get(s, "memory").forEach(function (p) { var q = c(p), rot = p.x1 - p.x0 < 100; o += T(q[0], q[1], rot ? [p.n + " slots", z(p)] : fit(p, p.n + " slots"), rot, 1); });
+      get(s, "cpus").forEach(function (p) { var q = c(p); o += T(q[0], q[1], fit(p, p.label), 0, 1); });
+      get(s, "psus").forEach(function (p) { var q = c(p); o += T(q[0], q[1], [p.label, z(p)], (p.x1 - p.x0) * px < z(p).length * 12.5 * .56 + 6); });
+      get(s, "backplane").forEach(function (p) { if (p.l > 20) { var q = c(p); o += T(q[0], q[1], ["Backplane", z(p)], 0, 1); } });
+      ["network", "mgmt", "boot"].forEach(function (k) {
+        get(s, k).forEach(function (p) {
+          var q = c(p), lab = { network: s.name === "R740" ? "Network" : "OCP 3.0", mgmt: s.name === "R770" ? "Mgmt" : "Rear I/O", boot: "Boot" }[k];
+          o += T(q[0], q[1], [lab, z(p)], 1, 1);
+        });
+      });
+      get(s, "raid").forEach(function (p) { var q = c(p); o += T(q[0], q[1], fit(p, "RAID card"), 0, 1); });
+      var m0 = s.parts.filter(function (p) { return p.id === "mem0"; })[0], mx = (m0.x0 + m0.x1) / 2;
+      s.depth.forEach(function (d) {
+        if (d[0] !== "gap") return;
+        var a = d[2], b = d[3], y = -(a + b) / 2;
+        o += '<path d="M' + mx + " " + -a + "V" + -b + '" stroke="var(--dell-warning)" stroke-width="3" ' + LINE + "/>" +
+          T(mx + f(s.name === "R760" && a < 200 ? -16 : 16), y, "" + (b - a), 0, 1);
+      });
+      var L = function (d, x, y, t, r) {
+        return '<path d="' + d + '" stroke="var(--dell-muted)" stroke-width="1" fill="none" ' + LINE + "/>" + T(x, y, t, r);
+      };
+      o += L("M-217 " + (-s.Zc - 14) + "H217M-217 " + (-s.Zc - 22) + "v16M217 " + (-s.Zc - 22) + "v16", 0, -s.Zc - 14 - f(12), s.Xb + " body " + B.published) +
+        L("M-241 " + (s.Za + 14) + "H241M-241 " + (s.Za + 6) + "v16M241 " + (s.Za + 6) + "v16", 0, s.Za + 14 + f(12), s.Xa + " across the rack ears " + B.published) +
+        L("M258 0V" + -s.Zb + "M250 0h16M250 " + -s.Zb + "h16", 258 + f(11), -s.Zb / 2, s.Zb + " rack ear to rear wall " + B.published, 1);
+      $("big").innerHTML = '<svg viewBox="-250 ' + (-s.Zc - 48) + " 560 " + (s.Zc + s.Za + 108) + '" role="img" aria-label="' + s.name +
+        ' from above with the width and length of each part in millimetres">' + o + "</svg>";
+      $("bigh").textContent = s.name + ", " + s.year;
+      $("bigp").textContent = "Drawn with " + s.fit + ". " + s.dimms + " " + s.ddr + " slots, " + s.cpu +
+        ". Sizes on the drawing are width × length in mm with the basis marks of width and length; the thick lines are gaps, in mm. " +
+        "The tabs past the rear wall are the supply handles: Dell publishes how far they reach, and their width is only a sketch. " +
+        "Risers sit above this level and are left off.";
+      var R = function (a, b, d) {
+        return "<tr><th>" + a + '</th><td><span style="white-space:nowrap">' + b + ' mm</span> <span class="in2">' + inch(b, d == null ? 2 : d) +
+          ' in</span></td><td><span class="t">' + B.published + " published" + (s.chassis_reread ? "" : ", quoted, not re-read") + "</span></td></tr>";
+      };
+      $("bigt").innerHTML = R("Width across rack ears", s.Xa) + R("Body width", s.Xb) + R("Height", s.Y) +
+        R("Front edge to rear wall, no bezel", +(s.Za + s.Zb).toFixed(2)) + R("Front edge to supply handle, no bezel", +(s.Za + s.Zc).toFixed(2)) +
+        R("Bezel to supply handle", +(s.Zab + s.Zc).toFixed(2));
+      var tw = comps.filter(function (c) {
+        return c.frontendPort && (c.status === "built" || c.status === "reference") && new RegExp("^DellPowerEdge" + s.name + "(Thermal)?$").test(c.directory);
+      });
+      $("twins").innerHTML = tw.length ? "The " + s.name + " has its own twin" + (tw.length > 1 ? "s, drawn in their" : ", drawn in its") + " own stylized coordinates: " +
+        tw.map(function (c) {
+          return '<a href="http://localhost:' + c.frontendPort + '/" data-twin-start="' + c.directory + '" data-nav="">' + c.directory + "</a>";
+        }).join(" and ") + "." : "The " + s.name + " has no twin in this suite.";
+    };
+    $("one").innerHTML = D.map(function (s) { return '<button type="button" aria-pressed="' + (s.name === one) + '">' + s.name + "</button>"; }).join("");
+    $("one").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      one = b.textContent;
+      [].forEach.call($("one").children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      big();
+    });
+
+    // --- bars on a common scale
+    var total = function (s, key) { return s[key].reduce(function (a, q) { return a + q[3] - q[2]; }, 0); };
+    var NM = { "Power supply": "Supply", "Drive bay": "Drives" };
+    var bars = function (id, key) {
+      var max = Math.max.apply(null, D.map(function (s) { return total(s, key); }));
+      var w = $(id).clientWidth - 66;
+      $(id).innerHTML = D.map(function (s) {
+        var tot = total(s, key);
+        return '<div class="bar">' + s.name + '<div style="width:' + (100 * tot / max) + '%" role="img" aria-label="' + s.name + ": " +
+          s[key].map(function (q) { return q[1] + " " + (q[3] - q[2]); }).join(", ") + ' mm">' +
+          s[key].map(function (q) {
+            var v = q[3] - q[2], p = v / max * w, nm = NM[q[1]] || q[1];
+            var inner = p < 16 ? "" : q[0] === "gap" ? "<b>" + v + "</b>" : p > nm.length * 7 + 4 ? "<span>" + nm + "<br><b>" + v + "</b></span>" : "<b>" + v + "</b>";
+            return '<i class="' + (q[0] === "gap" ? "g" : "") + '" style="flex:' + v + ' 0 0">' + inner + "</i>";
+          }).join("") + "</div></div>";
+      }).join("");
+    };
+    $("widp").textContent = "The same " + first.Xb + " mm in every server, cut across the memory and the two processors. " +
+      "The gaps are too thin to label here, so the next section lists them.";
+
+    // --- gaps
+    var bp = get(last, "backplane")[0];
+    var G = [
+      ["drives_fans", "Drive bay to fans", "Cable space. In the " + last.name + " the backplane module sticks " + bp.l + " mm into it."],
+      ["fans_mem", "Fans to memory", "Room for the air to spread out before it reaches the memory."],
+      ["mem_psu", "Memory to power supply", "Large in the R740 and R770, about half that in the two between."],
+      ["psu_psu", "Between the power supplies", "Side by side in the R740, then one in each corner."],
+      ["mem_pitch", "Slot to slot", "Centre of one memory slot to the centre of the next."],
+      ["cpu_cpu", "Processor to processor", "Centre to centre."],
+      ["cpu_mem", "Processor frame to memory", "The average of the four gaps. Under " + N.rank_floor_mm + " mm in the later three, which is finer than this method can rank."],
+      ["side", "Side wall to memory", "The average of left and right, to the outside of the " + first.Xb + " mm body."],
+      ["fan_mid", "Fan 3 to fan 4", "The gap in the middle of the fan row."],
+      ["psu_handle", "Rear wall to supply handle", "Published by Dell. The part that sticks out of the back."]
+    ];
+    $("gaps").innerHTML = G.map(function (row) {
+      var k = row[0], m = Math.max.apply(null, D.map(function (s) { return s.gaps[k]; }));
+      var basis = k === "psu_handle" ? "published" : "measured";
+      return '<div data-gap="' + k + '"><h3>' + row[1] + "</h3><p>" + row[2] + ' <span class="t">' + B[basis] + " " + basis + "</span></p><ul>" +
+        D.map(function (s) {
+          var v = s.gaps[k];
+          return "<li>" + s.name + '<s style="width:' + (100 * v / m) + '%"></s><span><b>' + n1(v) + " mm</b> <em>" + inch(v, v < 30 ? 2 : 1) + " in</em></span></li>";
+        }).join("") + "</ul></div>";
+    }).join("");
+
+    // --- overlay
+    var opt = D.map(function (s) { return "<option>" + s.name + "</option>"; }).join("");
+    $("a").innerHTML = opt; $("b").innerHTML = opt; $("a").value = last.name; $("b").value = first.name;
+    var over = function () {
+      var a = S[$("a").value], b = S[$("b").value], ks = ["drives", "fans", "memory", "cpus", "network", "psus"];
+      var o = HANDLE(b);
+      ks.forEach(function (k) { get(b, k).forEach(function (p) { o += outline(p, 'fill="var(--dell-track)" stroke="var(--dell-muted)" stroke-width="1" ' + LINE); }); });
+      o += '<path d="M-217 ' + a.Za + "V" + -a.Zb + "H217V" + a.Za + 'Z" fill="none" stroke="var(--dell-blue)" stroke-width="2" ' + LINE + "/>";
+      ks.forEach(function (k) { get(a, k).forEach(function (p) { o += outline(p, 'fill="none" stroke="var(--dell-blue)" stroke-width="2" ' + LINE); }); });
+      var top = Math.max(a.Zc, b.Zc) + 12, bot = Math.max(a.Za, b.Za) + 12;
+      $("over").innerHTML = '<svg viewBox="-245 ' + (-top) + ' 490 ' + (top + bot) + '" role="img" aria-label="' + a.name + " outlined over " + b.name + '">' + o + "</svg>";
+      $("ovh").textContent = a === b ? a.name + " twice. Pick two different servers" : a.name + " in blue outline, " + b.name + " filled grey";
+      var sg = function (v) { return Math.abs(v) < .05 ? "same" : (v > 0 ? "+" : "−") + n1(Math.abs(Math.round(v * 10) / 10)); };
+      $("ovt").innerHTML = "<thead><tr><th>" + a.name + " against " + b.name + "</th><th>Front edge, mm</th><th>Width, mm</th><th>Length, mm</th></tr></thead><tbody>" +
+        ["fans", "memory", "cpus", "psus", "network"].map(function (k) {
+          var p = get(a, k)[0], q = get(b, k)[0];
+          var tw = function (x) { return k === "memory" ? get(x, k).reduce(function (t, m) { return t + m.w; }, 0) : get(x, k)[0].w; };
+          return "<tr><th>" + KIND[k] + "</th><td>" + sg(p.y0 - q.y0) + "</td><td>" + sg(tw(a) - tw(b)) + "</td><td>" + sg(p.l - q.l) + "</td></tr>";
+        }).join("") + "</tbody>";
+      $("ovn").textContent = "Front edge: + is further from the front. Memory width is all three banks added up. Differences under about " +
+        N.tolerance_mm + " mm may be measuring error.";
+    };
+    $("ovt").insertAdjacentHTML("afterend", '<p class="t" id="ovn" style="white-space:normal;margin-top:8px"></p>');
+    $("a").onchange = $("b").onchange = over;
+
+    // --- the size table, rows from the data
+    var cell = function (s, k, i) {
+      var p = get(s, k)[i];
+      if (!p) return '<span class="t">' + (k === "mgmt" && s.name === "R740" ? "On the board" : (k === "risers" || k === "psus") ? "" : "Not shown") + "</span>";
+      return (k === "risers" ? '<span class="t">' + p.label + "</span><br>" : "") + '<span class="sz" style="font-size:15px">' + n1(p.w) + " × " + n1(p.l) +
+        '</span><span class="in2">' + inch(p.w) + " × " + inch(p.l) + " in</span>" + tag(p);
+    };
+    $("all").innerHTML = "<thead><tr><th>Width × length, mm</th>" + D.map(function (s) { return "<th>" + s.name + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      J.table.map(function (row) {
+        var k = row[0], i = row[1];
+        return '<tr data-row="' + k + ":" + i + '"><th>' + row[2] + "</th>" + D.map(function (s) {
+          var c;
+          if (k === "pkg") {
+            c = '<span class="sz" style="font-size:15px">' + s.pkg[0] + " × " + s.pkg[1].toFixed(1) + '</span><span class="in2">' + inch(s.pkg[0]) + " × " +
+              inch(s.pkg[1]) + ' in</span><span class="t">' + B.standard + " standard</span>";
+          } else c = cell(s, k, i);
+          return '<td data-l="' + s.name + '"><span>' + c + "</span></td>";
+        }).join("") + "</tr>";
+      }).join("") + "</tbody>";
+
+    var C = J.counts, tot = C.published + C.standard + C.measured + C.estimate;
+    $("cnt").innerHTML = "Of the " + tot + " part widths and lengths in the size table, <b>" + C.published + " are published by Dell, " + C.standard +
+      " come from a standard, " + C.measured + " are measured and " + C.estimate + " are estimates.</b> All " + J.chassis_values + " chassis dimensions are published.";
+    var socketed = D.filter(function (s) { return s.checks.board_scale_from === "socket"; });
+    var maxPct = Math.max.apply(null, D.map(function (s) { return Math.abs(s.checks.across_vs_along_pct); }));
+    var maxSp = Math.max.apply(null, socketed.map(function (s) { return Math.abs(s.checks.cpu_spacing_chassis - s.checks.cpu_spacing_board); }));
+    var chassisScaled = D.filter(function (s) { return s.checks.board_scale_from !== "socket"; }).map(function (s) { return s.name; });
+    var r770 = get(last, "psus")[0];
+    $("trust").innerHTML = "<b>Trust a measured size to about " + N.tolerance_mm + " mm.</b> The scale across and the scale along each figure agree within " +
+      Math.ceil(maxPct) + " %. In the " + socketed.map(function (s) { return s.name; }).join(", ").replace(/, ([^,]*)$/, " and $1") +
+      ", the distance between the processors comes out within " + Math.ceil(maxSp) + " mm from two separate figures. The " + chassisScaled.join(", ") +
+      " board figure had to be scaled from its chassis figure, so it has no such check. The " + last.name + "'s power supply measures " +
+      N.r770_psu_measured_mm[0] + " × " + N.r770_psu_measured_mm[1] + " mm, against a standard " + n1(r770.w) + " × " + n1(r770.l) + " mm.";
+    $("fit").innerHTML = D.map(function (s) {
+      return '<li data-server="' + s.name + '"><b>' + s.name + ":</b> " + s.fit + ". " + s.dimms + " " + s.ddr + " slots, " + s.cpu + ".</li>";
+    }).join("");
+    var r750bay = get(S.R750, "drives")[0];
+    $("cautions").innerHTML = "<b>Two cautions.</b> The R760 figure shows its memory latches open, which makes the slots look " + N.r760_open_latch_mm +
+      " mm long; the standard " + SOCKET + " mm is used here. A cover hides the rear edge of the R750's drive bay, so its length (" + r750bay.l +
+      " mm) is taken from the R740 and R760 and marked as an estimate. The R770 is drawn with rear I/O; with front I/O, Dell gives " +
+      N.r770_front_io_za_mm + " mm from the front to the rack ears, and that configuration, 3.5-inch bays and 60 mm supplies are not drawn.";
+    $("srch").textContent = "Sources";
+    var reread = J.sources.filter(function (s) { return /^read/.test(s.status); }).length;
+    $("reread").textContent = "Measured on " + J.measured + " from figures read that day. On " + J.reread + " each source was opened again: " + reread + " of " +
+      J.sources.length + " answered. Dell's support manuals and the R760 and R770 guides, Intel's pages and Amphenol's refused the request, and the R740 manual had moved, " +
+      "so the figures from those are quoted from the " + J.measured + " reading and not re-read. Each line says which.";
+    $("src").innerHTML = J.sources.map(function (s) {
+      return '<li><a href="' + s.url.replace(/&/g, "&amp;") + '">' + s.title + '</a> <span class="t" style="white-space:normal">' + s.status + ". " + s.settles + ".</span></li>";
+    }).join("");
+
+    var draw = function () { four(); big(); bars("dep", "depth"); bars("wid", "width"); over(); document.body.setAttribute("data-ready", "1"); };
+    var W = 0;
+    new ResizeObserver(function () { if (innerWidth !== W) { W = innerWidth; draw(); } }).observe(document.body);
+  }
+})();
+</script>
+</body>
+</html>

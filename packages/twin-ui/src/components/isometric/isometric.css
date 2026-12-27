@@ -87,7 +87,7 @@
   height: 12px;
   border: 2px solid;
   border-radius: 2px;
-  background: #0d1420;
+  background: var(--die);
 }
 .iso-verdict-note {
   color: var(--dell-muted);

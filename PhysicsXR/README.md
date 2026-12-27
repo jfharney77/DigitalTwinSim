@@ -386,8 +386,14 @@ Every constant in it (fan curve shape, duct resistances, what a dead fan
 lets through) is an estimate. One fan page was read for scale:
 https://products.sanyodenki.com/en/sanace/dc/dc-fan/9HV0412P3K001/ (18.3 W,
 29.3 CFM free air, 1,100 Pa shut-off). The order of outcomes holds across
-the swept range; the percentages are not measurements. The zone-first fan
-controller the item describes is not built.
+the swept range; the percentages are not measurements.
+
+Zone-first fan control (`fan_zoning: "zone-first"`, Build panel "Fan
+control", network model only) gives each duct its own speed and its own
+integral loop on the part it cools; the Fan wall panel then shows each
+duct's speed. The graded lab "One fan down at 46 °C" turns on it: one speed
+for every fan throttles the processor at 56 W of fans, zone-first holds it
+at 30 W, an estimate like every other number here.
 
 ## Humidity, corrosion and the server left off (DCI-288)
 
@@ -408,4 +414,22 @@ the 60% line
 (https://www.ashrae.org/File%20Library/Technical%20Resources/Publication%20Errata%20and%20Updates/2011-Gaseous-and-Particulate-Guidelines.pdf).
 Estimated: every constant in the rate law and the life distribution. The
 lifetimes in years are illustrative; quote the ratios. No Dell figure is
-used: Dell's environmental tables could not be opened.
+used: Dell's environmental tables could not be opened. The graded lab "Cold
+spare or running spare?" asks for a five-year loss of 0.5% or less with no
+chemical filter and at least 150 W-TDP averaged over the day (hours off count
+as zero), on the least wall power. Its reference powers the spare 60% of the
+time; off half the day still loses about 1%.
+
+## Air density (DCI-320) and the supply's curve (DCI-275)
+
+`Environment.air_model: "ideal-gas"` takes the air's density from the site's
+standard pressure and the inlet's own temperature (`twinkit.air.density`).
+The default, `"constant"`, is 1.2 kg/m³ less 9% per 1,000 m at every inlet,
+and nothing served by default moves. At the same power and fan speed the
+exhaust rise is 11.6% larger at 55 °C and 15.6% smaller at −25 °C on the
+ideal gas.
+
+The supply's efficiency points are read from twinkit's 80 PLUS table
+(`PSU_SUPPLY` in `constants.py`). The 94% at full load is above Titanium's
+certified 91% and has no source; it is kept so the served numbers stay, and
+marked open. `PSU_CERTIFIED_CURVE` is the certified curve; no route uses it.

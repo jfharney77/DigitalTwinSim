@@ -128,6 +128,57 @@ def row(p, batch=BATCH, mu=MU):
     }
 
 
+def attempt(mode="chunked", p=4_096, batch=BATCH, chunk=None, decode_gpus=1, prefill_gpus=0, mu=MU):
+    """One reader-chosen configuration at full decode load: the prefill lab
+    and the utilisation control (``app/prefill_lab.py``), worked again.
+
+    Steady state: the server runs a = min(C, need) prompt tokens a step on
+    average, so a share a / C of the steps carry a full budget C and the rest
+    carry none. Requests finish at a / P per mean step. Split: the decode side
+    runs B / (R t(0)) per decode GPU, the prefill side 1 / t_prefill per
+    prefill GPU, and the slower side sets the pool's rate."""
+    mu = Fr(mu)
+    tm = memory_s(p, batch)
+
+    def t(c):
+        return max(tm, compute_s(p, c, batch, mu))
+
+    # One prompt alone on a prefill GPU: its arithmetic, or one read of the
+    # weights and half the prompt's cache, whichever is longer.
+    tp = max(p * token_flop(p) / rate(mu), Fr(WEIGHTS + Fr(p, 2) * KV, BETA))
+    if mode == "split":
+        dec = decode_gpus * batch / (REPLY * t(0))
+        pre = prefill_gpus / tp
+        r = min(dec, pre)
+        gpus = decode_gpus + prefill_gpus
+        return {
+            "slowestGapMs": float(t(0) * 1000),
+            "meanGapMs": float(t(0) * 1000),
+            "requestsPerSPerGpu": float(r / gpus) if gpus else 0.0,
+            "loneFirstTokenMs": float((tp + Fr(p * KV, LINK)) * 1000),
+        }
+    if mode == "whole":
+        c = Fr(p)
+    elif chunk is not None:
+        c = Fr(chunk)
+    else:
+        c = max(Fr(math.floor(free(p, batch, mu))), need(p, batch))
+    a = min(c, need(p, batch))
+    mean = (a / c) * t(c) + (1 - a / c) * t(0)
+    return {
+        "slowestGapMs": float(t(c) * 1000),
+        "meanGapMs": float(mean * 1000),
+        "requestsPerSPerGpu": float(a / p / mean),
+        "loneFirstTokenMs": float(math.ceil(Fr(p) / c) * t(c) * 1000),
+    }
+
+
+def compute_bound_requests_per_s(p, mu=MU):
+    """Past the hidden limit a chunked GPU's rate has no B in it: every
+    request costs 2N R FLOP of decode and P (2N + 2 L d P) of prefill."""
+    return float(rate(Fr(mu)) / (2 * PARAMS * REPLY + p * token_flop(p)))
+
+
 def table(batch=BATCH, mu=MU):
     return [row(p, batch, mu) for p in PROMPTS]
 

@@ -226,3 +226,98 @@ def test_the_frontends_options_are_the_backends():
 
     front = Path(__file__).resolve().parents[2] / "frontend"
     assert json.loads((front / "static.json").read_text())["params"]["afr"] == list(H.AFR)
+
+
+# --- The backtest on Backblaze's Q3 2026 data (2026-12-26) ------------------------
+
+SUMMARY = Path(__file__).resolve().parents[2] / "data" / "backblaze_2026q3_smart_fit.json"
+
+
+def test_the_backtest_constants_are_the_derived_summary():
+    import json
+    s = json.loads(SUMMARY.read_text())
+    q = H.BACKTEST_Q3_2026
+    assert (q["first_day"], q["last_day"]) == (s["first_day"], s["last_day"])
+    for key in ("drives", "drive_days", "failures", "failures_with_history", "p", "hit",
+                "false_alarm", "static_per_growing", "growing_faster"):
+        assert q[key] == s[key], key
+    assert (q["pi_f"], q["pi_g"]) == (s["mix"]["pi_f"], s["mix"]["pi_g"])
+    for mine, theirs in (("lam_h", "lh"), ("lam_f", "lf"), ("lam_g", "lg"), ("a", "a"), ("b", "b")):
+        assert q[mine] == s["fitted"][theirs], mine
+    assert (q["h_to_flag"], q["f_to_g"]) == (s["transitions"]["h_to_flag"], s["transitions"]["f_to_g"])
+    for k in ("f", "g", "fg"):
+        assert q[f"precision_{k}"] == s["precision"][k.upper()]
+        assert q[f"recall_{k}"] == s["recall"][k.upper()]
+    assert q["lead_median"] == s["lead_days"]["median"]
+    assert s["source"]["file"] == H.BACKBLAZE_Q3_2026_FILE
+    assert s["source"]["page"] == H.BACKBLAZE_DATA
+    assert s["size_tb"] == [2.0, 24.0] == [float(min(H.HDD_SIZES_TB)), float(max(H.HDD_SIZES_TB))]
+
+
+def test_the_summary_is_self_consistent():
+    import json
+    s = json.loads(SUMMARY.read_text())
+    days = s["state_drive_days"]
+    fails = s["state_failures"]
+    assert sum(fails.values()) <= s["failures"]
+    total = sum(days.values())
+    assert s["mix"]["pi_f"] == pytest.approx(days["F"] / total)
+    assert s["fitted"]["lg"] == pytest.approx(365 * fails["G"] / days["G"])
+    assert s["p"] == pytest.approx(365 * s["failures"] / s["drive_days"])
+    # Backblaze's own page for the quarter: 1.30 % over the whole fleet. The
+    # 2-to-24 TB slice sits close to it.
+    assert 0.011 < s["p"] < 0.014
+    num, den = s["precision_counts"]["G"]
+    assert s["precision"]["G"] == pytest.approx(num / den)
+
+
+def test_the_backtest_shares_the_fits_rate_estimates():
+    """The streaming backtest and the original ``fit`` read days the same way."""
+    k = tool.rates(0.015)
+    days = tool.synthetic_days(k, drives=1500, n_days=300, seed=26)
+    a = tool.fit(days)
+    b = tool.backtest((str(i), d) for i, d in enumerate(days))
+    for key in ("lh", "lf", "lg", "a", "b"):
+        assert b["fitted"][key] == pytest.approx(a[key], rel=1e-12), key
+    assert b["drive_days"] == sum(len(d) for d in days)
+
+
+def test_precision_recall_and_lead_by_hand():
+    """Two drives over 40 days. D1 is clean until day 10, when one sector is
+    reallocated (SMART 5 rises, which already counts as growing), then from
+    day 20 its pending sectors rise daily, and it fails on day 30. D2 stays
+    clean."""
+    days = []
+    for n in range(40):
+        today = {"D2": dict(failure="0", smart_5_raw="0", smart_187_raw="0", smart_188_raw="0",
+                            smart_197_raw="0", smart_198_raw="0")}
+        if n <= 30:
+            today["D1"] = dict(failure="1" if n == 30 else "0",
+                               smart_5_raw="1" if n >= 10 else "0", smart_187_raw="0",
+                               smart_188_raw="0", smart_197_raw=str(max(0, n - 19)),
+                               smart_198_raw="")
+        days.append((f"d{n}", today))
+    r = tool.backtest(days, horizon=30)
+    assert r["failures"] == 1 and r["failures_with_history"] == 1
+    assert r["recall"] == {"F": 1.0, "G": 1.0, "FG": 1.0}
+    assert r["lead_days"]["median"] == 20.0          # first growing day 10, failed day 30
+    # Every flagged drive-day of D1 is within 30 days of its failure.
+    assert r["precision"]["FG"] == 1.0
+    assert r["hit"] == 1.0 and r["false_alarm"] == 0.0
+
+
+def test_the_backtest_route_regenerates_the_tables():
+    r = client.get("/api/drive-health/backtest").json()
+    assert r["quarter"] == "Q3 2026" and r["failures"] == 1102
+    rows = {x["id"]: x for x in r["rows"]}
+    assert rows["hit"]["assumed"] == 76.7 and rows["hit"]["measured"] == pytest.approx(83.9, abs=0.05)
+    assert rows["split"]["assumedBasis"] == "estimate"
+    k = H.backtest_rates()
+    assert r["crossovers"]["growthBeatsWaiting"] == round(H.crossover("growth", "wait", k), 3)
+    # The served default did not move.
+    assert r["servedCrossovers"] == client.get("/api/drive-health").json()["crossovers"]
+    # Pinned, to show what the refit says: growth from about a quarter of a
+    # drive, any flag only past more than a drive.
+    assert r["crossovers"] == {"growthBeatsWaiting": 0.262, "anyFlagBeatsWaiting": 1.364,
+                               "anyFlagBeatsGrowth": 3.488}
+    assert r["failIfFlagged"] == pytest.approx(0.107, abs=5e-4)

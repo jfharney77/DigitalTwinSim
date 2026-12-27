@@ -219,6 +219,24 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#tour/four-is-the-fewest",
+      "name": "tour-bound-beat",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Four is the fewest",
+        "no packing can use fewer than 4"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
     }
   ]
 }

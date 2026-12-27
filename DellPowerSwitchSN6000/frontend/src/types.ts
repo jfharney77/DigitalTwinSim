@@ -291,3 +291,51 @@ export interface SprayResponse {
   steps: SprayStep[];
   sources: SourceLink[];
 }
+
+// The gray link, seen coming (DCI-033's prediction): GET /api/linkforecast.
+export interface ForecastDay {
+  day: number;
+  marginDb: number;
+  slopeDbPerDay: number;
+  daysToDrain: number | null;
+  daysToGray: number | null;
+  state: "healthy" | "watch" | "drain";
+  correctedPerSec: number;
+  tailBin: number;
+  uncorrectablePerSec: number;
+  retransmitsPerSec: number;
+}
+
+export interface LaneClassRow {
+  id: string;
+  label: string;
+  lanes: number;
+  lineRateGbps: number;
+  symbolRateGbd: number;
+  thresholdBer: number;
+  snrThresholdDb: number;
+  correctedPerSec: number;
+  cliffTopDb: number;
+  cliffBottomDb: number;
+  grayLineBer: number;
+  inUse: boolean;
+  note: string;
+}
+
+export interface LinkForecastResponse {
+  lane: string;
+  lanes: number;
+  startMarginDb: number;
+  driftDbPerDay: number;
+  swingDb: number;
+  fitDays: number;
+  watchDb: number;
+  drainDb: number;
+  grayDb: number;
+  horizonDays: number;
+  intro: string;
+  note: string;
+  days: ForecastDay[];
+  laneClasses: LaneClassRow[];
+  sources: SourceLink[];
+}

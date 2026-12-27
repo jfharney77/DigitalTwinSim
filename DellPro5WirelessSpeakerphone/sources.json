@@ -16,7 +16,6 @@
    "Read as text (curl), tech specs and feature copy in full; product images, videos and audio samples not viewed. Dell's SL525 support and user-guide pages returned 403 and were not read"
   ],
   "citedIn": [
-   "README.md",
    "backend/app/room.py"
   ]
  }

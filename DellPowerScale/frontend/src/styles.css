@@ -871,3 +871,24 @@ select:hover {
 .ns-gauge-fec {
   pointer-events: none;
 }
+
+/* --- Mirroring, neighborhoods, outages that end (DCI-008) ------------------ */
+.protection-page .du-card {
+  margin-top: 16px;
+}
+.du-card h3 {
+  margin-top: 0;
+}
+.du-block {
+  margin-top: 20px;
+}
+.du-block h4 {
+  margin: 0 0 6px;
+}
+.du-styles {
+  margin: 10px 0;
+}
+.du-summary {
+  font-size: 13px;
+  line-height: 1.5;
+}

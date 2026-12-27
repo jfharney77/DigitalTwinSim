@@ -1,10 +1,15 @@
 """The page's ordering words, checked on the trace (DCI-100, step 5).
 
-``tools/claim_lint.py`` finds no ordering phrase from its list in
-PhysicsXR's prose. One sentence still orders two parts on the trace: "the
-filter nobody changed" says, at every reading level, that in the heat wave
-the accelerators throttle and the CPU keeps its full clocks. Each level's
-words carry a ``first_to_throttle`` claim on that scenario, checked here.
+Two scenarios order parts on the trace. "The filter nobody changed" says,
+at every reading level, that in the heat wave the accelerators throttle and
+the CPU keeps its full clocks: each level's words carry a
+``first_to_throttle`` claim. "A cold box on a humid day" (added after
+2026-12-10, claimed 2026-12-26) says the coldest tracked mass is the drive
+group, whose lag sets the 290 condensing seconds, and asks the reader to
+compare a dew point with the coldest part at t+60 s: ``coolest`` claims on
+the drive group (the ``backplane`` region, painted with the drive mass)
+against the processor and the card zone, the three masses
+``siteair.with_humidity`` takes the minimum of.
 
 Sentences that order things by Dell's tables rather than by the trace (the
 XR7620's "the card is now the part that gives out first", "the drives can be
@@ -40,6 +45,27 @@ def _claim(quote: str, subject: str = "accel-riser") -> Claim:
     )
 
 
+#: The cold-box scenario: inlet steps to 25 °C at t=60 s, and the run flags
+#: condensing from t=60 to t=349 s (290 ticks).
+COLD_BOX = "cold-box-humid-day"
+CONDENSING = (60, 349)
+MASSES = ("cpu1", "accel-riser", "backplane")
+
+
+def _coldest(window: tuple[float, float], *, quote: str, text_ref: str = f"scenario/{COLD_BOX}") -> Claim:
+    return Claim(
+        kind="coolest", subject="backplane", among=MASSES,
+        scenario=COLD_BOX, window=window, text_ref=text_ref, quote=quote,
+    )
+
+
+COLD_CLAIMS = [
+    # Keyword ``quote=`` so tools/claim_lint.py sees the words as claimed.
+    _coldest(CONDENSING, quote="Condensing is flagged while the coldest tracked mass "
+             "(CPU, card zone, drives) is below the dew point: 290 s, set by the drives' 300 s lag."),
+    _coldest((60, 60), quote="how does it compare with the coldest part at t+60 s"),
+]
+
 CLAIMS = [
     _claim("the accelerators cross 92 °C and throttle"),
     _claim("accelerators clamp ~30% within ~10 s, CPU holds under 98 °C"),
@@ -70,6 +96,16 @@ def check(claims) -> None:
 
 def test_the_scenarios_claims_hold_on_the_trace():
     check(CLAIMS)
+
+
+def test_the_drives_are_the_coldest_mass_while_condensing():
+    check(COLD_CLAIMS)
+
+
+def test_the_cpu_is_not_the_coldest_mass():
+    """The same words with the processor as subject must fail."""
+    with pytest.raises(AssertionError):
+        check([Claim(**{**COLD_CLAIMS[0].__dict__, "subject": "cpu1"})])
 
 
 def test_the_cpu_is_not_the_part_that_throttles():

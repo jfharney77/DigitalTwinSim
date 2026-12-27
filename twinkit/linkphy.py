@@ -22,8 +22,22 @@ same margin, a bounded-distance decoder that never miscorrects, and a frame
 that is lost when any codeword carrying it fails. Real links with
 decision-feedback equalisers make errors in bursts; ``burst_check`` is the
 test that says when the independent model is too kind. The confirmed case is
-the 100 Gb/s PAM4 lane (106.25 Gb/s line rate) under RS(544,514); 200 Gb/s
-lanes (IEEE 802.3dj, with an inner code on some interfaces) are not modelled.
+the 100 Gb/s PAM4 lane (106.25 Gb/s line rate) under RS(544,514), and it is
+still the default everywhere.
+
+200 Gb/s lanes (IEEE P802.3dj) are opt-in lane classes, added 2026-12-26:
+``LANE_200G`` (RS(544,514) alone at 106.25 GBd, the only FEC the task force
+adopted for 200 Gb/s copper and backplane lanes, and "Mode_FECo" on the
+500 m and 2 km optics) and ``LANE_200G_INNER`` (RS(544,514) as the outer
+code with a Hamming(128,120) inner code at 113.4375 GBd, "Mode_FECi", with a
+pre-FEC threshold of 4.85e-3 in an AWGN simulation). Read on 2026-12-26 from
+the task force's own pages (``P8023DJ_SOURCES``); these are task force
+motions and contributions, not the published standard's text. The inner
+decoder is modelled by its threshold only: a lane ``margin`` dB over the
+concatenated threshold hands the RS decoder the bit error ratio of an
+RS-only lane at the same margin. A soft-decision inner decoder makes the
+real cliff steeper than that, so past the threshold the inner-code lane's
+curve is illustrative.
 
 Nothing here knows about fabrics, and nothing here is random.
 """
@@ -61,16 +75,70 @@ class FecCode:
 
 @dataclass(frozen=True)
 class LanePhy:
-    """One PAM-M lane. ``ber_thr`` is the pre-FEC bit error ratio the FEC is
-    specified for; margin is measured from the SNR that produces it."""
+    """One PAM-M lane. ``ber_thr`` is the pre-FEC bit error ratio at the line
+    the FEC is specified for; margin is measured from the SNR that produces it.
+
+    The last three fields arrived with the 200 Gb/s lanes and their defaults
+    leave a 100 Gb/s lane exactly as it was. ``fec_rate_gbps`` is the bit rate
+    into the RS decoder when it differs from the line rate (an inner code and
+    its padding sit between them); ``outer_ber_thr`` is the RS decoder's own
+    input threshold when an inner code relaxes ``ber_thr`` at the line."""
 
     line_rate_gbps: float = 106.25
     ber_thr: float = 2.4e-4
     levels: int = 4
+    fec_rate_gbps: float | None = None
+    outer_ber_thr: float | None = None
+    data_gbps: int = 100
+
+    @property
+    def rs_rate_gbps(self) -> float:
+        return self.line_rate_gbps if self.fec_rate_gbps is None else self.fec_rate_gbps
+
+    @property
+    def rs_ber_thr(self) -> float:
+        return self.ber_thr if self.outer_ber_thr is None else self.outer_ber_thr
 
 
 KP4 = FecCode()
 LANE_100G = LanePhy()
+
+#: What the 200 Gb/s lane classes rest on, read 2026-12-26. Task force
+#: motions and contributions for IEEE P802.3dj, not the published standard.
+P8023DJ_SOURCES = (
+    # Key motions: RS(544,514,10) the only FEC for 200 Gb/s/lane copper and
+    # backplane (May 2023 #6); RS544-only "Bypass Inner FEC" option for the
+    # 500 m and 2 km single-wavelength optics (July 2023 #4); 4x RS codeword
+    # interleaving for 200GbE and 400GbE (July 2023 #10).
+    "https://www.ieee802.org/3/dj/projdoc/KeyMotions_3dj_240516.pdf",
+    # Adopted FEC baseline (March 2023 #5): RS(544,514) + Hamming(128,120),
+    # 113.4375 GBd with padding, pre-FEC BER threshold 4.85E-3 (AWGN).
+    "https://www.ieee802.org/3/dj/public/23_03/patra_3dj_01b_2303.pdf",
+    # Mode_FECi at 113.4375 GBd and Mode_FECo at 106.25 GBd for the
+    # 200GBASE-DR1 to 1.6TBASE-DR8 optics (proposal, October 2023).
+    "https://www.ieee802.org/3/dj/public/adhoc/optics/1023_OPTX/bernier_3dj_optx_01b_231019.pdf",
+)
+
+#: 200 Gb/s PAM4 under RS(544,514) alone: 106.25 GBd x 2 bits = 212.5 Gb/s.
+#: The 2.4e-4 threshold is the KP4 code's, the same code as on 100 Gb/s
+#: lanes; the 4-way codeword interleave changes burst tolerance, which this
+#: independent-error model does not see.
+LANE_200G = LanePhy(line_rate_gbps=212.5, ber_thr=2.4e-4, data_gbps=200)
+
+#: 200 Gb/s PAM4 with the Hamming(128,120) inner code: 113.4375 GBd x 2 bits
+#: = 226.875 Gb/s at the line, 212.5 Gb/s into the RS decoder after the
+#: inner code and its padding, threshold 4.85e-3 at the line.
+LANE_200G_INNER = LanePhy(
+    line_rate_gbps=226.875, ber_thr=4.85e-3, fec_rate_gbps=212.5,
+    outer_ber_thr=2.4e-4, data_gbps=200,
+)
+
+LANE_CLASSES = {"100g": LANE_100G, "200g": LANE_200G, "200g-inner": LANE_200G_INNER}
+
+
+def lanes_per_port(port_gbps: float, lane: LanePhy = LANE_100G) -> int:
+    """Electrical lanes an Ethernet port of ``port_gbps`` runs on."""
+    return max(1, math.ceil(port_gbps / lane.data_gbps))
 
 
 @dataclass(frozen=True)
@@ -88,6 +156,7 @@ class LinkHealth:
     flr: float
     goodput_gbn: float
     goodput_sr: float
+    line_ber: float           # at the line; equals pre_fec_ber with no inner code
 
 
 # --- SNR -> errors ----------------------------------------------------------
@@ -207,10 +276,16 @@ def link_health(
     window_frames: float = 122.0,
 ) -> LinkHealth:
     snr_db = snr_threshold_db(lane) + margin_db
-    ber = pam_ber(snr_db, lane.levels)
+    line_ber = pam_ber(snr_db, lane.levels)
+    if lane.outer_ber_thr is None:
+        ber = line_ber
+    else:
+        # The inner code modelled by its threshold only (module docstring).
+        ber = pam_ber(snr_for_ber(lane.rs_ber_thr, lane.levels) + margin_db, lane.levels)
     p_s = symbol_error_probability(ber, code)
     pmf = correction_pmf(p_s, code)
-    cw_s = lane.line_rate_gbps * 1e9 / code.codeword_bits
+    # The RS stream's rate: an inner code and its padding sit outside it.
+    cw_s = lane.rs_rate_gbps * 1e9 / code.codeword_bits
     m = codewords_per_frame(frame_bytes, code)
     flr = frame_loss_ratio(pmf[-1], m)
     return LinkHealth(
@@ -227,6 +302,7 @@ def link_health(
         flr=flr,
         goodput_gbn=goodput_go_back_n(flr, window_frames),
         goodput_sr=goodput_selective(flr),
+        line_ber=line_ber,
     )
 
 
@@ -271,8 +347,11 @@ def estimate_symbol_error_probability(
 def margin_from_symbol_error_probability(
     p_s: float, lane: LanePhy = LANE_100G, code: FecCode = KP4
 ) -> float:
+    """The margin an RS decoder's symbol error probability implies. On a lane
+    with an inner code the RS decoder sees the inner decoder's output, so the
+    margin is read against the RS decoder's own threshold."""
     ber = ber_from_symbol_error_probability(p_s, code)
-    return snr_for_ber(ber, lane.levels) - snr_threshold_db(lane)
+    return snr_for_ber(ber, lane.levels) - snr_for_ber(lane.rs_ber_thr, lane.levels)
 
 
 BURST_BINS = (8, 15)

@@ -10,9 +10,11 @@ import {
   fetchModelPresets,
   fetchScenarios,
   fetchViewing,
+  fetchResponse,
   simulate,
 } from "./api";
 import { ContrastChart } from "./components/ContrastChart";
+import { ResponseMatrixPanel } from "./components/ResponseMatrixPanel";
 import { HdrWindowChart } from "./components/HdrWindowChart";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
@@ -42,6 +44,7 @@ import type {
   SimEvent,
   SimResponse,
   ViewingResponse,
+  ResponseMatrix,
 } from "./types";
 
 // The trace is precomputed by the pure backend engine; this component
@@ -208,6 +211,11 @@ export function App() {
   useEffect(() => {
     fetchContrast().then(setContrast).catch((e) => setError(String(e)));
   }, []);
+
+  const [response, setResponse] = useState<ResponseMatrix | null>(null);
+  useEffect(() => {
+    fetchResponse().then(setResponse).catch(() => setResponse(null)); // no panel; the rest runs
+  }, [level]);
 
   const [viewing, setViewing] = useState<ViewingResponse | null>(null);
   useEffect(() => {
@@ -680,6 +688,7 @@ export function App() {
               <ContrastChart data={contrast} model={config.model} state={state} />
             )}
             {links[config.model] && <InputsStrip data={links[config.model]} />}
+            {response?.model === config.model && <ResponseMatrixPanel data={response} />}
             <div className="btnrow playback-row">
               <button className="primary" onClick={() => setRunning(!running)}>
                 {running ? "Pause" : "Run"}

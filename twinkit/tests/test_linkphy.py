@@ -242,3 +242,121 @@ def test_policy_states():
     assert lane_state(1.0, days=45.0) == "healthy"
     assert lane_state(1.5, bursty=True) == "drain"
     assert KP4.t == 15 and KP4.payload_bits == 5140
+
+
+# --- 200 Gb/s lanes (IEEE P802.3dj), added 2026-12-26 ------------------------
+
+from twinkit.linkphy import (  # noqa: E402
+    LANE_100G,
+    LANE_200G,
+    LANE_200G_INNER,
+    LANE_CLASSES,
+    P8023DJ_SOURCES,
+    lanes_per_port,
+    margin_from_symbol_error_probability,
+)
+
+
+def test_the_100g_lane_is_still_the_default():
+    """Opt-in only: every new field defaults to the 100 Gb/s lane as it was,
+    and a call that names no lane gets exactly that lane's answer."""
+    assert LANE_100G == linkphy.LanePhy()
+    assert LANE_100G.rs_rate_gbps == LANE_100G.line_rate_gbps == 106.25
+    assert LANE_100G.rs_ber_thr == LANE_100G.ber_thr == 2.4e-4
+    assert link_health(0.3) == link_health(0.3, LANE_100G)
+    h = link_health(-0.4)
+    assert h.line_ber == h.pre_fec_ber
+
+
+def test_200g_lane_rates_from_the_task_force():
+    """106.25 GBd PAM4 RS-only (Mode_FECo, copper, backplane) and 113.4375 GBd
+    with the Hamming(128,120) inner code (Mode_FECi): 2 bits a symbol."""
+    assert LANE_200G.line_rate_gbps == 106.25 * 2
+    assert LANE_200G_INNER.line_rate_gbps == 113.4375 * 2
+    # Inner code rate 120/128 and the pad (384 bits per 3,264 inner codewords
+    # in the March 2023 baseline) take 226.875 back to the RS stream's 212.5.
+    inner = 212.5 * 128 / 120 * (3264 * 128 + 384) / (3264 * 128)
+    assert inner == pytest.approx(LANE_200G_INNER.line_rate_gbps, rel=1e-12)
+    assert LANE_200G_INNER.rs_rate_gbps == 212.5
+    assert set(LANE_CLASSES) == {"100g", "200g", "200g-inner"}
+    assert all(u.startswith("https://www.ieee802.org/3/dj/") for u in P8023DJ_SOURCES)
+
+
+def test_200g_rs_only_lane_has_the_same_cliff_at_twice_the_codewords():
+    """The cliff lives in margin, not in lane rate: per-codeword odds, frame
+    loss and goodput match the 100 Gb/s lane; every per-second count doubles."""
+    for m in (2.0, 1.0, 0.0, -1.0, -1.25, -1.5):
+        a, b = link_health(m, LANE_100G), link_health(m, LANE_200G)
+        assert b.p_cw_fail == a.p_cw_fail and b.flr == a.flr
+        assert b.goodput_gbn == a.goodput_gbn
+        assert b.codewords_per_s == pytest.approx(2 * a.codewords_per_s, rel=1e-15)
+        assert b.corrected_symbols_per_s == pytest.approx(2 * a.corrected_symbols_per_s, rel=1e-12)
+    assert sig(link_health(1.0, LANE_200G).codewords_per_s, 3) == 3.91e7
+    assert [round(margin_for_flr(f, LANE_200G), 2) for f in (1e-12, 1e-9, 1e-6, 1e-3)] == [
+        0.08, -0.25, -0.64, -1.11]
+
+
+def test_inner_code_lane_threshold_and_handover():
+    """At zero margin the line runs at the concatenated threshold 4.85e-3 and
+    the RS decoder sees its own 2.4e-4. On this model the inner code buys
+    about 2.76 dB of SNR (17.66 -> 14.90 dB)."""
+    thr = snr_threshold_db(LANE_200G_INNER)
+    assert pam_ber(thr) == pytest.approx(4.85e-3, rel=1e-9)
+    assert round(thr, 2) == 14.90
+    assert round(snr_threshold_db(LANE_200G) - thr, 2) == 2.76
+    h = link_health(0.0, LANE_200G_INNER)
+    assert h.line_ber == pytest.approx(4.85e-3, rel=1e-9)
+    assert h.pre_fec_ber == pytest.approx(2.4e-4, rel=1e-9)
+    # Threshold-only model: past the inner decoder the lane is an RS-only
+    # 200G lane at the same margin.
+    for m in (1.0, -0.5, -1.25):
+        assert link_health(m, LANE_200G_INNER).flr == link_health(m, LANE_200G).flr
+        assert link_health(m, LANE_200G_INNER).line_ber > link_health(m, LANE_200G).line_ber
+
+
+@pytest.mark.parametrize("lane", [LANE_200G, LANE_200G_INNER], ids=["200g", "200g-inner"])
+@pytest.mark.parametrize("margin", [1.2, 0.4, -0.3])
+def test_estimate_margin_on_200g_lanes(lane, margin):
+    """The histogram the switch's RS decoder reports gives the margin back on
+    either 200 Gb/s class (on the inner-code lane, against the RS decoder's
+    own threshold)."""
+    h = link_health(margin, lane)
+    est, ratio = estimate_margin([c * 60 for c in h.hist_per_s], lane)
+    assert est == pytest.approx(margin, abs=1e-6)
+    assert margin_from_symbol_error_probability(h.p_symbol, lane) == pytest.approx(margin, abs=1e-9)
+
+
+def test_lanes_per_port():
+    assert lanes_per_port(800, LANE_100G) == 8
+    assert lanes_per_port(800, LANE_200G) == 4
+    assert lanes_per_port(1600, LANE_200G_INNER) == 8
+    assert lanes_per_port(200, LANE_200G) == 1
+
+
+def test_second_implementation_agrees_on_every_lane_class():
+    """``tools/linkphy_lanes_check.py`` imports nothing from twinkit: Newton
+    instead of bisection, exact Decimal binomials instead of lgamma, and a
+    seeded PAM4 simulation of the threshold BER itself."""
+    import importlib.util
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parents[2] / "tools" / "linkphy_lanes_check.py"
+    spec = importlib.util.spec_from_file_location("linkphy_lanes_check", script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    other = mod.table()
+    for key, lane in LANE_CLASSES.items():
+        o = other[key]
+        assert o["snr_threshold_db"] == pytest.approx(snr_threshold_db(lane), abs=1e-9)
+        h = link_health(1.5, lane)
+        n = lanes_per_port(800, lane)
+        assert o["lanes_800g"] == n
+        assert o["codewords_per_s"] == pytest.approx(h.codewords_per_s, rel=1e-12)
+        assert o["port_corrected_at_1p5"] == pytest.approx(n * h.corrected_symbols_per_s, rel=1e-9)
+        assert o["flr_at_minus_1p25"] == pytest.approx(link_health(-1.25, lane).flr, rel=1e-6)
+        for m in (0.5, 0.0, -0.5, -1.0, -1.5):
+            assert mod.flr(key, m) == pytest.approx(link_health(m, lane).flr, rel=1e-6)
+        assert o["crossing_1e-12"] == pytest.approx(margin_for_flr(1e-12, lane), abs=1e-6)
+        assert o["crossing_1e-3"] == pytest.approx(margin_for_flr(1e-3, lane), abs=1e-6)
+        # 400,000 simulated symbols: within 15% of the formula's threshold.
+        assert o["simulated_ber_at_threshold"] == pytest.approx(lane.ber_thr, rel=0.15)

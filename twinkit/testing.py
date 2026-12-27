@@ -925,6 +925,11 @@ def assert_derate(matrix: Any, cases: Iterable[tuple[str, float, float]]) -> Non
 #: nothing throttles after the subject, which includes the subject never
 #: throttling. ``sets_fans`` holds when the fan controller follows the subject
 #: on every tick and no region of the set is hotter than it.
+#: ``tightest_when_hottest`` compares one region with itself across time: the
+#: subject is closer to its limit (smaller ``headroom``) on the ticks where the
+#: hottest of ``among`` (the weather, the inlet) is at its peak than on every
+#: other tick of the window. A tie is not "closest", and a window whose
+#: weather never changes shows no order at all.
 CLAIM_KINDS = (
     "coolest",
     "hottest",
@@ -932,6 +937,7 @@ CLAIM_KINDS = (
     "last_to_throttle",
     "sets_fans",
     "warmer_than",
+    "tightest_when_hottest",
 )
 
 _THROTTLE_KINDS = frozenset({"first_to_throttle", "last_to_throttle"})
@@ -1003,6 +1009,7 @@ def _first_throttle(ticks: list[Any], clock: Any, throttled: Any, region: str) -
 def _claim_problem(
     claim: Claim, others: list[str], ticks: list[Any],
     clock: Any, temps: Any, throttled: Any, fan_setter: Any, name: Any,
+    headroom: Any = None,
 ) -> str | None:
     """What the trace shows instead of the claim, or ``None`` when it holds.
     The first offending tick is the one reported."""
@@ -1022,6 +1029,31 @@ def _claim_problem(
                     f"at t={clock(state):g} {reading(subject, t[subject])} "
                     f"against {reading(rival, t[rival])}"
                 )
+        return None
+
+    if claim.kind == "tightest_when_hottest":
+        def weather(state: Any) -> float:
+            t = temps(state)
+            return max(t[r] for r in others)
+
+        peak = max(weather(s) for s in ticks)
+        hot = [s for s in ticks if weather(s) == peak]
+        rest = [s for s in ticks if weather(s) < peak]
+        if not rest:
+            return (
+                f"the weather is {peak:.1f} °C on every tick of the window, "
+                f"so the trace shows no hotter time to compare"
+            )
+        loosest_hot = max(hot, key=lambda s: headroom(s)[subject])
+        tightest_rest = min(rest, key=lambda s: headroom(s)[subject])
+        h_hot, h_rest = headroom(loosest_hot)[subject], headroom(tightest_rest)[subject]
+        if h_rest <= h_hot:
+            return (
+                f"at t={clock(tightest_rest):g}, with the weather at "
+                f"{weather(tightest_rest):.1f} °C, {name(subject)} is {h_rest:.1f} K "
+                f"from its limit; at t={clock(loosest_hot):g}, the hottest "
+                f"({peak:.1f} °C), it is {h_hot:.1f} K"
+            )
         return None
 
     if claim.kind == "sets_fans":
@@ -1084,6 +1116,7 @@ def assert_claims(
     throttled: Any = None,
     fan_setter: Any = None,
     clock: Any = None,
+    headroom: Any = None,
 ) -> None:
     """Run every claim's scenario and check the claim on the trace.
 
@@ -1098,7 +1131,9 @@ def assert_claims(
     temperature (default ``state.region_temps``), ``throttled(state)`` the
     region ids held back on that tick, ``fan_setter(state)`` the region the
     fan controller follows on that tick or ``None``, and ``clock(state)`` the
-    tick's time (default: the state's own elapsed field). ``registry`` is the
+    tick's time (default: the state's own elapsed field). ``headroom(state)``
+    gives region id to its distance from its limit, for
+    ``tightest_when_hottest``. ``registry`` is the
     app's leveling registry; with it a claim may quote any reading level of
     the text it backs.
 
@@ -1166,13 +1201,20 @@ def assert_claims(
             assert throttled is not None, f"{where}: a throttle claim needs throttled="
         else:
             painted = temps(ticks[0])
-            missing = [r for r in (claim.subject, *others) if r not in painted]
+            compared = others if claim.kind == "tightest_when_hottest" else (claim.subject, *others)
+            missing = [r for r in compared if r not in painted]
             assert not missing, f"{where}: {missing} carry no temperature in the trace"
         if claim.kind == "sets_fans":
             assert fan_setter is not None, f"{where}: a sets_fans claim needs fan_setter="
+        if claim.kind == "tightest_when_hottest":
+            assert headroom is not None, f"{where}: a tightest_when_hottest claim needs headroom="
+            assert claim.subject in headroom(ticks[0]), (
+                f"{where}: {claim.subject} carries no headroom in the trace"
+            )
 
         problem = _claim_problem(
             claim, others, ticks, clock, temps, throttled, fan_setter, name,
+            headroom,
         )
         assert problem is None, (
             f"claim fails: \"{claim.quote}\" ({claim.text_ref}) is not what "

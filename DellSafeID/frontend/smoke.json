@@ -179,6 +179,24 @@
       }
     },
     {
+      "hash": "#tour/yes-to-the-wrong-finger",
+      "name": "tour-policy-beat",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Yes to the wrong finger",
+        "is a policy choice"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
       "hash": "#policy",
       "name": "policy",
       "svg": true,

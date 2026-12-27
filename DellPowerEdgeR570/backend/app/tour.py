@@ -37,7 +37,8 @@ from twinkit.tour import (
     whole_map,
 )
 
-from .engine import comparison, simulate
+from .bounds import BOUND_ROWS, bound_row, lower_bound
+from .engine import _empty_free, _needs, comparison, expand, simulate
 from .leveling import L
 from .models import NodeAnatomy
 from .presets import DEFAULT_SCENARIO, PROCESSORS
@@ -76,6 +77,17 @@ _E_TB = _E.memory_ceiling_gb // 1024
 _P_TB = _P.memory_ceiling_gb // 1024
 _SUPPLY_W = DEFAULT_SCENARIO.power.rated_watts
 _NEXT = _SIG.workload
+
+# The floor under the default packing (DCI-274), read from bounds.py.
+_BOUND = lower_bound(DEFAULT_SCENARIO)
+_BOUND_ROW = bound_row(DEFAULT_SCENARIO)
+_MEM_CAP = _empty_free(DEFAULT_SCENARIO)["memory"]
+_MEM_TOTAL = sum(_needs(w)["memory"] for w in expand(DEFAULT_SCENARIO))
+_BELOW = _BOUND.servers - 1
+_ROWS_PROVED = sum(r.proved_fewest for r in BOUND_ROWS)
+_BIG = [r for r in BOUND_ROWS if r.bound_kind == "big-item"]
+_BIG_SERVERS = _BIG[0].bound_servers
+_BIG_VOLUME = _BIG[0].volume_servers
 
 
 def layer_map(anatomy: NodeAnatomy) -> dict[str, int]:
@@ -383,6 +395,54 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
             layer_reveal=_PROCESSOR,
             trace_cursor=PACKED_CURSOR,
             duration_ms=34_000,
+        ),
+        TourStep(
+            id="four-is-the-fewest",
+            title="Four is the fewest",
+            script=L(
+                novice=(
+                    f"Could a smarter way of placing the jobs have used fewer "
+                    f"than {_BOUND_ROW.packed_servers} servers? Here it cannot, "
+                    "and a sum shows why. Added together, the jobs ask for "
+                    f"{_MEM_TOTAL:,} GB of memory. One server holds "
+                    f"{_MEM_CAP:,} GB, so {_BELOW} servers hold "
+                    f"{_BELOW * _MEM_CAP:,} GB, which is not enough. No "
+                    f"arrangement gets round that, so {_BOUND.servers} is the "
+                    "fewest. The same check, or a second one that counts jobs "
+                    "too big to share a server, proves the count on every one "
+                    f"of the twin's {len(BOUND_ROWS)} scenarios. On the "
+                    "inference fleet with the 800 W supply, adding up says "
+                    f"{_BIG_VOLUME}, but {_BIG_SERVERS} services each need more than half "
+                    f"a server's watts, so {_BIG_SERVERS} is the fewest there. "
+                    "The jobs are made up; this is not Dell sizing advice."
+                ),
+                standard=(
+                    f"Is {_BOUND_ROW.packed_servers} the fewest? First fit is a "
+                    "heuristic, so the twin puts a floor under it. The fleet "
+                    f"needs {_MEM_TOTAL:,} GB and {_BELOW} servers at "
+                    f"{_MEM_CAP:,} GB each hold {_BELOW * _MEM_CAP:,}, so no "
+                    f"packing can use fewer than {_BOUND.servers}: the volume "
+                    "bound on memory, and the count equals it. The larger of "
+                    "that and a big-item bound (workloads over half a server "
+                    "cannot share one) equals the count on all "
+                    f"{_ROWS_PROVED} of {len(BOUND_ROWS)} scenario rows. On "
+                    f"inference with 800 W supplies the totals say "
+                    f"{_BIG_VOLUME} and the big-item bound on watts says "
+                    f"{_BIG_SERVERS}, which first fit meets. Illustrative "
+                    "workloads, not Dell sizing guidance."
+                ),
+                expert=(
+                    f"FFD {_BOUND_ROW.packed_servers} = L1 on memory, "
+                    f"ceil({_MEM_TOTAL:,}/{_MEM_CAP:,}). max(L1, L2) tight on "
+                    f"{_ROWS_PROVED}/{len(BOUND_ROWS)}; inference on 800 W: "
+                    f"L1 {_BIG_VOLUME}, L2 {_BIG_SERVERS} by watts."
+                ),
+            ),
+            camera=frame("cpu", *_DIMMS, pad=3.0),
+            region_ids=_DIMMS,
+            layer_reveal=_PROCESSOR,
+            trace_cursor=PACKED_CURSOR,
+            duration_ms=30_000,
         ),
         TourStep(
             id="one-feed-lost",

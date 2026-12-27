@@ -60,6 +60,7 @@ __all__ = [
     "Atmosphere", "STANDARD_ATMOSPHERE", "ATMOSPHERE_UNITS", "R_AIR", "CP_AIR",
     "P0_KPA", "REFERENCE_INLET_C", "ALTITUDE_RANGE_M",
     "p_atm_kpa", "pressure_ratio", "density", "density_ratio",
+    "CONSTANT_DENSITY", "CONSTANT_LAPSE_PER_KM", "constant_density",
 ]
 
 KELVIN = 273.15
@@ -230,6 +231,19 @@ REFERENCE_INLET_C = 20.0
 #: to the Dead Sea shore.
 ALTITUDE_RANGE_M = (-500.0, 11000.0)
 
+#: The density the air-cooled twins were built on, kg/m³: one sea-level,
+#: room-temperature figure for every inlet (the catalog item's "constant"
+#: mode, DCI-320). Kept here, once, so a twin names it instead of typing it;
+#: it is 0.34 % under ``density(0, 20)`` and drifts from the truth with the
+#: inlet's temperature and the site's pressure. Switching a twin to
+#: ``density()`` changes the numbers it serves and is the owner's call.
+CONSTANT_DENSITY = 1.2
+#: The "9 % per 1,000 m" rule some of those twins apply to it, a fraction per
+#: 1,000 m. It is close to the standard atmosphere's own density, which also
+#: cools with height; at a held inlet temperature density follows pressure,
+#: which falls faster (11.3 % at 1,000 m, 26.3 % at 2,500 m).
+CONSTANT_LAPSE_PER_KM = 0.09
+
 _LAPSE_OVER_T0_PER_M = 2.25577e-5
 _PRESSURE_EXPONENT = 5.25588
 
@@ -242,6 +256,8 @@ ATMOSPHERE_UNITS = {
     "density_ratio": "1",
     "R_AIR": "J/(kg·K)",
     "CP_AIR": "J/(kg·K)",
+    "CONSTANT_DENSITY": "kg/m³",
+    "CONSTANT_LAPSE_PER_KM": "1/km",
 }
 
 
@@ -275,3 +291,11 @@ def density_ratio(altitude_m: float, inlet_c: float) -> float:
     """``density(altitude, inlet) / density(0, 20)``: the factor a twin that
     was built on one sea-level, room-temperature density applies to it."""
     return density(altitude_m, inlet_c) / density(0.0, REFERENCE_INLET_C)
+
+
+def constant_density(altitude_m: float = 0.0) -> float:
+    """The constant mode with its altitude rule: ``CONSTANT_DENSITY × (1 −
+    CONSTANT_LAPSE_PER_KM × h / 1000)``, the arithmetic R760Thermal and
+    PhysicsXR were built on, written the way they write it so a twin that
+    calls it serves the same numbers bit for bit."""
+    return CONSTANT_DENSITY * (1.0 - CONSTANT_LAPSE_PER_KM * altitude_m / 1000.0)

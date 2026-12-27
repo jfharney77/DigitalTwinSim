@@ -33,8 +33,7 @@
    "SN6600 air-cooled: 4+1 fan module redundancy; do not leave a slot unpopulated for more than 60 seconds."
   ],
   "citedIn": [
-   "backend/app/flowloss.py",
-   "README.md"
+   "backend/app/flowloss.py"
   ]
  },
  {
@@ -97,8 +96,7 @@
    "ASIC bands: normal to 99 °C; warning 100-109 °C, performance may degrade; 110-119 °C firmware-driven ASIC shutdown; 120 °C and above hardware-driven shutdown (page dated November 4, 2026)."
   ],
   "citedIn": [
-   "backend/app/flowloss.py",
-   "README.md"
+   "backend/app/flowloss.py"
   ]
  },
  {

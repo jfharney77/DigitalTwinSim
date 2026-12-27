@@ -2,6 +2,7 @@
   "params": {
     "mode": ["fixed", "budget"],
     "cpu": ["ultra5-245", "ultra9-285", "ultra9-285k"],
-    "gpu": ["rtx-a1000", "rtx-pro-2000", "rtx-pro-4000", "rtx-pro-4500", "rtx-pro-5000", "rtx-pro-6000"]
+    "gpu": ["rtx-a1000", "rtx-pro-2000", "rtx-pro-4000", "rtx-pro-4500", "rtx-pro-5000", "rtx-pro-6000"],
+    "enforce": ["true"]
   }
 }

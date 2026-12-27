@@ -10,6 +10,8 @@ from __future__ import annotations
 import math
 from typing import NamedTuple
 
+from twinkit import eightyplus
+
 from .models import Constant
 
 CONSTANTS: dict[str, Constant] = {
@@ -471,13 +473,19 @@ CONSTANTS: dict[str, Constant] = {
 
 # Desktop PSU efficiency curve (load fraction → efficiency), 80 Plus
 # Gold-class approximation; linear interpolation, flat beyond the ends.
-PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = [
-    (0.0, 0.80),
-    (0.10, 0.87),
-    (0.20, 0.90),
-    (0.50, 0.92),
-    (1.00, 0.89),
-]
+# The 20/50/100% points are read from twinkit's 80 PLUS table (DCI-275): the
+# list is the same five points as before. 90 / 92 / 89 % is Gold only at
+# 230 V EU internal; at 115 V the same figures are Platinum and Gold is
+# 87 / 90 / 87 %. The label "Gold-class" therefore holds only for a 230 V
+# supply. Which one the tower has is an owner decision (DCI-275): adopting
+# Gold at 115 V would move every served wall-power figure of the tower.
+PSU_SUPPLY = eightyplus.SupplyCurve(
+    grade="gold", input="230v-internal",
+    light_load=((0.0, 0.80), (0.10, 0.87)),
+    light_load_source="estimate: Gold certifies nothing below 20 % load",
+    light_load_estimated=True,
+)
+PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = eightyplus.points(PSU_SUPPLY)
 
 PSU_CURVE_SOURCE = "estimate — 80 Plus Gold-class approximation"
 
@@ -485,9 +493,10 @@ PSU_CURVE_SOURCE = "estimate — 80 Plus Gold-class approximation"
 # 115 V internal supplies at 20 / 50 / 100 % load. They are the minimums a
 # supply must meet to carry the badge, not measurements of Dell's supply; the
 # curve is flat below 20 % (an estimate: the programme sets nothing there).
+# The rows are read from twinkit's 80 PLUS table (DCI-275); same points.
 PSU_CLASS_CURVES: dict[str, list[tuple[float, float]]] = {
-    "bronze": [(0.20, 0.82), (0.50, 0.85), (1.00, 0.82)],
-    "platinum": [(0.20, 0.90), (0.50, 0.92), (1.00, 0.89)],
+    grade: eightyplus.points(eightyplus.SupplyCurve(grade=grade, input="115v-internal"))
+    for grade in ("bronze", "platinum")
 }
 PSU_CLASS_SOURCE = (
     "80 PLUS 115 V internal non-redundant thresholds (Wikipedia, '80 Plus', "

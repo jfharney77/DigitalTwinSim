@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fanActions, fanStates, wallAdvice, zoneLine } from "../src/fanWall.ts";
+import { fanActions, fanStates, speedLine, wallAdvice, zoneLine } from "../src/fanWall.ts";
 import type { SimEvent } from "../src/types.ts";
 
 const story: SimEvent[] = [
@@ -46,4 +46,9 @@ test("the advice is about the open slot first", () => {
   assert.match(wallAdvice(["stopped", "live"], 58.9) ?? "", /59% less air/);
   assert.match(wallAdvice(["empty", "stopped"], 70) ?? "", /Leave a dead fan in, or fit a blank/);
   assert.match(wallAdvice(["blank", "live"], 42) ?? "", /nothing runs backwards/);
+});
+
+test("zone-first speeds read per duct, rounded to whole percent", () => {
+  assert.equal(speedLine({ "lane-a": 100, "lane-b": 62.3 }), "processor lane 100% · card lane 62%");
+  assert.equal(speedLine({ "socket-1": 91.4, "socket-2": 64 }), "CPU 1 side 91% · CPU 2 side 64%");
 });

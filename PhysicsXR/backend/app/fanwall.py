@@ -138,3 +138,46 @@ class FanWallModel:
             return 1.0
         clean = self.at_full_speed(states, 1.0).total
         return self.at_full_speed(states, left).total / clean if clean > 0 else 1.0
+
+    # --- Zone-first control (DCI-298 §5) ---------------------------------
+    # With one speed per duct the flows no longer scale with a single
+    # number, so each tick's speeds are solved as they are.
+
+    def speeds(self, zone_speeds: tuple[float, ...]) -> tuple[float, ...]:
+        """One speed per fan (0..1) from one speed per duct."""
+        out = [0.0] * self.n
+        for z, fans in enumerate(self.fans):
+            for i in fans:
+                out[i] = zone_speeds[z]
+        return tuple(out)
+
+    def air_at(self, states: tuple[str, ...], left: float,
+               zone_speeds: tuple[float, ...]) -> ZoneAir:
+        """Airflow with each duct's live fans at that duct's speed (0..1).
+        The shortfall is against a healthy wall at the same speeds and
+        behind the same filter."""
+        sp = self.speeds(zone_speeds)
+        scale = self.inlet_scale(left)
+        now = fn.solve(self.wall, states, sp, scale)
+        healthy = fn.solve(self.wall, (LIVE,) * self.n, sp, scale)
+        ratios = [q / h if h > 0 else 1.0
+                  for q, h in zip(now.zone_flows, healthy.zone_flows)]
+        worst = min(range(len(ratios)), key=lambda i: ratios[i])
+        return ZoneAir(
+            total=now.total,
+            zones=now.zone_flows,
+            backflow=now.backflow,
+            shortfall_pct=max(0.0, 100.0 * (1.0 - ratios[worst])),
+            worst_zone=worst,
+        )
+
+    def clean_total_ratio(self, states: tuple[str, ...], left: float,
+                          zone_speeds: tuple[float, ...]) -> float:
+        """Total air behind this filter over the total through a clean one,
+        at the same duct speeds."""
+        if left >= 1.0:
+            return 1.0
+        sp = self.speeds(zone_speeds)
+        clean = fn.solve(self.wall, states, sp, 1.0).total
+        dirty = fn.solve(self.wall, states, sp, self.inlet_scale(left)).total
+        return dirty / clean if clean > 0 else 1.0

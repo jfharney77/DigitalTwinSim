@@ -22,6 +22,7 @@ import enum
 import inspect
 import json
 import re
+import types
 import typing
 from typing import Any
 
@@ -83,7 +84,7 @@ def route_params(route: Any) -> dict[str, dict[str, Any]]:
 
 def _coerce(raw: str, tp: Any) -> Any:
     origin = typing.get_origin(tp)
-    if origin is typing.Union or str(origin) == "types.UnionType":
+    if origin is typing.Union or origin is getattr(types, "UnionType", typing.Union):
         args = [a for a in typing.get_args(tp) if a is not type(None)]
         tp = args[0] if args else str
     if tp is bool:

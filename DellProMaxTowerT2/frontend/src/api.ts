@@ -3,7 +3,9 @@ import type {
   BudgetResponse,
   CatalogCategory,
   EnergyResponse,
+  Scenario,
   SpikesResponse,
+  T1Response,
   TowerAnatomy,
   UseCase,
 } from "./types";
@@ -25,8 +27,12 @@ export async function fetchAnatomy(): Promise<TowerAnatomy> {
   return r.json();
 }
 
-export async function fetchBudget(): Promise<BudgetResponse> {
-  const r = await apiFetch(url("/budget"));
+// The fitted build is requested without ?scenario=, as before scenarios.
+export const FITTED = "fitted";
+
+export async function fetchBudget(scenario = FITTED): Promise<BudgetResponse> {
+  const query = scenario === FITTED ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/budget") + query);
   if (!r.ok) throw new Error(`budget ${r.status}`);
   return r.json();
 }
@@ -68,5 +74,18 @@ export async function fetchEnergy(cpu: string, gpu: string): Promise<EnergyRespo
 export async function fetchSpikes(): Promise<SpikesResponse> {
   const r = await apiFetch(url("/spikes"));
   if (!r.ok) throw new Error(`spikes ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<Scenario[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+// The Pro Precision 7 T1 (DCI-297). enforce=true is the opt-in turbo clamp.
+export async function fetchT1(enforce: boolean): Promise<T1Response> {
+  const r = await apiFetch(url("/t1") + (enforce ? "&enforce=true" : ""));
+  if (!r.ok) throw new Error(`t1 ${r.status}`);
   return r.json();
 }

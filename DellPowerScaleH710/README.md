@@ -69,7 +69,15 @@ Every speed moves with the carrier's natural frequency and the blade count. Dell
 - Two more drives failing inside a 33.3-hour rebuild is about 1 in 164,000 per failure, so early retirement buys rebuild impact, not durability. A lot of fifteen failing ten times faster makes it about ten times likelier, and a whole chassis of one lot about a hundred times.
 - What OneFS does by itself, from Dell's SmartFail article: it "only automatically smartfails devices as a last resort". The policy here is the twin's.
 
-The split of flagged drives into static and growing, the tenfold rate of a growing drive, the five-year life and all three costs are estimates. **No rate was fitted to drive data**: `tools/h710_smart_backtest.py --fit DIR` can fit Backblaze's daily files, and has been checked only against days the model generated.
+The split of flagged drives into static and growing, the tenfold rate of a growing drive, the five-year life and all three costs are estimates, and the served model is not fitted to drive data.
+
+**The backtest (2026-12-26).** `tools/h710_smart_backtest.py --fit-zip` streams one quarter of Backblaze's daily SMART files (Q3 2026, https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_Q3_2026.zip, from https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data; downloaded and read 2026-12-26) without unpacking it, keeps the 2 to 24 TB drives, and writes a summary. Only the summary is in the repository: `data/backblaze_2026q3_smart_fit.json`, with the file's size and hash. `GET /api/drive-health/backtest` serves it beside the model's assumptions, with the policy table refitted on the quarter's own anchors, and the Drive health tab shows it under "Checked against Backblaze's data". `/api/drive-health` is unchanged. On 363,169 drives, 32.3 million drive-days and 1,102 failures:
+
+- Fleet rate 1.24% a year for this size class (Backblaze's page: 1.30% for the whole fleet). 83.9% of failed drives were flagged on the day they failed (2016: 76.7%); 8.8% of working drive-days showed a flag (2016: 4.2%).
+- Static flags per growing flag: 9.9 (estimate 5). A growing drive fails 18 times as fast as a static one (estimate 10). Fitted yearly failure rates: clean 0.22%, flagged 4.1%, growing 76%.
+- Growing is not one-way: 18,331 entries into growing against 3,597 new flags. The model's chain, where a drive grows once and stays growing, does not hold in the data.
+- At a 30-day horizon: 4.8% of growing drive-days and 0.46% of static flagged drive-days were followed by a failure; 67% of failures had grown and 83% had been flagged in the 30 days before. Half failed within 32 days of the first growing day seen in the quarter.
+- Refitted, retiring on growth beats waiting above 0.26 of a drive (served 0.22); any flag beats waiting above 1.36 (0.61) and beats growth above 3.49 (1.39).
 
 ## The model
 
@@ -175,5 +183,5 @@ All Dell pages were read on 2026-12-05 through a fetch tool that returns a model
 - No photographs: none are licensed for these products. The template's two photo tests were deleted for that reason and replaced by `test_no_photographs*`.
 - No failure scenario and no labs.
 - DCI-323: no `hot-aisle-write` trace scenario. The hot-aisle case is a row of the fan-tone panel, because the trace has no write path or fan to put it on. No feed-forward figure, fan count or carrier measurement was found; a two-tone model was not built.
-- DCI-268: the backtest against Backblaze's daily data was not run, so nothing is fitted. A batch alarm retires flagged drives of that lot; it does not price the lot's exposure, which would need a value for the data.
+- DCI-268: the backtest ran on one quarter (Q3 2026) and is shown beside the model; the served default was not replaced by it (an owner's choice), and the three-state chain was not restructured to let a drive stop growing. A batch alarm retires flagged drives of that lot; it does not price the lot's exposure, which would need a value for the data.
 - `frontend/public/thumb.svg` is still the generator's copy of the template map; it needs `python3 scripts/gen_thumbnails.py DellPowerScaleH710`, which is a root script.

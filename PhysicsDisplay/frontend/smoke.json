@@ -332,6 +332,25 @@
         "watch": ".run-tools",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=lean-back",
+      "name": "response-matrix",
+      "visible": [
+        ".response-matrix .response-table",
+        ".response-matrix .btnrow button.active"
+      ],
+      "text": [
+        "Response time is a matrix, not a number",
+        "Dell: 1ms GTG (Extreme Mode)",
+        "14 of 20 on target when the first 120 Hz frame ends",
+        "read 2026-12-26"
+      ],
+      "play": {
+        "click": ".response-matrix button:text-is('Fast (3 ms)')",
+        "watch": ".response-summary",
+        "times": 1
+      }
     }
   ]
 }

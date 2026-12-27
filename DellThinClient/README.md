@@ -261,8 +261,18 @@ Dropping the host to 30 frames a second costs 8.33 ms, the same as 556 km.
   route factor, and the 50 ms typing budget. All move on sliders. 5 us/km
   follows from a fibre index near 1.47.
 - **Not read:** Omnissa Blast's frame-rate default.
-- **Not built:** the spec's graded lab. This twin has no labs; the 1,200 km
-  question is answered in the panel instead.
+- **Graded lab** (`#labs`, `#lab=distance-or-frame-rate`; `GET /api/labs`,
+  `POST /api/labs/{id}/grade`, `GET /api/explain`; `app/labs.py`, pure): "1,200
+  km: distance or frame rate?" The body is the reach panel's inputs. The start
+  (1,200 km, 30 fps, the twin's estimates) reads 51.67 ms against the 50 ms
+  typing budget with the 5 ms allowance and fails; 60 fps reads 43.33 ms and
+  scores 100. Criteria, all measured from the inputs: frames sent >= 30 (the
+  work line; 0 fps fails), fps <= 60 (the most the RDP page names), the four
+  parts >= 12 ms, jitter >= 5 ms, route factor >= 1.5, and the budget. The
+  objective is the distance the desktop moves, par 0, worst 111.1 km: moving to
+  about 1,089 km at 30 fps also passes, at 70. That a move costs more than a
+  setting is the lab's assumption; no price is modelled. From 34 fps up the
+  desktop can stay where it is.
 
 The spec's own table (530, 1,670, 5,000, 1,130, 4,470 km) rounds the half
 frame to 8 ms; `tests/test_latency.py` pins both tables.

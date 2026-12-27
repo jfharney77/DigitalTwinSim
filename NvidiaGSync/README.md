@@ -360,6 +360,38 @@ What the page shows under the overdrive strip, all **estimates**:
   between 80 and 126 ms and the 48 Hz level between 69% and 95%; the finding
   survives each.
 
+**Per frame (second pass).** `GET /api/lcsettle?scenario=&step=&policy=`
+(`backend/app/lcsettle.py`, pure) takes every frame of a trace as one grey
+step on the same cell (`0-63`, `63-127`, `0-255` or `255-0`), driven for its
+own hold at the voltage each overdrive policy picks (off; fixed, for one 360
+Hz scan; variable, for the previous hold) and then at the target's own. Each
+frame gets `pixelSettleMs`, whether it settled inside the hold, its overshoot
+and `blurWithSettlePx` = 960 px/s x (persistence + settle), an upper estimate.
+The answers are stored in `backend/app/lc_settle_tables.py`, written by
+`python3 NvidiaGSync/scripts/gen_lc_settle.py` (`--check`). The trace and
+every earlier answer are unchanged. On the default trace grey 0 to 63 settles
+in 184 ms unaided (smear up to 215 px); 63 to 127 settles inside its hold on
+0, 16 and 28 of 67 frames off, fixed and variable; 255 to 0 takes 11.5 ms
+under every policy. The strip under the director-model strip draws it.
+
+**Checked against a measured cell.** `GET /api/lcfit` (`backend/app/lcfit.py`,
+pure; data in `backend/app/lc_fit.py`, written by
+`python3 NvidiaGSync/scripts/gen_lc_fit.py` in about 45 s, `--check`) runs the
+same `twinkit.lcresponse` solver on the constants Chen and others published
+for a VA laboratory cell (Optica 3, 1033, 2016;
+https://api.creol.ucf.edu/Publications/11161.pdf), then fits three
+combinations (gamma1/K, the threshold through the anisotropy, d dn through the
+birefringence) to their measured 8 x 8 matrix (56 transitions, 10 to 90%, with
+overdrive and undershoot). Fitted: **51 of 56 within 25%** (rms 14.3% in the
+log); with the published constants unchanged, 40 of 56 (21.2%). The fitted
+threshold is 2.19 V against the 2.1 V the paper measured, which the fit was
+not given. Misses: 1 to 2 (-28%), 1 to 3 (-31%), 1 to 5 (-31%), 2 to 3 (+33%),
+7 to 8 (+45%). It is a laboratory cell, not a monitor, and the strip's own
+constants are unchanged. The paper does not give its overdrive voltages: the
+model drives at its limit (assumed to be the paper's 6.7 V peak voltage) or at
+0 V until 90% of the step, reads the eight levels as equal steps of
+transmittance, and estimates K11 = K33, pretilt 1.5 degrees and n_o 1.485.
+
 A second, independent working is `tools/lc_response_tables.py` (shooting for
 steady states, a sine series for dynamics; it imports nothing from `twinkit`).
 `twinkit/tests/test_lcresponse.py` and `backend/tests/test_lcresponse.py`
@@ -377,12 +409,14 @@ compare the two.
   birefringence 0.10, gap 3.5 micrometres, pretilt 1.5 degrees, 6 V limit,
   permittivity 7.6 across the director, storage capacitor equal to the cell's),
   and so every figure above.
-- **Not done:** the model is not fitted to a measured monitor. No reviewer's
+- **Not done:** the strip's cell is not fitted to a measured monitor. No reviewer's
   grey-to-grey matrix could be read as numbers on 19 December 2026 (RTINGS,
   TFTCentral, DisplayNinja and others publish them as images or behind
-  scripts). Backflow, ions and in-plane pixel structure are left out. The
-  trace gained no per-frame settle time, so the smear strip is still
-  persistence only.
+  scripts), nor on one retry on 26 December 2026
+  (https://www.rtings.com/monitor/reviews/dell/s3425dw served no response-time
+  figures in its text). Backflow, ions and in-plane
+  pixel structure are left out. The trace itself gained no settle field (it
+  stays byte-identical); the per-frame settle time is on `/api/lcsettle`.
 
 ## Failure scenario: `below-the-floor`
 

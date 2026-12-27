@@ -10,13 +10,17 @@ event simulation of one chassis under each policy (seed 268).
     python3 tools/h710_smart_backtest.py              # tables and simulation
     python3 tools/h710_smart_backtest.py --quick      # tables only
     python3 tools/h710_smart_backtest.py --fit DIR    # fit rates to daily CSVs
+    python3 tools/h710_smart_backtest.py --fit-zip data_Q3_2026.zip --summary OUT.json
+                                         # the backtest on one Backblaze quarter
 
 ``--fit`` reads Backblaze-format daily files (date, serial_number, failure,
 smart_5_raw, smart_187_raw, smart_188_raw, smart_197_raw, smart_198_raw) and
-estimates the five rates from time spent in each state. It has been checked
-only against days generated from the model itself (``self_test``). It has
-NOT been run on Backblaze's published data, so every rate the twin serves is
-the calibration below, not a fit.
+estimates the five rates from time spent in each state, checked against days
+generated from the model itself (``self_test``). ``--fit-zip`` streams one
+quarter's ZIP from Backblaze, day by day, and adds precision, recall and lead
+time (``backtest``). It was run on 2026-12-26 on Q3 2026; the summary is
+``DellPowerScaleH710/data/backblaze_2026q3_smart_fit.json``. The twin's
+default answer is still the calibration below, not that fit.
 """
 
 from __future__ import annotations
@@ -182,6 +186,8 @@ def two_more(window_h: float, p: float, speeds: list[float]) -> float:
 
 FLAG_COLS = ("smart_5_raw", "smart_187_raw", "smart_188_raw", "smart_197_raw", "smart_198_raw")
 GROW_COLS = ("smart_5_raw", "smart_197_raw", "smart_198_raw")
+GROWTH_DAYS = 7      # growth is judged over seven days, as fit() does
+HORIZON_DAYS = 30    # the spec's precision and recall horizon
 
 
 def fit(days: list[dict[str, dict]]) -> dict:
@@ -232,6 +238,191 @@ def read_days(directory: str) -> list[dict[str, dict]]:
     return out
 
 
+def _num(text: str) -> int:
+    # Backblaze writes raw counters as integers, occasionally as "12.0".
+    return int(float(text)) if text else 0
+
+
+def zip_days(path: str, min_tb: float, max_tb: float, skipped: dict):
+    """Yield ``(date, {serial: row})`` from one Backblaze quarter's ZIP, one
+    day at a time, without unpacking it. Keeps drives of ``min_tb`` to
+    ``max_tb`` (decimal TB, from ``capacity_bytes``) that report at least one
+    of the five counters; ``skipped`` counts the rest by reason."""
+    import io
+    import zipfile
+    keep = ("failure", "model") + FLAG_COLS
+    with zipfile.ZipFile(path) as z:
+        names = sorted(n for n in z.namelist()
+                       if n.endswith(".csv") and "__MACOSX" not in n)
+        for name in names:
+            with z.open(name) as raw:
+                reader = csv.DictReader(io.TextIOWrapper(raw, newline="", encoding="utf-8"))
+                day: dict[str, dict] = {}
+                date = None
+                for row in reader:
+                    date = date or row["date"]
+                    try:
+                        tb = float(row["capacity_bytes"]) / 1e12
+                    except ValueError:
+                        tb = -1.0
+                    if not min_tb - 0.5 <= tb <= max_tb + 0.5:
+                        skipped["size"] = skipped.get("size", 0) + 1
+                        continue
+                    if not any(row[c] for c in FLAG_COLS):
+                        skipped["no-counters"] = skipped.get("no-counters", 0) + 1
+                        continue
+                    day[row["serial_number"]] = {c: row[c] for c in keep}
+            yield date, day
+
+
+def backtest(days, horizon: int = HORIZON_DAYS) -> dict:
+    """Everything step 2 of the spec asks of a real quarter, in one pass.
+
+    The state rule and the rate estimates are ``fit``'s (seven-day growth,
+    so a drive's first seven days are left out of the states). On top:
+
+    * the fleet rate ``p`` over every kept drive-day;
+    * the two anchors as this quarter shows them: the share of failures
+      flagged on the day they failed, and the share of drive-days flagged
+      among drives that did not fail in the quarter;
+    * the fleet mix (pi_h, pi_f, pi_g) and the two structural estimates the
+      twin uses, static flags per growing flag and lam_g / lam_f;
+    * precision of F and G at a ``horizon``-day horizon (of drive-days in
+      the state with ``horizon`` days of follow-up, the share whose drive
+      failed within it) and recall (of failures with seven days of history,
+      the share seen in the state in the ``horizon`` days before);
+    * lead time from a drive's first growing day to its failure.
+
+    A drive that leaves the data without a failure row counts as not
+    failing. Returns plain numbers, ready for JSON."""
+    span = {"H": 0, "F": 0, "G": 0}
+    fails = {"H": 0, "F": 0, "G": 0}
+    hf = fg = 0
+    past: dict[str, list[tuple]] = {}
+    state_was: dict[str, str] = {}
+    runs: dict[str, list[list]] = {}      # serial -> [[first, last, state], ...]
+    failed_on: dict[str, int] = {}
+    flagged_at_failure = 0
+    all_days = all_fail = 0
+    op_flag_days: dict[str, int] = {}
+    op_days: dict[str, int] = {}
+    first_date = last_date = None
+    n = -1
+    for n, (date, day) in enumerate(days):
+        first_date = first_date or date
+        last_date = date
+        for serial, row in day.items():
+            vals = tuple(_num(row.get(c, "")) for c in FLAG_COLS)
+            grow = tuple(_num(row.get(c, "")) for c in GROW_COLS)
+            failure = _num(row.get("failure", ""))
+            all_days += 1
+            op_days[serial] = op_days.get(serial, 0) + 1
+            if any(vals):
+                op_flag_days[serial] = op_flag_days.get(serial, 0) + 1
+            if failure:
+                all_fail += 1
+                failed_on[serial] = n
+                flagged_at_failure += any(vals)
+            hist = past.setdefault(serial, [])
+            hist.append(grow)
+            if len(hist) > GROWTH_DAYS + 1:
+                hist.pop(0)
+            if len(hist) < GROWTH_DAYS + 1:
+                continue
+            if not any(vals):
+                state = "H"
+            elif any(now > then for now, then in zip(grow, hist[0])):
+                state = "G"
+            else:
+                state = "F"
+            before = state_was.get(serial)
+            if before == "H" and state != "H":
+                hf += 1
+            if before == "F" and state == "G":
+                fg += 1
+            span[state] += 1
+            if failure:
+                fails[state] += 1
+            state_was[serial] = state
+            r = runs.setdefault(serial, [])
+            if r and r[-1][2] == state and r[-1][1] == n - 1:
+                r[-1][1] = n
+            else:
+                r.append([n, n, state])
+    last = n
+    yr = lambda k, s: 365.0 * k / span[s] if span[s] else float("nan")
+    total = sum(span.values())
+    mix = {s: span[s] / total for s in span} if total else {}
+
+    # Precision: drive-days in a state with `horizon` days of follow-up.
+    prec = {"F": [0, 0], "G": [0, 0], "FG": [0, 0]}
+    for serial, rs in runs.items():
+        f = failed_on.get(serial)
+        for first, end, s in rs:
+            # Eligible days: follow-up to t + horizon is inside the quarter,
+            # or the drive failed within the horizon.
+            for key in (s, "FG") if s != "H" else ():
+                lo, hi = first, end
+                elig_hi = min(hi, last - horizon)
+                eligible = max(0, elig_hi - lo + 1)
+                hits = 0
+                if f is not None:
+                    a_, b_ = max(lo, f - horizon), min(hi, f)
+                    hits = max(0, b_ - a_ + 1)
+                    # Days that fail inside the horizon are eligible even
+                    # when the quarter ends sooner.
+                    extra = max(0, b_ - max(a_, elig_hi + 1) + 1) if b_ >= a_ else 0
+                    eligible += extra
+                prec[key][0] += hits
+                prec[key][1] += eligible
+    # Recall and lead time, over failures with a state history.
+    rec = {"F": 0, "G": 0, "FG": 0}
+    leads: list[int] = []
+    counted = 0
+    for serial, f in failed_on.items():
+        rs = runs.get(serial)
+        if not rs or rs[-1][1] < f:
+            continue  # failed inside its first seven days
+        counted += 1
+        seen = {s for first, end, s in rs if end >= f - horizon and first <= f}
+        rec["F"] += "F" in seen
+        rec["G"] += "G" in seen
+        rec["FG"] += bool(seen & {"F", "G"})
+        first_g = next((first for first, end, s in rs if s == "G" and first <= f), None)
+        if first_g is not None:
+            leads.append(f - first_g)
+    leads.sort()
+
+    def q(xs: list[int], p_: float) -> float | None:
+        return float(xs[min(len(xs) - 1, int(p_ * len(xs)))]) if xs else None
+
+    survivors = [s for s in op_days if s not in failed_on]
+    op_total = sum(op_days[s] for s in survivors)
+    op_flag = sum(op_flag_days.get(s, 0) for s in survivors)
+    fitted = dict(lh=yr(fails["H"], "H"), lf=yr(fails["F"], "F"), lg=yr(fails["G"], "G"),
+                  a=yr(hf, "H"), b=yr(fg, "F"))
+    return dict(
+        first_day=first_date, last_day=last_date, days=last + 1,
+        drives=len(op_days), drive_days=all_days, failures=all_fail,
+        p=365.0 * all_fail / all_days if all_days else float("nan"),
+        hit=flagged_at_failure / all_fail if all_fail else float("nan"),
+        false_alarm=op_flag / op_total if op_total else float("nan"),
+        state_drive_days=dict(span), state_failures=dict(fails),
+        transitions=dict(h_to_flag=hf, f_to_g=fg),
+        mix=dict(pi_h=mix.get("H"), pi_f=mix.get("F"), pi_g=mix.get("G")),
+        static_per_growing=(mix["F"] / mix["G"]) if mix.get("G") else None,
+        growing_faster=(fitted["lg"] / fitted["lf"]) if fitted["lf"] else None,
+        fitted=fitted,
+        horizon_days=horizon,
+        precision={k: (v[0] / v[1] if v[1] else None) for k, v in prec.items()},
+        precision_counts={k: v for k, v in prec.items()},
+        recall={k: (v / counted if counted else None) for k, v in rec.items()},
+        failures_with_history=counted,
+        lead_days=dict(count=len(leads), p25=q(leads, 0.25), median=q(leads, 0.5),
+                       p75=q(leads, 0.75)),
+    )
+
+
 def synthetic_days(k: dict, drives: int, n_days: int, seed: int) -> list[dict[str, dict]]:
     """Daily snapshots drawn from the model itself, for ``self_test``. A
     growing drive's pending-sector count rises every day."""
@@ -272,6 +463,22 @@ def self_test(seed: int = 268, drives: int = 5000, n_days: int = 1000) -> dict:
 
 
 def main(argv: list[str]) -> int:
+    if "--fit-zip" in argv:
+        import json
+        path = argv[argv.index("--fit-zip") + 1]
+        out = argv[argv.index("--summary") + 1] if "--summary" in argv else None
+        lo, hi = 2.0, 24.0   # the H710's drive sizes, HDD_SIZES_TB
+        skipped: dict = {}
+        got = backtest(zip_days(path, lo, hi, skipped))
+        got.update(source_file=os.path.basename(path), size_tb=[lo, hi], skipped_rows=skipped)
+        k = rates(got["p"])
+        got["calibrated_at_fitted_p"] = {key: k[key] for key in ("lh", "lf", "lg", "a", "b", "pf", "pg")}
+        text = json.dumps(got, indent=1, sort_keys=True)
+        if out:
+            with open(out, "w") as fh:
+                fh.write(text + "\n")
+        print(text)
+        return 0
     if "--fit" in argv:
         directory = argv[argv.index("--fit") + 1]
         got = fit(read_days(directory))

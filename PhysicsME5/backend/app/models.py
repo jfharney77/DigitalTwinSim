@@ -16,9 +16,9 @@ Every constant lives in ``constants.py`` with a source field.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel, camel
 
@@ -96,6 +96,21 @@ class ArrayConfig(CamelModel):
     # (0.8 broad, 1.0 typical, 1.2 hot set), and the size of that volume.
     read_skew_alpha: float = Field(1.0, ge=0.0, le=2.0)
     hot_volume_tb: float = Field(20.0, gt=0, le=2000)
+    # Queue depth per drive (DCI-278): how many commands the controller lets
+    # each 7.2k drive hold so it can pick the nearest. None (the default) is
+    # the twin's pinned 80 IOPS and 10 ms; a number switches a 7.2k array to
+    # the drive model in app/queuedepth.py. Ignored, with a warning, on the
+    # 10k drive and SSDs. Left out of the wire form when None, so every
+    # served scenario from before is byte-identical.
+    queue_depth: int | None = Field(None, ge=1, le=32)
+
+    @model_serializer(mode="wrap")
+    def _omit_unset_queue_depth(self, handler: Any) -> Any:
+        out = handler(self)
+        if isinstance(out, dict) and self.queue_depth is None:
+            out.pop("queueDepth", None)
+            out.pop("queue_depth", None)
+        return out
 
 
 class Workload(CamelModel):

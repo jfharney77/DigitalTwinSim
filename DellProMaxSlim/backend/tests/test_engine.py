@@ -253,3 +253,16 @@ def test_the_supply_setting_leaves_the_360_answers_alone():
     for level in (1, 5):
         assert client.get(f"/api/budget?supply=260&level={level}").status_code == 200
     assert client.get("/api/budget?supply=500").status_code == 422
+
+
+def test_both_curves_read_the_80_plus_table_and_keep_their_points():
+    """DCI-275: built from twinkit's table, the same six points as typed before."""
+    from twinkit import eightyplus
+
+    from app.engine import _BRONZE_CURVE, _CURVE
+
+    assert _CURVE == ((0.00, 0.70), (0.05, 0.78), (0.10, 0.85), (0.20, 0.90), (0.50, 0.92), (1.00, 0.89))
+    assert _BRONZE_CURVE == ((0.00, 0.62), (0.05, 0.70), (0.10, 0.77), (0.20, 0.82), (0.50, 0.85),
+                             (1.00, 0.82))
+    eightyplus.assert_supply_curve_certified(_CURVE, "platinum", "115v-internal")
+    eightyplus.assert_supply_curve_certified(_BRONZE_CURVE, "bronze", "115v-internal")

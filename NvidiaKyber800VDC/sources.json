@@ -37,8 +37,7 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py",
-   "backend/app/breaker_race_presets.py",
-   "backend/app/fault_presets.py"
+   "backend/app/breaker_race_presets.py"
   ]
  },
  {
@@ -52,7 +51,6 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py",
-   "backend/app/fault_presets.py",
    "backend/app/scenarios.py"
   ]
  },

@@ -10,12 +10,17 @@ import { SessionControls } from "./components/SessionControls";
 import { SessionCounters } from "./components/SessionCounters";
 import { DropsPanel } from "./components/DropsPanel";
 import { LatencyPanel } from "./components/LatencyPanel";
+import { LabPanel } from "./components/LabPanel";
+import { LabControls } from "./components/LabControls";
+import { fetchExplain, fetchLabs, labFromHash } from "./labs";
+import type { Lab } from "./labs";
 import { CallPanel } from "./components/CallPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
+import type { Explain, LatencyLabInputs } from "./types";
 import type {
   CallTable,
   ScenarioId,
@@ -238,6 +243,48 @@ export function App() {
     if (page === "tour") switchScenario("session");
   }, [page, switchScenario]);
 
+  // The graded lab (#labs, #lab=<id>, DCI-289): the reader edits the reach
+  // panel's inputs and the backend grades them. Held by id so a level
+  // refetch re-levels the prose.
+  const [labs, setLabs] = useState<Lab[]>([]);
+  const [explains, setExplains] = useState<Explain[]>([]);
+  const [labsOpen, setLabsOpen] = useState(() => labFromHash().open);
+  const [activeLabId, setActiveLabId] = useState<string | null>(() => labFromHash().id);
+  const [labInputs, setLabInputs] = useState<LatencyLabInputs | null>(null);
+  useEffect(() => {
+    Promise.all([fetchLabs(), fetchExplain()])
+      .then(([ls, ex]) => {
+        setLabs(ls);
+        setExplains(ex);
+      })
+      .catch(() => setLabs([]));
+  }, [level]);
+  const activeLab = labs.find((l) => l.id === activeLabId) ?? labs[0] ?? null;
+  useEffect(() => {
+    if (activeLab && labInputs === null) setLabInputs(activeLab.start);
+  }, [activeLab, labInputs]);
+  useEffect(() => {
+    const onHash = () => {
+      const h = labFromHash();
+      setLabsOpen(h.open);
+      if (h.id) setActiveLabId(h.id);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  // Arriving at #labs or #lab=<id>: the panel sits under the reach panel,
+  // so bring it into view once it has something to show.
+  const labScrolled = useRef(false);
+  useEffect(() => {
+    if (!labsOpen) {
+      labScrolled.current = false;
+      return;
+    }
+    if (labScrolled.current || labs.length === 0) return;
+    labScrolled.current = true;
+    document.querySelector(".lab-panel")?.scrollIntoView();
+  }, [labsOpen, labs]);
+
   // In-app hash changes (the use-case page's "Go deeper" buttons), the back
   // button, and a #step=/#phase= link typed into an open tab all change the
   // hash without remounting the app.
@@ -392,6 +439,14 @@ export function App() {
               onClick={() => setPage("tour")}
             >
               Guided tour
+            </button>{" "}
+            <button
+              className="session-lab-link"
+              onClick={() => {
+                window.location.hash = "#labs";
+              }}
+            >
+              Graded lab
             </button>
           </div>
           <div className="stage">
@@ -425,6 +480,25 @@ export function App() {
               {scenario === "session" && <DropsPanel />}
               {/* The reach panel splits the recorded session's 28 ms. */}
               {scenario === "session" && <LatencyPanel />}
+              {scenario === "session" && labsOpen && (
+                <LabPanel
+                  labs={labs}
+                  lab={activeLab}
+                  scenario={labInputs}
+                  explains={explains}
+                  idleNote="A host that sends no frames has no delay to measure and passes nothing."
+                  controls={labInputs && <LabControls inputs={labInputs} onChange={setLabInputs} />}
+                  onSelect={(l) => {
+                    setActiveLabId(l.id);
+                    setLabInputs(l.start);
+                    window.history.replaceState(null, "", `#lab=${l.id}`);
+                  }}
+                  onLoadStart={(l) => setLabInputs(l.start)}
+                  onClose={() => {
+                    window.location.hash = "";
+                  }}
+                />
+              )}
               {scenario === "session" ? (
                 <div className="mini an-hint">
                   Highlighted blocks are the parts doing work at this step.

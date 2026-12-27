@@ -159,12 +159,55 @@ and angles in degrees.
 | `twinkit/hdd.py` and `twinkit/stripe.py` | one module, `twinkit/hdd.py` | the pass allows one new twinkit module |
 | `twinkit/docs/hdd.md` | this file | |
 | Derive `hdd_72k_iops` from the model | constants untouched, shown beside the derived values | keeps `/api/constants` and every trace byte-identical |
-| Queue depth as a lab input | not built | it would need a new Scenario field and engine term |
+| Queue depth as a lab input | built 2026-12-26 | see "Queue depth in the engine" |
 | Wire into DCI-277 (R5715) | not built | that twin is not in this tree's scope |
 | Sensitivity sweep (DCI-050) | not built | |
 
+## Queue depth in the engine (2026-12-26)
+
+The engine's `hdd_72k_iops` (80) and `hdd_72k_latency_ms` (10) stay pinned for the
+default path, so no trace, lab or golden moves. The model derives 78.1 IOPS (the
+simulated depth-1 rate; the closed form gives 78.0) and 12.80 ms (1,000 / 78.1; the
+closed-form service time is 12.82 ms). The pinned figures are 2.4% high and 21.9% low.
+
+`ArrayConfig.queue_depth = q` on a 7.2k array switches to the model:
+
+    mu(n) = IOPS_4K(min(n, q))      simulated at 1, 2, 4, 8, 16, 32; log-log between
+    p(n)  = p(0) prod_{k<=n} lambda / mu(k),  geometric past q
+    W     = N / lambda              (Little), the time at the drive
+    ceiling = IOPS_4K(q)
+
+At q = 1, `W = 1 / (mu(1) - lambda)`, the engine's `base / (1 - u)` with
+`base = 1 / mu(1)`, so the chain generalises the knee the engine already uses. The
+engine feeds it `lambda = min(u, 0.95) x ceiling`, the same knee cap. A deeper queue
+never costs mean time in this model (real firmware trades tail latency, which is not
+modelled). `tools/hdd_stripe_tables.py` gains `queue_time_ms`, a state-by-state sum
+with a power-law interpolation written separately; `tests/test_queue_depth.py`
+compares the two on every depth 1 to 32 at eleven rates (rel 1e-9).
+
+| Rate a drive is asked for | q = 1 | q = 4 | q = 8 | q = 32 |
+|---|---|---|---|---|
+| 40 IOPS | 26.3 ms | 19.0 ms | 18.8 ms | 18.8 ms |
+| 70 IOPS | 123.5 ms | 29.7 ms | 27.1 ms | 26.9 ms |
+| 120 IOPS | past 78.1 | past 112.0 | 86.5 ms | 55.7 ms |
+| 190 IOPS | past | past | past 134.6 | 214.9 ms |
+
+Twelve 20 TB drives in RAID 6 asked for 0.6 kIOPS at 70/30: unset, saturated at 0.352
+served and 140 ms; q = 1, 0.344 and 180 ms; q = 4, 0.493; q = 32, all 0.6 served at
+50 ms.
+
+| Spec | Built | Why |
+|---|---|---|
+| "derive `hdd_72k_iops` (77 at QD 1)" | 78.1 derived, 80 kept on the default path | The golden digests and Learn pin the default; the derived figures apply when a depth is set. 77 was the spec's 270 MB/s scratch drive. |
+| "keep the trace byte-identical by pinning the derived value" | Default unchanged, verified by `golden.py --check` (48 routes ok) before the new route was accepted | |
+| "add queue depth as a lab input" | A `Scenario` input every lab grades; no new lab | Adding a fifth lab would change `/api/labs` and the course's lab count. |
+| (not in the spec) the 10k drive and SSDs | ignored, with a `queue-depth` warning | No model behind them. |
+
 ## For the owner
 
+- Queue depth opens a second way through the rebuild-window lab: 12 TB drives at the
+  start's 0.3 kIOPS pass at depth 4 or more (94.7 h), where the pinned 80 IOPS saturate.
+  It rests on estimated seek times. Keep it, or hold the lab to the pinned constant.
 - The engine's `hdd_72k_latency_ms` is 10 ms. The model gives 12.82 ms, and 80 IOPS implies
   12.5 ms. Changing it moves every 7.2k trace and the course's pinned numbers.
 - Whether the Exos X20's 285 MB/s or the spec's 270 should be the default drive.

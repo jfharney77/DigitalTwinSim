@@ -30,6 +30,8 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from twinkit import eightyplus
+
 from .leveling import L
 from .models import (
     AllowanceRow,
@@ -132,16 +134,25 @@ CARD_HEIGHT_MM = 68.6     # 2.7 in, NVIDIA's low-profile cards
 CHASSIS_WIDTH_MM = 95.0
 
 # 80 PLUS Platinum minimum efficiency at 115 V, with an illustrative estimate
-# below 20% load, where nothing is certified.
-_CURVE: tuple[tuple[float, float], ...] = (
-    (0.00, 0.70), (0.05, 0.78), (0.10, 0.85), (0.20, 0.90), (0.50, 0.92), (1.00, 0.89),
+# below 20% load, where nothing is certified. The 20/50/100% points are read
+# from twinkit's 80 PLUS table (DCI-275); the curve is the same six points.
+_SUPPLY = eightyplus.SupplyCurve(
+    grade="platinum", input="115v-internal",
+    light_load=((0.00, 0.70), (0.05, 0.78), (0.10, 0.85)),
+    light_load_source="estimate: illustrative, nothing is certified below 20 % load",
+    light_load_estimated=True,
 )
+_CURVE: tuple[tuple[float, float], ...] = tuple(eightyplus.points(_SUPPLY))
 # The same for the 260 W unit: 80 PLUS Bronze at 115 V certifies 82, 85 and 82%
 # at 20, 50 and 100% load. Below 20% is an estimate.
 # https://en.wikipedia.org/wiki/80_Plus
-_BRONZE_CURVE: tuple[tuple[float, float], ...] = (
-    (0.00, 0.62), (0.05, 0.70), (0.10, 0.77), (0.20, 0.82), (0.50, 0.85), (1.00, 0.82),
+_BRONZE_SUPPLY = eightyplus.SupplyCurve(
+    grade="bronze", input="115v-internal",
+    light_load=((0.00, 0.62), (0.05, 0.70), (0.10, 0.77)),
+    light_load_source="estimate: illustrative, nothing is certified below 20 % load",
+    light_load_estimated=True,
 )
+_BRONZE_CURVE: tuple[tuple[float, float], ...] = tuple(eightyplus.points(_BRONZE_SUPPLY))
 
 #: The two units the manual lists, by the value of the ``supply`` setting.
 SUPPLIES: dict[str, str] = {"360": "psu-360", "260": "psu-260"}

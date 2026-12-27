@@ -1201,6 +1201,12 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
             config=_R6_12TB.model_copy(update={"spares": 0}),
             workload=Workload(offered_kiops=0.2, read_pct=95, block_kb=64),
             duration_min=10080, tick_minutes=10, events=_FAIL_FIRST),
+        # DCI-278: a deeper drive queue frees budget for the rebuild, but
+        # cannot fit a 20 TB drive's rebuild into 96 hours (about 133 h).
+        "deep drive queues on the 20 TB drives": Scenario(
+            config=R6_CAPACITY.model_copy(update={"queue_depth": 32}),
+            workload=_ARCHIVE_LOAD,
+            duration_min=10080, tick_minutes=10, events=_FAIL_FIRST),
         "allocate almost nothing": Scenario(
             config=R6_CAPACITY.model_copy(update={"allocated_pct": 5}),
             workload=Workload(offered_kiops=0.2, read_pct=95, block_kb=64),

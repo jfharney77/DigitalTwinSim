@@ -52,7 +52,9 @@ export function BuildPanel({
     if (next.airflowModel !== "network") {
       delete next.airflowModel;
       delete next.fanBackflow;
+      delete next.fanZoning;
     }
+    if (next.fanZoning !== "zone-first") delete next.fanZoning;
     onChange(next);
   };
   const dc = config.feed === "dc48";
@@ -201,6 +203,18 @@ export function BuildPanel({
           >
             <option value="stopped">Leaks back through its rotor</option>
             <option value="flap">Has a back-flow flap</option>
+          </select>
+        </Row>
+      )}
+      {config.airflowModel === "network" && (
+        <Row label="Fan control">
+          <select
+            className="fan-zoning"
+            value={config.fanZoning ?? "common"}
+            onChange={(e) => set({ fanZoning: e.target.value as "common" | "zone-first" })}
+          >
+            <option value="common">One speed for every fan</option>
+            <option value="zone-first">Each duct on its own (zone-first)</option>
           </select>
         </Row>
       )}

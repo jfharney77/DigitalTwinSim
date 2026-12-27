@@ -124,3 +124,17 @@ from .hddmodel import DRIVE_MODEL, DriveModel  # noqa: E402
 def get_drive_model(level: int = Level) -> DriveModel:
     """A 7,200 rpm drive's positioning model and chunk reads on RAID 6."""
     return leveled(DRIVE_MODEL, level)
+
+
+# --- Queue depth on a 7.2k drive (DCI-278) ------------------------------------
+# What ArrayConfig.queue_depth switches the engine to. Unset, no trace moves.
+from .queuedepth import QueueDepthTable, table as queue_depth_table  # noqa: E402
+
+QUEUE_DEPTH_TABLE = queue_depth_table()
+
+
+@app.get("/api/queue-depth", response_model=QueueDepthTable)
+def get_queue_depth(level: int = Level) -> QueueDepthTable:
+    """Per-drive ceiling and time at the drive by queue depth, from the
+    drive model, beside the pinned constants. Estimates."""
+    return leveled(QUEUE_DEPTH_TABLE, level)

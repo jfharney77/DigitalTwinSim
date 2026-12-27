@@ -22,6 +22,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from app import siteair
+from twinkit import air as twin_air
 from app.constants import value as C
 from app.engine import FAN_CEILING_PCT, double_wide_cards, fan_wall, simulate
 from app.main import app
@@ -113,6 +114,8 @@ SIGNED = (
     "exhaust_c", "region_temps",
     # DCI-298: a duct whose fans are all dead carries air backwards.
     "zone_cfm",
+    # DCI-298 §5: the temperature each duct's zone-first loop watches.
+    "zone_temp_c",
     # DCI-288: a dew point is a temperature.
     "dew_point_c",
 )
@@ -131,6 +134,8 @@ def check_every_tick(scenario: Scenario) -> None:
         1.0 - C("altitude_density_per_km") * scenario.environment.altitude_m / 1000.0
     )
     kg_per_cfm = C("cfm_to_m3s") * density
+    # DCI-320: on "ideal-gas" the density follows the tick's own inlet.
+    ideal = scenario.environment.air_model == "ideal-gas"
     cp = C("air_cp")
     nominal_v = C("psu_input_nominal_v")
 
@@ -188,8 +193,12 @@ def check_every_tick(scenario: Scenario) -> None:
             # and a mass stores or returns at most its own power: so the rise
             # is bracketed by (DC -/+ CPU and accelerator watts) / (m_dot cp).
             # Margins are the rounding of the reported figures only.
-            m_lo = max(s.airflow_cfm - 0.05, 1.0) * kg_per_cfm
-            m_hi = max(s.airflow_cfm + 0.05, 1.0) * kg_per_cfm
+            k = kg_per_cfm
+            if ideal:
+                k = C("cfm_to_m3s") * twin_air.density(scenario.environment.altitude_m,
+                                                       s.inlet_effective_c)
+            m_lo = max(s.airflow_cfm - 0.05, 1.0) * k
+            m_hi = max(s.airflow_cfm + 0.05, 1.0) * k
             swing = s.cpu_power_w + s.accel_power_w + s.gpu_power_w
             top = (s.dc_power_w + swing + 0.2) / (m_lo * cp) + 0.011
             bottom = max(0.0, s.dc_power_w - swing - 0.2) / (m_hi * cp) - 0.011

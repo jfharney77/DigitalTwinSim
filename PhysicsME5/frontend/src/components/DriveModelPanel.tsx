@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { fetchDriveModel } from "../api";
+import { fetchDriveModel, fetchQueueDepth } from "../api";
 import {
-  axisTop, cellSentence, chartDescription, crossover, distinct, readerX, series, sizeLabel,
+  axisTop, cellSentence, chartDescription, crossover, distinct, readerX, series, sizeLabel, timeCell,
 } from "../driveModel";
-import type { ChunkCell, DriveModel } from "../driveModel";
+import type { ChunkCell, DriveModel, QueueDepthTable } from "../driveModel";
 import { useLevel } from "../level";
 import "../driveModel.css";
 
@@ -61,8 +61,10 @@ export function DriveModelPanel({ onClose }: { onClose: () => void }) {
   const [stripBytes, setStripBytes] = useState(64 * 1024);
   const [readers, setReaders] = useState(16);
 
+  const [qd, setQd] = useState<QueueDepthTable | null>(null);
   useEffect(() => {
     fetchDriveModel().then(setM).catch((e) => setError(String(e)));
+    fetchQueueDepth().then(setQd).catch(() => setQd(null));
   }, [level]);
 
   if (error) return <div className="an-panel dm-panel"><div className="mini an-error">{error}</div></div>;
@@ -168,6 +170,39 @@ export function DriveModelPanel({ onClose }: { onClose: () => void }) {
           </div>
         </div>
       </div>
+      {qd && (
+        <div className="dm-qd">
+          <h3>Queue depth: what the engine reads when you set one</h3>
+          <p className="mini">{qd.note}</p>
+          <div className="dm-qd-wrap" tabIndex={0} role="region" aria-label="Time at the drive by queue depth">
+            <table className="dm-qd-table">
+              <caption className="mini">
+                Mean time an I/O spends at one 7.2k drive, queued and served, at each rate a
+                second. Unset, the engine reads {qd.pinnedIops} IOPS and {qd.pinnedLatencyMs} ms.
+                {" "}{qd.basis}.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Queue depth</th>
+                  <th scope="col">Ceiling (IOPS)</th>
+                  <th scope="col">Alone (ms)</th>
+                  {qd.loadIops.map((r) => <th scope="col" key={r}>At {r} IOPS</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {qd.rows.map((row) => (
+                  <tr key={row.queueDepth}>
+                    <th scope="row">{row.queueDepth}</th>
+                    <td>{row.ceilingIops.toFixed(1)}</td>
+                    <td>{row.unloadedMs.toFixed(2)}</td>
+                    {row.timeAtDriveMs.map((v, i) => <td key={i}>{timeCell(v)}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
       <ul className="mini dm-notes">
         {m.notes.map((n) => <li key={n}>{n}</li>)}
       </ul>

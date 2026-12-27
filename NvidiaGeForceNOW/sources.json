@@ -107,7 +107,7 @@
  },
  {
   "url": "https://www.ietf.org/archive/id/draft-ietf-rmcat-gcc-02.txt",
-  "label": "IETF draft-ietf-rmcat-gcc-02 — A Google Congestion Control Algorithm for Real-Time Communication (a published delay-based controller, for scale; not NVIDIA's)",
+  "label": "IETF draft-ietf-rmcat-gcc-02, A Google Congestion Control Algorithm for Real-Time Communication (back off to 0.85 of the measured incoming rate; at most 8% a second on the way up)",
   "publisher": "ietf.org",
   "howRead": "opened",
   "dateAccessed": "2026-12-19",

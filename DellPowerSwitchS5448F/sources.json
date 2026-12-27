@@ -34,7 +34,7 @@
  },
  {
   "url": "https://www.dell.com/en-us/infohub/articles/dell-emc-smartfabric-os10-virtual-link-trunking-reference-architecture-guide-1",
-  "label": "Dell InfoHub — SmartFabric OS10 VLT reference architecture article (the backup link tells a VLTi failure from a peer failure; opened and read in full on 2026-12-18 for the delay-restore text)",
+  "label": "Dell InfoHub — SmartFabric OS10 VLT reference architecture article (the backup link tells a VLTi failure from a peer failure; read through a summary)",
   "publisher": "dell.com",
   "howRead": "opened",
   "dateAccessed": "2026-12-18",
@@ -47,10 +47,8 @@
    "The page gives no permitted range for delay-restore and no figure for how long synchronization takes"
   ],
   "citedIn": [
-   "README.md",
    "backend/app/plan.py",
-   "backend/app/scenarios.py",
-   "spec_window.md"
+   "backend/app/scenarios.py"
   ]
  },
  {

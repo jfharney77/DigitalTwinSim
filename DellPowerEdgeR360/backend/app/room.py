@@ -33,6 +33,8 @@ from __future__ import annotations
 import math
 from typing import NamedTuple
 
+from twinkit import air
+
 from .leveling import L
 from .models import LeverCurve, LeverHold, LeverRow, LeversResponse
 from .rules import (
@@ -128,8 +130,10 @@ def simulated_crossing_s(limit_c: float, room: Room = ROOM, tick_s: int = TICK_S
 #: rho c_p of air near room temperature at sea level, J/(m3 K). Textbook dry
 #: air: 1.2041 kg/m3 at 20 °C
 #: (https://en.wikipedia.org/wiki/Density_of_air) times about 1,005 J/(kg K),
-#: which is 1,210; TI-096's 1,206 is used. An assumption, not a standard.
-AIR_J_PER_M3_K = 1206.0
+#: which is 1,210; TI-096's 1,206 is used: twinkit.air's constant-mode
+#: density (1.2) times its c_p (1005), so it is named there (DCI-320). An
+#: assumption, not a standard.
+AIR_J_PER_M3_K = air.CONSTANT_DENSITY * air.CP_AIR  # 1206.0 exactly
 CFM_PER_L_PER_S = 2.118880
 #: The least load the planner lets the reader leave running. Dell publishes no
 #: R360 draw, so this is only the slider's floor, not the server's share.

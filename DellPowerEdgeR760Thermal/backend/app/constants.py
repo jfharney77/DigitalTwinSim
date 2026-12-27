@@ -11,7 +11,7 @@ changes behavior without touching engine code (spec §9.5).
 
 from __future__ import annotations
 
-from twinkit import eightyplus
+from twinkit import air, eightyplus
 
 from .models import Constant
 
@@ -291,13 +291,15 @@ CONSTANTS: dict[str, Constant] = {
         source="specific heat of air — physical constant", estimated=False,
         blurb="Specific heat capacity of air at constant pressure.",
     ),
+    # The constant-mode figures live in twinkit.air (DCI-320); the served
+    # values are unchanged, bit for bit.
     "air_density_sl": Constant(
-        value=1.2, unit="kg/m³",
+        value=air.CONSTANT_DENSITY, unit="kg/m³",
         source="air density at sea level, ~20 °C — physical constant", estimated=False,
         blurb="Air density at sea level.",
     ),
     "altitude_density_per_km": Constant(
-        value=0.09, unit="fraction/1000 m",
+        value=air.CONSTANT_LAPSE_PER_KM, unit="fraction/1000 m",
         source="≈9% density loss per 1000 m — standard atmosphere approx.",
         estimated=False,
         blurb="Air-density derate per 1000 m of altitude.",

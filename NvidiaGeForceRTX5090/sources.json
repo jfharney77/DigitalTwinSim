@@ -1,7 +1,7 @@
 [
  {
   "url": "https://cdrdv2-public.intel.com/336521/336521_Rev2p1a.pdf",
-  "label": "Intel — ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide, rev. 2.1a (ATX 3.1), November 2023: Table 3-6 sense-pin limits, 9.2 A per power pin, 75 W slot and 600 W connector, 7.0 A per 8-pin contact (opened 2026-11-25, re-read 2026-12-18 for the 9.2 A pin rating; reproduces PCIe CEM 5.1, which is not public and was not read)",
+  "label": "Intel — ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide, rev. 2.1a (ATX 3.1), November 2023: Table 3-6 sense-pin limits, 9.2 A per power pin, 75 W slot and 600 W connector, 7.0 A per 8-pin contact (opened 2026-11-25; reproduces PCIe CEM 5.1, which is not public and was not read)",
   "publisher": "cdrdv2-public.intel.com",
   "howRead": "opened",
   "dateAccessed": "2026-12-18",
@@ -21,8 +21,8 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py",
-   "backend/app/scenarios.py",
-   "backend/app/psu.py"
+   "backend/app/psu.py",
+   "backend/app/scenarios.py"
   ]
  },
  {
@@ -40,7 +40,7 @@
  },
  {
   "url": "https://hackaday.com/2025/02/24/the-importance-of-current-balancing-with-multi-wire-power-inputs",
-  "label": "Hackaday — current balancing with multi-wire power inputs: der8auer's measurement, the 3090 Ti's shunts; it quotes 9.5 A per pin where Intel's guide says 9.2 A (opened; re-read 2026-12-18)",
+  "label": "Hackaday — current balancing with multi-wire power inputs: der8auer's measurement, the 3090 Ti's shunts; it quotes 9.5 A per pin where Intel's guide says 9.2 A (opened)",
   "publisher": "hackaday.com",
   "howRead": "opened",
   "dateAccessed": "2026-12-18",
@@ -194,6 +194,21 @@
   ]
  },
  {
+  "url": "https://www.slashgear.com/1902896/rtx-5090-how-much-power-can-pull-nvidia-geforce-gpu",
+  "label": "SlashGear — Igor's Lab's RTX 5090 figures: 738 W for up to 10 ms, 901.1 W under 1 ms (opened 2026-12-12)",
+  "publisher": "slashgear.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "901.1 W under 1 ms",
+   "738 W for up to 10 ms"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/psu.py"
+  ]
+ },
+ {
   "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-shows-off-geforce-rtx-5090-fe-pcb-30-phases-of-stable-575w-power",
   "label": "Tom's Hardware — the Founders Edition's main board: 30-phase power delivery, three-piece PCB (opened 2026-11-25)",
   "publisher": "tomshardware.com",
@@ -216,21 +231,6 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
-  ]
- },
- {
-  "url": "https://www.slashgear.com/1902896/rtx-5090-how-much-power-can-pull-nvidia-geforce-gpu",
-  "label": "SlashGear — Igor's Lab's RTX 5090 figures: 738 W for up to 10 ms, 901.1 W under 1 ms (opened 2026-12-12)",
-  "publisher": "slashgear.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "901.1 W under 1 ms",
-   "738 W for up to 10 ms"
-  ],
-  "citedIn": [
-   "backend/app/anatomy.py",
-   "backend/app/psu.py"
   ]
  }
 ]

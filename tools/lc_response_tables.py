@@ -3,6 +3,8 @@
 
     python3 tools/lc_response_tables.py            # the one-constant tables
     python3 tools/lc_response_tables.py --refined  # and the three refinements
+    python3 tools/lc_response_tables.py --fit 0.05352 2.7569 0.08573
+                                         # a measured matrix at given constants
 
 Imports nothing from ``twinkit`` or from any twin: the cell's constants are
 typed here a second time on purpose, so ``twinkit/tests/test_lcresponse.py``
@@ -349,6 +351,141 @@ class Study:
         return self.end(a, v, held_s) / self.white * 100, v, right
 
 
+# --- per-frame settle and overdrive strength (DCI-313, second pass) ------------
+
+def settle_ms(study, a, b, volts, hold_s, max_s=1.0):
+    """Drive ``volts`` for ``hold_s`` then ``b``'s own voltage. Returns
+    ``(ms from the start until the level stays within 10 % of the step,
+    furthest past the target in percent of white)``. Worked by stepping the
+    sine series through a fixed window and scanning it backwards, with no
+    early stop, so it shares neither code nor rule with twinkit's."""
+    ta, tb = study.t[a], study.t[b]
+    band = 0.1 * abs(tb - ta)
+    a_coef, first = study.modal.run(study.start[a], [(volts, hold_s)], study.hold)
+    # After the hold, step on in 5 ms pieces until a whole piece stays inside.
+    samples, t0 = list(first), hold_s
+    while t0 < max_s:
+        a_coef, more = study.modal.run(a_coef, study._held(study.volts[b], 0.005), study.hold)
+        samples += [(t0 + t, y) for t, y in more[1:]]
+        t0 += 0.005
+        if all(abs(y - tb) <= band for _, y in more):
+            break
+    settled = 0.0
+    for t, y in reversed(samples):
+        if abs(y - tb) > band:
+            settled = t
+            break
+    if tb > ta:
+        past = max(0.0, max(y for _, y in samples) - tb)
+    else:
+        past = max(0.0, tb - min(y for _, y in samples))
+    return settled * 1e3, past / study.white * 100
+
+
+def mode_cell(study, a, b, strength, frame_s=1 / 120, after_s=1.5):
+    """One cell of a monitor-mode matrix: one frame at a voltage between the
+    target's own (strength 0) and the one-frame overdrive voltage (1), then
+    the target's own. Returns ``(10 to 90 % ms or None, overshoot in percent
+    of the step)``."""
+    od, _ = study.od_volts(a, b, frame_s)
+    v = min(study.c["v_max"], max(0.0, study.volts[b] + strength * (od - study.volts[b])))
+    ta, tb = study.t[a], study.t[b]
+    rising = tb > ta
+    edge = ta + 0.9 * (tb - ta)
+    coef, s = study.modal.run(study.start[a], [(v, frame_s)], study.hold)
+    t0 = frame_s
+    # Run on until the 90 % point is passed and a further 30 ms, for the peak.
+    seen_at = None
+    while t0 < after_s:
+        coef, more = study.modal.run(coef, study._held(study.volts[b], 0.005), study.hold)
+        s += [(t0 + t, y) for t, y in more[1:]]
+        t0 += 0.005
+        if seen_at is None and cross(s, edge, rising) is not None:
+            seen_at = t0
+        if seen_at is not None and t0 >= seen_at + 0.03:
+            break
+    t10, t90 = cross(s, ta + 0.1 * (tb - ta), rising), cross(s, edge, rising)
+    ms = None if t10 is None or t90 is None else (t90 - t10) * 1e3
+    peak = max(y for _, y in s) if rising else min(y for _, y in s)
+    over = max(0.0, (peak - tb) / (tb - ta)) * 100
+    return ms, over
+
+
+# --- DCI-313 2026-12-26: the fit to a measured matrix, worked a second way --
+# Chen and others, Optica 3, 1033 (2016), Table 1 (typed again here): 10 to
+# 90 % ms of a VA cell "with overdrive and undershoot", eight levels.
+CHEN_2016 = (
+    (None, 0.58, 0.70, 0.72, 0.93, 0.96, 1.02, 1.37),
+    (2.73, None, 0.12, 0.23, 0.34, 0.51, 0.70, 1.14),
+    (2.81, 1.14, None, 0.12, 0.27, 0.41, 0.62, 1.05),
+    (3.56, 1.44, 0.55, None, 0.13, 0.28, 0.49, 1.01),
+    (3.73, 2.07, 1.09, 0.54, None, 0.13, 0.34, 0.98),
+    (4.07, 2.49, 1.54, 0.92, 0.40, None, 0.22, 0.87),
+    (4.23, 2.94, 2.01, 1.41, 0.82, 0.33, None, 0.69),
+    (4.61, 3.24, 2.40, 1.84, 1.28, 0.82, 0.39, None),
+)
+
+
+def chen_cell(gamma1=0.0595, d_eps=2.47, dn=0.098):
+    """The paper's cell (gamma1 Pa s, |d_eps|, dn at 633 nm, d 3.3 um, K33
+    11.9 pN); K11 = K33, n_o 1.485, pretilt 1.5 deg and the 6.7 V drive limit
+    are the same estimates the twinkit side makes."""
+    return dict(CELL, gamma1=gamma1, k33=11.9e-12, k11=11.9e-12, d_eps=d_eps,
+                eps_par=7.6 - d_eps, n_o=1.485, n_e=1.485 + dn, d=3.3e-6,
+                lam=633e-9, v_max=6.7)
+
+
+class FastestDrive:
+    """Eight levels equal in transmittance; each change driven at the limit
+    (rise) or 0 V (fall) until 90 % of the step."""
+
+    def __init__(self, c, n=8):
+        self.c = c
+        self.modal = Modal(c)
+        lo, hi = vth(c), c["v_max"]
+        if cells_retardation(c, steady_cells(c, hi)) <= math.pi:
+            white = hi
+        else:
+            for _ in range(22):
+                mid = (lo + hi) / 2
+                if cells_retardation(c, steady_cells(c, mid)) < math.pi:
+                    lo = mid
+                else:
+                    hi = mid
+            white = (lo + hi) / 2
+        tw = steady_t(c, white)
+        self.volts = [0.0]
+        for k in range(1, n - 1):
+            want, lo, hi = tw * k / (n - 1), 0.0, white
+            for _ in range(22):
+                mid = (lo + hi) / 2
+                if steady_t(c, mid) < want:
+                    lo = mid
+                else:
+                    hi = mid
+            self.volts.append((lo + hi) / 2)
+        self.volts.append(white)
+        self.start, self.t = [], []
+        for v in self.volts:
+            cells = steady_cells(c, v)
+            self.start.append(self.modal.project(cells))
+            self.t.append(math.sin(cells_retardation(c, cells) / 2) ** 2)
+
+    def ms(self, a, b):
+        ta, tb = self.t[a], self.t[b]
+        rising = tb > ta
+        edge = ta + 0.9 * (tb - ta)
+        v = max(self.c["v_max"], self.volts[b]) if rising else 0.0
+        saved = self.modal.dt_max
+        self.modal.dt_max = min(saved, 2e-6)
+        try:
+            _, s = self.modal.run(self.start[a], [(v, 0.05)], "voltage",
+                                  (lambda y: y >= edge) if rising else (lambda y: y <= edge))
+        finally:
+            self.modal.dt_max = saved
+        return (cross(s, edge, rising) - cross(s, ta + 0.1 * (tb - ta), rising)) * 1e3
+
+
 def _pct(mine, spec):
     return f"{(mine / spec - 1) * 100:+6.1f}%" if spec else "      "
 
@@ -388,6 +525,26 @@ def main(argv):
             r = Study(hold=hold, **changes)
             print(f"  {name:30s} {r.plain_ms(0, 63):8.1f} {r.plain_ms(255, 0):7.2f} "
                   f"{r.held(0, 63, f120, f48)[0]:6.1f}   V63 = {r.volts[63]:.4f} V")
+    if "--fit" in argv:
+        # The fitted values are read from the command line, not from twinkit:
+        # --fit GAMMA1_PA_S ABS_D_EPS DN
+        i = argv.index("--fit")
+        g, de, dn = (float(x) for x in argv[i + 1:i + 4])
+        f = FastestDrive(chen_cell(g, de, dn))
+        print(f"\nChen 2016 cell, gamma1 {g * 1e3:.2f} mPa s, |d_eps| {de:.3f}, dn {dn:.4f}:"
+              f" Vth {vth(f.c):.3f} V")
+        hits = 0
+        for a in range(8):
+            row = []
+            for b in range(8):
+                if a == b:
+                    row.append("    -     ")
+                    continue
+                mine = f.ms(a, b)
+                hits += abs(mine / CHEN_2016[a][b] - 1) <= 0.25
+                row.append(f"{mine:5.2f}/{CHEN_2016[a][b]:4.2f}")
+            print("  " + " ".join(row))
+        print(f"  within 25 %: {hits} of 56")
     return 0
 
 

@@ -246,7 +246,18 @@ queueing give 78 IOPS at queue depth 1 (the twin's constant is 80) and 163 at de
 2.07 GB/s; reading 2 MiB chunks with 16 readers they manage 236 MB/s on 64 KiB
 strips, because every chunk lands on all twelve drives, and 542 MB/s on 1 MiB strips.
 
-The engine does not use the model: its constants and every trace are unchanged.
+Unset, the engine does not use the model: its constants and every trace are unchanged.
+**Queue depth** (2026-12-26): `ArrayConfig.queue_depth` (1 to 32, the build panel's
+"Drive queue depth") switches a 7.2k array to figures derived from the model
+(`app/queuedepth.py`, `GET /api/queue-depth`): the drive's ceiling is the simulated
+4 KiB rate at that depth (78.1 to 198.5 IOPS) and its time at the drive comes from a
+birth-death chain whose service rate rises with the commands waiting, by Little's law.
+At depth 1 that chain is the engine's own `base / (1 - u)`, with 12.80 ms in place of
+the pinned 10. Left unset (the default, and left off the wire) every trace, lab and
+golden is byte-identical; on the 10k drive and SSDs a depth is ignored with a warning.
+Every lab accepts it, and `tests/test_queue_depth.py` checks no depth lets a lab's start
+or a 7.2k gaming attempt pass. It does open a second way through the rebuild-window
+lab: 12 TB drives at the start's own load pass from depth 4 (94.7 h), an estimate.
 Sourced: 7,200 rpm, the 285 MB/s outer rate and the two datasheet IOPS figures the
 model is checked against. Estimates: both seek times, the inner/outer radius ratio,
 the seek curve, uniform chunk placement and the strip sizes (not read from Dell).

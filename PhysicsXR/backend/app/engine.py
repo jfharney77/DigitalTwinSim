@@ -49,6 +49,8 @@ it for fan curves meeting the chassis's resistance (``fanwall.py`` on
 ``twinkit.fannetwork``): a dead fan lets air run backwards through its
 opening, the duct behind it is starved and the other duct gains a little.
 With every fan healthy the network moves the linear rule's air.
+On the network model ``fan_zoning="zone-first"`` (DCI-298 §5) gives each duct
+its own speed and its own integral loop on the part that duct cools.
 
 ``environment.rh_pct`` (DCI-288) turns on the site-air read-outs. The engine
 does not compute them: ``siteair.py`` adds them to a finished trace, so
@@ -57,6 +59,7 @@ nothing in the power or heat arithmetic can read them.
 
 from __future__ import annotations
 
+from twinkit import air as twin_air
 from twinkit.fancontrol import FanLoop, central_difference, settling_speed
 from twinkit.fancontrol import step as fan_step
 
@@ -83,9 +86,11 @@ ONE_VOLT = 1.0
 ONE_PCT = 1.0
 
 
-def psu_efficiency(load_fraction: float) -> float:
-    """Piecewise-linear interpolation over the Titanium-class curve."""
-    pts = PSU_EFFICIENCY_CURVE
+def psu_efficiency(load_fraction: float,
+                   curve: list[tuple[float, float]] | None = None) -> float:
+    """Piecewise-linear interpolation over the Titanium-class curve, or
+    ``constants.PSU_CERTIFIED_CURVE`` (opt-in, DCI-275)."""
+    pts = PSU_EFFICIENCY_CURVE if curve is None else curve
     if load_fraction <= pts[0][0]:
         return pts[0][1]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
@@ -314,14 +319,17 @@ def _airflow_kgps(cfg: ServerConfig, env: Environment, rpm_pct: float,
     penalty += fouling
     per_fan = C("fan_cfm") if fan_cfm is None else fan_cfm
     cfm = per_fan * alive_fans * (rpm_pct / 100.0) * max(0.0, 1.0 - penalty)
-    density = C("air_density_sl") * (
-        1.0 - C("altitude_density_per_km") * env.altitude_m / 1000.0
-    )
+    density = _air_density(env)
     m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * density  # floor avoids div-by-0
     return m_dot, cfm
 
 
 def _air_density(env: Environment) -> float:
+    """kg/m³. The constant mode is the figure every earlier trace used; the
+    ideal-gas mode (DCI-320) is dry air at the site's standard pressure and
+    the inlet's own temperature, ``twinkit.air.density``."""
+    if env.air_model == "ideal-gas":
+        return twin_air.density(env.altitude_m, env.inlet_c)
     return C("air_density_sl") * (
         1.0 - C("altitude_density_per_km") * env.altitude_m / 1000.0
     )
@@ -344,6 +352,23 @@ def _network_air(cfg: ServerConfig, net: FanWallModel, env: Environment,
     left = max(0.0, 1.0 - penalty - fouling) / (1.0 - penalty)
     air = net.air(fan_states, float(left))
     unit = fan_cfm * (1.0 - penalty) * (rpm_pct / 100.0)
+    cfm = unit * air.total
+    zone_cfm = tuple(unit * q for q in air.zones)
+    k = C("cfm_to_m3s") * _air_density(env)
+    m_dot = max(cfm, 1.0) * k
+    m_zone = tuple(max(abs(q), MIN_ZONE_CFM) * k for q in zone_cfm)
+    return m_dot, cfm, zone_cfm, m_zone, unit * air.backflow, air
+
+
+def _zoned_air(cfg: ServerConfig, net: FanWallModel, env: Environment,
+               fan_states: tuple[str, ...], fouling: float,
+               zone_speeds: tuple[float, ...], fan_cfm: float):
+    """``_network_air`` with one speed per duct (zone-first control): the
+    same return values, the flows solved at these speeds as they are."""
+    penalty = min(0.05, cfg.drives * C("drive_airflow_penalty"))
+    left = max(0.0, 1.0 - penalty - fouling) / (1.0 - penalty)
+    air = net.air_at(fan_states, float(left), zone_speeds)
+    unit = fan_cfm * (1.0 - penalty)
     cfm = unit * air.total
     zone_cfm = tuple(unit * q for q in air.zones)
     k = C("cfm_to_m3s") * _air_density(env)
@@ -382,6 +407,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     fan_states = [LIVE] * n_fans
     zone_air = None
     dead_state = FLAP if cfg.fan_backflow == "flap" else STOPPED
+    # Zone-first control (DCI-298 §5): one integral loop and one speed per
+    # duct. Only on the network model; every other build runs one speed.
+    zoned = net is not None and cfg.fan_zoning == "zone-first"
+    zone_rpm: list[float] = [0.0] * (len(net.ids) if net is not None else 0)
+    t_sock: list[float] = []
 
     # Mutable machine state.
     powered_on = True
@@ -389,6 +419,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     dead_fans: set[int] = set()
     alive_psus = cfg.psu_count
     rpm = floor
+    zone_rpm = [floor] * len(zone_rpm)
     cpu_clamp = 1.0
     accel_clamp = 1.0
     gpu_clamp = 1.0
@@ -427,6 +458,12 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 t_gpu = end.gpu_temp_c
                 gpu_clamp = 1.0 - end.gpu_perf_lost_pct / 100.0
             boost_left = 0.0
+            if zoned and end.zone_rpm_pct:
+                zone_rpm = [end.zone_rpm_pct[z] for z in net.ids]
+                if xr7620 and end.zone_temp_c:
+                    t_sock = [end.zone_temp_c[z] for z in net.ids]
+    if zoned and xr7620 and not t_sock:
+        t_sock = [t_cpu] * len(net.ids)
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
@@ -618,7 +655,27 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     tuple(fan_states),
                     float(max(0.0, 1.0 - penalty0 - fouling) / (1.0 - penalty0)))
                 fan_clean_w = alive_fans * fan_pmax * (max(floor, rpm0) / 100.0) ** 3
+            if zoned:
+                # Each live fan at its own duct's speed.
+                zsp = tuple(r / 100.0 for r in zone_rpm)
+                fsp = net.speeds(zsp)
+                fan_w = sum(fan_pmax * fsp[i] ** 3
+                            for i in range(n_fans) if fan_states[i] == LIVE)
+                penalty0 = min(0.05, cfg.drives * C("drive_airflow_penalty"))
+                ratio = net.clean_total_ratio(
+                    tuple(fan_states),
+                    float(max(0.0, 1.0 - penalty0 - fouling) / (1.0 - penalty0)), zsp)
+                fan_clean_w = sum(
+                    fan_pmax * (max(floor, 100.0 * fsp[i] * ratio) / 100.0) ** 3
+                    for i in range(n_fans) if fan_states[i] == LIVE)
+                rpm = max(zone_rpm)
             fan_at_cap = rpm >= FAN_CEILING_PCT
+            if zoned:
+                # With one speed per duct, "at the cap" is read off the watts:
+                # the live fans draw what they would all at the ceiling. In
+                # common mode this is the same test as the speed one.
+                live_n = sum(1 for st in fan_states if st == LIVE)
+                fan_at_cap = fan_w >= live_n * fan_pmax * (FAN_CEILING_PCT / 100.0) ** 3
             dc = cpu_w + accel_w + dimm_w + drive_w + io_w + plat_w + fan_w
             if n_gpu:
                 dc = dc + gpu_w
@@ -707,6 +764,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 # Lane split after the fan wall.
                 m_a = m_dot * C("lane_a_share")
                 m_b = m_dot * (1.0 - C("lane_a_share"))
+            elif zoned:
+                m_dot, cfm, duct_cfm, m_zone, back_cfm, zone_air = _zoned_air(
+                    cfg, net, env, tuple(fan_states), fouling,
+                    tuple(r / 100.0 for r in zone_rpm), fan_cfm)
+                m_a, m_b = m_zone[0], m_zone[1]
             else:
                 # Each duct's own air, from the network (DCI-298).
                 m_dot, cfm, duct_cfm, m_zone, back_cfm, zone_air = _network_air(
@@ -731,7 +793,16 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             # sled the DIMM bank is immediately upstream of it, so the
             # CPU sees the lane's full preheat (the airflow reality the
             # short chassis makes stark).
-            if xr7620 and net is not None:
+            sock_ss: list[float] = []
+            if xr7620 and zoned:
+                # Each socket behind its own duct, with its own lag.
+                sock_ss = [
+                    front_out + ((cpu_w + dimm_w) / sockets) / (m_z * cp)
+                    + (cpu_w / sockets) * C("cpu_r_th")
+                    for m_z in m_zone
+                ]
+                t_cpu_ss = max(sock_ss)
+            elif xr7620 and net is not None:
                 # Two sockets side by side, each behind its own three fans.
                 # The read-out is the socket behind the weaker duct: half
                 # the processors' and memory's heat into that duct's air.
@@ -756,6 +827,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             t_drive_ss = inlet_eff + 8.0 + 10.0 * (wl.storage_pct / 100.0)
 
             t_cpu += (t_cpu_ss - t_cpu) * DT / C("cpu_tau")
+            if sock_ss:
+                t_sock = [x + (ss_z - x) * DT / C("cpu_tau")
+                          for x, ss_z in zip(t_sock, sock_ss)]
+                t_cpu = max(t_sock)
             t_accel += (t_accel_ss - t_accel) * DT / C("accel_tau")
             if n_gpu:
                 t_gpu += (t_gpu_ss - t_gpu) * DT / C("gpu_tau")
@@ -769,7 +844,12 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             # gives them back while it cools; settled, the term is zero
             # and ΔT = DC/(ṁ·cp) exactly. Storage is capped at the
             # part's own power, so air never leaves colder than it came.
-            if xr7620:
+            if sock_ss:
+                stored = sum(
+                    max(-cpu_w / sockets,
+                        min(cpu_w / sockets, (ss_z - x) / C("cpu_r_th")))
+                    for x, ss_z in zip(t_sock, sock_ss))
+            elif xr7620:
                 stored = sockets * max(
                     -cpu_w / sockets,
                     min(cpu_w / sockets, (t_cpu_ss - t_cpu) / C("cpu_r_th")),
@@ -802,7 +882,23 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 if t_gpu - C("gpu_target_c") > err:
                     owner = "gpu"
                 err = max(err, t_gpu - C("gpu_target_c"))
-            if loop is None:
+            if zoned:
+                # Zone-first: each duct's loop acts on the part it cools, so
+                # the survivors next to a dead fan speed up and the healthy
+                # duct holds the speed its own part asks for.
+                rear = -1e9
+                if n_accel:
+                    rear = max(rear, t_accel - C("accel_target_c"))
+                if n_gpu:
+                    rear = max(rear, t_gpu - C("gpu_target_c"))
+                if xr7620:
+                    zone_err = [max(x - C("cpu_target_c"), rear) for x in t_sock]
+                else:
+                    zone_err = [t_cpu - C("cpu_target_c"), rear]
+                zone_rpm = [max(floor, min(100.0, r + C("fan_kp") * e))
+                            for r, e in zip(zone_rpm, zone_err)]
+                rpm = max(zone_rpm)
+            elif loop is None:
                 rpm = max(floor, min(100.0, rpm + C("fan_kp") * err))
             else:
                 def ss(u: float, _owner: str = owner) -> float:
@@ -897,6 +993,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 t_gpu = inlet_eff
             t_drive += (inlet_eff - t_drive) * DT / C("drive_tau")
             rpm = 0.0
+            if t_sock:
+                t_sock = [x + (inlet_eff - x) * DT / C("cpu_tau") for x in t_sock]
+            zone_rpm = [0.0] * len(zone_rpm)
 
         cpu_throttling = cpu_clamp < 1.0
         if cpu_throttling or accel_clamp < 1.0 or gpu_clamp < 1.0:
@@ -923,6 +1022,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         if xr7620:
             # The XR7620 map draws a second socket and two card bays.
             region_temps["cpu2"] = round(t_cpu, 1)
+            if t_sock:
+                region_temps["cpu1"] = round(t_sock[0], 1)
+                region_temps["cpu2"] = round(t_sock[1], 1)
             region_temps["gpu-1"] = round(t_gpu if n_gpu >= 1 else lane_a_out, 1)
             region_temps["gpu-2"] = round(t_gpu if n_gpu >= 2 else lane_a_out, 1)
 
@@ -941,6 +1043,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             else:
                 zone_cfm = {zid: 0.0 for zid in net.ids}
                 backflow_cfm = shortfall_pct = 0.0
+        zone_rpm_out = zone_temp_out = None
+        if zoned:
+            zone_rpm_out = {z: round(r, 1) for z, r in zip(net.ids, zone_rpm)}
+            temps = t_sock if xr7620 else [t_cpu, t_accel]
+            zone_temp_out = {z: round(x, 2) for z, x in zip(net.ids, temps)}
 
         trace.append(SimState(
             t=t,
@@ -988,6 +1095,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             zone_cfm=zone_cfm,
             backflow_cfm=backflow_cfm,
             near_zone_shortfall_pct=shortfall_pct,
+            zone_rpm_pct=zone_rpm_out,
+            zone_temp_c=zone_temp_out,
         ))
 
     last = trace[-1]

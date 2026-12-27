@@ -228,3 +228,95 @@ def test_module_is_pure():
     names = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
     names |= {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     assert names == {"__future__", "math", "dataclasses"}
+
+
+# --- per-frame settle and overdrive strength (DCI-313, second pass) ----------
+
+def test_settle_counts_from_the_scan_and_holds_no_matter_how_long_the_frame(panel):
+    plain = panel.plain(0, 255)
+    short = lc.settle(panel, 0, 255, panel.volts[255], 1 / 360)
+    long_ = lc.settle(panel, 0, 255, panel.volts[255], 1 / 48)
+    # From the scan, so at least the 10 to 90 % time; the drive never changes,
+    # so the hold does not matter beyond step splitting.
+    assert short.settle_ms >= plain.t10_90_ms
+    assert short.settle_ms == pytest.approx(long_.settle_ms, abs=0.02)
+    assert long_.settled_in_hold and not short.settled_in_hold
+    assert short.overshoot_of_white == 0.0
+
+
+def test_settle_sees_the_overshoot_of_a_voltage_held_too_long(panel):
+    v120, _ = panel.overdrive_voltage(63, 127, 1 / 120)
+    right = lc.settle(panel, 63, 127, v120, 1 / 120)
+    late = lc.settle(panel, 63, 127, v120, 1 / 48)
+    assert right.settled_in_hold and right.overshoot_of_white < 0.1
+    assert late.overshoot_of_white > 20 and not late.settled_in_hold
+    assert right.at_next_scan_of_white == pytest.approx(panel.t[127] / panel.white * 100, abs=0.5)
+
+
+def test_scaled_volts_runs_from_the_target_to_the_overdrive_voltage_and_clips(panel):
+    od, _ = panel.overdrive_voltage(0, 63, 1 / 120)
+    assert lc.scaled_volts(panel, 63, od, 0.0) == panel.volts[63]
+    assert lc.scaled_volts(panel, 63, od, 1.0) == pytest.approx(od)
+    assert panel.volts[63] < lc.scaled_volts(panel, 63, od, 0.5) < od
+    assert lc.scaled_volts(panel, 63, 10.0, 1.0) == panel.p.v_max
+    assert lc.scaled_volts(panel, 0, -1.0, 1.0) == 0.0
+
+
+# --- the fit to a measured matrix (DCI-313, 2026-12-26) ----------------------
+# Fitted values as stored in NvidiaGSync/backend/app/lc_fit.py, typed here so
+# this file does not import a twin. NvidiaGSync's tests check they match.
+FIT_GAMMA1, FIT_ABS_D_EPS, FIT_DN = 0.05352, 2.7569, 0.08573
+
+
+@pytest.fixture(scope="module")
+def fitted_matrix():
+    p = lc.chen_2016_cell(FIT_GAMMA1 / 0.0595, -FIT_ABS_D_EPS, FIT_DN)
+    return p, lc.fastest_drive_gtg(p)
+
+
+def test_the_measured_matrix_is_typed_as_read():
+    m = lc.CHEN_2016_GTG
+    assert len(m) == 8 and all(len(r) == 8 for r in m)
+    assert all(m[i][i] is None for i in range(8))
+    cells = [x for r in m for x in r if x is not None]
+    assert len(cells) == 56
+    # The paper's stated average of its Table 1.
+    assert sum(cells) / len(cells) == pytest.approx(1.29, abs=0.005)
+    assert max(cells) == m[7][0] == 4.61
+
+
+def test_the_fitted_model_meets_the_acceptance_bar(fitted_matrix):
+    """The spec asked for 16 of 20 within 25 %; the matrix read has 56."""
+    p, m = fitted_matrix
+    rms, within, count = lc.gtg_misfit(m)
+    assert count == 56
+    assert within == 51
+    assert within / count >= 16 / 20
+    assert rms < 0.15
+    # The published constants, unfitted, do worse: the fit did something.
+    rms0, within0, _ = lc.gtg_misfit(lc.fastest_drive_gtg(lc.chen_2016_cell()))
+    assert within0 == 40 and rms0 > rms
+
+
+def test_the_fit_lands_near_the_threshold_it_was_not_given(fitted_matrix):
+    p, _ = fitted_matrix
+    assert abs(lc.threshold_v(p) - lc.CHEN_2016_VTH_V) < 0.15
+    assert abs(lc.threshold_v(lc.chen_2016_cell()) - lc.CHEN_2016_VTH_V) > 0.2
+
+
+def test_falls_into_black_are_slowest_in_model_and_measurement(fitted_matrix):
+    """No undershoot below 0 V: in every row the fall to level 1 is the
+    slowest change, and it slows as the start gets brighter, in both."""
+    _, m = fitted_matrix
+    for grid in (m, lc.CHEN_2016_GTG):
+        col = [grid[a][0] for a in range(1, 8)]
+        assert col == sorted(col)
+        for a in range(1, 8):
+            assert grid[a][0] == max(x for x in grid[a] if x is not None), a
+
+
+def test_the_tool_agrees_on_the_fitted_matrix(fitted_matrix):
+    _, m = fitted_matrix
+    f = tool.FastestDrive(tool.chen_cell(FIT_GAMMA1, FIT_ABS_D_EPS, FIT_DN))
+    for a, b in [(7, 0), (0, 7), (0, 1), (3, 4), (6, 7), (2, 1)]:
+        assert f.ms(a, b) == pytest.approx(m[a][b], rel=0.01), (a, b)

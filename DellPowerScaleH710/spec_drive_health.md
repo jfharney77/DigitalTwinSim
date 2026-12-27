@@ -81,7 +81,7 @@ Scenario at u = 1 and 1.57%: two static flags on day 0 are watched; node 3 bay 7
 
 ## Not built, and why
 
-- **The backtest was not run.** `tools/h710_smart_backtest.py --fit DIR` reads Backblaze-format daily files and estimates the five rates from time in each state. One quarter of Backblaze's data is about a gigabyte compressed; it was not downloaded on a shared machine short of memory. The fit was checked only against 3.6 million drive-days generated from the model, where it recovers the rates within 35%. **No constant in this twin is a fit to drive data**, and the split of five to one and the tenfold λG stand as estimates.
+- **The served model is not refitted.** The backtest below ran (2026-12-26), but the default `/api/drive-health` still serves the calibration from Backblaze's 2016 fractions and the two estimates, and the chain still lets a drive grow only once. Whether to switch the default to the refit, and whether to add a "growing stops" transition, are the owner's choices.
 - **The alarm does not price a lot's exposure.** The spec raises `u` for an alarmed lot to "the exposure cost times the data value". The twin has no value for the data, so an alarm makes every flagged drive of that lot a candidate.
 - Which SMART attributes OneFS itself reads, and any thresholds, were not found.
 
@@ -96,6 +96,35 @@ Scenario at u = 1 and 1.57%: two static flags on day 0 are watched; node 3 bay 7
 | Fleet crossovers equal the per-drive rule | Equal only with the mix held | See above. |
 | Exposure `(ΛW)²/2` | Exact Poisson | The approximation overstates the large entries by up to 16%. |
 | Bad lot: "a hundredfold" | About tenfold for a lot of fifteen, a hundredfold for a whole chassis | The scenario's lot is fifteen drives. |
-| Backtest fits the rates | Fit written, not run on real data | Above. |
+| Backtest fits the rates | Run on Backblaze Q3 2026 (2 to 24 TB); fitted constants recorded and served beside the model on `/api/drive-health/backtest`; the default not replaced | Below. |
 | A `drive-health` trace scenario | A separate route, `GET /api/drive-health`, and a page | The trace follows one file; drive health has no step in it. The default trace is byte-identical. |
 | `u_batch` from exposure times data value | Alarm retires the lot's flagged drives | No data value in the twin. |
+
+## The backtest (2026-12-26)
+
+Data: Backblaze Drive Stats, Q3 2026, `data_Q3_2026.zip` (1,831,909,793 bytes, sha256 `1f301a27292bd9b4d52e86ddee312ac42a37cd9480dc6621e725d9b4aaaa2088`), https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_Q3_2026.zip, linked from https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data (read 2026-12-26; the page asks that Backblaze be cited and that the data not be sold). 92 daily files, 2026-07-01 to 2026-09-30, 13 GB unpacked, streamed from the ZIP one day at a time (14 minutes, 0.8 GB peak memory). Kept: drives of 2 to 24 TB (`capacity_bytes` within 0.5 TB of the H710's range) that report at least one of the five counters; 1,004,420 drive-day rows of other sizes and 1,472 without counters were left out. Summary: `data/backblaze_2026q3_smart_fit.json`. Command:
+
+    python3 tools/h710_smart_backtest.py --fit-zip data_Q3_2026.zip --summary OUT.json
+
+The state rule is the model's (`fit`'s): flagged when any of SMART 5, 187, 188, 197, 198 is above zero, growing when 5, 197 or 198 rose over the last seven days; a drive's first seven days in the quarter carry no state. A drive that leaves without a failure row counts as not failing.
+
+| Quantity | Model | Q3 2026 | Note |
+|---|---|---|---|
+| Fleet rate p | 1.57 % (2024) | 1.245 % | Backblaze's page: 1.30 % whole fleet |
+| Failed drives flagged | 76.7 % (2016) | 83.9 % | on the failure day |
+| Working drives flagged | 4.2 % (2016) | 8.84 % | drive-days of drives that did not fail |
+| Static per growing | 5 (estimate) | 9.92 | ratio of drive-days |
+| λG / λF | 10 (estimate) | 18.5 | |
+| λH | 0.382 %/yr (calibrated) | 0.217 % | time in state, failures in state |
+| λF | 11.5 % | 4.13 % | |
+| λG | 115 % | 76.2 % | |
+| a, new flags | 2.13 % | 4.84 % | |
+| b, flag starts growing | 26.9 % | 276 % | counts every re-entry |
+
+Precision at 30 days (drive-days with 30 days of follow-up, or a failure inside them): growing 4.80 % (7,541 of 157,136), static flag 0.460 %, either 0.859 %. Recall at 30 days, over the 945 failures with a week's history: growing 66.6 %, static flag 56.5 %, either 83.0 %. Lead time from the first growing day seen in the quarter to failure, 649 failures: quartiles 13, 32 and 55 days (left-censored at the quarter's start, so short).
+
+**What it says about the model.** The two Backblaze anchors from 2016 have moved: more failed drives show a flag, and twice as many working ones do. The two estimates were low by about half each. The biggest gap is structural: in the model growing is absorbing, but in the data a drive moves between static and growing again and again (18,331 entries into growing against 3,597 new flags), so the fitted `b` is ten times the calibrated one and not comparable to it. The model's absorption probabilities for F and G are therefore not checked by this quarter; a longer span and a four-state or semi-Markov model would be needed.
+
+**Tables regenerated.** `backtest_rates()` reruns the calibration on the quarter's p, its two fractions and its two ratios (not on the directly fitted rates, which the chain's structure cannot absorb). With the fleet settled under each policy, per chassis per year: waiting 0.747 unplanned; growth 0.342 unplanned, 0.509 retirements, 0.098 needless; any flag 0.132 unplanned, 1.851 retirements, 1.163 needless. Crossovers: growth beats waiting above u = 0.262, any flag beats waiting above 1.364 and beats growth above 3.488 (served: 0.221, 0.607, 1.392). P(fail within a year | flagged) = 10.7 %, clean 0.22 %. The lesson "retire on growth for most pools" holds and strengthens; "retire on any flag" now needs an unplanned rebuild costing three and a half drives.
+
+**Checks.** `tests/test_drivehealth.py`: the module's constants equal the summary file; the summary's internal arithmetic; the streaming backtest gives the original `fit`'s rates on generated days (to 1e-12); precision, recall and lead time on a two-drive, forty-day history worked by hand; the route's refitted crossovers and the unchanged served ones.

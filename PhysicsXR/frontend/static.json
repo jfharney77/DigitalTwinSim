@@ -627,6 +627,95 @@
           "rollCost": 600,
           "policy": "roll"
         }
+      },
+      {
+        "scenario": {
+          "config": {
+            "platform": "xr8000",
+            "cpuTdpW": 205,
+            "thermalConfig": "standard",
+            "dimms": 8,
+            "driveType": "ssd",
+            "drives": 2,
+            "accelsSingleWide": 2,
+            "ioCardW": 100,
+            "psuCount": 1,
+            "psuCapacityW": 800,
+            "redundancy": "1+0",
+            "access": "front",
+            "accelsDoubleWide": 0,
+            "gpuModel": "a30",
+            "optics": "sfp",
+            "storageMedia": "e3s",
+            "airflowModel": "network",
+            "fanBackflow": "stopped"
+          },
+          "workload": {
+            "cpuPct": 95,
+            "memPct": 50,
+            "storagePct": 10,
+            "accelPct": 60
+          },
+          "environment": {
+            "inletC": 46.0,
+            "altitudeM": 0,
+            "dust": "moderate",
+            "filterMonths": 0.0,
+            "vibration": "none"
+          }
+        },
+        "site": {
+          "servers": 6,
+          "visitDays": 90,
+          "rollCost": 600,
+          "policy": "roll"
+        }
+      },
+      {
+        "scenario": {
+          "config": {
+            "platform": "xr8000",
+            "cpuTdpW": 205,
+            "thermalConfig": "standard",
+            "dimms": 8,
+            "driveType": "ssd",
+            "drives": 2,
+            "accelsSingleWide": 2,
+            "ioCardW": 100,
+            "psuCount": 1,
+            "psuCapacityW": 800,
+            "redundancy": "1+0",
+            "access": "front",
+            "accelsDoubleWide": 0,
+            "gpuModel": "a30",
+            "optics": "sfp",
+            "storageMedia": "e3s"
+          },
+          "workload": {
+            "cpuPct": 0,
+            "memPct": 0,
+            "storagePct": 0,
+            "accelPct": 0
+          },
+          "environment": {
+            "inletC": 30.0,
+            "altitudeM": 0,
+            "dust": "moderate",
+            "filterMonths": 0.0,
+            "vibration": "none",
+            "rhPct": 80.0,
+            "silverRateAMonth": 600.0,
+            "copperRateAMonth": 800.0,
+            "chemFilterEff": 0.0,
+            "poweredFraction": 0.0
+          }
+        },
+        "site": {
+          "servers": 6,
+          "visitDays": 90,
+          "rollCost": 600,
+          "policy": "roll"
+        }
       }
     ]
   },

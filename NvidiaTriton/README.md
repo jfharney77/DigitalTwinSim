@@ -406,7 +406,21 @@ with-sparsity figure; the page gives no dense one), the 60% of it a prefill
 reaches (the limit moves from 979 to 3,234 tokens between 40% and 80%), 2 FLOP
 a parameter a token, the model's shape, complete overlap of memory and
 arithmetic (with none, the 512-token step is 8.13 ms), and the 400 Gb/s link.
-**Not built:** a graded lab, and a control for the 60%. **Not modelled:**
+**The lab and the utilisation control** (DCI-303, 2026-12-26): under the
+tables, "Try it: chunk, whole or split" prices one configuration of your own
+(mode, prompt length, decode slots, chunk, split pool, and the utilisation
+estimate on a slider from 0.2 to 0.9) on the same roofline
+(`POST /api/prefill/attempt`), and the graded lab "Chunk, whole or split"
+asks for 4,096-token prompts with no token gap over 12 ms
+(`GET /api/prefill/labs`, `POST /api/prefill/labs/{id}/grade`,
+`GET /api/prefill/explain`; `backend/app/prefill_lab.py`). The
+table's rule, split, holds at its 32 slots and passes at about 5 requests a
+second per GPU (5.22 at best with the slots free); cutting the slots to 25 or
+fewer passes at 8.01, because past the hidden limit a chunked GPU's rate is
+`mu F / (2N R + P q)`, with no B in it. At `mu` = 0.4 the same cut breaks the
+12 ms promise while the split pool's gap does not move, and it takes 16 slots
+to keep it. The page states the rule's limit beside the table. The lab refuses a
+`mu` above the twin's 0.6. **Not modelled:**
 attention's arithmetic during decode, cache reuse, KV block sizes, and
 anything a real scheduler or NVIDIA Dynamo's planner does.
 

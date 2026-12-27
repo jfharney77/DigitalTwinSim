@@ -11,6 +11,7 @@ const PHASE_LABEL: Record<BudgetPhase, string> = {
   ramp: "graphics card ramping",
   peak: "peak — CPU and GPU together",
   sustained: "sustained — hours of rendering",
+  surge: "surge — the card for 20 ms",
   done: "done — back to idle",
 };
 

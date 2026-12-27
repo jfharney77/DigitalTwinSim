@@ -49,7 +49,7 @@ def _after(variant, line: str, which: str = "crossings"):
     return next(c.after_s for c in getattr(variant, which) if c.line == line)
 
 
-# --- The engine does not know the room exists --------------------------------
+# --- Without a cooling-stop event the engine ignores the room ---------------
 
 def test_an_environment_without_a_room_serializes_as_it_always_did() -> None:
     assert "room" not in Environment().model_dump()

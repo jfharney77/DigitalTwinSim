@@ -84,6 +84,17 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-objectscale-overview-and-architecture-1",
+  "label": "Dell Info Hub — Dell ObjectScale Overview and Architecture: garbage collection, merge thresholds by object size, shared chunks (first 100,000 characters read)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/infohub/articles/dell-objectscale-release-contents",
   "label": "Dell Info Hub — Dell ObjectScale Release Contents (updated November 2026): releases 4.0 to 4.4, platforms, S3 Tables and S3 over RDMA status",
   "publisher": "dell.com",
@@ -92,8 +103,7 @@
   "supports": [],
   "citedIn": [
    "README.md",
-   "backend/app/anatomy.py",
-   "backend/app/reclaim.py"
+   "backend/app/anatomy.py"
   ]
  },
  {
@@ -105,20 +115,7 @@
   "supports": [],
   "citedIn": [
    "README.md",
-   "backend/app/anatomy.py",
-   "backend/app/reclaim.py"
-  ]
- },
- {
-  "url": "https://www.dell.com/en-us/infohub/articles/dell-objectscale-overview-and-architecture-1",
-  "label": "Dell Info Hub — Dell ObjectScale Overview and Architecture: garbage collection, merge thresholds by object size, shared chunks (first 100,000 characters read)",
-  "publisher": "dell.com",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-12",
-  "supports": [],
-  "citedIn": [
-   "README.md",
-   "backend/app/reclaim.py"
+   "backend/app/anatomy.py"
   ]
  }
 ]

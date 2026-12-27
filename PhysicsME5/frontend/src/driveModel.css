@@ -27,3 +27,12 @@
 .app.dell .dm-const { margin: 0 0 6px; }
 .app.dell .dm-notes { margin: 12px 0 0; padding-left: 18px; line-height: 1.5; }
 .app.dell .dm-panel a { color: var(--dell-blue); }
+
+/* Queue depth table (DCI-278). Tokens only. */
+.app.dell .dm-qd { margin-top: 16px; }
+.app.dell .dm-qd-wrap { overflow-x: auto; }
+.app.dell .dm-qd-table { border-collapse: collapse; font-size: 13px; }
+.app.dell .dm-qd-table caption { text-align: left; margin-bottom: 6px; }
+.app.dell .dm-qd-table th,
+.app.dell .dm-qd-table td { padding: 4px 10px; text-align: right; color: var(--dell-text); font-weight: 400; }
+.app.dell .dm-qd-table thead th { color: var(--dell-muted); }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchProtection } from "../api";
 import { useLevel } from "../level";
+import { DurabilitySection } from "./DurabilitySection";
 import { FileSizeSection } from "./FileSizeSection";
 import type { ProtectionQuery, ProtectionResponse, ProtectionRow } from "../types";
 
@@ -209,6 +210,7 @@ export function ProtectionPage() {
           </>
         )}
       </div>
+      <DurabilitySection pool={query} defaultPool={same(query, DEFAULT)} />
       <FileSizeSection pool={query} defaultPool={same(query, DEFAULT)} />
     </div>
   );

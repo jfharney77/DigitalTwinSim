@@ -126,7 +126,6 @@
    "query.max-memory-per-node defaults to 30% of the maximum heap size on the node; a query that hits it on any worker is killed"
   ],
   "citedIn": [
-   "README.md",
    "backend/app/exchange.py"
   ]
  },

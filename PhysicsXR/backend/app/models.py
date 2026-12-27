@@ -82,6 +82,15 @@ FanController = Literal["integral", "pi", "pi-fixed"]
 AirflowModel = Literal["linear", "network"]
 # What a fan that has just died leaves in its opening, on the network model.
 FanBackflow = Literal["stopped", "flap"]
+# DCI-298 §5: how the controller spends fan speed on the network model.
+# "common" runs every fan at one speed (the law every earlier trace used);
+# "zone-first" gives each duct's fans their own integral loop on the part
+# that duct cools, so a dead fan's neighbours speed up first.
+FanZoning = Literal["common", "zone-first"]
+# DCI-320: the air's density. "constant" is the 1.2 kg/m³ less 9 % per
+# 1,000 m every earlier trace used; "ideal-gas" is twinkit.air.density at the
+# site's standard pressure and the inlet's own temperature.
+AirModel = Literal["constant", "ideal-gas"]
 
 
 class ServerConfig(CamelModel):
@@ -122,6 +131,9 @@ class ServerConfig(CamelModel):
     # back-flow "flap". Both are left out of serialization on "linear".
     airflow_model: AirflowModel = "linear"
     fan_backflow: FanBackflow = "stopped"
+    # Left out of serialization on "common", so every earlier body and
+    # digest is byte-identical. Only the network model reads it.
+    fan_zoning: FanZoning = "common"
 
     @model_serializer(mode="wrap")
     def _omit_defaults(self, handler):
@@ -129,6 +141,9 @@ class ServerConfig(CamelModel):
         if self.airflow_model == "linear":
             for key in ("airflow_model", "airflowModel", "fan_backflow", "fanBackflow"):
                 data.pop(key, None)
+        if self.fan_zoning == "common":
+            data.pop("fan_zoning", None)
+            data.pop("fanZoning", None)
         if self.fan_controller == "integral":
             data.pop("fan_controller", None)
             data.pop("fanController", None)
@@ -170,6 +185,8 @@ class Environment(CamelModel):
     copper_rate_a_month: float = Field(250, ge=0, le=10000)
     chem_filter_eff: float = Field(0, ge=0, le=0.95)   # gas-phase filter
     powered_fraction: float = Field(1, ge=0, le=1)     # share of time switched on
+    # Air density (DCI-320). Left out of serialization on "constant".
+    air_model: AirModel = "constant"
 
     @model_serializer(mode="wrap")
     def _omit_site_air_when_off(self, handler):
@@ -180,6 +197,9 @@ class Environment(CamelModel):
                         "chem_filter_eff", "chemFilterEff",
                         "powered_fraction", "poweredFraction"):
                 data.pop(key, None)
+        if self.air_model == "constant":
+            data.pop("air_model", None)
+            data.pop("airModel", None)
         return data
 
 
@@ -307,6 +327,12 @@ class SimState(CamelModel):
     zone_cfm: dict[str, float] | None = None
     backflow_cfm: float | None = None
     near_zone_shortfall_pct: float | None = None
+    # Zone-first fan control only (DCI-298 §5); None, and absent on the wire,
+    # otherwise. Each duct's fan speed (zone id → % rpm) and the temperature
+    # of the part that duct's loop watches (the processor in the sled's lane
+    # A, the cards in lane B, each socket on the XR7620).
+    zone_rpm_pct: dict[str, float] | None = None
+    zone_temp_c: dict[str, float] | None = None
     # Site-air model only (DCI-288); None, and absent on the wire, without a
     # humidity. The inlet air's humidity once it is at mid-box temperature,
     # its dew point, and whether a part is still colder than that dew point.
@@ -325,6 +351,9 @@ class SimState(CamelModel):
         if self.zone_cfm is None:
             for key in ("zone_cfm", "zoneCfm", "backflow_cfm", "backflowCfm",
                         "near_zone_shortfall_pct", "nearZoneShortfallPct"):
+                data.pop(key, None)
+        if self.zone_rpm_pct is None:
+            for key in ("zone_rpm_pct", "zoneRpmPct", "zone_temp_c", "zoneTempC"):
                 data.pop(key, None)
         if self.board_rh_pct is None:
             for key in ("board_rh_pct", "boardRhPct", "dew_point_c", "dewPointC",

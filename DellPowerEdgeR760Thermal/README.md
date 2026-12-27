@@ -235,10 +235,30 @@ Under the playback controls, **Download CSV** saves the run on screen (one row p
 The guided scenario `cooling-stops` and `POST /api/ridethrough` answer what
 an air-cooled room's operator asks after a power blip: how long until the
 inlets cross a line, and what has to be on the UPS to cover a chiller
-restart. The engine is not changed and never reads the room: a scenario may
-carry `environment.room` (volume, envelope, coil and loop water, what is on
-the UPS, when the cooling stops and restarts) and simulates exactly as it
-does without it.
+restart. A scenario may carry `environment.room` (volume, envelope, coil and
+loop water, what is on the UPS, when the cooling stops and restarts); without
+a `cooling-stop` event the engine ignores it and simulates exactly as it does
+without one.
+
+**Engine events (opt-in).** A run with a `cooling-stop` event (`index` 0, 1
+or 2: nothing, the cooling units' fans, or fans and pumps on the UPS; absent
+reads `room.on_ups`) and optionally a `cooling-start` ticks the same room
+inside the engine. Every tick then carries `roomAirC`, `metalC`,
+`coilWaterC`, `loopWaterC`, `cooling`, `coolingOnUps` and `rideThroughS`
+(`RoomSimState` and its seven combinations; never on `SimState`). From the
+stop the room's air is the inlet. In aisle mode the cooling units' fans
+stopping also stops the supply (`aisle_point_no_supply`): the row pulls all
+its air through the containment's gaps, at the default 0.03 m² 23.5 % of its
+free-air flow at any fan speed, so its fans go flat out and it throttles for
+608 of the lab run's 1,500 s, where the same outage in fixed mode throttles
+nothing. The engine's room matches the route's coupled run to
+0.05 K of air. The `ride-out-the-restart` lab (difficulty 3) grades it:
+fans only peaks at 32.1 °C whatever the loop (water behind stopped pumps is
+no buffer); fans and pumps with 0.12 m³ peaks at 26.90 °C and passes, 0.11
+m³ reaches 27.14 °C. While a run has a `cooling-stop`, the environment
+settings show what is on the UPS and the loop's water; the ride-through
+panel stays with the guided scenario, because it shows the outcome of every
+choice before a run.
 
 The room is five lumps (`twinkit/roomthermal.py`): air, server and rack
 metal, the water in the coils (coupled only while the cooling units' fans
@@ -271,7 +291,13 @@ Invariants (`backend/tests/test_ridethrough.py`,
 - energy is conserved when nothing leaves the room; the pre-event state is
   a fixed point while the chiller removes the load;
 - each thing added to the UPS lengthens every time;
-- the room and the engine agree to 0.05 K when the passes stop.
+- the room and the engine agree to 0.05 K when the passes stop;
+- (`backend/tests/test_room_events.py`) only a `cooling-stop` puts the room
+  in the trace; the engine's room is the route's room within 0.05 K in every
+  variant; energy balances; with the cooling units' fans stopped the aisle's
+  point solves `twinkit.aisle`'s own residual and the row breathes the
+  room's air; the lab's start fails only on the inlet, 0.12 m³
+  passes and 0.11 m³ fails only on the inlet, the route's `min_loop_m3`.
 
 Sourced, estimated, not modelled:
 
@@ -279,7 +305,7 @@ Sourced, estimated, not modelled:
 |---|---|
 | Sourced | Nothing new was read for this block. The 27 and 35 °C lines are the twin's existing ASHRAE constants; the 32 °C A1 line is quoted, not re-read. |
 | Estimates | Every room figure (`backend/app/room_constants.py`): volume, surface, film coefficient, metal per server, rack steel, metal-to-air coupling, coil and loop water, both water approaches, chiller capacity and ramp, concrete and plasterboard properties. The panel shows the range one moved estimate gives. |
-| Not modelled | Hot and cold sides of the room (one mixed air node, so fans-off times are an upper bound), a containment door opening, the aisle's supply flow stopping with the cooling units' fans, water transport delay, humidity. No graded lab: the result is not in the engine's trace. |
+| Not modelled | Hot and cold sides of the room (one mixed air node, so fans-off times are an upper bound), a containment door opening, water transport delay, humidity. With the cooling units' fans stopped in aisle mode no air is taken to come back through the stopped units (estimate: dampers shut), the starved end of the range; `POST /api/ridethrough` keeps the aisle's supply flowing. The water sits a fixed 12 K and 17 K under the supply, so a supply under 17 °C puts the loop below 0 °C; a loop of 0 m³ gives the restarted chiller nothing to act on. |
 
 Derivation, the three routes to each number and the deviations from the
 catalog spec (its water rows are a one-lump limit; this model gives 75.8

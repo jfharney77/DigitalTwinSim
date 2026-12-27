@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchGenerate } from "../api";
 import { useLevel } from "../level";
 import type { GenerateResponse, GenerateRun, SlotStrip } from "../types";
+import { PrefillLab } from "./PrefillLab";
 import { PrefillPanel } from "./PrefillPanel";
 import "../generate.css";
 
@@ -220,6 +221,7 @@ export function GeneratePage() {
           </p>
 
           <PrefillPanel />
+          <PrefillLab />
         </div>
       </div>
     </>

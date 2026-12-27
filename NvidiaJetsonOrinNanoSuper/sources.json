@@ -56,8 +56,23 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py",
-   "backend/app/scenarios.py",
-   "backend/app/decode.py"
+   "backend/app/decode.py",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/",
+  "label": "NVIDIA Technical Blog: NVIDIA Jetson Orin Nano Developer Kit gets a \"Super\" boost",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Llama 3.2 3B 27.7 and 43.07 tokens/s, original and Super",
+   "MAXN is selected with nvpmodel -m 2; no 25 W benchmark is given",
+   "memory 8 GB 128-bit LPDDR5, 102 GB/s (the post's text also says up from 65 GB/s, its table says 68)"
+  ],
+  "citedIn": [
+   "backend/app/engine.py"
   ]
  },
  {
@@ -164,6 +179,35 @@
   ]
  },
  {
+  "url": "https://huggingface.co/mlc-ai/Llama-3.2-3B-Instruct-q4f16_1-MLC/tree/main",
+  "label": "Hugging Face, mlc-ai: Llama-3.2-3B-Instruct-q4f16_1-MLC file listing",
+  "publisher": "huggingface.co",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "58 params_shard files summing to 1,807,423,488 bytes (read through the repository's file-listing API)",
+   "mlc-chat-config.json: quantization q4f16_1",
+   "Not established: that NVIDIA's benchmark used these files"
+  ],
+  "citedIn": [
+   "backend/app/decode.py"
+  ]
+ },
+ {
+  "url": "https://huggingface.co/unsloth/Llama-3.2-3B-Instruct/resolve/main/config.json",
+  "label": "Hugging Face, unsloth mirror of Meta's Llama 3.2 3B Instruct: config.json",
+  "publisher": "huggingface.co",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "28 hidden layers, 24 attention heads, 8 key-value heads, head dimension 128, hidden size 3,072, vocabulary 128,256, tied word embeddings",
+   "Meta's own repository returned 401 (sign-in required), so the mirror was read"
+  ],
+  "citedIn": [
+   "backend/app/decode.py"
+  ]
+ },
+ {
   "url": "https://repo.download.nvidia.com/jetson/t234/pool/main/n/nvidia-l4t-nvpmodel/nvidia-l4t-nvpmodel_36.4.3-20250107174145_arm64.deb",
   "label": "NVIDIA: nvidia-l4t-nvpmodel 36.4.3 package, which holds nvpmodel_p3767_0003_super.conf (the rows nvpmodel reads, with their power-gating masks)",
   "publisher": "repo.download.nvidia.com",
@@ -226,21 +270,6 @@
   ]
  },
  {
-  "url": "https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/",
-  "label": "NVIDIA Technical Blog: NVIDIA Jetson Orin Nano Developer Kit gets a \"Super\" boost",
-  "publisher": "developer.nvidia.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "Llama 3.2 3B 27.7 and 43.07 tokens/s, original and Super",
-   "MAXN is selected with nvpmodel -m 2; no 25 W benchmark is given",
-   "memory 8 GB 128-bit LPDDR5, 102 GB/s (the post's text also says up from 65 GB/s, its table says 68)"
-  ],
-  "citedIn": [
-   "backend/app/engine.py"
-  ]
- },
- {
   "url": "https://yuvrajsingh.io/posts/jetson-nano-super-benchmark-non-reasoning/",
   "label": "Yuvraj Singh: Tiny LLM Benchmark, Jetson Orin Nano Super 8GB (May 29, 2026; third party)",
   "publisher": "yuvrajsingh.io",
@@ -255,35 +284,6 @@
   ],
   "citedIn": [
    "backend/app/engine.py"
-  ]
- },
- {
-  "url": "https://huggingface.co/mlc-ai/Llama-3.2-3B-Instruct-q4f16_1-MLC/tree/main",
-  "label": "Hugging Face, mlc-ai: Llama-3.2-3B-Instruct-q4f16_1-MLC file listing",
-  "publisher": "huggingface.co",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-19",
-  "supports": [
-   "58 params_shard files summing to 1,807,423,488 bytes (read through the repository's file-listing API)",
-   "mlc-chat-config.json: quantization q4f16_1",
-   "Not established: that NVIDIA's benchmark used these files"
-  ],
-  "citedIn": [
-   "backend/app/decode.py"
-  ]
- },
- {
-  "url": "https://huggingface.co/unsloth/Llama-3.2-3B-Instruct/resolve/main/config.json",
-  "label": "Hugging Face, unsloth mirror of Meta's Llama 3.2 3B Instruct: config.json",
-  "publisher": "huggingface.co",
-  "howRead": "mirror",
-  "dateAccessed": "2026-12-19",
-  "supports": [
-   "28 hidden layers, 24 attention heads, 8 key-value heads, head dimension 128, hidden size 3,072, vocabulary 128,256, tied word embeddings",
-   "Meta's own repository returned 401 (sign-in required), so the mirror was read"
-  ],
-  "citedIn": [
-   "backend/app/decode.py"
   ]
  }
 ]

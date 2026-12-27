@@ -138,6 +138,41 @@ and the page shows where and why the model lands below it. Derivation,
 checks and limits: [`MODEL.md`](MODEL.md). Tests: `tests/test_protection.py`
 and `twinkit/tests/test_durability.py`.
 
+## Mirroring, neighborhoods and outages that end (DCI-008, 2026-12-26)
+
+A second card on `#protection`, from its own route (`GET /api/durability`
+for the default pool, `POST` for any other), so `/api/protection` answers as
+before. Three views of the same pool and chain:
+
+- **Mirroring**, 2x to 8x, priced as `k` copies on `k` nodes. 3x survives the
+  same failures as +2n and matches it with no unreadable sectors; with the
+  datasheet ceiling it does better, because its reprotect reads one copy.
+- **Neighborhoods**, OneFS's failure domains inside a node pool, by the sizing
+  rules a Dell engineer's blog states (stand-alone F-series split at 40
+  nodes; chassis H- and A-series at 20, and into four of ten at 40). Each is
+  priced on its own and the pool loses data if any one does. The table shows
+  only on a pool that splits; below that nothing changes. A chassis
+  failure is described, not priced.
+- **Node outages that end.** The explorer treats every node failure as
+  permanent; here only a share (10 %, an estimate) needs a rebuild and the
+  rest end after a set time (24 h, an estimate) with the node and its data
+  back (`twinkit.durability.node_chain_transient`). Shown beside the
+  permanent-only answer, never in its place. Dell's default +2d:1n moves from
+  about 9 to 800 years to about 90 to 8,000: Dell's stated aim of 5,000+ years
+  falls inside the bracket only here, and only at the "no unreadable
+  sectors" end.
+
+Sources, read 2026-12-26: Nick Trimbee's blog (a Dell engineer's own site, not
+a Dell page): http://www.unstructureddatatips.com/onefs-protection-overhead/,
+http://www.unstructureddatatips.com/onefs-neighborhoods/,
+http://www.unstructureddatatips.com/powerscale-h-and-a-series-journal-mirroring-and-hardware-resilience/
+and http://www.unstructureddatatips.com/onefs-flexprotect/. Dell's own pages
+returned 403 today and were not re-read. Derivation, checks and limits:
+[`MODEL.md`](MODEL.md), "Mirroring, neighborhoods and outages that end", and
+[`spec_durability.md`](spec_durability.md). Tests:
+`tests/test_durability_views.py`, `twinkit/tests/test_durability.py`;
+second implementation `tools/onefs_durability_check.py`.
+
 ## File size (TI-134)
 
 The same page shows what one file of a chosen size costs on disk, without

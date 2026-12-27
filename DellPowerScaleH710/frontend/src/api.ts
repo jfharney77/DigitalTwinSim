@@ -8,6 +8,7 @@ import type {
   ScenarioInfo,
   UseCase,
   VibrationResponse,
+  BacktestResponse,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -62,6 +63,13 @@ export async function fetchVibration(drive: string, forcing: number): Promise<Vi
 export async function fetchDriveHealth(afr: string): Promise<DriveHealthResponse> {
   const r = await apiFetch(`${BASE}/drive-health?afr=${afr}`);
   if (!r.ok) throw new Error(`drive-health ${r.status}`);
+  return r.json();
+}
+
+// DCI-268's backtest on one quarter of Backblaze's data; numbers and short labels.
+export async function fetchDriveBacktest(): Promise<BacktestResponse> {
+  const r = await apiFetch(`${BASE}/drive-health/backtest`);
+  if (!r.ok) throw new Error(`drive-health/backtest ${r.status}`);
   return r.json();
 }
 

@@ -173,6 +173,26 @@
       }
     },
     {
+      "hash": "#scenario=gray-link&phase=degrade",
+      "name": "fabric-scenario-gray-link-margin-forecast",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".forecast-panel",
+        ".forecast-chart",
+        ".forecast-lanes"
+      ],
+      "text": [
+        "Margin forecast",
+        "+0.50 dB",
+        "10.0 days",
+        "day 6, at +1.20 dB",
+        "zero on every day",
+        "200 Gb/s PAM4, RS(544,514) alone (in use)",
+        "4.85e−3"
+      ]
+    },
+    {
       "hash": "#scenario=pause-storm",
       "name": "fabric-scenario-pause-storm",
       "svg": true,

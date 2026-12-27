@@ -317,3 +317,24 @@ export interface ThermalResponse {
   unknown: string;
   conservative: string;
 }
+
+// --- the graded lab (DCI-289) ---------------------------------------------------
+
+export interface Explain {
+  id: string;
+  title: string;
+  equation: string;
+  explanation: string;
+}
+
+// The reach panel's inputs as one body: backend LatencyLabInputs.
+export interface LatencyLabInputs {
+  distanceKm: number;
+  fps: number;
+  inputMs: number;
+  renderMs: number;
+  encodeMs: number;
+  decodeMs: number;
+  jitterMs: number;
+  routeFactor: number;
+}

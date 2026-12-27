@@ -26,7 +26,7 @@
  },
  {
   "url": "https://blog.viavisolutions.com/?p=1466",
-  "label": "VIAVI Solutions blog, When a speck of dust looms as large as an iceberg (connector contamination called the single greatest cause of fibre-related failure; a vendor of inspection tools)",
+  "label": "VIAVI, a maker of fibre inspection tools, on connector contamination",
   "publisher": "blog.viavisolutions.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-12",
@@ -122,7 +122,7 @@
  },
  {
   "url": "https://networking-docs.nvidia.com/mftswum/4.37.0/mlxlink-utility",
-  "label": "NVIDIA Firmware Tools documentation, mlxlink utility",
+  "label": "NVIDIA Firmware Tools, mlxlink (counters, BER, loopback modes)",
   "publisher": "networking-docs.nvidia.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-12",
@@ -136,7 +136,7 @@
  },
  {
   "url": "https://networking-docs.nvidia.com/nvosinfinibandum/25.03.1014/link-diagnostic-commands",
-  "label": "NVIDIA NVOS user manual for InfiniBand switches, Link Diagnostic Commands",
+  "label": "NVIDIA NVOS user manual for InfiniBand switches, Link Diagnostic Commands (a status code per interface)",
   "publisher": "networking-docs.nvidia.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-12",
@@ -171,7 +171,7 @@
  },
  {
   "url": "https://networking-docs.nvidia.com/xdrswitcheshw/1.6/cable-installation",
-  "label": "NVIDIA XDR switch manual v1.6, Cable Installation (Q3450 MPO connectors)",
+  "label": "NVIDIA XDR switch manual v1.6, Cable Installation (the Q3450's 144 MPO connectors and 144 ports)",
   "publisher": "networking-docs.nvidia.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-12",
@@ -220,7 +220,7 @@
  },
  {
   "url": "https://networking-docs.nvidia.com/xdrswitcheshw/1.6/led-notifications",
-  "label": "NVIDIA XDR switch manual v1.6, LED Notifications",
+  "label": "NVIDIA XDR switch manual v1.6, LED Notifications (port LEDs)",
   "publisher": "networking-docs.nvidia.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-12",
@@ -336,7 +336,7 @@
  },
  {
   "url": "https://www.cisco.com/c/en/us/support/docs/optical/synchronous-digital-hierarchy-sdh/51834-cleanfiber2.html",
-  "label": "Cisco, Inspection and Cleaning Procedures for Fiber-Optic Connections",
+  "label": "Cisco, inspection and cleaning of fibre-optic connections",
   "publisher": "cisco.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-12",

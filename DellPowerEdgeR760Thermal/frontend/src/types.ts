@@ -62,7 +62,8 @@ export interface Environment {
   supplyRatio?: number;
   leakAreaM2?: number;
   // The room and one loss of cooling (DCI-283). Absent: no room. Read by
-  // POST /api/ridethrough only; the engine ignores it.
+  // POST /api/ridethrough, and by the engine only in a run with a
+  // "cooling-stop" event (its sizes and onUps; the events give the times).
   room?: RoomSettings | null;
 }
 
@@ -90,7 +91,9 @@ export type EventAction =
   | "set-blocked-intake"
   | "set-supply-ratio"
   | "set-leak-area"
-  | "set-power-cap";
+  | "set-power-cap"
+  | "cooling-stop"
+  | "cooling-start";
 
 export interface SimEvent {
   atS: number;
@@ -171,6 +174,14 @@ export interface SimState {
   aisleSupplyM3S?: number;
   aisleServerM3S?: number;
   aisleBistable?: boolean;
+  // Present only on a run with a cooling-stop event (DCI-283).
+  roomAirC?: number;
+  metalC?: number;
+  coilWaterC?: number;
+  loopWaterC?: number;
+  cooling?: "running" | "stopped" | "restarted";
+  coolingOnUps?: OnUps;
+  rideThroughS?: number | null;
 }
 
 export interface LogEntry {

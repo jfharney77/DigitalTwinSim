@@ -55,6 +55,8 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from twinkit import air
+
 from .leveling import L
 from .models import (
     BuildState,
@@ -67,7 +69,7 @@ from .models import (
 )
 
 # --- Air (the twin's one physics line) ---------------------------------------
-RHO_AIR = 1.2          # kg/m^3, air near sea level and room temperature
+RHO_AIR = air.CONSTANT_DENSITY  # 1.2 kg/m^3, air near sea level and room temperature
 CP_AIR = 1005.0        # J/(kg K)
 RHO_CP = RHO_AIR * CP_AIR   # 1206 J/(m^3 K)
 M3S_PER_CFM = 0.0004719474  # 1 cubic foot per minute in m^3/s

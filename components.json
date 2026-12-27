@@ -1616,7 +1616,7 @@
       "traceEndpoint": "/api/fabric",
       "aliases": [],
       "decision": null,
-      "spec": "DellPowerSwitchSN6000/spec_spray_reorder.md",
+      "spec": "DellPowerSwitchSN6000/spec_lane_200g.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerSwitchSN6000/frontend/public/thumb.svg"

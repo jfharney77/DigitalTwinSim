@@ -53,6 +53,7 @@ BudgetPhase = Literal[
     "ramp",       # the graphics card climbs to its full board power
     "peak",       # CPU turbo and GPU full power at once: least headroom
     "sustained",  # hours of rendering at a continuous load
+    "surge",      # only in ?scenario=surge: the card's 20 ms surge (DCI-273)
     "done",       # the job ends and the draw falls back to idle
 ]
 
@@ -189,6 +190,14 @@ class BudgetResponse(CamelModel):
     # (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+
+
+class Scenario(CamelModel):
+    """One selectable trace (``GET /api/scenarios``)."""
+
+    id: str
+    name: str
+    summary: str
 
 
 class CatalogOption(CamelModel):
@@ -485,4 +494,99 @@ class SpikesResponse(CamelModel):
     droop_limit_volts: float
     droop: list[DroopRow]
     estimates: list[SpikeEstimate]
+    notes: str
+
+
+# --- the Pro Precision 7 T1 (DCI-297) ---------------------------------------------
+
+
+class T1Cell(CamelModel):
+    """One build's ledger at one rest-of-machine figure."""
+
+    rest_watts: int
+    # Rating less card less rest: what is left for the processor.
+    allowance_watts: int
+    # Turbo watts the allowance does not cover.
+    turbo_held_watts: int
+    # The allowance is under the processor's base power.
+    refused: bool
+    # The processor in the ledger: full turbo, or clamped when enforced.
+    cpu_peak_watts: int
+    dc_watts: int
+    headroom_watts: int
+    over_budget_watts: int
+
+
+class T1Row(CamelModel):
+    supply_id: str
+    supply_name: str
+    rating_watts: int
+    card_id: str
+    card_name: str
+    card_watts: int
+    coming_soon: bool
+    cells: list[T1Cell]
+
+
+class T1Preset(CamelModel):
+    id: str
+    name: str
+    supply_name: str
+    cpu_name: str
+    cpu_base_watts: int
+    # None, with ``cell``, where Intel's maximum turbo was not read.
+    cpu_turbo_watts: int | None
+    card_name: str
+    allowance_watts: int
+    cell: T1Cell | None
+
+
+class T1Comparison(CamelModel):
+    machine: str
+    supply_name: str
+    rating_watts: int
+    cpu_name: str
+    card_name: str
+    cell: T1Cell
+
+
+class T1Efficiency(CamelModel):
+    """Bronze against Platinum at one DC load, on the 80 PLUS minimums."""
+
+    dc_watts: int
+    platinum_load_percent: float
+    platinum_efficiency_percent: float
+    platinum_wall_watts: float
+    bronze_load_percent: float
+    bronze_efficiency_percent: float
+    bronze_wall_watts: float
+    difference_watts: float
+    hours_per_year: int
+    kwh_per_year: float
+
+
+class T1Fact(CamelModel):
+    label: str
+    value: str
+    source: str
+    url: str
+    estimated: bool = False
+
+
+class T1Response(CamelModel):
+    title: str
+    intro: str
+    # False: the turbo is reported. True: clamped to the allowance (opt-in).
+    enforce: bool
+    rule: str
+    cpu_name: str
+    cpu_base_watts: int
+    cpu_turbo_watts: int
+    rests_watts: list[int]
+    rows: list[T1Row]
+    presets: list[T1Preset]
+    comparison: T1Comparison
+    efficiency: T1Efficiency
+    facts: list[T1Fact]
+    not_published: list[str]
     notes: str

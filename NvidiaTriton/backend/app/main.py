@@ -270,6 +270,46 @@ def get_prefill(level: int = Level) -> PrefillResponse:
     return leveled(_prefill(), level)
 
 
+# --- The prefill lab and the utilisation control (DCI-303) -------------------
+# app/prefill_lab.py prices one reader-chosen configuration (mode, prompt,
+# slots, chunk, split pool, mu) on the same roofline. A prefill configuration
+# is not a batching Scenario, so the lab has routes of its own and
+# GET /api/labs and GET /api/explain are byte-identical. Reference solutions
+# are never served.
+from .models import PrefillAttempt, PrefillOutcome  # noqa: E402
+from .prefill_lab import EXPLAINS as PREFILL_EXPLAINS  # noqa: E402
+from .prefill_lab import LABS as PREFILL_LABS  # noqa: E402
+from .prefill_lab import LABS_BY_ID as PREFILL_LABS_BY_ID  # noqa: E402
+from .prefill_lab import grade_attempt, outcome  # noqa: E402
+
+
+@app.post("/api/prefill/attempt", response_model=PrefillOutcome)
+def post_prefill_attempt(attempt: PrefillAttempt) -> PrefillOutcome:
+    """One configuration at full decode load: token gaps, requests per GPU
+    and time to first token. Estimates."""
+    return outcome(attempt)
+
+
+@app.get("/api/prefill/explain", response_model=list[Explain])
+def get_prefill_explain(level: int = Level) -> list[Explain]:
+    """The equations the prefill lab tests."""
+    return leveled_all(PREFILL_EXPLAINS, level)
+
+
+@app.get("/api/prefill/labs", response_model=list[Lab])
+def get_prefill_labs(level: int = Level) -> list[Lab]:
+    """The prefill lab: goal, criteria, hints and start configuration."""
+    return leveled_all(PREFILL_LABS, level)
+
+
+@app.post("/api/prefill/labs/{lab_id}/grade", response_model=LabResult)
+def post_prefill_lab_grade(lab_id: str, attempt: PrefillAttempt, level: int = Level) -> LabResult:
+    """Grade one prefill configuration against the lab."""
+    if lab_id not in PREFILL_LABS_BY_ID:
+        raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
+    return leveled(grade_attempt(lab_id, attempt), level)
+
+
 # --- Inputs of different shapes -----------------------------------------------
 # app/shapes.py runs the engine's scheduler over the trace's arrivals with a
 # shape on each request. Not a trace; ``GET /api/batch`` is untouched.

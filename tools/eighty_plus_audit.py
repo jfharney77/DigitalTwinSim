@@ -63,39 +63,6 @@ class Site(NamedTuple):
 
 #: Every typed curve, with the row its twin claims. (component, file, name)
 SITES: dict[tuple[str, str, str], Site] = {
-    ("PhysicsClient", "constants.py", "PSU_EFFICIENCY_CURVE"): Site(
-        "gold", "230v-internal", (),
-        "OPEN: labelled '80 Plus Gold-class approximation' with no input. "
-        "90 / 92 / 89 % is Gold only at 230 V EU; at 115 V it is Platinum "
-        "(Gold there is 87 / 90 / 87 %). The twin's other supplies are "
-        "labelled 115 V. Owner to choose the label or the curve; its 0 and "
-        "10 % points (80, 87 %) are estimates"),
-    ("PhysicsClient", "constants.py", "bronze"): Site(
-        "bronze", "115v-internal", (), "agrees (PSU_CLASS_CURVES, flat below 20 %)"),
-    ("PhysicsClient", "constants.py", "platinum"): Site(
-        "platinum", "115v-internal", (), "agrees (PSU_CLASS_CURVES, flat below 20 %)"),
-    ("PhysicsCompute", "constants.py", "PSU_EFFICIENCY_CURVE"): Site(
-        "titanium", "230v-redundant", (1.00,),
-        "OPEN: labelled 'Titanium-class approximation'. 94 % at full load is "
-        "above every Titanium minimum (91 % redundant and 230 V EU, 90 % at "
-        "115 V) and the twin gives no reason. Dropping to 91 % moves wall "
-        "power about 3 % at full load; owner to choose"),
-    ("PhysicsXR", "constants.py", "PSU_EFFICIENCY_CURVE"): Site(
-        "titanium", "230v-redundant", (1.00,),
-        "OPEN: as PhysicsCompute: 94 % at full load against a 91 % minimum, "
-        "no reason given"),
-    ("DellPowerEdgeT160", "engine.py", "300 W"): Site(
-        "bronze", "115v-internal", (),
-        "agrees: Dell's Table 27 (115 V) for the 300 W Bronze unit, in percent"),
-    ("DellPowerEdgeT160", "engine.py", "500 W"): Site(
-        "platinum", "115v-internal", (),
-        "agrees: Dell's Table 27 (115 V) for the 500 W Platinum unit, in percent"),
-    ("DellProMaxSlim", "engine.py", "_CURVE"): Site(
-        "platinum", "115v-internal", (),
-        "agrees at 20 / 50 / 100 %; 0, 5 and 10 % (70, 78, 85 %) are estimates"),
-    ("DellProMaxSlim", "engine.py", "_BRONZE_CURVE"): Site(
-        "bronze", "115v-internal", (),
-        "agrees at 20 / 50 / 100 %; 0, 5 and 10 % (62, 70, 77 %) are estimates"),
     ("DellPowerEdgeR860", "supplies.py", "_PLATINUM"): Site(
         "platinum", "230v-redundant", (0.20, 1.00),
         "agrees: Dell's own efficiency targets (R860 Technical Guide A05, "
@@ -114,6 +81,30 @@ SITES: dict[tuple[str, str, str], Site] = {
         "platinum", "115v-internal", (), "agrees (EIGHTY_PLUS_115V, percent; DCI-333)"),
     ("twinkit", "psu.py", "titanium"): Site(
         "titanium", "115v-internal", (), "agrees (EIGHTY_PLUS_115V, percent; DCI-333)"),
+}
+
+
+#: Curves that read the table (``SupplyCurve(...)``) but whose label is still
+#: the owner's to settle (DCI-275, 2026-12-26). Each moved with its served
+#: numbers unchanged; the grade and input here must be the declaration's.
+OPEN_DECLARED: dict[tuple[str, str, str], Site] = {
+    ("PhysicsClient", "constants.py", "PSU_SUPPLY"): Site(
+        "gold", "230v-internal", (),
+        "OPEN: labelled '80 Plus Gold-class approximation' with no input. "
+        "90 / 92 / 89 % is Gold only at 230 V EU; at 115 V it is Platinum "
+        "(Gold there is 87 / 90 / 87 %). The twin's other supplies are "
+        "labelled 115 V. Owner to choose the label or the curve; its 0 and "
+        "10 % points (80, 87 %) are estimates"),
+    ("PhysicsCompute", "constants.py", "PSU_SUPPLY"): Site(
+        "titanium", "230v-redundant", (1.00,),
+        "OPEN: labelled 'Titanium-class approximation'. 94 % at full load is "
+        "above every Titanium minimum (91 % redundant and 230 V EU, 90 % at "
+        "115 V) with no source; it sits in above_minimum. PSU_CERTIFIED_CURVE "
+        "(91 %) is opt-in; owner to choose the default"),
+    ("PhysicsXR", "constants.py", "PSU_SUPPLY"): Site(
+        "titanium", "230v-redundant", (1.00,),
+        "OPEN: as PhysicsCompute: 94 % at full load against a 91 % minimum, "
+        "no source; PSU_CERTIFIED_CURVE (91 %) is opt-in"),
 }
 
 
@@ -257,6 +248,75 @@ def audit(repo: Path = REPO) -> list[Finding]:
     return out
 
 
+class Declared(NamedTuple):
+    component: str
+    file: str
+    line: int
+    name: str
+    grade: str
+    input: str
+    above_minimum: tuple[float, ...]
+
+
+def _str_kw(call: ast.Call, key: str) -> str:
+    for kw in call.keywords:
+        if kw.arg == key and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
+            return kw.value.value
+    return ""
+
+
+def scan_declarations(source: str, component: str = "", file: str = "") -> list[Declared]:
+    """Every ``NAME = ...SupplyCurve(grade=..., input=..., ...)`` in ``source``."""
+    out = []
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, ast.Assign) or not isinstance(node.value, ast.Call):
+            continue
+        func = node.value.func
+        fname = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+        if fname != "SupplyCurve":
+            continue
+        above: tuple[float, ...] = ()
+        for kw in node.value.keywords:
+            if kw.arg == "above_minimum" and isinstance(kw.value, (ast.Tuple, ast.List)):
+                above = tuple(x for x in (_num(e.elts[0]) for e in kw.value.elts
+                                          if isinstance(e, (ast.Tuple, ast.List)) and e.elts)
+                              if x is not None)
+        for target in node.targets:
+            if isinstance(target, ast.Name):
+                out.append(Declared(component, file, node.lineno, target.id,
+                                    _str_kw(node.value, "grade"), _str_kw(node.value, "input"),
+                                    above))
+    return out
+
+
+def declarations(repo: Path = REPO) -> list[Declared]:
+    out: list[Declared] = []
+    for component, path in app_files(repo):
+        try:
+            source = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if "SupplyCurve" in source:
+            out.extend(scan_declarations(source, component, path.name))
+    return out
+
+
+def declared_errors(found: list[Declared]) -> list[str]:
+    """An open entry whose declaration is gone or claims another row."""
+    have = {(d.component, d.file, d.name): d for d in found}
+    wrong = []
+    for key, site in OPEN_DECLARED.items():
+        d = have.get(key)
+        if d is None:
+            wrong.append(f"{'/'.join(key)}: listed in OPEN_DECLARED but no such SupplyCurve; "
+                         f"drop the entry once the owner has settled it")
+        elif (d.grade, d.input, d.above_minimum) != (site.grade, site.input, site.above_minimum):
+            wrong.append(f"{'/'.join(key)}: declares {d.grade} at {d.input}, above minimum "
+                         f"{d.above_minimum}; OPEN_DECLARED says {site.grade} at {site.input}, "
+                         f"{site.above_minimum}")
+    return wrong
+
+
 def readers(repo: Path = REPO) -> list[tuple[str, str]]:
     """(component, file) for each backend module that reads the shared table."""
     out = []
@@ -278,6 +338,12 @@ def open_items(found: list[Finding]) -> list[Finding]:
     return [f for f in found if f.site and f.site.note.startswith("OPEN")]
 
 
+def open_declared(found: list[Declared]) -> list[tuple[Declared, Site]]:
+    """Curves that read the table but carry a label the owner has to settle."""
+    return [(d, OPEN_DECLARED[(d.component, d.file, d.name)]) for d in found
+            if (d.component, d.file, d.name) in OPEN_DECLARED]
+
+
 def _show(points: tuple[tuple[float, float], ...]) -> str:
     return "  ".join(f"{x:.0%}:{y * 100:g}" for x, y in points)
 
@@ -290,6 +356,8 @@ def main(argv: list[str] | None = None) -> int:
 
     found = audit()
     bad = errors(found)
+    declared = declarations()
+    stale = declared_errors(declared)
     if not args.check:
         print(f"80 PLUS table: {ep.SOURCE.url} ({ep.SOURCE.read})\n")
         print(f"{len(found)} efficiency curves typed into backends, not yet reading the table:\n")
@@ -305,14 +373,22 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n{len(reads)} backend modules read the table:")
         for component, file in reads:
             print(f"  {component}/{file}")
-        waiting = open_items(found)
-        print(f"\n{len(waiting)} curves have a label the owner has to settle.")
+        waiting = open_items(found) + [d for d, _ in open_declared(declared)]
+        print(f"\n{len(waiting)} curves have a label the owner has to settle:")
+        for f in open_items(found):
+            print(f"  {f.component}/{f.file}:{f.line}  {f.name} (typed)")
+        for d, site in open_declared(declared):
+            print(f"  {d.component}/{d.file}:{d.line}  {d.name} ({d.grade} at {d.input})")
+            print(f"      {site.note}")
     for f in bad:
         for sentence in f.wrong:
             print(f"ERROR {f.component}/{f.file}:{f.line} {f.name}: {sentence}", file=sys.stderr)
-    if args.check and not bad:
-        print(f"80 PLUS curves: {len(found)} typed, every one registered and equal to its row")
-    return 1 if args.check and bad else 0
+    for sentence in stale:
+        print(f"ERROR {sentence}", file=sys.stderr)
+    if args.check and not bad and not stale:
+        print(f"80 PLUS curves: {len(found)} typed, every one registered and equal to its row; "
+              f"{len(declared)} declared with SupplyCurve, {len(OPEN_DECLARED)} of them open")
+    return 1 if args.check and (bad or stale) else 0
 
 
 if __name__ == "__main__":

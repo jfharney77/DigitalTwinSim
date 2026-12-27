@@ -91,6 +91,34 @@ export interface JoinState {
 export interface JoinResponse {
   trace: JoinState[];
   viz?: Viz | null;
+  // Only on ?scenario=paced-copy (DCI-314).
+  scenario?: ScenarioInfo;
+  pace?: PacedPlan;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  basis: string;
+  sources: SourceLink[];
+}
+
+// The pace the paced-copy scenario runs at: the pace model's estimates.
+export interface PacedPlan {
+  copySharePct: number;
+  capPct: number;
+  floorPct: number;
+  priorHostsIopsThousands: number;
+  copyRateMbPerS: number;
+  movedTb: number;
+  reduction: number;
+  copySeconds: number;
+  copyHours: number;
+  copyEndSeconds: number;
+  defaultCopyHours: number;
+  shiftSeconds: number;
 }
 
 export interface CatalogOption {

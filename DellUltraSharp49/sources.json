@@ -1,24 +1,5 @@
 [
  {
-  "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-49-curved-usbc-monitor-u4924dw-1245cm49-black-/u4924dw_monitor/-",
-  "label": "Dell US product page, U4924DW (ports, power, price; read 2026-12-18)",
-  "publisher": "dell.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-18",
-  "supports": [
-   "$1,499.99 with Add to Cart; 49-inch, 5120 x 1440 at 60 Hz, IPS Black, 1.07 Billion Colors, 350 nit, 2,000:1, 3800R",
-   "USB Type-C upstream (video and data), Alternate mode with DisplayPort 1.4, Power Delivery up to 90 W; a second USB-C upstream port, data only, 10 Gbps",
-   "1 x DP 1.4, 2 x HDMI 2.1, 1 x RJ45 2.5G, seven 10 Gbps downstream USB ports, KVM switch, 2 x 9 W speakers",
-   "Operating 45 W, standby 300 mW; pixel pitch 0.23240 mm (the guide says 0.234 mm)",
-   "Daisy chaining requires Thunderbolt connectivity; the page does not mention Display Stream Compression or USB-C Prioritization",
-   "Weight without stand and cables 26.79 lb (12.15 kg); with stand 35.93 lb in the table and '5.93 lb (16.30 kg)' in the text; VESA 100 x 100 and 200 x 100 (twinkit/mount.py)"
-  ],
-  "citedIn": [
-   "backend/app/anatomy.py",
-   "backend/app/catalog.py"
-  ]
- },
- {
   "url": "https://inquirecontent2.ingrammicro.com/User-Manual/1076865967.pdf",
   "label": "Dell U4924DW User's Guide, Rev. A00, distributor's copy (timings p. 20, bandwidth tables pp. 31-32, menu p. 71)",
   "publisher": "ingrammicro.com (Dell's document, hosted by a distributor)",
@@ -33,7 +14,6 @@
    "No mention of Display Stream Compression, and no stated factory setting for USB-C Prioritization"
   ],
   "citedIn": [
-   "backend/app/anatomy.py",
    "backend/app/catalog.py"
   ]
  },
@@ -48,7 +28,6 @@
    "up to 5.4 Gbps per lane on DisplayPort 1.2a and 8.1 Gbps per lane on DisplayPort 1.3"
   ],
   "citedIn": [
-   "backend/app/anatomy.py",
    "backend/app/catalog.py"
   ]
  },
@@ -62,7 +41,24 @@
    "four lanes at 8.1 Gbps a lane, 32.4 Gbps; DisplayPort 1.4 is the first to use Display Stream Compression"
   ],
   "citedIn": [
-   "backend/app/anatomy.py",
+   "backend/app/catalog.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-49-curved-usbc-monitor-u4924dw-1245cm49-black-/u4924dw_monitor/-",
+  "label": "Dell US product page, U4924DW (ports, power, price; read 2026-12-18)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "$1,499.99 with Add to Cart; 49-inch, 5120 x 1440 at 60 Hz, IPS Black, 1.07 Billion Colors, 350 nit, 2,000:1, 3800R",
+   "USB Type-C upstream (video and data), Alternate mode with DisplayPort 1.4, Power Delivery up to 90 W; a second USB-C upstream port, data only, 10 Gbps",
+   "1 x DP 1.4, 2 x HDMI 2.1, 1 x RJ45 2.5G, seven 10 Gbps downstream USB ports, KVM switch, 2 x 9 W speakers",
+   "Operating 45 W, standby 300 mW; pixel pitch 0.23240 mm (the guide says 0.234 mm)",
+   "Daisy chaining requires Thunderbolt connectivity; the page does not mention Display Stream Compression or USB-C Prioritization",
+   "Weight without stand and cables 26.79 lb (12.15 kg); with stand 35.93 lb in the table and '5.93 lb (16.30 kg)' in the text; VESA 100 x 100 and 200 x 100 (twinkit/mount.py)"
+  ],
+  "citedIn": [
    "backend/app/catalog.py"
   ]
  }

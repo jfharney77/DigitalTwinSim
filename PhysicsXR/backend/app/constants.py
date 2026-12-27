@@ -14,6 +14,8 @@ derates, and the brownout electrical limits are estimates and say so.
 
 from __future__ import annotations
 
+from twinkit import air, eightyplus
+
 from .models import Constant
 
 CONSTANTS: dict[str, Constant] = {
@@ -325,13 +327,16 @@ CONSTANTS: dict[str, Constant] = {
         source="specific heat of air — physical constant", estimated=False,
         blurb="Specific heat capacity of air at constant pressure.",
     ),
+    # The constant-mode figures live in twinkit.air (DCI-320); the served
+    # values are unchanged. Environment.air_model = "ideal-gas" uses
+    # air.density(altitude, inlet) instead.
     "air_density_sl": Constant(
-        value=1.2, unit="kg/m³",
+        value=air.CONSTANT_DENSITY, unit="kg/m³",
         source="air density at sea level, ~20 °C — physical constant", estimated=False,
         blurb="Air density at sea level.",
     ),
     "altitude_density_per_km": Constant(
-        value=0.09, unit="fraction/1000 m",
+        value=air.CONSTANT_LAPSE_PER_KM, unit="fraction/1000 m",
         source="≈9% density loss per 1000 m — standard atmosphere approx.",
         estimated=False,
         blurb="Air-density derate per 1000 m of altitude.",
@@ -496,13 +501,27 @@ CONSTANTS: dict[str, Constant] = {
 # Titanium-class approximation (an estimate — Dell's 1800 W XR unit is
 # Titanium, its 1400 W AC unit Platinum); linear interpolation between points, flat
 # beyond the ends.
-PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = [
-    (0.0, 0.85),
-    (0.10, 0.90),
-    (0.20, 0.94),
-    (0.50, 0.96),
-    (1.00, 0.94),
-]
+# The 10/20/50/100% points are read from twinkit's 80 PLUS table (DCI-275),
+# row Titanium, 230 V internal redundant; the list is the same five points as
+# before. 94 % at full load is above that row's 91 % minimum and has no
+# source, so it sits in above_minimum, marked open for the owner.
+PSU_SUPPLY = eightyplus.SupplyCurve(
+    grade="titanium", input="230v-redundant",
+    light_load=((0.0, 0.85),),
+    light_load_source="estimate: Titanium certifies nothing below 10 % load",
+    light_load_estimated=True,
+    above_minimum=((1.00, 0.94),),
+    above_minimum_reason=(
+        "OPEN (DCI-275), no source: the twin's earlier figure, kept so its "
+        "served numbers do not move. Titanium's certified minimum at full load "
+        "is 91 %; PSU_CERTIFIED_CURVE is that curve, opt-in. The owner decides"
+    ),
+)
+PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = eightyplus.points(PSU_SUPPLY)
+#: Opt-in (DCI-275): the same supply at its certificate, 91 % at full load.
+#: No route serves it: ``engine.psu_efficiency(x, PSU_CERTIFIED_CURVE)``.
+PSU_CERTIFIED_CURVE: list[tuple[float, float]] = eightyplus.points(
+    PSU_SUPPLY._replace(above_minimum=(), above_minimum_reason=""))
 
 PSU_CURVE_SOURCE = "estimate — Titanium-class approximation"
 

@@ -80,6 +80,11 @@ done
 (cd "$REPO" && SITE_URL="http://127.0.0.1:$PORT" node e2e/crossrefs.check.mjs) \
   && results+=("crossrefs pass") || { results+=("crossrefs FAIL"); fails=$((fails+1)); }
 
+# The R740 to R770 layouts: one scale in all four plans, every part pickable by
+# keyboard, sizes in mm and inches with their basis, no sideways scroll.
+(cd "$REPO" && SITE_URL="http://127.0.0.1:$PORT" node e2e/server_layouts.check.mjs) \
+  && results+=("server layouts pass") || { results+=("server layouts FAIL"); fails=$((fails+1)); }
+
 # The course, clicked through: every module page, every lab stop, the Labs
 # track and the capstone's coupled chain, hosted and with no backend.
 (cd "$REPO" && SITE_URL="http://127.0.0.1:$PORT" node e2e/learn_clickthrough.check.mjs) \

@@ -31,8 +31,8 @@
    "TI-089: DTD is an OS-resident application checking against off-host references; text extracted locally shows no mention of nonce or replay"
   ],
   "citedIn": [
-   "backend/app/challenge.py",
-   "README.md"
+   "README.md",
+   "backend/app/challenge.py"
   ]
  },
  {
@@ -185,8 +185,8 @@
    "TI-089: the command line accepts a nonce (-noncestring, -noncefile); how it is used is not stated in the excerpt"
   ],
   "citedIn": [
-   "backend/app/challenge.py",
-   "README.md"
+   "README.md",
+   "backend/app/challenge.py"
   ]
  },
  {

@@ -120,6 +120,38 @@ def sweep():
     return out
 
 
+def five_year_loss(t_in, rh_in, board_rise, u, rates):
+    """% of boards lost in five years by either metal, taken as independent,
+    for a server powered a share ``u`` of the time whose board air runs
+    ``board_rise`` kelvin over the inlet while powered."""
+    survive = 1.0
+    for metal, n in (("copper", N_COPPER), ("silver", N_SILVER)):
+        on = 1.0 / off_over_on(t_in, rh_in, board_rise, n=n)
+        rate = rates[metal] * duty(on, u)
+        if rate > 0:
+            survive *= 1.0 - life(rate, metal)[1] / 100.0
+    return 100.0 * (1.0 - survive)
+
+
+def break_even_fraction(t_in, rh_in, board_rise, rates, loss_pct=0.5):
+    """The smallest powered share of time that keeps the five-year loss at
+    ``loss_pct``, by golden-section narrowing (the loss falls with u).
+    DCI-288's lab, cold spare or running spare, turns on this number."""
+    lo, hi = 0.0, 1.0
+    if five_year_loss(t_in, rh_in, board_rise, 1.0, rates) > loss_pct:
+        return None
+    if five_year_loss(t_in, rh_in, board_rise, 0.0, rates) <= loss_pct:
+        return 0.0
+    r = (math.sqrt(5.0) - 1.0) / 2.0
+    while hi - lo > 1e-9:
+        mid = hi - r * (hi - lo)
+        if five_year_loss(t_in, rh_in, board_rise, mid, rates) > loss_pct:
+            lo = mid
+        else:
+            hi = mid
+    return hi
+
+
 def main(argv):
     print("\nBoard humidity from the inlet (no estimate but the rise)\n")
     print("| Inlet | Off | 5 K | 10 K | 15 K |\n|---|---|---|---|---|")

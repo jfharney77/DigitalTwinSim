@@ -393,3 +393,58 @@ class Explain(CamelModel):
     equation: str
     inputs: list[str]
     explanation: str
+
+
+# --- GET /api/response (DCI-313, app/response.py) --------------------------
+
+class ResponseCell(CamelModel):
+    """One grey-to-grey step in one overdrive setting, on the director
+    model's estimated VA cell. ``ms`` is the 10 to 90 % time; the percentages
+    are of the step."""
+
+    start: int
+    end: int
+    volts: float
+    ms: float | None
+    overshoot_percent: float
+    # Of the step still to go when the first 120 Hz frame ends.
+    residual_percent: float
+
+
+class ResponseMode(CamelModel):
+    key: Literal["normal", "fast", "extreme"]
+    label: str
+    # Dell's figure for the setting, as Dell words it.
+    dell_ms: float
+    dell_words: str
+    # Estimate: the fraction of the one-frame boost the setting applies.
+    strength: float
+    fastest_ms: float
+    median_ms: float
+    slowest_ms: float
+    # Steps on target (within 0.5 % of the step) when the first frame ends.
+    landed: int
+    # Dell's one number against the model's spread, worded for the panel.
+    summary: str
+    # The table as the panel prints it: rows by start grey, columns by end
+    # grey, each cell [time, share left after the first frame], "" for none.
+    rows: list[list[list[str]]]
+    cells: list[ResponseCell]
+
+
+class ResponseMatrix(CamelModel):
+    """``GET /api/response``: the va-34c class's grey-to-grey matrix in the
+    three response settings Dell lists. Estimates throughout."""
+
+    estimated: bool
+    model: PanelModel
+    title: str
+    note: str
+    limits: str
+    frame_hz: int
+    levels: list[int]
+    level_percent_of_white: list[float]
+    modes: list[ResponseMode]
+    caption: str
+    dell_source: str
+    sources: list[dict[str, str]]

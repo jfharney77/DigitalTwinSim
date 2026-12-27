@@ -103,7 +103,9 @@ export function PrefillPanel() {
               <th scope="col">Split, requests/s a GPU</th>
               <th scope="col">Cache to move (MB)</th>
               <th scope="col">Over 400 Gb/s (ms)</th>
-              <th scope="col">At a {target} ms target</th>
+              <th scope="col">
+                At a {target} ms target, {c.batch} sequences
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -128,6 +130,13 @@ export function PrefillPanel() {
         </table>
       </div>
       <p className="generate-strip-note">{data.finding}</p>
+      <p className="generate-strip-note prefill-rule-scope">
+        That rule keeps every decoding GPU at {c.batch} sequences. If you can run fewer, cut them
+        before you split: once the prompts set the step, a GPU with fewer sequences takes shorter
+        steps and still finishes as many requests a second, until memory time sets the step. In this
+        model that serves at least as many requests per GPU as any split pool at every length in the
+        table. The lab below lets you try it.
+      </p>
 
       <div
         className="generate-table-wrap"

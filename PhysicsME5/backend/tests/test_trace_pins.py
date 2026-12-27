@@ -110,6 +110,8 @@ PINS: dict[str, str] = {
     "guided:cache-failover": "3abf028d10793441",
     "guided:distributed-rebuild": "dae84e34fee340c2",
     "lab-gaming:close-the-window:allocate almost nothing": "b8660615e4eda8c1",
+    # New with DCI-278 (queue depth), pinned when added.
+    "lab-gaming:close-the-window:deep drive queues on the 20 TB drives": "bd25c2cd2ce7b31f",
     "lab-gaming:smallest-read-cache:a cache over Dell's 4 TB": "766c5c2ddc545c2e",
     "lab-gaming:smallest-read-cache:a hotter workload": "dec5369de3d126fe",
     "lab-gaming:smallest-read-cache:a second read-cache group": "8ef34845a18bee04",

@@ -77,6 +77,70 @@
       ]
     },
     {
+      "hash": "#scenario=paced-copy",
+      "name": "scenario-paced-copy",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-banner",
+        ".scenario-note",
+        ".pace-panel .pace-play input:checked"
+      ],
+      "text": [
+        "1 / 12",
+        "Playing: Copy paced from the service floor (estimate)",
+        "The copy takes 15% of the prior array and about 35.6 hours"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=paced-copy&step=6",
+      "name": "scenario-paced-copy-first-hour",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".floor-strip-tick",
+        ".bay-gauge-elite[data-pct='3'] .bay-fill"
+      ],
+      "text": [
+        "7 / 12",
+        "The copy starts at the chosen pace",
+        "215K",
+        "35.6 hours"
+      ]
+    },
+    {
+      "hash": "#scenario=paced-copy&share=8&step=7",
+      "name": "scenario-paced-copy-gentler",
+      "svg": true,
+      "visible": [
+        ".bay-gauge-elite[data-pct='66'] .bay-fill"
+      ],
+      "text": [
+        "8 / 12",
+        "Two thirds of the volumes have moved",
+        "276K",
+        "The copy takes 8% of the prior array and about 66.7 hours"
+      ]
+    },
+    {
+      "hash": "#scenario=paced-copy&phase=cutover",
+      "name": "scenario-paced-copy-cutover",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "10 / 12",
+        "t+35.8h"
+      ]
+    },
+    {
       "hash": "#step=5",
       "name": "join-step-before-copy",
       "svg": true,

@@ -1,6 +1,7 @@
 {
   "params": {
     "tau_ms": ["1", "2", "5"],
-    "transition": ["full"]
+    "transition": ["full"],
+    "step": ["63-127", "0-255", "255-0"]
   }
 }

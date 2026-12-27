@@ -305,5 +305,9 @@ breaks first as the interval shortens.
   the defaults once and works the sliders with `src/telemetry.ts`, which
   `test/telemetry.test.ts` runs against a fixture that
   `tests/test_telemetry.py` keeps equal to the backend.
-- The tour has no telemetry step: it is at its nine-step limit. The panel
-  links the wear scenario instead.
+- The tour's beat `how-often-to-listen` (added 2026-12-26) follows the
+  signature step on the same trace step and points from the wear scenario's
+  daily records to the streaming interval, with the panel's own figures. The
+  tour's step cap in `tests/test_tour.py` went from nine to ten for it (5 min
+  4 s in all, inside the shared 2 to 6 minutes). The panel still links the
+  wear scenario.

@@ -237,5 +237,69 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "http://www.unstructureddatatips.com/onefs-protection-overhead/",
+  "label": "Nick Trimbee, OneFS Protection Overhead, 2021, updated 2026-01-13 (a Dell engineer's own blog, not a Dell page; read 2026-12-26)",
+  "publisher": "unstructureddatatips.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "'2x to 8x: Mirrored over 2 to 8 nodes, depending on configuration'",
+   "'OneFS also provides a variety of mirroring options ranging from 2x to 8x'",
+   "beyond its protection level OneFS 'will re-protect everything possible and report errors on the individual files affected'",
+   "a neighborhood is 'a fault domains within a node pool'"
+  ],
+  "citedIn": [
+   "MODEL.md",
+   "backend/app/durability_views.py"
+  ]
+ },
+ {
+  "url": "http://www.unstructureddatatips.com/onefs-neighborhoods/",
+  "label": "Nick Trimbee, OneFS Neighborhoods, 2022, updated 2026-09-17 (a Dell engineer's own blog, not a Dell page; read 2026-12-26)",
+  "publisher": "unstructureddatatips.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "each piece of data or metadata is 'fully contained within a single disk pool'",
+   "F-series neighborhood: smallest 3, ideal 20, maximum 39; split into two of twenty on the 40th node",
+   "H- and A-series (chassis) neighborhood: smallest 4, ideal 10, maximum 19; split on the 20th node",
+   "growth patterns '(39), (2, 20) .... (20, 39), (20, 20, 20)' and '(10, 10), (10, 11), (11, 11) .... (19, 20), (10, 10, 10, 10)'",
+   "from 20 nodes OneFS places partner nodes in different neighborhoods; at 40 each of a chassis's four nodes in a separate neighborhood"
+  ],
+  "citedIn": [
+   "MODEL.md",
+   "backend/app/durability_views.py"
+  ]
+ },
+ {
+  "url": "http://www.unstructureddatatips.com/powerscale-h-and-a-series-journal-mirroring-and-hardware-resilience/",
+  "label": "Nick Trimbee, PowerScale H and A-series Journal Mirroring and Hardware Resilience, 2025 (a Dell engineer's own blog, not a Dell page; read 2026-12-26)",
+  "publisher": "unstructureddatatips.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "after a persistent reset the node is rebooted; 'When back up again, the journal is marked as intact and no further repair action is needed'"
+  ],
+  "citedIn": [
+   "MODEL.md",
+   "backend/app/durability_views.py"
+  ]
+ },
+ {
+  "url": "http://www.unstructureddatatips.com/onefs-flexprotect/",
+  "label": "Nick Trimbee, OneFS FlexProtect, 2020, updated 2025-12-17 (a Dell engineer's own blog, not a Dell page; read 2026-12-26)",
+  "publisher": "unstructureddatatips.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "FlexProtect 'represents the Mean-Time-To-Repair (MTTR) of the cluster, which has an exponential impact on MTTDL'",
+   "a 'temporarily unavailable device' is treated apart from a smartfailed or dead device"
+  ],
+  "citedIn": [
+   "MODEL.md",
+   "backend/app/durability_views.py"
+  ]
  }
 ]

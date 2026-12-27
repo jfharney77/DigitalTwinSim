@@ -290,6 +290,37 @@ figures are dark-room ones), an off-axis seat, the speakers as a load in
 the trace. Embodied carbon uses the P3424WE datasheet, a 34-inch curved
 ultrawide and the nearest published class.
 
+## The S3425DW class's response matrix (DCI-313)
+
+`GET /api/response` (`backend/app/response.py`, pure) serves the 20
+grey-to-grey steps between greys 0, 63, 127, 191 and 255 for the `va-34c`
+class in the three response settings Dell lists ("5ms GTG", "3ms GTG (Fast)",
+"1ms GTG (Extreme Mode)"). The cell is the director model of
+`twinkit/lcresponse.py`, the same VA cell NvidiaGSync's `/api/lcresponse`
+serves. A setting is drawn as an overdrive strength: for the first 120 Hz
+frame the drive is the target's voltage plus 0, 0.5 or 1 of the boost that
+would land the step when the frame ends, then the target's voltage. The
+answers are stored in `backend/app/response_tables.py`, written by
+`python3 PhysicsDisplay/scripts/gen_response_tables.py` (`--check`). The panel
+under the monitor shows the table when the class is selected (`#scenario=lean-back`).
+The trace, the default scenario and the labs do not read it.
+
+What it shows (estimates): medians of 22.3, 13.5 and 6.1 ms; the fastest step
+is 1.40 ms in every setting against Dell's 5, 3 and 1 ms; half the boost leaves
+0 to 63 at 118 ms, because near threshold the slow growth comes after the
+frame; full strength lands 14 of 20 steps in the frame and none of the four
+falls into black (255 to 0 keeps 26% of its step).
+
+- **Sourced:** Dell's three setting names and figures, quoted from the S3425DW
+  page (read on 2026-12-19 and again on 2026-12-26); the ranges the cell's
+  constants sit in (Crystals 2013, SID 2025 P-265).
+- **Estimate:** every cell constant and the three strengths. Full strength
+  lands exactly, so it never overshoots; a real Extreme setting may.
+- **Not done:** no fit to a measured monitor; none's grey-to-grey table could be
+  read as numbers. NvidiaGSync's `GET /api/lcfit` checks the same solver against
+  a laboratory cell's. Tests: `tests/test_response.py` (a sample against
+  `twinkit` and against the independent `tools/lc_response_tables.py`).
+
 ## Sources
 
 - Dell U2723QE product page (25.9 W on-mode, 220 W max, 0.3 W standby,

@@ -45,9 +45,10 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8061`. Trace endpoint is
   `GET /api/budget` returning `BudgetResponse` (`trace` + `matrix` + `efficiencyCurve`). Pages: `/`
   (trace), `#anatomy`, `#components`, `#usecases`, `#tour`, `#tour/<stepId>`,
-  plus `#phase=<name>` / `#step=N` deep links.
+  plus `#phase=<name>` / `#step=N` deep links and `#scenario=surge`.
 
-Phases: `off → power → post → boot → idle → prepare → ramp → peak → sustained → done`.
+Phases: `off → power → post → boot → idle → prepare → ramp → peak → sustained → done`
+(the `surge` scenario adds `surge` before `done`).
 
 Key invariants (enforced in `backend/tests/`):
 
@@ -133,9 +134,32 @@ follow Intel's guide, and the panel says so. A sweep over nine settings, a
 spike-train check and a 12 V droop bound are below the chart.
 `tools/psu_trip_curve.py` is a second implementation that shares no code with
 the twin and steps the equations forward in time; `tests/test_spikes.py`
-compares the two. The trace, the matrix and the tour are unchanged.
+compares the two. The default trace, the matrix and the tour are unchanged.
 
-Tour: nine beats, 246 s, signature step `the-budget-holds` (pinned to the
+**The surge scenario** (DCI-273, 2026-12-26): `GET /api/budget?scenario=surge`
+(`app/surge.py`, listed by `GET /api/scenarios`, 404 for an unknown id,
+`#scenario=surge` in the UI) is the default trace with one more step: three
+hours in, the card holds 1.3 times its board power (780 W) for 20 ms, the DC
+load is 1,120 W, and the modelled protection reads 1,120 W against its 1,800 W
+trip point. The scenario ends with its own `done` step, because the lowest
+headroom is now 380 W. The tour beat `the-margin-has-a-time-axis` narrates it
+without a trace cursor, because the tour plays the default trace. It is the
+tour's tenth beat; `DellPowerStore/TOUR_PATTERN.md` aims for six to nine.
+
+**The Pro Precision 7 T1** (DCI-297, 2026-12-26): `GET /api/t1` (`app/t1.py`),
+a panel under the trip curve. Dell's 15-litre tower takes the same processors
+on a 260 W Bronze or 360 W Platinum supply (quoted, not re-read: Dell's pages
+list no supply). For the Core Ultra 9 285 the ledger gives the processor
+rating − card − rest: 270, 125, 170 and 25 W for the spec's four builds at a
+90 W rest, with 50 W shown beside it. By default the turbo is reported (the
+processor at 182 W, the shortfall as watts over the rating);
+`?enforce=true` is the opt-in that holds the turbo to the allowance, never
+below base power. That clamp is this twin's rule; Dell does not publish how
+the T1 limits its turbo. Bronze against Platinum at 150 W DC: 177.4 W against
+164.0 W at the wall on the 80 PLUS minimums. The same build row still exists
+in `PhysicsClient` (unchanged).
+
+Tour: ten beats, 270 s, signature step `the-budget-holds` (pinned to the
 `peak` trace step; the script's figures are checked against the engine).
 
 ## What is published and what is not
@@ -151,7 +175,18 @@ Tour: nine beats, 246 s, signature step `the-budget-holds` (pinned to the
 - Estimates in the spike panel: the protection's trip point and time constant,
   the first-order filter, and the 12 V capacitance other than the 3,300 µF
   Intel's guide tests with. Published and read there: Intel's excursion table,
-  the PCI Express card allowance, the 12 V regulation band.
+  the PCI Express card allowance, the 12 V regulation band. In the surge
+  scenario the 1.3 times and 20 ms are illustrative.
+- The T1 panel: read on 2026-12-26 from dell.com (15 L, size, weight, slots,
+  listed builds at 65 W) and nvidia.com (RTX A400 50 W, RTX A1000 50 W, RTX
+  2000 Ada 70 W, RTX PRO 2000 Blackwell 70 W, RTX PRO 4000 Blackwell 145 W). Quoted, not re-read:
+  the 260 W Bronze and 360 W Platinum supplies (Dell's support pages answered
+  403; dell.com's product page lists no supply) and Intel's 182 W turbo for
+  the Core Ultra 9 285 (intel.com answered 403). Estimates: the 90 W and 50 W
+  rest of the machine, the efficiency between the 80 PLUS points, and the
+  opt-in turbo clamp, which is this twin's rule. Unpublished: how Dell's
+  firmware limits the turbo, whether Dell's configurator offers the RTX PRO
+  4000 on the 260 W supply, and the Core Ultra 7 265's maximum turbo power.
 - Unpublished, and said so in the copy: a Dell card-versus-supply table or a
   maximum graphics wattage per supply; how the 600 W card's 16-pin input is
   cabled from the 1,500 W supply's listed 6-pin and 8-pin connectors; the 750 W

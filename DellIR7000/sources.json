@@ -13,6 +13,48 @@
   ]
  },
  {
+  "url": "https://en.wikipedia.org/wiki/Affinity_laws",
+  "label": "Wikipedia: Affinity laws",
+  "publisher": "wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Pump shaft power goes as the cube of speed and flow as speed at fixed impeller diameter, assuming constant efficiency: the (90/395)³ pump-power comparison on the load-step page."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/transient.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Table_of_specific_heat_capacities",
+  "label": "Wikipedia: Table of specific heat capacities",
+  "publisher": "wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Copper, solid: 0.385 J/(g·K), the figure used for the cold plates' share of the loop's heat capacity. The mass of copper it multiplies is an estimate."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/transient.py"
+  ]
+ },
+ {
+  "url": "https://folk.ntnu.no/skoge/publications/2003/tuningPID/finalpaper.pdf",
+  "label": "Skogestad, Simple analytic rules for model reduction and PID controller tuning (J. Process Control 13, 2003)",
+  "publisher": "folk.ntnu.no (the author's copy)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "The SIMC PI settings used for the load-step page's two feedback tunings: Kc = (1/k) τ1/(τc + θ), τI = min(τ1, 4(τc + θ)), the recommended τc = θ, and the half rule (section 2.1) that splits the pump lag between the dead time and the time constant. Says nothing about Dell or about liquid cooling."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/transient.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/blog/power-future-ai-dell-cooling-servers/",
   "label": "Dell — cooling and computing innovations (eRDHx, RCDU)",
   "publisher": "dell.com",
@@ -68,6 +110,20 @@
   ]
  },
  {
+  "url": "https://www.delltechnologies.com/asset/ja-jp/products/servers/technical-support/smart-cooling-spec-sheet.pdf",
+  "label": "Dell smart cooling spec sheet (Leak Sense)",
+  "publisher": "delltechnologies.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Server-level leak detection on PowerEdge DLC servers: iDRAC can be set to power a server down on a leak. Seen only as a search excerpt; the file returned HTTP 403. Says nothing about the order of power and branch valves."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://www.delltechnologies.com/assetlink/doc/en-us/dell-ir7000-spec-sheet-en-dl1m1au-original.pdf",
   "label": "Dell IR7000 Integrated Rack specification sheet (44/50 OU, 33 kW shelves)",
   "publisher": "delltechnologies.com",
@@ -90,20 +146,6 @@
   ]
  },
  {
-  "url": "https://www.delltechnologies.com/asset/ja-jp/products/servers/technical-support/smart-cooling-spec-sheet.pdf",
-  "label": "Dell smart cooling spec sheet (Leak Sense)",
-  "publisher": "delltechnologies.com",
-  "howRead": "search-excerpt",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "Server-level leak detection on PowerEdge DLC servers: iDRAC can be set to power a server down on a leak. Seen only as a search excerpt; the file returned HTTP 403. Says nothing about the order of power and branch valves."
-  ],
-  "citedIn": [
-   "backend/app/scenarios.py",
-   "README.md"
-  ]
- },
- {
   "url": "https://www.techtarget.com/searchdatacenter/news/366643254/Dell-AI-Factory-gets-rack-scale-infrastructure-refresh",
   "label": "TechTarget: Dell AI Factory rack-scale refresh",
   "publisher": "techtarget.com",
@@ -113,50 +155,8 @@
    "A Dell quote that the Integrated Rack Controller and OpenManage respond to power, thermal or hardware issues by isolating faulty components and shutting down impacted nodes. Not specific to leaks and gives no order."
   ],
   "citedIn": [
-   "backend/app/scenarios.py",
-   "README.md"
-  ]
- },
- {
-  "url": "https://folk.ntnu.no/skoge/publications/2003/tuningPID/finalpaper.pdf",
-  "label": "Skogestad, Simple analytic rules for model reduction and PID controller tuning (J. Process Control 13, 2003)",
-  "publisher": "folk.ntnu.no (the author's copy)",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-19",
-  "supports": [
-   "The SIMC PI settings used for the load-step page's two feedback tunings: Kc = (1/k) τ1/(τc + θ), τI = min(τ1, 4(τc + θ)), the recommended τc = θ, and the half rule (section 2.1) that splits the pump lag between the dead time and the time constant. Says nothing about Dell or about liquid cooling."
-  ],
-  "citedIn": [
    "README.md",
-   "backend/app/transient.py"
-  ]
- },
- {
-  "url": "https://en.wikipedia.org/wiki/Affinity_laws",
-  "label": "Wikipedia: Affinity laws",
-  "publisher": "wikipedia.org",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-19",
-  "supports": [
-   "Pump shaft power goes as the cube of speed and flow as speed at fixed impeller diameter, assuming constant efficiency: the (90/395)³ pump-power comparison on the load-step page."
-  ],
-  "citedIn": [
-   "README.md",
-   "backend/app/transient.py"
-  ]
- },
- {
-  "url": "https://en.wikipedia.org/wiki/Table_of_specific_heat_capacities",
-  "label": "Wikipedia: Table of specific heat capacities",
-  "publisher": "wikipedia.org",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-19",
-  "supports": [
-   "Copper, solid: 0.385 J/(g·K), the figure used for the cold plates' share of the loop's heat capacity. The mass of copper it multiplies is an estimate."
-  ],
-  "citedIn": [
-   "README.md",
-   "backend/app/transient.py"
+   "backend/app/scenarios.py"
   ]
  }
 ]

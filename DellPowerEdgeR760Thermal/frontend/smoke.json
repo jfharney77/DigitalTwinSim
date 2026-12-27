@@ -256,6 +256,29 @@
       ]
     },
     {
+      "hash": "#lab=ride-out-the-restart",
+      "name": "lab-ride-out-the-restart",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".room-readout[data-cooling='running']",
+        ".room-controls select.room-on-ups",
+        ".room-controls input.room-loop"
+      ],
+      "text": [
+        "What has to be on the UPS for a ten-minute restart?",
+        "Run and grade",
+        "room air (plant running)"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
       "hash": "#run=1.bZBPSwMxEMW_y7uayu7Sisy1XkQEoUIP4mFMptvQbLLkT1XKfnfJWkWkt8zkvd8b3gk6-J3tQSew1uLSxvreydYaATUKes8p2QRCt_zorldQ0GN5NuMW1K0aBWOHIYHaGwUT7VES6FZhx_7BZhBSZm84Gij0Y0l3obz9oe-Fc7L-AMLe9vvFKHEX4sBeCxRsWHM0c5DCmMqaR9Y2f25B7bJpvneh-AzqFKKY4g17_QlCe9VCIQV9kJxA3aRgSuRsg9-AbqpZ_NHG4Aep_hPYZZuLkcf5sDdXrebeZz7Ik87z0noneQ3q5jRtoy5uRn4LJgU5iq95L7XN-lMbkLx4D_HgAtcWOG9AbTfjjHyAfHFO4ciuyM_wK6dTbXvGt_Xm_jw0CoMM8_O2UUg5RO7lrJum18uIy4B__maavgA&t=62",
       "name": "shared-run",
       "svg": true,

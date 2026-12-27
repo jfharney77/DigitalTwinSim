@@ -47,6 +47,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from twinkit import eightyplus
 from twinkit.psuloss import LossFit, efficiency as fitted_efficiency, fit_loss
 
 from .leveling import L
@@ -81,9 +82,20 @@ class PsuSpec(NamedTuple):
     targets: tuple[float, float, float]
 
 
+def _targets(grade: str) -> tuple[float, float, float]:
+    """Dell's Table 27 targets for a unit, in percent at 20, 50 and 100% load.
+
+    Dell's figures are the 80 PLUS minimums for the unit's class at 115 V
+    internal, so they are read from twinkit's 80 PLUS table (DCI-275);
+    ``tests/test_engine.py`` pins them to Dell's table as printed."""
+    row = eightyplus.certified(grade, "115v-internal")
+    at20, at50, at100 = (round(100.0 * row[x], 1) for x in (0.20, 0.50, 1.00))
+    return (at20, at50, at100)
+
+
 PSU_SPECS: dict[str, PsuSpec] = {
-    "300W": PsuSpec("300 W", "Bronze", 300, 1250, 4.6, 2.3, (82.0, 85.0, 82.0)),
-    "500W": PsuSpec("500 W", "Platinum", 500, 1920, 7.0, 3.5, (90.0, 92.0, 89.0)),
+    "300W": PsuSpec("300 W", "Bronze", 300, 1250, 4.6, 2.3, _targets("bronze")),
+    "500W": PsuSpec("500 W", "Platinum", 500, 1920, 7.0, 3.5, _targets("platinum")),
 }
 
 #: Below this share of the rating Dell publishes no efficiency figure.

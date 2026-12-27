@@ -13,7 +13,7 @@
  },
  {
   "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf",
-  "label": "NIST SP 800-207, Zero Trust Architecture (August 2020), sections 2.1 and 5.2",
+  "label": "NIST SP 800-207, Zero Trust Architecture, sections 2.1 and 5.2",
   "publisher": "nvlpubs.nist.gov",
   "howRead": "opened",
   "dateAccessed": "2026-12-12",

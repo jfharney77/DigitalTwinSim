@@ -308,6 +308,24 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#tour/how-often-to-listen",
+      "name": "tour-telemetry-beat",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "How often to listen",
+        "0.384 %"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
     }
   ]
 }

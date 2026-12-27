@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchBudget, fetchTour } from "./api";
+import { FITTED, fetchAnatomy, fetchBudget, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,10 +13,11 @@ import { FlowLayer, FlowLegend, ThemeToggle, TraceHeroCounters, TraceViz } from 
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { SpikePanel } from "./components/SpikePanel";
+import { T1Panel } from "./components/T1Panel";
 import { TurboSection } from "./components/TurboSection";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { BudgetState, EfficiencyPoint, FitRow, TowerAnatomy, } from "./types";
+import type { BudgetState, EfficiencyPoint, FitRow, Scenario, TowerAnatomy, } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -61,6 +62,12 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
   return null;
 }
 
+// #scenario=<id> picks the trace (DCI-273); the fitted build has no hash.
+function scenarioFromHash(): string {
+  const m = window.location.hash.match(/^#scenario=([a-z0-9-]+)$/i);
+  return m ? m[1] : FITTED;
+}
+
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
@@ -93,6 +100,11 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  const [scenario, setScenario] = useState(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
+  // The tour's cursors index the fitted build's trace, so it always plays it.
+  const traceScenario = page === "tour" ? FITTED : scenario;
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -115,8 +127,12 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchBudget()])
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchBudget(traceScenario)])
       .then(([an, po]) => {
+        if (stale) return;
+        // The surge trace is one step longer; keep the cursor inside this one.
+        setCursor((c) => Math.min(c, po.trace.length - 1));
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -129,8 +145,32 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => {
+        if (stale) return;
+        if (traceScenario !== FITTED && String(e).includes("404")) {
+          // A scenario id the backend does not know (a mistyped deep link).
+          setNotice(`There is no scenario called "${traceScenario}". Showing the fitted build.`);
+          setScenario(FITTED);
+          return;
+        }
+        setError(String(e));
+      });
+    return () => {
+      stale = true;
+    };
+  }, [level, traceScenario]);
+
+  useEffect(() => {
+    fetchScenarios().then(setScenarios).catch(() => setScenarios([]));
   }, [level]);
+
+  const pickScenario = (id: string) => {
+    stop();
+    setNotice(null);
+    setCursor(0);
+    setScenario(id);
+    window.location.hash = id === FITTED ? "" : `scenario=${id}`;
+  };
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -187,6 +227,7 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (!window.location.hash.startsWith("#tour")) setScenario(scenarioFromHash());
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -369,6 +410,7 @@ export function App() {
               />
               <TurboSection level={level} />
               <SpikePanel level={level} />
+              <T1Panel level={level} />
               <div className="mini an-hint">
                 Highlighted blocks are the parts drawing power at this step.
                 The bar inside the supply is the budget: the lit share is
@@ -383,6 +425,24 @@ export function App() {
           </div>
 
           <aside className="controls">
+            {scenarios.length > 1 && (
+              <section className="an-panel scenario-picker">
+                <h2>Scenario</h2>
+                <select
+                  aria-label="Scenario"
+                  value={scenario}
+                  onChange={(e) => pickScenario(e.target.value)}
+                >
+                  {scenarios.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="mini">{scenarios.find((s) => s.id === scenario)?.summary}</p>
+                {notice && <p className="mini an-error">{notice}</p>}
+              </section>
+            )}
             <BudgetControls
               speed={speed}
               running={running}

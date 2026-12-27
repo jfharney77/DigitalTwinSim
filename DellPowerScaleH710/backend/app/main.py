@@ -14,7 +14,7 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .curve import policy_bet
-from .drivehealth import AFR_DEFAULT, drive_health
+from .drivehealth import AFR_DEFAULT, backtest, drive_health
 from .engine import (
     COLD_DAYS,
     CONSTANTS,
@@ -29,6 +29,7 @@ from .engine import (
 from .leveling import leveled, leveled_all
 from .models import (
     AccessTimeResponse,
+    BacktestResponse,
     CatalogCategory,
     ClusterAnatomy,
     DriveHealthResponse,
@@ -108,6 +109,14 @@ def get_drive_health(afr: Literal["1.36", "1.55", "1.57"] = AFR_DEFAULT) -> Driv
     is a fleet failure rate Backblaze reports, in percent a year. Every other
     input but Backblaze's two fractions is an estimate."""
     return drive_health(afr)
+
+
+# DCI-268's backtest: one quarter of Backblaze's daily SMART data beside the
+# model's assumptions, and the policy table refitted on it. A route of its
+# own, so /api/drive-health answers as before.
+@app.get("/api/drive-health/backtest", response_model=BacktestResponse)
+def get_drive_health_backtest() -> BacktestResponse:
+    return backtest()
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])

@@ -1103,4 +1103,65 @@ EXPLAINS = [
             ),
         ),
     ),
+    Explain(
+        id="room-ride-through",
+        title="Where the heat goes when the cooling stops (room model)",
+        equation=L(
+            novice=(
+                "heat the servers give off = what warms the room's air + "
+                "what the metal soaks up + what the walls soak up + what the "
+                "cold water takes, and the water takes heat only while the "
+                "cooling units' fans run, and the water in the pipes only "
+                "while the pumps run too"
+            ),
+            plain=(
+                "air warms by: row heat − into the metal − into the coil "
+                "water (fans running) − into the walls; coil water warms by: "
+                "what it takes from the air − what the pumps carry to the "
+                "rest of the loop (pumps running)"
+            ),
+            standard=(
+                "C_a dT_a/dt = P − G_s(T_a − T_s) − [fans] G_w(T_a − T_c) − q_env;  "
+                "C_c dT_c/dt = [fans] G_w(T_a − T_c) − [pumps] G_p(T_c − T_l)"
+            ),
+        ),
+        inputs=["row heat", "room air", "metal", "coil water", "loop water", "inlet temp"],
+        explanation=L(
+            novice=(
+                "Air holds very little heat: the air in a small room full "
+                "of servers would warm by about a sixth of a degree every "
+                "second if nothing else took the heat. Everything else in "
+                "the room that is as cool as the air takes some: the metal "
+                "of the servers and racks, the concrete of the floor and "
+                "walls, and above all the cold water in the cooling system. "
+                "But the water can only take heat from the air if the fans "
+                "in the cooling units are still blowing air across it, and "
+                "the water out in the pipes only counts if the pumps are "
+                "still moving it. That is why what stays on the battery "
+                "backup decides how long the room lasts. Every size here is "
+                "a guess about a room nobody measured."
+            ),
+            standard=(
+                "A lumped room: air (C_a = ρc_pV), server and rack metal "
+                "(C_s, coupled by G_s), the coil water (C_c, coupled to the "
+                "air by the coil's G_w only while the cooling units' fans "
+                "run), the loop water (C_l, coupled to the coil by the "
+                "pumps' G_p only while they run) and a conducting envelope "
+                "behind a convective film. Before the stop the chiller "
+                "removes exactly P, so the water sits colder than the air "
+                "by the approaches. After it the air rises at P/C_a until "
+                "the buffers it can reach take their share. In aisle mode "
+                "with the cooling units' fans stopped, the aisle has no "
+                "supply and the row pulls all its air through the "
+                "containment's gaps. Every room constant is an estimate; one well-mixed air node, not CFD."
+            ),
+            expert=(
+                "Five-node RC network, explicit Euler at 1 s; G_w gated by "
+                "CRAH fans, G_p by pumps; envelope a 1-D slab behind h. "
+                "Pre-event steady T_c = T_a − P/G_w, T_l = T_c − P/G_p. "
+                "Aisle mode, fans off: Q_c = 0, Q_s = −Q_l. "
+                "All constants estimates; single mixed air node."
+            ),
+        ),
+    ),
 ]

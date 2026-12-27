@@ -71,6 +71,8 @@ export type BudgetPhase =
   | "ramp"
   | "peak"
   | "sustained"
+  // Only in ?scenario=surge (DCI-273).
+  | "surge"
   | "done";
 
 export interface BudgetState {
@@ -128,6 +130,13 @@ export interface BudgetResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+}
+
+// GET /api/scenarios: the selectable traces, the fitted build's first.
+export interface Scenario {
+  id: string;
+  name: string;
+  summary: string;
 }
 
 export interface CatalogOption {
@@ -320,5 +329,89 @@ export interface SpikesResponse {
   droopLimitVolts: number;
   droop: { capacitanceMicrofarads: number; volts: number; withinRegulation: boolean; estimated: boolean }[];
   estimates: { name: string; value: number; unit: string; estimated: boolean; source: string }[];
+  notes: string;
+}
+
+// The Pro Precision 7 T1 (GET /api/t1, DCI-297).
+export interface T1Cell {
+  restWatts: number;
+  allowanceWatts: number;
+  turboHeldWatts: number;
+  refused: boolean;
+  cpuPeakWatts: number;
+  dcWatts: number;
+  headroomWatts: number;
+  overBudgetWatts: number;
+}
+
+export interface T1Row {
+  supplyId: string;
+  supplyName: string;
+  ratingWatts: number;
+  cardId: string;
+  cardName: string;
+  cardWatts: number;
+  comingSoon: boolean;
+  cells: T1Cell[];
+}
+
+export interface T1Preset {
+  id: string;
+  name: string;
+  supplyName: string;
+  cpuName: string;
+  cpuBaseWatts: number;
+  // Null, with cell, where Intel's maximum turbo was not read.
+  cpuTurboWatts: number | null;
+  cardName: string;
+  allowanceWatts: number;
+  cell: T1Cell | null;
+}
+
+export interface T1Comparison {
+  machine: string;
+  supplyName: string;
+  ratingWatts: number;
+  cpuName: string;
+  cardName: string;
+  cell: T1Cell;
+}
+
+export interface T1Efficiency {
+  dcWatts: number;
+  platinumLoadPercent: number;
+  platinumEfficiencyPercent: number;
+  platinumWallWatts: number;
+  bronzeLoadPercent: number;
+  bronzeEfficiencyPercent: number;
+  bronzeWallWatts: number;
+  differenceWatts: number;
+  hoursPerYear: number;
+  kwhPerYear: number;
+}
+
+export interface T1Fact {
+  label: string;
+  value: string;
+  source: string;
+  url: string;
+  estimated: boolean;
+}
+
+export interface T1Response {
+  title: string;
+  intro: string;
+  enforce: boolean;
+  rule: string;
+  cpuName: string;
+  cpuBaseWatts: number;
+  cpuTurboWatts: number;
+  restsWatts: number[];
+  rows: T1Row[];
+  presets: T1Preset[];
+  comparison: T1Comparison;
+  efficiency: T1Efficiency;
+  facts: T1Fact[];
+  notPublished: string[];
   notes: string;
 }

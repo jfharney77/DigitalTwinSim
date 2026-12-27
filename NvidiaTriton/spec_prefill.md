@@ -160,8 +160,54 @@ route is unchanged; the price is served on `/api/prefill` (`resume`).
 | Lone 512-token prompt at the need: "8.3 steps, 46 ms" | 9 steps, 50.2 ms | A prompt finishes on a step boundary. |
 | `mode` on the generate endpoint, `mode="none"` | A route of its own, `GET /api/prefill` | Keeps `GET /api/generate` byte-identical with no parameter to check. |
 | `KvRun.resume_ms` | `resume` on `/api/prefill` | Same reason. |
-| A graded lab, "Chunk, whole or split" | The token-gap target buttons on the page | This twin's labs grade a `Scenario` through the trace engine; a prefill lab needs a second grading path and was not built. `mu` is shown as a three-point sweep, not a control. |
+| A graded lab, "Chunk, whole or split" | Built 2026-12-26 on a grading path of its own (`app/prefill_lab.py`, `/api/prefill/labs`) | This twin's other labs grade a `Scenario` through the trace engine; a prefill configuration is not one, so `/api/labs` and `/api/explain` stay byte-identical. See "The lab" below. |
+| "The lab exposes mu" | A slider (0.2 to 0.9) on `POST /api/prefill/attempt`, and a lab criterion `mu <= 0.6` | A higher `mu` would pass the lab by assuming a faster GPU; a lower one is allowed and shows the chunked answer breaking. |
 | NVLink "0.6 ms" for 537 MB | served as `kvNvlinkMs` | 900 GB/s is NVIDIA's interconnect figure for the H100 SXM; a cache crossing between servers does not ride NVLink, so the page leads with the 400 Gb/s link. |
+
+## The lab (2026-12-26)
+
+One configuration at full decode load, per GPU that decodes, with `B` slots:
+
+    C* = B P / R                     need, prompt tokens a step
+    C  = chunk, or max(floor(free), C*)    the scheduler's rule (prefill.serve)
+    a  = min(C, C*),  f = a / C
+    mean gap = f t(C) + (1 - f) t(0),   slowest gap = t(C),   t(c) = max(t_m, t_c(B, c))
+    requests a second = (a / P) / mean gap
+
+Whole is `C = P`. Split: `min(d B / (R t(0)), p / t_prefill)` over `d + p`
+GPUs. With a starved budget or a pool short on one side fewer than `B`
+sequences are live and the true memory time is shorter, so those gaps are an
+upper bound. `tools/triton_prefill_tables.py` gains `attempt()` (exact
+rationals) and `compute_bound_requests_per_s()`; `tests/test_prefill_lab.py`
+compares them on 960 configurations (rel 1e-9) and the hidden limit against
+the quadratic root at 16 (B, mu) pairs (rel 1e-6).
+
+At the default attempt the outcome is the table's row exactly (15.14 ms,
+8.01 requests a second at 4,096 tokens).
+
+| Attempt (P = 4,096, mu = 0.6) | Slowest gap | Requests/s per GPU | Grade |
+|---|---|---|---|
+| Chunked, B = 32 (start) | 15.14 ms | 8.01 | fails the gap, 46 |
+| Chunked, B = 24 (reference) | 11.36 ms | 8.01 | 100 |
+| Chunked, B = 25 (largest that passes) | 11.83 ms | 8.01 | 100 |
+| Chunked, B = 26 | 12.30 ms | 8.01 | fails |
+| Whole, B = 24 | 118.4 ms (mean 18.7) | 4.86 | fails the gap |
+| Split 2 + 3 | 10.07 ms | 4.82 | 73 |
+| Split 5 + 7, B = 32 (best pool up to 8 + 12 at 32 slots) | 10.07 ms | 4.95 | 74 |
+| Split 3 + 5, B = 43 (best on eight GPUs, slots free) | 11.89 ms | 5.14 | 75 |
+| Split 10 + 16, B = 43 (best the inputs allow) | 11.89 ms | 5.22 | 76 |
+| Chunked, B = 24, mu = 0.4 | 17.03 ms | 5.34 | fails the gap |
+| Split 5 + 7, mu = 0.4 | 10.07 ms | 3.30 | fails the work floor |
+
+From B = 16 to 32 the step is compute-bound and the rate is 8.006 requests a
+second whatever B is: `mu F / (2N R + P q)` = 593.7e12 / 74.1e12. This
+narrows the page's decision rule (served in `finding`, unchanged so
+`/api/prefill` stays byte-identical; the page prints the limit beside it): "split if t_m <= target < chunked
+step" holds at 32 slots, but cutting the slots meets the same target at
+about 1.5 to 1.7 times the split pool's requests per GPU, and at every length
+in the table the best chunked slot count is never beaten by a split pool. What the split pool keeps
+is a gap that does not depend on `mu`. Not modelled here: the KV memory a
+slot count needs, and queueing for the first token.
 
 ## Not modelled
 

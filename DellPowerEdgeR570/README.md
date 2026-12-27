@@ -130,12 +130,16 @@ and ends with 4 servers, all opened after the first by memory, 336 cores and
 
 ## Tour
 
-Seven beats, 206 s. Signature step **`memory-runs-out-first`**, pinned to
+Eight beats, 236 s. Signature step **`memory-runs-out-first`**, pinned to
 step 5 of the default trace (`db-05 opens server 2: memory ran out first`).
 The beat before it (`first-server-fills`) asks where the fifth database
 goes; the answer is a second server, because server 1's memory is at the
-E-core ceiling with 80 cores free. Every number the narration quotes is read
-from the engine at import.
+E-core ceiling with 80 cores free. `four-is-the-fewest` (DCI-274, added
+2026-12-26) follows the packed comparison on the same trace step: the default
+fleet's 4 servers equal the volume bound on memory (3,840 GB over 1,024 GB a
+server), the bound equals the count on all 72 scenario rows, and inference on
+800 W is the big-item case (totals 4, watts 6). Every number the narration
+quotes is read from the engine and `app/bounds.py` at import.
 
 ## Sourced, illustrative, unpublished
 

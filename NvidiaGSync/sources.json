@@ -49,6 +49,38 @@
   ]
  },
  {
+  "url": "https://pcper.com/2015/05/nvidia-g-sync-for-notebooks-announced-no-module-required/",
+  "label": "PC Perspective, G-Sync for notebooks (31 May 2015): the module is tuned to the panel for ghosting and variable overdrive",
+  "publisher": "PC Perspective",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Read as raw page text. Dated 31 May 2015.",
+   "'tune the G-Sync module to the specific panel to help with ghosting and implemention variable overdrive logic' (spelling as published)"
+  ],
+  "citedIn": [
+   "backend/app/overdrive.py"
+  ]
+ },
+ {
+  "url": "https://sid.org/Portals/sid/Files/SID-Digest/docs/P-265.pdf",
+  "label": "Liu and others (TCL CSOT), SID 2025 Digest P-265: K11 13.3 to 13.6 pN and K33 14.6 to 15.3 pN for three negative mixtures, cell gaps near 3 micrometres",
+  "publisher": "Society for Information Display",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "PDF downloaded and read page by page on 19 December 2026.",
+   "Table 1 'Host': Δn (589 nm) 0.1153, Δε (1 kHz) -3.86, K11 13.6 pN, K33 14.6 pN, γ1 75.0 mPa·s.",
+   "Table 3 'Ref-RT': Δn 0.0991, Δε -3.56, K11 13.3, K33 15.3, γ1 78.3; 'DBDF-LC1': 0.1006, -3.57, 13.4, 15.2, 73.5. Cell gaps 2.99 and 2.95 µm; 6.4 V drive.",
+   "No measurement temperature and no ε∥ or ε⊥. The paper discusses response time for FFS; its test cell is not called VA.",
+   "Supports the two-constant refinement row (K11 13.3 pN, K33 15.3 pN, used as an example with the model's other estimates) and the one-constant estimate of 14 pN lying between them."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/lcresponse.py"
+  ]
+ },
+ {
   "url": "https://tftcentral.co.uk/articles/nvidia-g-sync-pulsar-explored-a-new-standard-for-monitor-motion-blur-reduction",
   "label": "TFTCentral — NVIDIA G-SYNC Pulsar explored (ten backlight segments, compensation pulse, 90 fps default and 75 fps setting, variable overdrive, module moved to MediaTek scalers)",
   "publisher": "TFTCentral",
@@ -114,6 +146,24 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/shop/p/APD/210-BRMV/",
+  "label": "Dell, 34 Plus USB-C Monitor S3425DW: a VA panel, vertical frequency 48 Hz to 120 Hz, and three response times (5 ms, 3 ms Fast, 1 ms Extreme)",
+  "publisher": "Dell",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Read as raw page text (curl) on 19 December 2026.",
+   "'Panel Technology Vertical Alignment (VA) Response Time Details 3ms GTG (Fast) 5ms GTG 1ms GTG (Extreme Mode)'",
+   "'Refresh Rate 120 Hz'; 'Vertical Frequency 48 Hz to 120 Hz'; 'Adaptive Sync AMD FreeSync™ Premium'",
+   "The page gives 48 to 120 Hz as the vertical frequency and does not call it a FreeSync range. It is used only as an example of a range one overdrive table must cover; no response figure in the twin is Dell's or a measurement of this monitor.",
+   "Dell's manual and datasheet for the monitor returned HTTP 403 and were not read."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/lcresponse.py"
+  ]
+ },
+ {
   "url": "https://www.hdmi.org/spec21sub/variablerefreshrate",
   "label": "HDMI Licensing Administrator — Variable Refresh Rate (the source waits until the next frame is ready to send it)",
   "publisher": "HDMI Licensing Administrator",
@@ -127,6 +177,24 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.mdpi.com/2073-4352/3/3/483",
+  "label": "Chen, Peng, Yamaguchi, Song and Wu, Crystals 2013: negative dielectric anisotropy mixtures for VA cells (rotational viscosity 93 to 123 mPa s, anisotropy -3.1 to -4.4, birefringence 0.098 to 0.119 at 550 nm)",
+  "publisher": "MDPI Crystals (University of Central Florida)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Read as raw page text (curl, tags stripped) on 19 December 2026.",
+   "Table 1 (633 nm, about 22 °C, 1 kHz): MLC 6882 Δn(550 nm) 0.098, γ1/K33 8.44 ms/µm², γ1 108 mPa·s, Δε -3.1; UCF-N1 0.119, 9.06, 122.8, -3.82; ZOC 0.103, 5.60, 93.34, -4.36; UCF-N2 0.117, 6.00, 94.71, -3.77. No K11, ε∥ or ε⊥.",
+   "'if we use MLC 6882 and keep d Δn = 330 nm at λ = 550 nm (d = 3.37 μm), then its V on ~ 7.6 V'",
+   "Table 2, a simulated VA LCOS grey-to-grey table (d = 0.93 µm, γ1/K33 about 6.7 ms/µm², 10 to 90%): decays to the darkest level 0.33 to 0.40 ms. Used only as a scale check on the fall times (spec_lc_response.md), not as a fit.",
+   "Supports the ranges the director model's estimated constants sit in (γ1 120 mPa·s, Δε -4, Δn 0.10). The values used are round estimates, not any one mixture."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/lcresponse.py"
   ]
  },
  {
@@ -282,77 +350,40 @@
    "Does not say the prediction is exactly the previous frame time; that is the twin's simplification"
   ],
   "citedIn": [
-   "backend/app/overdrive.py",
-   "README.md"
+   "backend/app/overdrive.py"
   ]
  },
  {
-  "url": "https://pcper.com/2015/05/nvidia-g-sync-for-notebooks-announced-no-module-required/",
-  "label": "PC Perspective, G-Sync for notebooks (31 May 2015): the module is tuned to the panel for ghosting and variable overdrive",
-  "publisher": "PC Perspective",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-12",
+  "url": "https://www.rtings.com/monitor/reviews/dell/s3425dw",
+  "label": "RTINGS, Dell S3425DW monitor review (the one retry for a measured grey-to-grey table, DCI-313)",
+  "publisher": "RTINGS",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-26",
   "supports": [
-   "Read as raw page text. Dated 31 May 2015.",
-   "'tune the G-Sync module to the specific panel to help with ghosting and implemention variable overdrive logic' (spelling as published)"
-  ],
-  "citedIn": [
-   "backend/app/overdrive.py",
-   "README.md"
-  ]
- },
- {
-  "url": "https://sid.org/Portals/sid/Files/SID-Digest/docs/P-265.pdf",
-  "label": "Liu and others (TCL CSOT), SID 2025 Digest P-265, p. 2124 — negative liquid-crystal mixtures with K11, K33 and γ1 tabulated",
-  "publisher": "Society for Information Display",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-19",
-  "supports": [
-   "PDF downloaded and read page by page on 19 December 2026.",
-   "Table 1 'Host': Δn (589 nm) 0.1153, Δε (1 kHz) -3.86, K11 13.6 pN, K33 14.6 pN, γ1 75.0 mPa·s.",
-   "Table 3 'Ref-RT': Δn 0.0991, Δε -3.56, K11 13.3, K33 15.3, γ1 78.3; 'DBDF-LC1': 0.1006, -3.57, 13.4, 15.2, 73.5. Cell gaps 2.99 and 2.95 µm; 6.4 V drive.",
-   "No measurement temperature and no ε∥ or ε⊥. The paper discusses response time for FFS; its test cell is not called VA.",
-   "Supports the two-constant refinement row (K11 13.3 pN, K33 15.3 pN, used as an example with the model's other estimates) and the one-constant estimate of 14 pN lying between them."
+   "Fetched once on 26 December 2026; the text served held only the site's navigation and no response-time figures, so nothing was read from it."
   ],
   "citedIn": [
    "README.md",
-   "backend/app/lcresponse.py"
+   "spec_lc_response.md"
   ]
  },
  {
-  "url": "https://www.dell.com/en-us/shop/p/APD/210-BRMV/",
-  "label": "Dell — Dell 34 Plus USB-C Monitor S3425DW product page (VA panel, 120 Hz, vertical frequency 48 Hz to 120 Hz, three response-time modes)",
-  "publisher": "Dell",
+  "url": "https://api.creol.ucf.edu/Publications/11161.pdf",
+  "label": "Chen, Peng, Gou, Lee, Wand and Wu, Nematic LCD with motion picture response time comparable to organic LEDs, Optica 3, 1033 (2016) — measured grey-to-grey matrix of a VA cell (Table 1) and the mixture's constants",
+  "publisher": "Optica (CREOL, University of Central Florida)",
   "howRead": "opened",
-  "dateAccessed": "2026-12-19",
+  "dateAccessed": "2026-12-26",
   "supports": [
-   "Read as raw page text (curl) on 19 December 2026.",
-   "'Panel Technology Vertical Alignment (VA) Response Time Details 3ms GTG (Fast) 5ms GTG 1ms GTG (Extreme Mode)'",
-   "'Refresh Rate 120 Hz'; 'Vertical Frequency 48 Hz to 120 Hz'; 'Adaptive Sync AMD FreeSync™ Premium'",
-   "The page gives 48 to 120 Hz as the vertical frequency and does not call it a FreeSync range. It is used only as an example of a range one overdrive table must cover; no response figure in the twin is Dell's or a measurement of this monitor.",
-   "Dell's manual and datasheet for the monitor returned HTTP 403 and were not read."
+   "Read as the PDF (two pages, curl) on 26 December 2026.",
+   "MX-40593 at 25 °C: Δn 0.098 at 633 nm, Δε -2.47, γ1 59.5 mPa·s, K33 11.9 pN; commercial VA cell, d = 3.3 µm; measured threshold 2.1 Vrms, peak transmittance at 6.7 Vrms (550 nm).",
+   "'we divided the voltage-transmittance curve into eight gray levels equally'; 'the response time is defined as the time interval between 10% and 90% transmittance'; measured 'with overdrive and undershoot voltages' (their size is not given).",
+   "Table 1, 8 x 8, ms (d = 3.3 µm, λ = 633 nm, 22 °C): row 1: 0.58 0.70 0.72 0.93 0.96 1.02 1.37; column 1 (falls to level 1): 2.73 2.81 3.56 3.73 4.07 4.23 4.61; average 1.29 ms as the text says. Typed in full as twinkit.lcresponse.CHEN_2016_GTG and again in tools/lc_response_tables.py.",
+   "Used as the measured matrix the director model is fitted to (three combinations: γ1/K, Vth through Δε, dΔn through Δn): 51 of 56 within 25% fitted, 40 with the published constants. A laboratory cell, not a monitor; the strip's own constants are not changed by it."
   ],
   "citedIn": [
    "README.md",
-   "backend/app/lcresponse.py"
-  ]
- },
- {
-  "url": "https://www.mdpi.com/2073-4352/3/3/483",
-  "label": "Chen, Peng, Yamaguchi, Song and Wu, Crystals 2013, 3, 483 — negative dielectric anisotropy liquid crystals for VA displays (Table 1 material properties; a simulated VA grey-to-grey table)",
-  "publisher": "MDPI Crystals (University of Central Florida)",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-19",
-  "supports": [
-   "Read as raw page text (curl, tags stripped) on 19 December 2026.",
-   "Table 1 (633 nm, about 22 °C, 1 kHz): MLC 6882 Δn(550 nm) 0.098, γ1/K33 8.44 ms/µm², γ1 108 mPa·s, Δε -3.1; UCF-N1 0.119, 9.06, 122.8, -3.82; ZOC 0.103, 5.60, 93.34, -4.36; UCF-N2 0.117, 6.00, 94.71, -3.77. No K11, ε∥ or ε⊥.",
-   "'if we use MLC 6882 and keep d Δn = 330 nm at λ = 550 nm (d = 3.37 μm), then its V on ~ 7.6 V'",
-   "Table 2, a simulated VA LCOS grey-to-grey table (d = 0.93 µm, γ1/K33 about 6.7 ms/µm², 10 to 90%): decays to the darkest level 0.33 to 0.40 ms. Used only as a scale check on the fall times (spec_lc_response.md), not as a fit.",
-   "Supports the ranges the director model's estimated constants sit in (γ1 120 mPa·s, Δε -4, Δn 0.10). The values used are round estimates, not any one mixture."
-  ],
-  "citedIn": [
-   "README.md",
-   "backend/app/lcresponse.py"
+   "backend/app/lcfit.py",
+   "spec_lc_response.md"
   ]
  }
 ]

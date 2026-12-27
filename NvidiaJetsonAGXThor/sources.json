@@ -34,6 +34,20 @@
   ]
  },
  {
+  "url": "https://developer.nvidia.com/blog/?p=105324",
+  "label": "NVIDIA blog, CUDA Toolkit 13.0 for Jetson Thor (MPS, green contexts)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Multi-Process Service lets multiple processes share the GPU concurrently",
+   "Green contexts pre-assign streaming multiprocessors to a context"
+  ],
+  "citedIn": [
+   "backend/app/sharing.py"
+  ]
+ },
+ {
   "url": "https://developer.nvidia.com/blog/accelerate-ai-inference-for-edge-and-robotics-with-nvidia-jetson-t4000-and-nvidia-jetpack-7-1",
   "label": "NVIDIA developer blog, January 5, 2026 — Jetson T4000 and JetPack 7.1 (the 64 GB, 40–70 W sibling; same form factor and pin compatibility as the T5000). Read as raw page text, November 27, 2026.",
   "publisher": "developer.nvidia.com",
@@ -47,6 +61,19 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/deploy-agentic-ready-ai-at-the-edge-with-memory-efficiency-in-nvidia-jetpack-7-2",
+  "label": "NVIDIA blog, JetPack 7.2 (MIG on Jetson Thor: two instances)",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "MIG partitions the Thor GPU into two isolated instances: 12 SMs (1,536 CUDA cores) and 8 SMs (1,024 CUDA cores)"
+  ],
+  "citedIn": [
+   "backend/app/sharing.py"
   ]
  },
  {
@@ -100,6 +127,45 @@
   ]
  },
  {
+  "url": "https://docs.nvidia.com/deploy/mps/latest/when-to-use-mps.html",
+  "label": "NVIDIA MPS documentation, when to use MPS (limits on Tegra)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "MPS client termination, CUDA IPC and cooperative launches are not supported with MPS on Tegra platforms"
+  ],
+  "citedIn": [
+   "backend/app/sharing.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/jetson/agx-thor-devkit/user-guide/latest/setup_cuda.html",
+  "label": "Jetson AGX Thor developer kit guide, CUDA setup (deviceQuery: compute preemption)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "deviceQuery sample output for NVIDIA Thor: Device supports Compute Preemption: Yes"
+  ],
+  "citedIn": [
+   "backend/app/sharing.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/jetson/archives/r39.2/DeveloperGuide/SD/MiG.html",
+  "label": "Jetson Linux developer guide 39.2, Multi-Instance GPU",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Jetson Linux supports MIG; procedure for creating two GPU instances on Jetson Thor"
+  ],
+  "citedIn": [
+   "backend/app/sharing.py"
+  ]
+ },
+ {
   "url": "https://docs.nvidia.com/jetson/archives/r39.2/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonThor.html",
   "label": "NVIDIA Jetson Linux Developer Guide r39.2 — Jetson Thor power, Supported Modes and Power Efficiency (T5000 nvpmodel modes MAXN, 120W default, 90W, 70W, with clock and core limits). Read as raw page text, November 27, 2026.",
   "publisher": "docs.nvidia.com",
@@ -148,6 +214,46 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/demo_data/libero_demo/meta/info.json",
+  "label": "Isaac-GR00T LIBERO demonstration data (20 fps)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "The LIBERO demonstration data is at 20 fps"
+  ],
+  "citedIn": [
+   "backend/app/chunking.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/getting_started/policy.md",
+  "label": "Isaac-GR00T policy guide (execution horizon)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "--execution-horizon defaults and the base checkpoint's action_horizon 40"
+  ],
+  "citedIn": [
+   "backend/app/chunking.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/getting_started/real_world_deployment.md",
+  "label": "Isaac-GR00T real-world deployment guide (30 FPS, asynchronous inference)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "30 FPS action execution recommended",
+   "Asynchronous inference supported; real-time chunking not wired into the policy client"
+  ],
+  "citedIn": [
+   "backend/app/chunking.py"
   ]
  },
  {
@@ -204,6 +310,19 @@
   ]
  },
  {
+  "url": "https://huggingface.co/nvidia/GR00T-N1.7-LIBERO/blob/main/libero_10/processor_config.json",
+  "label": "GR00T-N1.7-LIBERO libero_10 processor configuration (16 actions)",
+  "publisher": "huggingface.co",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "The timed checkpoint returns 16 actions of the model's 40"
+  ],
+  "citedIn": [
+   "backend/app/chunking.py"
+  ]
+ },
+ {
   "url": "https://nvidianews.nvidia.com/news/nvidia-blackwell-powered-jetson-thor-now-available-accelerating-the-age-of-general-robotics",
   "label": "NVIDIA newsroom, August 25, 2025 — Jetson Thor now available ($3,499 developer kit, 130 W, named adopters). Read as raw page text, November 27, 2026.",
   "publisher": "nvidianews.nvidia.com",
@@ -252,125 +371,6 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
-  ]
- },
- {
-  "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/getting_started/policy.md",
-  "label": "Isaac-GR00T policy guide (execution horizon: 16 default for open-loop evaluation, 8 common for real-time deployment). Raw Markdown, December 11, 2026.",
-  "publisher": "github.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-11",
-  "supports": [
-   "--execution-horizon defaults and the base checkpoint's action_horizon 40"
-  ],
-  "citedIn": [
-   "backend/app/chunking.py"
-  ]
- },
- {
-  "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/getting_started/real_world_deployment.md",
-  "label": "Isaac-GR00T real-world deployment guide (30 FPS action execution; synchronous pseudo-code; asynchronous inference supported, RTC experimental). Raw Markdown, December 11, 2026.",
-  "publisher": "github.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-11",
-  "supports": [
-   "30 FPS action execution recommended",
-   "Asynchronous inference supported; real-time chunking not wired into the policy client"
-  ],
-  "citedIn": [
-   "backend/app/chunking.py"
-  ]
- },
- {
-  "url": "https://huggingface.co/nvidia/GR00T-N1.7-LIBERO/blob/main/libero_10/processor_config.json",
-  "label": "GR00T-N1.7-LIBERO libero_10 processor configuration (libero_sim action delta_indices 0 to 15). Raw JSON, December 11, 2026.",
-  "publisher": "huggingface.co",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-11",
-  "supports": [
-   "The timed checkpoint returns 16 actions of the model's 40"
-  ],
-  "citedIn": [
-   "backend/app/chunking.py"
-  ]
- },
- {
-  "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/demo_data/libero_demo/meta/info.json",
-  "label": "Isaac-GR00T LIBERO demonstration data (fps 20). Raw JSON, December 11, 2026.",
-  "publisher": "github.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-11",
-  "supports": [
-   "The LIBERO demonstration data is at 20 fps"
-  ],
-  "citedIn": [
-   "backend/app/chunking.py"
-  ]
- },
- {
-  "url": "https://docs.nvidia.com/jetson/agx-thor-devkit/user-guide/latest/setup_cuda.html",
-  "label": "Jetson AGX Thor Developer Kit user guide, CUDA setup (sample deviceQuery output). Raw page text, December 12, 2026.",
-  "publisher": "docs.nvidia.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "deviceQuery sample output for NVIDIA Thor: Device supports Compute Preemption: Yes"
-  ],
-  "citedIn": [
-   "backend/app/sharing.py"
-  ]
- },
- {
-  "url": "https://developer.nvidia.com/blog/?p=105324",
-  "label": "NVIDIA developer blog, September 2, 2025: CUDA Toolkit 13.0 for Jetson Thor. Raw page text, December 12, 2026.",
-  "publisher": "developer.nvidia.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "Multi-Process Service lets multiple processes share the GPU concurrently",
-   "Green contexts pre-assign streaming multiprocessors to a context"
-  ],
-  "citedIn": [
-   "backend/app/sharing.py"
-  ]
- },
- {
-  "url": "https://docs.nvidia.com/deploy/mps/latest/when-to-use-mps.html",
-  "label": "NVIDIA Multi-Process Service documentation, When to Use MPS. Raw page text, December 12, 2026.",
-  "publisher": "docs.nvidia.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "MPS client termination, CUDA IPC and cooperative launches are not supported with MPS on Tegra platforms"
-  ],
-  "citedIn": [
-   "backend/app/sharing.py"
-  ]
- },
- {
-  "url": "https://developer.nvidia.com/blog/deploy-agentic-ready-ai-at-the-edge-with-memory-efficiency-in-nvidia-jetpack-7-2",
-  "label": "NVIDIA developer blog, June 1, 2026: JetPack 7.2 (MIG on Jetson Thor). Raw page text, December 12, 2026.",
-  "publisher": "developer.nvidia.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "MIG partitions the Thor GPU into two isolated instances: 12 SMs (1,536 CUDA cores) and 8 SMs (1,024 CUDA cores)"
-  ],
-  "citedIn": [
-   "backend/app/sharing.py"
-  ]
- },
- {
-  "url": "https://docs.nvidia.com/jetson/archives/r39.2/DeveloperGuide/SD/MiG.html",
-  "label": "Jetson Linux Developer Guide 39.2, Multi-Instance GPU. Raw page text, December 12, 2026.",
-  "publisher": "docs.nvidia.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "Jetson Linux supports MIG; procedure for creating two GPU instances on Jetson Thor"
-  ],
-  "citedIn": [
-   "backend/app/sharing.py"
   ]
  }
 ]

@@ -632,3 +632,25 @@ select:hover {
 .app.dell .pace-panel .pace-constants {
   padding-left: 18px;
 }
+
+/* ---- Paced-copy scenario (DCI-314) ------------------------------------- */
+.app.dell .scenario-note {
+  display: block;
+  margin-top: 8px;
+}
+.app.dell .scenario-note a {
+  display: block;
+  margin-top: 4px;
+}
+.app.dell .scenario-banner {
+  font-size: 14px;
+  color: var(--dell-text);
+  margin: 0 0 10px;
+}
+.app.dell .pace-panel .pace-play {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+  margin: 0 0 12px;
+}

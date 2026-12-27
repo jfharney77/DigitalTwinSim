@@ -35,6 +35,33 @@
       ]
     },
     {
+      "hash": "#phase=low",
+      "name": "lc-settle",
+      "svg": true,
+      "visible": [
+        ".settle-bars",
+        ".settle-reading"
+      ],
+      "text": [
+        "How long each frame's pixels take to settle",
+        "settles in 184 ms",
+        "No overdrive: 0 of 67 settle inside the hold"
+      ]
+    },
+    {
+      "hash": "#phase=low",
+      "name": "lc-fit",
+      "svg": true,
+      "visible": [
+        ".lc-fit-matrix"
+      ],
+      "text": [
+        "Checked against a measured cell",
+        "51 of 56 measured times matched within 25%",
+        "4.44 (4.61)"
+      ]
+    },
+    {
       "hash": "",
       "name": "frames",
       "svg": true,

@@ -1,5 +1,35 @@
 [
  {
+  "url": "https://blogs.vmware.com/cloud-foundation/2018/10/29/a-closer-look-at-emm/",
+  "label": "VMware: A Closer Look at EMM, vSAN maintenance mode and the object repair timer (29 October 2018)",
+  "publisher": "blogs.vmware.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "With Ensure accessibility, vSAN waits 60 minutes by default before it starts rebuilding a host's absent components",
+   "Ensure accessibility is meant for host updates and restarts"
+  ],
+  "citedIn": [
+   "backend/app/upgrade.py"
+  ]
+ },
+ {
+  "url": "https://blogs.vmware.com/cloud-foundation/2019/07/09/the-vmotion-process-under-the-hood/",
+  "label": "VMware: The vMotion Process Under the Hood (9 July 2019)",
+  "publisher": "blogs.vmware.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Pre-copy sends the memory, then in each later round the pages dirtied during the round before",
+   "Worked example: a 24 GB VM sends 24, 8, 3 and 1 GB",
+   "Pre-copy ends when the last pages can be sent inside 500 ms",
+   "When the dirty page rate is above the transmit rate pre-copy cannot converge; Stun During Page Send slows the guest"
+  ],
+  "citedIn": [
+   "backend/app/upgrade.py"
+  ]
+ },
+ {
   "url": "https://blogs.vmware.com/cloud-foundation/2022/02/18/understanding-reserved-capacity-concepts-in-vsan/",
   "label": "Pete Koehler, VMware: Understanding reserved capacity concepts in vSAN (18 Feb 2022)",
   "publisher": "blogs.vmware.com",
@@ -351,36 +381,6 @@
   ],
   "citedIn": [
    "backend/app/twonode.py"
-  ]
- },
- {
-  "url": "https://blogs.vmware.com/cloud-foundation/2019/07/09/the-vmotion-process-under-the-hood/",
-  "label": "VMware (Niels Hagoort): The vMotion Process Under the Hood (9 July 2019)",
-  "publisher": "blogs.vmware.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-19",
-  "supports": [
-   "Pre-copy sends the memory, then in each later round the pages dirtied during the round before",
-   "Worked example: a 24 GB VM sends 24, 8, 3 and 1 GB",
-   "Pre-copy ends when the last pages can be sent inside 500 ms",
-   "When the dirty page rate is above the transmit rate pre-copy cannot converge; Stun During Page Send slows the guest"
-  ],
-  "citedIn": [
-   "backend/app/upgrade.py"
-  ]
- },
- {
-  "url": "https://blogs.vmware.com/cloud-foundation/2018/10/29/a-closer-look-at-emm/",
-  "label": "VMware: A Closer Look at EMM (29 October 2018)",
-  "publisher": "blogs.vmware.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-19",
-  "supports": [
-   "With Ensure accessibility, vSAN waits 60 minutes by default before it starts rebuilding a host's absent components",
-   "Ensure accessibility is meant for host updates and restarts"
-  ],
-  "citedIn": [
-   "backend/app/upgrade.py"
   ]
  }
 ]

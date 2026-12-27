@@ -137,10 +137,13 @@ EnvelopeKind = Literal["concrete", "gypsum", "fixed", "none"]
 
 
 class RoomSettings(CamelModel):
-    """The room the row stands in, and one loss of cooling (DCI-283). Read
-    by ``POST /api/ridethrough`` only: the engine ignores it, so a scenario
-    that carries one simulates exactly as it does without. Every default is
-    an estimate (``room_constants.ROOM_CONSTANTS``)."""
+    """The room the row stands in, and one loss of cooling (DCI-283).
+    ``POST /api/ridethrough`` reads all of it. The engine reads the room
+    (volume, envelope, water, ``on_ups``) only in a run that has a
+    ``cooling-stop`` event, and never ``stop_at_s`` / ``restart_after_s``:
+    a scenario with a room and no such event simulates exactly as it does
+    without. Every default is an estimate
+    (``room_constants.ROOM_CONSTANTS``)."""
 
     volume_m3: float = Field(72.0, ge=20, le=5000)
     envelope_m2: float = Field(108.0, ge=0, le=10000)
@@ -206,6 +209,11 @@ EventAction = Literal[
     "set-supply-ratio",   # value = fraction of the row's free-air flow (aisle mode)
     "set-leak-area",      # value = m² (aisle mode)
     "set-power-cap",      # value = wall watts; absent or 0 removes the cap
+    # DCI-283. The room's cooling plant stops; index 0 nothing, 1 the
+    # cooling units' fans, 2 fans and pumps left on the UPS (absent: the
+    # room's ``on_ups``). From then on the room's air is the inlet.
+    "cooling-stop",
+    "cooling-start",      # the chiller restarts and ramps back
 ]
 
 
@@ -372,6 +380,71 @@ class CappedSpareAisleSimState(SpareAisleSimState, CappedSimState):
     """A power cap, hot spare and the aisle together."""
 
 
+# DCI-283. A run with a ``cooling-stop`` event carries the room on every
+# tick. Every other run never emits these fields.
+CoolingState = Literal["running", "stopped", "restarted"]
+
+
+class RoomSimState(SimState):
+    """A tick of a run in which the room's cooling stops (DCI-283). The
+    room is the lumped model of ``twinkit.roomthermal``: before the stop it
+    is held at its steady state, after it the room's air is this server's
+    supply air. Every room constant is an estimate."""
+
+    room_air_c: float
+    metal_c: float
+    coil_water_c: float
+    loop_water_c: float
+    cooling: CoolingState
+    # What the outage leaves running on the UPS.
+    cooling_on_ups: OnUps
+    # Seconds until the room's air reaches the next line (ASHRAE
+    # recommended, A1, A2, the inlet power-off) at this tick's rate of
+    # rise; None while it is not rising or is over every line.
+    ride_through_s: float | None
+
+
+class RoomSpareSimState(SpareSimState, RoomSimState):
+    """The room and hot spare."""
+
+
+class RoomAisleSimState(AisleSimState, RoomSimState):
+    """The room and the aisle."""
+
+
+class RoomSpareAisleSimState(SpareAisleSimState, RoomSimState):
+    """The room, hot spare and the aisle."""
+
+
+class RoomCappedSimState(CappedSimState, RoomSimState):
+    """The room and a power cap."""
+
+
+class RoomCappedSpareSimState(CappedSpareSimState, RoomSimState):
+    """The room, a power cap and hot spare."""
+
+
+class RoomCappedAisleSimState(CappedAisleSimState, RoomSimState):
+    """The room, a power cap and the aisle."""
+
+
+class RoomCappedSpareAisleSimState(CappedSpareAisleSimState, RoomSimState):
+    """The room, a power cap, hot spare and the aisle."""
+
+
+#: The room's version of each tick class the engine can emit.
+ROOM_STATE: dict[type, type] = {
+    SimState: RoomSimState,
+    SpareSimState: RoomSpareSimState,
+    AisleSimState: RoomAisleSimState,
+    SpareAisleSimState: RoomSpareAisleSimState,
+    CappedSimState: RoomCappedSimState,
+    CappedSpareSimState: RoomCappedSpareSimState,
+    CappedAisleSimState: RoomCappedAisleSimState,
+    CappedSpareAisleSimState: RoomCappedSpareAisleSimState,
+}
+
+
 class LogEntry(CamelModel):
     t: int
     severity: Literal["info", "warning", "critical"]
@@ -393,7 +466,11 @@ class SimResponse(CamelModel):
     # Hot-spare ticks first: a union is serialized by the instance's own
     # type, so a SpareSimState keeps its extra fields on the wire.
     trace: list[
-        CappedSpareAisleSimState | CappedSpareSimState | CappedAisleSimState
+        RoomCappedSpareAisleSimState | RoomCappedSpareSimState
+        | RoomCappedAisleSimState | RoomCappedSimState
+        | RoomSpareAisleSimState | RoomSpareSimState | RoomAisleSimState
+        | RoomSimState
+        | CappedSpareAisleSimState | CappedSpareSimState | CappedAisleSimState
         | CappedSimState
         | SpareAisleSimState | SpareSimState | AisleSimState | SimState
     ]

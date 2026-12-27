@@ -207,6 +207,43 @@ def sweep_rows(chassis_spec):
     return rows
 
 
+def zone_first_rows(chassis_spec, mode="stopped", dead_index=0,
+                    far_speeds=(1.0, 0.9, 0.8, 0.7, 0.6, 0.5)):
+    """Zone-first control (DCI-298 §5), checked from the outside: the near
+    zone's survivors at full speed, the far zone's fans slowed. Returns
+    [(far speed, near %, far %, back-flow as % of the near duct, fan power
+    as % of every fan at full speed)], shares against the healthy wall at
+    full speed. Fan power is the fan laws' cube, per live fan."""
+    name, n, zones, shares = chassis_spec
+    c = Chassis(n, zones, shares)
+    near = next(z for z, (a, b) in enumerate(zones) if a <= dead_index < b)
+    far = 1 - near
+    base = c.solve(["live"] * n)[0]
+    state = one_dead(n, mode, dead_index)
+    a, b = zones[near]
+    rows = []
+    for s in far_speeds:
+        speed = [1.0 if a <= i < b else s for i in range(n)]
+        ducts, backs, _ = c.solve(state, speed)
+        power = sum(speed[i] ** 3 for i in range(n) if state[i] == "live")
+        rows.append((s, 100 * ducts[near] / base[near], 100 * ducts[far] / base[far],
+                     100 * backs[near] / ducts[near], 100 * power / n))
+    return rows
+
+
+def duct_split(chassis_spec, state, zone_speeds):
+    """(near duct / far duct, back-flow / total) at one speed per zone: the
+    unit-free figures the engine's zone-first trace is compared against."""
+    name, n, zones, shares = chassis_spec
+    c = Chassis(n, zones, shares)
+    speed = [0.0] * n
+    for z, (a, b) in enumerate(zones):
+        for i in range(a, b):
+            speed[i] = zone_speeds[z]
+    ducts, backs, _ = c.solve(state, speed)
+    return ducts[0] / ducts[1], sum(backs) / sum(ducts)
+
+
 def main(argv):
     rows = []
     for spec in SPEC_CHASSIS:
@@ -216,6 +253,15 @@ def main(argv):
     print_table("The sled as the engine splits its air (65 % to the processor "
                 "lane), a processor-lane fan dead", share_rows(ENGINE_SLED, dead_index=0))
     print_table("The same sled, a card-lane fan dead", share_rows(ENGINE_SLED, dead_index=2))
+    if "--zone-first" in argv:
+        print("\nZone-first, the sled as the engine splits it, processor-lane fan "
+              "stopped: its survivor at full speed, the card lane slowed\n")
+        print("| Card-lane speed | Processor lane | Card lane | Back-flow / processor "
+              "lane | Fan power |")
+        print("|---|---|---|---|---|")
+        for s, near, far, back, power in zone_first_rows(ENGINE_SLED):
+            print(f"| {100 * s:.0f} % | {near:.1f} % | {far:.1f} % | {back:.1f} % | "
+                  f"{power:.1f} % |")
     if "--sweep" in argv:
         for spec in SPEC_CHASSIS:
             print(f"\nSweep, {spec[0]}: near zone % / total %, by alpha (rows) and "

@@ -475,6 +475,64 @@ class Panel:
         return volts, max(past, short) / self.white * 100
 
 
+@dataclass(frozen=True)
+class Settle:
+    """One frame's step, measured from the scan that starts it (DCI-313).
+
+    ``settle_ms`` is when the pixel enters, for good, the band within 10 %
+    of the step around its target: for a step with no overshoot that is the
+    90 % point counted from the scan, not from the 10 % point. Levels are in
+    percent of white."""
+
+    settle_ms: float
+    overshoot_of_white: float       # furthest past the target, 0 if never past
+    at_next_scan_of_white: float    # the level when the hold ends
+    settled_in_hold: bool
+
+
+def settle(panel: Panel, a: int, b: int, volts: float, hold_s: float,
+           max_s: float = 1.0) -> Settle:
+    """``a`` driven at ``volts`` for ``hold_s`` (one frame's hold), then at
+    ``b``'s own voltage until it settles: each frame one step from rest, the
+    content unchanged after it."""
+    ta, tb = panel.t[a], panel.t[b]
+    band = 0.1 * abs(tb - ta)
+    seen = {"prev": None}
+
+    def stop(t: float, y: float) -> bool:
+        gap = abs(y - tb)
+        prev, seen["prev"] = seen["prev"], gap
+        # After the hold the drive is the target's own: once inside the band
+        # and closing on the target the pixel relaxes into it and stays.
+        return t >= hold_s and gap <= band and prev is not None and gap <= prev
+
+    drive = [(volts, hold_s)] + panel._held(panel.volts[b], max_s)
+    samples = panel._run(a, drive, stop)
+    last_out = 0.0
+    for t, y in samples:
+        if abs(y - tb) > band:
+            last_out = t
+    rising = tb > ta
+    peak = max(y for _, y in samples) if rising else min(y for _, y in samples)
+    past = max(0.0, (peak - tb) if rising else (tb - peak))
+    at = min(samples, key=lambda s: abs(s[0] - hold_s))[1]
+    return Settle(
+        settle_ms=last_out * 1e3,
+        overshoot_of_white=past / panel.white * 100,
+        at_next_scan_of_white=at / panel.white * 100,
+        settled_in_hold=last_out <= hold_s,
+    )
+
+
+def scaled_volts(panel: Panel, b: int, od_volts: float, strength: float) -> float:
+    """A drive between the target's own voltage (``strength`` 0) and the
+    one-frame overdrive voltage (1), clipped to the drive range. How a
+    monitor's named overdrive modes map to strengths is not published; the
+    strengths a caller passes are its estimates."""
+    v = panel.volts[b] + strength * (od_volts - panel.volts[b])
+    return min(panel.p.v_max, max(0.0, v))
+
+
 def overdrive_table(panel: Panel, frame_s: float,
                     pairs: list[tuple[int, int]] | None = None) -> dict[tuple[int, int], tuple[float, bool]]:
     """``(a, b) -> (volts, reachable)`` for one frame length."""
@@ -563,3 +621,174 @@ def vrr_study(panel: Panel, a: int, b: int, short_s: float = 1 / 120,
         interpolated_miss=max(miss(line(hz, two_pt), 1 / hz) for hz in rates),
         interpolated3_miss=max(miss(line(hz, three_pt), 1 / hz) for hz in rates),
     )
+
+
+# --- validation against a measured matrix (DCI-313, 2026-12-26) --------------
+# Chen, Peng, Gou, Lee, Wand and Wu, "Nematic LCD with motion picture response
+# time comparable to organic LEDs", Optica 3, 1033 (2016), read 2026-12-26 at
+# the URL below. Table 1: 10 to 90 % times in ms of a commercial VA cell
+# filled with the mixture MX-40593, measured "with overdrive and undershoot",
+# between eight grey levels made by dividing the voltage-transmittance curve
+# "into eight gray levels equally". Rows are the level left, columns the
+# level reached (the slow column is the fall into level 1, which no
+# undershoot can speed up). d = 3.3 um, lambda = 633 nm, 22 C.
+CHEN_2016_URL = "https://api.creol.ucf.edu/Publications/11161.pdf"
+CHEN_2016_GTG: tuple[tuple[float | None, ...], ...] = (
+    (None, 0.58, 0.70, 0.72, 0.93, 0.96, 1.02, 1.37),
+    (2.73, None, 0.12, 0.23, 0.34, 0.51, 0.70, 1.14),
+    (2.81, 1.14, None, 0.12, 0.27, 0.41, 0.62, 1.05),
+    (3.56, 1.44, 0.55, None, 0.13, 0.28, 0.49, 1.01),
+    (3.73, 2.07, 1.09, 0.54, None, 0.13, 0.34, 0.98),
+    (4.07, 2.49, 1.54, 0.92, 0.40, None, 0.22, 0.87),
+    (4.23, 2.94, 2.01, 1.41, 0.82, 0.33, None, 0.69),
+    (4.61, 3.24, 2.40, 1.84, 1.28, 0.82, 0.39, None),
+)
+#: The paper's own figures for the mixture and cell (not fitted to):
+#: gamma1 59.5 mPa s, K33 11.9 pN, d_eps -2.47, dn 0.098 at 633 nm, d 3.3 um,
+#: measured threshold 2.1 V rms, peak transmittance at 6.7 V rms.
+CHEN_2016_VTH_V = 2.1
+CHEN_2016_PEAK_V = 6.7
+
+
+def chen_2016_cell(gamma_scale: float = 1.0, delta_eps: float = -2.47,
+                   delta_n: float = 0.098) -> CellParams:
+    """The cell of Chen et al. 2016 with three fit knobs. ``gamma_scale``
+    multiplies the paper's gamma1 (so it moves gamma1/K), ``delta_eps`` sets
+    the threshold, ``delta_n`` sets d dn. Not in the paper, so **estimates**:
+    K11 = K33 (one constant), n_o 1.485, pretilt 1.5 degrees, and the drive
+    limit, taken as the paper's peak-transmittance voltage (it does not say
+    how far its overdrive went)."""
+    return CellParams(
+        gamma1_pa_s=0.0595 * gamma_scale, k33_pn=11.9, k11_pn=11.9,
+        delta_eps=delta_eps, n_o=1.485, n_e=1.485 + delta_n, gap_um=3.3,
+        wavelength_nm=633.0, pretilt_deg=1.5, v_max=CHEN_2016_PEAK_V,
+    )
+
+
+def equal_t_voltages(p: CellParams, n: int = 8, layers: int = 24) -> list[float]:
+    """``n`` levels equal in transmittance from 0 V to white (the reading of
+    "divided the voltage-transmittance curve into eight gray levels equally"
+    used here; equal steps in voltage is the other reading)."""
+    vw = white_voltage(p, layers)
+    tw = steady(p, vw, layers)
+    out = [0.0]
+    for k in range(1, n - 1):
+        want = tw * k / (n - 1)
+        lo, hi = 0.0, vw
+        for _ in range(22):
+            mid = (lo + hi) / 2
+            if steady(p, mid, layers) < want:
+                lo = mid
+            else:
+                hi = mid
+        out.append((lo + hi) / 2)
+    out.append(vw)
+    return out
+
+
+def fastest_drive_gtg(p: CellParams, n: int = 8, layers: int = 24,
+                      dt: float = 2e-6) -> list[list[float | None]]:
+    """10 to 90 % times (ms) between ``n`` equal-transmittance levels with the
+    fastest drive the limit allows: the drive limit for a rise, 0 V for a
+    fall, until the pixel reaches 90 % of its step (an ideal overdrive and
+    undershoot; how hard the paper drove is not published). A rise to white
+    is driven at the larger of the limit and the white voltage."""
+    volts = equal_t_voltages(p, n, layers)
+    prof = [steady_profile(p, v, layers) for v in volts]
+    t = [transmission(p, th, layers) for th in prof]
+    out: list[list[float | None]] = [[None] * n for _ in range(n)]
+    for a in range(n):
+        for b in range(n):
+            if a == b:
+                continue
+            ta, tb = t[a], t[b]
+            rising = tb > ta
+            edge = ta + 0.9 * (tb - ta)
+            v = max(p.v_max, volts[b]) if rising else 0.0
+            stop = (lambda _t, y, e=edge: y >= e) if rising else (lambda _t, y, e=edge: y <= e)
+            samples = march(p, prof[a], [(v, 0.05)], "voltage", layers, dt, stop)[1]
+            out[a][b] = measure(samples, ta, tb).t10_90_ms
+    return out
+
+
+def gtg_misfit(model: list[list[float | None]],
+               measured=CHEN_2016_GTG) -> tuple[float, int, int]:
+    """``(rms of ln(model / measured), within 25 %, transitions)``."""
+    logs, within, count = [], 0, 0
+    for row_m, row_x in zip(model, measured):
+        for m, x in zip(row_m, row_x):
+            if x is None:
+                continue
+            count += 1
+            if m is None or m <= 0:
+                logs.append(3.0)
+                continue
+            logs.append(math.log(m / x))
+            within += abs(m / x - 1) <= 0.25
+    return math.sqrt(sum(v * v for v in logs) / len(logs)), within, count
+
+
+@dataclass(frozen=True)
+class GtgFit:
+    """The three fitted knobs and what they give."""
+
+    gamma_scale: float
+    delta_eps: float
+    delta_n: float
+    rms_log: float
+    within_25: int
+    transitions: int
+    evaluations: int
+
+
+def fit_gtg(measured=CHEN_2016_GTG, start: tuple[float, float, float] = (1.0, -2.47, 0.098),
+            iterations: int = 60, layers: int = 24, dt: float = 2e-6) -> GtgFit:
+    """Fit ``gamma_scale``, ``delta_eps`` and ``delta_n`` of
+    :func:`chen_2016_cell` to ``measured`` by Nelder-Mead on the rms of the
+    log ratio. Deterministic: fixed start, fixed simplex, fixed iterations."""
+    n = len(measured)
+    evals = 0
+
+    def cost(x: list[float]) -> float:
+        nonlocal evals
+        ln_g, de, dn = x
+        if not (-1.5 < ln_g < 1.5 and 1.0 < de < 6.0 and 0.06 < dn < 0.14):
+            return 10.0
+        evals += 1
+        p = chen_2016_cell(math.exp(ln_g), -de, dn)
+        return gtg_misfit(fastest_drive_gtg(p, n, layers, dt), measured)[0]
+
+    x0 = [math.log(start[0]), -start[1], start[2]]
+    steps = [0.15, 0.3, 0.008]
+    simplex = [list(x0)] + [[x0[j] + (steps[i] if j == i else 0.0) for j in range(3)]
+                            for i in range(3)]
+    costs = [cost(x) for x in simplex]
+    for _ in range(iterations):
+        order = sorted(range(4), key=lambda i: costs[i])
+        simplex = [simplex[i] for i in order]
+        costs = [costs[i] for i in order]
+        centre = [sum(simplex[i][j] for i in range(3)) / 3 for j in range(3)]
+        worst = simplex[3]
+        refl = [centre[j] + (centre[j] - worst[j]) for j in range(3)]
+        c_r = cost(refl)
+        if c_r < costs[0]:
+            exp_ = [centre[j] + 2 * (centre[j] - worst[j]) for j in range(3)]
+            c_e = cost(exp_)
+            simplex[3], costs[3] = (exp_, c_e) if c_e < c_r else (refl, c_r)
+        elif c_r < costs[2]:
+            simplex[3], costs[3] = refl, c_r
+        else:
+            con = [centre[j] + 0.5 * (worst[j] - centre[j]) for j in range(3)]
+            c_c = cost(con)
+            if c_c < costs[3]:
+                simplex[3], costs[3] = con, c_c
+            else:
+                best = simplex[0]
+                for i in range(1, 4):
+                    simplex[i] = [best[j] + 0.5 * (simplex[i][j] - best[j]) for j in range(3)]
+                    costs[i] = cost(simplex[i])
+    i = min(range(4), key=lambda k: costs[k])
+    ln_g, de, dn = simplex[i]
+    p = chen_2016_cell(math.exp(ln_g), -de, dn)
+    rms, within, count = gtg_misfit(fastest_drive_gtg(p, n, layers, dt), measured)
+    return GtgFit(math.exp(ln_g), -de, dn, rms, within, count, evals)

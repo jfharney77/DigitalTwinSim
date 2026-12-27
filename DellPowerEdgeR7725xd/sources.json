@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://micron.cn/content/dam/micron/global/public/products/product-flyer/9550-nvme-ssd-product-brief.pdf",
+  "label": "Micron: 9550 NVMe SSD product brief, 9,000 MB/s sequential write at 15.36 TB (seen in a search excerpt only; the fetch was rejected)",
+  "publisher": "micron.cn",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "9,000 MB/s sequential write for the 15.36 TB model"
+  ],
+  "citedIn": [
+   "backend/app/views.py"
+  ]
+ },
+ {
   "url": "https://www.amd.com/content/dam/amd/en/documents/epyc-business-docs/datasheets/amd-epyc-9005-series-processor-datasheet.pdf",
   "label": "AMD: EPYC 9005 datasheet, 160 lanes in two-socket systems (seen in a search excerpt only)",
   "publisher": "amd.com",
@@ -23,6 +36,22 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-exascale-storage-platform",
+  "label": "Dell: Exascale storage platform page, which names the R7725xd (read through a summariser)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "the R7725xd as the platform's hardware",
+   "PowerScale OneFS mirroring and erasure coding",
+   "a separate back-end network of 2 x 400 GbE per node",
+   "the write path between nodes is not stated"
+  ],
+  "citedIn": [
+   "backend/app/views.py"
   ]
  },
  {
@@ -75,7 +104,7 @@
  },
  {
   "url": "https://www.storagereview.com/review/300-gb-s-in-2u-the-dell-poweredge-r7725xd-resets-expectations-for-storage-performance",
-  "label": "StorageReview: 300 GB/s in 2U, R7725xd review (x4 direct, 160 lanes, Micron 9550 PRO; read through a summariser)",
+  "label": "StorageReview: 300 GB/s in 2U, the Dell PowerEdge R7725xd",
   "publisher": "storagereview.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-11",
@@ -89,35 +118,6 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py",
-   "backend/app/views.py"
-  ]
- },
- {
-  "url": "https://micron.cn/content/dam/micron/global/public/products/product-flyer/9550-nvme-ssd-product-brief.pdf",
-  "label": "Micron: 9550 NVMe SSD product brief, 9,000 MB/s sequential write at 15.36 TB (seen in a search excerpt only; the fetch was rejected)",
-  "publisher": "micron.cn",
-  "howRead": "search-excerpt",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "9,000 MB/s sequential write for the 15.36 TB model"
-  ],
-  "citedIn": [
-   "backend/app/views.py"
-  ]
- },
- {
-  "url": "https://www.dell.com/en-us/infohub/articles/dell-exascale-storage-platform",
-  "label": "Dell: Exascale storage platform page, which names the R7725xd (read through a summariser)",
-  "publisher": "dell.com",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "the R7725xd as the platform's hardware",
-   "PowerScale OneFS mirroring and erasure coding",
-   "a separate back-end network of 2 x 400 GbE per node",
-   "the write path between nodes is not stated"
-  ],
-  "citedIn": [
    "backend/app/views.py"
   ]
  }

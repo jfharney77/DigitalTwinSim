@@ -48,6 +48,12 @@ overdrive_model(ALL_FRAMES)
 from app.lcresponse import lc_response_model  # noqa: E402
 
 lc_response_model()
+# The per-frame settle strip's copy (DCI-313, second pass).
+import app.lcsettle  # noqa: E402,F401
+# The measured-matrix check's copy (DCI-313).
+from app.lcfit import lc_fit_model  # noqa: E402
+
+lc_fit_model()
 
 
 def test_levels_are_one_to_five():

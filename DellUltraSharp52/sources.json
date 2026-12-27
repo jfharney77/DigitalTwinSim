@@ -9,8 +9,7 @@
    "U5226KW 4200R curve radius and 129 ppi, the two figures backend/app/viewing.py builds on"
   ],
   "citedIn": [
-   "backend/app/anatomy.py",
-   "backend/app/viewing.py"
+   "backend/app/anatomy.py"
   ]
  },
  {
@@ -57,8 +56,7 @@
    "U3225QE active area 697.31 x 392.23 mm (p. 15); no curve or flat statement found there"
   ],
   "citedIn": [
-   "backend/app/monitors.py",
-   "backend/app/viewing.py"
+   "backend/app/monitors.py"
   ]
  },
  {

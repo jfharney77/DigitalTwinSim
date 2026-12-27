@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchDriveHealth } from "../api";
 import { GRID, GRID_H, GRID_W, STATE_NAME, cellAt, cheapestSentence, daySummary, oneIn, pct1 } from "../driveHealth";
 import type { DriveDay, DriveHealthResponse } from "../types";
+import { DriveBacktest } from "./DriveBacktest";
 
 // Which of the sixty drives to retire before they fail (DCI-268). Every
 // number comes from GET /api/drive-health; this file only draws and words it.
@@ -297,7 +298,8 @@ export function DriveHealthPanel({ level }: { level: number }) {
             These are estimates. Backblaze's two fractions are from 2016 and its own fleet, and Dell
             publishes no failure or SMART figures for these drives. How flagged drives split into
             static and growing, how much faster a growing drive fails, the five-year service life and
-            all three costs are this twin's assumptions, and none was fitted to drive data.
+            all three costs are this twin's assumptions, and the served model is not fitted to
+            drive data. The check below sets them against one quarter of Backblaze's daily data.
           </p>
           <details className="fan-inputs">
             <summary>The {h.anchors.length} inputs</summary>
@@ -327,6 +329,7 @@ export function DriveHealthPanel({ level }: { level: number }) {
               </table>
             </div>
           </details>
+          <DriveBacktest />
         </>
       )}
     </section>

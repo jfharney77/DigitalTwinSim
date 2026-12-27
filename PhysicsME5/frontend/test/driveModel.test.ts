@@ -97,3 +97,17 @@ test("the chart description lists every point", () => {
   assert.match(d, /64 KiB strips: 1 reader 122 MB\/s, 2 readers 143 MB\/s, 16 readers 236 MB\/s/);
   assert.match(d, /Streaming: 2066 MB\/s\.$/);
 });
+
+import { QUEUE_DEPTHS, queueDepthOption, timeCell } from "../src/driveModel.ts";
+
+test("queue depth options name the pinned default and the model", () => {
+  assert.equal(queueDepthOption(undefined), "Twin default (80 IOPS, 10 ms)");
+  assert.equal(queueDepthOption(1), "1 command at a time (drive model)");
+  assert.equal(queueDepthOption(32), "32 commands (drive model)");
+  assert.deepEqual(QUEUE_DEPTHS, [1, 2, 4, 8, 16, 32]);
+});
+
+test("a cell past the ceiling says so", () => {
+  assert.equal(timeCell(null), "past the ceiling");
+  assert.equal(timeCell(88.146), "88.1 ms");
+});

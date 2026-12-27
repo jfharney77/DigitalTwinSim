@@ -77,6 +77,13 @@ export function zoneLine(zoneCfm: Record<string, number>): string {
     .join(" · ");
 }
 
+/** "processor lane 100% · card lane 62%" for zone-first control. */
+export function speedLine(zoneRpmPct: Record<string, number>): string {
+  return Object.entries(zoneRpmPct)
+    .map(([id, r]) => `${zoneLabel(id)} ${r.toFixed(0)}%`)
+    .join(" · ");
+}
+
 /** One sentence under the read-out, or null when the wall is healthy. */
 export function wallAdvice(states: FanState[], shortfallPct: number): string | null {
   if (states.includes("empty")) {

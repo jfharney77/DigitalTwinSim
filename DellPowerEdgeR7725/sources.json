@@ -115,7 +115,7 @@
  },
  {
   "url": "https://kernelnewbies.org/Linux_6.9",
-  "label": "KernelNewbies: Linux 6.9 release notes",
+  "label": "KernelNewbies: Linux 6.9, which added weighted interleave",
   "publisher": "kernelnewbies.org",
   "howRead": "summarised",
   "dateAccessed": "2026-12-12",
@@ -140,7 +140,7 @@
  },
  {
   "url": "https://ubuntu.com/about/release-cycle",
-  "label": "Ubuntu release cycle",
+  "label": "Ubuntu release cycle (24.04 LTS kernel version)",
   "publisher": "ubuntu.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-12",
@@ -245,8 +245,7 @@
    "weights 1 to 255, new allocations only"
   ],
   "citedIn": [
-   "README.md",
-   "backend/app/bandwidth.py"
+   "README.md"
   ]
  },
  {

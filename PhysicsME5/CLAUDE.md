@@ -101,5 +101,10 @@ Key points beyond the R760Thermal pattern:
 - **Drive model (DCI-278).** `app/hddmodel.py` (pure) serves `GET /api/drive-model`
   from `twinkit/hdd.py`: seek curve, zoning, SPTF queueing, fork-join chunk reads
   on RAID 6. The simulated tables are pinned in the module (`recompute_*` rebuild
-  them); `tools/hdd_stripe_tables.py` is the independent check. The engine does
-  not read it and no constant moved. Read `spec_hdd_positioning.md` first.
+  them); `tools/hdd_stripe_tables.py` is the independent check. No constant moved.
+  Read `spec_hdd_positioning.md` first.
+- **Queue depth (DCI-278, 2026-12-26).** `ArrayConfig.queue_depth` (None by default,
+  dropped from the wire when None by a model serializer) makes a 7.2k array read
+  `app/queuedepth.py`: ceiling `IOPS(q)` from the pinned 4 KiB series and a
+  birth-death time at the drive. Unset is the old path, byte for byte; the copy of the
+  series is pinned to `hddmodel.PINNED_IOPS` in `tests/test_queue_depth.py`.

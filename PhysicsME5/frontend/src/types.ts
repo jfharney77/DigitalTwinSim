@@ -42,6 +42,9 @@ export interface ArrayConfig {
   readCacheGroups?: number;
   readSkewAlpha?: number;
   hotVolumeTb?: number;
+  // DCI-278: commands each 7.2k drive may hold. Left out (undefined) is the
+  // twin's pinned 80 IOPS and 10 ms, and sends the same body as before.
+  queueDepth?: number;
 }
 
 export interface Workload {

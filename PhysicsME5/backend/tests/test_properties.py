@@ -25,6 +25,7 @@ from fastapi.testclient import TestClient
 from hypothesis import Phase, given, settings
 from hypothesis import strategies as st
 
+from app import queuedepth
 from app.constants import value as C
 from app.engine import simulate
 from app.main import app
@@ -154,6 +155,10 @@ def check_every_tick(scenario: Scenario) -> None:
     adapt = cfg.raid_level == "adapt"
     group_n = cfg.drive_count if adapt else cfg.drive_count - cfg.spares
     per_drive = C(PER_DRIVE[cfg.drive_type])
+    # A queue depth on a 7.2k array moves the ceiling to the drive model's
+    # (DCI-278); read independently of the engine's branch.
+    if cfg.queue_depth is not None and cfg.drive_type == "hdd-7.2k":
+        per_drive = queuedepth.ceiling_iops(cfg.queue_depth)
     base_lat = C(BASE_LATENCY[cfg.drive_type])
     reserve = C("rebuild_reserve_frac")
 

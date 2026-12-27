@@ -131,7 +131,8 @@ A removal is counted only where something supports it, and each one is marked
   credential store is the biggest block on the chip.
 - Tour: signature step `the-secret-never-crosses` is pinned to the match step
   by label; beats light only what the trace lights; the longest stage and the
-  ReVault step each have a beat.
+  ReVault step each have a beat; the policy beat `yes-to-the-wrong-finger`
+  follows the chip's answer and quotes the biometrics model's own odds.
 
 Phase order: `idle → enrol → store → capture → match → assert → compromise →
 limits → aftermath` (12 steps).
@@ -290,6 +291,7 @@ if spread evenly (0.016).
 - **Assumptions and estimates:** the small-area default (Dell's pages returned
   403; no reader class was read), five tries, and the three bad-finger-day
   rates. All move on the page.
-- **Not built:** the tour step the spec asked for. The tour already has nine
-  beats, which is the house limit `tests/test_tour.py` pins; its sentence opens
-  the `#policy` page instead.
+- **Tour step (added 2026-12-26):** `yes-to-the-wrong-finger`, after
+  `only-an-answer-comes-back` on the same trace step (7). The tour's step cap in
+  `tests/test_tour.py` went from nine to ten for it (4 min 34 s in all, inside
+  the shared 2 to 6 minutes). The sentence still opens the `#policy` page.

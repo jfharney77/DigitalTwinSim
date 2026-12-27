@@ -294,3 +294,76 @@ export interface ProtectionResponse {
   caveat: string;
   atSize?: FileAtSize;
 }
+
+// --- Mirroring, neighborhoods, outages that end (DCI-008, /api/durability) ---
+
+export type NodeStyle = "stand-alone" | "chassis";
+
+export interface DurabilityQuery {
+  nodes: number;
+  drivesPerNode: number;
+  driveTb: number;
+  fillPct: number;
+  nodeAfrPct: number;
+  reprotectMbpsPerDrive: number;
+  nodeStyle: NodeStyle;
+  permanentSharePct: number;
+  returnHours: number;
+}
+
+export interface NeighborhoodRow {
+  id: string;
+  supported: boolean;
+  whyNot: string | null;
+  dataUnits: number | null;
+  mttdlYears: number | null;
+  mttdlYearsNoUre: number | null;
+  pLossFiveYears: number | null;
+  oneGroupMttdlYears: number | null;
+  oneGroupMttdlYearsNoUre: number | null;
+}
+
+export interface NeighborhoodView {
+  nodeStyle: NodeStyle;
+  sizes: number[];
+  split: boolean;
+  idealSize: number;
+  maximumSize: number;
+  chassisNodesTogether: number | null;
+  note: string;
+  rows: NeighborhoodRow[];
+}
+
+export interface TransientRow {
+  id: string;
+  supported: boolean;
+  whyNot: string | null;
+  mttdlYears: number | null;
+  mttdlYearsNoUre: number | null;
+  pLossFiveYears: number | null;
+  pLossFiveYearsNoUre: number | null;
+  permanentMttdlYears: number | null;
+  permanentMttdlYearsNoUre: number | null;
+  unavailableHoursPerYear: number | null;
+  dominant: "ure" | "node" | "drive" | null;
+  dominantText: string | null;
+}
+
+export interface TransientView {
+  permanentSharePct: number;
+  returnHours: number;
+  note: string;
+  rows: TransientRow[];
+}
+
+export interface DurabilityResponse {
+  scenario: DurabilityQuery;
+  intro: string;
+  defaultPolicy: string;
+  mirrorNote: string;
+  mirrors: ProtectionRow[];
+  neighborhoods: NeighborhoodView;
+  transient: TransientView;
+  constants: ProtectionConstant[];
+  caveat: string;
+}

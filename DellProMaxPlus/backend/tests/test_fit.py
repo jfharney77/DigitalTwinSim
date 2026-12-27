@@ -63,6 +63,9 @@ def test_nothing_says_120b_fits_without_the_bits_and_the_reserve(level):
     paths = [
         r.path for r in app.routes
         if r.path.startswith("/api/") and "GET" in getattr(r, "methods", ()) and "{" not in r.path
+        # The shared photo-comparison routes serve an image and the comparison
+        # tool's verdicts, not this twin's prose (static_dispatch.UNPINNED).
+        and not r.path.startswith("/api/photo-compare/")
     ]
     assert "/api/fit" in paths
     found = 0

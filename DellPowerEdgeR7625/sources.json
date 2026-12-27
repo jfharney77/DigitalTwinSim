@@ -42,8 +42,7 @@
    "Re-read 2026-12-12: Table 2 as before; no statement on changing risers in the field and no part numbers; half-length and full-length forms of Risers 1P, 1S, 3A and 4P"
   ],
   "citedIn": [
-   "backend/app/rules.py",
-   "backend/app/upgrade.py"
+   "backend/app/rules.py"
   ]
  },
  {

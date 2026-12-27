@@ -513,3 +513,45 @@ class DriveHealthResponse(CamelModel):
     unplanned_cost_default: float
     runs: list[HealthRun]
     anchors: list[HealthAnchor]
+
+
+class BacktestRow(CamelModel):
+    """One input or rate: what the twin assumes beside what one quarter of
+    Backblaze's daily data shows."""
+
+    id: str
+    label: str
+    unit: str
+    assumed: float
+    assumed_basis: str           # "Backblaze 2016" / "estimate" / "calibrated"
+    measured: float
+    note: str
+
+
+class BacktestResponse(CamelModel):
+    """DCI-268's backtest on Backblaze's Q3 2026 daily SMART data. Numbers
+    and short labels, no reading level, like ``/api/drive-health``."""
+
+    quarter: str
+    first_day: str
+    last_day: str
+    drives: int
+    drive_days: int
+    failures: int
+    size_tb: list[float]
+    source: str
+    data_file: str
+    downloaded: str
+    rows: list[BacktestRow]
+    precision: dict[str, float]
+    recall: dict[str, float]
+    horizon_days: int
+    lead_days: dict[str, float]
+    flag_entries: int
+    growth_entries: int
+    fail_if_flagged: float
+    fail_if_clean: float
+    policies: list[PolicyRow]
+    crossovers: dict[str, float]
+    served_crossovers: dict[str, float]
+    findings: list[str]

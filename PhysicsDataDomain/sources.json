@@ -21,6 +21,7 @@
    "DD9910F 544 TBu with Commvault and DD Boost: peak restore 51 TB/hr full, 50 TB/hr incremental and synthetic full, under ideal conditions"
   ],
   "citedIn": [
+   "README.md",
    "backend/app/constants.py"
   ]
  },
@@ -54,7 +55,7 @@
  },
  {
   "url": "https://www.dell.com/support/kbdoc/en-us/000012089/1327-scheduling-cleaning-on-a-ddr",
-  "label": null,
+  "label": "Dell KB 000012089: scheduling cleaning (default Tuesday 06:00)",
   "publisher": "dell.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-19",
@@ -67,7 +68,7 @@
  },
  {
   "url": "https://www.dell.com/support/kbdoc/en-us/000028858/85715-checking-and-changing-the-cleaning-throttle",
-  "label": null,
+  "label": "Dell KB 000028858: the cleaning throttle (default 50)",
   "publisher": "dell.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-19",
@@ -80,7 +81,7 @@
  },
  {
   "url": "https://www.dell.com/support/kbdoc/en-us/000068028/data-domain-space-usage-in-data-collection-has-exceeded-threshold",
-  "label": null,
+  "label": "Dell KB 000068028: space usage alert (warning at 90%, critical at 95% by default; only a clean reclaims space)",
   "publisher": "dell.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-19",
@@ -93,7 +94,7 @@
  },
  {
   "url": "https://www.dell.com/support/kbdoc/en-us/000079803/data-domain-retention-lock-frequently-asked-questions-faq",
-  "label": null,
+  "label": "Dell KB 000079803: Retention Lock FAQ (locked files are read-only until the retention period ends; governance locks can be reverted, compliance locks cannot)",
   "publisher": "dell.com",
   "howRead": "summarised",
   "dateAccessed": "2026-12-19",

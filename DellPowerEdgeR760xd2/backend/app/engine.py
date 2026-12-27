@@ -52,6 +52,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from twinkit import air
 from twinkit.restrictions import build_ceiling, build_verdict
 
 from .leveling import L
@@ -78,7 +79,7 @@ HDD_LIMIT_C = 60.0           # the same page: "Maximum temperature" 60 °C, maxi
 
 # --- Estimates (labelled in the UI and README) -----------------------------
 FAN_CFM = 22.0               # per fan at full speed; R760Thermal's fan_cfm_std
-RHO_AIR = 1.2                # kg/m³, room air
+RHO_AIR = air.CONSTANT_DENSITY  # 1.2 kg/m³, room air
 CP_AIR = 1005.0              # J/(kg K)
 CFM_TO_M3S = 0.000471947
 W_PER_K_PER_CFM = RHO_AIR * CP_AIR * CFM_TO_M3S

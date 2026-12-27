@@ -372,11 +372,91 @@ def table_loop():
     return text, abs(mine - theirs)
 
 
+def own_event_air(case: Case, wall, heat: list[float], stop: int, restart: int | None,
+                  capacity_w: float, ramp_s: float, dt: float = 1.0) -> list[float]:
+    """The air's rise at each second of a run whose heat changes tick by
+    tick (the engine's row watts), stopped at ``stop`` and restarted at
+    ``restart``. Same rises and semi-infinite wall as above; the heat over
+    its value at the stop enters at the air node whatever is running,
+    because the steady flows the rises cancel were set by that value."""
+    e = math.sqrt(wall[0] * wall[1] * wall[2])
+    coef = 2.0 / (e * math.sqrt(math.pi))
+    back = Case(case.p, case.ca, case.cs, case.gs, case.cc, case.cl, case.gw,
+                case.gp, "fans-and-pumps", case.h, case.area)
+    flux: list[float] = []
+    roots = [0.0]
+    y = (0.0, 0.0, 0.0, 0.0)
+    out = [0.0] * len(heat)
+    for i in range(stop, len(heat)):
+        out[i] = y[0]
+        n = i - stop
+        while len(roots) <= n:
+            roots.append(math.sqrt(len(roots) * dt))
+        theta = coef * sum(q * (roots[n - j] - roots[n - j - 1])
+                           for j, q in enumerate(flux))
+        q_now = case.h * (y[0] - theta)
+        if restart is not None and i >= restart:
+            _, _, cw, l = y
+            avail = capacity_w * (1.0 - math.exp(-(i - restart) / ramp_s))
+            want = back.gp * (cw - l) + back.p + back.cl * l / dt
+            rate = back.rates(y, q_now * case.area, max(0.0, min(avail, want)))
+        else:
+            rate = case.rates(y, q_now * case.area)
+        rate = (rate[0] + (heat[i] - case.p) / case.ca,) + tuple(rate[1:])
+        y = tuple(v + dt * r for v, r in zip(y, rate))
+        flux.append(q_now)
+    return out
+
+
+def _first_at(series: list[float], level: float, start: int):
+    for i in range(max(start, 1), len(series)):
+        if series[i] >= level > series[i - 1]:
+            return (i - 1 - start) + (level - series[i - 1]) / (series[i] - series[i - 1])
+    return None
+
+
+def table_events():
+    """The engine's own cooling-stop / cooling-start events (the ride-out
+    lab's outage, 120 s to 720 s): the room the engine ticks against this
+    file's room driven by the row heat the engine reported, tick by tick."""
+    _, answer, room_constants, C = _guided()
+    from app.engine import simulate  # noqa: E402
+    from app.models import Environment, RoomSettings, SimEvent  # noqa: E402
+    R = {k: v.value for k, v in room_constants.items()}
+    base = answer["scenario"]
+    events = [SimEvent(at_s=120, action="cooling-stop"),
+              SimEvent(at_s=720, action="cooling-start")]
+    rows, worst = [], 0.0
+    for on_ups, loop in (("none", 0.5), ("fans", 0.5), ("fans-and-pumps", 0.5),
+                         ("fans-and-pumps", 0.12), ("fans-and-pumps", 0.11)):
+        sc = base.model_copy(update={
+            "environment": Environment(room=RoomSettings(on_ups=on_ups, loop_water_m3=loop)),
+            "events": events})
+        trace, _, _ = simulate(sc)
+        n = sc.environment.row_servers
+        heat = [s.ac_power_w * n for s in trace]
+        twin = [s.room_air_c for s in trace]
+        supply = trace[0].room_air_c
+        ans = dict(answer, row_heat_w=heat[120])
+        case, wall = guided_case(ans, room_constants, C, on_ups, loop)
+        own = [supply + r for r in own_event_air(
+            case, wall, heat, 120, 720, R["room_chiller_capacity_ratio"] * heat[120],
+            R["room_chiller_ramp_s"])]
+        worst = max(worst, max(abs(a - b) for a, b in zip(twin, own)))
+        t27 = (_first_at(twin, 27.0, 120), _first_at(own, 27.0, 120))
+        rows.append(f"| {on_ups} | {loop} m³ | {max(twin):.2f} °C | {max(own):.2f} °C "
+                    f"| {_fmt(t27[0])} | {_fmt(t27[1])} |")
+    head = ["| On the UPS | Loop | Engine's peak | This file's peak "
+            "| Engine: 27 °C after | This file: 27 °C after |",
+            "|---|---|---|---|---|---|"]
+    return "\n".join(head + rows), worst
+
+
 TABLES = {"fixed": table_fixed, "slab": table_slab, "guided": table_guided,
-          "loop": table_loop}
+          "loop": table_loop, "events": table_events}
 #: Largest disagreement allowed between the twin and this file: relative for
-#: the three tables of times, m³ for the loop.
-LIMITS = {"fixed": 0.01, "slab": 0.01, "guided": 0.01, "loop": 0.0101}
+#: the three tables of times, m³ for the loop, K of room air for the events.
+LIMITS = {"fixed": 0.01, "slab": 0.01, "guided": 0.01, "loop": 0.0101, "events": 0.1}
 
 
 def compute() -> dict[str, tuple[str, float]]:

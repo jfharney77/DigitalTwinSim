@@ -2,7 +2,7 @@
 // (backend/tests/test_lcresponse.py).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cellText, ceilingSummary, fmtMs, levelAt, polyline } from "../src/lcStrip.ts";
+import { cellText, ceilingSummary, fitCellText, fmtMs, levelAt, polyline } from "../src/lcStrip.ts";
 
 const model = {
   plain: [
@@ -53,4 +53,10 @@ test("the ceiling sentence counts what the backend marked", () => {
     ceilingSummary({ ceiling, ceilingHz: 360 }),
     "In one 2.78 ms scan at 360 Hz, 1 of 3 rises land at the drive limit; none of the 2 from black does.",
   );
+});
+
+test("a check cell reads model then measured", () => {
+  const cells = [{ start: 8, end: 1, measuredMs: 4.61, fittedMs: 4.44, publishedMs: 4.97, fittedErrorPercent: -3.7 }];
+  assert.equal(fitCellText(cells, 8, 1), "4.44 (4.61)");
+  assert.equal(fitCellText(cells, 1, 1), "");
 });

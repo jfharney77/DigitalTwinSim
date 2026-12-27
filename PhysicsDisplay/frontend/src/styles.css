@@ -389,95 +389,8 @@ select:hover {
   font-weight: 700;
 }
 
-/* --- Use-case page — appended by frontend-pages --- */
-.uc-tabs {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-.uc-para {
-  margin: 0 0 12px;
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--txt);
-}
-.uc-para:last-child {
-  margin-bottom: 0;
-}
-.uc-build {
-  margin-top: 20px;
-}
-.uc-build h3 {
-  margin: 0 0 4px;
-  font-size: 14px;
-  color: var(--txt);
-}
-.uc-build table {
-  width: 100%;
-  margin-top: 12px;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-.uc-build th {
-  text-align: left;
-  font-weight: 600;
-  color: var(--txt-dim);
-  padding: 6px 10px 6px 0;
-}
-.uc-build td {
-  vertical-align: top;
-  padding: 8px 10px 8px 0;
-  border-top: 1px solid var(--line);
-  color: var(--txt);
-  line-height: 1.5;
-}
-.uc-qty {
-  white-space: nowrap;
-  color: var(--accent);
-}
-.uc-part {
-  font-weight: 600;
-}
-.uc-cat {
-  color: var(--txt-dim);
-  white-space: nowrap;
-}
-.uc-why {
-  color: var(--txt-dim);
-}
-
-.app.dell .uc-para {
-  color: var(--dell-text);
-  font-size: 15px;
-}
-.app.dell .uc-build h3 {
-  color: var(--dell-text);
-  font-size: 20px;
-  font-weight: 500;
-}
-.app.dell .uc-build table {
-  font-size: 14px;
-}
-.app.dell .uc-build th {
-  color: var(--dell-muted);
-}
-.app.dell .uc-build td {
-  border-top: 1px solid var(--dell-border);
-  color: var(--dell-text);
-}
-.app.dell .uc-qty {
-  color: var(--dell-blue);
-  font-weight: 700;
-}
-.app.dell .uc-cat,
-.app.dell .uc-why {
-  color: var(--dell-muted);
-}
-.app.dell .uc-tabs button.active {
-  background: var(--dell-blue);
-  color: var(--dell-on-blue);
-}
+/* The use-case page's rules lived here; this app has no use-case page, and
+   DCI-313 removed them to make room for the response matrix. */
 
 /* ---- Reading-level control -------------------------------------------
    Shared verbatim across every twin in this repo. Sits in the header
@@ -745,3 +658,9 @@ select:hover {
 .viewing-seat { fill: currentColor; }
 .viewing-seat-label { font-weight: 600; }
 .viewing-readout { margin: 0.3rem 0; }
+
+/* DCI-313: the VA class's response matrix. */
+.response-table { border-collapse: collapse; font-size: 13px; }
+.response-table caption { caption-side: bottom; text-align: left; }
+.response-table th, .response-table td { padding: 3px 8px; text-align: right; vertical-align: top; }
+.response-table small { display: block; color: var(--dell-muted); }

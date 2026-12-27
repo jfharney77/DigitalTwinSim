@@ -17,11 +17,13 @@ from .models import (
     CatalogCategory,
     FabricAnatomy,
     FabricResponse,
+    LinkForecastResponse,
     LinkLoadsResponse,
     Scenario,
     SprayResponse,
     UseCase,
 )
+from .linkforecast import link_forecast
 from .linkloads import link_loads
 from .reorder import spray
 from .scenarios import HEALTHY, PAUSE_STORM, SCENARIOS, TRACES, simulate_pause_storm
@@ -75,6 +77,16 @@ def get_linkloads(level: int = Level) -> LinkLoadsResponse:
     """Load on each drawn uplink of the healthy trace, step by step, and the
     uplinks PFC pauses (DCI-291). Illustrative, and closed on the trace."""
     return leveled(link_loads(), level)
+
+
+@app.get("/api/linkforecast", response_model=LinkForecastResponse)
+def get_linkforecast(level: int = Level) -> LinkForecastResponse:
+    """The gray link's margin over the 20 days before its trace (DCI-033):
+    hourly estimates from the FEC histogram, a one-week Theil-Sen trend and
+    the days left to the drain line, while every counter is green. Beside
+    the trace, not in it, so no step number moves. Drift and swing are
+    illustrative."""
+    return leveled(link_forecast(), level)
 
 
 @app.get("/api/spray", response_model=SprayResponse)

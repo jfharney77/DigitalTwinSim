@@ -260,6 +260,29 @@
       }
     },
     {
+      "hash": "#protection",
+      "name": "protection-durability",
+      "visible": [
+        ".du-mirrors tr[data-policy='3x']",
+        ".du-mirrors tr[data-policy='7x']",
+        ".du-hoods[data-split='false'][data-sizes='6']",
+        ".du-transient tr[data-policy='+2d:1n'] .du-ends",
+        ".du-styles button[aria-pressed='true']"
+      ],
+      "text": [
+        "Mirroring, neighborhoods and outages that end",
+        "3x mirror",
+        "one neighborhood of 6 nodes",
+        "Node outages that end",
+        "Not on this pool: needs at least 7 nodes"
+      ],
+      "play": {
+        "click": "button:text-is('Chassis nodes (H- and A-series)')",
+        "watch": ".du-summary",
+        "times": 1
+      }
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

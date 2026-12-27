@@ -177,7 +177,9 @@
       "text": [
         "Six months of dust, one hot afternoon",
         "Ride the sag on a 7 A breaker",
-        "The worst afternoon at the cell site"
+        "The worst afternoon at the cell site",
+        "One fan down at 46 °C",
+        "Cold spare or running spare?"
       ]
     },
     {
@@ -192,6 +194,49 @@
       "text": [
         "Run and grade",
         "No grade yet"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#lab=one-fan-down",
+      "name": "lab-one-fan-down",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        "select.fan-zoning",
+        ".fan-wall .zone-flows"
+      ],
+      "text": [
+        "Run and grade",
+        "One fan down at 46 °C",
+        "Fan control"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#lab=cold-or-running-spare",
+      "name": "lab-cold-or-running-spare",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".site-air .five-year-loss"
+      ],
+      "text": [
+        "Run and grade",
+        "Cold spare or running spare?",
+        "Site air"
       ],
       "play": {
         "click": ".lab-run",

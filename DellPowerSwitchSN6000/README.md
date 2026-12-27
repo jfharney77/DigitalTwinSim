@@ -102,9 +102,14 @@ SNR margin over the FEC's design threshold (pre-FEC BER 2.4e-4), and
 `twinkit.linkphy` (the model PhysicsFabric's gray link runs on; derivation
 and sources in `PhysicsFabric/MODEL.md`) turns it into the corrected-symbol
 count, the per-codeword correction histogram, the uncorrectable codewords,
-the frame loss ratio, and the go-back-N goodput. The port is modelled as
-eight 100 Gb/s PAM4 lanes under RS(544,514) at one margin, 4,158-byte frames
-and 122 frames in flight.
+the frame loss ratio, and the go-back-N goodput. The port is modelled as four 200 Gb/s PAM4 lanes (NVIDIA's SN6000 hardware
+manual, <https://networking-docs.nvidia.com/sn6000hw/specifications>, read
+2026-12-26) under RS(544,514) alone (assumed: the manual names no FEC mode) at
+one margin, 4,158-byte frames and 122 frames in flight. Until 2026-12-26 it
+was eight 100 Gb/s lanes; the switch changed no served number, because under
+independent errors the cliff sits at the same margin whatever the lane rate,
+and half the lanes at twice the codewords each count the same for the port
+(`tests/test_gray_link.py` checks every step).
 
 | Step | Margin | Corrected symbols/s (port) | Uncorrectable codewords/s | Policy | Frame loss | Fabric | All-reduce |
 |---|---|---|---|---|---|---|---|
@@ -127,11 +132,40 @@ second on the blind steps; it was a typed 1,400). The old counts (40 and
 9,000 symbol errors a second) sat deep inside the region where RS(544,514)
 corrects everything; a healthy port corrects millions a second, so the
 early warning is the histogram's tail and the margin's trend, not a counter
-leaving zero. Labelled limits: Spectrum-6 runs 200 Gb/s lanes (IEEE
-802.3dj), which the model does not cover; errors are independent (no DFE
-bursts); the spec's extra "prediction" step (a margin trend and a drain date
-while every light is green) is not in the trace, because adding a step
-would renumber the `#step=` links, the tour and the course stops.
+leaving zero. Labelled limits: errors are independent (no DFE bursts, and
+the 4-way codeword interleave 802.3dj adopted for 200 Gb/s lanes is not
+modelled); the 200 Gb/s lane classes come from IEEE P802.3dj task force
+motions and contributions read 2026-12-26, not the published standard.
+
+### The margin forecast (DCI-033's prediction)
+
+The spec asked for an extra trace step before the failure: the margin
+trending down and a drain date while every light is green. A step at the
+front would renumber every `#step=` link, tour stop and course stop, so the
+prediction is served beside the trace instead: `GET /api/linkforecast`
+(`app/linkforecast.py`), drawn by `ForecastPanel` on the gray-link scenario.
+It is the 20 days before the trace's first step: a steady week at +1.5 dB,
+then a straight drift of 0.05 dB a day to the degrade step's +0.5 dB, with
+a ±0.03 dB daily temperature swing (all illustrative). Each hour the margin
+is estimated from that hour's FEC histogram on one lane
+(`linkphy.estimate_margin`), a one-week Theil–Sen line gives the slope, and
+`linkphy.lane_state` turns margin and days-to-drain into a state.
+
+| Day | Margin | Slope | Days to drain (0 dB) | State |
+|---|---|---|---|---|
+| 0 | +1.50 dB | 0 | not falling | healthy |
+| 6 | +1.20 dB | −0.049 dB/day | 24.5 | watch |
+| 20 | +0.50 dB | −0.050 dB/day | 10.0 | watch |
+
+The lane goes to watch on day 6, two weeks before the trace starts and with
+the margin 0.7 dB above the watch line, while uncorrectable codewords and
+retransmits are zero on every day. The trace's own fall from +0.5 dB to
+−1.25 dB is a step no trend can foretell; the forecast's job is to have the
+link drained before that. The panel also compares the three lane classes in
+`twinkit.linkphy` (8×100G, 4×200G RS-only, 4×200G with the Hamming(128,120)
+inner code): same port counts and the same cliff in margin; the inner code
+moves the line threshold to 4.85e-3, about 2.76 dB lower SNR. Derivation,
+sources and deviations: `spec_lane_200g.md`.
 
 What the tests hold, because the failure happened:
 

@@ -197,3 +197,17 @@ def test_explain_entries_cover_the_required_readouts():
     for e in EXPLAINS:
         assert e.equation.strip() and e.explanation.strip(), e.id
         assert len(e.inputs) >= 3, f"{e.id}: causal chain too short"
+
+
+def test_efficiency_curves_read_the_80_plus_table_and_keep_their_points():
+    """DCI-275: built from twinkit's table, the same points as typed before.
+    The tower's 90 / 92 / 89 % is Gold only at 230 V EU (Platinum at 115 V)."""
+    from twinkit import eightyplus
+
+    from app.constants import PSU_CLASS_CURVES
+
+    assert PSU_EFFICIENCY_CURVE == [(0.0, 0.80), (0.10, 0.87), (0.20, 0.90), (0.50, 0.92), (1.00, 0.89)]
+    eightyplus.assert_supply_curve_certified(PSU_EFFICIENCY_CURVE, "gold", "230v-internal")
+    eightyplus.assert_supply_curve_certified(PSU_EFFICIENCY_CURVE, "platinum", "115v-internal")
+    assert PSU_CLASS_CURVES == {"bronze": [(0.20, 0.82), (0.50, 0.85), (1.00, 0.82)],
+                                "platinum": [(0.20, 0.90), (0.50, 0.92), (1.00, 0.89)]}

@@ -36,6 +36,7 @@ tolerance left), not a probability.
 
 from __future__ import annotations
 
+from . import queuedepth
 from .constants import RISK_FACTOR, value as C
 from twinkit.durability import group_durability, loss_probability
 from .readcache import (
@@ -82,6 +83,14 @@ def drive_latency_ms(drive_type: str) -> float:
         "hdd-10k": C("hdd_latency_ms"),
         "ssd": C("ssd_latency_ms"),
     }[drive_type]
+
+
+def queue_depth_of(cfg: ArrayConfig) -> int | None:
+    """The queue depth the engine applies: only a 7.2k array has a drive
+    model behind it (``app/queuedepth.py``)."""
+    if cfg.queue_depth is None or cfg.drive_type != "hdd-7.2k":
+        return None
+    return cfg.queue_depth
 
 
 def rebuild_mbps(drive_type: str) -> float:
@@ -402,6 +411,13 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
 
     per_drive = drive_iops(cfg.drive_type)
     base_lat = drive_latency_ms(cfg.drive_type)
+    # Queue depth (DCI-278): a 7.2k array with a depth set reads its drive
+    # ceiling and its time at the drive from the drive model. Unset, nothing
+    # below changes.
+    qd = queue_depth_of(cfg)
+    if qd is not None:
+        per_drive = queuedepth.ceiling_iops(qd)
+        base_lat = queuedepth.unloaded_ms(qd)
     wp = WRITE_PENALTY[cfg.raid_level]
     tolerance = FAILURE_TOLERANCE[cfg.raid_level]
     adapt = is_adapt(cfg)
@@ -764,7 +780,12 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             # controllers' front end (the all-flash lesson).
             fe_util = (served / fe_cap) if fe_cap > 0 else 1.0
             lat_util = max(util, min(fe_util, 1.0))
-            disk_lat = base_lat / (1.0 - min(lat_util, C("util_knee_cap")))
+            if qd is None:
+                disk_lat = base_lat / (1.0 - min(lat_util, C("util_knee_cap")))
+            else:
+                disk_lat = queuedepth.time_at_drive_ms(
+                    min(lat_util, C("util_knee_cap")) * per_drive, qd,
+                )
             extras = (
                 C("ctrl_overhead_ms")
                 + (C("failover_latency_ms") if ctrl_alive < cfg.controllers else 0.0)

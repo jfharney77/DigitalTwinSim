@@ -25,6 +25,17 @@ from .models import (
 
 # --- Config presets --------------------------------------------------------
 
+# The two opt-in models' Explain equations (DCI-298, DCI-288); the labs cite
+# them verbatim.
+EQ_FAN_NETWORK = (
+    "q_fan = q_free × √(s² − Δp / P₀) · q_back = √(Δp / k_d) · "
+    "Q_duct = Σ q_fan − Σ q_back"
+)
+EQ_SITE_AIR = (
+    "RH_board = RH_in × p_sat(T_in) / p_sat(T_board) · "
+    "r_board = r_coupon × (1 − η) × (u × g_on / g_site + 1 − u)"
+)
+
 CELL_SITE = ServerConfig(
     platform="xr8000", cpu_tdp_w=205, thermal_config="standard",
     dimms=8, drive_type="ssd", drives=2, accels_single_wide=2,
@@ -1230,6 +1241,90 @@ EXPLAINS = [
                 "HDD-only flat derate per vibe class (est. 15/40%). "
                 "Tax, not fault — invisible to health checks, visible "
                 "to throughput."
+            ),
+        ),
+    ),
+    # DCI-298 and DCI-288: the two opt-in models, for the labs that grade them.
+    Explain(
+        id="fan-network",
+        title="The fan wall as a network",
+        equation=EQ_FAN_NETWORK,
+        inputs=["fan speed per duct", "duct pressure", "dead-fan opening", "back-flow", "duct airflow", "CPU temp"],
+        explanation=L(
+            novice=(
+                "Behind the fans the air is pushed into a duct, so it is "
+                "at a slightly higher pressure than the air in front of "
+                "them. When a fan stops, its opening becomes a hole "
+                "between the two sides, and some of the air the other "
+                "fans push leaks back out through it instead of going on "
+                "to the chip. The chip right behind the dead fan loses "
+                "far more air than the total suggests. Speeding up every "
+                "fan pushes more air backwards through the hole as well. "
+                "Speeding up only the dead fan's neighbours (zone-first "
+                "control) gives that chip more of the air and costs fewer "
+                "watts. Every number in this model is an estimate: no "
+                "Dell fan curve was read."
+            ),
+            standard=(
+                "Each live fan follows a quadratic curve: flow falls as "
+                "the pressure across it rises, and both scale with speed "
+                "s. Each duct is a quadratic resistance, and a dead fan "
+                "is a reverse path from its duct back to the plenum whose "
+                "loss k_d depends on what fills the opening (a back-flow "
+                "flap 25, a stopped rotor 1.0, an empty slot 0.3). The "
+                "solver balances flow in every duct. With one common "
+                "speed, raising the speed also raises the pressure that "
+                "drives air back through the dead fan; with zone-first "
+                "control each duct's fans answer the part that duct "
+                "cools, so the starved duct gets more air for fewer fan "
+                "watts. q_free (1.7 times the design flow), the pressure "
+                "split and every k_d are estimates."
+            ),
+            expert=(
+                "Quadratic fan curve with fan laws, quadratic duct and "
+                "inlet resistances, dead fan as k_d·q|q| reverse branch; "
+                "per-duct mass balance, Newton with bisection fallback. "
+                "Zone-first: one integral loop per duct. All constants "
+                "estimated."
+            ),
+        ),
+    ),
+    Explain(
+        id="site-air",
+        title="Site air and board life",
+        equation=EQ_SITE_AIR,
+        inputs=["inlet humidity", "air rise", "board humidity", "coupon rate", "powered share of time", "five-year loss"],
+        explanation=L(
+            novice=(
+                "Air keeps the same amount of water in it as it passes "
+                "through the server, but warm air can hold more, so the "
+                "same air feels drier once the server has heated it. A "
+                "running server dries its own boards. A server left "
+                "switched off sits in the cabinet's damp air all day. "
+                "Corrosion speeds up sharply in damp air, so the hours a "
+                "server spends switched off can decide how long its "
+                "boards last. The coupon rates are what metal test strips "
+                "measured at the site; the model only moves them. The "
+                "years it shows are illustrative: quote the ratios."
+            ),
+            standard=(
+                "Water vapour is conserved through the box, so the "
+                "board's relative humidity is the inlet's scaled by the "
+                "ratio of saturation pressures (Magnus). Each metal's "
+                "corrosion rate scales from the site's coupon reading by "
+                "a humidity law (copper steeper than silver), a wet-dust "
+                "step at 60 % RH and an Arrhenius term. A server powered "
+                "a share u of the time ages at u × g_on / g_site + 1 − u "
+                "of the coupon's rate, less what a chemical filter of "
+                "efficiency η removes, and the off hours dominate in humid "
+                "air. A lognormal turns the rate into a share of boards "
+                "lost; its calibration point is a modelling choice, so "
+                "the years are illustrative."
+            ),
+            expert=(
+                "Magnus RH transfer, Peck-type power law per metal plus "
+                "logistic deliquescence step, Ea 0.3 eV; duty-weighted "
+                "rate; lognormal σ 0.8 calibrated at G1. Estimates."
             ),
         ),
     ),

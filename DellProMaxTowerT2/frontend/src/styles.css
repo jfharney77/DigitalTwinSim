@@ -833,3 +833,23 @@ select:hover {
 .trip-key .trip-key-card {
   border-top: 2px dotted var(--dell-error);
 }
+
+/* The surge scenario picker (DCI-273) and the Pro Precision 7 T1 (DCI-297) */
+.scenario-picker select {
+  width: 100%;
+}
+.t1-enforce {
+  display: block;
+  font-size: 13px;
+  color: var(--dell-text);
+  margin: 4px 0;
+}
+.t1-table td {
+  min-width: 11em;
+}
+.t1-facts {
+  padding-left: 18px;
+}
+.t1-facts li {
+  margin: 2px 0;
+}

@@ -87,6 +87,7 @@
   "DellAlienware": "has graded labs but no constants registry (constants live in the engine)",
   "DellPowerSwitchE3200": "has graded labs but no constants registry (constants live in the engine)",
   "DellPro7Webcam": "has graded labs but no constants registry (constants live in the engine)",
+  "DellThinClient": "has graded labs but no constants registry (constants live in the engine)",
   "NvidiaGSync": "has graded labs but no constants registry (constants live in the engine)",
   "NvidiaKyber800VDC": "has graded labs but no constants registry (constants live in the engine)",
   "NvidiaMIG": "has graded labs but no constants registry (constants live in the engine)",

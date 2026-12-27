@@ -36,6 +36,8 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from twinkit import air
+
 from .leveling import L
 from .matrix import (
     AIR,
@@ -80,7 +82,7 @@ FACE_AREA_TWO_U_M2 = 2 * FACE_AREA_M2
 STORE_PSU_WATTS = (800, 1100, 1500)
 
 # --- Physical constants ----------------------------------------------------
-RHO_AIR = 1.2      # kg/m^3, dry air near 20 C at sea level (textbook value)
+RHO_AIR = air.CONSTANT_DENSITY  # 1.2 kg/m^3, dry air near 20 C at sea level
 CP_AIR = 1005.0    # J/(kg K), specific heat of air at constant pressure
 
 # --- Illustrative figures (nothing below is Dell's) ------------------------

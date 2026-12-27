@@ -6,7 +6,9 @@ for how long, before the supply shuts the PC down? Code: `backend/app/spikes.py`
 (pure), served by `GET /api/spikes`. Second implementation:
 `tools/psu_trip_curve.py`. Comparison: `backend/tests/test_spikes.py`.
 
-Nothing here changes the power trace, the fit matrix or the tour.
+Nothing here changes the default power trace or the fit matrix. The surge
+step lives on a scenario, `GET /api/budget?scenario=surge` (`backend/app/surge.py`,
+tests in `backend/tests/test_surge.py`, 2026-12-26). The tour is unchanged.
 
 ## What is sourced and what is estimated
 
@@ -142,8 +144,9 @@ simulation and one 0.5 % over trips.
 
 | Spec | Built | Why |
 |---|---|---|
-| A `surge` step in the trace and `spike_table` in `BudgetResponse` | A separate route, `GET /api/spikes`, with the surge as a worked example | The default trace and `/api/budget` stay byte-identical |
-| Tour step `the-margin-has-a-time-axis` | Not built | The tour is at the nine-step limit its own test sets, and its served answer is pinned |
+| A `surge` step in the trace after `sustained` | Built 2026-12-26 on a scenario: `?scenario=surge` serves the default trace's first nine steps, the surge as step 9 (card 780 W for 20 ms, DC 1,120 W, headroom 380 W, filter 1,120.0 W against 1,800 W, room to 2.43x) and its own `done` step; `GET /api/scenarios` lists `fitted` and `surge` | The default trace and `/api/budget` stay byte-identical; the default `done` step says headroom never fell below 560 W, which the surge makes untrue, so the scenario closes with its own |
+| `spike_table` in `BudgetResponse` | On `GET /api/spikes`, with the worked `surge` example | A new field would change the default answer |
+| Tour step `the-margin-has-a-time-axis` | Not built | The tour is at the nine-beat limit of `DellPowerStore/TOUR_PATTERN.md` and its own test, and its served answer is pinned. Raising the limit or trading a beat is the owner's choice |
 | Envelope 200 / 180 / 160 / 120 % for every supply | The 360 W supply uses 150 / 145 / 135 / 110 % | Table 3-3 has a second column for supplies of 450 W or less. The spec's 360 W rows (10.2 / 8.7 / 7.3 / 4.4 and 6.4 / 5.4 / 4.3 / 2.3) become 6.58 / 6.22 / 5.50 / 3.70 and 3.83 / 3.57 / 3.06 / 1.77; the spec's figures are pinned in the test beside them |
 | Envelope points from Seasonic's summary | Read from Intel's guide, rev. 2.1a | The four > 450 W points are confirmed |
 | "ATX's own test pattern", 0.1 ms at 10 % duty | 5 % duty served beside 10 % | Rev. 2.1a tests the 100 µs row at 5 % (10 % is the earlier figure) |
