@@ -1,6 +1,6 @@
-# Product specs: 45 more Dell products
+# Product specs: 50 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 35 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 40 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -57,3 +57,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 43 | [Disk Library for mainframe DLm8700](DellDiskLibraryDLm8700.md) | storage | proposed | Plays the part of a tape library so faithfully that a tape you have thrown away still takes up room | `thrown-away-and-still-there` |
 | 44 | [Dell Pro P 55 4K Monitor (P5525QC)](DellConferenceMonitorP5525QC.md) | client | proposed | Carries the meeting room's computer in its own back and gives it power, so one mains lead feeds the room | `one-lead-to-the-wall` |
 | 45 | [Dell Pro 24 All-in-One Plus (QB24250)](DellPro24AllInOnePlus.md) | client | proposed | Lends its screen to another computer at the press of a button, so the screen need not retire with the computer behind it | `one-press-and-it-is-yours` |
+| 46 | [PowerSwitch SN5610](DellPowerSwitchSN5610.md) | network | proposed | Lends one jammed port far more than its share of the buffer, and takes it back when more ports jam | `one-tank-for-every-port` |
+| 47 | [ObjectScale X560](DellObjectScaleX560.md) | storage | proposed | Holds a third more on the same disks when they stand in three places and not two | `a-third-place-makes-room` |
+| 48 | [Precision 7875 Tower](DellPrecision7875Tower.md) | client | proposed | Gives its smallest processor every slot the largest one gets, so a machine built for cards need not pay for cores | `same-slots-eight-times-the-cores` |
+| 49 | [PowerEdge R260](DellPowerEdgeR260.md) | server | proposed | Gave up ten centimetres of its length to fit a cabinet on the wall, and its big disks no longer slide out | `the-door-closes` |
+| 50 | [Alienware 27 4K Dual-Resolution (AW2725QF)](DellAlienware27DualResolution.md) | client | proposed | Gives up three quarters of its picture to show it twice as often | `four-dots-act-as-one` |
