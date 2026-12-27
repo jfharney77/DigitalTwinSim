@@ -1,6 +1,6 @@
-# Product specs: 40 more Dell products
+# Product specs: 45 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 30 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 35 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -52,3 +52,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 38 | [Dell Pro 14 (PC14250)](DellPro14.md) | client | proposed | Holds its USB-C ports on with screws, so a broken port costs a small part and not a mainboard, which still has to come out to reach it | `three-screws-more-and-the-board-stays` |
 | 39 | [Dell Pro 14 Portable Monitor (P1425)](DellPortableMonitorP1425.md) | client | proposed | Has no power of its own, so it lives on the laptop's battery or takes a cut of the charger | `the-screen-takes-its-cut` |
 | 40 | [Dell Pro Smart Dock (SD25)](DellProSmartDock.md) | client | proposed | Has a Wi-Fi radio of its own, so a building full of docks can be updated while the laptops are at home | `updated-with-nobody-there` |
+| 41 | [Latitude 7455](DellLatitude7455.md) | client | proposed | Runs programs written for another kind of processor by translating them as they go, and cannot do that for a driver | `no-translation-for-a-driver` |
+| 42 | [Dell Pro Webcam (WB5023)](DellProWebcamWB5023.md) | client | proposed | Keeps you in the middle by cutting the picture smaller, and past 1.33 times zoom it has to make up the pixels it lost | `the-first-zoom-is-free` |
+| 43 | [Disk Library for mainframe DLm8700](DellDiskLibraryDLm8700.md) | storage | proposed | Plays the part of a tape library so faithfully that a tape you have thrown away still takes up room | `thrown-away-and-still-there` |
+| 44 | [Dell Pro P 55 4K Monitor (P5525QC)](DellConferenceMonitorP5525QC.md) | client | proposed | Carries the meeting room's computer in its own back and gives it power, so one mains lead feeds the room | `one-lead-to-the-wall` |
+| 45 | [Dell Pro 24 All-in-One Plus (QB24250)](DellPro24AllInOnePlus.md) | client | proposed | Lends its screen to another computer at the press of a button, so the screen need not retire with the computer behind it | `one-press-and-it-is-yours` |
