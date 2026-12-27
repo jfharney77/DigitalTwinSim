@@ -1,8 +1,8 @@
 # DCI-403 What still reaches the room from DellPowerEdgeXE8812's fanless rack: the trays' air term stays 0, but a rack boundary that includes the power shelves, the busbar and the warm outer surfaces puts about 0.3 to 0.9 kW into the room from surfaces and busbar alone, and 6 to 12.5 kW more if the shelves are air-cooled, so one unpublished fact (how the shelves are cooled) decides whether the room sees 0.3 % or 4 % of the rack's 300 kW (estimates where marked)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~300k to 500k tokens)
 - **Added:** 2026-12-17
 
@@ -296,3 +296,6 @@ derivation and verification passes.
   busbar tables computed by a scratch script (Churchill–Chu, upward-plate
   correlation, ε = 0.9, 25 °C room). Shelf efficiencies, areas, coupling
   and busbar resistance are estimates.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

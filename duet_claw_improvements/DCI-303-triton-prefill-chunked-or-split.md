@@ -1,8 +1,8 @@
 # DCI-303 Prefill in NvidiaTriton's in-flight batching, chunked or split: a 5.6 ms decode step hides about 175 prompt tokens of arithmetic, so the twin's 512-token prompts cost nothing and prompts up to about 1,900 tokens stay hidden at full decode load; from about 2,000 tokens the prompts set the step, and at 4,096 tokens one GPU doing both serves 8.0 requests/s at a 15.1 ms token gap while a split prefill/decode pool serves 5.0 per GPU at 10.1 ms, so splitting buys the token gap, not throughput (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-14
 
@@ -235,3 +235,4 @@ step need care, and the twin's missing step-time module has to land first.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

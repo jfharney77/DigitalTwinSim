@@ -1,8 +1,8 @@
 # DCI-277 PowerEdge R5715 twin: the 2U one-socket box Dell tested as a backup target with twelve 20 TB drives in RAID 6, where the cheapest 8-core processor is enough and the disks set every clock: a night's new data lands in about 13 minutes, a 1 TB restore takes about an hour, and checking every stored chunk takes about a week (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-13
 
@@ -218,3 +218,4 @@ table is pinned and the swap is a later hour.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

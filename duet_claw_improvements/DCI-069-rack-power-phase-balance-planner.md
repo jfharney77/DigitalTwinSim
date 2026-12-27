@@ -1,8 +1,8 @@
 # DCI-069 A phase-balance planner for PhysicsRackPower: the fewest server moves that bring every phase under its 80 % line, and how far each extra move cuts the neutral current
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-06
 
@@ -149,3 +149,4 @@ one panel, tests that compare the planner with the engine. No new physics.
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
 - 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing app/planner.py and PlanPanel.tsx. Next step: commit the missing files, then check what is left against the acceptance criteria.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

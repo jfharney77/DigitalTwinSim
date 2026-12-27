@@ -1,8 +1,8 @@
 # DCI-113 A breaker that remembers in PhysicsRackPower: a two-body thermal model inside IEC 60898-1's bands, so 110 % holds for an hour, 133 % takes about forty minutes from warm, and a pulsing GPU load is judged by its RMS, not its mean
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-08
 
@@ -335,3 +335,4 @@ re-computation pass.
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
 - 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing twinkit/breaker.py. Next step: commit the missing files, then check what is left against the acceptance criteria.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

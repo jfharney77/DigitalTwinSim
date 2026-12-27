@@ -1,8 +1,8 @@
 # DCI-352 Alienware 27 4K QD-OLED (AW2725Q) as the real panel behind NvidiaDLSS's 1,990,656,000 pixels a second: against its QHD 280 Hz sibling (AW2725D) on the same 26.7-inch glass, it is 1.5 times finer standing still, finer in motion only below about 55 mm/s, about 17 % blurrier above 64 mm/s, asks the GPU for 1.93 times the pixels, and needs DSC on both its ports at 240 Hz (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-16
 
@@ -170,3 +170,6 @@ link table.
   channel). Dell figures from dell.com stored copies retrieved 2026-12-14
   and 2026-12-15; the link figures are estimates from an assumed CVT-RB2
   timing.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

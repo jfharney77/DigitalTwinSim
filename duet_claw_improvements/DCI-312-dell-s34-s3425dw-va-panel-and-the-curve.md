@@ -1,8 +1,8 @@
 # DCI-312 Dell S 34 USB-C Monitor (S3425DW) in PhysicsDisplay: the suite's first VA panel, 3,000:1 on axis, and why its 1800R curve matters more than an IPS panel's: at 70 cm the screen's edge is seen 29.6° off axis on a flat panel and 18.4° on the curve, which keeps about 1,950:1 there instead of about 1,250:1 (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-14
 
@@ -197,3 +197,4 @@ worth citing) is the slow part.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

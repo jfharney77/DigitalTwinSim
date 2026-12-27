@@ -1,8 +1,8 @@
 # DCI-377 Dell Pro Precision 9 T2 (PW9T2260) twin: a Xeon 6 tower at 150 to 250 W with 500, 750 or 1,500 W supplies, where the graphics menu offers the 600 W RTX PRO 6000 only alone and pairs it only as the 300 W Max-Q, because two 600 W cards and a 250 W Xeon 658X come to about 1,590 W against the 1,500 W supply while two Max-Q cards come to about 990 W (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-16
 
@@ -144,3 +144,6 @@ writing the anatomy and tour.
   channel). dell.com US workstation listing (stored copy retrieved
   2026-12-16) and the Canadian PW9T2260 product page read 2026-12-16;
   Dell's March 2026 commercial-PC release read the same day.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

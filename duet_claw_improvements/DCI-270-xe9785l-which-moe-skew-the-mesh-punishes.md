@@ -1,8 +1,8 @@
 # DCI-270 Which mixture-of-experts imbalance DellPowerEdgeXE9785L's switchless mesh punishes: a hot expert costs the mesh nothing a switch of the same bandwidth would not, but a hot pair puts the traffic on one 76.8 GB/s link, so an all-to-all where each GPU sends half its tokens to one peer takes 4.2 times as long, and 7 times when it sends all of them (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -134,3 +134,4 @@ forms, a small grid panel and tests.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

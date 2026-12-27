@@ -1,8 +1,8 @@
 # DCI-310 Retire the last port collision: DellPowerMax and DellPowerSwitchE3200 both serve on :8005 and :5178, so `dev.sh` cannot run them together and `smoke.sh --all` has to wait between them; move the E3200 to the next free pair and empty `knownCollisions`
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** S
 - **Added:** 2026-12-14
 
@@ -94,3 +94,4 @@ and one test change.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

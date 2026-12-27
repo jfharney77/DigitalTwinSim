@@ -1,8 +1,8 @@
 # DCI-261 Draw who acted under DellNativeEdge's PlatformView: three lanes (person at the site, the device, the Orchestrator) on the trace's own clock, where the person's lane holds one 120 s chip and then stays empty for 660 s, the device proves itself for 180 s, and the Orchestrator does the remaining 420 s; the replacement scenario adds a second person chip three days later
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -151,3 +151,4 @@ axis, which is a few lines.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

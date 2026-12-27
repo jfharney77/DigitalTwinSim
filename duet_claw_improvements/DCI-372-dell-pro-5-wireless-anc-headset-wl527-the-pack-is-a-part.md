@@ -1,8 +1,8 @@
 # DCI-372 Dell Pro 5 Wireless ANC Headset (WL527) twin: the battery is now a part you change, so the pack has a life of its own: 750 mAh for up to 95 hours (about 7.9 mA, against 9.6 mA for the WL5024 it follows), and a call-heavy week fades it to 80 % in about four and a half years, more from age than from charging (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-16
 
@@ -158,3 +158,6 @@ model; most time goes to sourcing the datasheet and writing honest copy.
 - 2026-12-16: Proposed (catalog run, 16:00 ET slot, started from the
   channel). Product confirmed on dell.com (US) the same day; currents
   divided from Dell's figures; fade and call cost are labelled estimates.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

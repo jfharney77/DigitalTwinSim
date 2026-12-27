@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence (**Deep reasoning**)
 - **Priority:** P2
-- **Status:** Approved
+- **Status:** In progress
 - **Effort:** XL, **Deep reasoning** (~300k to 500k tokens: calibration,
   a policy proof, a backtest against public SMART data and a scheduler)
 - **Added:** 2026-12-13
@@ -325,3 +325,4 @@ verification on top of the code.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **In progress.** The policy model is built on HarneyHome. Still missing: the backtest on about 1 GB of public Backblaze data, which waits on John's OK for the download in the main folder; the separate copy (`DigitalTwinSim-dci`) reports its own backtest as built. From HarneyHome's build reports; the code is not on GitHub.

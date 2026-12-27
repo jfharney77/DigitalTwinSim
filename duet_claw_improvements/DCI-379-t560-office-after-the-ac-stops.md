@@ -1,8 +1,8 @@
 # DCI-379 Where DellPowerEdgeT560's evening 28 °C comes from: the idle server alone (165 W) warms a closed office toward about 28.5 °C but slowly, about 4.4 hours to the 25.9 °C where its idle sound leaves Dell's category 1 and about 14 hours to 28 °C, so the trace's 28 °C two hours after the air conditioning stops needs about 370 W more from the building, while a job left running (285 W) crosses category 1 in about 2.2 hours (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -133,3 +133,6 @@ M (2 to 6 hours): a closed-form module, an endpoint and a small chart.
 - 2026-12-16: Proposed (catalog run, 20:00 ET slot, started from the
   channel). Watts, sound points and categories read from `engine.py` on
   `5f368ec`; temperatures and times from a scratch prototype.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-290 Fingers, tries and the false-accept budget in DellSafeID: Microsoft's sensor limits (FAR under 0.001 % or 0.002 %) multiply by every finger enrolled and every try allowed, so ten fingers and five tries on a small sensor is about 1 in 1,000 for a stranger, worse than a random four-digit PIN with the same five tries; and bad-finger days, not the average reject rate, set how often people fall back to the PIN
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -145,3 +145,4 @@ with three sliders and a log-scale bar, one tour step and the reading.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

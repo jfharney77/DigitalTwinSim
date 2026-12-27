@@ -1,8 +1,8 @@
 # DCI-250 Where DellQuantumX800's "half the buffer at full load" could come from: credits in flight are the link's rate times its credit loop's round trip, about 21 KB on a 2 m cable, 48 KB at 30 m and 115 KB at 100 m at 800 Gb/s, so with a fixed receive buffer the held share grows with cable length and a long link runs out of credit before it runs out of bandwidth (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -135,3 +135,4 @@ estimates labelled and not implying NVIDIA's buffer sizes.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

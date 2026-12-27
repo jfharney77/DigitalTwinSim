@@ -1,8 +1,8 @@
 # DCI-181 Draw the pressure on DellAlienwareArea51's TowerView: one arrow per fan bank as wide as its air, the rear split 80 / 20, a pressure column on the square law up to 16 Pa, outward leak ticks on every seam, and the two other layouts drawn on the map
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -144,3 +144,4 @@ is the geometry helper with tests, three overlay layers and the chips.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

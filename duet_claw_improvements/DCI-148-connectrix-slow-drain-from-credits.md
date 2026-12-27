@@ -1,8 +1,8 @@
 # DCI-148 Slow drain from credits in DellConnectrixDCX7: everyone sharing a credit queue with a slow device runs at its drain over its demand (the victim gets 3 Gb/s, not 9), the switch cannot protect a victim that shares the array's own port, and quarantine helps only past the first hop
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-09
 
@@ -246,3 +246,4 @@ changes what the twin tells a reader about a real product feature.
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
 - 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing slowdrain.py, credits_trace.py, SlowDrainPanel, spec_slowdrain.md and tools/dcx7_slowdrain_tables.py. Next step: commit the missing files, then check what is left against the acceptance criteria.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

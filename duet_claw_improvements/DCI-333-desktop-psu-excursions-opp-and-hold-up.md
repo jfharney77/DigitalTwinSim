@@ -1,8 +1,8 @@
 # DCI-333 Will a desktop supply trip on the graphics card's millisecond spikes: a three-timescale model in twinkit (excursions against a filtered over-power trip, bulk-capacitor hold-up, and efficiency heat) shows the Aurora's 500 W build is safe while gaming (about one trip per 5,600 hours) but that at both power limits the answer swings from about one trip every 7 hours to one every 27,000 hours on two settings no maker publishes (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 600k tokens)
 - **Added:** 2026-12-15
 
@@ -256,3 +256,4 @@ closed form and its overlap limit, and checking every number twice
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

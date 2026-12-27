@@ -1,8 +1,8 @@
 # DCI-294 PhysicsDataDomain's cleaner on Dell's weekly schedule, with Retention Lock: expired backups wait up to a week for the clean (about 5 % more disk on the branch preset), and a lock longer than retention keeps every "expired" backup forever unless the backup app deletes it again, so the branch DD3410 fills to its 90 % alert in about 1.7 years of backups the catalog says are gone
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -201,3 +201,4 @@ short because the citations already exist in DellPowerProtect.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

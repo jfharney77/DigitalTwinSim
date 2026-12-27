@@ -1,8 +1,8 @@
 # DCI-394 What protection costs in DellPowerScale: at Dell's recommended +2d:1n a four-node cluster stores 6 + 2 (25 % overhead) and six nodes store 10 + 2 (17 %), so the twin's 400 → 600 TB raw is 300 → 500 TB usable, not 300 → 450; and the twin's own 54 % after the expansion is exactly what it shows if the files keep their four-node layout, so re-protecting them would free about 32 TB and cost a rewrite of about 292 TB (estimates where marked)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-17
 
@@ -144,3 +144,6 @@ fields, two counters and one gauge band.
 - 2026-12-17: Proposed (catalog run, 08:00 ET slot, started from the
   channel). Engine figures read on `5f368ec`; Dell's overhead table read
   2026-12-17; arithmetic by hand.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

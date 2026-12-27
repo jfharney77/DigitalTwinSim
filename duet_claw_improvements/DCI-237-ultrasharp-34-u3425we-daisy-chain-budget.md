@@ -1,8 +1,8 @@
 # DCI-237 Dell UltraSharp 34 Curved Thunderbolt Hub Monitor (U3425WE) as the second monitor on one cable: Thunderbolt 4 daisy chain from a laptop, where one 3440 × 1440 panel at 120 Hz and 10-bit needs about 19.3 Gb/s, two need about 38.6 Gb/s, and whether the second one gets 120 Hz depends on whether the chain carries two DisplayPort tunnels or one MST link (25.92 Gb/s), which Dell's user guide decides
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-12
 
@@ -158,3 +158,4 @@ link models testable against it.
 - 2026-12-12: Approved. John wrote "approve all" in the channel at
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

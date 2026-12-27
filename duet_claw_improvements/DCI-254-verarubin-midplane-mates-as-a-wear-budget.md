@@ -1,8 +1,8 @@
 # DCI-254 The midplane's mates as a wear budget in NvidiaVeraRubinNVL72: the trace already counts 12 mating actions for 10 joins, so give each connector a rated cycle count and the tray a habit; failures alone spend a few cycles per slot in a lifetime, but reseating a bay to troubleshoot once a week spends a 200-cycle rating in under four years (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -121,3 +121,4 @@ published ratings.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-174 Variant sets and payloads in NvidiaOmniverse's resolver: the V and P of LIVERPS, where a "collaborative" variant cannot beat a speed the asset also authors outside it, the selection is itself an opinion, and an unloaded payload changes the stage's prims but not the speed limit
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -163,3 +163,4 @@ tests, and the serializer and UI add half a day.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

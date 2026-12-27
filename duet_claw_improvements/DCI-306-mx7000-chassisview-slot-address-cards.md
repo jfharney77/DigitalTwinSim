@@ -1,8 +1,8 @@
 # DCI-306 Draw the addresses the slot keeps on DellPowerEdgeMX7000's ChassisView: a four-line address card beside every slot lane (two virtual MACs, two virtual WWPNs), lit while the fabrics see them and held hollow while the bay is empty, with the replacement sled's own factory addresses drawn struck through under slot 3 so the reader sees what the profile replaced
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -134,3 +134,4 @@ work (fitting four 23-character strings beside a sled lane) is most of it.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

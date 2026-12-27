@@ -1,8 +1,8 @@
 # DCI-177 PowerEdge R7725xd twin: 24 Gen5 NVMe drives and no RAID controller in a 2U AMD box, where the drives can read about three times faster than the network can carry, and the lanes they need do not fit Dell's "up to 128" without an answer to where they come from
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -159,3 +159,4 @@ yet (block diagram, AMD lane count, drive datasheet).
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

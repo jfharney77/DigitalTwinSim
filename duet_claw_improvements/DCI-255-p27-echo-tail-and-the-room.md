@@ -1,8 +1,8 @@
 # DCI-255 The room sets DellProP27Conferencing's echo tail: in a 4 x 3 x 2.7 m office the echo dies 60 dB in about 0.34 s furnished but 0.84 s bare (Sabine), so a canceller covering 256 ms has already won 45 dB in the furnished room and only 18 dB in the bare one, and the rest falls to suppression that clips double-talk (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -118,3 +118,4 @@ source search.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

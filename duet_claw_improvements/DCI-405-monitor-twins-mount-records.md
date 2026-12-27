@@ -1,8 +1,8 @@
 # DCI-405 A mount record on every monitor twin: panel weight without stand, VESA pattern and Dell's source, in one shared `twinkit` type with a check that every monitor profile carries one, so an arm, a wall mount or a desk-load question reads the same numbers (no monitor twin carries either figure today)
 
 - **Category:** Other
-- **Priority:** P3
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** S
 - **Added:** 2026-12-17
 
@@ -93,3 +93,6 @@ one test.
 - 2026-12-17: Proposed (catalog run, 16:00 ET slot, started from the
   channel). Monitor twins searched on `5f368ec`; U2724D datasheet read
   2026-12-17.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

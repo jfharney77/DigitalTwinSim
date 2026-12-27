@@ -1,8 +1,8 @@
 # DCI-365 An exact-packing check for DellPowerEdgeR570: a pattern search shows first-fit decreasing is already optimal in all 36 scenarios (the inference fleet on 800 W needs 6 servers where the volume bound says 4, because one 380 W service fills each 650 W budget), so pin it as a test oracle and show the volume bound beside the count, and a future fleet that makes FFD waste a server is caught
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** S
 - **Added:** 2026-12-16
 
@@ -108,3 +108,6 @@ S (under 2 hours): a small search helper, two tests and one additive field.
   channel). The twin's engine and presets from `add-ai-factory-twins` at
   `5f368ec` were run unchanged in a scratch copy; the exact search and the
   bounds were computed here.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

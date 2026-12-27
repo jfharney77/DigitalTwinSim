@@ -1,8 +1,8 @@
 # DCI-351 Draw what the manager last saw on DellSmartFabricManager's FabricView: on the recable step the two moved cables are drawn red at ports where they are now correct, so draw the reading as a faded red ghost at the port it was read on (leaf-3 Eth1/2 at spine-1 Eth1/4, leaf-4 Eth1/1 at spine-2 Eth1/3), the real cable in an "unverified" grey, a blueprint notch on every spine port, and a halo on the two leaves that sit one spine from isolation for the first five steps before anyone has read a cable
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -152,3 +152,6 @@ default-unchanged snapshot.
 - 2026-12-16: Proposed (catalog run, 00:00 ET slot, started from the
   channel). Per-step figures from running the twin's engine at `5a22ed8`
   (`15ddf9c5^`).
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

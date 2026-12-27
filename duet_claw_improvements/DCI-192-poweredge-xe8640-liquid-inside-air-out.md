@@ -1,8 +1,8 @@
 # DCI-192 PowerEdge XE8640 twin: four 700 W H100 GPUs cooled by liquid that never leaves the box, so every watt still exits as air, on 3+1 power supplies of 2,800 W with 8,400 W usable
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -159,3 +159,4 @@ conflicts. About 1.5 days.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

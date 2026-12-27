@@ -1,8 +1,8 @@
 # DCI-389 Which breaker opens on a short in PhysicsRackPower: add the feed breaker above the PDU's and a loop-impedance fault, so the page shows that a C16 under a C32 is selective only below 160 A, that a short a few metres from a 0.35 Ω source draws about 590 A and opens both (the whole phase goes dark, not one server), and that a D63 feed or a fuse-to-fuse ratio is what keeps the other servers up (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-17
 
@@ -143,3 +143,6 @@ one event type, two presets and a small strip.
 - 2026-12-17: Proposed (catalog run, 04:00 ET slot, started from the
   channel). Breaker tiers and constants read from `models.py` and
   `constants.py` on `5f368ec`; arithmetic by hand.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

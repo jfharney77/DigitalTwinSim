@@ -1,8 +1,8 @@
 # DCI-347 Alienware Pro Wireless Gaming Mouse as the real mouse at the start of NvidiaReflex's click: Dell's two battery figures (32 h at 4 kHz, 120 h at 1 kHz) fix a straight line in report rate, so almost all the power goes on reports (about 92 % at 1 kHz), 4 kHz buys 0.375 ms of average wait for 3.75 times the drain, 8 kHz would last about 16 hours, which fits Dell offering it wired only, and at Dell's 650 IPS and 26,000 DPI any rate under about 516 Hz overflows a 16-bit report (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-15
 
@@ -224,3 +224,4 @@ is small.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

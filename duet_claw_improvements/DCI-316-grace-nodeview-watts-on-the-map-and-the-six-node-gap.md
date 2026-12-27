@@ -1,8 +1,8 @@
 # DCI-316 Draw the watts on NvidiaGraceCPU's NodeView: a watt tag on every LPDDR5X bank with the DIMM yardstick's figure ghosted beside it (8 W against 40 W at full load), memory connections as wide as the bandwidth they carry, a three-part ledger strip on the module outline (468 / 32 / 100 W), and the rack strip marked at 33 and 27 nodes with the six-node gap hatched
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -165,3 +165,4 @@ model work; most of the time is layout at the map's small unit scale.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

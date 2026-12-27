@@ -1,8 +1,8 @@
 # DCI-350 Show DellCloudIQ's "connected, but no data" outage on PlatformView itself: a pile of waiting batches on the customer's side of the break, one notch per five-minute batch (1 at the refusal, 3 when ingest starves, 24 when the score goes stale, 30 at the repair), an age tag on each cloud block ("newest data 120 min old"), and the 31 batches crossing the link at backfill, all read from fields the trace already carries but only the counters show
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -150,3 +150,4 @@ snapshot, and leveled tag text.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

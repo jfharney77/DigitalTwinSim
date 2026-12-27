@@ -1,8 +1,8 @@
 # DCI-078 Where recirculation comes from: a contained-aisle airflow balance that derives each server's inlet, and why faster fans make it worse
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-06
 
@@ -319,3 +319,4 @@ needed, which is where the tokens go.
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
 - 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing twinkit/aisle.py and frontend/src/aisle.ts. Next step: commit the missing files, then check what is left against the acceptance criteria.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

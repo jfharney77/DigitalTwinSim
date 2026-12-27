@@ -1,8 +1,8 @@
 # DCI-285 Where a DellVxRail rolling upgrade's hours go: each host empties by vMotion (memory ÷ the link's spare rate), reboots and lets vSAN catch up, so on 25 GbE a four-node cluster takes about 83 minutes and the reboot is about 72 % of it, and a 100 GbE vMotion network saves only about 9 minutes
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -131,3 +131,4 @@ panel of stacked bars, and the reading for the pre-copy model.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

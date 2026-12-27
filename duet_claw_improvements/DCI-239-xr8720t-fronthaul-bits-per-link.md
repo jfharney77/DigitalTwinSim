@@ -1,8 +1,8 @@
 # DCI-239 Bits per fronthaul link in DellPowerEdgeXR8720t: an O-RAN split 7.2x estimate puts one 100 MHz spatial stream at about 1.76 Gb/s with 9-bit block floating point, so a 4-stream radio uses about 28 % of a 25 GbE port and the twin's one-port-per-radio rule is set by ports, not bandwidth, while a 16-layer massive-MIMO radio needs about 28.1 Gb/s and two ports, or one port at 7-bit compression (about 22 Gb/s)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -133,3 +133,4 @@ one field and one use case.
 - 2026-12-12: Approved. John wrote "approve all" in the channel at
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

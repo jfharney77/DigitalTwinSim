@@ -1,8 +1,8 @@
 # DCI-378 Choose the delay-restore and the hour for DellPowerSwitchS5448F's leaf upgrade: too short a timer lets traffic onto a leaf whose tables are not ready (Dell's 90 s default leaves about a 9 % chance of a blackhole, about 2.9 s expected), too long a timer keeps the rack on one leaf's 2.4 Tb/s, and the best timer is the one where those two costs balance: about 127 s at a 3 PM peak, longer the quieter the hour, while upgrading at 4 AM instead of 3 PM cuts the expected cost about 20,000-fold (estimates, Deep reasoning)
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-16
 
@@ -209,3 +209,6 @@ copy at five reading levels that explains a quantile condition plainly.
 - 2026-12-16: Proposed (catalog run, 20:00 ET slot, started from the
   channel). Constants read from `engine.py` on `5f368ec`; every result
   from a scratch prototype of the closed forms above.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

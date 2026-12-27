@@ -1,8 +1,8 @@
 # DCI-260 Derive DellPowerEdgeR770's memory-training time from the DIMMs fitted: channels train in parallel and ranks one after another, so the trace's fixed 120 s becomes about 45 s for 16 single-rank DIMMs, 70 s for 16 dual-rank and 120 s for all 32 dual-rank, and a reboot that reuses saved training takes about 10 s, which is about 22 minutes a year per server on a monthly patch cycle (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -126,3 +126,4 @@ the engine's later timestamps, an endpoint query and a picker.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

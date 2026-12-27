@@ -1,8 +1,8 @@
 # DCI-382 Dell PowerSwitch N2248PX-ON twin: the wall outlet sets the PoE budget. One 1,600 W supply gives 1,274 W of PoE on a 200 to 240 V circuit but only 624 W on 100 to 120 V, two supplies reach the full 2,160 W only on the high line (1,479 W on the low line), so a closet on 120 V can reserve 60 W for just 10 of the 24 Type-3 ports on one supply, and losing a supply drops which ports by priority
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-17
 
@@ -157,3 +157,6 @@ module with Dell's table, a five-act trace and its anatomy.
   channel). Product page read live on dell.com (Canada); spec sheet and
   specification PDF read from Dell's document hosts; PoE budget rows
   from Dell's installation guide (stored copy, 2026-10-16).
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

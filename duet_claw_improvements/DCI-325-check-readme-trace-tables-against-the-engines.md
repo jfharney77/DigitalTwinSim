@@ -1,8 +1,8 @@
 # DCI-325 Keep the READMEs' trace tables honest: `tools/check_readme_traces.py` reads the "## The trace" table in each twin's README (14 twins today), maps its columns to `FabricState`-style fields by a small per-twin key file, and fails when a number in the table no longer matches what `simulate()` returns
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -129,3 +129,4 @@ turn up.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

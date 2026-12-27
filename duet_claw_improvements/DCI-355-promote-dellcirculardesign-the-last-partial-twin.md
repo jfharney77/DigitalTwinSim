@@ -1,8 +1,8 @@
 # DCI-355 Promote DellCircularDesign, the repo's only `partial` component, to `built`: two of the three gaps `docs/LIFECYCLE.md` gives are already closed (its trace prose is leveled and its spec says built), the third is a per-component CLAUDE.md file it never got, and its README's other gap (no CustomerSetup page) is not something `built` requires
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** S
 - **Added:** 2026-12-16
 
@@ -111,3 +111,6 @@ tests, one status flip, two generator runs and a doc paragraph.
 
 - 2026-12-16: Proposed (catalog run, 00:00 ET slot, started from the
   channel). Facts read from `add-ai-factory-twins` head `5f368ec`.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

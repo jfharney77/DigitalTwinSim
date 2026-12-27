@@ -1,8 +1,8 @@
 # DCI-398 Where DellDataLakehouse's join happens, and in what order: without statistics on the CSV table the planner keeps the written order and builds a 400 M-row intermediate, while joining the 60 M damaged returns to orders first leaves 5 M; with Trino's 100 MB broadcast cap both plans shuffle the 48 GB orders table (46.2 against 36.7 GB on the wire), and lifting the cap to 2 GB for this query cuts the traffic to about 1.8 GB at 1.92 GB of hash table per worker (row widths and hash overhead are estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~300k to 600k tokens)
 - **Added:** 2026-12-17
 
@@ -246,3 +246,6 @@ must not move. The spill and skew terms need their own derivation.
   channel). Engine figures read on `5f368ec`; Trino's cost-based
   optimizations page read 2026-12-17 (strategies, 100 MB default cap, the
   fallback without statistics); tables computed by script.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

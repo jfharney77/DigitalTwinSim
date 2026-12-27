@@ -1,8 +1,8 @@
 # DCI-323 Do DellPowerScaleH710's own fans slow its disks? A servo model of rotational vibration: a fan's blade-pass tone shakes the drive carrier, the head's track-following loop rejects most of it, and what is left must stay under the write-inhibit limit, so between about 6,370 and 11,480 fan rpm writes fall below 90 % of the quiet rate (to 1.2 % at the carrier's resonance, 7,780 rpm) while reads are untouched, and a skip band in the fan curve costs about 5.9 times the fan power to jump it (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-15
 
@@ -319,3 +319,4 @@ finding where independence fails, is most of the token cost (an estimated
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

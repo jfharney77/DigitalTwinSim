@@ -1,8 +1,8 @@
 # DCI-266 Draw the boxes taking turns under DellProMaxGB10's PairView: a turn strip on the decode steps where unit A's 36.6 ms bar, a 0.5 ms cable tick, unit B's 36.6 ms bar and the return tick tile one 74.3 ms token, so each box sits idle 50.7 % of every token, beside two memory bars that show the 71 and 70 GB halves inside 120 GB each
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -140,3 +140,4 @@ numbers already exist and only need to be laid out.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

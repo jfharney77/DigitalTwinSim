@@ -1,8 +1,8 @@
 # DCI-059 Which tour questions mislead a class: keep the first answer, carry it in the progress file, and give each question a difficulty, a discrimination and its winning wrong answer
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-05
 
@@ -165,3 +165,4 @@ e2e check.
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
 - 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing tourAnswers.ts and Learn/itemstats.js. Next step: commit the missing files, then check what is left against the acceptance criteria.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

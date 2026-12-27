@@ -1,8 +1,8 @@
 # DCI-249 The cable sets DellPro5Micro's USB-C budget: the 100 W option needs a 5 A cable, an ordinary 3 A cable caps it at 60 W so only the idle and boot steps fit (the loaded step is about 26 W over), and even on the right cable the allowed voltage drop and supply tolerance leave 6 to 11 W of headroom, not the 15 W the twin implies (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -146,3 +146,4 @@ rating becomes a function of the supply and cable.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

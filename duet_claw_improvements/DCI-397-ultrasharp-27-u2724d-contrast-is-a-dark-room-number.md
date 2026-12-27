@@ -1,8 +1,8 @@
 # DCI-397 Dell UltraSharp 27 Monitor (U2724D) in PhysicsDisplay: a QHD 120 Hz IPS Black panel on 23.9 W, and the contrast the viewer actually sees, so Dell's 2,000:1 is a dark-room number that the room's light cuts to about 310:1 at 300 lux, where ordinary IPS would show about 270:1 (the screen's reflectance is an estimate)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-17
 
@@ -174,3 +174,6 @@ goldens, and the two frontend read-outs.
   channel). dell.com US product page read 2026-12-17 ($439.99, Add to
   Cart shown); contrast table computed by script; reflectance is an
   estimate.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-265 What a bad WAN does to DellNativeEdge's 240 s provision: four devices pulling about 24 GB in lockstep need about a 1 Gb/s link to fit the trace, take about 65 minutes at 50 Mb/s, and with an outage every few hours a resumable pull finishes in 68 minutes where restarting from zero takes 81 (at 20 Mb/s, 170 against 265) (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -126,3 +126,4 @@ a documentation search; the optional scenario adds an hour.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

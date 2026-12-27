@@ -1,8 +1,8 @@
 # DCI-145 Split by tensor or by layer on the Pro Max GB10 pair: tensor splitting nearly doubles one stream's speed only if each crossing costs under about 200 µs, and two streams through the layer split match it with no tight sync at all
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-09
 
@@ -129,3 +129,4 @@ has, one scenario, one chart.
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
 - 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing split.py and SplitChoice.tsx. Next step: commit the missing files, then check what is left against the acceptance criteria.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

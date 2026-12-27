@@ -1,8 +1,8 @@
 # DCI-366 Draw the twelve memory channels as lanes on DellPowerEdgeR6715's ServerView: each lane as wide as its share of the bus (41.6 GB/s at 5,200 MT/s, 32.0 at 4,000, none when empty), the one doubled channel that narrows all twelve outlined as the cause, and a sweep-time bar for how long it takes to read every byte once (1.54 s at twelve DIMMs, 4.0 s at sixteen, twenty and twenty-four, 3.08 s from twelve 128 GB modules)
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -119,3 +119,6 @@ The only backend touch is exposing the channel map the engine already has.
 - 2026-12-16: Proposed (catalog run, 12:00 ET slot, started from the
   channel). Table from the R6715 engine run here at `5f368ec` with the
   repo's `twinkit`; lane widths and sweep times computed from its output.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

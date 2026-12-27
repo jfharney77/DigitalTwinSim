@@ -1,8 +1,8 @@
 # DCI-241 Draw the grid-loss test on DellPowerEdgeXE7740's ChassisView: each GPU-zone supply as a bar marked with its 3,200 W rating and the 2,900 W notch at 208 V, coloured by grid, and two "if this grid is lost" bars against the zone load, so the eight-card build's 1,440, 540 and −2,360 W and the sixteen-card build's 5,040, 4,140 and 1,240 W read off the drawing
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -150,3 +150,4 @@ style.
 - 2026-12-12: Approved. John wrote "approve all" in the channel at
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

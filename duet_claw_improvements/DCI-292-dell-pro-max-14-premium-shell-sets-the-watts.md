@@ -1,8 +1,8 @@
 # DCI-292 Dell Pro Max 14 Premium (MA14250) in PhysicsClient: the Pro Max 14's parts in a shell 4.9 mm thinner at its peak, 7 % smaller and 180 g lighter, so the skin cap, not the adapter, sets the sustained watts, and under that cap the $980 RTX PRO 2000 is about 17 % faster than the $680 RTX PRO 1000, not the 30 % its core count suggests
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-14
 
@@ -216,3 +216,4 @@ empty pages to a fetch.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

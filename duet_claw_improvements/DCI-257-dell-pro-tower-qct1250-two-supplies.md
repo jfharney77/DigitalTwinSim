@@ -1,8 +1,8 @@
 # DCI-257 Dell Pro Tower (QCT1250) twin: a 14.6 L business desktop sold with a 180 W Bronze or a 360 W Platinum supply, three PCIe slots on Gen3, and four graphics cards from a 2 GB Radeon RX 6300 to a GeForce RTX 5060, so the supply you pick decides which card the box can carry and how much of the wall power is heat in the supply
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-12
 
@@ -160,3 +160,4 @@ the uncertain part.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

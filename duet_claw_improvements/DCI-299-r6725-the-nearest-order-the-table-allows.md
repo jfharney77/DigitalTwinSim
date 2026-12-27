@@ -1,8 +1,8 @@
 # DCI-299 The nearest order Dell's table allows, in DellPowerEdgeR6725: when a cell says Require DLC or Not supported, rank the changes that clear it by what they cost the buyer (cores, drive bays, the room's temperature), read only from Table 37 and Tables 38 to 44, so the default 9755 in the 10-bay chassis is answered with "the 9845 keeps the chassis and adds 32 cores on the HPR Silver fan, if the room stays under 30 °C; for the full 35 °C, the 9845 needs the 8-bay chassis and the HPR Platinum fan"
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -148,3 +148,4 @@ one endpoint and one list in an existing panel.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

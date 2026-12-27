@@ -1,8 +1,8 @@
 # DCI-322 PowerEdge R7715 twin: one AMD EPYC 9005 socket in 2U with 18 processors on Dell's menu, where a per-core software licence, not the hardware, picks the part: with no licence the 160-core 9845 does the most work per dollar, and above about $550 per core per year the 16-core, 320 W 9175F does (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-15
 
@@ -174,3 +174,4 @@ and use-case content. No heavy reasoning; the model is two lines.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

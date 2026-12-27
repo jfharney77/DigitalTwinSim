@@ -1,8 +1,8 @@
 # DCI-227 Dell 27 Plus 4K (S2725QS) as a twin of the cable: dell.com sells it at 3840 x 2160, 120 Hz and "1.07 Billion Colors" over DisplayPort 1.4 and HDMI 2.1, but 10-bit colour at 4K 120 Hz needs about 32.3 Gb/s with reduced blanking (estimate) against DisplayPort 1.4's 25.92, so on DisplayPort the reader gets 120 Hz or 10-bit, not both, unless the monitor accepts compression, which the page does not say
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-11
 
@@ -147,3 +147,4 @@ the guide and the honest labelling of each figure take most of the time.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

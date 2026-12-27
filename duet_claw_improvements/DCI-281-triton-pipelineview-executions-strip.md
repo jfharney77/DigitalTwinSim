@@ -1,8 +1,8 @@
 # DCI-281 Draw the executions under NvidiaTriton's PipelineView: one block per GPU execution on a shared clock for both lanes, as wide as its run and as tall as its batch, so the reader sees 19 executions doing the work of 68 (72 ms of GPU time against 170 ms) and the batching-off lane's queue stretch to a 70.5 ms wait
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -143,3 +143,4 @@ The only care needed is the shared viewBox with the tour camera.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

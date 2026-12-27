@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Approved
+- **Status:** In progress
 - **Effort:** L
 - **Added:** 2026-12-12
 
@@ -174,3 +174,4 @@ checked against the source.
 - 2026-12-12: Approved. John wrote "approve all" in the channel at
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
+- 2026-12-27: **In progress.** The twin is built on HarneyHome. Still missing: the thermal picker, which needs Dell's R6615 thermal table (the page refuses access). From HarneyHome's build reports; the code is not on GitHub.

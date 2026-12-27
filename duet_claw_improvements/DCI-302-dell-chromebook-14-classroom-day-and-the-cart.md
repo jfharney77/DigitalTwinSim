@@ -1,8 +1,8 @@
 # DCI-302 Dell Chromebook 14 (CC14260) twin: a 6 W N150 and a 45 Wh pack that ends a seven-hour school day at about 38 % new and 22 % at 80 % health, and a 30-unit charging cart on one 15 A circuit that can ExpressCharge the whole class at once (about 1.26 kW of 1.44 kW) but must stagger Boost (about 1.66 kW; 26 units at most) (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-14
 
@@ -188,3 +188,4 @@ be landed first.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

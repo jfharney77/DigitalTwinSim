@@ -1,8 +1,8 @@
 # DCI-307 Dell Pro Compact Silent Keyboard and Mouse (KM555) twin: "up to 36 months" is set by the hours the keyboard stays awake, not by typing, so it holds for an 8-hour weekday and drops to about 28 months left on over weekends, while the mouse on one AA reaches 36 months only below about half an hour of movement a day and lasts about a year at two hours (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-14
 
@@ -155,3 +155,4 @@ tour and anatomy are most of the time.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-196 Draw the one thing a neighbour can move on DellPowerEdgeC6600's ChassisView: four fan-request ticks on a shared fan bar with the hottest sled's tick ringed, the 21 W of fan that sled alone causes, the fault step where the other three sleds lose 12 points of airflow while `neighboursDisturbed` stays 0, and a supply bar that reads 1,034 of one 2,400 W supply
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -142,3 +142,4 @@ Vitest cases, and an overlay in an existing view. About 4 to 5 hours.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-280 Draw the seed and the nightly slug on DellPowerScaleAzure's HybridView: the WAN link as a 10 Gb/s pipe filled to the 8 Gb/s replication gets (2 Gb/s hatched as left to everything else), a 108 TB gauge on the Azure namespace that fills to 50 % at hour 15 and 100 % at hour 30, the nightly 2.16 TB drawn as a 36-minute slug on a 24-hour ring, and a lock on the Azure copy while it is read-only
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -151,3 +151,4 @@ four small SVG layers in an existing view.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

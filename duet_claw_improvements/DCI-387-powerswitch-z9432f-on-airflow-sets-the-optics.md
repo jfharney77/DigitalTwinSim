@@ -1,8 +1,8 @@
 # DCI-387 Dell PowerSwitch Z9432F-ON twin: in 1U, the air's direction decides which optics fit. Dell allows 15 W in all 32 QSFP56-DD ports and four 20 W ports only with I/O-to-PSU airflow (reverse airflow takes no high-power optics), so the plugged optics alone can reach 480 to 500 W of a 1,404 W maximum; and 5.2 Bpps over 32 × 400 GbE holds line rate only from about 288-byte frames up (estimate)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-17
 
@@ -167,3 +167,6 @@ research pass for the optics guide and the pps convention.
   Z9432F-ON page (stored copy 2026-10-15) read; specification sheet read
   2026-12-17; installation guide configurations page (stored copy
   2026-09-29). Arithmetic by hand.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

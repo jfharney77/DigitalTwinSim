@@ -1,8 +1,8 @@
 # DCI-293 The price of per-packet spraying in DellPowerSwitchSN6000: the receiver cannot tell a lost frame from a late one, so it waits a reorder timeout that the slowest path's queue sets (about 0.4 µs when the fabric is balanced, about 12 µs while spine 1's link sits at 98 %, and at least one PFC pause), and that wait, not the loss rate alone, decides whether the gray link costs 0.6 % or 60 %
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-14
 
@@ -341,3 +341,4 @@ gray trace's missing module is a prerequisite.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

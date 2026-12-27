@@ -1,8 +1,8 @@
 # DCI-195 How long to keep the old row powered in DellPowerEdgeR9825: the way back costs 3,250 W an hour, the chance of needing it fades, and a square-off of the two puts the best hold near 278 hours in the worked case, against the trace's 168 and against retiring on day one, which costs ten times more
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -116,3 +116,4 @@ one panel. About 3 to 4 hours.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

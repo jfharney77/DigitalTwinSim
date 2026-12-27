@@ -1,8 +1,8 @@
 # DCI-209 Dell's 70 % is a full-load number in DellPowerEdgeXE9685L: from the twin's own watts the liquid share falls to 61.7 % with the GPUs idle, so a 96-GPU rack still puts 21.6 kW into air when nothing runs and 46.6 kW at full load, and the air side swings 2.2 times while the liquid side swings 3.1 times
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -124,3 +124,4 @@ look-up in step 3.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

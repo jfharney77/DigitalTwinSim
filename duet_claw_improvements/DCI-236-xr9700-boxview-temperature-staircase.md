@@ -1,8 +1,8 @@
 # DCI-236 Draw the temperature staircase beside DellPowerEdgeXR9700's BoxView: ambient, sun, loop, cold plate and silicon as stacked steps against the 95 °C line, so the cold morning's tall loop step (the pump slowed on purpose, 85 K) and the hot afternoon's 2.3 K of headroom are both visible at a glance
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -142,3 +142,4 @@ in a view that already has an overlay slot.
 - 2026-12-12: Approved. John wrote "approve all" in the channel at
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

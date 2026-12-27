@@ -1,8 +1,8 @@
 # DCI-278 Why a hard-drive backup store verifies about eight times slower than it streams: a positioning-time model for a 7,200 rpm drive (square-root seek curve, rotation, zoned transfer rate, shortest-positioning-time-first queueing) and a fork-join model of chunk reads across RAID 6 strips, which derives the ME5 twin's flat 80 IOPS from first principles and finds that a 2 MiB chunk store on twelve 20 TB drives verifies at about 236 MB/s with 64 KiB strips against 1.96 GB/s streaming, and that a 1 MiB strip more than doubles it (estimates)
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 600k tokens: deriving the
   seek, rotation and zoning terms and their order statistics under a
   queue, building and validating an event-driven fork-join simulation,
@@ -271,3 +271,4 @@ verify-and-revise passes.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

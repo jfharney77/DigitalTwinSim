@@ -1,8 +1,8 @@
 # DCI-406 A page of its own that draws the PowerEdge R740, R750, R760 and R770 to one scale: the width and length of every part, the gaps between parts, and what moved from one generation to the next
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-22 (asked for by John)
 
@@ -316,3 +316,6 @@ looked for and not found in Dell's documents.
 
 - 2026-12-22: Proposed. John asked for it in the channel. Repo read at
   `5f368ec`; Dell's manuals, technical guides and figures read the same day.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

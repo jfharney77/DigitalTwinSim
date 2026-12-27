@@ -1,8 +1,8 @@
 # DCI-337 Alienware 25 320Hz Gaming Monitor (AW2525HM) twin: Dell lists 320 Hz on DisplayPort but 255 Hz on HDMI, and the link explains it, since HDMI's TMDS mode tops out at a 600 MHz pixel clock (255 Hz fits only with a blanking gap of at most 96 lines, 0.32 ms) while DisplayPort 1.4 carries 320 Hz in 75 % of its payload at 8 bits and 94 % at 10 bits (estimates from standard timing rules)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-15
 
@@ -181,3 +181,4 @@ here; the time goes to the twin's pages and to reading the user guide.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

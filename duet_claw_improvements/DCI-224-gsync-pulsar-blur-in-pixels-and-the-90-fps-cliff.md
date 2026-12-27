@@ -1,8 +1,8 @@
 # DCI-224 Motion blur in pixels in NvidiaGSync: on a 960 px/s pan the twin's own Pulsar frames blur 0.8 to 2.4 px against 3.2 to 9.6 px held, Pulsar at its 90 fps floor matches holding at the panel's 360 Hz ceiling, and one frame below 90 fps the blur jumps fourfold, from 2.7 to about 10.8 px
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -110,3 +110,4 @@ care is in stating the formula's limits honestly.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

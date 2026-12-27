@@ -1,8 +1,8 @@
 # DCI-361 Draw where iDRAC's 80 seconds go on DellIDRAC's BlockView: a boot ribbon under the block map with one segment per step as wide as its seconds and as tall as its watts (568 J to ready, Lifecycle Controller init alone 25 s or 31 %), and the management NIC's address marked at 62 s, so the reader sees that a plugged-in server cannot be reached for three quarters of iDRAC's boot
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -134,3 +134,6 @@ its wiring; the data is already in the trace.
 - 2026-12-16: Proposed (catalog run, 08:00 ET slot, started from the
   channel). Figures read from `DellIDRAC/backend/app/engine.py` on
   `add-ai-factory-twins` at `5f368ec`; energy and shares computed here.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-339 Derive NvidiaReflex's scanout from the monitor instead of a fixed 2 ms: on a variable-refresh display the frame is drawn at the panel's top speed whatever the frame rate, so the twin's 100 fps game reaches mid-screen in 3.24 ms on a 144 Hz panel, 1.85 ms at 240 Hz and 1.33 ms on the AW2525HM's 320 Hz DisplayPort mode, a 1.9 ms spread against the 16.5 ms Reflex saves (estimates from standard timing)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -136,3 +136,4 @@ functions, tests and a selector.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

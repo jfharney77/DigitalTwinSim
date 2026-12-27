@@ -1,8 +1,8 @@
 # DCI-332 Alienware Aurora (ACT1250) twin: Dell ships the RTX 5060 Ti build on a 500 W Platinum supply where NVIDIA asks for 600 W, and with the processor's own 182 W limit the budget closes at about 422 W, 84 % of the supply (estimate), while the RTX 5080 builds need about 602 W and cannot be on that supply
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-15
 
@@ -168,3 +168,4 @@ arithmetic.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

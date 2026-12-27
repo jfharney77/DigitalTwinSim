@@ -1,8 +1,8 @@
 # DCI-240 Seconds to the limit when DellPowerEdgeXR9700's pump stops: on the hottest rated afternoon the twin's 2.3 K of headroom lasts about 8 to 33 seconds (depending on how much coolant the plate can draw on without flow), against about 4 to 5 minutes on a 20 °C day, so only the processor's own thermal throttle is fast enough in summer, and shedding sectors at once stretches it to about 30 seconds to 3 minutes (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -134,3 +134,4 @@ engine already has.
 - 2026-12-12: Approved. John wrote "approve all" in the channel at
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

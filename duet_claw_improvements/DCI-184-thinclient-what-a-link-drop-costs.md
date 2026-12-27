@@ -1,8 +1,8 @@
 # DCI-184 What a link drop really costs in DellThinClient: the broker's three timers as bands on one ruler, the engine's 40 s drop inside the first band, and why the timers change the average by under a second but decide the 1-in-140 drop that sends a user back to sign in
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -140,3 +140,4 @@ panel.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-335 Check what Learn's tracks skip: 10 of the 11 tracks leave out 26 modules that a later module builds on, and two put a module before its own prerequisite (Power and cooling reads M5 before M4, Platform operations M10 before M7), so test the order and open each skipped prerequisite with its one prediction question, routing a wrong answer to that module
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -135,3 +135,4 @@ the two reorderings.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

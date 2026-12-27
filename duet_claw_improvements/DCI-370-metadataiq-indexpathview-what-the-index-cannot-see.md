@@ -1,8 +1,8 @@
 # DCI-370 Draw what the index cannot see on DellPowerScaleMetadataIQ's IndexPathView: a wedge beside each cluster that fills at its own change rate while the index ages (Amsterdam 5, Austin 8 and Singapore 2 thousand entries a minute, so 140, 224 and 56 thousand unseen changes when the answer comes 28 minutes after its snapshot), an age clock on the index, and the 310-minute first build as a bar the slowest cluster sets
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -113,3 +113,6 @@ SVG layer on an existing data-driven view.
 - 2026-12-16: Proposed (catalog run, 12:00 ET slot, started from the
   channel). Trace run here with the repo's `twinkit` at `5f368ec`;
   per-cluster splits computed from the engine's rates and ages.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

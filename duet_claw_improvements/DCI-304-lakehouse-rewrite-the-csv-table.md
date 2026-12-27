@@ -1,8 +1,8 @@
 # DCI-304 Fix the source, not the query, in DellDataLakehouse: rewriting the CSV `returns` table once as an Iceberg table partitioned by reason cuts what it ships per query from 90 GB to about 0.5 GB, the whole query from 138.3 GB to about 48.8 GB and from 70.5 s to about 27.6 s, and the one-time rewrite (about 90 GB read, 18 GB written) pays back on the second run, after which the Iceberg `orders` scan is the new limit (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -142,3 +142,4 @@ already has, a small payback module and a switch.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

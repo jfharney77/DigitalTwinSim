@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Approved
+- **Status:** In progress
 - **Effort:** L
 - **Added:** 2026-12-15
 
@@ -194,3 +194,4 @@ the picker.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **In progress.** Built on HarneyHome on labelled estimates. Still missing: Dell's adapter figures for the Aurora, whose manual refuses access; John has not yet said whether the estimates may stay. From HarneyHome's build reports; the code is not on GitHub.

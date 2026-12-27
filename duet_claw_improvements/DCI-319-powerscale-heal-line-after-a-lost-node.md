@@ -1,8 +1,8 @@
 # DCI-319 How full DellPowerScaleF910's pools may get and still heal a lost node: with the twin's own +2d:1n bound, an N-node pool can re-protect a failed node's data only below (N − 2)/(N − 1) of usable space, so the four-node F600 pool must stay under 66.7 % (the trace starts at 81.4 %, 27 TB over) and the new three-node F910 pool under 50 %
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -158,3 +158,4 @@ card. The reading in step 1 is the uncertain part.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-357 Dell 15 (DC15250) twin: one memory module is one channel, so the build Dell sells with a single 16 GB stick runs its graphics as "Intel UHD" on 41.6 GB/s instead of "Iris Xe" on 83.2 GB/s, and the graphics' ridge point doubles from 24 to 48 operations a byte (estimates for everything past Intel's and Dell's figures)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-16
 
@@ -143,3 +143,6 @@ that did not load the first time.
 - 2026-12-16: Proposed (catalog run, 04:00 ET slot, started from the
   channel). dell.com product page read 2026-12-16; Intel ARK stored copy
   retrieved 2026-12-15; Intel and Dell support articles read 2026-12-16.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

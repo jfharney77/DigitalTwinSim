@@ -1,8 +1,8 @@
 # DCI-329 Prove DellPrivateCloud's zero instead of typing it: a cutover planner for the hypervisor switch that puts no two instances of a service in the same wave, so a 40-VM tranche moves in three waves and about 109 minutes at four cutovers at a time, with 0 minutes of service downtime and 43 minutes of planned restarts for its three single-instance VMs (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -160,3 +160,4 @@ and text at five reading levels (2 h), the strip (1 h).
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

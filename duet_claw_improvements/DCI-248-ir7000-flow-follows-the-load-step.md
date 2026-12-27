@@ -1,8 +1,8 @@
 # DCI-248 When a job steps DellIR7000 from 60 to 264 kW in a second: with the flow held at 90 L/min the loop heads for a 44 K rise, a return-temperature PI controller alone overshoots to about 18 K and spends about 18 s above a 15 K limit, gains tuned for full load ring at light load, and feedforward from rack power telemetry holds the peak near 12 K (estimates)
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-12
 
@@ -230,3 +230,4 @@ without overclaiming. Three to four days including the panel.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

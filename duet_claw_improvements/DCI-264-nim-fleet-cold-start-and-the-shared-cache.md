@@ -1,8 +1,8 @@
 # DCI-264 NvidiaNIM's 30 GB download when a fleet starts at once: on a 10 Gb/s site uplink, 16 hosts pulling from the registry each take 384 s instead of 240 s, 64 take 1,536 s, and one pull into a shared cache then local reads beats it from 12 hosts on 1 Gb/s links (from 2 hosts on 25 Gb/s), while sending the registry 30 GB instead of N × 30 GB (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -127,3 +127,4 @@ endpoint, a small table, and a short documentation search.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

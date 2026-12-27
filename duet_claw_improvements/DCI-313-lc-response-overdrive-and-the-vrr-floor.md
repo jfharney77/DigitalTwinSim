@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Approved
+- **Status:** In progress
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-14
 
@@ -236,3 +236,4 @@ is most of the tokens.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **In progress.** Built on HarneyHome: the settle-time route and the PhysicsDisplay response panel. Still missing: the fit to a measured monitor, for which no readable table was found. From HarneyHome's build reports; the code is not on GitHub.

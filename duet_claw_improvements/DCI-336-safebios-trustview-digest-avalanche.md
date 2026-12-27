@@ -1,8 +1,8 @@
 # DCI-336 Draw why one changed byte is enough on DellSafeBIOS's TrustView: the image as five block strips with the 54 altered bytes marked, and the measured and reference SHA-512 digests as two 128-cell strips, so 9.9 % of the image changed turns into 122 of 128 digest characters (260 of 512 bits) that no longer match
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -159,3 +159,4 @@ dependencies.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

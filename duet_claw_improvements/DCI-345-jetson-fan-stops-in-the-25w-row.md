@@ -1,8 +1,8 @@
 # DCI-345 A second failure scenario for NvidiaJetsonOrinNanoSuper, the fan stops: the engine's no-fan resistance (3.4 °C/W), which today only one test reads, puts the 25 W row's 24.0 W at a 106.6 °C steady state, so the module crosses the 99 °C throttle point about 4.7 minutes after the fan stops and must shed to about 21.8 W to hold there, while the 15 W row settles at 74.3 °C and never notices; with the fan running the 25 W row holds up to a 53.4 °C room (estimates from the twin's own constants)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -142,3 +142,4 @@ existing pattern, tests, and a smoke entry. The constants exist.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

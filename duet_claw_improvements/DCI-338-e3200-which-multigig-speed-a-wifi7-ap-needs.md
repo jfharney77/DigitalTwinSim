@@ -1,8 +1,8 @@
 # DCI-338 Which Multigig speed a Wi-Fi 7 access point needs on DellPowerSwitchE3200, from airtime: an 802.11 contention model (Bianchi) with frame aggregation and the slow-client penalty puts one dual-radio AP at about 3.1 to 5.0 Gb/s of downlink, so 2.5 GbE always caps it, 5 GbE fits cells of 12 m or more, and small cells with 1,024-frame aggregation need 10 GbE; 48 such APs overflow the four 25 GbE uplinks only if more than 21 to 32 peak at once (estimates)
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 600k tokens: deriving and checking the contention fixed point, an event-driven 802.11 simulator to validate it, a PHY-rate table and a sensitivity sweep)
 - **Added:** 2026-12-15
 
@@ -293,3 +293,4 @@ SNR thresholds and preamble lengths takes careful reading.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

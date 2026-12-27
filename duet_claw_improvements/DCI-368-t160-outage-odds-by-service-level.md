@@ -1,8 +1,8 @@
 # DCI-368 The odds behind DellPowerEdgeT160's scripted year: with faults landing at any hour of the week, a next-business-day part takes 49 hours on average (93 % of faults wait longer than the twin's 23), the mirrored build expects about 0.85 hours of outage a year but faces a 7.5 % chance of a day-long outage over five years, and the mirror's real risk is an unreadable sector during the rebuild (27 % for a 4 TB desktop-class drive by its spec rate) rather than a second drive failing (about 1 in 10,000) (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-16
 
@@ -216,3 +216,6 @@ those design and verification passes, and in sourcing rates honestly.
 - 2026-12-16: Proposed (catalog run, 12:00 ET slot, started from the
   channel). Engine constants read at `5f368ec`; every figure from a
   scratch prototype of the algorithm above with the stated estimates.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

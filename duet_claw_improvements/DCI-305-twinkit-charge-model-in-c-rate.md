@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Approved
+- **Status:** In progress
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -152,3 +152,4 @@ golden updates that must be explained one by one.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **In progress.** The shared charge curve is built on HarneyHome. Still missing: moving Alienware and Chromebook14 to it, which would change served numbers and waits on John. From HarneyHome's build reports; the code is not on GitHub.

@@ -1,8 +1,8 @@
 # DCI-253 Where DellPowerEdgeR960's watts go under a power cap: with even load an equal split is optimal and a 29 % cut in processor power costs about 8 % of throughput, but with one hot socket an even cap throttles the socket that sets the pace, and a per-socket split holds full service down to about 700 W, 22 % better than the even cap there (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~300k to 600k tokens)
 - **Added:** 2026-12-12
 
@@ -189,3 +189,4 @@ small.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-369 What DellPowerEdgeT160's supplies lose below 20 % load: a fixed + I²R loss curve fitted to Dell's three published points gives 86.3 % for the 500 W Platinum at the twin's 60 W idle (the engine holds 90 %), so the larger supply saves about 39 kWh a year, not 59, and standby draws about 15 W at the wall, not 7 (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -121,3 +121,6 @@ and keeping the old path.
 - 2026-12-16: Proposed (catalog run, 12:00 ET slot, started from the
   channel). Dell's targets read from `PSU_SPECS` at `5f368ec`; all fitted
   figures from a scratch prototype here.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

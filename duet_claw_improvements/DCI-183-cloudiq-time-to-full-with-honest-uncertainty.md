@@ -1,8 +1,8 @@
 # DCI-183 "Days to full" with an honest error bar in DellCloudIQ: capacity as drifted Brownian motion, the first-passage law, the slope you don't know as the biggest error, an order-by alert rule that runs out 2.7 % of the time where the plain days-to-full line runs out 48 %, and a change detector for a new workload
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-10
 
@@ -234,3 +234,4 @@ Verification needs an independent recomputation and simulations.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

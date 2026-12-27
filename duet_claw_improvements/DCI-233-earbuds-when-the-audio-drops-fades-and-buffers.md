@@ -1,8 +1,8 @@
 # DCI-233 When DellProPlusEarbuds' audio drops: a 2.4 GHz link budget with Rayleigh fades, where a dropout is a fade that outlasts the buffer, so a call's short buffer needs about 18 dB of margin while walking and about 26 dB while turning one's head at the desk (estimates), against about 8 and 13 dB for music, which puts a call's dropout-free range near 9 m walking and 4 m at the desk on the twin's estimated budget
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-12
 
@@ -196,3 +196,4 @@ code itself is small.
 - 2026-12-12: Approved. John wrote "approve all" in the channel at
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

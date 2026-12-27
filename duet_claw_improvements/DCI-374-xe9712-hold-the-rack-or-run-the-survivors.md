@@ -1,8 +1,8 @@
 # DCI-374 Hold the rack or run the survivors in DellPowerEdgeXE9712: while tray 3 waits about 92 minutes for its branch repair, holding all 72 GPUs idles 110.6 GPU-hours, and running a 64-GPU job on the other 17 trays wins whenever moving the job back to 72 costs less than about 82 minutes (89 % of the wait), saving about 80 GPU-hours at a 15-minute restart (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -124,3 +124,6 @@ M (2 to 4 hours): closed-form arithmetic, one endpoint, one panel.
 - 2026-12-16: Proposed (catalog run, 16:00 ET slot, started from the
   channel). Repair time read from `engine.py` on `5f368ec`; GPU-hours
   computed here.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

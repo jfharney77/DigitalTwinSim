@@ -1,8 +1,8 @@
 # DCI-318 Will PhysicsCDU's pumps cavitate: suction pressure from the expansion tank, the coolant's vapour pressure at return temperature, altitude and the strainer give NPSH available (about 23 m at the design point), a lost tank charge at 1,600 m with a loaded strainer leaves 2.4 m, a pump failure then doubles each survivor's need to about 4.5 m so the survivors cavitate, a tank piped to the discharge side cavitates at any temperature, and with the pumps stopped the rack's top runs 25 kPa below the room and draws air in through its vents (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-14
 
@@ -276,3 +276,4 @@ against hand calculations. Most of the tokens are verification.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.
