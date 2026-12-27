@@ -26,9 +26,8 @@ NOT_RECORDED = {
                "backend/tests; scripts/golden.py assumes the usual layout. Its numbers are "
                "pinned by compose/tests instead",
 }
-#: The spec's budget is 200 KB a component and 10 MB in all. One component
-#: (DellPowerEdgeR570, 222 /api/pack variants) is over the per-component
-#: target; the hard limit here is 256 KiB.
+#: The spec's budget is 200 KB a component and 10 MB in all; the hard limit
+#: here is 256 KiB. A store that would be larger is written packed.
 COMPONENT_LIMIT = 256 * 1024
 TOTAL_LIMIT = 10 * 1024 * 1024
 
@@ -106,6 +105,33 @@ def test_matching_answers_report_nothing_and_the_store_round_trips(tmp_path):
     golden.dump_store(path, store)
     assert golden.load_store(path) == store
     assert golden.compare(store, golden.load_store(path)) == []
+
+
+def test_a_large_store_is_packed_and_reads_back_exactly(tmp_path, monkeypatch):
+    pairs = [(f"GET /api/x?scenario={i}", trace(bump_at=i % 3) | {"n": i}) for i in range(6)]
+    pairs += [("GET /api/x?scenario=again", pairs[0][1]), ("GET /api/y", {"a": 1}), ("GET /api/z", [])]
+    store = golden.build_store("Toy", pairs)
+    path = tmp_path / "golden.json"
+    golden.dump_store(path, store)
+    plain = path.stat().st_size
+    monkeypatch.setattr(golden, "COMPACT_OVER", 0)
+    golden.dump_store(path, store)
+    text = path.read_text()
+    assert path.stat().st_size < plain and '"like":' in text and '"rows64":' in text and '"same":' in text
+    assert golden.load_store(path) == store
+    assert golden.check(golden.load_store(path), "Toy", pairs) == []
+    # A change in a packed entry is still reported, with the same detail.
+    moved = [(r, trace(bump_at=1) | {"n": 99}) if r.endswith("=5") else (r, p) for r, p in pairs]
+    assert golden.check(golden.load_store(path), "Toy", moved) == golden.check(store, "Toy", moved) != []
+
+
+def test_golden_skip_leaves_a_machine_dependent_answer_out():
+    from fastapi import FastAPI
+
+    app = FastAPI()
+    app.get("/api/health")(lambda: {"files": 8})
+    app.get("/api/a")(lambda: {"x": 1})
+    assert [r for r, _ in golden.answers(app, {"goldenSkip": ["/api/health"]})] == ["GET /api/a"]
 
 
 def test_a_store_in_another_format_is_refused():

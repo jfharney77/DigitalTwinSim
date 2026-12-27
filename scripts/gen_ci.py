@@ -20,6 +20,11 @@ way. Everything outside the markers is hand-written and left alone.
     python3 scripts/gen_ci.py --check             # fail if they are stale (CI)
     python3 scripts/gen_ci.py --frontends         # name<TAB>directory, one per line
     python3 scripts/gen_ci.py --frontends --shard 2/8   # only that shard's
+    python3 scripts/gen_ci.py --pytest --shard 2/8      # test paths, one per line
+
+GitHub's checks (.github/workflows/checks.yml) keep no list of their own: they
+call --frontends and --pytest at run time, so a new component is covered there
+without regenerating anything.
 
 A frontend is every component whose status is reference, built or partial and
 that has a frontend/package.json. `build-frontends` uses GitLab's numbered
@@ -78,6 +83,18 @@ def pytest_shards() -> list[str]:
         or (ROOT / c["directory"] / "tests").is_dir()
     ]
     return extras + comps
+
+
+def pytest_units() -> list[str]:
+    """`pytest_shards()` with twinkit split into its test files, which take
+    minutes between them. Each unit is safe to run beside any other."""
+    units = []
+    for path in pytest_shards():
+        if path == "twinkit":
+            units += sorted(str(p.relative_to(ROOT)) for p in (ROOT / path).rglob("test_*.py"))
+        else:
+            units.append(path)
+    return units
 
 
 def frontends() -> list[dict]:
@@ -266,6 +283,16 @@ def render(text: str) -> str:
 
 def main() -> int:
     args = sys.argv[1:]
+    if "--pytest" in args:
+        units = pytest_units()
+        if "--shard" in args:
+            index, total = map(int, args[args.index("--shard") + 1].split("/"))
+            if not 1 <= index <= total:
+                raise SystemExit(f"shard {index}/{total} is out of range")
+            # Dealt round, not cut into runs: the slow Physics apps are neighbours.
+            units = units[index - 1 :: total]
+        print("\n".join(units))
+        return 0
     if "--frontends" in args:
         items = frontends()
         if "--shard" in args:

@@ -22,6 +22,9 @@ Optional <Component>/frontend/static.json:
     {"params": {"product": ["alienware", "promax"]},   values for query params the builder cannot guess
      "skip": ["/api/live"],                            path prefixes to leave out
      "postBodies": {"/api/simulate": [{...}]}}         extra request bodies to prebake
+"goldenSkip" in the same file is read by twinkit/golden.py only: path prefixes
+that are published here but not pinned, because the answer depends on files
+git does not track.
 """
 
 from __future__ import annotations

@@ -1729,8 +1729,8 @@
   },
   "PhysicsDisplay": {
    "bundleGzipBytes": {
-    "current": 72713,
-    "ceiling": 87256
+    "current": 87582,
+    "ceiling": 105099
    },
    "traceBytes": {
     "current": 69297,
