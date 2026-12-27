@@ -1,0 +1,2131 @@
+[
+ {
+  "name": "R740",
+  "year": "14th generation",
+  "cpu": "Xeon Scalable, LGA3647",
+  "dimms": 24,
+  "ddr": "DDR4",
+  "pkg": [
+   56.5,
+   76.0
+  ],
+  "fit": "2.5-inch drive front with a backplane expander, three risers, as Dell draws it",
+  "Xa": 482.0,
+  "Xb": 434.0,
+  "Y": 86.8,
+  "Za": 22.0,
+  "Zab": 35.84,
+  "Zb": 678.8,
+  "Zc": 715.5,
+  "parts": [
+   {
+    "id": "board",
+    "kind": "board",
+    "label": "System board",
+    "x0": -203,
+    "x1": 211,
+    "y0": 219,
+    "y1": 653,
+    "w": 414,
+    "l": 434,
+    "bw": "measured",
+    "bl": "measured",
+    "n": 1,
+    "poly": [
+     [
+      -203,
+      219
+     ],
+     [
+      -203,
+      472
+     ],
+     [
+      -23,
+      472
+     ],
+     [
+      -23,
+      624
+     ],
+     [
+      83,
+      624
+     ],
+     [
+      83,
+      624
+     ],
+     [
+      83,
+      653
+     ],
+     [
+      211,
+      653
+     ],
+     [
+      211,
+      219
+     ]
+    ],
+    "note": "Longest and widest points of the board outline."
+   },
+   {
+    "id": "drives",
+    "kind": "drives",
+    "label": "Drive bay",
+    "x0": -217,
+    "x1": 217,
+    "y0": -22,
+    "y1": 114,
+    "w": 434.0,
+    "l": 136,
+    "bw": "published",
+    "bl": "measured",
+    "note": "",
+    "n": 1
+   },
+   {
+    "id": "fan1",
+    "kind": "fans",
+    "label": "Fan 1",
+    "x0": -201,
+    "x1": -138,
+    "y0": 203,
+    "y1": 245,
+    "w": 63,
+    "l": 42,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan2",
+    "kind": "fans",
+    "label": "Fan 2",
+    "x0": -137,
+    "x1": -75,
+    "y0": 203,
+    "y1": 245,
+    "w": 63,
+    "l": 42,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan3",
+    "kind": "fans",
+    "label": "Fan 3",
+    "x0": -74,
+    "x1": -11,
+    "y0": 203,
+    "y1": 245,
+    "w": 63,
+    "l": 42,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan4",
+    "kind": "fans",
+    "label": "Fan 4",
+    "x0": 8,
+    "x1": 71,
+    "y0": 203,
+    "y1": 245,
+    "w": 63,
+    "l": 42,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan5",
+    "kind": "fans",
+    "label": "Fan 5",
+    "x0": 72,
+    "x1": 135,
+    "y0": 203,
+    "y1": 245,
+    "w": 63,
+    "l": 42,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan6",
+    "kind": "fans",
+    "label": "Fan 6",
+    "x0": 136,
+    "x1": 198,
+    "y0": 203,
+    "y1": 245,
+    "w": 63,
+    "l": 42,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "cpu0",
+    "kind": "cpus",
+    "label": "CPU 2",
+    "x0": -129,
+    "x1": -52,
+    "y0": 298,
+    "y1": 404,
+    "w": 77,
+    "l": 106,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "cpu1",
+    "kind": "cpus",
+    "label": "CPU 1",
+    "x0": 65,
+    "x1": 142,
+    "y0": 298,
+    "y1": 404,
+    "w": 77,
+    "l": 106,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "mem0",
+    "kind": "memory",
+    "label": "6 slots",
+    "x0": -188,
+    "x1": -135,
+    "y0": 261,
+    "y1": 403,
+    "w": 53,
+    "l": 142,
+    "bw": "measured",
+    "bl": "standard",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "mem1",
+    "kind": "memory",
+    "label": "12 slots",
+    "x0": -48,
+    "x1": 60,
+    "y0": 261,
+    "y1": 403,
+    "w": 108,
+    "l": 142,
+    "bw": "measured",
+    "bl": "standard",
+    "note": "",
+    "n": 12
+   },
+   {
+    "id": "mem2",
+    "kind": "memory",
+    "label": "6 slots",
+    "x0": 147,
+    "x1": 200,
+    "y0": 261,
+    "y1": 403,
+    "w": 53,
+    "l": 142,
+    "bw": "measured",
+    "bl": "standard",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "psu0",
+    "kind": "psus",
+    "label": "PSU",
+    "x0": -211,
+    "x1": -125,
+    "y0": 485,
+    "y1": 679,
+    "w": 86,
+    "l": 194,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "psu1",
+    "kind": "psus",
+    "label": "PSU",
+    "x0": -120,
+    "x1": -34,
+    "y0": 485,
+    "y1": 679,
+    "w": 86,
+    "l": 194,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "riser0",
+    "kind": "risers",
+    "label": "Riser 3",
+    "x0": -214,
+    "x1": -91,
+    "y0": 452,
+    "y1": 679,
+    "w": 123,
+    "l": 227,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 3
+   },
+   {
+    "id": "riser1",
+    "kind": "risers",
+    "label": "Riser 2",
+    "x0": -50,
+    "x1": 74,
+    "y0": 452,
+    "y1": 679,
+    "w": 124,
+    "l": 227,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 3
+   },
+   {
+    "id": "riser2",
+    "kind": "risers",
+    "label": "Riser 1",
+    "x0": 83,
+    "x1": 211,
+    "y0": 497,
+    "y1": 679,
+    "w": 128,
+    "l": 182,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 3
+   },
+   {
+    "id": "net",
+    "kind": "network",
+    "label": "Network card",
+    "x0": -8,
+    "x1": 82,
+    "y0": 571,
+    "y1": 669,
+    "w": 90,
+    "l": 98,
+    "bw": "estimate",
+    "bl": "measured",
+    "note": "Dell's own daughter card. Riser 2 covers its right edge in the photo, so the width is an estimate.",
+    "n": 1
+   },
+   {
+    "id": "raid",
+    "kind": "raid",
+    "label": "RAID card",
+    "x0": 85,
+    "x1": 192,
+    "y0": 425,
+    "y1": 493,
+    "w": 107,
+    "l": 68,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 1
+   },
+   {
+    "id": "bp0",
+    "kind": "backplane",
+    "label": "Backplane",
+    "x0": -212,
+    "x1": 74,
+    "y0": 114,
+    "y1": 117,
+    "w": 286,
+    "l": 3,
+    "bw": "measured",
+    "bl": "estimate",
+    "note": "A board seen edge-on, so its thickness is an estimate.",
+    "n": 1
+   }
+  ],
+  "depth": [
+   [
+    "part",
+    "Drive bay",
+    -22,
+    114,
+    "measured"
+   ],
+   [
+    "gap",
+    "Drive bay to fans",
+    114,
+    203,
+    "measured"
+   ],
+   [
+    "part",
+    "Fans",
+    203,
+    245,
+    "measured"
+   ],
+   [
+    "gap",
+    "Fans to memory",
+    245,
+    261,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    261,
+    403,
+    "standard"
+   ],
+   [
+    "gap",
+    "Memory to power supply",
+    403,
+    485,
+    "measured"
+   ],
+   [
+    "part",
+    "Power supply",
+    485,
+    679,
+    "measured"
+   ]
+  ],
+  "width": [
+   [
+    "gap",
+    "Side",
+    -217,
+    -188,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    -188,
+    -135,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    -135,
+    -129,
+    "measured"
+   ],
+   [
+    "part",
+    "CPU",
+    -129,
+    -52,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    -52,
+    -48,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    -48,
+    60,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    60,
+    65,
+    "measured"
+   ],
+   [
+    "part",
+    "CPU",
+    65,
+    142,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    142,
+    147,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    147,
+    200,
+    "measured"
+   ],
+   [
+    "gap",
+    "Side",
+    200,
+    217,
+    "measured"
+   ]
+  ],
+  "gaps": {
+   "drives_fans": 89,
+   "fans_mem": 16,
+   "mem_psu": 82,
+   "mem_pitch": 9.2,
+   "cpu_cpu": 194,
+   "cpu_mem": 5.3,
+   "side": 23.0,
+   "fan_mid": 20,
+   "psu_psu": 5,
+   "psu_handle": 36.7
+  },
+  "checks": {
+   "sx": 1.3419,
+   "sy": 1.3349,
+   "across_vs_along_pct": 0.5,
+   "cpu_spacing_chassis": 193.8,
+   "cpu_spacing_board": 194.2,
+   "board_scale_from": "socket"
+  }
+ },
+ {
+  "name": "R750",
+  "year": "15th generation",
+  "cpu": "Xeon Scalable, LGA4189",
+  "dimms": 32,
+  "ddr": "DDR4",
+  "pkg": [
+   56.5,
+   77.5
+  ],
+  "fit": "2.5-inch drive front, risers 1 to 4, 86 mm power supplies, as Dell draws it",
+  "Xa": 482.0,
+  "Xb": 434.0,
+  "Y": 86.8,
+  "Za": 22.0,
+  "Zab": 35.84,
+  "Zb": 700.7,
+  "Zc": 736.29,
+  "parts": [
+   {
+    "id": "board",
+    "kind": "board",
+    "label": "System board",
+    "x0": -209,
+    "x1": 209,
+    "y0": 253,
+    "y1": 584,
+    "w": 418,
+    "l": 331,
+    "bw": "measured",
+    "bl": "measured",
+    "n": 1,
+    "poly": [
+     [
+      -209,
+      253
+     ],
+     [
+      -209,
+      459
+     ],
+     [
+      -118,
+      459
+     ],
+     [
+      -118,
+      584
+     ],
+     [
+      117,
+      584
+     ],
+     [
+      117,
+      459
+     ],
+     [
+      209,
+      459
+     ],
+     [
+      209,
+      253
+     ]
+    ],
+    "note": "Longest and widest points of the board outline."
+   },
+   {
+    "id": "drives",
+    "kind": "drives",
+    "label": "Drive bay",
+    "x0": -217,
+    "x1": 217,
+    "y0": -22,
+    "y1": 114,
+    "w": 434.0,
+    "l": 136,
+    "bw": "published",
+    "bl": "estimate",
+    "note": "A cover hides the rear of the bay in Dell's figure. Taken as equal to the R740 and R760.",
+    "n": 1
+   },
+   {
+    "id": "fan1",
+    "kind": "fans",
+    "label": "Fan 1",
+    "x0": -200,
+    "x1": -138,
+    "y0": 208,
+    "y1": 268,
+    "w": 62,
+    "l": 60,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan2",
+    "kind": "fans",
+    "label": "Fan 2",
+    "x0": -137,
+    "x1": -75,
+    "y0": 208,
+    "y1": 268,
+    "w": 62,
+    "l": 60,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan3",
+    "kind": "fans",
+    "label": "Fan 3",
+    "x0": -74,
+    "x1": -12,
+    "y0": 208,
+    "y1": 268,
+    "w": 62,
+    "l": 60,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan4",
+    "kind": "fans",
+    "label": "Fan 4",
+    "x0": 11,
+    "x1": 73,
+    "y0": 208,
+    "y1": 268,
+    "w": 62,
+    "l": 60,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan5",
+    "kind": "fans",
+    "label": "Fan 5",
+    "x0": 74,
+    "x1": 136,
+    "y0": 208,
+    "y1": 268,
+    "w": 62,
+    "l": 60,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan6",
+    "kind": "fans",
+    "label": "Fan 6",
+    "x0": 137,
+    "x1": 199,
+    "y0": 208,
+    "y1": 268,
+    "w": 62,
+    "l": 60,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "cpu0",
+    "kind": "cpus",
+    "label": "CPU 2",
+    "x0": -141,
+    "x1": -64,
+    "y0": 330,
+    "y1": 438,
+    "w": 77,
+    "l": 108,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "cpu1",
+    "kind": "cpus",
+    "label": "CPU 1",
+    "x0": 64,
+    "x1": 141,
+    "y0": 330,
+    "y1": 438,
+    "w": 77,
+    "l": 108,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "mem0",
+    "kind": "memory",
+    "label": "8 slots",
+    "x0": -206,
+    "x1": -143,
+    "y0": 308,
+    "y1": 450,
+    "w": 63,
+    "l": 142,
+    "bw": "measured",
+    "bl": "standard",
+    "note": "",
+    "n": 8
+   },
+   {
+    "id": "mem1",
+    "kind": "memory",
+    "label": "16 slots",
+    "x0": -61,
+    "x1": 62,
+    "y0": 308,
+    "y1": 450,
+    "w": 123,
+    "l": 142,
+    "bw": "measured",
+    "bl": "standard",
+    "note": "",
+    "n": 16
+   },
+   {
+    "id": "mem2",
+    "kind": "memory",
+    "label": "8 slots",
+    "x0": 143,
+    "x1": 206,
+    "y0": 308,
+    "y1": 450,
+    "w": 63,
+    "l": 142,
+    "bw": "measured",
+    "bl": "standard",
+    "note": "",
+    "n": 8
+   },
+   {
+    "id": "psu0",
+    "kind": "psus",
+    "label": "PSU 2",
+    "x0": -207,
+    "x1": -121,
+    "y0": 483,
+    "y1": 701,
+    "w": 86,
+    "l": 218,
+    "bw": "published",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "psu1",
+    "kind": "psus",
+    "label": "PSU 1",
+    "x0": 121,
+    "x1": 207,
+    "y0": 483,
+    "y1": 701,
+    "w": 86,
+    "l": 218,
+    "bw": "published",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "riser0",
+    "kind": "risers",
+    "label": "Riser 4",
+    "x0": -217,
+    "x1": -88,
+    "y0": 473,
+    "y1": 701,
+    "w": 129,
+    "l": 228,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 3
+   },
+   {
+    "id": "riser1",
+    "kind": "risers",
+    "label": "Riser 3",
+    "x0": -65,
+    "x1": 61,
+    "y0": 473,
+    "y1": 701,
+    "w": 126,
+    "l": 228,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 3
+   },
+   {
+    "id": "riser2",
+    "kind": "risers",
+    "label": "Riser 1",
+    "x0": 93,
+    "x1": 217,
+    "y0": 473,
+    "y1": 701,
+    "w": 124,
+    "l": 228,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 3
+   },
+   {
+    "id": "net",
+    "kind": "network",
+    "label": "OCP 3.0 card",
+    "x0": -22,
+    "x1": 54,
+    "y0": 586,
+    "y1": 701,
+    "w": 76,
+    "l": 115,
+    "bw": "standard",
+    "bl": "standard",
+    "note": "",
+    "n": 1
+   },
+   {
+    "id": "boot",
+    "kind": "boot",
+    "label": "Boot (BOSS)",
+    "x0": 61,
+    "x1": 93,
+    "y0": 543,
+    "y1": 701,
+    "w": 32,
+    "l": 158,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 1
+   },
+   {
+    "id": "mgmt",
+    "kind": "mgmt",
+    "label": "Rear I/O card",
+    "x0": -100,
+    "x1": -36,
+    "y0": 594,
+    "y1": 701,
+    "w": 64,
+    "l": 107,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "Width of its board connector, and the distance from there to the rear wall. The card itself is hidden.",
+    "n": 1
+   }
+  ],
+  "depth": [
+   [
+    "part",
+    "Drive bay",
+    -22,
+    114,
+    "estimate"
+   ],
+   [
+    "gap",
+    "Drive bay to fans",
+    114,
+    208,
+    "estimate"
+   ],
+   [
+    "part",
+    "Fans",
+    208,
+    268,
+    "measured"
+   ],
+   [
+    "gap",
+    "Fans to memory",
+    268,
+    308,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    308,
+    450,
+    "standard"
+   ],
+   [
+    "gap",
+    "Memory to power supply",
+    450,
+    483,
+    "measured"
+   ],
+   [
+    "part",
+    "Power supply",
+    483,
+    701,
+    "measured"
+   ]
+  ],
+  "width": [
+   [
+    "gap",
+    "Side",
+    -217,
+    -206,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    -206,
+    -143,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    -143,
+    -141,
+    "measured"
+   ],
+   [
+    "part",
+    "CPU",
+    -141,
+    -64,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    -64,
+    -61,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    -61,
+    62,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    62,
+    64,
+    "measured"
+   ],
+   [
+    "part",
+    "CPU",
+    64,
+    141,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    141,
+    143,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    143,
+    206,
+    "measured"
+   ],
+   [
+    "gap",
+    "Side",
+    206,
+    217,
+    "measured"
+   ]
+  ],
+  "gaps": {
+   "drives_fans": 94,
+   "fans_mem": 40,
+   "mem_psu": 33,
+   "mem_pitch": 7.9,
+   "cpu_cpu": 205,
+   "cpu_mem": 2.1,
+   "side": 11.0,
+   "fan_mid": 19,
+   "psu_psu": 242,
+   "psu_handle": 35.6
+  },
+  "checks": {
+   "sx": 1.3454,
+   "sy": 1.335,
+   "across_vs_along_pct": 0.8,
+   "cpu_spacing_chassis": 203.2,
+   "cpu_spacing_board": 204.9,
+   "board_scale_from": "socket"
+  }
+ },
+ {
+  "name": "R760",
+  "year": "16th generation",
+  "cpu": "Xeon Scalable, LGA4677",
+  "dimms": 32,
+  "ddr": "DDR5",
+  "pkg": [
+   56.5,
+   77.5
+  ],
+  "fit": "two 8-drive backplanes, risers 1 to 4, 86 mm power supplies, as Dell draws it",
+  "Xa": 482.0,
+  "Xb": 434.0,
+  "Y": 86.8,
+  "Za": 22.0,
+  "Zab": 35.84,
+  "Zb": 700.7,
+  "Zc": 736.29,
+  "parts": [
+   {
+    "id": "board",
+    "kind": "board",
+    "label": "System board",
+    "x0": -210,
+    "x1": 210,
+    "y0": 238,
+    "y1": 570,
+    "w": 420,
+    "l": 332,
+    "bw": "measured",
+    "bl": "measured",
+    "n": 1,
+    "poly": [
+     [
+      -210,
+      238
+     ],
+     [
+      -210,
+      447
+     ],
+     [
+      -116,
+      447
+     ],
+     [
+      -116,
+      570
+     ],
+     [
+      117,
+      570
+     ],
+     [
+      117,
+      447
+     ],
+     [
+      210,
+      447
+     ],
+     [
+      210,
+      238
+     ]
+    ],
+    "note": "Longest and widest points of the board outline."
+   },
+   {
+    "id": "drives",
+    "kind": "drives",
+    "label": "Drive bay",
+    "x0": -217,
+    "x1": 217,
+    "y0": -22,
+    "y1": 115,
+    "w": 434.0,
+    "l": 137,
+    "bw": "published",
+    "bl": "measured",
+    "note": "",
+    "n": 1
+   },
+   {
+    "id": "fan1",
+    "kind": "fans",
+    "label": "Fan 1",
+    "x0": -199,
+    "x1": -138,
+    "y0": 208,
+    "y1": 267,
+    "w": 61,
+    "l": 59,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan2",
+    "kind": "fans",
+    "label": "Fan 2",
+    "x0": -136,
+    "x1": -75,
+    "y0": 208,
+    "y1": 267,
+    "w": 61,
+    "l": 59,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan3",
+    "kind": "fans",
+    "label": "Fan 3",
+    "x0": -73,
+    "x1": -12,
+    "y0": 208,
+    "y1": 267,
+    "w": 61,
+    "l": 59,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan4",
+    "kind": "fans",
+    "label": "Fan 4",
+    "x0": 11,
+    "x1": 72,
+    "y0": 208,
+    "y1": 267,
+    "w": 61,
+    "l": 59,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan5",
+    "kind": "fans",
+    "label": "Fan 5",
+    "x0": 74,
+    "x1": 135,
+    "y0": 208,
+    "y1": 267,
+    "w": 61,
+    "l": 59,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan6",
+    "kind": "fans",
+    "label": "Fan 6",
+    "x0": 137,
+    "x1": 198,
+    "y0": 208,
+    "y1": 267,
+    "w": 61,
+    "l": 59,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "cpu0",
+    "kind": "cpus",
+    "label": "CPU 2",
+    "x0": -139,
+    "x1": -63,
+    "y0": 313,
+    "y1": 430,
+    "w": 76,
+    "l": 117,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "cpu1",
+    "kind": "cpus",
+    "label": "CPU 1",
+    "x0": 62,
+    "x1": 138,
+    "y0": 313,
+    "y1": 430,
+    "w": 76,
+    "l": 117,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "mem0",
+    "kind": "memory",
+    "label": "8 slots",
+    "x0": -203,
+    "x1": -143,
+    "y0": 295,
+    "y1": 437,
+    "w": 60,
+    "l": 142,
+    "bw": "measured",
+    "bl": "standard",
+    "note": "",
+    "n": 8
+   },
+   {
+    "id": "mem1",
+    "kind": "memory",
+    "label": "16 slots",
+    "x0": -60,
+    "x1": 61,
+    "y0": 295,
+    "y1": 437,
+    "w": 121,
+    "l": 142,
+    "bw": "measured",
+    "bl": "standard",
+    "note": "",
+    "n": 16
+   },
+   {
+    "id": "mem2",
+    "kind": "memory",
+    "label": "8 slots",
+    "x0": 140,
+    "x1": 203,
+    "y0": 295,
+    "y1": 437,
+    "w": 63,
+    "l": 142,
+    "bw": "measured",
+    "bl": "standard",
+    "note": "",
+    "n": 8
+   },
+   {
+    "id": "psu0",
+    "kind": "psus",
+    "label": "PSU 2",
+    "x0": -207,
+    "x1": -121,
+    "y0": 478,
+    "y1": 701,
+    "w": 86,
+    "l": 223,
+    "bw": "published",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "psu1",
+    "kind": "psus",
+    "label": "PSU 1",
+    "x0": 121,
+    "x1": 207,
+    "y0": 478,
+    "y1": 701,
+    "w": 86,
+    "l": 223,
+    "bw": "published",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "riser0",
+    "kind": "risers",
+    "label": "Riser 4",
+    "x0": -214,
+    "x1": -86,
+    "y0": 477,
+    "y1": 701,
+    "w": 128,
+    "l": 224,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 3
+   },
+   {
+    "id": "riser1",
+    "kind": "risers",
+    "label": "Riser 3",
+    "x0": -64,
+    "x1": 61,
+    "y0": 477,
+    "y1": 701,
+    "w": 125,
+    "l": 224,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 3
+   },
+   {
+    "id": "riser2",
+    "kind": "risers",
+    "label": "Riser 1",
+    "x0": 90,
+    "x1": 215,
+    "y0": 477,
+    "y1": 701,
+    "w": 125,
+    "l": 224,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 3
+   },
+   {
+    "id": "net",
+    "kind": "network",
+    "label": "OCP 3.0 card",
+    "x0": -23,
+    "x1": 53,
+    "y0": 586,
+    "y1": 701,
+    "w": 76,
+    "l": 115,
+    "bw": "standard",
+    "bl": "standard",
+    "note": "",
+    "n": 1
+   },
+   {
+    "id": "boot",
+    "kind": "boot",
+    "label": "Boot (BOSS)",
+    "x0": 61,
+    "x1": 89,
+    "y0": 544,
+    "y1": 701,
+    "w": 28,
+    "l": 157,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 1
+   },
+   {
+    "id": "raid",
+    "kind": "raid",
+    "label": "RAID card",
+    "x0": -183,
+    "x1": -75,
+    "y0": 121,
+    "y1": 198,
+    "w": 108,
+    "l": 77,
+    "bw": "estimate",
+    "bl": "estimate",
+    "note": "Mounted behind the left backplane. A flat cable crosses it in the figure, so both sizes are estimates.",
+    "n": 1
+   },
+   {
+    "id": "bp0",
+    "kind": "backplane",
+    "label": "Backplane",
+    "x0": -213,
+    "x1": -71,
+    "y0": 115,
+    "y1": 118,
+    "w": 142,
+    "l": 3,
+    "bw": "measured",
+    "bl": "estimate",
+    "note": "Two boards seen edge-on, so their thickness is an estimate.",
+    "n": 2
+   },
+   {
+    "id": "bp1",
+    "kind": "backplane",
+    "label": "Backplane",
+    "x0": 72,
+    "x1": 215,
+    "y0": 115,
+    "y1": 118,
+    "w": 143,
+    "l": 3,
+    "bw": "measured",
+    "bl": "estimate",
+    "note": "Two boards seen edge-on, so their thickness is an estimate.",
+    "n": 2
+   },
+   {
+    "id": "mgmt",
+    "kind": "mgmt",
+    "label": "Rear I/O card",
+    "x0": -96,
+    "x1": -39,
+    "y0": 581,
+    "y1": 701,
+    "w": 57,
+    "l": 120,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "Width of its board connector, and the distance from there to the rear wall. The card itself is hidden.",
+    "n": 1
+   }
+  ],
+  "depth": [
+   [
+    "part",
+    "Drive bay",
+    -22,
+    115,
+    "measured"
+   ],
+   [
+    "gap",
+    "Drive bay to fans",
+    115,
+    208,
+    "measured"
+   ],
+   [
+    "part",
+    "Fans",
+    208,
+    267,
+    "measured"
+   ],
+   [
+    "gap",
+    "Fans to memory",
+    267,
+    295,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    295,
+    437,
+    "standard"
+   ],
+   [
+    "gap",
+    "Memory to power supply",
+    437,
+    478,
+    "measured"
+   ],
+   [
+    "part",
+    "Power supply",
+    478,
+    701,
+    "measured"
+   ]
+  ],
+  "width": [
+   [
+    "gap",
+    "Side",
+    -217,
+    -203,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    -203,
+    -143,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    -143,
+    -139,
+    "measured"
+   ],
+   [
+    "part",
+    "CPU",
+    -139,
+    -63,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    -63,
+    -60,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    -60,
+    61,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    61,
+    62,
+    "measured"
+   ],
+   [
+    "part",
+    "CPU",
+    62,
+    138,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    138,
+    140,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    140,
+    203,
+    "measured"
+   ],
+   [
+    "gap",
+    "Side",
+    203,
+    217,
+    "measured"
+   ]
+  ],
+  "gaps": {
+   "drives_fans": 93,
+   "fans_mem": 28,
+   "mem_psu": 41,
+   "mem_pitch": 7.6,
+   "cpu_cpu": 201,
+   "cpu_mem": 2.7,
+   "side": 14.0,
+   "fan_mid": 20,
+   "psu_psu": 242,
+   "psu_handle": 35.6
+  },
+  "checks": {
+   "sx": 1.4232,
+   "sy": 1.4161,
+   "across_vs_along_pct": 0.5,
+   "cpu_spacing_chassis": 201.2,
+   "cpu_spacing_board": 201.2,
+   "board_scale_from": "chassis figure"
+  }
+ },
+ {
+  "name": "R770",
+  "year": "17th generation",
+  "cpu": "Xeon 6, LGA4710",
+  "dimms": 32,
+  "ddr": "DDR5",
+  "pkg": [
+   56.5,
+   77.5
+  ],
+  "fit": "rear I/O with an E3.S front, risers 1 to 5, 73.5 mm power supplies, as Dell draws it",
+  "Xa": 482.0,
+  "Xb": 434.0,
+  "Y": 86.8,
+  "Za": 29.89,
+  "Zab": 30.78,
+  "Zb": 700.7,
+  "Zc": 771.62,
+  "parts": [
+   {
+    "id": "board",
+    "kind": "board",
+    "label": "System board",
+    "x0": -210,
+    "x1": 210,
+    "y0": 212,
+    "y1": 572,
+    "w": 420,
+    "l": 360,
+    "bw": "measured",
+    "bl": "measured",
+    "n": 1,
+    "poly": [
+     [
+      -210,
+      212
+     ],
+     [
+      -210,
+      495
+     ],
+     [
+      -131,
+      495
+     ],
+     [
+      -131,
+      572
+     ],
+     [
+      131,
+      572
+     ],
+     [
+      131,
+      495
+     ],
+     [
+      210,
+      495
+     ],
+     [
+      210,
+      212
+     ]
+    ],
+    "note": "Longest and widest points of the board outline."
+   },
+   {
+    "id": "drives",
+    "kind": "drives",
+    "label": "Drive bay",
+    "x0": -217,
+    "x1": 217,
+    "y0": -30,
+    "y1": 117,
+    "w": 434.0,
+    "l": 147,
+    "bw": "published",
+    "bl": "measured",
+    "note": "",
+    "n": 1
+   },
+   {
+    "id": "fan1",
+    "kind": "fans",
+    "label": "Fan 1",
+    "x0": -197,
+    "x1": -135,
+    "y0": 199,
+    "y1": 260,
+    "w": 62,
+    "l": 61,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan2",
+    "kind": "fans",
+    "label": "Fan 2",
+    "x0": -134,
+    "x1": -72,
+    "y0": 199,
+    "y1": 260,
+    "w": 62,
+    "l": 61,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan3",
+    "kind": "fans",
+    "label": "Fan 3",
+    "x0": -71,
+    "x1": -9,
+    "y0": 199,
+    "y1": 260,
+    "w": 62,
+    "l": 61,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan4",
+    "kind": "fans",
+    "label": "Fan 4",
+    "x0": 9,
+    "x1": 70,
+    "y0": 199,
+    "y1": 260,
+    "w": 62,
+    "l": 61,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan5",
+    "kind": "fans",
+    "label": "Fan 5",
+    "x0": 72,
+    "x1": 134,
+    "y0": 199,
+    "y1": 260,
+    "w": 62,
+    "l": 61,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "fan6",
+    "kind": "fans",
+    "label": "Fan 6",
+    "x0": 135,
+    "x1": 197,
+    "y0": 199,
+    "y1": 260,
+    "w": 62,
+    "l": 61,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 6
+   },
+   {
+    "id": "cpu0",
+    "kind": "cpus",
+    "label": "CPU 0",
+    "x0": -141,
+    "x1": -62,
+    "y0": 299,
+    "y1": 417,
+    "w": 79,
+    "l": 118,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "cpu1",
+    "kind": "cpus",
+    "label": "CPU 1",
+    "x0": 61,
+    "x1": 139,
+    "y0": 299,
+    "y1": 417,
+    "w": 78,
+    "l": 118,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "mem0",
+    "kind": "memory",
+    "label": "8 slots",
+    "x0": -201,
+    "x1": -142,
+    "y0": 287,
+    "y1": 429,
+    "w": 59,
+    "l": 142,
+    "bw": "measured",
+    "bl": "standard",
+    "note": "",
+    "n": 8
+   },
+   {
+    "id": "mem1",
+    "kind": "memory",
+    "label": "16 slots",
+    "x0": -60,
+    "x1": 60,
+    "y0": 287,
+    "y1": 429,
+    "w": 120,
+    "l": 142,
+    "bw": "measured",
+    "bl": "standard",
+    "note": "",
+    "n": 16
+   },
+   {
+    "id": "mem2",
+    "kind": "memory",
+    "label": "8 slots",
+    "x0": 142,
+    "x1": 201,
+    "y0": 287,
+    "y1": 429,
+    "w": 59,
+    "l": 142,
+    "bw": "measured",
+    "bl": "standard",
+    "note": "",
+    "n": 8
+   },
+   {
+    "id": "psu0",
+    "kind": "psus",
+    "label": "PSU 2",
+    "x0": -208,
+    "x1": -135,
+    "y0": 516,
+    "y1": 701,
+    "w": 73.5,
+    "l": 185,
+    "bw": "published",
+    "bl": "standard",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "psu1",
+    "kind": "psus",
+    "label": "PSU 1",
+    "x0": 136,
+    "x1": 209,
+    "y0": 516,
+    "y1": 701,
+    "w": 73.5,
+    "l": 185,
+    "bw": "published",
+    "bl": "standard",
+    "note": "",
+    "n": 2
+   },
+   {
+    "id": "riser0",
+    "kind": "risers",
+    "label": "Riser 5",
+    "x0": -211,
+    "x1": -83,
+    "y0": 470,
+    "y1": 701,
+    "w": 128,
+    "l": 231,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 3
+   },
+   {
+    "id": "riser1",
+    "kind": "risers",
+    "label": "Riser 3",
+    "x0": -70,
+    "x1": 58,
+    "y0": 470,
+    "y1": 701,
+    "w": 128,
+    "l": 231,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 3
+   },
+   {
+    "id": "riser2",
+    "kind": "risers",
+    "label": "Riser 1",
+    "x0": 84,
+    "x1": 207,
+    "y0": 470,
+    "y1": 701,
+    "w": 123,
+    "l": 231,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "",
+    "n": 3
+   },
+   {
+    "id": "net",
+    "kind": "network",
+    "label": "OCP 3.0 card",
+    "x0": -124,
+    "x1": -48,
+    "y0": 586,
+    "y1": 701,
+    "w": 76,
+    "l": 115,
+    "bw": "standard",
+    "bl": "standard",
+    "note": "",
+    "n": 1
+   },
+   {
+    "id": "bp0",
+    "kind": "backplane",
+    "label": "Backplane module",
+    "x0": -84,
+    "x1": 0,
+    "y0": 117,
+    "y1": 165,
+    "w": 84,
+    "l": 48,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "Only the part behind the drive bay shows in the figure.",
+    "n": 1
+   },
+   {
+    "id": "mgmt",
+    "kind": "mgmt",
+    "label": "Management card",
+    "x0": 50,
+    "x1": 122,
+    "y0": 581,
+    "y1": 701,
+    "w": 72,
+    "l": 120,
+    "bw": "measured",
+    "bl": "measured",
+    "note": "Width of its board connector, and the distance from there to the rear wall. The card itself is hidden.",
+    "n": 1
+   }
+  ],
+  "depth": [
+   [
+    "part",
+    "Drive bay",
+    -30,
+    117,
+    "measured"
+   ],
+   [
+    "gap",
+    "Drive bay to fans",
+    117,
+    199,
+    "measured"
+   ],
+   [
+    "part",
+    "Fans",
+    199,
+    260,
+    "measured"
+   ],
+   [
+    "gap",
+    "Fans to memory",
+    260,
+    287,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    287,
+    429,
+    "standard"
+   ],
+   [
+    "gap",
+    "Memory to power supply",
+    429,
+    516,
+    "measured"
+   ],
+   [
+    "part",
+    "Power supply",
+    516,
+    701,
+    "standard"
+   ]
+  ],
+  "width": [
+   [
+    "gap",
+    "Side",
+    -217,
+    -201,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    -201,
+    -142,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    -142,
+    -141,
+    "measured"
+   ],
+   [
+    "part",
+    "CPU",
+    -141,
+    -62,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    -62,
+    -60,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    -60,
+    60,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    60,
+    61,
+    "measured"
+   ],
+   [
+    "part",
+    "CPU",
+    61,
+    139,
+    "measured"
+   ],
+   [
+    "gap",
+    "Processor to memory",
+    139,
+    142,
+    "measured"
+   ],
+   [
+    "part",
+    "Memory",
+    142,
+    201,
+    "measured"
+   ],
+   [
+    "gap",
+    "Side",
+    201,
+    217,
+    "measured"
+   ]
+  ],
+  "gaps": {
+   "drives_fans": 82,
+   "fans_mem": 27,
+   "mem_psu": 87,
+   "mem_pitch": 7.5,
+   "cpu_cpu": 202,
+   "cpu_mem": 1.6,
+   "side": 16.0,
+   "fan_mid": 16,
+   "psu_psu": 271,
+   "psu_handle": 70.9
+  },
+  "checks": {
+   "sx": 1.3367,
+   "sy": 1.3235,
+   "across_vs_along_pct": 1.0,
+   "cpu_spacing_chassis": 202.8,
+   "cpu_spacing_board": 201.8,
+   "board_scale_from": "socket"
+  }
+ }
+]

@@ -323,6 +323,62 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-348 | Which optic will take a PhysicsFabric link down, read from its laser: under automatic power control a wearing laser draws more current and the light stays put, so a slow wear-out shows up years early in the bias and almost never in the margin (once its current is at the ceiling it takes about 2.2 times its whole life again to lose 1 dB of light), the optics that do fail are the ones whose temperature-corrected bias curve bends upward, which a 28-day curvature test catches in about 7 of 10 cases with a median of about 4 weeks' warning when the corrected reading is steady to 0.5 %, and both ends' readings tell a laser from a dirty connector (estimates) | Intelligence | P2 | Approved | XL, **Deep reasoning** (~400k to 600k tokens) | 2026-12-15 | [spec](DCI-348-fabric-laser-bias-tells-which-optic-will-fail.md) |
 | DCI-349 | The line DellSecureConnectGateway holds only stays held if something crosses the firewall more often than the firewall forgets: with a 60-second keep-alive no common idle timeout ever cuts it, but at 300 s behind a 4-minute cloud NAT about 28 % of Dell's requests land on a dead line and wait up to about 93 s, at 900 s about 74 % wait up to about 11.5 minutes, and the heartbeat on the other connection does not help, because the firewall keeps state per connection (estimates) | Intelligence | P2 | Approved | M | 2026-12-15 | [spec](DCI-349-scg-held-line-and-the-firewall-idle-timer.md) |
 | DCI-350 | Show DellCloudIQ's "connected, but no data" outage on PlatformView itself: a pile of waiting batches on the customer's side of the break, one notch per five-minute batch (1 at the refusal, 3 when ingest starves, 24 when the score goes stale, 30 at the repair), an age tag on each cloud block ("newest data 120 min old"), and the 31 batches crossing the link at backfill, all read from fields the trace already carries but only the counters show | Visual | P2 | Approved | M | 2026-12-15 | [spec](DCI-350-cloudiq-platformview-backlog-pile-and-data-age.md) |
+| DCI-351 | Draw what the manager last saw on DellSmartFabricManager's FabricView: on the recable step the two moved cables are drawn red at ports where they are now correct, so draw the reading as a faded red ghost at the port it was read on (leaf-3 Eth1/2 at spine-1 Eth1/4, leaf-4 Eth1/1 at spine-2 Eth1/3), the real cable in an "unverified" grey, a blueprint notch on every spine port, and a halo on the two leaves that sit one spine from isolation for the first five steps before anyone has read a cable | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-351-smartfabric-fabricview-stale-reading-ghosts.md) |
+| DCI-352 | Alienware 27 4K QD-OLED (AW2725Q) as the real panel behind NvidiaDLSS's 1,990,656,000 pixels a second: against its QHD 280 Hz sibling (AW2725D) on the same 26.7-inch glass, it is 1.5 times finer standing still, finer in motion only below about 55 mm/s, about 17 % blurrier above 64 mm/s, asks the GPU for 1.93 times the pixels, and needs DSC on both its ports at 240 Hz (estimates) | New product | P2 | Proposed | L | 2026-12-16 | [spec](DCI-352-alienware-27-4k-qd-oled-aw2725q-pixels-or-hertz.md) |
+| DCI-353 | Pacing generated frames when render times wobble, in NvidiaDLSS: the trace's 236 frames for 240 slots leave the pacer 1.7 % of headroom, so with a 10 % wobble in render time a pacer that shows every frame queues up to 33 ms of latency (twice the ideal 16.87 ms) and 8.3 ms of judder, about 32 pixels at one screen width a second on a 4K panel; capping output at 225 frames a second brings that to 18.5 ms and 1.5 ms, and Kingman's queueing formula predicts the backlog (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-353-dlss-frame-generation-pacing-near-the-panel-ceiling.md) |
+| DCI-354 | What NvidiaDRIVEHyperion's 120 ms command hold costs, manoeuvre by manoeuvre: holding the last steering command is harmless (0.07 mm off line entering a motorway curve, 0.6 mm in the middle of a lane change), while holding cruise as the car ahead starts braking costs exactly the hold's length of following time, 0.12 s or 3.0 m of a 2 s, 50 m gap (5.0 m at the 200 ms budget), so the hold's price is paid in headway, not in lane position (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-354-hyperion-what-the-120-ms-hold-costs-by-manoeuvre.md) |
+| DCI-355 | Promote DellCircularDesign, the repo's only `partial` component, to `built`: two of the three gaps `docs/LIFECYCLE.md` gives are already closed (its trace prose is leveled and its spec says built), the third is a per-component CLAUDE.md file it never got, and its README's other gap (no CustomerSetup page) is not something `built` requires | Other | P2 | Proposed | S | 2026-12-16 | [spec](DCI-355-promote-dellcirculardesign-the-last-partial-twin.md) |
+| DCI-356 | Draw the one question and the four pipes on DellExascale's PlatformView: a layout token that goes to the metadata server and back once, four stripe pipes as wide as each data server's share (3,000 Gb/s each at first stripe, 12,000 at full feed, 9,000 flowing the other way at the checkpoint), and a sum bar that meets Dell's 6 TB/s line at 48,000 Gb/s | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-356-exascale-platformview-stripe-pipes-and-the-one-question.md) |
+| DCI-357 | Dell 15 (DC15250) twin: one memory module is one channel, so the build Dell sells with a single 16 GB stick runs its graphics as "Intel UHD" on 41.6 GB/s instead of "Iris Xe" on 83.2 GB/s, and the graphics' ridge point doubles from 24 to 48 operations a byte (estimates for everything past Intel's and Dell's figures) | New product | P2 | Proposed | L | 2026-12-16 | [spec](DCI-357-dell-15-dc15250-one-module-one-channel.md) |
+| DCI-358 | When SHARP pays and who gets it, in DellQuantumX800: an α–β–γ model of ring, recursive halving-doubling and in-network all-reduce turns the trace's flat 1,600 → 2,900 into a function of endpoints and message size (SHARP's edge is 2.0x on large buckets and 7 to 16x on 64 KiB ones at 512 to 4,096 endpoints), shows the twin's 1.81x fits only about 8 endpoints, and allocates the switches' limited aggregation trees by an exact search that beats "biggest job first" by 48 % in a three-job example (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-358-quantum-x800-allreduce-alpha-beta-and-sharp-allocation.md) |
+| DCI-359 | Which slot lets NvidiaConnectX8 reach 800 Gb/s: a PCIe Gen5 x16 link carries about 460 Gb/s of data, so the twin's 64 GB tensor takes about 1.11 s instead of 640 ms unless every link on the path is Gen6 x16 (about 890 Gb/s) or two Gen5 x16 links through the auxiliary connector (about 920 Gb/s) (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-359-connectx8-which-slot-reaches-800-gbps.md) |
+| DCI-360 | Open the tensor-core flash into a grid in the GPU twin: on each MMA step an R x C grid of multiply-accumulate cells where A's values march right and B's march down one cell a beat, so a 16 x 16 x 16 step takes 46 beats with the grid busy 34.8 % of them, and a double-buffered tile that streams four steps without refilling reaches 68.1 % (illustrative) | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-360-gpu-systolic-pe-grid-for-mma-steps.md) |
+| DCI-361 | Draw where iDRAC's 80 seconds go on DellIDRAC's BlockView: a boot ribbon under the block map with one segment per step as wide as its seconds and as tall as its watts (568 J to ready, the Lifecycle Controller step alone 25 s or 31 %), and the management NIC's address marked at 62 s, so the reader sees a plugged-in server cannot be reached for three quarters of iDRAC's boot | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-361-idrac-blockview-boot-ribbon.md) |
+| DCI-362 | Dell UltraSharp 49 Curved USB-C Hub Monitor (U4924DW) twin: one USB-C cable, two ways to spend its four pairs, so 5120 × 1440 at 60 Hz in 1.07 billion colours (about 13.9 Gb/s) takes all four DisplayPort lanes and leaves the hub, its 2.5 GbE port included, on USB 2.0 (about 0.3 Gb/s usable), while High Data Speed gives the hub its speed and the picture only room for 8-bit colour (about 11.1 Gb/s, 86 % of two lanes' 12.96) (estimates) | New product | P2 | Proposed | L | 2026-12-16 | [spec](DCI-362-ultrasharp-49-u4924dw-four-lanes-or-the-ethernet-port.md) |
+| DCI-363 | When DellPERC13's supercapacitor stops covering the save: a cell ageing model (capacitance fade and resistance growth whose pace doubles about every 6.8 °C and every 0.2 V) turns the twin's flat 70 % into a date, and charging only as high as the save needs keeps write-back on for about 15 years at a 40 °C pack, against 6.8 years charged to full voltage and 8.7 at the best fixed voltage, 2.45 V a cell (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-363-perc13-supercap-ageing-and-charge-voltage-policy.md) |
+| DCI-364 | Draw each pin's current on NvidiaGeForceRTX5090's CardView: six bars against the 9.2 A rating (7.82 A each when the contacts are even; 19.85 A on two and 1.80 A on four when they are not), each wire tinted by its I² heat (6.4 times the even share on the two hot wires, 2.2 times in total), and the card's one 46.92 A reading beside them, the same in both cases | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-364-rtx5090-cardview-pin-amps-and-wire-heat.md) |
+| DCI-365 | An exact-packing check for DellPowerEdgeR570: a pattern search shows first-fit decreasing is already optimal in all 36 scenarios (the inference fleet on 800 W needs 6 servers where the volume bound says 4, because one 380 W service fills each 650 W budget), so pin it as a test oracle and show the volume bound beside the count | Other | P2 | Proposed | S | 2026-12-16 | [spec](DCI-365-r570-exact-packing-oracle.md) |
+| DCI-366 | Draw the twelve memory channels as lanes on DellPowerEdgeR6715's ServerView: each lane as wide as its share of the bus (41.6 GB/s at 5,200 MT/s, 32.0 at 4,000), the one doubled channel that narrows all twelve ringed as the cause, and a sweep-time bar for reading every byte once (1.54 s at twelve 64 GB DIMMs, 4.0 s at sixteen, twenty or twenty-four, 3.08 s from twelve 128 GB modules) | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-366-r6715-serverview-channel-lanes-and-sweep-time.md) |
+| DCI-367 | Dell Pro 7 Rechargeable Compact Keyboard and Mouse (KM746) twin: a keyboard on a supercapacitor, where Dell's "3 months" and "five seconds for a full day" fix about 0.2 Wh (about 223 F at 2.7 V), five seconds at 2 A add 1.3 days from the cut-off but nothing from an empty cell (about 112 s just to reach the cut-off), and the cell's own leakage takes about a sixth of the run time (estimates) | New product | P2 | Proposed | L | 2026-12-16 | [spec](DCI-367-dell-pro-7-km746-supercapacitor-keyboard-and-mouse.md) |
+| DCI-368 | The odds behind DellPowerEdgeT160's scripted year: faults at any hour of the week make a next-business-day part 49 h on average (93 % wait longer than the twin's 23 h), the mirrored build expects 0.85 h of outage a year yet has a 7.5 % chance of a day-long outage over five years (4.0 % with a shelf spare, 0 with four-hour service), and the mirror's real risk is an unreadable sector during the rebuild (27 % for a 4 TB desktop-class drive by spec) rather than a second failure (about 1 in 10,000) (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-368-t160-outage-odds-by-service-level.md) |
+| DCI-369 | What DellPowerEdgeT160's supplies lose below 20 % load: a fixed + I²R loss curve fitted to Dell's three published points gives 86.3 % for the 500 W Platinum at the twin's 60 W idle (the engine holds 90 %), so the larger supply saves about 39 kWh a year, not 59, and standby draws about 15 W at the wall, not 7 (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-369-t160-psu-losses-below-20-percent.md) |
+| DCI-370 | Draw what the index cannot see on DellPowerScaleMetadataIQ's IndexPathView: a wedge per cluster filling at its own change rate as the index ages (140, 224 and 56 thousand unseen changes on Amsterdam, Austin and Singapore when the answer comes 28 minutes after its snapshot), an age clock on the index, and the 310-minute first build as a bar Singapore sets | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-370-metadataiq-indexpathview-what-the-index-cannot-see.md) |
+| DCI-371 | Draw the six seams on DellPowerProtectOne's PlatformView: a stitch between the two regions each seam joins, closed with a knot on the PowerProtect One map and open with a hand-off mark on the two-product map, so 6 open stitches by the steady step match cfHandoffs | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-371-powerprotect-one-platformview-seam-stitches.md) |
+| DCI-372 | Dell Pro 5 Wireless ANC Headset (WL527) twin: a replaceable 750 mAh pack for up to 95 h (7.9 mA against the WL5024's 9.6), and a call-heavy week fades it to 80 % in about 4.6 years, more from age than charging (estimates) | New product | P2 | Proposed | L | 2026-12-16 | [spec](DCI-372-dell-pro-5-wireless-anc-headset-wl527-the-pack-is-a-part.md) |
+| DCI-373 | Spread DellPowerProtectOne's weekly fulls across the nights: all on one night is 8.5 h on 16 streams, even bytes still leave 3.1 to 5.9 h nights because one 2.76 TB share runs on one stream, and splitting big jobs brings every night to 2.4 to 2.7 h, a floor set by the largest database (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-373-powerprotect-one-weekly-fulls-scheduler.md) |
+| DCI-374 | Hold the rack or run the survivors in DellPowerEdgeXE9712: holding 72 GPUs through the 92-minute branch repair idles 110.6 GPU-h, and a 64-GPU job on 17 trays wins whenever moving back takes under about 82 minutes (80 GPU-h saved at 15 min) (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-374-xe9712-hold-the-rack-or-run-the-survivors.md) |
+| DCI-375 | A time-remaining figure that holds still in DellXPS14: charge over the draw right now drops from 9.9 to 1.4 h on a compile and climbs to 17.8 h on video, a 30-minute average reads 11.3, 10.1, 7.4 and 10.2 h, so show both and say which answers what (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-375-xps14-time-remaining-that-holds-still.md) |
+| DCI-376 | Draw the chassis wall on DellPowerEdgeXE9680's ChassisView: a fence around the eight GPUs and the NVSwitch that closes at the fuse step, one rail from each GPU to its own NIC lit when the NICs train, nine times thinner than the NVLink spokes (900 against 100 GB/s both ways), and a wall gauge of 7.2 TB/s inside against 0.8 TB/s out | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-376-xe9680-chassisview-the-chassis-wall.md) |
+| DCI-377 | Dell Pro Precision 9 T2 (PW9T2260) twin: Xeon 6 at 150 to 250 W on 500, 750 or 1,500 W supplies, where Dell pairs the RTX PRO 6000 only as the 300 W Max-Q because two 600 W cards and a 250 W Xeon come to about 1,590 W against the 1,500 W supply, and two Max-Q cards to about 990 W (estimates) | New product | P2 | Proposed | L | 2026-12-16 | [spec](DCI-377-dell-pro-precision-9-t2-the-supply-picks-the-pair.md) |
+| DCI-378 | Choose the delay-restore and the hour for DellPowerSwitchS5448F's leaf upgrade: the best timer balances a blackhole on an unready leaf against waiting on one leaf's 2.4 Tb/s (Dell's 90 s leaves about a 9 % blackhole chance; about 127 s is best at a 3 PM peak and longer at quiet hours), and 4 AM costs about 20,000 times less than 3 PM (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-378-s5448f-delay-restore-and-upgrade-window.md) |
+| DCI-379 | Where DellPowerEdgeT560's evening 28 °C comes from: the idle server alone takes about 4.4 h to the 25.9 °C where its idle sound leaves category 1 and about 14 h to 28 °C, so the trace's two hours need about 370 W more from the building, while a job left running crosses category 1 in about 2.2 h (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-379-t560-office-after-the-ac-stops.md) |
+| DCI-380 | A check that every twin's JSON keys match its frontend types: pydantic's camelizer writes `pLoss5Y` and `meanAmps60S` where PhysicsME5's and PhysicsRackPower's `types.ts` read `pLoss5y` and `meanAmps60s`, so seven fields reach their panels as undefined; `tools/check_wire_keys.py` finds them and fails CI on the next | Other | P2 | Proposed | S | 2026-12-16 | [spec](DCI-380-wire-key-check-camelcase-contract.md) |
+| DCI-381 | Draw the warm side and the fill on DellPowerSwitchSN6600's RackView: each branch graded from supply blue to a return colour set by the step's coolant rise (about 0.3 K in standby, 2.1 K with the network OS up, 7.9 K while links train, 9.0 K at full load), a fill front that climbs the supply manifold and walks into the eight branches during the long fill step, and a rise scale on the return manifold (estimates) | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-381-sn6600-rackview-warm-side-and-fill-front.md) |
+| DCI-382 | Dell PowerSwitch N2248PX-ON twin: the wall outlet sets the PoE budget. One 1,600 W supply gives 1,274 W of PoE on 200 to 240 V but 624 W on 100 to 120 V, two reach the full 2,160 W only on the high line (1,479 W on the low line), so a 120 V closet on one supply reserves 60 W for just 10 of the 24 Type-3 ports, and losing a supply sheds 886 W by port priority | New product | P2 | Proposed | L | 2026-12-17 | [spec](DCI-382-powerswitch-n2248px-on-the-outlet-sets-the-poe-budget.md) |
+| DCI-383 | How warm DellPowerEdgeXE9685L's coolant can be: a thermal chain from supply water to GPU die with the leakage feedback closed, so full clocks hold to about 47 °C supply, a leakage-blind model reads the die 4.3 K cool at 45 °C, the loop multiplies any extra watt by 1.5 near the 88 °C limit, a plate fouled to twice its convection resistance cuts the limit to about 33 °C, and the clock falls to 0.96 at 50 °C and 0.81 at 60 °C (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-17 | [spec](DCI-383-xe9685l-how-warm-the-water-can-be.md) |
+| DCI-384 | Draw the pair on DellPowerMax's ChassisView: a mirror seam between Node A and Node B with a tick per lit part on each side (all 13 powered steps light both directors alike, computed from the trace), each cache's path to its own vault flash on the vault step, the cache-mirroring link across the InfiniBand fabric from data services on, and 48 drive pips on the DME that light at discovery | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-384-powermax-chassisview-draw-the-pair.md) |
+| DCI-385 | Bandwidth per core in DellPowerEdgeR9810: 16 channels at 12,800 MT/s give 1,638.4 GB/s, 8.53 GB/s per core against the R770's 4.76, so the twin's 160-thread workload (409.6 GB/s) loads memory to about 31 % where the R770 runs near 63 %, about 121 against 152 ns loaded latency, and no thread count at the twin's access rate saturates it (estimates) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-385-r9810-bandwidth-per-core-and-loaded-latency.md) |
+| DCI-386 | Draw the slice each step consumes on the GPU twin's MatrixPanels: on a compute step, A's columns and B's rows in `[k − r, k)` inside the active tiles get a bracket and a k tag, and the active C tile shows "+= rank-r" with the step's MAC count, so a one-rank CUDA step reads as one outer product and a 16-rank tensor step as sixteen at once | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-386-gpu-matrixpanels-rank-slice.md) |
+| DCI-387 | Dell PowerSwitch Z9432F-ON twin: in 1U, the air's direction decides which optics fit. Dell allows 15 W in all 32 QSFP56-DD ports and four 20 W ports only with I/O-to-PSU airflow (reverse airflow takes no high-power optics), so optics alone reach 480 to 500 W of a 1,404 W maximum, and 5.2 Bpps holds line rate only from about 288-byte frames (estimate) | New product | P2 | Proposed | L | 2026-12-17 | [spec](DCI-387-powerswitch-z9432f-on-airflow-sets-the-optics.md) |
+| DCI-388 | What the GPU twin's dtype does to the answer: replay the trace's own summation order with rounded arithmetic, so a bf16 accumulator shows 919 of 1,024 C cells wrong at N = 32 (worst 1.3 %) and 4,047 of 4,096 at N = 64 (worst 2.7 %) while fp16 stays exact below 2,048, prove K-tiling alone cannot change the error because C stays live across k-tiles, and show the √K blocking that does (fp16 at K = 4,096: 7.3 % running, 0.034 % blocked; estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-17 | [spec](DCI-388-gpu-accumulator-precision-and-summation-order.md) |
+| DCI-389 | Which breaker opens on a short in PhysicsRackPower: a feed breaker above the PDU's and a loop-impedance fault, so a C16 under a C32 is selective only below 160 A, a short near a 0.35 Ω source draws about 590 A and opens both (the whole phase goes dark), and a D63 feed is what keeps the other servers up (estimates) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-389-rackpower-which-breaker-opens-on-a-short.md) |
+| DCI-390 | Hold the GPU twin's C panel to the engine's MAC count: move `cellDepths` into a tested module and check on real engine traces (serial, double-buffered, tensor, rectangular, ragged) that the per-cell depths sum to `macDone` at every cursor, so a schedule that reorders k cannot quietly make the C grid lie | Other | P2 | Proposed | S | 2026-12-17 | [spec](DCI-390-gpu-celldepths-macdone-contract-test.md) |
+| DCI-391 | Draw the data path on DellPowerProtect's SiteView: arrows from the workloads through PPDM and the production Data Domain, across the gap to the vault, CyberSense and the clean room, lit only on the step that uses them, a logical-over-stored stack on each Data Domain (500 TB written, 25 TB kept, 20 : 1) and a Retention Lock badge from the `airgap` step on | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-391-powerprotect-siteview-data-path-and-dedupe-stack.md) |
+| DCI-392 | Dell PowerSwitch S5224F-ON twin: 24 × 25 GbE down and only four 100 GbE ports up, so 1.5 : 1 alone becomes 3 : 1 once two of the four carry the VLT interconnect; 32 MB of shared buffer is about 0.43 ms per server port, and Dell lists 200 W typical against 455 W maximum | New product | P2 | Proposed | L | 2026-12-17 | [spec](DCI-392-powerswitch-s5224f-on-four-uplinks.md) |
+| DCI-393 | Hash polarization in PhysicsFabric: when each spine is reached over a LAG that hashes like ECMP, a flow's spine fixes its member, so only 1 / gcd(S, m) of the wires carry traffic (half of them with 4 spines and 2-member LAGs), an initial-value or XOR seed on a CRC is no cure, and the worst wire carries 8.34 flows instead of 6.00 for 16 elephants per leaf (exact) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-17 | [spec](DCI-393-fabric-hash-polarization-ecmp-over-lag.md) |
+| DCI-394 | What protection costs in DellPowerScale: at Dell's recommended +2d:1n four nodes store 6 + 2 (25 % overhead) and six store 10 + 2 (17 %), so 400 → 600 TB raw is 300 → 500 TB usable; the twin's 54 % after the expansion assumes files keep their four-node layout, and re-protecting them frees about 32 TB for a rewrite of about 292 TB (estimates where marked) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-394-powerscale-protection-overhead-by-node-count.md) |
+| DCI-395 | How long DellPowerProtect's air gap has to stay open: the twin's one-hour first copy of 25 TB needs about 56 Gb/s, a 10 GbE link takes about 6.2 hours, and the twin's own daily 1 TB of new unique data crosses in about 15 minutes, so the vault is reachable about 1 % of a normal day (estimates) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-395-powerprotect-how-long-the-gap-stays-open.md) |
+| DCI-396 | Draw the bytes on DellDataLakehouse's QueryPathView: each source's scan path as wide as the gigabytes it moves (48, 0.32 and 90 GB), a stay-home bar beside each source for what never left (4,752, 19.68 and 0 GB), and the 4,910 GB warehouse copy as a dashed bar that stays empty, so the CSV table's 65 % of the traffic from 1.8 % of the data reads at a glance | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-396-lakehouse-querypathview-pipes-as-wide-as-the-bytes.md) |
+| DCI-397 | Dell UltraSharp 27 Monitor (U2724D) in PhysicsDisplay: a QHD 120 Hz IPS Black class on Dell's 23.9 W operating and 85 W maximum, and the contrast the viewer sees, so Dell's 2,000:1 is a dark-room number that 300 lux of room light cuts to about 310:1, where ordinary IPS would show about 270:1 (screen reflectance is an estimate) | New product | P2 | Proposed | L | 2026-12-17 | [spec](DCI-397-ultrasharp-27-u2724d-contrast-is-a-dark-room-number.md) |
+| DCI-398 | Where DellDataLakehouse's join happens, and in what order: with no statistics on the CSV table the planner keeps the written order and a 400 M-row intermediate where most-selective-first leaves 5 M; Trino's 100 MB broadcast cap forces both plans to reshuffle the 48 GB orders side (46.2 against 36.7 GB on the wire), and a 2 GB cap cuts it to about 1.8 GB at 1.92 GB of hash table per worker (estimates where marked) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-17 | [spec](DCI-398-lakehouse-join-order-distribution-and-spill.md) |
+| DCI-399 | Inherits and specializes in NvidiaOmniverse's resolver: one safety opinion on the robots' class reaches every robot and beats the CAD asset (1.0 over 2.0 m/s) but not a cell's own override (the first robot keeps 1.5 from sim.usda), while a specialized default loses to everything and shows only where nobody else authored | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-399-omniverse-inherits-and-specializes-one-rule-for-every-robot.md) |
+| DCI-400 | What NvidiaBlueField3's hardware pipeline is worth in host cores: the three data-path tasks the twin prices at 0 cost about 21 host cores at 400 Gb/s of 1,518-byte packets and about 54 of 64 at a simple IMIX mix, and more than the host has at 64-byte packets, because a software data path scales with packets per second (per-core rates are estimates) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-400-bluefield3-what-the-hardware-pipeline-is-worth-in-host-cores.md) |
+| DCI-401 | Draw the adapter's budget on DellAlienware's PowerPathView: a fill gauge on the brick (280 of 280 W at full load, with the 27.2 W the pack adds drawn as an amber overflow), every flow as wide as its watts so the jack splits visibly into system, charge and pack, the charge squeezed from 90 to 52.8 W on the 360 W brick, and 220 W of the unrecognized 280 W brick hatched as withheld | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-401-alienware-powerpathview-budget-gauge-and-watt-wide-flows.md) |
+| DCI-402 | Dell Pro Dual Monitor Arm (MDA20) twin: a counterbalance, not a shelf. Each arm's 2.2 to 10 kg is a 4.55 : 1 spring range, a monitor holds still only within about ±0.4 kg of the tension setting at mid-height, and two 10 kg monitors at full reach put about 119 N·m on the desk clamp (estimates where marked); the suite's U2724D (4.49 kg) fits, its 39- and 52-inch monitors do not | New product | P2 | Proposed | L | 2026-12-17 | [spec](DCI-402-pro-dual-monitor-arm-mda20-the-spring-sets-the-weight-range.md) |
+| DCI-403 | What still reaches the room from DellPowerEdgeXE8812's fanless rack: the trays' air term stays 0, but the rack's power shelves, busbar and warm skin put about 0.5 to 0.9 kW into the room if the shelves are liquid-cooled and 8.6 to 13.9 kW if they are air-cooled, so one unpublished fact decides between about 0.15 % and 4.5 % of facility power (estimates where marked) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 500k tokens) | 2026-12-17 | [spec](DCI-403-xe8812-what-still-reaches-the-room.md) |
+| DCI-404 | A clock for DellAlienware's battery: on the 280 W brick at full load the m18 R2's 97 Wh pack covers the 27.2 W shortfall for about 2 hours 13 minutes from 85.4 % before the EC stops hybrid power at 20 % and trims processor and graphics by 9.6 %; today a draining step lasts 1.5 times as long as a charging one because percent changes are per step, not per minute | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-404-alienware-a-clock-for-the-battery.md) |
+| DCI-405 | A mount record on every monitor twin: panel weight without stand, VESA pattern and Dell's source in one shared `twinkit` type, with a repo check that every monitor profile carries one (no monitor twin records either figure today) | Other | P3 | Proposed | S | 2026-12-17 | [spec](DCI-405-monitor-twins-mount-records.md) |
+| DCI-406 | A page of its own that draws the PowerEdge R740, R750, R760 and R770 to one scale: the width and length of every part, the gaps between parts, and what moved (supplies 5 mm apart in the R740 and 271 mm in the R770; memory slots 9.2 to 7.5 mm apart), with every figure marked published, standard, measured or estimate | Visual | P2 | Proposed | M | 2026-12-22 | [spec](DCI-406-server-layouts-r740-to-r770.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -380,10 +436,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 350 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 406 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
-`15ddf9c5` partly built; see the status note of 2026-12-12) and 206
-Approved. Nothing is Proposed, Suspended or Declined.
+`15ddf9c5` partly built; see the status note of 2026-12-12), 206
+Approved and 56 Proposed (DCI-351 to DCI-406, waiting on John). Nothing is
+Suspended or Declined.
 
 ## Next to build
 
@@ -700,6 +757,62 @@ built at once.
 - **DCI-348 (Approved):** read CMIS's lane monitors and a laser-reliability source for the end-of-life criterion, activation energy and `T0`, then write `twinkit/laserlife.py` with the two seeded simulations (348, 3480) as tests before any UI.
 - **DCI-349 (Approved):** look for SCG's keep-alive and heartbeat intervals and confirm three vendors' idle timeouts, then write `heldline.py` with the dead-share table pinned and add the read-out on the `request` step.
 - **DCI-350 (Approved):** serve `pointsPerInterval` on `PipelineResponse`, write `DellCloudIQ/frontend/src/backlogGlyphs.ts` with batches 1 / 1 / 3 / 24 / 30 / 0 pinned to the trace, then draw the pile and age tags in `PlatformView` behind an optional `state` prop.
+- **DCI-351 (Proposed, needs John's approval):** write `DellSmartFabricManager/frontend/src/linkGlyphs.ts` with Vitest cases pinned to the trace (ghosts on the recable step only, leaf-3 Eth1/2 and leaf-4 Eth1/1; halo count equal to `leavesOneFailureFromIsolation` 2 / 2 / 2 / 2 / 2 / 2 / 0 ...), then ghosts, notches, halo and the stale tag in `FabricView` behind an optional prop.
+- **DCI-352 (Proposed, needs John's approval):** re-read both dell.com pages live and the AW2725Q and AW2725D user's guides (timing tables, DSC per input, the operating-watt conditions), then scaffold `DellAlienware27QDOLED` from `DellAlienwareOLED39` with `detail.py` pinning the 55.0 mm/s crossover and 1,990,656,000 pixels a second.
+- **DCI-353 (Proposed, needs John's approval):** write `NvidiaDLSS/docs/spec_pacing.md` with the four closed forms, then `pacing.py` reproducing the six-row table (seed 351) with CV 0 leaving the golden trace unchanged, then the opt-in `wobble` scenario.
+- **DCI-354 (Proposed, needs John's approval):** write `NvidiaDRIVEHyperion/backend/app/holdcost.py` and `spec_hold_cost.md` with 0.072 / 0.62 / 3,000 mm at 120 ms and 0.33 / 2.88 / 5,000 mm at 200 ms pinned, then serve `holdCost` and its four-row table.
+- **DCI-355 (Proposed, needs John's approval):** run `pytest DellCircularDesign` and its frontend build at the head; if both pass, write `DellCircularDesign/CLAUDE.md`, drop the README's What's missing block, set `EDITORIAL` to `built` and regenerate `components.json` and the docs tables.
+- **DCI-356 (Proposed, needs John's approval):** write `DellExascale/frontend/src/stripeGlyphs.ts` with Vitest cases pinned to the trace (pipes 0 / 4 / 4 / 4 / 4 / 4, widths 3,000 / 12,000 / 9,000 / 2,000 / 12,000 Gb/s, `write` only on `checkpoint`, token on `layout` only), then `StripeLayer` through `PlatformView`'s `overlay` and the sum bar against 48,000 Gb/s behind an optional `state` prop.
+- **DCI-357 (Proposed, needs John's approval):** re-read the DC15250 page live and the owner's manual memory, GPU and power-adapter pages (they returned no data on 2026-12-16), then `new_twin.py Dell15Laptop --template DellProPrecision5` with `memory.py` pinning 41.6 / 83.2 GB/s, ridge 48 / 24 FLOP/B and Intel's UHD / Iris Xe rule.
+- **DCI-358 (Proposed, needs John's approval):** look for NVIDIA's Q3400 latency and SHARP v4 aggregation limits, write `DellQuantumX800/docs/spec_collective.md` with Lemmas 1 and 2 and an independent `tools/collective_tables.py`, then `collective.py` with the table, the exact allocator beside greedy, and the derived SHARP ratio with its unit and (p, n) named.
+- **DCI-359 (Proposed, needs John's approval):** read the ConnectX-8 manual's PCIe and Auxiliary Card Kit pages and Dell's XE9780 and XE9680 guides, then `pcie.py` with 460 / 890 / 920 Gb/s and 1,111 ms at Gen5 x16 pinned and an optional `slot` query that leaves today's golden byte-identical.
+- **DCI-360 (Proposed, needs John's approval):** write `GPU/frontend/src/systolic.ts` with beats 22 / 46 / 94 / 78 and busy 36.4 / 34.8 / 68.1 / 82.1 % pinned, then `SystolicPanel` shown only on MMA steps, with the beat driven from `App.tsx`'s dwell and no engine change.
+- **DCI-361 (Proposed, needs John's approval):** write `DellIDRAC/frontend/src/bootRibbon.ts` with Vitest cases pinned to the bring-up trace (13 segments, widths 1 / 2 / 3 / 4 / 8 / 6 / 6 / 25 / 7 / 6 / 6 / 6 / 6 s, 568 J to ready, reachable at 62 s, ready at 80 s), then `BootRibbon` under the page's `BlockView` with the illustrative label.
+- **DCI-362 (Proposed, needs John's approval):** re-read the U4924DW page live and its User's Guide (USB-C Prioritization, timing table, colour depth, DSC), then `new_twin.py DellUltraSharp49 --template DellUltraSharp52` with `link.py` pinning 462.1 MHz, 11.09 / 13.86 Gb/s and 25.92 / 12.96 Gb/s.
+- **DCI-363 (Proposed, needs John's approval):** look for the H975i pack's cells, voltage and learn cycle and a real 2.7 V EDLC life curve, write `DellPERC13/docs/spec_pack_ageing.md` and an independent `tools/pack_tables.py`, then `pack.py` pinning 787 / 649 / 522 / 406 J, 2.13 V and the 40 °C row (6.8 / 8.5 / 7.6 / 15.4 years) with the golden trace unchanged.
+- **DCI-364 (Proposed, needs John's approval):** write `NvidiaGeForceRTX5090/frontend/src/pinGlyphs.ts` with Vitest cases (7.82 × 6; 19.85, 19.85, 1.80 × 4; tint 6.44; reading 46.92 A in both), then `PinCurrentPanel` and the wire tint in `CardView` behind an optional prop.
+- **DCI-365 (Proposed, needs John's approval):** add `tests/exact_packing.py` and `test_packing_optimal.py` to DellPowerEdgeR570 (FFD equals the optimum on all 36 scenarios; the 6, 6, 5, 4, 3, 2, 2, 2 counterexample gives 4 against 3), then the additive `volume_bound` on `Outcome`.
+- **DCI-366 (Proposed, needs John's approval):** expose the channel-to-slot map in the R6715 anatomy, then write `DellPowerEdgeR6715/frontend/src/channelLanes.ts` with Vitest cases (lanes 41.6 / 32.0 GB/s, one ring on the thirteenth DIMM, sweep 1.54 / 2.17 / 4.00 / 3.08 s) and draw the lanes and sweep bar in `ServerView` behind an optional prop.
+- **DCI-367 (Proposed, needs John's approval):** re-read the KM746 page live and look for its User's Guide (capacitance, voltage, charge current), then `new_twin.py DellProKM746 --template DellProPlusEarbuds` with `cell.py` pinning 223 F, 700 J, 108 / 90 days, 5.1 / 10.2 / 15.5 J and 112 s.
+- **DCI-368 (Proposed, needs John's approval):** source the drive, supply and board rates and Dell's next-business-day request terms, then write `DellPowerEdgeT160/backend/app/odds.py` pinning 49.2 h mean wait, 93 %, 0.85 h/yr, 7.5 % / 4.0 % / 0 five-year odds and the URE table, with a seeded Monte Carlo check in `tools/`.
+- **DCI-369 (Proposed, needs John's approval):** write `twinkit/psuloss.py` (non-negative three-point fit) with tests pinning both coefficient sets and 734 / 695 kWh, then switch the T160's below-20 % efficiency to it behind `loss_model`, keeping "hold" byte-identical.
+- **DCI-370 (Proposed, needs John's approval):** add `changes_not_in_index_by_cluster_k` to MetadataIQ's `IndexState` (sums to the fleet counter), then `blindWedges.ts` and the wedges, age dial and first-build bars in `IndexPathView` behind an optional prop.
+- **DCI-371 (Proposed, needs John's approval):** add `regions` to PowerProtect One's `Seam` (both anatomies tested), then `seamStitches.ts` with Vitest cases (0, 1, 3, 6 stitches at steps 1, 2, 7, 11; throws when the count differs from `cfHandoffs`) and the stitch layer in `PlatformView` behind an optional prop, closed on the left pane and open on the right.
+- **DCI-372 (Proposed, needs John's approval):** re-read the WL527 page live and look for its datasheet (talk time, ANC-on hours, replacement pack), then `new_twin.py DellProHeadsetLine --template DellProPlusEarbuds` with `pack.py` pinning 6.7 / 7.9 / 6.5 / 9.6 mA, 0.66 Ah a week and about 4.6 / 3.8 years to 80 % under the labelled assumptions.
+- **DCI-373 (Proposed, needs John's approval):** source Data Domain stream limits and how Data Manager splits large NAS and database jobs, then `DellPowerProtectOne/backend/app/week.py` pinning 63.8 TB, 8.55 h, the 5.89 h and 2.65 h floors (seed 371) with an exact checker in `tools/`, then the Week panel.
+- **DCI-374 (Proposed, needs John's approval):** write `DellPowerEdgeXE9712/backend/app/hold.py` with tests pinning 110.6 / 30.3 / 80.3 GPU-h at a 15-minute restart and the 81.9-minute break-even, then `/api/hold` and the panel on the repair steps, trace hash unchanged.
+- **DCI-375 (Proposed, needs John's approval):** write `DellXPS14/backend/app/estimate.py` with tests pinning the τ = 0 / 5 / 30 / 60 min columns, then the additive `hours_remaining_typical` field and the side-by-side counters.
+- **DCI-376 (Proposed, needs John's approval):** write `DellPowerEdgeXE9680/frontend/src/wallGeometry.ts` with Vitest cases (fence holds all eight GPUs and the NVSwitch, eight rails each ending in its own NIC, gauge 7,200 / 800 GB/s and ratio 9), then the four layers in `ChassisView` behind an optional `state` prop driven by `gpusInDomain` and `nicsUp`.
+- **DCI-377 (Proposed, needs John's approval):** find the Pro Precision 9 T2 Technical Guidebook and NVIDIA's card datasheets, then `new_twin.py DellProPrecision9T2 --template DellProMaxTowerT2` with `budget.py` pinning 1,590 / 990 / 990 / 810 / 340 W and a `menu_check()` that finds a supply for every listed option and none for two 600 W cards.
+- **DCI-378 (Proposed, needs John's approval):** write `DellPowerSwitchS5448F/backend/app/plan.py` with the closed forms and tests pinning P(T_s > 90 s) = 0.088, 2.89 s expected blackhole, d* = 127 s at 15:00 and 161 s at 10:00, plus a Monte Carlo cross-check; then `/api/plan` and the "When to upgrade" panel, trace unchanged.
+- **DCI-379 (Proposed, needs John's approval):** write `DellPowerEdgeT560/backend/app/room.py` with tests pinning τ = 6.0 h, 4.4 / 14.4 h, 531 W, 25.86 °C and 2.2 / 4.5 h at 285 W, then `/api/room` and the "After six" panel.
+- **DCI-380 (Proposed, needs John's approval):** write `tools/check_wire_keys.py` (import each twin's models, compare `alias or to_camel(name)` with `types.ts`), confirm it reports exactly the seven fields, add `camel(...)` aliases to them, and run it in CI.
+- **DCI-381 (Proposed, needs John's approval):** after DCI-125 commits `twinkit/fluids.py`, read `coolantRiseC` for every step, then write `DellPowerSwitchSN6600/frontend/src/coolantPaint.ts` with Vitest cases (supply and return colours at the scale ends, branch k fills only after k − 1, fractions at progress 0 / 0.3 / 0.65 / 1), expose `dwellProgress` from `App.tsx`, and draw the gradients, fill front and rise bar in `RackView` behind optional props.
+- **DCI-382 (Proposed, needs John's approval):** re-read the N2200-ON installation guide's PoE Budget section live and the OS6 CLI guide's PoE allocation and priority commands, then `new_twin.py DellPowerSwitchN2200 --template DellPowerSwitchE3200` with `budget.py` pinning 1,274 / 2,160 / 624 / 1,479 / 2,096 W, 326 W, 2,486 W, the 10 / 20 / 21 port counts and the 886 W shed.
+- **DCI-383 (Proposed, needs John's approval):** look for NVIDIA's B200 throttle and leakage figures and Dell's XE9685L manifold layout, write `DellPowerEdgeXE9685L/docs/spec_supply_temperature.md` with Lemmas 1 to 3 and an independent `tools/xe9685l_supply_tables.py`, then `supply.py` pinning 46.9 °C, 59.5 °C, 33.1 / 40.6 °C at ×2 fouling, clocks 0.961 / 0.892 / 0.813 / 0.720 and gain 0.331, with the power-on trace unchanged.
+- **DCI-384 (Proposed, needs John's approval):** write `DellPowerMax/frontend/src/pairMarks.ts` with Vitest cases (13 symmetric steps, one amber tick for a lone `cpu-a`, vault arrows only on vault steps, the mirror path through `fabric-a`, `fabric-bus`, `fabric-b`, 48 pips inside the DME), then the four layers in `ChassisView` behind an optional overlay.
+- **DCI-385 (Proposed, needs John's approval):** look for Diamond Rapids' memory type and idle latency, then write `DellPowerEdgeR9810/backend/app/bandwidth.py` with tests pinning 1,638.4 / 819.2 GB/s, 8.53 / 4.76 GB/s per core, 409.6 GB/s, ρ 0.3125 / 0.625 and 121.4 / 151.7 ns, add the two additive fields, and the Bandwidth panel.
+- **DCI-386 (Proposed, needs John's approval):** write `GPU/frontend/src/rankSlice.ts` with node tests (one-wide slices on the CUDA path, one 16-wide slice on the tensor path, `macs` equal to each step's `macDone` increment, none on load or writeback), then add `marks` and `tag` to `Grid`, the bracket CSS, the C corner label and one legend line.
+- **DCI-387 (Proposed, needs John's approval):** re-read the Z9432F-ON spec sheet and installation guide live, find Dell's high-power optics guide (reverse-airflow threshold, which four ports take 20 W) and the Tolly report's pps convention, then `new_twin.py DellPowerSwitchZ9432F` from the S5448F scaffold with tests pinning 480 W, 500 W, 162.5 Mpps per port and the 288-byte floor (or the corrected one).
+- **DCI-388 (Proposed, needs John's approval):** decide with John whether numerics reach `mlp_step`, then write `GPU/backend/app/numerics.py` (`round_to`, `replay`, `bounds`) with the six identities, pinning the twin's-operand table (bf16: 0, 210, 919, 4,047 wrong cells at N = 8, 16, 32, 64; fp16: none), before the opt-in fields and the C-panel marks.
+- **DCI-389 (Proposed, needs John's approval):** confirm the IEC 60898-1 band multiples and copper resistivity from a citable source, then write `PhysicsRackPower/backend/app/coordination.py` with tests pinning 160 / 320 / 630 A limits and 587 / 469 A faults, add the opt-in feed breaker and `short` event with two presets, and the band strip on `PhaseMeters`.
+- **DCI-390 (Proposed, needs John's approval):** move `cellDepths` to `GPU/frontend/src/cellDepths.ts`, write the fixture dump script and `cellDepths.test.mjs` (depth sum equals `macDone` at every cursor on six engine traces) plus the backend freshness test.
+- **DCI-391 (Proposed, needs John's approval):** write `DellPowerProtect/frontend/src/siteMarks.ts` with node tests (hops lit per phase of the real trace, no restore hop on `replicate`, `stack(500, 25)` reads 20 : 1, lock from `airgap` on), then add the arrows layer, the two dedupe stacks and the lock badge to `SiteView` behind optional props.
+- **DCI-392 (Proposed, needs John's approval):** re-read the S5200-ON spec sheet live and the OS10 VLT guide's VLTi port rules, then `new_twin.py DellPowerSwitchS5224F --template DellPowerSwitchS5448F` with `budget.py` pinning 600 / 400 Gb/s, 1.5 / 3.0 / 2.0 / 1.375 : 1, 0.43 ms and 455 W = 1,552 BTU/h, carrying the three forwarding-rate figures with their sources.
+- **DCI-393 (Proposed, needs John's approval):** write `PhysicsFabric/docs/spec_polarization.md` (Lemmas 1 to 4) and an independent exact-table tool, then `polarization.py` with enumeration, CRC-seed and table tests (8.344 against 5.997 flows), and the opt-in `lag_members` / `lag_hash` fields through `ecmp_state()`.
+- **DCI-394 (Proposed, needs John's approval):** read the h10588 OneFS data-protection paper on restriping after node addition, then write `DellPowerScale/backend/app/protection.py` with tests pinning 6 + 2 / 10 + 2, 300 / 450 / 500 TB, 54 % and 48.6 %, 108 TB moved and 291.6 TB rewritten, behind `reprotect_after_expand = false`.
+- **DCI-395 (Proposed, needs John's approval):** write `DellPowerProtect/backend/app/window.py` with tests pinning 55.6 Gb/s, 6.17 / 2.47 / 0.62 h, 889 s, 1.0 % and 3.7 TB, then the opt-in link fields (defaults keep the one-hour step) and the `ten-gig-vault` and `big-change` presets.
+- **DCI-396 (Proposed, needs John's approval):** write `DellDataLakehouse/frontend/src/bytesMarks.ts` with node tests (widths 0 before a scan, 48 / 0.32 / 90 GB giving 53.3 %, the hairline minimum and 100 %; the stay-home splits; no "left" segment on the CSV bar), then the pipe bundles, stay-home bars and the empty 4,910 GB ghost bar on `QueryPathView` behind optional `ledger` / `scanned` props.
+- **DCI-397 (Proposed, needs John's approval):** re-read the U2724D page live and look for its User's Guide (reflectance, haze, test brightness), then `PhysicsDisplay/backend/app/contrast.py` with tests pinning 2,000:1 at 0 lux, 310.6 and 268.9 : 1 at 300 lux, 1.50× at 55 lux, and the `ipsblack-27qhd` class reproducing 23.9 W, behind `ambient_lux = 0` (reuse DCI-132's field if it has landed).
+- **DCI-398 (Proposed, needs John's approval):** read Trino's cost-based optimizations and Hive `ANALYZE` pages and note any Starburst difference, write `DellDataLakehouse/spec_join.md` (Lemmas 1 to 3) and `tools/lakehouse_join_tables.py`, then `joins.py` pinning 400 M / 5 M intermediates, 46.2 / 2.4 / 36.72 / 1.8 GB on the wire, 1.92 / 0.48 GB per worker and the 16 GB break-even, behind opt-in `stats` and `broadcast_cap_mb` switches.
+- **DCI-399 (Proposed, needs John's approval):** read the AOUSD Core Specification on inherits, specializes and implied inherits, then extend the `NvidiaOmniverse` resolver with `inherits` / `specializes` on `PrimSpec` and the seven-step `run(inherits=True)` branch, pinning Robot 1.5 (L) and Robot2 1.0 (I) at `safety`, gripForce 140 then 100 (S), with an optional `pxr` cross-check; rebase on DCI-174 if it lands first.
+- **DCI-400 (Proposed, needs John's approval):** look for citable per-core rates for a software virtual switch and AES-GCM, then `NvidiaBlueField3/backend/app/datapath.py` pinning 32.5 / 130.9 / 595.2 Mpps, 10.8 / 43.6 / 198.4 switching cores and 10.0 encryption cores at 400 Gb/s, and a third mode row (about 32 of 64 cores at the default load) beside the unchanged 0 and 5.
+- **DCI-401 (Proposed, needs John's approval):** add optional `budget_w` and `charge_ceiling_w` to DellAlienware's `PowerState` (280 / 360 / 60 W at steady on the three adapters), write `frontend/src/budgetGlyphs.ts` with Vitest cases (gauge 1.0, 1.0, 0.955, 1.0 and 0.214; overflow 27.2 W; ghost 90 W behind 52.8 and 26.2 W; withheld 220 W), then draw the gauge, watt-wide flows and ghost in `PowerPathView` behind an optional `adapter` prop.
+- **DCI-402 (Proposed, needs John's approval):** re-read the MDA20 dell.com page and knowledge article live, download its user's guide (arm dimensions, tension, clamp plate) and the four monitors' datasheets, then `new_twin.py DellProMonitorArmMDA20 --template DellProPlusEarbuds` with `arm.py` pinning 4.55 : 1, 0.408 kg, ±32.1°, 118.7 and 59.3 N·m and the U2724D "fits" verdict, every estimate labelled.
+- **DCI-403 (Proposed, needs John's approval):** look for PowerRack 9100 / XE8812 site-planning material (shelf rating and cooling, busbar voltage, rack size, supply temperature), write `DellPowerEdgeXE8812/spec_room.md` (Lemmas 1 to 4) and an independent `tools/xe8812_room_tables.py`, add `twinkit/air.py`, then `room.py` pinning 249.9 / 65.0 W busbar, the four surface cells and the four case totals behind optional fields, with `air_watts` still 0.
+- **DCI-404 (Proposed, needs John's approval):** add `dt_s` and `elapsed_s` and the energy rule behind `clock=True` in DellAlienware's engine (goldens unchanged with `clock=False`), then the `hybrid-endurance` scenario pinning 63.44 Wh, 133.0 minutes at an estimated 95 % path, scale 0.9036 and 120.5 / 134.5 W after the floor.
+- **DCI-405 (Proposed, needs John's approval):** write `twinkit/mount.py` with the U2724D row (4.49 kg, 6.56 kg, VESA 100 × 100), add a `mount` record from each monitor twin's Dell datasheet, and a repo-level test that fails on a monitor profile without one.
+- **DCI-406 (Proposed, needs John's approval):** port the finished reference page in `DCI-406-server-layouts/` to a root page `server-layouts.html` in the Dell skin, with `server_layouts.json` from a `gen_server_layouts.py` made from `measure.py`, its checks as `tests/test_server_layouts.py`, a link from `index.html` and an e2e check.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -707,6 +820,354 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+- **2026-12-22, one item asked for by John (DCI-406).** Not a scheduled
+  batch: John asked in the channel for a spec that compares the layouts of
+  the PowerEdge R740, R750, R760 and R770 on a page of its own. DCI-406
+  (Visual) is that spec, with its data, measuring script and a finished
+  reference page in `DCI-406-server-layouts/`. Chassis sizes are Dell's;
+  most inside sizes are measured from Dell's top-view figures and marked
+  so. No open item was re-checked in this run. `add-ai-factory-twins` was
+  still at `5f368ec`. HarneyHome holds newer work that is not committed, so
+  the statuses in this file are behind that machine.
+
+- **2026-12-17 16:00 ET slot, eighty-first batch (DCI-401 to DCI-405).**
+  Started from the channel because the scheduled 4:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. None of John's own messages is in
+  the channel's last 30, so DCI-351 to DCI-405 stay Proposed and no item
+  changed status. DCI-106 is still first to build. New, all Proposed:
+  DCI-401 (Visual, DellAlienware `PowerPathView`, the component's first
+  item; figures from running `simulate()` on all three adapters),
+  DCI-402 (New product, Dell Pro Dual Monitor Arm MDA20; dell.com US
+  product page read 2026-12-17, $369.99 with Add to Cart, part GP1MK,
+  order code 482-BBDH; Dell knowledge article 000153027 read 2026-12-17;
+  the store's spec table says 19 to 27 in. where its description and the
+  article say 19 to 34 in., carried and not resolved; arm geometry,
+  friction and clamp plate are estimates; the suite's first mechanical
+  product), DCI-403 (Intelligence, Deep reasoning, the rack-level heat
+  ledger for DellPowerEdgeXE8812, whose catalog leaves shelf losses
+  outside its boundary; Churchill–Chu and upward-plate correlations,
+  radiation at ε 0.9, a distributed-load busbar; shelf efficiencies,
+  areas, coupling and busbar resistance are estimates), DCI-404
+  (Intelligence, a time base for DellAlienware's battery; implied step
+  lengths of 1.16 minutes charging and 1.75 minutes draining computed
+  from the engine's own constants) and DCI-405 (Other, `twinkit` mount
+  records for the monitor twins; U2724D datasheet read 2026-12-17).
+  Considered and dropped: PowerEdge M7725 (the M9825 twin already
+  carries its geometry), Alienware 27 and 32 QD-OLED models (close to
+  DCI-352), a visual for NvidiaRunAI's `PoolView` (DCI-103, 104 and 128
+  each add their own panels there) and a fanless-rack coolant-flow item
+  (the XE8812 engine already sizes its flow).
+- **2026-12-17 12:00 ET slot, eightieth batch (DCI-396 to DCI-400).**
+  Started from the channel because the scheduled 12:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. None of John's own messages is in
+  the channel's last 30, so DCI-351 to DCI-400 stay Proposed and no item
+  changed status. DCI-106 is still first to build. New, all Proposed:
+  DCI-396 (Visual, DellDataLakehouse `QueryPathView`, the component's
+  first item; DCI-081 draws PhysicsData's pipes by rate, this one draws
+  the lakehouse ledger's bytes), DCI-397 (New product, Dell UltraSharp 27
+  Monitor U2724D; dell.com US product page read 2026-12-17, $439.99 with
+  Add to Cart, part 6WJY0; screen reflectance is an estimate, the twin's
+  first viewer-side contrast model), DCI-398 (Intelligence, Deep
+  reasoning, join order, broadcast against partitioned and spill in
+  DellDataLakehouse; Trino's cost-based optimizations page read
+  2026-12-17 for the 100 MB broadcast cap and the fallback without
+  statistics; row widths after projection, hash overhead and per-node
+  memory are estimates), DCI-399 (Intelligence, inherits and specializes
+  in NvidiaOmniverse's resolver, the two arcs DCI-174 leaves omitted;
+  NVIDIA's Learn OpenUSD inherits page read 2026-12-17) and DCI-400
+  (Intelligence, NvidiaBlueField3's data path priced in host cores; line
+  rates exact, per-core rates estimates). Considered and dropped: a
+  daisy-chain budget for the U2724D (DCI-237 covers it on the U3425WE), a
+  visual for DellCyberDetect's `TimelineView` (DCI-153 already adds bars
+  under its timeline), new items on NvidiaNIM (DCI-039 and DCI-264 cover
+  its memory fit and fleet download) and memory training on
+  DellPowerEdgeR760 (DCI-260 covers it on the R770).
+
+- **2026-12-17 08:00 ET slot, seventy-ninth batch (DCI-391 to DCI-395).**
+  Started from the channel because the scheduled 8:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. None of John's own messages is in
+  the channel's last 30, so DCI-351 to DCI-395 stay Proposed and no item
+  changed status. DCI-106 is still first to build. New, all Proposed:
+  DCI-391 (Visual, DellPowerProtect `SiteView`, the component's first
+  item; DCI-056 draws a gate on PhysicsResilience's map, this one draws
+  the product twin's path and dedupe ratio), DCI-392 (New product, Dell
+  PowerSwitch S5224F-ON; dell.com US product page and Canada S-series
+  overview read 2026-12-17, both Contact Sales; Dell's S5200-ON
+  specification sheet read 2026-12-17; the three forwarding-rate figures
+  disagree and are carried, not resolved), DCI-393 (Intelligence, Deep
+  reasoning, ECMP over LAG hash polarization in PhysicsFabric; exact
+  tables by rational arithmetic, Monte Carlo from a scratch CRC-32 /
+  CRC-32C prototype, seed 391), DCI-394 (Intelligence, OneFS protection
+  overhead in DellPowerScale; Dell InfoHub overhead table read
+  2026-12-17, restripe behaviour to be confirmed) and DCI-395
+  (Intelligence, the vault replication window in DellPowerProtect;
+  link efficiency and setup time are estimates). Considered and dropped:
+  the Dell Pro 34 Plus monitor P3425WE (dell.com US and Canada pages say
+  "currently unavailable"), the PowerEdge C6715 (no dell.com page
+  found), the Connectrix MDS-9124V (close to DCI-147's ports-on-licence
+  lesson), an incast item for the S5224F-ON (DCI-139 covers dynamic
+  thresholds).
+
+- **2026-12-17 04:00 ET slot, seventy-eighth batch (DCI-386 to DCI-390).**
+  Started from the channel because the scheduled 4:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. None of John's own messages is in
+  the channel's last 30, so DCI-351 to DCI-390 stay Proposed and no item
+  changed status. DCI-106 is still first to build. New, all Proposed:
+  DCI-386 (Visual, the GPU twin's `MatrixPanels`, first item on that
+  component's grids since DCI-014; step semantics read from both engine
+  paths), DCI-387 (New product, Dell PowerSwitch Z9432F-ON; dell.com
+  Canada Z-series page, stored copy of 2026-11-17, lists it with Contact
+  Sales; US product page stored copy of 2026-10-15; Dell's specification
+  sheet read 2026-12-17; installation guide configurations page stored
+  copy of 2026-09-29; the reverse-airflow optics threshold and the pps
+  convention are not in what was read, flagged), DCI-388 (Intelligence,
+  Deep reasoning, accumulator precision and summation order in the GPU
+  twin; scratch NumPy prototype, seed 386; the twin's-operand table is
+  exact, the random-data tables are estimates), DCI-389 (Intelligence,
+  PhysicsRackPower selective coordination; band multiples as the twin's
+  constants cite them, source impedance and cable estimates) and DCI-390
+  (Other, a contract test between `MatrixPanels`' replay and the
+  engine's `macDone`). Considered and dropped: the Z9332F-ON (not on
+  dell.com's Z-series page), the Alienware 18 Area-51 (already in
+  `DellAlienware`'s catalog), a C6600 supply-redundancy model (the
+  twin's trace already makes that point), a BlueField-3 slow-path item
+  (DCI-201 covers the slow-path share).
+
+- **2026-12-17 00:00 ET slot, seventy-seventh batch (DCI-381 to DCI-385).**
+  Started from the channel because the scheduled 12:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. None of John's own messages is in
+  the channel's last 30, so DCI-351 to DCI-385 stay Proposed and no item
+  changed status. DCI-106 is still first to build. New, all Proposed:
+  DCI-381 (Visual, DellPowerSwitchSN6600 `RackView`, the twin's first
+  visual item; rises computed by hand because the engine imports the
+  uncommitted `twinkit.fluids`, DCI-125), DCI-382 (New product, Dell
+  PowerSwitch N2248PX-ON; dell.com Canada product page read live
+  2026-12-17, CAD $7,959.00 with Add to Cart; Dell's N2200-ON spec
+  sheet and specifications PDF read 2026-12-17; PoE budget rows from
+  Dell's installation guide, stored copy of 2026-10-16; the low-line
+  two-supply row fits a 0.95 sharing factor where the guide states 0.9,
+  flagged), DCI-383 (Intelligence, Deep reasoning, XE9685L supply-water
+  limit with the leakage loop closed; scratch prototype, every constant
+  but Dell's 1,000 W and the twin's 20 L/min an estimate), DCI-384
+  (Visual, DellPowerMax `ChassisView`, symmetry checked by running the
+  engine), DCI-385 (Intelligence, DellPowerEdgeR9810 bandwidth per core
+  from the engine's own constants). Considered and dropped: PowerSwitch
+  N2248X-ON without PoE (no story beyond the E3200), a PowerMax
+  dirty-return re-arm model (too close to DCI-193's battery-led
+  write-pending limit), an XE9685L pump-stop ride-through (DCI-108,
+  DCI-240), a twinkit fluids restore (DCI-125).
+
+- **2026-12-16 20:00 ET slot, seventy-sixth batch (DCI-376 to DCI-380).**
+  Started from the channel because the scheduled 8:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. None of John's own messages is in
+  the channel's last 30 (his approval of all unbuilt items, applied in
+  `8245d8f`, is older and came before DCI-351 existed), so DCI-351 to
+  DCI-380 stay Proposed and no item changed status. DCI-106 is still
+  first to build. New, all Proposed: DCI-376 (Visual,
+  DellPowerEdgeXE9680 `ChassisView`, the twin's first visual item;
+  geometry from `anatomy.py`, counters from `engine.py`), DCI-377 (New
+  product, Dell Pro Precision 9 T2 PW9T2260; dell.com US
+  desktop-workstation listing, stored copy retrieved 2026-12-16: $4,124.00,
+  Xeon 6, up to RTX PRO 6000 Blackwell; the Canadian PW9T2260 product
+  page read live 2026-12-16 for the processors, the 500 / 750 / 1,500 W
+  supplies and the graphics menu, whose only stated-watt pairs are 300 W;
+  Dell's March 2026 commercial-PC release for the T2 / T4 / T6 family;
+  the "rest of system" watts and unlisted card watts are labelled
+  estimates), DCI-378 (Intelligence, Deep reasoning, S5448F
+  delay-restore and upgrade window; closed forms derived here, every
+  number from a scratch prototype on an illustrative demand curve),
+  DCI-379 (Intelligence, T560 office room model; watts and Dell's sound
+  points from `engine.py`, room constants estimates) and DCI-380 (Other,
+  wire-key check; seven case mismatches found by a scratch script using
+  pydantic 2.13.5's own `to_camel` over 13,674 model fields in 119
+  twins). Considered and dropped: the Dell Pro 7 Slim Keyboard and Mouse
+  KM726 (two AAA cells for up to four years; DCI-307's KM555 already
+  models primary cells), the Dell Pro Precision 5S (DellProPrecision5
+  and DCI-207 cover its LPCAMM2 and battery stories), a Jetson Thor
+  chunk-buffer item (DCI-203 has it) and an XE9680 grid-loss item
+  (DCI-241 and DCI-244 cover grid loss on the XE7740). None of the five
+  duplicates an existing item, `TWIN_IMPROVEMENTS.md`, the improvement
+  specs or the repo's specs.
+
+
+- **2026-12-16 16:00 ET slot, seventy-fifth batch (DCI-371 to DCI-375).**
+  Started from the channel because the scheduled 4:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. John's only message in the channel's
+  last 30 is his approval of all unbuilt items (applied in `8245d8f`); it
+  came before DCI-351 existed, so DCI-351 to DCI-375 stay Proposed. DCI-106
+  is still first to build. New, all Proposed: DCI-371 (Visual,
+  DellPowerProtectOne `PlatformView`; seams, phases and region ids read
+  from `engine.py` and `anatomy.py`, region pairs proposed here), DCI-372
+  (New product, Dell Pro 5 Wireless ANC Headset WL527, dell.com US
+  accessories listing read live 2026-12-16: $209.99, New, Add to Cart;
+  Dell's US audio headset buying guide read the same day: 750 mAh, up to
+  95 hours, replaceable, Bluetooth 6.0, with the WL327 at 500 mAh / 75 h
+  and the WL727 at 750 mAh / 115 h coming February 2027; call cost and
+  fade are labelled estimates), DCI-373 (Intelligence, Deep reasoning,
+  DellPowerProtectOne weekly fulls scheduler; every figure from a scratch
+  prototype, seed 371, on an illustrative estate), DCI-374 (Intelligence,
+  DellPowerEdgeXE9712 hold or run the survivors; repair time from the
+  engine's `_REPAIR_DELAY_S`) and DCI-375 (Intelligence, DellXPS14
+  averaged time remaining; computed from the twin's step table).
+  Considered and dropped: a dew-point item for the liquid-cooled racks
+  (PhysicsCDU already holds a dew-point floor), DellTelecomBlocks (only a
+  spec on the branch, nothing built to improve), and the Dell Slim
+  Soundbar SB521A (only older pages turned up, so it could not be
+  confirmed as current). DCI-374
+  differs from `TWIN_IMPROVEMENTS.md`'s XE9712 "domain-partition scenario"
+  (a 2 × 36 fuse); it prices the hold and adds no trace. None of the five
+  duplicates an existing item, `TWIN_IMPROVEMENTS.md`, the improvement
+  specs or the repo's specs.
+
+
+- **2026-12-16 12:00 ET slot, seventy-fourth batch (DCI-366 to DCI-370).**
+  Started from the channel because the scheduled 12:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. John's only message in the channel's
+  last 30 is his approval of all unbuilt items (applied in `8245d8f`); it
+  came before DCI-351 existed, so DCI-351 to DCI-370 stay Proposed. DCI-106
+  is still first to build. New, all Proposed: DCI-366 (Visual,
+  DellPowerEdgeR6715 `ServerView`; the twin's engine run here with the
+  repo's `twinkit`, lane widths and sweep times computed from its output),
+  DCI-367 (New product, Dell Pro 7 Rechargeable Compact Keyboard and Mouse
+  KM746, dell.com US page read through a stored copy retrieved 2026-11-07:
+  $89.99 with Add to Cart, "Supercapacitor Rechargeable", keyboard 3
+  months, mouse 1.5 or 2 months (the page disagrees), "five seconds for a
+  full day's use", USB-C, Bluetooth 6.0 and the WR3 receiver; capacitance,
+  voltage window, draws and leakage are estimates fitted to the claims),
+  DCI-368 (Intelligence, Deep reasoning, DellPowerEdgeT160 outage odds by
+  service level; every figure from a scratch prototype that integrates the
+  wait over every minute of a week with estimated rates), DCI-369
+  (Intelligence, DellPowerEdgeT160 supply losses below 20 % load fitted to
+  the engine's own `PSU_SPECS` targets) and DCI-370 (Visual,
+  DellPowerScaleMetadataIQ `IndexPathView`; trace run here, per-cluster
+  splits from the engine's rates and ages). Considered and dropped: the
+  Alienware 34 QD-OLED AW3425DW (dell.com US page read live: $699.99 with
+  Add to Cart, 250 nits typical and 1,000 peak, 36.7 W typical and 190 W
+  maximum; its brightness limiter and burn-in are already the
+  DellAlienwareOLED39 twin's subject), the Alienware Pro Wireless Gaming
+  Keyboard (its dell.com US link now opens a keyboard listing without it),
+  a DellProMaxPlus memory-bank view (DCI-164's counters cover it), a T560
+  hot-spare item (DCI-065), and NVL72 spare trays (DCI-263). None of the
+  five duplicates an existing item, `TWIN_IMPROVEMENTS.md`, the
+  improvement specs, the GPU twin's own specs or the repo's specs 02 to 05.
+
+
+- **2026-12-16 08:00 ET slot, seventy-third batch (DCI-361 to DCI-365).**
+  Started from the channel because the scheduled 8:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. John's only message in the channel's
+  last 30 is his approval of all unbuilt items (applied in `8245d8f`); it
+  came before DCI-351 to DCI-365 existed, so those stay Proposed. DCI-106 is
+  still first to build. New, all Proposed: DCI-361 (Visual, DellIDRAC
+  `BlockView`; per-step seconds and watts read from `engine.py`'s literals,
+  energy and shares computed here; the head imports DCI-058's uncommitted
+  `memhistory.py`), DCI-362 (New product, UltraSharp 49 U4924DW, dell.com
+  US page read through a stored copy retrieved 2026-12-16: $1,499.99 with
+  Add to Cart, 5120 x 1440 at 60 Hz, 1.07 billion colours, USB-C DP 1.4
+  Alt Mode with 90 W, a 10 Gb/s data-only upstream port, 2.5G RJ45, KVM,
+  45 W operating; Dell KB 000131273 through a stored copy retrieved
+  2026-10-25 for "USB 2.0 or USB 3.0 with USB-C Prioritization set to High
+  Data Speed"; the KB 000210712 usage guide did not load; CVT-RB2 timing
+  and USB 2.0 throughput are estimates), DCI-363 (Intelligence, Deep
+  reasoning, DellPERC13 supercapacitor ageing and charge-voltage policy;
+  every table figure from a scratch prototype of the stated formulas with
+  estimated constants, which reproduce the twin's 800 J and 70 % to within
+  2 % and 4 points), DCI-364 (Visual, NvidiaGeForceRTX5090 `CardView`,
+  per-pin amps from the engine's `sharing_table()`, heat ratios derived)
+  and DCI-365 (Other, DellPowerEdgeR570; the twin's engine and presets run
+  unchanged in a scratch copy, an exact pattern search found FFD optimal in
+  all 36 scenarios). Considered and dropped: the Dell Pro Slim QCS1250
+  (dell.com US page read: $1,415.00 but "Sold Out", and the same 180 W
+  Bronze / 360 W Platinum supplies as DCI-257's Pro Tower), the Dell 75 4K
+  Interactive Touch Monitor P7524QT (dell.com US page says "Unavailable"),
+  a PowerEdge R570 "FFD wastes servers" item (it does not, which became
+  DCI-365), and a DellPowerEdgeM9825 warm-water item (DCI-204 covers its
+  limits). None of the five duplicates an existing item,
+  `TWIN_IMPROVEMENTS.md`, the improvement specs, the GPU twin's own specs or
+  `future_enhancements/`. 365 items: 53 Implemented, 91 In progress, 206
+  Approved, 15 Proposed.
+
+- **2026-12-16 04:00 ET slot, seventy-second batch (DCI-356 to DCI-360).**
+  Started from the channel because the scheduled 4:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. John's only message in the channel's
+  last 30 is his approval of all unbuilt items (applied in `8245d8f`); it
+  came before DCI-351 to DCI-355 existed, so those stay Proposed. DCI-106 is
+  still first to build. New, all Proposed: DCI-356 (Visual, DellExascale
+  `PlatformView`; per-step figures read from the engine; the twin's
+  48,000 Gb/s is Dell's 6 TB/s), DCI-357 (New product, Dell 15 DC15250,
+  dell.com US page read 2026-12-16: $1,099.99 with Add to Cart, i7-1355U,
+  1 x 16 GB DDR5, 54 Wh, the title saying Iris Xe and the spec list UHD;
+  Intel ARK for the i7-1355U through a stored copy retrieved 2026-12-15;
+  Intel article 000094617 and Dell KB 000203922; the owner's manual memory,
+  processor, GPU and adapter pages returned no data, so the slot count is
+  unconfirmed), DCI-358 (Intelligence, Deep reasoning, ring /
+  halving-doubling / SHARP cost model and SHARP tree allocation in
+  DellQuantumX800; every table figure from a scratch prototype of the
+  stated formulas with estimated constants), DCI-359 (Intelligence,
+  NvidiaConnectX8's PCIe ceiling; NVIDIA's Supported Interfaces page
+  through a stored copy retrieved 2026-10-27, PCIe overheads estimated)
+  and DCI-360 (Visual, the GPU twin's systolic grid that spec_23 §7 left
+  out). Considered and dropped: a GB10 context-length fit (DCI-039 and
+  DCI-164 cover KV-cache fit), an RTX 5090 cable-loss item (DCI-168 already
+  puts the wire in the path), an XE9685L air-side fan feedback item (close
+  to DCI-209), a PowerProtect dedupe-ratio item (PhysicsDataDomain already
+  derives it), and an Omniverse opinion-stack visual (`StageView` already
+  draws it). None of the five duplicates an existing item,
+  `TWIN_IMPROVEMENTS.md`, the improvement specs, the GPU twin's own specs or
+  `future_enhancements/`. 360 items: 53 Implemented, 91 In progress, 206
+  Approved, 10 Proposed.
+
+- **2026-12-16 00:00 ET slot, seventy-first batch (DCI-351 to DCI-355).**
+  Started from the channel because the scheduled 12:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. John's only message in the channel's
+  last 30 is his approval of all unbuilt items (applied in `8245d8f`);
+  nothing else to apply, and DCI-106 is still first to build. New, all
+  Proposed: DCI-351 (Visual, DellSmartFabricManager `FabricView`; per-step
+  figures from running the engine at `5a22ed8` = `15ddf9c5^`, since the
+  head imports DCI-159's uncommitted `app/recable.py`; it found that the
+  recable step draws the two moved cables red at their now-correct
+  ports), DCI-352 (New product, Alienware 27 4K QD-OLED AW2725Q, dell.com
+  US page read through a stored copy retrieved 2026-12-15: $799.99 with
+  Add to Cart, 3840 x 2160 at 240 Hz, 0.153 mm pitch, DP 1.4 with DSC, two
+  HDMI 2.1 FRL, 39.40 W operating, 190 W maximum; compared with the
+  AW2725D, stored copy retrieved 2026-12-14, $549.99 and marked "currently
+  unavailable"; the link figures assume CVT-RB2 timing), DCI-353
+  (Intelligence, Deep reasoning, frame-generation pacing in NvidiaDLSS;
+  every table figure from a seeded scratch prototype of the specified
+  algorithm, Kingman's formula checked against it; the predictor and its
+  weight are assumptions), DCI-354 (Intelligence, NvidiaDRIVEHyperion's
+  120 ms hold by manoeuvre; road and traffic values are estimates) and
+  DCI-355 (Other, promote DellCircularDesign from `partial` to `built`;
+  its engine runs at the head). Considered and dropped: a pixel-provenance
+  mosaic in NvidiaDLSS's `PixelCounters` (it would have put three of the
+  five items on one twin), a T560 warm-afternoon fan item (DCI-120 and
+  DCI-251 cover its acoustics and power), and a repeat of the 4K link
+  table (DCI-227 owns `linkfit.py`; DCI-352 reuses it). None of the five
+  duplicates an existing item, `TWIN_IMPROVEMENTS.md`, the improvement
+  specs or `future_enhancements/`. 355 items: 53 Implemented, 91 In
+  progress, 206 Approved, 5 Proposed.
 
 - **2026-12-15, John's approval of DCI-276 to DCI-350.** John wrote
   "approve all DCI that has not been implemented yet" in the channel at
