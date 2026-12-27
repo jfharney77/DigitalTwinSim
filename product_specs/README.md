@@ -1,12 +1,14 @@
-# Product specs: 35 more Dell products
+# Product specs: 40 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) on 2026-12-25. The first ten are built. The other 25 are proposed.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 30 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
-None of the 35 was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when the list was made.
+None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
 **The ten that are built** share one chassis library, `twinkit/poweredge.py`, with its tour beats in `twinkit/poweredge_tour.py` and its tests in `twinkit/poweredge_checks.py`. A change there reaches all ten, so rerun their suites and `scripts/golden.py --check`.
 
-**Before building one of the 25:** no Dell page was opened for them. Each spec's table says which facts are from memory and which must be checked, and its last section says what would change the idea. Settle those first.
+**Before building one of numbers 11 to 35:** no Dell page was opened for them. Each spec's table says which facts are from memory and which must be checked, and its last section says what would change the idea. Settle those first.
+
+**Before building one of numbers 36 and up:** Dell's pages were read through a tool that summarises them, and each table says which. What is inferred or still to check is marked, and the last section says what would sink the idea.
 
 | # | Product | Family | Status | The one idea | Signature step |
 |---|---|---|---|---|---|
@@ -45,3 +47,8 @@ None of the 35 was a twin, an archived spec or an item in `duet_claw_improvement
 | 33 | [PowerProtect DD3300](DellPowerProtectDD3300.md) | resilience | proposed | Sends a branch's nightly backup over a thin line by sending only what the other end has never seen | `only-what-is-new-travels` |
 | 34 | [PowerSwitch S5248F-ON](DellPowerSwitchS5248F.md) | network | proposed | Offers its servers half as much again as it can carry away, and joining it to a partner makes that three to one | `three-to-one` |
 | 35 | [Precision 7960 Tower](DellPrecision7960Tower.md) | client | proposed | Keeps the project on drives that slide out of the front, so the work can be locked in a safe and the workstation left on the desk | `the-project-goes-in-the-safe` |
+| 36 | [PowerSwitch Z9864F-ON](DellPowerSwitchZ9864F.md) | network | proposed | Runs out of ports before it runs out of speed, so cutting every cage into eighths leaves 24 of 64 dark | `ports-run-out-first` |
+| 37 | [PowerProtect Data Domain All-Flash Ready Node](DellPowerProtectDDReadyNode.md) | resilience | proposed | Comes in one size, so growing means a second one that stores again what the first already knows | `the-second-box-knows-nothing` |
+| 38 | [Dell Pro 14 (PC14250)](DellPro14.md) | client | proposed | Holds its USB-C ports on with screws, so a broken port costs a small part and not a mainboard, which still has to come out to reach it | `three-screws-more-and-the-board-stays` |
+| 39 | [Dell Pro 14 Portable Monitor (P1425)](DellPortableMonitorP1425.md) | client | proposed | Has no power of its own, so it lives on the laptop's battery or takes a cut of the charger | `the-screen-takes-its-cut` |
+| 40 | [Dell Pro Smart Dock (SD25)](DellProSmartDock.md) | client | proposed | Has a Wi-Fi radio of its own, so a building full of docks can be updated while the laptops are at home | `updated-with-nobody-there` |
