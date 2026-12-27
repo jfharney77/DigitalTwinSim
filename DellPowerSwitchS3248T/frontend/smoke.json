@@ -1,0 +1,201 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "oob",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-charts",
+        ".tw-hero-counter",
+        ".faceplate",
+        ".rack-endpoints",
+        ".ports-card",
+        ".power-band",
+        ".builds-table",
+        ".forwarding-table"
+      ],
+      "text": [
+        "Telemetry",
+        "One management switch for the row, dark",
+        "Other builds",
+        "800Mpps",
+        "400 Mpps",
+        "The twin does not pick one",
+        "212 W maximum",
+        "349.06 BTU/hr",
+        "How many racks one switch manages",
+        "288 Gb/s"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=endpoints",
+      "name": "phase-endpoints",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cage-linked",
+        ".port-badge",
+        ".endpoint-linked"
+      ],
+      "text": [
+        "39 management ports link up; 9 are left",
+        "39 of 48 ports in use · 9 free"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=fabric-down",
+      "name": "phase-fabric-down",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".fabric-status-down",
+        ".endpoint-reachable"
+      ],
+      "text": [
+        "The data fabric stops in rack 2; every iDRAC still answers",
+        "down in rack 2"
+      ]
+    },
+    {
+      "hash": "#phase=port-fail",
+      "name": "phase-port-fail",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cage-failed",
+        ".endpoint-down"
+      ],
+      "text": [
+        "Copper port 37 fails; one PDU goes dark",
+        "38 of 48 ports in use · 1 failed · 9 free"
+      ]
+    },
+    {
+      "hash": "#scenario=second-bmc-port",
+      "name": "scenario-second-bmc",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-panel"
+      ],
+      "text": [
+        "A second management port per server takes one switch from three racks to two",
+        "8 second port"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=second-bmc-port&phase=endpoints",
+      "name": "scenario-second-bmc-endpoints",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".endpoint-elsewhere"
+      ],
+      "text": [
+        "42 management ports link up; 6 are left",
+        "on another switch"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".open-questions"
+      ],
+      "text": [
+        "Overview",
+        "PowerSwitch S3248T-ON · the management network for a row",
+        "Open question: two capacities and two forwarding rates",
+        "Open question: thermal output against watts",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "visible": [
+        ".builds-table"
+      ],
+      "text": [
+        "Categories",
+        "The builds side by side",
+        "How the row's management ports are cabled",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The switch that answers when the fabric does not",
+        "The network that looks after the others"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/reachable-when-the-fabric-is-dark",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The data fabric stops in rack 2; every iDRAC still answers",
+        "The data fabric is down, and every iDRAC answers"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/a-socket-fails",
+      "name": "tour-port-fail",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A socket fails, and a spare pays for it"
+      ]
+    }
+  ]
+}

@@ -28,10 +28,33 @@
       "text": [
         "Heartbeat window",
         "false stops a year",
-        "84 mm",
+        "484 mm",
         "3.15",
         "2 ms \u00d7 4 = 8 ms"
       ]
+    },
+    {
+      "hash": "#phase=safe",
+      "name": "torque-removed",
+      "svg": true,
+      "visible": [
+        ".machine-speed",
+        ".machine-panel .machine-standstill",
+        ".ledger-tag[data-ledger-tag='actuate'][data-state='bright']",
+        ".travel-ruler[data-mm='84'][data-wait-mm='60']"
+      ],
+      "text": [
+        "Torque removed",
+        "moving, torque off",
+        "Machine after the stop",
+        "242 ms",
+        "42 of 42 ms to torque off"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#phase=stop",
@@ -54,10 +77,13 @@
       "name": "step-6",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".ledger-tag[data-ledger-tag='display'][data-state='bright']",
+        ".ledger-tag[data-ledger-tag='window'][data-state='dim']"
       ],
       "text": [
-        "The frame reaches the display: glass to glass"
+        "The frame reaches the display: glass to glass",
+        "46 of 46 ms to the display glass"
       ]
     },
     {
@@ -85,12 +111,15 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".region-hung >> nth=0"
+        ".region-hung >> nth=0",
+        ".ledger-tag[data-ledger-tag='lapse'][data-state='bright']",
+        ".ledger-tag[data-ledger-tag='infer'][data-state='bright']",
+        ".travel-ruler[data-mm='80']"
       ],
       "text": [
-        "Machine stopped; the AI stack never noticed",
+        "Torque removed; the AI stack never noticed",
         "lapsed: safe stop",
-        "silent to safe state",
+        "silent to torque off",
         "40 ms"
       ],
       "play": {

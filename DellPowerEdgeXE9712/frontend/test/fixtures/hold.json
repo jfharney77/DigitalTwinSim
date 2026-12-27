@@ -1,0 +1,489 @@
+{
+ "gpus": 72,
+ "survivorGpus": 68,
+ "jobGpus": 64,
+ "wholeDomain": false,
+ "waitSeconds": 5530.0,
+ "waitMinutes": 92.2,
+ "restartMinutes": 15.0,
+ "holdGpuHours": 110.6,
+ "result": {
+  "jobGpus": 64,
+  "restartMinutes": 15.0,
+  "waitingGpuHours": 12.3,
+  "movingGpuHours": 18.0,
+  "survivorsGpuHours": 30.3,
+  "savingGpuHours": 80.3,
+  "verdict": "run-survivors"
+ },
+ "verdict": "run-survivors",
+ "breakevenRestartMinutes": 81.9,
+ "breakevenWaitMinutes": 16.9,
+ "grid": [
+  {
+   "jobGpus": 64,
+   "restartMinutes": 0.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 0.0,
+   "survivorsGpuHours": 12.3,
+   "savingGpuHours": 98.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 5.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 6.0,
+   "survivorsGpuHours": 18.3,
+   "savingGpuHours": 92.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 10.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 12.0,
+   "survivorsGpuHours": 24.3,
+   "savingGpuHours": 86.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 15.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 18.0,
+   "survivorsGpuHours": 30.3,
+   "savingGpuHours": 80.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 20.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 24.0,
+   "survivorsGpuHours": 36.3,
+   "savingGpuHours": 74.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 25.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 30.0,
+   "survivorsGpuHours": 42.3,
+   "savingGpuHours": 68.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 30.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 36.0,
+   "survivorsGpuHours": 48.3,
+   "savingGpuHours": 62.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 35.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 42.0,
+   "survivorsGpuHours": 54.3,
+   "savingGpuHours": 56.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 40.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 48.0,
+   "survivorsGpuHours": 60.3,
+   "savingGpuHours": 50.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 45.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 54.0,
+   "survivorsGpuHours": 66.3,
+   "savingGpuHours": 44.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 50.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 60.0,
+   "survivorsGpuHours": 72.3,
+   "savingGpuHours": 38.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 55.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 66.0,
+   "survivorsGpuHours": 78.3,
+   "savingGpuHours": 32.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 60.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 72.0,
+   "survivorsGpuHours": 84.3,
+   "savingGpuHours": 26.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 65.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 78.0,
+   "survivorsGpuHours": 90.3,
+   "savingGpuHours": 20.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 70.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 84.0,
+   "survivorsGpuHours": 96.3,
+   "savingGpuHours": 14.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 75.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 90.0,
+   "survivorsGpuHours": 102.3,
+   "savingGpuHours": 8.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 80.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 96.0,
+   "survivorsGpuHours": 108.3,
+   "savingGpuHours": 2.3,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 85.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 102.0,
+   "survivorsGpuHours": 114.3,
+   "savingGpuHours": -3.7,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 90.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 108.0,
+   "survivorsGpuHours": 120.3,
+   "savingGpuHours": -9.7,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 95.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 114.0,
+   "survivorsGpuHours": 126.3,
+   "savingGpuHours": -15.7,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 100.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 120.0,
+   "survivorsGpuHours": 132.3,
+   "savingGpuHours": -21.7,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 105.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 126.0,
+   "survivorsGpuHours": 138.3,
+   "savingGpuHours": -27.7,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 110.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 132.0,
+   "survivorsGpuHours": 144.3,
+   "savingGpuHours": -33.7,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 115.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 138.0,
+   "survivorsGpuHours": 150.3,
+   "savingGpuHours": -39.7,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 64,
+   "restartMinutes": 120.0,
+   "waitingGpuHours": 12.3,
+   "movingGpuHours": 144.0,
+   "survivorsGpuHours": 156.3,
+   "savingGpuHours": -45.7,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 0.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 0.0,
+   "survivorsGpuHours": 6.1,
+   "savingGpuHours": 104.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 5.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 6.0,
+   "survivorsGpuHours": 12.1,
+   "savingGpuHours": 98.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 10.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 12.0,
+   "survivorsGpuHours": 18.1,
+   "savingGpuHours": 92.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 15.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 18.0,
+   "survivorsGpuHours": 24.1,
+   "savingGpuHours": 86.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 20.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 24.0,
+   "survivorsGpuHours": 30.1,
+   "savingGpuHours": 80.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 25.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 30.0,
+   "survivorsGpuHours": 36.1,
+   "savingGpuHours": 74.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 30.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 36.0,
+   "survivorsGpuHours": 42.1,
+   "savingGpuHours": 68.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 35.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 42.0,
+   "survivorsGpuHours": 48.1,
+   "savingGpuHours": 62.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 40.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 48.0,
+   "survivorsGpuHours": 54.1,
+   "savingGpuHours": 56.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 45.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 54.0,
+   "survivorsGpuHours": 60.1,
+   "savingGpuHours": 50.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 50.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 60.0,
+   "survivorsGpuHours": 66.1,
+   "savingGpuHours": 44.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 55.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 66.0,
+   "survivorsGpuHours": 72.1,
+   "savingGpuHours": 38.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 60.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 72.0,
+   "survivorsGpuHours": 78.1,
+   "savingGpuHours": 32.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 65.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 78.0,
+   "survivorsGpuHours": 84.1,
+   "savingGpuHours": 26.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 70.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 84.0,
+   "survivorsGpuHours": 90.1,
+   "savingGpuHours": 20.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 75.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 90.0,
+   "survivorsGpuHours": 96.1,
+   "savingGpuHours": 14.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 80.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 96.0,
+   "survivorsGpuHours": 102.1,
+   "savingGpuHours": 8.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 85.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 102.0,
+   "survivorsGpuHours": 108.1,
+   "savingGpuHours": 2.5,
+   "verdict": "run-survivors"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 90.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 108.0,
+   "survivorsGpuHours": 114.1,
+   "savingGpuHours": -3.5,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 95.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 114.0,
+   "survivorsGpuHours": 120.1,
+   "savingGpuHours": -9.5,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 100.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 120.0,
+   "survivorsGpuHours": 126.1,
+   "savingGpuHours": -15.5,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 105.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 126.0,
+   "survivorsGpuHours": 132.1,
+   "savingGpuHours": -21.5,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 110.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 132.0,
+   "survivorsGpuHours": 138.1,
+   "savingGpuHours": -27.5,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 115.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 138.0,
+   "survivorsGpuHours": 144.1,
+   "savingGpuHours": -33.5,
+   "verdict": "hold"
+  },
+  {
+   "jobGpus": 68,
+   "restartMinutes": 120.0,
+   "waitingGpuHours": 6.1,
+   "movingGpuHours": 144.0,
+   "survivorsGpuHours": 150.1,
+   "savingGpuHours": -39.5,
+   "verdict": "hold"
+  }
+ ],
+ "basis": "estimate",
+ "intro": "While tray 3 waits for its branch repair, this twin's site holds all 72 GPUs off. The other choice is to bring up the 17 good trays, run a job on them, and move it back to 72 when the tray returns. Holding idles every GPU for the whole wait. Running the survivors idles only the GPUs the job cannot use, then the whole rack while the job moves back. Running wins when the move back is shorter than the wait times the share of the rack the job used. The job size and the move-back time are assumptions you can change; the twin does not simulate forming the smaller partition.",
+ "wholeDomainReason": "A job sharded across all 72 GPUs cannot run on 68, so the survivors have nothing to run and holding is the only choice. This is the kind of job the rack's single NVLink domain exists for.",
+ "assumptions": [
+  "Estimates. The repair wait is the delay this twin's coolant-fault trace adds; it and every other time in the trace are illustrative.",
+  "The job size (64 GPUs, a power of two that fits in the 68 survivors) and the 15-minute move back are assumptions. The move depends on checkpoint size and storage, which this twin does not model.",
+  "Counted: idle GPU-hours. Not counted: a second fault during the move, and what a job loses by running smaller.",
+  "The same sum applies to the scenario's second fault, the leak under load, with the service wait in place of the repair wait. This twin states no service wait, so no figure is given for it."
+ ],
+ "sources": [
+  {
+   "label": "NVIDIA NMX-Controller gRPC API (v1.1.0): CreatePartition takes a list of GPU UIDs or GPU locations; partitions can be updated and deleted. No time for forming one is given",
+   "url": "https://networking-docs.nvidia.com/nmxcswum/11/grpc-api"
+  }
+ ]
+}

@@ -19,7 +19,7 @@ from twinkit.units import OUTPUT_SUFFIXES, TwinUnits, check_engine, shortened
 
 # gc_sim.py is the seeded cross-check for flash.py's closed form and is not
 # called by the engine, so it is not patched here.
-MODULES = ("engine", "flash")
+MODULES = ("engine", "flash", "closedloop")
 
 SPEC = TwinUnits(
     # In this twin ``_k`` is thousands of IOPS, never kelvin; ``_gbs`` is
@@ -31,6 +31,9 @@ SPEC = TwinUnits(
         # The number of daily snapshots retained: snapshot_ovh_per_snap_pct
         # is growth per retained snapshot per day, so this is a count.
         "snapshots_per_day": "1",
+        # TI-142: requests in flight, a count. N over a latency in ms is
+        # thousand IOPS, and Little's law gives the count back.
+        "outstanding": "1",
     },
     literal_units={"engine": [
         # Throughput scales with block size against the 8 KiB reference
@@ -42,6 +45,8 @@ SPEC = TwinUnits(
         ("(block_kb * 1.024)", 1.024, "kB/KiB"),
         # A write burst lasts six hours.
         ("burst_until_h = t + 6", 6, "h"),
+        # Added nodes rebalance for two hours.
+        ("rebalance_until_h = t + 2", 2, "h"),
     ]},
     module_units={"engine": {"DT_H": "h"}},
     field_units={
@@ -50,6 +55,7 @@ SPEC = TwinUnits(
         # Hours of rebuild still to go (first reached by a guided scenario
         # whose drive fails inside the shortened run, DCI-087).
         "rebuild_hours_left": "h",
+        "littles_n": "1",
     },
     unitless_fields={
         "min_delivered_ratio", "live_fraction", "write_amplification",

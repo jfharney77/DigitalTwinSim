@@ -22,8 +22,8 @@ Twins referenced by the drawing (frontend ports — start each with its `scripts
 | Production storage (representative) | `DellPowerStore/` | 5175 |
 | Core-banking storage (representative) | `DellPowerMax/` | 5178 |
 
-Note: PowerMax and CyberDetect share the 8005/5178 vs 8019/5192 port plan from CLAUDE.md;
-PowerMax collides with PowerSwitchE3200 — run one at a time.
+Note: PowerMax (8005/5178) and CyberDetect (8019/5192) follow the port plan in `ports.json`.
+PowerMax no longer shares its ports: PowerSwitchE3200 moved to 8159/5332 on 2026-12-19.
 
 ## Photos
 

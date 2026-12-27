@@ -1,0 +1,158 @@
+{
+ "trace": [
+  {
+   "step": 0,
+   "phase": "idle",
+   "tokensSentToCloud": 0,
+   "actionTool": "",
+   "decision": "none",
+   "actionsRequested": 0,
+   "actionsAllowed": 0,
+   "actionsRefused": 0,
+   "promptTokensRead": 0,
+   "tokensGenerated": 0
+  },
+  {
+   "step": 1,
+   "phase": "request",
+   "tokensSentToCloud": 0,
+   "actionTool": "",
+   "decision": "none",
+   "actionsRequested": 0,
+   "actionsAllowed": 0,
+   "actionsRefused": 0,
+   "promptTokensRead": 0,
+   "tokensGenerated": 0
+  },
+  {
+   "step": 2,
+   "phase": "queue",
+   "tokensSentToCloud": 0,
+   "actionTool": "",
+   "decision": "none",
+   "actionsRequested": 0,
+   "actionsAllowed": 0,
+   "actionsRefused": 0,
+   "promptTokensRead": 0,
+   "tokensGenerated": 0
+  },
+  {
+   "step": 3,
+   "phase": "plan",
+   "tokensSentToCloud": 0,
+   "actionTool": "",
+   "decision": "none",
+   "actionsRequested": 0,
+   "actionsAllowed": 0,
+   "actionsRefused": 0,
+   "promptTokensRead": 2400,
+   "tokensGenerated": 600
+  },
+  {
+   "step": 4,
+   "phase": "read",
+   "tokensSentToCloud": 0,
+   "actionTool": "fs.read",
+   "decision": "allow",
+   "actionsRequested": 1,
+   "actionsAllowed": 1,
+   "actionsRefused": 0,
+   "promptTokensRead": 2400,
+   "tokensGenerated": 600
+  },
+  {
+   "step": 5,
+   "phase": "refused",
+   "tokensSentToCloud": 0,
+   "actionTool": "net.post",
+   "decision": "deny",
+   "actionsRequested": 2,
+   "actionsAllowed": 1,
+   "actionsRefused": 1,
+   "promptTokensRead": 2400,
+   "tokensGenerated": 600
+  },
+  {
+   "step": 6,
+   "phase": "draft",
+   "tokensSentToCloud": 0,
+   "actionTool": "",
+   "decision": "none",
+   "actionsRequested": 2,
+   "actionsAllowed": 1,
+   "actionsRefused": 1,
+   "promptTokensRead": 25200,
+   "tokensGenerated": 2400
+  },
+  {
+   "step": 7,
+   "phase": "write",
+   "tokensSentToCloud": 0,
+   "actionTool": "fs.write",
+   "decision": "allow",
+   "actionsRequested": 3,
+   "actionsAllowed": 2,
+   "actionsRefused": 1,
+   "promptTokensRead": 25200,
+   "tokensGenerated": 2400
+  },
+  {
+   "step": 8,
+   "phase": "result",
+   "tokensSentToCloud": 0,
+   "actionTool": "",
+   "decision": "none",
+   "actionsRequested": 3,
+   "actionsAllowed": 2,
+   "actionsRefused": 1,
+   "promptTokensRead": 29400,
+   "tokensGenerated": 3300
+  },
+  {
+   "step": 9,
+   "phase": "tally",
+   "tokensSentToCloud": 0,
+   "actionTool": "",
+   "decision": "none",
+   "actionsRequested": 3,
+   "actionsAllowed": 2,
+   "actionsRefused": 1,
+   "promptTokensRead": 29400,
+   "tokensGenerated": 3300
+  }
+ ],
+ "crossings": {
+  "deskTokensSent": 0,
+  "deskPromptTokensRead": 29400,
+  "deskTokensGenerated": 3300,
+  "counterfactualSent": [
+   {
+    "policyId": "open-egress",
+    "label": "if outbound posts were allowed",
+    "lines": [
+     "if outbound",
+     "posts were",
+     "allowed:"
+    ],
+    "tokensSent": 19800,
+    "firstStep": 5,
+    "what": "the payload of the post the desk refuses: the contract text"
+   },
+   {
+    "policyId": "hosted-inference",
+    "label": "if inference were hosted",
+    "lines": [
+     "if inference",
+     "were hosted:"
+    ],
+    "tokensSent": 29400,
+    "firstStep": 3,
+    "what": "every prompt token the model reads, sent to the hosted model"
+   }
+  ],
+  "scaleTokens": 29400,
+  "unenforcedTokensSent": 19800,
+  "unenforcedActionsOutsidePolicy": 1,
+  "explainTitle": "Why two dashed bands and no solid one"
+ }
+}

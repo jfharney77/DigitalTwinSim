@@ -7,9 +7,20 @@ const PHASE_LABEL: Record<RepairPhase, string> = {
   connect: "IT connects out-of-band",
   poweron: "remote power-on",
   consent: "user consent",
+  unlock: "recovery key prompt",
   repair: "repair over KVM",
   reboot: "remote restart",
   handback: "handed back",
+};
+
+// What the same phases amount to on a build with no vPro label.
+const BOXED_PHASE_LABEL: Partial<Record<RepairPhase, string>> = {
+  connect: "nothing to connect to",
+  poweron: "boxed",
+  consent: "in transit",
+  repair: "waiting for a bench",
+  reboot: "restarted at the bench",
+  handback: "back from the round trip",
 };
 
 const HOST_LABEL: Record<HostState, string> = {
@@ -41,18 +52,26 @@ export function RepairCounters({
   stepIndex,
   stepCount,
   shipRoundTripDays,
+  boxed,
+  keyless,
 }: {
   state: RepairState | null;
   stepIndex: number;
   stepCount: number;
   shipRoundTripDays: number;
+  boxed: boolean;
+  keyless: boolean;
 }) {
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
       <div className="stat">
         <span>phase</span>
-        <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+        <span>
+          {state
+            ? (boxed && BOXED_PHASE_LABEL[state.phase]) || PHASE_LABEL[state.phase]
+            : "—"}
+        </span>
       </div>
       <div className="stat">
         <span>step</span>
@@ -60,7 +79,13 @@ export function RepairCounters({
       </div>
       <div className="stat">
         <span>host</span>
-        <span>{state ? HOST_LABEL[state.hostState] : "—"}</span>
+        <span>
+          {state
+            ? boxed && state.hostState === "off"
+              ? "off (no vPro to wake)"
+              : HOST_LABEL[state.hostState]
+            : "—"}
+        </span>
       </div>
       <div className="stat">
         <span>reachable in-band</span>
@@ -82,6 +107,22 @@ export function RepairCounters({
         <span>remote screen (KVM) open</span>
         <span>{state ? yesNo(state.kvmSessionOpen) : "—"}</span>
       </div>
+      {state?.driveLocked !== undefined && (
+        <>
+          <div className="stat">
+            <span>encrypted drive</span>
+            <span>{state.driveLocked ? "locked" : "unlocked"}</span>
+          </div>
+          <div className="stat">
+            <span>recovery key</span>
+            <span>
+              {state.recoveryKeySource === "none"
+                ? "none anywhere"
+                : "in the company directory"}
+            </span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>user actions so far</span>
         <span>{state ? state.userActions : 0}</span>
@@ -100,9 +141,12 @@ export function RepairCounters({
       </div>
       {state && (
         <div className="mini runtime-sum">
-          This stretch: {fmtMinutes(state.durationMinutes)} (illustrative). The
-          alternative is a round trip of about {shipRoundTripDays} working days
-          (illustrative).
+          This stretch: {fmtMinutes(state.durationMinutes)} (illustrative).{" "}
+          {boxed || (keyless && state.devicesShipped > 0)
+            ? keyless
+              ? `The last stretch carries a round trip of about ${shipRoundTripDays} working days (illustrative).`
+              : `The last stretch carries a round trip of about ${shipRoundTripDays} working days; the earlier minutes match the remote repair's so the two line up.`
+            : `The alternative is a round trip of about ${shipRoundTripDays} working days (illustrative).`}
         </div>
       )}
       <div className="mini" style={{ marginTop: 8 }}>
@@ -112,6 +156,8 @@ export function RepairCounters({
         nothing could reach. Out-of-band needs the charger when the host is
         off, and a Wi-Fi network the firmware knows. It does not work over
         the 5G modem.
+        {state?.driveLocked !== undefined &&
+          " On an encrypted drive, reaching the laptop is not enough: a step that needs the drive also needs its recovery key."}
       </div>
     </div>
   );

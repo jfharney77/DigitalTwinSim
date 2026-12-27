@@ -1,0 +1,300 @@
+{
+ "plans": {
+  "5": {
+   "inputs": {
+    "period": 5.0,
+    "beta": 0.1,
+    "w": 150
+   },
+   "clusters": [
+    {
+     "id": "c1",
+     "name": "ams-prod",
+     "changesPerMinuteK": 5,
+     "hotShare": 0.6,
+     "hotEntriesK": 500,
+     "uniqueK": 24.8,
+     "uniqueRatio": 0.991,
+     "cycleMinutes": 3.01,
+     "meanAgeMinutes": 5.51,
+     "worstAgeMinutes": 8.01,
+     "jobShare": 0.6017,
+     "minPeriodMinutes": 30.48,
+     "bestPeriodMinutes": 29.97
+    },
+    {
+     "id": "c2",
+     "name": "aus-media",
+     "changesPerMinuteK": 8,
+     "hotShare": 0.5,
+     "hotEntriesK": 2000,
+     "uniqueK": 39.9,
+     "uniqueRatio": 0.998,
+     "cycleMinutes": 3.01,
+     "meanAgeMinutes": 5.51,
+     "worstAgeMinutes": 8.01,
+     "jobShare": 0.6027,
+     "minPeriodMinutes": 30.81,
+     "bestPeriodMinutes": 29.93
+    },
+    {
+     "id": "c3",
+     "name": "sgp-archive",
+     "changesPerMinuteK": 2,
+     "hotShare": 0.3,
+     "hotEntriesK": 50,
+     "uniqueK": 9.9,
+     "uniqueRatio": 0.991,
+     "cycleMinutes": 3.0,
+     "meanAgeMinutes": 5.5,
+     "worstAgeMinutes": 8.0,
+     "jobShare": 0.6007,
+     "minPeriodMinutes": 30.19,
+     "bestPeriodMinutes": 29.99
+    }
+   ],
+   "fleet": [
+    {
+     "id": "aligned",
+     "label": "Aligned: all three tick together",
+     "meanAgeMinutes": 5.51,
+     "worstAgeMinutes": 8.01,
+     "youngestAgeMinutes": 3.01,
+     "note": "The parts age together, so the oldest is no older than any one of them."
+    },
+    {
+     "id": "independent",
+     "label": "Independent: each cluster set up on its own",
+     "meanAgeMinutes": 6.76,
+     "worstAgeMinutes": 8.01,
+     "youngestAgeMinutes": 3.01,
+     "note": "The mean over every way three unrelated schedules can fall."
+    },
+    {
+     "id": "staggered",
+     "label": "Staggered by a third of the period",
+     "meanAgeMinutes": 7.17,
+     "worstAgeMinutes": 8.01,
+     "youngestAgeMinutes": 6.34,
+     "note": "Spreads the load on the index host, and some part is always near its oldest."
+    }
+   ],
+   "host": {
+    "arrivingK": 74.6,
+    "ingestKPerMinute": 1500,
+    "minutes": 0.05,
+    "ratio": 0.0099,
+    "threshold": 0.1,
+    "align": true
+   }
+  },
+  "30": {
+   "inputs": {
+    "period": 30.0,
+    "beta": 0.1,
+    "w": 150
+   },
+   "clusters": [
+    {
+     "id": "c1",
+     "name": "ams-prod",
+     "changesPerMinuteK": 5,
+     "hotShare": 0.6,
+     "hotEntriesK": 500,
+     "uniqueK": 142.4,
+     "uniqueRatio": 0.949,
+     "cycleMinutes": 3.05,
+     "meanAgeMinutes": 18.05,
+     "worstAgeMinutes": 33.05,
+     "jobShare": 0.1016,
+     "minPeriodMinutes": 30.48,
+     "bestPeriodMinutes": 29.97
+    },
+    {
+     "id": "c2",
+     "name": "aus-media",
+     "changesPerMinuteK": 8,
+     "hotShare": 0.5,
+     "hotEntriesK": 2000,
+     "uniqueK": 236.5,
+     "uniqueRatio": 0.985,
+     "cycleMinutes": 3.08,
+     "meanAgeMinutes": 18.08,
+     "worstAgeMinutes": 33.08,
+     "jobShare": 0.1026,
+     "minPeriodMinutes": 30.81,
+     "bestPeriodMinutes": 29.93
+    },
+    {
+     "id": "c3",
+     "name": "sgp-archive",
+     "changesPerMinuteK": 2,
+     "hotShare": 0.3,
+     "hotEntriesK": 50,
+     "uniqueK": 57.1,
+     "uniqueRatio": 0.952,
+     "cycleMinutes": 3.02,
+     "meanAgeMinutes": 18.02,
+     "worstAgeMinutes": 33.02,
+     "jobShare": 0.1006,
+     "minPeriodMinutes": 30.19,
+     "bestPeriodMinutes": 29.99
+    }
+   ],
+   "fleet": [
+    {
+     "id": "aligned",
+     "label": "Aligned: all three tick together",
+     "meanAgeMinutes": 18.08,
+     "worstAgeMinutes": 33.08,
+     "youngestAgeMinutes": 3.08,
+     "note": "The parts age together, so the oldest is no older than any one of them."
+    },
+    {
+     "id": "independent",
+     "label": "Independent: each cluster set up on its own",
+     "meanAgeMinutes": 25.55,
+     "worstAgeMinutes": 33.08,
+     "youngestAgeMinutes": 3.08,
+     "note": "The mean over every way three unrelated schedules can fall."
+    },
+    {
+     "id": "staggered",
+     "label": "Staggered by a third of the period",
+     "meanAgeMinutes": 28.05,
+     "worstAgeMinutes": 33.08,
+     "youngestAgeMinutes": 23.02,
+     "note": "Spreads the load on the index host, and some part is always near its oldest."
+    }
+   ],
+   "host": {
+    "arrivingK": 436.0,
+    "ingestKPerMinute": 1500,
+    "minutes": 0.29,
+    "ratio": 0.0097,
+    "threshold": 0.1,
+    "align": true
+   }
+  },
+  "240": {
+   "inputs": {
+    "period": 240.0,
+    "beta": 0.1,
+    "w": 150
+   },
+   "clusters": [
+    {
+     "id": "c1",
+     "name": "ams-prod",
+     "changesPerMinuteK": 5,
+     "hotShare": 0.6,
+     "hotEntriesK": 500,
+     "uniqueK": 861.5,
+     "uniqueRatio": 0.718,
+     "cycleMinutes": 3.29,
+     "meanAgeMinutes": 123.29,
+     "worstAgeMinutes": 243.29,
+     "jobShare": 0.0137,
+     "minPeriodMinutes": 30.48,
+     "bestPeriodMinutes": 29.97
+    },
+    {
+     "id": "c2",
+     "name": "aus-media",
+     "changesPerMinuteK": 8,
+     "hotShare": 0.5,
+     "hotEntriesK": 2000,
+     "uniqueK": 1722.4,
+     "uniqueRatio": 0.897,
+     "cycleMinutes": 3.57,
+     "meanAgeMinutes": 123.57,
+     "worstAgeMinutes": 243.57,
+     "jobShare": 0.0149,
+     "minPeriodMinutes": 30.81,
+     "bestPeriodMinutes": 29.93
+    },
+    {
+     "id": "c3",
+     "name": "sgp-archive",
+     "changesPerMinuteK": 2,
+     "hotShare": 0.3,
+     "hotEntriesK": 50,
+     "uniqueK": 383.2,
+     "uniqueRatio": 0.798,
+     "cycleMinutes": 3.13,
+     "meanAgeMinutes": 123.13,
+     "worstAgeMinutes": 243.13,
+     "jobShare": 0.013,
+     "minPeriodMinutes": 30.19,
+     "bestPeriodMinutes": 29.99
+    }
+   ],
+   "fleet": [
+    {
+     "id": "aligned",
+     "label": "Aligned: all three tick together",
+     "meanAgeMinutes": 123.57,
+     "worstAgeMinutes": 243.57,
+     "youngestAgeMinutes": 3.57,
+     "note": "The parts age together, so the oldest is no older than any one of them."
+    },
+    {
+     "id": "independent",
+     "label": "Independent: each cluster set up on its own",
+     "meanAgeMinutes": 183.33,
+     "worstAgeMinutes": 243.57,
+     "youngestAgeMinutes": 3.57,
+     "note": "The mean over every way three unrelated schedules can fall."
+    },
+    {
+     "id": "staggered",
+     "label": "Staggered by a third of the period",
+     "meanAgeMinutes": 203.33,
+     "worstAgeMinutes": 243.57,
+     "youngestAgeMinutes": 163.13,
+     "note": "Spreads the load on the index host, and some part is always near its oldest."
+    }
+   ],
+   "host": {
+    "arrivingK": 2967.2,
+    "ingestKPerMinute": 1500,
+    "minutes": 1.98,
+    "ratio": 0.0082,
+    "threshold": 0.1,
+    "align": true
+   }
+  }
+ },
+ "stale": {
+  "step": 5,
+  "parts": [
+   {
+    "id": "c1",
+    "name": "ams-prod",
+    "ageMinutes": 173,
+    "rateTimesAgeK": 865,
+    "uniqueK": 420173,
+    "busy": true,
+    "skippedTicks": 4
+   },
+   {
+    "id": "c2",
+    "name": "aus-media",
+    "ageMinutes": 23,
+    "rateTimesAgeK": 184,
+    "uniqueK": 182,
+    "busy": false,
+    "skippedTicks": 0
+   },
+   {
+    "id": "c3",
+    "name": "sgp-archive",
+    "ageMinutes": 23,
+    "rateTimesAgeK": 46,
+    "uniqueK": 44,
+    "busy": false,
+    "skippedTicks": 0
+   }
+  ]
+ }
+}

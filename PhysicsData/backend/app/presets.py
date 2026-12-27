@@ -365,7 +365,10 @@ GUIDED_SCENARIOS = [
                     "couple of days. This is the fleet-telemetry "
                     "argument in one picture: devices report their "
                     "health honestly and wrongly, because the checks "
-                    "they run are not the experience users have."
+                    "they run are not the experience users have. Look at the "
+                    "health line too. Until the trend is flagged, the "
+                    "network part scores 60 out of 100 while the blended "
+                    "score reads 84. The blend hides the sick part."
                 ),
                 standard=(
                     "The gray failure's payoff (spec 06 names it): "
@@ -375,12 +378,15 @@ GUIDED_SCENARIOS = [
                     "k=3 within ~60 h. PhysicsFabric's gray toggle "
                     "showed the damage; this app shows the catch. "
                     "Together they are the argument for AIOps: "
-                    "status is a claim, telemetry is evidence."
+                    "status is a claim, telemetry is evidence. Until the "
+                    "flag, health reads worst 60 (performance) and mean "
+                    "84: the composed score hides the sick component."
                 ),
                 expert=(
                     "Gray at t=72: green ∀t (asserted) ∧ flagged "
                     "≈ 60 h. Fabric shows the wound, console the "
-                    "diagnosis. Status claims; trends testify."
+                    "diagnosis. Status claims; trends testify. Unflagged: "
+                    "worst 60, mean 84."
                 ),
             ),
         ],
@@ -523,6 +529,39 @@ EXPLAINS = [
                 "curves. Same knob as the resilience app. Rhyme "
                 "noted, as instructed. Gaussian mode: ARL₀ = 1/p, "
                 "p = 2(1 − Φ(k)); CUSUM/EWMA matched, 20 h vs 30 h at k = 3."
+            ),
+        ),
+    ),
+    Explain(
+        id="health-score",
+        title="Health: worst and mean",
+        equation="worst = min(components);  mean = 100 − Σ(weight × risk) ÷ Σ weight",
+        inputs=["capacity, performance, config risk", "weights", "worst", "mean"],
+        explanation=L(
+            novice=(
+                "The console scores three things out of 100: how full "
+                "the storage is, how well the network performs, and "
+                "whether the settings and hardware look right. 'Worst' "
+                "is simply the lowest of the three. 'Mean' blends them, "
+                "with sliders deciding how much each one counts. A "
+                "blend can look healthy while one part is sick: a gray "
+                "network link reads 60 on its own and 84 in the blend. "
+                "Moving the sliders changes the blend and never the "
+                "worst."
+            ),
+            standard=(
+                "Each component is 100 minus its risk (the risk sizes "
+                "are this twin's estimates). 'Worst' is the minimum and "
+                "no weight enters it. 'Mean' is 100 minus the "
+                "weight-averaged risk, so the weights are an opinion "
+                "and a composed score can hide a sick component: an "
+                "undetected gray link is performance 60, mean 84 at "
+                "40/40/20."
+            ),
+            expert=(
+                "cᵢ = 100 − rᵢ; worst = min cᵢ (weight-free), mean = "
+                "100 − Σwᵢrᵢ/Σwᵢ. Gray, unflagged: 60 / 84. Risks are "
+                "estimates."
             ),
         ),
     ),

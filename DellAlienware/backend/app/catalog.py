@@ -422,5 +422,335 @@ AREA51_18 = LaptopProfile(
     ],
 )
 
-PROFILES: dict[str, LaptopProfile] = {p.id: p for p in (M18_R2, AREA51_18)}
+# ---------------------------------------------------------------------------
+# Alienware 16 Aurora (AC16250) — the entry 16-inch, on small bricks (DCI-342)
+# ---------------------------------------------------------------------------
+# Read on 2026-12-19 from Dell's US product page and its five configuration
+# pages (see anatomy.py sources):
+#   - "130W power adapter" and "180W power adapter", by weight; the 130 W one
+#     "required for configurations with NVIDIA GeForce RTX 3050 and 4050
+#     graphics", the 180 W one "required for configurations with NVIDIA
+#     GeForce RTX 5070 graphics". Nothing is said for the RTX 5050 and 5060.
+#   - "3-Cell Battery, 60 Whr (Integrated)" on the RTX 4050 build and
+#     "6-Cell Battery, 96 Whr" on the RTX 5050, 5060 and 5070 builds.
+#   - "Up to 115W" Total Performance Power, "the combined maximum of TGP and
+#     TDP"; "Up to 85W" Total Graphics Power; "Up to 45W" CPU Thermal Design
+#     Power. Dell does not give the graphics power of each build.
+# Intel's page for the Core 7 240H gives 45 W Processor Base Power (and 115 W
+# Maximum Turbo Power, which this profile does not use: Dell's 115 W cap is on
+# both chips together).
+# NOT read: Dell's owner's manual (dell.com/support answers 403). So these are
+# the twin's estimates, and the descriptions below say so: the adapters'
+# voltage, amps and plug (taken from Dell's other barrel adapters), the packs'
+# voltage, the charge rate (standard, not ExpressCharge), which brick ships
+# with the RTX 5050 and 5060, and ``idle_w`` (about 20 W for a 16-inch 300-nit
+# machine, scaled down from the 18-inch profiles' 25 and 28 W).
+# The 115 W cap itself is applied by the engine (engine.COMBINED_CAP_W).
+
+AURORA_REST_W = 20.0  # estimate
+AURORA_CPU_W = 45.0  # Dell: "Up to 45W CPU Thermal Design Power"
+AURORA_GPU_W = 85.0  # Dell: "Up to 85W Total Graphics Power"
+
+_AURORA_UNREAD = (
+    " Dell's product page gives this adapter's wattage and weight and nothing "
+    "else. The voltage, current and plug shown here are the twin's assumption, "
+    "taken from Dell's other barrel adapters; Dell's owner's manual was not "
+    "read."
+)
+
+
+def _aurora_130(required: bool) -> AdapterOption:
+    tail_std = (
+        " Dell requires this adapter on RTX 3050 and RTX 4050 builds."
+        if required
+        else " Dell requires this adapter on RTX 3050 and RTX 4050 builds and "
+        "the 180 W one on the RTX 5070; its page does not say which comes "
+        "with this graphics chip."
+    )
+    tail_novice = (
+        " Dell says builds with the RTX 3050 or RTX 4050 graphics chip must "
+        "use this adapter."
+        if required
+        else " Dell says builds with the RTX 3050 or RTX 4050 graphics chip "
+        "must use this adapter, and builds with the RTX 5070 must use the 180 "
+        "watt one. For this graphics chip its page does not say which adapter "
+        "is in the box."
+    )
+    return AdapterOption(
+        id="barrel-130",
+        name="130 W barrel",
+        watts=130,
+        connector="barrel",
+        voltage=19.5,
+        amps=6.67,
+        recognized=True,
+        description=L(
+            standard=(
+                "The smaller of the two bricks Dell lists for the 16 Aurora. "
+                "After about 20 W for the rest of the machine and 45 W for "
+                "the processor, it has 65 W left for graphics. Dell lets both "
+                "chips draw 115 W together, which with the rest comes to 135 "
+                "W, so at that limit the battery supplies 5 W. Under a game "
+                "it has nothing spare to charge the battery."
+                + tail_std
+                + _AURORA_UNREAD
+            ),
+            novice=(
+                "The smaller of the two power adapters Dell lists for this "
+                "laptop. It can supply 130 watts. The screen, memory, storage "
+                "and fans take about 20 of those (the twin's estimate), and "
+                "the processor takes up to 45, which leaves 65 watts for the "
+                "graphics chip. Dell allows the two chips to draw 115 watts "
+                "between them. Add the other 20 and the laptop can ask for "
+                "135 watts, 5 more than this adapter has. The battery makes "
+                "up those 5 watts. While a game is running there is nothing "
+                "left over to charge the battery."
+                + tail_novice
+                + _AURORA_UNREAD
+            ),
+            expert=(
+                "130 W brick: 65 W of graphics beside a 45 W processor and "
+                "an estimated 20 W rest. At Dell's 115 W combined cap the "
+                "system wants 135 W and the pack supplies 5 W. No charge "
+                "headroom under a game."
+                + tail_std
+                + _AURORA_UNREAD
+            ),
+        ),
+    )
+
+
+def _aurora_unknown() -> AdapterOption:
+    return AdapterOption(
+        id="barrel-unknown",
+        name="130 W barrel · damaged ID pin",
+        watts=130,
+        connector="barrel",
+        voltage=19.5,
+        amps=6.67,
+        recognized=False,
+        description=L(
+            standard=(
+                "The same 130 W brick with a centre pin that no longer "
+                "reads. The laptop cannot learn the wattage, reports the "
+                "adapter as 'Unknown', stops charging and caps both chips. "
+                "This assumes the 16 Aurora identifies its adapter the way "
+                "Dell's other barrel adapters are identified; Dell's "
+                "owner's manual was not read."
+            ),
+            novice=(
+                "The same 130 watt adapter, but the thin pin in the middle "
+                "of its plug is bent or broken. That pin is how a Dell "
+                "laptop asks the adapter how many watts it can supply. With "
+                "no answer, the laptop lists the adapter as \"Unknown\", "
+                "refuses to charge the battery and slows both chips down to "
+                "be safe. The twin assumes this laptop checks its adapter "
+                "the same way Dell's other round-plug adapters are checked. "
+                "Dell's owner's manual for it was not read."
+            ),
+            expert=(
+                "130 W brick, ID pin unreadable: 'Unknown' adapter, no "
+                "charge, capped CPU and GPU. Assumes the same adapter ID "
+                "scheme as Dell's other barrel adapters; the manual was not "
+                "read."
+            ),
+        ),
+    )
+
+
+AURORA_16 = LaptopProfile(
+    id="aurora-16",
+    name="Alienware 16 Aurora",
+    family="Aurora",
+    cpu="Intel Core 7 240H",
+    cpu_max_w=AURORA_CPU_W,
+    gpu="GeForce RTX 5060 Laptop",
+    gpu_tgp_w=AURORA_GPU_W,
+    battery=Battery(wh=96.0, cells=6, voltage=11.7, express_charge=False),
+    default_adapter_id="barrel-130",
+    idle_w=AURORA_REST_W,
+    anatomy_id="aurora-16",
+    description=L(
+        standard=(
+            "Dell's entry 16-inch Alienware (model AC16250), sold with a 130 "
+            "W or a 180 W adapter where the 18-inch flagships get 280 W or "
+            "360 W. Dell's page caps the two chips together at 115 W (it "
+            "calls this Total Performance Power), with up to 85 W for "
+            "graphics and up to 45 W for the processor. This build has the "
+            "RTX 5060 and the 6-cell 96 Wh battery. Dell does not publish "
+            "each build's graphics power, so the 85 W here is the family's "
+            "ceiling. The 20 W for the rest of the machine, the battery "
+            "voltage and the standard charge rate are the twin's estimates."
+        ),
+        novice=(
+            "Dell's lowest-priced 16-inch Alienware gaming laptop (model "
+            "AC16250). Its power adapter is small: 130 or 180 watts, where "
+            "the big 18-inch models get 280 or 360. Dell's own page says the "
+            "processor and the graphics chip may draw 115 watts between "
+            "them, with at most 85 for the graphics chip and at most 45 for "
+            "the processor. This version has the RTX 5060 graphics chip and "
+            "the larger battery, which holds 96 watt-hours. Dell does not "
+            "say how many watts each graphics chip is given, so the twin "
+            "uses the 85 watt ceiling. Three numbers here are the twin's "
+            "own estimates and not Dell's: about 20 watts for the screen, "
+            "memory, storage and fans, the battery's voltage, and how fast "
+            "the battery charges."
+        ),
+        expert=(
+            "AC16250, RTX 5060, 6-cell 96 Wh, 130 W or 180 W brick. Dell: "
+            "115 W combined cap, 85 W TGP and 45 W CPU ceilings; per-build "
+            "TGP unpublished. Rest of machine (20 W), pack voltage and "
+            "charge rate are estimates."
+        ),
+    ),
+    adapters=[
+        _aurora_130(required=False),
+        AdapterOption(
+            id="barrel-180",
+            name="180 W barrel",
+            watts=180,
+            connector="barrel",
+            voltage=19.5,
+            amps=9.23,
+            recognized=True,
+            description=L(
+                standard=(
+                    "The larger brick, which Dell requires on RTX 5070 "
+                    "builds. It covers the 115 W Dell allows both chips plus "
+                    "about 20 W for the rest with 45 W to spare, so the "
+                    "battery charges while a game runs and never has to "
+                    "help. Its page does not say whether this graphics chip "
+                    "ships with it."
+                    + _AURORA_UNREAD
+                ),
+                novice=(
+                    "The larger of the two power adapters, 180 watts. Dell "
+                    "says builds with the RTX 5070 graphics chip must use "
+                    "it. The most this laptop can ask for is about 135 "
+                    "watts: the 115 Dell allows the two chips, plus about "
+                    "20 for everything else. This adapter covers that with "
+                    "45 watts left over. So the battery never has to help, "
+                    "and it keeps charging while a game runs. Dell's page "
+                    "does not say whether a laptop with this graphics chip "
+                    "comes with this adapter."
+                    + _AURORA_UNREAD
+                ),
+                expert=(
+                    "180 W brick, required by Dell on the RTX 5070. 45 W "
+                    "over the 135 W worst case (115 W cap plus an estimated "
+                    "20 W rest): no hybrid, charge headroom under load. "
+                    "Pairing with this GPU unstated."
+                    + _AURORA_UNREAD
+                ),
+            ),
+        ),
+        _aurora_unknown(),
+    ],
+)
+
+AURORA_16_60WH = LaptopProfile(
+    id="aurora-16-60wh",
+    name="Alienware 16 Aurora · 60 Wh",
+    family="Aurora",
+    cpu="Intel Core 7 240H",
+    cpu_max_w=AURORA_CPU_W,
+    gpu="GeForce RTX 4050 Laptop",
+    gpu_tgp_w=AURORA_GPU_W,
+    battery=Battery(wh=60.0, cells=3, voltage=11.4, express_charge=False),
+    default_adapter_id="barrel-130",
+    idle_w=AURORA_REST_W,
+    anatomy_id="aurora-16",
+    description=L(
+        standard=(
+            "The lowest-priced 16 Aurora build: RTX 4050, the 3-cell 60 Wh "
+            "battery, and the 130 W adapter, which Dell requires on RTX "
+            "3050 and RTX 4050 builds. The same 115 W cap on both chips "
+            "applies. Dell does not give the RTX 4050's graphics power in "
+            "this chassis, so the twin runs it at the family's 85 W "
+            "ceiling, which makes this the worst case for the small brick "
+            "and the small battery. The 20 W for the rest of the machine, "
+            "the battery voltage and the standard charge rate are the "
+            "twin's estimates."
+        ),
+        novice=(
+            "The cheapest version of the 16 Aurora. It has the RTX 4050 "
+            "graphics chip, the smaller battery (60 watt-hours, three "
+            "cells) and the 130 watt power adapter. Dell says versions "
+            "with this graphics chip must use that adapter. The same rule "
+            "applies as on the other version: the processor and graphics "
+            "chip may draw 115 watts between them. Dell does not say how "
+            "many watts the RTX 4050 is given in this laptop. The twin "
+            "assumes the most Dell allows any Aurora, 85 watts, so what "
+            "you see here is the hardest case for the small adapter and "
+            "the small battery. About 20 watts for the rest of the "
+            "machine, the battery's voltage and the charging speed are "
+            "the twin's estimates, not Dell's figures."
+        ),
+        expert=(
+            "AC16250 base build: RTX 4050, 3-cell 60 Wh, 130 W brick "
+            "(required by Dell). 115 W combined cap; the RTX 4050's TGP is "
+            "unpublished and run at the 85 W family ceiling as a worst "
+            "case. Rest of machine, pack voltage and charge rate are "
+            "estimates."
+        ),
+    ),
+    adapters=[_aurora_130(required=True), _aurora_unknown()],
+)
+
+# What GET /api/coverage tells the reader about its own numbers.
+AURORA_COVERAGE_NOTE = L(
+    novice=(
+        "Three numbers in this table are Dell's, read from its product page: "
+        "the two adapter sizes, the battery size, and the limits on the "
+        "chips (115 watts for both together, at most 85 for graphics, at "
+        "most 45 for the processor). One number is the twin's estimate: "
+        "about 20 watts for everything else in the laptop. Dell does not "
+        "say how many watts each graphics chip is given, so the lower table "
+        "works the sum for several values. The hours assume a full battery, "
+        "a steady draw, and a laptop that stops borrowing from the battery "
+        "at 20%, which is the twin's rule and not a Dell figure."
+    ),
+    plain=(
+        "From Dell's product page: the 130 W and 180 W adapters, the battery "
+        "size, and the limits of 115 W for both chips together, 85 W for "
+        "graphics and 45 W for the processor. The twin's estimate: about 20 "
+        "W for the rest of the machine. Dell does not give each build's "
+        "graphics power, so the lower table works the sum for a range of "
+        "values. The hours assume a full battery, a steady draw, and that "
+        "the battery stops helping at 20%, which is the twin's rule."
+    ),
+    standard=(
+        "Dell's figures (product page): the 130 W and 180 W adapters, the "
+        "battery capacity, the 115 W cap on both chips, 85 W TGP and 45 W "
+        "CPU. The twin's estimate: 20 W for the rest of the machine. Dell "
+        "does not publish each build's graphics power, so the sweep works "
+        "the sum over a range. Hours run from a full pack to the twin's 20% "
+        "hybrid floor at a constant draw on rated Wh, with no discharge loss."
+    ),
+    technical=(
+        "Sourced from Dell's product page: 130 W and 180 W adapters, pack "
+        "Wh, 115 W combined cap, 85 W TGP, 45 W CPU. Estimated: 20 W rest "
+        "of machine. Per-build TGP is unpublished, hence the sweep. Hours: "
+        "full pack to the twin's 20% hybrid floor, constant draw, rated Wh, "
+        "lossless."
+    ),
+    expert=(
+        "Dell: adapter W, pack Wh, 115 W cap, 85 W TGP, 45 W CPU. Estimate: "
+        "20 W rest. TGP per build unpublished, so swept. Hours = 0.8 x Wh / "
+        "shortfall."
+    ),
+)
+COVERAGE_NOTE = (
+    "The watts for the rest of the machine are the twin's figure, not "
+    "Dell's. Hours run from a full pack to the twin's 20% hybrid floor at a "
+    "constant draw on the pack's rated watt-hours, with no discharge loss."
+)
+COVERAGE_NOTES: dict[str, str] = {
+    "aurora-16": AURORA_COVERAGE_NOTE,
+    "aurora-16-60wh": AURORA_COVERAGE_NOTE,
+}
+
+PROFILES: dict[str, LaptopProfile] = {
+    p.id: p for p in (M18_R2, AREA51_18, AURORA_16, AURORA_16_60WH)
+}
 DEFAULT_PROFILE = M18_R2

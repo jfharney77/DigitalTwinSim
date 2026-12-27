@@ -61,6 +61,7 @@ VOCAB: dict[str, str] = {
     # --- electrical and thermal -----------------------------------------------------
     "(overload²−1)·s": "s",
     "V": "V",
+    "A per power supply": "A",
     "V line-to-neutral": "V",
     "V per cell": "V",
     "Ω·Ah per cell": "Ω·A·h",
@@ -78,6 +79,9 @@ VOCAB: dict[str, str] = {
     "K": "K",
     "Pa": "Pa",
     "m²": "m^2",
+    "cm²": "cm^2",
+    "mm²": "mm^2",
+    "cd/m²": "cd/m^2",
     "kPa": "kPa",
     # Gauge or absolute, a bar is 100 kPa; the origin is the constant's to say.
     "bar": "kPa*100",
@@ -141,6 +145,7 @@ VOCAB: dict[str, str] = {
     "resistance fraction/month": "1/month",
     "capacity fraction / equivalent year": "1/year",
     "fraction per year": "1/year",
+    "1/year": "1/year",
     "cap fraction per s": "1/s",
     "cap fraction per K per s": "1/(K·s)",
     "packets/s per Gbps": "1/s/(Gb/s)",
@@ -163,6 +168,7 @@ VOCAB: dict[str, str] = {
     "Gb/s of data per lane": "Gb/s",
     "Gb/s per lane on the wire": "Gb/s",
     "TB": "TB",
+    "GB": "GB",
     "TB/h": "TB/h",
     # --- logarithmic ------------------------------------------------------------------
     "dB": "dB",
@@ -177,6 +183,7 @@ VOCAB: dict[str, str] = {
     "fraction of TDP": "1",
     "fraction of TGP": "1",
     "fraction of XOFF": "1",
+    "fraction of a clear tray's equal share": "1",
     "fraction of a live lane's flow": "1",
     "fraction of a step": "1",
     "fraction of advertised capacity": "1",
@@ -203,6 +210,7 @@ VOCAB: dict[str, str] = {
     "multiple of the failure rate": "1",
     "flash writes per host write": "1",
     "disk I/Os per host read": "1",
+    "drive service times per host write": "1",
     "×": "1",
     "× PL1": "1",
     "× SDR backlight max": "1",
@@ -216,8 +224,10 @@ VOCAB: dict[str, str] = {
     "× mean during spikes": "1",
     "× rated input current": "1",
     "× rating": "1",
+    "× steady draw": "1",
     "× write demand": "1",
     "σ units": "1",
+    "°": "1",  # an angle in degrees, kept as a plain number (PhysicsDisplay, DCI-312)
     "score": "1",
     "points": "1",
     # --- counts ------------------------------------------------------------------------

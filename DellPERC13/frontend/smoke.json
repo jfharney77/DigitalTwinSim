@@ -128,6 +128,60 @@
       ]
     },
     {
+      "hash": "#scenario=card-replaced&phase=check",
+      "name": "card-replaced-check",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-panel",
+        ".write-ledger[data-lost='20480']",
+        ".parity-note"
+      ],
+      "text": [
+        "When it goes wrong",
+        "A consistency check — parity agrees again, the writes stay lost",
+        "lost 20,480",
+        "on drives 14,336"
+      ],
+      "play": {
+        "click": "button:text-is('Original card refitted')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=card-replaced&phase=replace",
+      "name": "card-replaced-new-card",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".write-ledger[data-lost='20480']"
+      ],
+      "text": [
+        "A new card is fitted — its flash is empty",
+        "lost 20,480"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=card-refitted&step=13",
+      "name": "card-refitted-flush",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".write-ledger[data-lost='0']"
+      ],
+      "text": [
+        "The preserved writes are flushed",
+        "on drives 34,816",
+        "lost 0"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -149,9 +203,20 @@
     {
       "hash": "#usecases",
       "name": "usecases",
+      "visible": [
+        ".pack-life[data-policies='4']",
+        ".pack-chart .pack-series[data-policy='just-enough']",
+        ".pack-chart .pack-series[data-policy='fixed-2.7']"
+      ],
       "text": [
         "Build sheet",
-        "What you get"
+        "What you get",
+        "When the pack stops covering the save",
+        "Estimated years of write-back, reference pack, learn cycle every 24 hours",
+        "15.35",
+        "6.81",
+        "what-if",
+        "no capacity, cell count, charge voltage or save time"
       ]
     },
     {

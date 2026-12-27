@@ -3,13 +3,17 @@ import { getLevel } from "./level";
 import type {
   AlsResponse,
   ConstantsResponse,
+  ContrastResponse,
   InputsResponse,
   Explain,
   GuidedScenario,
+  HdrWindow,
   ModelPreset,
   PanelMap,
+  ResponseMatrix,
   Scenario,
   SimResponse,
+  ViewingResponse,
 } from "./types";
 
 const BASE = "/api";
@@ -23,6 +27,12 @@ function url(path: string): string {
 export async function fetchAnatomy(): Promise<PanelMap> {
   const r = await apiFetch(url("/anatomy"));
   if (!r.ok) throw new Error(`anatomy ${r.status}`);
+  return r.json();
+}
+
+export async function fetchHdrWindow(): Promise<HdrWindow> {
+  const r = await apiFetch(url("/hdr-window"));
+  if (!r.ok) throw new Error(`hdr-window ${r.status}`);
   return r.json();
 }
 
@@ -69,5 +79,24 @@ export async function fetchLink(): Promise<Record<string, InputsResponse>> {
 export async function fetchAls(): Promise<AlsResponse> {
   const r = await apiFetch(`${BASE}/als`);
   if (!r.ok) throw new Error(`als ${r.status}`);
+  return r.json();
+}
+
+export async function fetchContrast(): Promise<ContrastResponse> {
+  const r = await apiFetch(`${BASE}/contrast`);
+  if (!r.ok) throw new Error(`contrast ${r.status}`);
+  return r.json();
+}
+
+export async function fetchViewing(): Promise<ViewingResponse> {
+  const r = await apiFetch(`${BASE}/viewing`);
+  if (!r.ok) throw new Error(`viewing ${r.status}`);
+  return r.json();
+}
+
+// DCI-313: the VA class's response matrix in Dell's three settings.
+export async function fetchResponse(): Promise<ResponseMatrix> {
+  const r = await apiFetch(url("/response"));
+  if (!r.ok) throw new Error(`response ${r.status}`);
   return r.json();
 }

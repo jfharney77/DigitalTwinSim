@@ -78,7 +78,8 @@ CATALOG: list[CatalogCategory] = [
                         "with 128 GB of memory shared by CPU and GPU. Same idea, "
                         "a sixth of the capacity: right for models up to a few "
                         "hundred billion parameters at 4-bit, and for developers "
-                        "who want the software stack without a 1.6 kW circuit."
+                        "who want the software stack without planning a 20 A "
+                        "circuit."
                     ),
                     novice=(
                         "The smaller relative. It uses NVIDIA's GB10 Grace "
@@ -88,13 +89,13 @@ CATALOG: list[CatalogCategory] = [
                         "of the memory. It suits AI models of up to a few hundred "
                         "billion parameters stored in 4 bits each. It also suits "
                         "developers who want the same software without needing a "
-                        "wall socket that can supply 1.6 kW."
+                        "20 amp circuit."
                     ),
                     expert=(
                         "GB10 superchip in a small desktop with 128 GB shared by "
                         "CPU and GPU: the same idea at a sixth of the capacity. "
                         "For models up to a few hundred billion parameters at "
-                        "4-bit, and for the software stack without a 1.6 kW "
+                        "4-bit, and for the software stack without a 20 A "
                         "circuit."
                     ),
                 ),
@@ -357,42 +358,54 @@ CATALOG: list[CatalogCategory] = [
         id="storage",
         name="Storage",
         blurb=(
-            "Where models live at rest. Its speed sets how long the map "
-            "stage takes, and coherent memory cannot change that."
+            "Where models live at rest. The drives set the fastest a model "
+            "can load; how the software reads the file decides how close a "
+            "load gets to that, and coherent memory changes neither."
         ),
         limits="Up to four M.2 NVMe drives in Dell's listed configuration.",
         region_ids=["nvme", "pcie-lanes"],
         options=[
             CatalogOption(
                 id="nvme-16tb",
-                name="4× 4 TB M.2 NVMe (16 TB), Gen4, self-encrypting",
-                summary="Room for dozens of large checkpoints; the map stage is bounded by these drives.",
+                name="4× 4 TB M.2 NVMe (16 TB), Gen5, self-encrypting",
+                summary="Room for dozens of large checkpoints; the loader, not these drives, sets the trace's 240-second load.",
                 details=L(
                     standard=(
-                        "Four 4 TB M.2 2280 PCIe Gen4 x4 TLC SSDs with "
-                        "self-encryption, as Dell lists the configuration. A "
-                        "~480 GB model takes minutes to read even from four "
-                        "drives, which is why the map is the trace's longest "
-                        "stage, and why keeping a model resident between "
-                        "sessions is worth planning for."
+                        "Four 4 TB M.2 2280 PCIe Gen5 x4 TLC SSDs with "
+                        "self-encryption, as Dell lists the configuration, "
+                        "with the first two mirrored (RAID 1) and the other "
+                        "two on their own. The trace reads a ~480 GB model in "
+                        "240 seconds, which is 2 GB/s: the pace of a loader "
+                        "that pages the file in, not of the drives. On this "
+                        "twin's estimate one drive streams about 12 GB/s, so "
+                        "a loader that reads in parallel takes well under a "
+                        "minute. The load panel on the main page works it "
+                        "through. Keeping a model resident between sessions "
+                        "is still worth planning for."
                     ),
                     novice=(
                         "The machine's long-term storage is four solid-state "
                         "drives of 4 TB each, which encrypt what they hold. That "
-                        "is the configuration as Dell lists it. Models are kept "
-                        "here when they are not in use. A model of around 480 GB "
-                        "takes minutes to read, even from four drives at once. "
-                        "That is why loading the model is the longest stage in "
-                        "this twin's trace. It is also why it is worth planning "
-                        "to keep a model loaded in memory from one working "
-                        "session to the next."
+                        "is the configuration as Dell lists it. Two of the four "
+                        "hold the same data, so one can fail safely, and the "
+                        "other two work alone. Models are kept here when they "
+                        "are not in use. In this twin's walk-through, loading a "
+                        "model of around 480 GB takes four minutes. The drives "
+                        "are not the reason. The loading program in the "
+                        "walk-through asks for the file one small piece at a "
+                        "time. We estimate that a program asking for many "
+                        "pieces at once would finish in under a minute. The "
+                        "load panel on the main page shows the sums. It is "
+                        "still worth planning to keep a model loaded in memory "
+                        "from one working session to the next."
                     ),
                     expert=(
-                        "Four 4 TB M.2 2280 PCIe Gen4 x4 TLC self-encrypting "
-                        "SSDs, per Dell's configuration. A ~480 GB model takes "
-                        "minutes to read even from four drives, hence the map as "
-                        "the trace's longest stage and the value of keeping a "
-                        "model resident."
+                        "Four 4 TB M.2 2280 PCIe Gen5 x4 TLC self-encrypting "
+                        "SSDs, per Dell's configuration: RAID 1 on two, no RAID "
+                        "on two. The trace's 240 s for ~480 GB is 2 GB/s, an "
+                        "mmap fault rate; parallel reads from one drive "
+                        "(estimated 12 GB/s) take about 42 s. See the load "
+                        "panel."
                     ),
                 ),
             ),
@@ -496,34 +509,39 @@ CATALOG: list[CatalogCategory] = [
         id="power",
         name="Power",
         blurb="The ceiling that decides what counts as deskside.",
-        limits="1,600 W supply; NVIDIA asks for a 20 A circuit.",
+        limits="1,600 W supply output; NVIDIA asks for a 20 A circuit.",
         region_ids=["psu"],
         options=[
             CatalogOption(
                 id="psu-1600",
                 name="1,600 W power supply",
-                summary="About the most a North American 120 V outlet sustains.",
+                summary="1,600 W delivered inside the case, about 1,740 W from the wall.",
                 details=L(
                     standard=(
-                        "A 1.6 kW supply. NVIDIA's DGX Station specification "
-                        "calls for a 20 A circuit. Plan the outlet before the "
-                        "delivery: an ordinary shared office circuit will not "
-                        "carry this machine at full load alongside anything "
-                        "else."
+                        "A 1.6 kW supply. That is its output; at that load it "
+                        "takes about 1,740 W from the wall (at an estimated 92% "
+                        "efficiency), more than the 1,440 W a 15 A, 120 V "
+                        "circuit carries continuously. NVIDIA's DGX Station "
+                        "specification calls for a 20 A circuit, good for "
+                        "1,920 W. Plan the outlet before the delivery, and "
+                        "count what else shares the breaker."
                     ),
                     novice=(
                         "The power supply is rated at 1.6 kW, which is a great "
-                        "deal for something beside a desk. NVIDIA's specification "
-                        "for this class of machine, DGX Station, calls for an "
-                        "electrical circuit rated at 20 amps. Sort out the wall "
-                        "socket before the machine is delivered. An ordinary "
-                        "office circuit that other equipment shares will not run "
-                        "this machine at full power alongside anything else."
+                        "deal for something beside a desk. That is what it "
+                        "hands to the parts inside; it takes more than that "
+                        "from the wall. NVIDIA's specification for this class "
+                        "of machine, DGX Station, calls for an electrical "
+                        "circuit rated at 20 amps, bigger than the common 15 "
+                        "amp kind in North America. Sort out the wall socket "
+                        "before the machine is delivered, and check what else "
+                        "is plugged into the same circuit."
                     ),
                     expert=(
-                        "1.6 kW. NVIDIA's DGX Station specification calls for a "
-                        "20 A circuit; a shared office circuit will not carry it "
-                        "at full load alongside anything else."
+                        "1.6 kW output, about 1,739 W from the wall at an "
+                        "estimated 92%: over a 15 A circuit's 1,440 W "
+                        "continuous. NVIDIA's DGX Station specification calls "
+                        "for 20 A (1,920 W); count what else shares it."
                     ),
                 ),
             ),

@@ -23,6 +23,7 @@ from .models import (
     SimResponse,
 )
 from .presets import EXPLAINS, FACTORY_PRESETS, GUIDED_SCENARIOS, JOB_PRESETS
+from .spares import spares_report
 from .validation import validate
 
 app = make_app(
@@ -67,7 +68,7 @@ def get_explain(level: int = Level) -> list[Explain]:
     return leveled_all(EXPLAINS, level)
 
 
-def _run(scenario: Scenario) -> SimResponse:
+def _run(scenario: Scenario, level: int = 3) -> SimResponse:
     trace, log, summary = simulate(scenario)
     return SimResponse(
         validations=validate(scenario),
@@ -75,12 +76,26 @@ def _run(scenario: Scenario) -> SimResponse:
         log=log,
         summary=summary,
         soft_errors=soft_error_report(scenario),
+        spares=_leveled_spares(scenario, level),
+        curtailment=_leveled_curtailment(scenario, level),
     )
 
 
+def _leveled_curtailment(scenario: Scenario, level: int):
+    from .curtail import report as curtail_report
+
+    report = curtail_report(scenario)
+    return None if report is None else leveled(report, level)
+
+
+def _leveled_spares(scenario: Scenario, level: int):
+    report = spares_report(scenario)
+    return None if report is None else leveled(report, level)
+
+
 @app.post("/api/simulate", response_model=SimResponse)
-def post_simulate(scenario: Scenario) -> SimResponse:
-    return _run(scenario)
+def post_simulate(scenario: Scenario, level: int = Level) -> SimResponse:
+    return _run(scenario, level)
 
 
 @app.get("/api/simulate", response_model=SimResponse)

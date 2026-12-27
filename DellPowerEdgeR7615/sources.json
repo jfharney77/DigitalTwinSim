@@ -1,0 +1,83 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-poweredge-servers/poweredge-r7615-rack-server/spd/poweredge-r7615",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "4th generation AMD EPYC; default EPYC 9124, 16C/32T, 200 W, DDR5-4800",
+   "Default 64 GB RDIMM 5600 MT/s dual rank; 6400 MT/s option at $0.00",
+   "Front chassis 8 x 2.5, 8 x 3.5, 12 x 3.5, 16 x 2.5 (default), 24 x 2.5, EDSFF",
+   "Default riser Config 2, 6 x8 FH (4x Gen5) + 2 x8 LP",
+   "NVIDIA A2 the only GPU listed",
+   "Default High Performance Fan x6, Standard Heatsink V2; default 1 x 800 W PSU",
+   "Starting at $10,098.99"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7615/per7615_ism_pub/gpu-kit?guid=guid-3051b80e-7ce7-4c57-a701-3d2016c1cc64&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Maximum two double-width GPUs with power cables or eight single-width",
+   "R1P and R4P support DW GPU; RC 5-2 only slot 7, RC 10-2 only slot 2",
+   "All GPU cards require L-type heat sink and GPU shroud",
+   "Replace standard or HPR fans with six HPR Gold (VHP) fans",
+   "Power cables: A2 none; A30/A40/A16/A100 2 x 4; H100 2 x 6 + 1 x 4",
+   "12 x 3.5-inch and rear drive configuration systems do not support GPU card"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7615/per7615_ism_pub/memory-specifications?guid=guid-9d04ba79-2941-479f-860f-cd37bc585cef&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "DDR5 RDIMM, 12 sockets, 16 GB to 256 GB, 3072 GB maximum",
+   "Rated 6400 MT/s, clocked down to the CPU max DDR frequency (1 DPC) at 4800 MT/s",
+   "All DIMMs the same type and capacity"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7615/per7615_ism_pub/system-memory-guidelines?guid=guid-37b807a1-d6df-46b8-8887-4708915795fe&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Twelve channels per processor, one DIMM per channel",
+   "4800 MT/s operating speed at 1 DPC"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7615/per7615_ism_pub/general-memory-module-installation-guidelines?guid=guid-10140f55-593e-4511-9407-9db99a1ea3ce&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Single processor population order A1 to A12; odd amount of DIMMs per processor allowed",
+   "Unbalanced or odd memory configuration results in a performance loss and the system may not identify modules",
+   "Minimum recommended four equal modules per processor; different capacities not supported"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ }
+]

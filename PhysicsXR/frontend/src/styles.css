@@ -610,3 +610,24 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .spares-why, .spares-lever { margin-top: 8px; }
 .spares-caveats { margin-top: 10px; }
 .spares-caveats p { margin: 0 0 4px; }
+
+/* The -48 V battery strip (TI-042). */
+.battery-strip { margin: 8px 0; }
+.battery-strip svg { width: 100%; height: auto; display: block; }
+.battery-label { fill: currentColor; font-size: 12px; }
+.battery-axis { fill: currentColor; opacity: 0.12; }
+.battery-hatch { stroke: currentColor; stroke-width: 2.5; }
+.battery-threshold { fill: currentColor; }
+.battery-now { fill: var(--accent); }
+.battery-input { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+
+/* Fan wall (network airflow model) and site air: optional read-outs. */
+.fan-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.fan-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.fan-list .btnrow { margin: 0; }
+.fan-wall .wall-advice { margin: 6px 0; }
+.fan-wall .zone-flows { text-align: right; }
+.site-air .humidity-line { margin: 2px 0 8px; }
+.site-air .metal { margin-bottom: 6px; }
+.site-air .metal .mini { text-transform: none; }
+.site-air-toggle input { width: auto; margin-right: 6px; }

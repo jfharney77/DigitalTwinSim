@@ -1,0 +1,424 @@
+{
+ "trace": [
+  {
+   "step": 0,
+   "phase": "racked",
+   "cfHandoffs": 0
+  },
+  {
+   "step": 1,
+   "phase": "setup",
+   "cfHandoffs": 0
+  },
+  {
+   "step": 2,
+   "phase": "identity",
+   "cfHandoffs": 1
+  },
+  {
+   "step": 3,
+   "phase": "assets",
+   "cfHandoffs": 1
+  },
+  {
+   "step": 4,
+   "phase": "policy",
+   "cfHandoffs": 1
+  },
+  {
+   "step": 5,
+   "phase": "provision",
+   "cfHandoffs": 2
+  },
+  {
+   "step": 6,
+   "phase": "protect",
+   "cfHandoffs": 2
+  },
+  {
+   "step": 7,
+   "phase": "open",
+   "cfHandoffs": 3
+  },
+  {
+   "step": 8,
+   "phase": "watch",
+   "cfHandoffs": 4
+  },
+  {
+   "step": 9,
+   "phase": "change",
+   "cfHandoffs": 5
+  },
+  {
+   "step": 10,
+   "phase": "update",
+   "cfHandoffs": 6
+  },
+  {
+   "step": 11,
+   "phase": "steady",
+   "cfHandoffs": 6
+  }
+ ],
+ "seams": [
+  {
+   "id": "identity-twice",
+   "phase": "identity",
+   "title": "Identity configured twice",
+   "separately": "Directory, roles and second factor are set up in Data Manager and again on the Data Domain. An account removed from one can survive on the other.",
+   "here": "Single sign-on, MFA and roles are set once, for both halves.",
+   "regions": [
+    "access",
+    "protection-store"
+   ]
+  },
+  {
+   "id": "register-storage",
+   "phase": "provision",
+   "title": "Storage registered with credentials",
+   "separately": "A DD Boost user is created on the Data Domain and its address and credentials are entered into Data Manager, which can then use it as protection storage.",
+   "here": "Creating the policy creates its storage unit. There is nothing to register.",
+   "regions": [
+    "policy-engine",
+    "su-policy"
+   ]
+  },
+  {
+   "id": "third-party-target",
+   "phase": "open",
+   "title": "A target for another backup tool",
+   "separately": "The storage unit and DD Boost user for a third-party tool are made in the Data Domain's own console, out of sight of Data Manager's.",
+   "here": "The storage unit is created from the Infrastructure tab of the same console and exposed through DD Boost.",
+   "regions": [
+    "third-party",
+    "su-open"
+   ]
+  },
+  {
+   "id": "two-dashboards",
+   "phase": "watch",
+   "title": "Jobs in one place, capacity in another",
+   "separately": "Job results are in Data Manager; capacity, storage health and storage alerts are in the Data Domain's console. Tying a failed job to a full storage unit means opening both.",
+   "here": "One dashboard shows jobs, health, capacity and anomalies together.",
+   "regions": [
+    "dashboard",
+    "protection-store"
+   ]
+  },
+  {
+   "id": "lock-and-retention",
+   "phase": "change",
+   "title": "Lock mode and retention period must agree",
+   "separately": "Retention-lock mode is enabled on the Data Domain; the retention period is set in the Data Manager policy. Changing one means checking the other.",
+   "here": "The policy holds both, and the store enforces what the policy says.",
+   "regions": [
+    "policy-engine",
+    "retention-lock"
+   ]
+  },
+  {
+   "id": "two-updates",
+   "phase": "update",
+   "title": "Two upgrade packages and a compatibility matrix",
+   "separately": "Each product is upgraded on its own, in an order and at versions the compatibility matrix allows.",
+   "here": "One update, checked online or uploaded, applied in one click.",
+   "regions": [
+    "updater",
+    "appliance"
+   ]
+  }
+ ],
+ "regions": [
+  {
+   "id": "second-console",
+   "kind": "ghost",
+   "x": 54.0,
+   "y": 2.0,
+   "w": 42.0,
+   "h": 6.0
+  },
+  {
+   "id": "control-plane",
+   "kind": "control",
+   "x": 4.0,
+   "y": 11.0,
+   "w": 92.0,
+   "h": 7.0
+  },
+  {
+   "id": "access",
+   "kind": "access",
+   "x": 4.0,
+   "y": 20.0,
+   "w": 26.0,
+   "h": 6.0
+  },
+  {
+   "id": "dashboard",
+   "kind": "insight",
+   "x": 37.0,
+   "y": 20.0,
+   "w": 26.0,
+   "h": 6.0
+  },
+  {
+   "id": "updater",
+   "kind": "lifecycle",
+   "x": 70.0,
+   "y": 20.0,
+   "w": 26.0,
+   "h": 6.0
+  },
+  {
+   "id": "asset-inventory",
+   "kind": "orchestration",
+   "x": 4.0,
+   "y": 30.0,
+   "w": 13.0,
+   "h": 14.0
+  },
+  {
+   "id": "policy-engine",
+   "kind": "orchestration",
+   "x": 18.5,
+   "y": 30.0,
+   "w": 13.0,
+   "h": 14.0
+  },
+  {
+   "id": "scheduler",
+   "kind": "orchestration",
+   "x": 33.0,
+   "y": 30.0,
+   "w": 13.0,
+   "h": 14.0
+  },
+  {
+   "id": "protection-store",
+   "kind": "storage",
+   "x": 54.0,
+   "y": 30.0,
+   "w": 28.0,
+   "h": 6.5
+  },
+  {
+   "id": "retention-lock",
+   "kind": "lock",
+   "x": 84.0,
+   "y": 30.0,
+   "w": 12.0,
+   "h": 6.5
+  },
+  {
+   "id": "su-policy",
+   "kind": "storageunit",
+   "x": 54.0,
+   "y": 38.0,
+   "w": 20.0,
+   "h": 6.0
+  },
+  {
+   "id": "su-open",
+   "kind": "storageunit",
+   "x": 76.0,
+   "y": 38.0,
+   "w": 20.0,
+   "h": 6.0
+  },
+  {
+   "id": "dd-boost",
+   "kind": "boost",
+   "x": 54.0,
+   "y": 46.5,
+   "w": 42.0,
+   "h": 4.0
+  },
+  {
+   "id": "assets-vm",
+   "kind": "asset",
+   "x": 4.0,
+   "y": 53.0,
+   "w": 13.0,
+   "h": 10.0
+  },
+  {
+   "id": "assets-db",
+   "kind": "asset",
+   "x": 18.5,
+   "y": 53.0,
+   "w": 13.0,
+   "h": 10.0
+  },
+  {
+   "id": "assets-nas",
+   "kind": "asset",
+   "x": 33.0,
+   "y": 53.0,
+   "w": 13.0,
+   "h": 10.0
+  },
+  {
+   "id": "appliance",
+   "kind": "platform",
+   "x": 54.0,
+   "y": 53.0,
+   "w": 20.0,
+   "h": 10.0
+  },
+  {
+   "id": "third-party",
+   "kind": "thirdparty",
+   "x": 76.0,
+   "y": 53.0,
+   "w": 20.0,
+   "h": 10.0
+  }
+ ],
+ "otherRegions": [
+  {
+   "id": "second-console",
+   "kind": "control",
+   "x": 54.0,
+   "y": 2.0,
+   "w": 42.0,
+   "h": 6.0
+  },
+  {
+   "id": "control-plane",
+   "kind": "control",
+   "x": 4.0,
+   "y": 11.0,
+   "w": 92.0,
+   "h": 7.0
+  },
+  {
+   "id": "access",
+   "kind": "access",
+   "x": 4.0,
+   "y": 20.0,
+   "w": 26.0,
+   "h": 6.0
+  },
+  {
+   "id": "dashboard",
+   "kind": "insight",
+   "x": 37.0,
+   "y": 20.0,
+   "w": 26.0,
+   "h": 6.0
+  },
+  {
+   "id": "updater",
+   "kind": "lifecycle",
+   "x": 70.0,
+   "y": 20.0,
+   "w": 26.0,
+   "h": 6.0
+  },
+  {
+   "id": "asset-inventory",
+   "kind": "orchestration",
+   "x": 4.0,
+   "y": 30.0,
+   "w": 13.0,
+   "h": 14.0
+  },
+  {
+   "id": "policy-engine",
+   "kind": "orchestration",
+   "x": 18.5,
+   "y": 30.0,
+   "w": 13.0,
+   "h": 14.0
+  },
+  {
+   "id": "scheduler",
+   "kind": "orchestration",
+   "x": 33.0,
+   "y": 30.0,
+   "w": 13.0,
+   "h": 14.0
+  },
+  {
+   "id": "protection-store",
+   "kind": "storage",
+   "x": 54.0,
+   "y": 30.0,
+   "w": 28.0,
+   "h": 6.5
+  },
+  {
+   "id": "retention-lock",
+   "kind": "lock",
+   "x": 84.0,
+   "y": 30.0,
+   "w": 12.0,
+   "h": 6.5
+  },
+  {
+   "id": "su-policy",
+   "kind": "storageunit",
+   "x": 54.0,
+   "y": 38.0,
+   "w": 20.0,
+   "h": 6.0
+  },
+  {
+   "id": "su-open",
+   "kind": "storageunit",
+   "x": 76.0,
+   "y": 38.0,
+   "w": 20.0,
+   "h": 6.0
+  },
+  {
+   "id": "dd-boost",
+   "kind": "boost",
+   "x": 54.0,
+   "y": 46.5,
+   "w": 42.0,
+   "h": 4.0
+  },
+  {
+   "id": "assets-vm",
+   "kind": "asset",
+   "x": 4.0,
+   "y": 53.0,
+   "w": 13.0,
+   "h": 10.0
+  },
+  {
+   "id": "assets-db",
+   "kind": "asset",
+   "x": 18.5,
+   "y": 53.0,
+   "w": 13.0,
+   "h": 10.0
+  },
+  {
+   "id": "assets-nas",
+   "kind": "asset",
+   "x": 33.0,
+   "y": 53.0,
+   "w": 13.0,
+   "h": 10.0
+  },
+  {
+   "id": "appliance",
+   "kind": "platform",
+   "x": 54.0,
+   "y": 53.0,
+   "w": 20.0,
+   "h": 10.0
+  },
+  {
+   "id": "third-party",
+   "kind": "thirdparty",
+   "x": 76.0,
+   "y": 53.0,
+   "w": 20.0,
+   "h": 10.0
+  }
+ ]
+}

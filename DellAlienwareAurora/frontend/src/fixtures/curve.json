@@ -1,0 +1,22 @@
+[
+ {
+  "certified": false,
+  "efficiencyPercent": 90.0,
+  "loadPercent": 0.0
+ },
+ {
+  "certified": true,
+  "efficiencyPercent": 90.0,
+  "loadPercent": 20.0
+ },
+ {
+  "certified": true,
+  "efficiencyPercent": 92.0,
+  "loadPercent": 50.0
+ },
+ {
+  "certified": true,
+  "efficiencyPercent": 89.0,
+  "loadPercent": 100.0
+ }
+]

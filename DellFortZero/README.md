@@ -64,6 +64,43 @@ the network and visibility pillars registering them. Resources reachable:
 zero. Not because the attack was blocked, but because being inside was never
 worth anything.
 
+## How long should a grant live? (the TTL planner)
+
+The `grant` and `breach` steps carry a planner (`backend/app/ttl.py`, `GET` and
+`POST /api/ttl`; the trace is unchanged): exposure of a stolen grant with and
+without push revocation, the decision load it puts on the policy engine
+(M/M/1), and how many renewals a synchronised morning takes to spread out.
+Sessions (2,000), engine rate (50/s), detection delay (20 s) and jitter (10%)
+are estimates; no published figure for Fort Zero's engine was found (web
+search, 12 December 2026, result summaries only). The storm rule
+`k >= S/(rho mu j T)` holds when each session draws its lifetime once; redrawn
+at every renewal the spread grows with the square root of `k` and takes far
+longer. `python -m tests.check_ttl` (not collected) checks the closed forms by
+simulation; its largest error was 0.16%.
+
+## When the policy engine goes down
+
+`GET /api/access?scenario=engine-down` (`backend/app/scenarios.py`; page link
+`/#scenario=engine-down`, `GET /api/scenarios` lists it). Six sessions hold
+300 s leases issued 50 s apart. The engine stops: nothing new is issued, the
+leases run out one by one (half gone at 150 s) and at 300 s nobody reaches
+anything, with `implicitTrustGrants` still 0. Two endings: wait, and the
+engine returns at 900 s and decides all six again; or `&bypass=true`, a
+standing allow rule that admits the six on position alone, then the intruder's
+host too (7 implicit grants), and stays in place after the engine is back.
+The page also computes what two engines buy, `1-(1-a)^2` if their failures
+are independent, and what a longer lifetime does: fewer sessions cut off by a
+short outage, longer exposure of a stolen grant.
+
+Failing closed is this twin's reading of zero trust. No published description
+of Fort Zero's behaviour on engine failure, or of its redundancy, was found.
+NIST SP 800-207 section 5.2 was read: it says an inaccessible policy engine or
+administrator could stop an entire enterprise and that replication lowers the
+risk without removing it. The DoD reference architecture was not read (the
+download was refused). Assumed: the cohort, issue spacing, renewal at expiry,
+no decision cache at enforcement points, a 15 minute outage and 0.999
+availability per engine.
+
 ## Run
 
 ```
@@ -141,8 +178,38 @@ the other twins.
 - [Dell achieves US DoD validation for zero-trust solution (April 2025)](https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2025~04~dell-technologies-achieves-us-department-of-defense-validation-for-zero-trust-solution.htm)
 - [Dell — Zero Trust](https://www.dell.com/en-us/lp/dt/security-zero-trust)
 - [Dell Technologies Project Fort Zero to transform security (May 2023)](https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2023~05~dell-technologies-project-fort-zero-to-transform-security.htm)
+- [NIST SP 800-207, Zero Trust Architecture (August 2020), sections 2.1 and 5.2](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf)
 - [US DoD Zero Trust Strategy (pillars; Target and Advanced levels)](https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf)
 
 ## Photos
 
 None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## The lease and the evidence on the map (DCI-341)
+
+The access trace's two counters that carry the lesson are drawn on the pillar
+map. Nothing in the backend changed; `frontend/src/leaseGlyphs.ts` is a pure
+helper and `PillarView` draws the overlays only when it is given the access
+trace (the anatomy page, the tour and the engine-down scenario draw as
+before, pinned by a snapshot recorded from the earlier component).
+
+- **Confidence strip** beside the policy engine, filled to `trustScore`, with
+  a notch where it rose and the pillars that joined since the last rise
+  listed inside the engine: 45 (identity, device), 72 (network, visibility),
+  88 (all seven). It is grey with a dashed outline while `resourcesReachable`
+  is 0, so the `context` step reads "72% confident · nothing reachable". A
+  dashed mark shows the confidence the grant was ruled at while a lease runs.
+  The notches clear when the lease runs out.
+- **Lease bar** in each pillar the grant step lights (identity, device,
+  workload, data): the remaining `trustTtlSeconds` over the lifetime at the
+  grant, with one tick per verification since the grant on the spent part.
+  300 s and no ticks at `grant`, 120 s and 25 ticks at `monitor` (one every
+  7.2 s over 180 s, the trace's own arithmetic), gone at `expire`. It is one
+  grant, drawn where its evidence came from, and its label says so.
+- **Breach badge** inside the network pillar at `breach` and `contained`:
+  "inside, 0 reachable", the count read from the trace. No line leaves it.
+
+No overlay is a boundary: `leaseGlyphs.test.ts` measures every box at every
+step against the 40% cap `test_nothing_is_drawn_as_a_perimeter` sets for
+regions, and checks each is inside one block or in the gap beside the engine.
+The timings stay illustrative.

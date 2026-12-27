@@ -1,0 +1,377 @@
+[
+ {
+  "id": "gpu-off",
+  "label": "GPU-bound, Reflex off",
+  "bottleneck": "gpu-bound",
+  "mode": "off",
+  "cpuMs": 4.0,
+  "cpuStageSumMs": 5.0,
+  "gpuMs": 10.0,
+  "framePeriodMs": 10.0,
+  "framesPerSecond": 100.0,
+  "backPressureMs": 6.0,
+  "queueMs": 10.0,
+  "pacerSleepMs": 0.0,
+  "endToEndMs": 40.0,
+  "stageSumMs": 41.0,
+  "overlapMs": 1.0,
+  "savedMs": 0.0,
+  "basis": "The counterfactual in the trace: the CPU runs ahead, one frame waits in the queue.",
+  "spansMs": [
+   {
+    "stage": "peripheral",
+    "startMs": 0.0,
+    "endMs": 1.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "sample",
+    "startMs": 1.5,
+    "endMs": 6.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "simulate",
+    "startMs": 6.5,
+    "endMs": 8.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "submit",
+    "startMs": 8.0,
+    "endMs": 10.0,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "driver",
+    "startMs": 9.5,
+    "endMs": 10.5,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "queue",
+    "startMs": 10.5,
+    "endMs": 26.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "render",
+    "startMs": 26.5,
+    "endMs": 36.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "scanout",
+    "startMs": 36.5,
+    "endMs": 38.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "photons",
+    "startMs": 38.5,
+    "endMs": 40.0,
+    "overlapMs": 0.0
+   }
+  ]
+ },
+ {
+  "id": "gpu-driver-ultra",
+  "label": "GPU-bound, driver Ultra Low Latency only",
+  "bottleneck": "gpu-bound",
+  "mode": "driver-ultra",
+  "cpuMs": 4.0,
+  "cpuStageSumMs": 5.0,
+  "gpuMs": 10.0,
+  "framePeriodMs": 10.0,
+  "framesPerSecond": 100.0,
+  "backPressureMs": 6.0,
+  "queueMs": 0.0,
+  "pacerSleepMs": 0.0,
+  "endToEndMs": 30.0,
+  "stageSumMs": 31.0,
+  "overlapMs": 1.0,
+  "savedMs": 10.0,
+  "basis": "NVIDIA: the driver setting can reduce the render queue but cannot remove the CPU back pressure. Modelled as a queue of depth 0.",
+  "spansMs": [
+   {
+    "stage": "peripheral",
+    "startMs": 0.0,
+    "endMs": 1.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "sample",
+    "startMs": 1.5,
+    "endMs": 6.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "simulate",
+    "startMs": 6.5,
+    "endMs": 8.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "submit",
+    "startMs": 8.0,
+    "endMs": 10.0,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "driver",
+    "startMs": 9.5,
+    "endMs": 10.5,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "queue",
+    "startMs": 10.5,
+    "endMs": 16.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "render",
+    "startMs": 16.5,
+    "endMs": 26.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "scanout",
+    "startMs": 26.5,
+    "endMs": 28.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "photons",
+    "startMs": 28.5,
+    "endMs": 30.0,
+    "overlapMs": 0.0
+   }
+  ]
+ },
+ {
+  "id": "gpu-reflex",
+  "label": "GPU-bound, Reflex on",
+  "bottleneck": "gpu-bound",
+  "mode": "reflex",
+  "cpuMs": 4.0,
+  "cpuStageSumMs": 5.0,
+  "gpuMs": 10.0,
+  "framePeriodMs": 10.0,
+  "framesPerSecond": 100.0,
+  "backPressureMs": 0.0,
+  "queueMs": 0.0,
+  "pacerSleepMs": 6.0,
+  "endToEndMs": 23.5,
+  "stageSumMs": 25.0,
+  "overlapMs": 1.5,
+  "savedMs": 16.5,
+  "basis": "The trace: the SDK's sleep sits before the input sample, so nothing waits after it.",
+  "spansMs": [
+   {
+    "stage": "peripheral",
+    "startMs": 0.0,
+    "endMs": 1.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "sample",
+    "startMs": 1.5,
+    "endMs": 6.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "simulate",
+    "startMs": 6.5,
+    "endMs": 8.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "submit",
+    "startMs": 8.0,
+    "endMs": 10.0,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "driver",
+    "startMs": 9.5,
+    "endMs": 10.5,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "queue",
+    "startMs": 10.0,
+    "endMs": 10.0,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "render",
+    "startMs": 10.0,
+    "endMs": 20.0,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "scanout",
+    "startMs": 20.0,
+    "endMs": 22.0,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "photons",
+    "startMs": 22.0,
+    "endMs": 23.5,
+    "overlapMs": 0.0
+   }
+  ]
+ },
+ {
+  "id": "cpu-off",
+  "label": "CPU-bound, Reflex off",
+  "bottleneck": "cpu-bound",
+  "mode": "off",
+  "cpuMs": 7.0,
+  "cpuStageSumMs": 8.0,
+  "gpuMs": 4.0,
+  "framePeriodMs": 7.0,
+  "framesPerSecond": 142.85714285714286,
+  "backPressureMs": 0.0,
+  "queueMs": 0.0,
+  "pacerSleepMs": 0.0,
+  "endToEndMs": 19.0,
+  "stageSumMs": 20.5,
+  "overlapMs": 1.5,
+  "savedMs": 0.0,
+  "basis": "The CPU is the slower side, so the GPU waits for it and no queue forms.",
+  "spansMs": [
+   {
+    "stage": "peripheral",
+    "startMs": 0.0,
+    "endMs": 1.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "sample",
+    "startMs": 1.5,
+    "endMs": 5.0,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "simulate",
+    "startMs": 5.0,
+    "endMs": 9.0,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "submit",
+    "startMs": 8.5,
+    "endMs": 11.5,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "driver",
+    "startMs": 11.0,
+    "endMs": 12.0,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "queue",
+    "startMs": 11.5,
+    "endMs": 11.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "render",
+    "startMs": 11.5,
+    "endMs": 15.5,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "scanout",
+    "startMs": 15.5,
+    "endMs": 17.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "photons",
+    "startMs": 17.5,
+    "endMs": 19.0,
+    "overlapMs": 0.0
+   }
+  ]
+ },
+ {
+  "id": "cpu-reflex",
+  "label": "CPU-bound, Reflex on",
+  "bottleneck": "cpu-bound",
+  "mode": "reflex",
+  "cpuMs": 7.0,
+  "cpuStageSumMs": 8.0,
+  "gpuMs": 4.0,
+  "framePeriodMs": 7.0,
+  "framesPerSecond": 142.85714285714286,
+  "backPressureMs": 0.0,
+  "queueMs": 0.0,
+  "pacerSleepMs": 0.0,
+  "endToEndMs": 19.0,
+  "stageSumMs": 20.5,
+  "overlapMs": 1.5,
+  "savedMs": 0.0,
+  "basis": "Nothing to remove: the same timeline as Reflex off. NVIDIA: most effective when GPU bottlenecked.",
+  "spansMs": [
+   {
+    "stage": "peripheral",
+    "startMs": 0.0,
+    "endMs": 1.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "sample",
+    "startMs": 1.5,
+    "endMs": 5.0,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "simulate",
+    "startMs": 5.0,
+    "endMs": 9.0,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "submit",
+    "startMs": 8.5,
+    "endMs": 11.5,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "driver",
+    "startMs": 11.0,
+    "endMs": 12.0,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "queue",
+    "startMs": 11.5,
+    "endMs": 11.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "render",
+    "startMs": 11.5,
+    "endMs": 15.5,
+    "overlapMs": 0.5
+   },
+   {
+    "stage": "scanout",
+    "startMs": 15.5,
+    "endMs": 17.5,
+    "overlapMs": 0.0
+   },
+   {
+    "stage": "photons",
+    "startMs": 17.5,
+    "endMs": 19.0,
+    "overlapMs": 0.0
+   }
+  ]
+ }
+]

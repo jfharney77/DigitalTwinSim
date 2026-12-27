@@ -1,8 +1,8 @@
 # DCI-197 PowerEdge T360 twin: a one-socket tower that is Category 1 in every build Dell tested except the one with a 60 W NVIDIA A2, which takes the same Feature Rich chassis from 4.7 B to 7.5 B operating (631 times the sound power, Category 5), where capping the card's performance by up to 20 % buys back 1.6 B, and where the 700 W Titanium supply has no 120 V rating
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -142,3 +142,4 @@ half.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

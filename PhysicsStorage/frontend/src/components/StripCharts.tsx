@@ -100,7 +100,7 @@ export function StripCharts({
           { points: demand, color: "#8fa3bd", dashed: true },
         ]}
         yMin={0} yMax={iMax}
-        current={cur ? cur.iopsDeliveredK.toFixed(0) : "—"}
+        current={cur ? cur.iopsDeliveredK.toFixed(cur.littlesN != null && cur.iopsDeliveredK < 10 ? 2 : 0) : "—"}
       />
       <Chart
         title="capacity used" unit="%"

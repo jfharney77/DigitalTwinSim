@@ -11,6 +11,7 @@ import {
   joules,
   ledgerSegments,
   packGauge,
+  parityNote,
   saveStroke,
 } from "../controllerGlyphs";
 import type { LedgerKey } from "../controllerGlyphs";
@@ -206,6 +207,7 @@ export function ControllerView({
   const flashRegion = anatomy.regions.find((r) => r.kind === "flash");
   const gauge = state && energy && energyRegion ? packGauge(state, energy) : null;
   const saved = state ? saveStroke(state) : 0;
+  const parity = state ? parityNote(state) : null;
 
   return (
     <MapFrame map={a11yMap}>
@@ -392,6 +394,24 @@ export function ControllerView({
           </text>
         </g>
       )}
+      {parity &&
+        anatomy.regions
+          .filter((r) => r.kind === "drive")
+          .map((r) => (
+            <text
+              key={r.id}
+              className="parity-note"
+              x={rx(r) + r.w / 2}
+              y={ry(r) + r.h - 1.8}
+              textAnchor="middle"
+              fill={INK}
+              fontSize={1.5}
+              pointerEvents="none"
+              style={lookStyle(r.id)}
+            >
+              {parity}
+            </text>
+          ))}
       {gauge && state && energy && energyRegion && energyRegion.h >= 9 && (() => {
         // The pack as a joule gauge, 0 at the bottom to a new pack at the top.
         const e = energyRegion;

@@ -65,7 +65,12 @@ export type PowerOnPhase =
   | "fault"
   | "service"
   | "rejoin"
-  | "steady";
+  | "steady"
+  | "supply-fault"
+  | "supply-restored"
+  | "board-fault"
+  | "board-service"
+  | "board-restored";
 
 // What one sled is doing; each sled has its own value on every step.
 export type SledPhase = "off" | "standby" | "post" | "os" | "failed" | "removed";
@@ -82,6 +87,16 @@ export interface PowerOnState {
   plantWatts: number;
   powerWatts: number;
   fanPercent: number;
+  // Each sled's own request (0 when off or removed), the winner (lowest
+  // number on a tie) and the fan watts without it.
+  fanRequests: number[];
+  fanWinner: number | null;
+  fanWattsWithoutWinner: number;
+  // The four fans' draw now, and one supply's rating (both illustrative).
+  fanWatts: number;
+  supplyWatts: number;
+  // Wall draw as a percentage of one supply (illustrative rating).
+  supplyLoadPercent: number;
   psusOnline: number;
   bmcsUp: number;
   sledsInOs: number;
@@ -90,6 +105,16 @@ export interface PowerOnState {
   neighboursDisturbed: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Failure scenarios only; the default trace carries neither.
+  failedRegions?: string[];
+  serversDownForOneRepair?: number;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
+  serversDownForOneRepair: number;
 }
 
 export interface PowerOnResponse {

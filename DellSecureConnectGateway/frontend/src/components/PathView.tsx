@@ -88,6 +88,8 @@ export function PathView({
   onHover,
   camera: tourCamera,
   regionLook,
+  gatewayDown = false,
+  alertLost = false,
 }: {
   anatomy: GatewayMap;
   active?: Set<string>;
@@ -101,6 +103,10 @@ export function PathView({
   // added here) and a per-region look for the layer peel.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // The gateway-restart scenario: the gateway is drawn greyed, and a lost
+  // alert is crossed out where it stops, inside the firewall.
+  gatewayDown?: boolean;
+  alertLost?: boolean;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -155,7 +161,11 @@ export function PathView({
         strokeWidth={0.6}
       />
       {tileBoxes(anatomy.regions).map(([tile, b]) => (
-        <g key={tile} className="tile-outline">
+        <g
+          key={tile}
+          className="tile-outline"
+          opacity={gatewayDown && tile === "gateway" ? 0.45 : undefined}
+        >
           <rect
             x={b.x0 + MARGIN - TILE_PAD}
             y={b.y0 + MARGIN - TILE_PAD}
@@ -174,7 +184,9 @@ export function PathView({
             fontSize={1.2}
             letterSpacing={0.2}
           >
-            {ZONE_LABEL[tile] ?? tile.toUpperCase()}
+            {gatewayDown && tile === "gateway"
+              ? "GATEWAY · RESTARTING"
+              : (ZONE_LABEL[tile] ?? tile.toUpperCase())}
           </text>
         </g>
       ))}
@@ -207,7 +219,9 @@ export function PathView({
                     opacity: look.opacity,
                     transform: `translate(${look.dx}px, ${look.dy}px)`,
                   }
-                : undefined
+                : gatewayDown && r.zone === "gateway"
+                  ? { opacity: 0.3, filter: "grayscale(1)" }
+                  : undefined
             }
           >
             <rect
@@ -296,6 +310,38 @@ export function PathView({
           );
         })}
       </g>
+      {alertLost &&
+        anatomy.flows
+          .filter((f) => f.id === "alert-in")
+          .map((f) => {
+            const s = byId.get(f.source);
+            const t = byId.get(f.target);
+            if (!s || !t) return null;
+            const l = flowLine(s, t);
+            const x = l.x2 + MARGIN;
+            const y = l.y2 + MARGIN;
+            return (
+              <g key="alert-lost" className="alert-lost" pointerEvents="none">
+                <path
+                  d={`M ${x - 1.3} ${y - 1.3} L ${x + 1.3} ${y + 1.3} M ${x + 1.3} ${y - 1.3} L ${x - 1.3} ${y + 1.3}`}
+                  stroke="#ff6b6b"
+                  strokeWidth={0.6}
+                />
+                <text
+                  x={x}
+                  y={y - 2}
+                  textAnchor="middle"
+                  fill="#ff9c9c"
+                  fontSize={1.4}
+                  paintOrder="stroke"
+                  stroke="#0d1420"
+                  strokeWidth={0.5}
+                >
+                  alert lost
+                </text>
+              </g>
+            );
+          })}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         LEFT — the customer: opens every connection
       </text>

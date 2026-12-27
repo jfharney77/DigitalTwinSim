@@ -1,0 +1,5 @@
+/* Provisioning over a bad WAN (WanPanel.tsx). The controls and table reuse the
+   availability panel's classes; only the numeric columns differ. */
+.wan-table th:not(:first-child),
+.wan-table td:not(:first-child) { text-align: right; }
+.wan-table { max-width: 640px; }

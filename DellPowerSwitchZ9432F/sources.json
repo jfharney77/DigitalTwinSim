@@ -1,0 +1,94 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/networking-z9432f-on",
+  "label": "Dell — PowerSwitch Z9432F-ON product page, US (read 2026-12-18): 1RU fixed ports, up to 5.2 Bpps, 100-240 VAC, 0-45 °C, Contact Sales",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "High-performance, high-density open networking 400GbE multi rate aggregation switch",
+   "1RU Fixed ports",
+   "Up to 5.2 Bpps",
+   "100 - 240 VAC 50/60 Hz",
+   "0 to 45 °C operating",
+   "no price listed (Contact Sales)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/cty/sf/networking-data-center-switches",
+  "label": "Dell — data-centre switches comparison page, US (read 2026-12-18): 32 x 400 GbE QSFP56-DD + 2 x 10 GbE SFP+, Trident4-X11, 12.8 Tbps, 5.2 Bpps, 132 MB",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "32x 400 GbE QSFP56-DD, 2x 10 GbE SFP+",
+   "Broadcom Trident4-X11",
+   "switch capacity 12.8 Tbps",
+   "forwarding capacity 5.2 Bpps",
+   "132 MB buffer",
+   "the row prints no latency figure",
+   "links the spec sheet at delltechnologies.com"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/networking-z-series",
+  "label": "Dell — PowerSwitch Z-series page, US (read 2026-12-18): Z9432F-ON 1RU, up to 5.2 Bpps, Enterprise SONiC and SmartFabric OS10",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Z9432F-ON: 1RU Fixed ports",
+   "Z9432F-ON: up to 5.2 Bpps",
+   "Enterprise SONiC Distribution by Dell Technologies",
+   "Dell SmartFabric OS10 with SmartFabric Services (Z9664F-ON & Z9432F-ON only)",
+   "0 to 45 °C operating",
+   "Z9432F-ON 5 to 90% RH non-condensing",
+   "Contact Sales"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ca/shop/ipovw/networking-z-series",
+  "label": "Dell — PowerSwitch Z-series page, Canada (read 2026-12-18): the same figures as the US page",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Z9432F-ON: 1RU Fixed ports",
+   "Z9432F-ON: up to 5.2 Bpps"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/resources/en-us/asset/data-sheets/products/networking/dell-emc-powerswitch-z9432f-spec-sheet.pdf",
+  "label": "Dell — PowerSwitch Z9432F-ON spec sheet (refused 403 on 2026-12-18; its optics ceilings, watts, supplies and fans are quoted from DCI-387, not re-read)",
+  "publisher": "Dell Technologies (delltechnologies.com)",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/product-details/en-us/product/networking-z9432f-on/overview",
+  "label": "Dell — Z9432F-ON support documents, installation guide (refused 403 on 2026-12-18; the reverse-airflow sentence is quoted from DCI-387, not re-read)",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

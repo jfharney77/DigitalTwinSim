@@ -1,0 +1,331 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-poweredge-servers/poweredge-r7715-rack-server/spd/poweredge-r7715/pe_r7715_tm_vi_vp_sb",
+  "label": "Dell US product page: PowerEdge R7715 Rack Server (configurator)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Starting at $11,899.01, with Add to Cart",
+   "18 AMD EPYC 9005 processors, each with base clock, cores/threads, cache, TDP and price difference (9015 8C 125 W selected; 9845 160C 390 W +$6,310.35)",
+   "Processor thermal configuration: 'Heatsink for 1 CPU Configuration (CPU less than or equal to 240W)' (selected) or 'Liquid Cooling' (+$851.96); no other heat sink listed",
+   "6400 MT/s RDIMMs at 16, 32, 64, 96 and 128 GB",
+   "Fans: 2U High Performance Silver (selected), Gold (+$65.05), Platinum (+$105.71)",
+   "Power supplies 800, 1,100, 1,400 (-48 V DC), 1,500, 2,400 and 3,200 W",
+   "16 chassis from 2 NVMe to 40 E3.S NVMe drives, and 12 x 3.5-inch; chassis with up to 40 E3.S +$481.41",
+   "Riser Configs 2 (selected), 3, 5 (6 x16 FH Gen5, +$396.47), 7, 8 and 8 for liquid cooling"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series.html",
+  "label": "AMD EPYC 9005 series family page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "The family page the eighteen per-processor pages hang from; no figure is taken from it"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9015.html",
+  "label": "AMD EPYC 9015 product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "8 cores, default TDP 125 W, base clock 3.6 GHz, L3 64 MB (agrees with Dell's page)",
+   "All-core boost speed 3.95 GHz; maximum boost up to 4.1 GHz; 1kU pricing 527 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9115.html",
+  "label": "AMD EPYC 9115 product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "16 cores, default TDP 125 W, base clock 2.6 GHz, L3 64 MB (agrees with Dell's page)",
+   "All-core boost speed 3.3 GHz; maximum boost up to 4.1 GHz; 1kU pricing 726 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9135.html",
+  "label": "AMD EPYC 9135 product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "16 cores, default TDP 200 W, base clock 3.65 GHz, L3 64 MB (agrees with Dell's page)",
+   "All-core boost speed 4.25 GHz; maximum boost up to 4.3 GHz; 1kU pricing 1214 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9175f.html",
+  "label": "AMD EPYC 9175F product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "16 cores, default TDP 320 W, base clock 4.2 GHz, L3 512 MB (agrees with Dell's page)",
+   "All-core boost speed 4.55 GHz; maximum boost up to 5 GHz; 1kU pricing 3703 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9255.html",
+  "label": "AMD EPYC 9255 product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "24 cores, default TDP 200 W, base clock 3.2 GHz, L3 128 MB (agrees with Dell's page)",
+   "All-core boost speed 4 GHz; maximum boost up to 4.3 GHz; 1kU pricing 2495 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9275f.html",
+  "label": "AMD EPYC 9275F product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "24 cores, default TDP 320 W, base clock 4.1 GHz, L3 256 MB (agrees with Dell's page)",
+   "All-core boost speed 4.5 GHz; maximum boost up to 4.8 GHz; 1kU pricing 3439 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9335.html",
+  "label": "AMD EPYC 9335 product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "32 cores, default TDP 210 W, base clock 3 GHz, L3 128 MB (agrees with Dell's page)",
+   "All-core boost speed 4 GHz; maximum boost up to 4.4 GHz; 1kU pricing 3178 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9355p.html",
+  "label": "AMD EPYC 9355P product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "32 cores, default TDP 280 W, base clock 3.55 GHz, L3 256 MB (agrees with Dell's page)",
+   "All-core boost speed 4.2 GHz; maximum boost up to 4.4 GHz; 1kU pricing 2598 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9375f.html",
+  "label": "AMD EPYC 9375F product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "32 cores, default TDP 320 W, base clock 3.8 GHz, L3 256 MB (agrees with Dell's page)",
+   "All-core boost speed 4.4 GHz; maximum boost up to 4.8 GHz; 1kU pricing 4753 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9455.html",
+  "label": "AMD EPYC 9455 product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "48 cores, default TDP 300 W, base clock 3.15 GHz, L3 256 MB (agrees with Dell's page)",
+   "All-core boost speed 4.1 GHz; maximum boost up to 4.4 GHz; 1kU pricing 4959 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9475f.html",
+  "label": "AMD EPYC 9475F product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "48 cores, default TDP 400 W, base clock 3.65 GHz, L3 256 MB (agrees with Dell's page)",
+   "All-core boost speed 4.4 GHz; maximum boost up to 4.8 GHz; 1kU pricing 6539 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9535.html",
+  "label": "AMD EPYC 9535 product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "64 cores, default TDP 300 W, base clock 2.4 GHz, L3 256 MB (agrees with Dell's page)",
+   "All-core boost speed 3.5 GHz; maximum boost up to 4.3 GHz; 1kU pricing 7439 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9555p.html",
+  "label": "AMD EPYC 9555P product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "64 cores, default TDP 360 W, base clock 3.2 GHz, L3 256 MB (agrees with Dell's page)",
+   "All-core boost speed 4.2 GHz; maximum boost up to 4.4 GHz; 1kU pricing 6130 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9575f.html",
+  "label": "AMD EPYC 9575F product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "64 cores, default TDP 400 W, base clock 3.3 GHz, L3 256 MB (agrees with Dell's page)",
+   "All-core boost speed 4.5 GHz; maximum boost up to 5 GHz; 1kU pricing 9238 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9655p.html",
+  "label": "AMD EPYC 9655P product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "96 cores, default TDP 400 W, base clock 2.6 GHz, L3 384 MB (agrees with Dell's page)",
+   "All-core boost speed 4.1 GHz; maximum boost up to 4.5 GHz; 1kU pricing 7958 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9745.html",
+  "label": "AMD EPYC 9745 product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "128 cores, default TDP 400 W, base clock 2.4 GHz, L3 256 MB (agrees with Dell's page)",
+   "All-core boost speed 3.45 GHz; maximum boost up to 3.7 GHz; 1kU pricing 10588 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9825.html",
+  "label": "AMD EPYC 9825 product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "144 cores, default TDP 390 W, base clock 2.2 GHz, L3 384 MB (agrees with Dell's page)",
+   "All-core boost speed 3.3 GHz; maximum boost up to 3.7 GHz; 1kU pricing 11053 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9845.html",
+  "label": "AMD EPYC 9845 product page",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "160 cores, default TDP 390 W, base clock 2.1 GHz, L3 320 MB (agrees with Dell's page)",
+   "All-core boost speed 3.25 GHz; maximum boost up to 3.7 GHz; 1kU pricing 11411 USD; launch date 10/10/2024",
+   "AMD's footnote EPYC-21: all-core boost is the average frequency of all cores 'while utilizing a low activity workload'"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7715/per7715_ism_pub",
+  "label": "PowerEdge R7715 Installation and Service Manual",
+  "publisher": "dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "HTTP 403 to an automated reader on 2026-12-19. The 24 DIMM slots are quoted from the catalog item's reading of 2026-12-15, not re-read"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r7715-technical-guide.pdf",
+  "label": "PowerEdge R7715 Technical Guide (thermal restriction matrix)",
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "HTTP 403 on 2026-12-19 (en-us and four other regions). No figure is taken from it: which processor needs which heat sink and fan tier is not in this twin"
+  ],
+  "citedIn": [
+   "backend/app/menu.py"
+  ]
+ }
+]

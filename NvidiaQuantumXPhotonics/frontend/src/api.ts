@@ -2,9 +2,11 @@ import { getLevel } from "./level";
 import type {
   Counterfactual,
   CatalogCategory,
+  DiagnosisResponse,
   SwitchAnatomy,
   LightpathResponse,
   ResiliencyResponse,
+  RingLockResponse,
   Scenario,
   UseCase,
 } from "./types";
@@ -28,8 +30,14 @@ export async function fetchAnatomy(): Promise<SwitchAnatomy> {
 
 // The happy path is requested with no scenario parameter, so its URL is what
 // it was before scenarios existed.
-export async function fetchLightpath(scenario = "healthy"): Promise<LightpathResponse> {
-  const q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+// `cause` is the one-port-dark scenario's; the default cause sends none.
+export async function fetchLightpath(
+  scenario = "healthy",
+  cause = "",
+): Promise<LightpathResponse> {
+  const q =
+    (scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`) +
+    (cause ? `&cause=${encodeURIComponent(cause)}` : "");
   const r = await apiFetch(url("/lightpath") + q);
   if (!r.ok) throw new Error(`lightpath ${r.status}`);
   return r.json();
@@ -38,6 +46,12 @@ export async function fetchLightpath(scenario = "healthy"): Promise<LightpathRes
 export async function fetchScenarios(): Promise<Scenario[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchDiagnosis(): Promise<DiagnosisResponse> {
+  const r = await apiFetch(url("/diagnosis"));
+  if (!r.ok) throw new Error(`diagnosis ${r.status}`);
   return r.json();
 }
 
@@ -68,5 +82,11 @@ export async function fetchCounterfactual(): Promise<Counterfactual> {
 export async function fetchResiliency(): Promise<ResiliencyResponse> {
   const r = await apiFetch(url("/resiliency"));
   if (!r.ok) throw new Error(`resiliency ${r.status}`);
+  return r.json();
+}
+
+export async function fetchRingLock(): Promise<RingLockResponse> {
+  const r = await apiFetch(url("/ring-lock"));
+  if (!r.ok) throw new Error(`ring-lock ${r.status}`);
   return r.json();
 }

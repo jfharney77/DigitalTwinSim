@@ -17,6 +17,7 @@ from app.models import Dataset, Scenario, Schedule, SimEvent
 from app.presets import (
     BRANCH,
     DATACENTER,
+    DATASET_PRESETS,
     GUIDED_SCENARIOS,
     HIGH_CHURN_DB,
     THIRTY_FULLS,
@@ -773,3 +774,65 @@ def test_an_undisturbed_estate_never_logs_a_capacity_notice():
     assert summary.capacity_notice_day == -1
     assert not any("Capacity notice" in e.message for e in log)
     assert all(st.capacity_trend_tb == 0 and not st.capacity_noticed for st in trace)
+
+
+# --- Restore (TI-091) --------------------------------------------------------
+
+def _restore_run(appliance="dd3410", days=90, events=()):
+    trace, _log, summary = simulate(Scenario(
+        appliance=appliance,
+        dataset=Dataset(full_tb=20, daily_change_pct=3, entropy_pct=30),
+        schedule=Schedule(retention_days=90),
+        duration_days=days,
+        events=list(events),
+    ))
+    return trace, summary
+
+
+def test_an_aging_chain_never_restores_faster():
+    for appliance in ("dd3410", "dd6410", "dd9910", "dd-all-flash"):
+        trace, summary = _restore_run(appliance)
+        hours = [s.restore_hours for s in trace[2:]]
+        assert hours == sorted(hours), appliance
+        assert summary.worst_restore_hours == max(s.restore_hours for s in trace)
+
+
+def test_the_entry_appliance_restores_far_slower_after_three_months():
+    trace, _ = _restore_run()
+    assert trace[0].restore_gbps == trace[0].restore_hours == 0
+    assert trace[1].restore_gbps == pytest.approx(2.8, abs=0.1)
+    assert trace[90].restore_gbps == pytest.approx(1.1, abs=0.1)
+    assert trace[1].restore_hours == pytest.approx(2.0, abs=0.1)
+    assert trace[90].restore_hours == pytest.approx(5.0, abs=0.1)
+
+
+def test_restore_hours_are_the_backup_over_the_restore_rate():
+    trace, _ = _restore_run()
+    for s in trace[1:]:
+        want = s.todays_logical_tb * 1e12 / (s.restore_gbps * 1e9) / 3600
+        assert s.restore_hours == pytest.approx(want, rel=1e-3)
+
+
+def test_a_rebaseline_resets_the_restore_speed():
+    trace, _ = _restore_run(events=[
+        SimEvent(at_day=40, action="enable-host-encryption"),
+        SimEvent(at_day=45, action="disable-host-encryption"),
+    ], days=60)
+    assert trace[39].restore_gbps < 0.6 * trace[1].restore_gbps
+    assert trace[45].chain_depth == 0
+    assert trace[45].restore_gbps == pytest.approx(trace[1].restore_gbps, rel=0.05)
+
+
+def test_flash_restores_at_the_appliance_ceiling_in_every_shipped_run():
+    runs = [Scenario(appliance="dd-all-flash")] + [
+        g.scenario.model_copy(update={"appliance": "dd-all-flash"})
+        for g in GUIDED_SCENARIOS
+    ] + [
+        Scenario(appliance="dd-all-flash", dataset=p.dataset, schedule=p.schedule)
+        for p in DATASET_PRESETS
+    ]
+    for scenario in runs:
+        trace, _log, _summary = simulate(scenario)
+        for s in trace[1:]:
+            assert s.restore_gbps == s.cpu_ceiling_gbps, s.day
+

@@ -1,8 +1,8 @@
 # DCI-193 How much dirty cache PowerMax's standby battery can still save: a constant-power discharge model of each director's SPS, where the battery runs out of voltage long before it runs out of charge, the safe write-pending limit falls from about 1,080 GB new to 410 GB after five warm years, the "Wh divided by W" estimate overstates an old warm battery by 2.1 times, and mirrored cache is only as independent as the two batteries' ages
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-10
 
@@ -253,3 +253,4 @@ several hundred thousand tokens of derivation and checking.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

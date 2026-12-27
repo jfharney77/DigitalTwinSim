@@ -140,6 +140,7 @@ def _counters(
     versions: int,
     primary: str = "",
     pair: bool = False,
+    leaf_b_version: int = 1,
 ) -> dict:
     """Every counter of one step, derived from which leaves are up and which
     are forwarding. ``formed`` is whether the servers' bonds have negotiated."""
@@ -153,6 +154,8 @@ def _counters(
         primary_leaf=primary,
         pair_formed=pair,
         versions_in_domain=versions,
+        # The image installed on each leaf: 1 is the old one, 2 the upgrade.
+        leaf_versions={LEAF_A: 1, LEAF_B: leaf_b_version},
         bond_members_up=members,
         bonds_up=(SERVERS - down) if formed else 0,
         bonds_down=down,
@@ -719,7 +722,7 @@ def simulate() -> list[FabricState]:
             elapsed_seconds=t_rejoined,
             cycle_cost=2,
             **_counters(up=LEAVES, forwarding=(LEAF_A,), formed=True, versions=2,
-                        primary=LEAF_A, pair=True),
+                        primary=LEAF_A, pair=True, leaf_b_version=2),
         ),
         FabricState(
             step=10,
@@ -777,7 +780,7 @@ def simulate() -> list[FabricState]:
             elapsed_seconds=t_restored,
             cycle_cost=4,
             **_counters(up=LEAVES, forwarding=(LEAF_A,), formed=True, versions=2,
-                        primary=LEAF_A, pair=True),
+                        primary=LEAF_A, pair=True, leaf_b_version=2),
         ),
         FabricState(
             step=11,
@@ -829,7 +832,7 @@ def simulate() -> list[FabricState]:
             elapsed_seconds=t_restored + 5,
             cycle_cost=1,
             **_counters(up=LEAVES, forwarding=LEAVES, formed=True, versions=2,
-                        primary=LEAF_A, pair=True),
+                        primary=LEAF_A, pair=True, leaf_b_version=2),
         ),
         FabricState(
             step=12,
@@ -886,6 +889,6 @@ def simulate() -> list[FabricState]:
             elapsed_seconds=t_restored + 120,
             cycle_cost=1,
             **_counters(up=LEAVES, forwarding=LEAVES, formed=True, versions=2,
-                        primary=LEAF_A, pair=True),
+                        primary=LEAF_A, pair=True, leaf_b_version=2),
         ),
     ]

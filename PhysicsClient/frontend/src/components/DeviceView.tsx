@@ -88,7 +88,10 @@ export function DeviceView({
   xray = "schematic",
   power,
   capMode = "surface",
+  dustPct = 0,
 }: {
+  /** Airflow lost to dust (TI-031): hatches the cooling zones. */
+  dustPct?: number;
   /** What the skin cap is compared with (DCI-105): the surface, or what the hand feels. */
   capMode?: SkinCapMode;
   anatomy: DeviceMap;
@@ -166,6 +169,13 @@ export function DeviceView({
       aria-label={`${anatomy.name} thermal map`}
       onClick={() => onSelect?.(null)}
     >
+      {dustPct > 0 && (
+        <defs>
+          <pattern id="dust-hatch" width={1.2} height={1.2} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1={0.3} y1={0} x2={0.3} y2={1.2} stroke="#d9c7a3" strokeWidth={0.45} />
+          </pattern>
+        </defs>
+      )}
       <rect
         x={0.5} y={0.5} width={W - 1} height={H - 1} rx={1.5}
         fill="#0d1420" stroke="#1f2935" strokeWidth={0.6}
@@ -233,6 +243,16 @@ export function DeviceView({
               strokeWidth={isSel ? 0.6 : skinHot ? 0.5 : 0.3}
               strokeDasharray={skinHot ? "1.2 0.8" : undefined}
             />
+            {dustPct > 0 && r.kind === "cooling" && (
+              <rect
+                className="dust-hatch"
+                x={rx(r)} y={ry(r)} width={r.w} height={r.h} rx={0.8}
+                fill="url(#dust-hatch)"
+                opacity={Math.min(0.75, 0.25 + dustPct / 100)}
+              >
+                <title>{`Dust: ${dustPct}% of the airflow lost`}</title>
+              </rect>
+            )}
             {showLabel && !showVLabel && (
               <text
                 x={rx(r) + r.w / 2}

@@ -3,8 +3,11 @@ import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import {
   BASELINE_TRACE,
+  DIAGNOSTICS_TRACE,
+  ENDURANCE_TRACE,
   fetchAnatomy,
   fetchCatalog,
+  fetchCoverage,
   fetchDefaultProfile,
   fetchScenarios,
   fetchTour,
@@ -15,6 +18,7 @@ import { AnatomyView } from "./components/AnatomyView";
 import { UseCasePage } from "./components/UseCasePage";
 import { PowerPathView } from "./components/PowerPathView";
 import { PowerControls } from "./components/PowerControls";
+import { BrickCoverage } from "./components/BrickCoverage";
 import { PowerCounters } from "./components/PowerCounters";
 import { Legend } from "./components/Legend";
 import { DiagnosticReadout } from "./components/DiagnosticReadout";
@@ -26,8 +30,11 @@ import { fetchExplains, fetchLabs, labFromHash } from "./labs";
 import type { Explain, Lab } from "./labs";
 import { useLevel } from "./level";
 import type {
+  AdapterOption,
   Anatomy,
+  HybridRow,
   LaptopProfile,
+  ProfileCoverage,
   PowerPhase,
   PowerState,
   Scenario,
@@ -75,17 +82,28 @@ function tourStepFromHash(): string | null {
 
 // The sim page's hash is a small key=value list:
 //   #step=N · #phase=<name> · #scenario=<id> · #scenario=<id>&phase=<name>
+//   #profile=<id> opens the plug-in trace on that machine and its default adapter
 // All of them fall through pageFromHash() and land on the sim page.
 function hashParams(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const part of window.location.hash.replace(/^#/, "").split("&")) {
-    const m = part.match(/^(step|phase|scenario)=([a-z0-9_-]+)$/i);
+    const m = part.match(/^(step|phase|scenario|profile)=([a-z0-9_-]+)$/i);
     if (m) out[m[1]] = m[2];
   }
   return out;
 }
 
-const TRACE_IDS = [BASELINE_TRACE, "charge-taper-diagnostics"];
+const TRACE_IDS = [BASELINE_TRACE, DIAGNOSTICS_TRACE, ENDURANCE_TRACE];
+
+// The hybrid-endurance trace is a fixed script; the controls show its inputs.
+// Must match PROFILE_ID .. WORKLOAD in backend/app/endurance.py.
+const ENDURANCE_SCENARIO: Scenario = {
+  profileId: "m18-r2",
+  adapterId: "barrel-280",
+  startBatteryPct: 40,
+  thermalMode: "performance",
+  workload: "fullLoad",
+};
 
 function traceFromHash(): string {
   const s = hashParams().scenario;
@@ -180,12 +198,18 @@ export function App() {
   const [thermalMode, setThermalMode] = useState<ThermalMode>("balanced");
   const [workload, setWorkload] = useState<WorkloadKind>("gaming");
 
+  // Which adapter covers each machine (leveled note, level-free numbers).
+  const [coverage, setCoverage] = useState<ProfileCoverage[]>([]);
+
   // --- Trace playback ---
   const [trace, setTrace] = useState<PowerState[]>([]);
   const traceRef = useRef<PowerState[]>([]);
   const stopRef = useRef<() => void>(() => {});
   const [summary, setSummary] = useState<Summary | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
+  const [hybridTable, setHybridTable] = useState<HybridRow[]>([]);
+  // The adapter the loaded trace ran on: what the budget gauge is drawn for.
+  const [traceAdapter, setTraceAdapter] = useState<AdapterOption | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -235,14 +259,27 @@ export function App() {
   const liveTrace = page === "tour" ? BASELINE_TRACE : traceId;
 
   // Load the catalog once; start on the backend's default profile.
+  // A superseded load is dropped (StrictMode mounts twice in development): a
+  // late second answer would otherwise put the default machine back over a
+  // lab's or a fixed script's inputs.
   useEffect(() => {
+    let cancelled = false;
     Promise.all([fetchCatalog(), fetchDefaultProfile()])
       .then(([list, def]) => {
+        if (cancelled) return;
         setProfiles(list);
-        setProfileId(def.id);
-        setAdapterId(def.defaultAdapterId);
+        // #profile=<id> starts on that machine in place of the default.
+        const asked = list.find((p) => p.id === hashParams().profile);
+        const first = asked ?? def;
+        setProfileId(first.id);
+        setAdapterId(first.defaultAdapterId);
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => {
+        if (!cancelled) setError(String(e));
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Refetch the trace whenever the scenario changes; reset the cursor. The
@@ -258,6 +295,8 @@ export function App() {
         if (cancelled) return;
         setTrace(resp.trace);
         setViz(resp.viz ?? null);
+        setHybridTable(resp.hybridTable ?? []);
+        setTraceAdapter(resp.adapter);
         traceRef.current = resp.trace;
         setSummary(resp.summary);
         setTraceInfo(resp.traceScenario ?? null);
@@ -291,6 +330,12 @@ export function App() {
     fetchScenarios()
       .then(setScenarios)
       .catch(() => setScenarios([])); // no picker; the plug-in trace still plays
+  }, [level]);
+
+  useEffect(() => {
+    fetchCoverage()
+      .then(setCoverage)
+      .catch(() => setCoverage([])); // no read-out; the trace still plays
   }, [level]);
 
   // Labs and the equations their criteria cite are leveled prose.
@@ -383,6 +428,16 @@ export function App() {
     setWorkload(TOUR_SCENARIO.workload);
   }, [page, profiles]);
 
+  // The endurance script's inputs load into the controls, as a lab's start does.
+  useEffect(() => {
+    if (page !== "sim" || traceId !== ENDURANCE_TRACE || profiles.length === 0) return;
+    setProfileId(ENDURANCE_SCENARIO.profileId);
+    setAdapterId(ENDURANCE_SCENARIO.adapterId);
+    setStartBatteryPct(ENDURANCE_SCENARIO.startBatteryPct);
+    setThermalMode(ENDURANCE_SCENARIO.thermalMode);
+    setWorkload(ENDURANCE_SCENARIO.workload);
+  }, [page, traceId, profiles]);
+
   const state = trace[cursor] ?? null;
   const selectedRegion =
     tourAnatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -433,9 +488,15 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
 
-  const failure = page === "sim" && traceId !== BASELINE_TRACE;
+  const failure = page === "sim" && traceId === DIAGNOSTICS_TRACE;
+  const endurance = page === "sim" && traceId === ENDURANCE_TRACE;
   const profile = profiles.find((p) => p.id === profileId) ?? null;
   const adapters = profile?.adapters ?? [];
+  // The adapter read-out, for a machine whose adapter is the question.
+  const brickCoverage =
+    !failure && !endurance && profile?.family === "Aurora"
+      ? coverage.find((c) => c.profileId === profileId) ?? null
+      : null;
 
   // Switching machines also switches to that machine's default adapter, so a
   // stale adapter id never rides along into the next simulate call.
@@ -582,7 +643,9 @@ export function App() {
             <h2>
               {failure
                 ? "It stopped charging at 80%"
-                : "What happens when you plug it in"}
+                : endurance
+                  ? "How long the battery can keep helping"
+                  : "What happens when you plug it in"}
             </h2>
             {failure && (
               <p>
@@ -590,7 +653,16 @@ export function App() {
                   "One complaint, four causes, and the readouts that tell them apart."}
               </p>
             )}
-            <p hidden={failure}>
+            {endurance && (
+              <>
+                <p>
+                  {traceInfo?.summary ??
+                    "Full load held on the 280 W adapter until the pack reaches 20%."}
+                </p>
+                {traceInfo?.illustrative && <p className="mini">{traceInfo.illustrative}</p>}
+              </>
+            )}
+            <p hidden={failure || endurance}>
               A 280 W gaming laptop never just "takes power". The adapter must
               first prove what it is over a 1-Wire ID pin, the EC (embedded
               controller) sets a power budget from that answer, the charger IC
@@ -626,7 +698,11 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              <PowerPathView state={state} />
+              <PowerPathView
+                state={state}
+                adapter={failure ? null : traceAdapter}
+                machine={profile?.family === "Aurora" ? profile.name : undefined}
+              />
               {failure && state && <DiagnosticReadout state={state} info={traceInfo} />}
               {viz && (
                 <TraceViz
@@ -641,9 +717,13 @@ export function App() {
               )}
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step; lit
-                lines carry power, labelled with live wattage. The full tour of
-                the real hardware lives under Inside the m18.
+                lines carry power, labelled with live wattage
+                {failure
+                  ? ". "
+                  : " and drawn as wide as their watts. The bar under the adapter is its budget: filled to what the laptop draws, with anything the battery adds past its end. "}
+                The full tour of the real hardware lives under Inside the m18.
               </div>
+              {brickCoverage && <BrickCoverage coverage={brickCoverage} />}
             </div>
           </div>
 
@@ -680,8 +760,10 @@ export function App() {
               heroLabel={failure ? traceInfo?.heroLabel ?? null : null}
               stepIndex={cursor}
               stepCount={trace.length}
+              hybridTable={hybridTable}
+              startBatteryPct={startBatteryPct}
             />
-            <Legend failure={failure} />
+            <Legend failure={failure} budget={!failure && state?.budgetW != null} />
           </aside>
         </>
       )}

@@ -12,8 +12,8 @@
       "hash": "#scenario=noisy-neighbor",
       "name": "scenario-noisy-neighbor",
       "svg": true,
-      "visible": [".scenario-list button.active", ".scenario-narration", ".scenario-question", ".sled-list .sled-row", ".sled-picker button"],
-      "text": ["The noisy neighbor, thermally", "hottest sled", "sled 8"],
+      "visible": [".scenario-list button.active", ".scenario-narration", ".scenario-question", ".sled-list .sled-row", ".sled-row:has-text('sled 8')", ".sled-picker button"],
+      "text": ["The noisy neighbor, thermally", "hottest sled"],
       "play": { "click": "button:text-is('×60')", "watch": "header .sub", "times": 1 }
     },
     {
@@ -63,6 +63,22 @@
       "visible": [".scenario-list button.active", ".fan-ribbons polygon.fan-ribbon[data-slot='1']", ".fan-ribbons polygon.fan-ribbon[data-slot='2']", ".fan-ribbons line.fan-ribbon[data-slot='8']", ".fan-ribbons[data-bill-mode='need']", ".need-tick[data-need='92']", ".need-tick[data-need='20']", ".rpm-tick[data-rpm='92']", ".psu-load-bar[data-load='18.1']", ".psu-spark-dot[data-load='18.1']"],
       "text": ["The noisy neighbour's bill", "157 W", "18 % · η 89.6", "now 18 % · η 89.6 %"],
       "play": { "click": ".fan-bill-toggle button:text-is('By sled power')", "watch": ".fan-bill-note", "times": 1 }
+    },
+    {
+      "hash": "#scenario=pulled-without-a-blank&t=599",
+      "name": "scenario-open-bay",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".scenario-narration", "rect.open-bay[data-bypass='26.3']", ".bypass-note", ".bay-actions button"],
+      "text": ["A sled pulled, no blank", "Bay 4 · open", "26 %", "lost through open bays", "publishes no airflow figure"],
+      "play": { "click": ".sled-picker button:text-is('4')", "watch": ".bay-actions", "times": 1 }
+    },
+    {
+      "hash": "#scenario=pulled-without-a-blank&t=900",
+      "name": "scenario-blank-fitted",
+      "svg": true,
+      "visible": ["rect.blank-bay", ".bay-actions button"],
+      "text": ["Bay 4 · blank", "Pull sled 1, no blank"],
+      "play": { "click": ".sled-picker button:text-is('4')", "watch": ".bay-actions", "times": 1 }
     },
     {
       "hash": "#labs",

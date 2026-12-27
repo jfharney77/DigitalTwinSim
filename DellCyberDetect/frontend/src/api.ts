@@ -28,9 +28,11 @@ export async function fetchAnatomy(): Promise<DetectAnatomy> {
 // exactly as it always was; a failure scenario adds ?scenario=.
 export async function fetchDetect(
   scenario: string = "baseline",
+  locked: boolean = false,
 ): Promise<DetectResponse> {
   const q =
-    scenario === "baseline" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+    (scenario === "baseline" ? "" : `&scenario=${encodeURIComponent(scenario)}`) +
+    (locked ? "&locked=true" : "");
   const r = await apiFetch(url("/detect") + q);
   if (!r.ok) throw new Error(`detect ${r.status}`);
   return r.json();

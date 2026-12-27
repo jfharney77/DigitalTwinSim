@@ -34,6 +34,23 @@ Five personalities, each pinned by tests:
 The automation gap lives in the constants table itself
 (`test_the_automation_gap_is_an_order_of_magnitude_in_the_table`).
 
+## Faults belong to a site (TI-077)
+
+Every fault strikes one site, rotating around the fleet. Headroom, tolerance,
+capacity and exposure are judged at that site, so a spare node in one store
+cannot take another store's VMs, and two faults in two 2-node sites are two
+failovers. With more than one site, **outage minutes and exposure days are per
+average site** (a site that is down counts its 1/sites share), availability is
+1 minus those minutes over the elapsed minutes, and each tick carries
+`exposedSites`. A one-site fleet's trace is unchanged.
+
+Across sites the weekly 120-minute capacity charge applies only when demand is
+above installed capacity; a fault's shortfall is charged once, on the day it
+lands. A one-site fleet keeps the older rule (demand above healthy capacity).
+Two recorded findings are still open and kept as strict xfails in
+`tests/test_properties.py`: negative availability at a single-node edge site on
+day 0, and a truck roll counted twice under manual ops.
+
 ## Staged rollouts (DCI-083)
 
 `config.rollout` decides how a bad change's release reaches the fleet. The

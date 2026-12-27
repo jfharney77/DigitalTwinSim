@@ -25,6 +25,19 @@ SPEC = TwinUnits(
     scenario_units={
         # An event's value is watts for set-load and unused otherwise.
         "SimEvent.value": lambda ev: _EVENT_VALUE.get(ev.action),
+        # DCI-389: the fault loop is closed-form in coordination.py, on plain
+        # numbers (volts over ohms, checked by its own tests), so its inputs
+        # stay plain here.
+        "RackConfig.whip_length_m": None,
+        "RackConfig.whip_mm2": None,
+        "RackConfig.source_ohm": None,
+        # DCI-300: the inrush is amperes against the breaker's instant trip;
+        # the delays and the boot length are whole engine steps (restart.py
+        # counts steps, not seconds), so they stay plain.
+        "PowerOnProfile.inrush_peak_a": "A",
+        "PowerOnProfile.inrush_ms": None,
+        "PowerOnProfile.boot_s": None,
+        "RackLoad.on_delay_s": None,
     },
     module_units={"engine": {"DT": "s", "RUNTIME_CAP_MIN": "min"}},
     field_units={

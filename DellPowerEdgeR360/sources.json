@@ -1,0 +1,88 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r360",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "18 processors from the Pentium G7400T (35 W) to the Xeon 6 6377P (95 W), with core counts and TDPs",
+   "600W MM (100-240Vac) and 700W MM HLAC (200-240V ONLY, not for 100-120V outlet) Titanium supplies, single or dual",
+   "ASHRAE A3, 40C / A4, 45C ambient options and Requires 30C or less Ambient Temp",
+   "NVIDIA Ampere A2, PCIe, 60W, low profile",
+   "Starting at $4,399.00"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r360/r360_ism/environmental-specifications?guid=guid-b37de606-f941-479c-b5e4-349199f021d4&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Tables 1 to 3: A2 10-35 °C, A3 5-40 °C, A4 5-45 °C",
+   "Each class: Maximum temperature is reduced by 1°C/300 m above 900 m",
+   "Table 4: maximum operating altitude 3,048 m; gradient 20°C in an hour and 5°C in 15 minutes"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r360/r360_ism/thermal-air-restrictions?guid=guid-ba3a8589-5519-40c6-accb-a39feeab1b6e&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "ASHRAE A3/A4 environment: 950 m line; CPU TDP greater than 80 W not supported; BOSS-N1 not supported; A2 GPU not supported; non-Dell or over-25 W cards not supported; two PSUs in redundant mode"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r360/r360_ism/thermal-restriction-matrix?guid=guid-c019fb75-3ad4-4b91-a6bf-04f8a339696e&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Table 3: fans per configuration (4 STD with riser, 1 Silver + 3 STD with N1-BOSS, 3 STD with neither); 1U STD heat sink ≤80 W, Performance at 95 W; 35 °C",
+   "Table 4: with GPU, Config 3 Not supported; slot 2 populated or blanked"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r360-technical-guide.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Returned HTTP 403 to the twin's reader; its A3 175 m and A4 125 m slopes are quoted from DCI-102 only, as the unverified slopes=guide reading"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Density_of_air",
+  "label": null,
+  "publisher": "wikipedia.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Dry air 1.2041 kg/m3 at 20 °C and 101.325 kPa",
+   "Standard-atmosphere pressure against altitude (lapse rate 0.0065 K/m from 288.15 K)"
+  ],
+  "citedIn": [
+   "backend/app/room.py"
+  ]
+ }
+]

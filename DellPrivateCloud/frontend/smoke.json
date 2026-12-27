@@ -60,6 +60,42 @@
       }
     },
     {
+      "hash": "#phase=switch",
+      "name": "estate-switch-waves",
+      "svg": true,
+      "visible": [
+        ".wv .wv-table tbody tr",
+        ".hoststrip .host-fresh"
+      ],
+      "text": [
+        "Which hosts move, and when",
+        "6 hosts can be emptied now",
+        "5 waves"
+      ],
+      "play": {
+        "click": ".wv input[type=range] >> nth=0",
+        "watch": ".wv .fy-slider strong >> nth=0",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=switch",
+      "name": "estate-switch-cutover",
+      "svg": true,
+      "visible": [
+        ".co .co-svg .co-block",
+        ".co .co-table tbody tr"
+      ],
+      "text": [
+        "The cutovers, wave by wave",
+        "Wave 1: 17 machines, 44 min",
+        "Wave 3: 6 machines, 25 min",
+        "Planned restarts",
+        "43 min",
+        "109 min"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -129,11 +165,16 @@
       "name": "usecases-lopsided-growth",
       "svg": true,
       "visible": [
-        ".uc-build table tbody tr"
+        ".uc-build table tbody tr",
+        ".fy .fy-svg",
+        ".fy-verdict"
       ],
       "text": [
         "A business whose data grows and whose compute does not",
-        "Build sheet"
+        "Build sheet",
+        "Five years",
+        "Stranding starts in year 1",
+        "8,877 cores idle"
       ]
     },
     {

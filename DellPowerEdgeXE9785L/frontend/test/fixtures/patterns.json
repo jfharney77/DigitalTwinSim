@@ -1,0 +1,347 @@
+[
+ {
+  "id": "pair",
+  "label": "One pair",
+  "linksUsed": 1,
+  "arcsUsed": 2,
+  "gpuEgressShare": 0.14285714285714285,
+  "gpuEgressGbps": 76.8,
+  "uses": [
+   {
+    "linkId": "if-g1-g2",
+    "forward": true,
+    "backward": true
+   }
+  ]
+ },
+ {
+  "id": "ring",
+  "label": "One ring",
+  "linksUsed": 8,
+  "arcsUsed": 8,
+  "gpuEgressShare": 0.14285714285714285,
+  "gpuEgressGbps": 76.8,
+  "uses": [
+   {
+    "linkId": "if-g1-g2",
+    "forward": true,
+    "backward": false
+   },
+   {
+    "linkId": "if-g1-g8",
+    "forward": false,
+    "backward": true
+   },
+   {
+    "linkId": "if-g2-g3",
+    "forward": true,
+    "backward": false
+   },
+   {
+    "linkId": "if-g3-g4",
+    "forward": true,
+    "backward": false
+   },
+   {
+    "linkId": "if-g4-g5",
+    "forward": true,
+    "backward": false
+   },
+   {
+    "linkId": "if-g5-g6",
+    "forward": true,
+    "backward": false
+   },
+   {
+    "linkId": "if-g6-g7",
+    "forward": true,
+    "backward": false
+   },
+   {
+    "linkId": "if-g7-g8",
+    "forward": true,
+    "backward": false
+   }
+  ]
+ },
+ {
+  "id": "three-rings",
+  "label": "Three rings",
+  "linksUsed": 24,
+  "arcsUsed": 48,
+  "gpuEgressShare": 0.8571428571428571,
+  "gpuEgressGbps": 460.8,
+  "uses": [
+   {
+    "linkId": "if-g1-g2",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g1-g3",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g1-g4",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g1-g5",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g1-g6",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g1-g8",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g2-g3",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g2-g4",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g2-g5",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g2-g7",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g2-g8",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g3-g4",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g3-g6",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g3-g7",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g3-g8",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g4-g5",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g4-g6",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g4-g7",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g5-g6",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g5-g7",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g5-g8",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g6-g7",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g6-g8",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g7-g8",
+    "forward": true,
+    "backward": true
+   }
+  ]
+ },
+ {
+  "id": "seven-rings",
+  "label": "Seven directed rings",
+  "linksUsed": 28,
+  "arcsUsed": 56,
+  "gpuEgressShare": 1.0,
+  "gpuEgressGbps": 537.6,
+  "uses": [
+   {
+    "linkId": "if-g1-g2",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g1-g3",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g1-g4",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g1-g5",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g1-g6",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g1-g7",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g1-g8",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g2-g3",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g2-g4",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g2-g5",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g2-g6",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g2-g7",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g2-g8",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g3-g4",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g3-g5",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g3-g6",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g3-g7",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g3-g8",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g4-g5",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g4-g6",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g4-g7",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g4-g8",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g5-g6",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g5-g7",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g5-g8",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g6-g7",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g6-g8",
+    "forward": true,
+    "backward": true
+   },
+   {
+    "linkId": "if-g7-g8",
+    "forward": true,
+    "backward": true
+   }
+  ]
+ }
+]

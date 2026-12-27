@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchPack, fetchScenarios, fetchTour } from "./api";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { fetchAnatomy, fetchBounds, fetchPack, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -9,11 +9,19 @@ import { PackControls } from "./components/PackControls";
 import { PackCounters } from "./components/PackCounters";
 import { PackInputs } from "./components/PackInputs";
 import { ComparisonTable } from "./components/ComparisonTable";
+import { LossPanel } from "./components/LossPanel";
 import { LevelControl } from "./components/LevelControl";
 import { Legend, ThemeToggle, TourPlayer, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { TourResponse, Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
-import type { NodeAnatomy, PackResponse, PackState, ScenarioInfo } from "./types";
+import type {
+  BoundRow,
+  BoundsResponse,
+  NodeAnatomy,
+  PackResponse,
+  PackState,
+  ScenarioInfo,
+} from "./types";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow step (pacing only)
 
@@ -100,11 +108,14 @@ export function App() {
   const [anatomy, setAnatomy] = useState<NodeAnatomy | null>(null);
   const [pack, setPack] = useState<PackResponse | null>(null);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [bounds, setBounds] = useState<BoundsResponse | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The server the reader failed, and in which scenario.
+  const [failed, setFailed] = useState<{ scenario: string; server: number } | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
@@ -112,6 +123,10 @@ export function App() {
 
   const trace: PackState[] = pack?.trace ?? [];
   const viz: Viz | null = pack?.viz ?? null;
+  const boundById = useMemo(
+    () => new Map<string, BoundRow>((bounds?.rows ?? []).map((r) => [r.scenarioId, r])),
+    [bounds],
+  );
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -165,6 +180,23 @@ export function App() {
     fetchScenarios()
       .then(setScenarios)
       .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // The lower bound on every scenario's server count: one answer, refetched
+  // only when the reading level changes its sentences. The page works
+  // without it, so a failure here leaves the proof lines out.
+  useEffect(() => {
+    let stale = false;
+    fetchBounds()
+      .then((b) => {
+        if (!stale) setBounds(b);
+      })
+      .catch(() => {
+        if (!stale) setBounds(null);
+      });
+    return () => {
+      stale = true;
+    };
   }, [level]);
 
   // The tour is fetched the first time its page opens, and again when the
@@ -264,6 +296,11 @@ export function App() {
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const target =
     state && state.targetServer !== null ? state.targetServer : null;
+  // A server can be failed only once the fleet is packed.
+  const failable = state?.phase === "packed";
+  const scenarioId = pack?.scenario?.id ?? "";
+  const failedServer =
+    failable && failed?.scenario === scenarioId ? failed.server : null;
 
   return (
     <div className="app dell">
@@ -387,7 +424,26 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {state && <RackView state={state} />}
+              {state && (
+                <RackView
+                  state={state}
+                  failed={failedServer}
+                  onFail={
+                    failable
+                      ? (server) =>
+                          setFailed(
+                            server === failedServer ? null : { scenario: scenarioId, server },
+                          )
+                      : undefined
+                  }
+                />
+              )}
+              {failable && (
+                <LossPanel
+                  loss={pack?.losses?.find((l) => l.server === failedServer) ?? null}
+                  note={pack?.lossNote ?? ""}
+                />
+              )}
               <h3 className="pack-map-title">
                 {target !== null
                   ? `Inside server ${target}`
@@ -409,6 +465,7 @@ export function App() {
               <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
               <ComparisonTable
                 rows={pack?.comparison ?? []}
+                bounds={boundById}
                 current={pack?.scenario?.id ?? null}
                 onChoose={choose}
               />
@@ -456,6 +513,8 @@ export function App() {
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+              bound={boundById.get(pack?.scenario?.id ?? "") ?? null}
+              boundNote={bounds?.note ?? ""}
             />
             {selectedRegion && (
               <section className="an-panel">

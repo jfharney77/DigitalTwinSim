@@ -102,7 +102,7 @@ smoke_one() {  # smoke_one <name> [--keep] [-- <playwright args>]; returns the s
     [ -n "$frontend_pid" ] && kill_tree "$frontend_pid"
     [ -n "$backend_pid" ] && kill_tree "$backend_pid"
     # Reap them, and give the ports a moment to close, so the next component
-    # in --all (PowerMax and E3200 share ports) does not see them busy.
+    # in --all does not see them busy.
     wait $frontend_pid $backend_pid 2>/dev/null
     local i
     for i in $(seq 1 20); do

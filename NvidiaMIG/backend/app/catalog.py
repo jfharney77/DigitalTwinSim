@@ -806,10 +806,11 @@ CATALOG: list[CatalogCategory] = [
                         "The profile table has no column for watts, and the "
                         "guide documents no per-instance power or temperature "
                         "limit. The trace shows a single illustrative wattage "
-                        "that follows the total work delivered. Whether heavy "
-                        "load in one instance can cost another clock speed "
-                        "through a shared limit is not stated in the pages this "
-                        "twin read, and is not modelled."
+                        "that follows the total work delivered. The MIG guide does "
+                        "not say whether heavy load in one instance can cost "
+                        "another clock speed. The scenario \"A heavy kernel next "
+                        "door\" shows it as this twin's reading of the one shared "
+                        "cap, on estimated figures; the main trace leaves it out."
                     ),
                     novice=(
                         "The whole GPU has one supply of power and one heat sink. "
@@ -818,17 +819,18 @@ CATALOG: list[CatalogCategory] = [
                         "instance. The trace shows one wattage for the GPU. It is "
                         "illustrative, and it rises and falls with the total amount of "
                         "work done. Could heavy work in one instance slow another "
-                        "down, by pushing the whole GPU against a shared power or "
-                        "temperature limit? The pages this twin read do not say, and "
-                        "the twin does not model it."
+                        "down, by pushing the whole GPU against its one power limit? "
+                        "NVIDIA's MIG pages do not say. The scenario called A heavy "
+                        "kernel next door shows what this twin expects, using "
+                        "estimated figures. The main story leaves it out."
                     ),
                     expert=(
                         "One power budget, one heat sink. No watts column in the "
                         "profile table and no documented per-instance power or "
                         "temperature limit. The trace shows one illustrative wattage "
                         "following total delivered work. Cross-instance throttling "
-                        "through a shared limit is not stated in the pages read and "
-                        "not modelled."
+                        "is not stated by the MIG guide; shared-power-cap models it "
+                        "as the twin's reading, main trace excluded."
                     ),
                 ),
             ),

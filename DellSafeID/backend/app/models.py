@@ -206,6 +206,83 @@ class SignInResponse(CamelModel):
     intro: str = ""
 
 
+# --- retiring the laptop (app/retire.py) -----------------------------------
+
+# How far a removal or a survival is supported.
+#   read:    a page opened for this twin says it
+#   reading: the twin's inference from what the pages say, or a choice to
+#            count data as still there where nothing read says otherwise
+#   excerpt: an assumption; the source was seen only as a search excerpt
+SourceState = Literal["read", "reading", "excerpt"]
+
+
+class RetireEffect(CamelModel):
+    """One thing one action takes off the laptop, and how well that is known."""
+
+    holding_id: str = camel("holdingId")
+    state: SourceState
+    basis: str
+
+
+class RetireAction(CamelModel):
+    id: str
+    label: str
+    summary: str
+    removes: list[RetireEffect]
+    # What a reader might expect it to remove, and why the planner does not.
+    leaves: str
+    leaves_state: SourceState = camel("leavesState")
+
+
+class RetireKept(CamelModel):
+    """A holding still on the laptop after the chosen actions."""
+
+    holding_id: str = camel("holdingId")
+    # Actions that would remove it; empty means no listed action does.
+    removable_by: list[str] = camel("removableBy")
+    reason: str
+    state: SourceState
+
+
+class RetireImplant(CamelModel):
+    """Altered ControlVault firmware, shown only if the reader supposes it.
+    Not part of the trace's ledger and not counted in any byte total."""
+
+    label: str
+    region_id: str = camel("regionId")
+    removable_by: list[str] = camel("removableBy")
+    note: str
+    state: SourceState
+    fixed_versions: str = camel("fixedVersions")
+
+
+class RetireOrderStep(CamelModel):
+    # None for the step taken away from the laptop.
+    action_id: str | None = camel("actionId", default=None)
+    title: str
+    why: str
+    state: SourceState
+
+
+class RetireResponse(CamelModel):
+    actions: list[RetireAction]
+    applied: list[str]
+    # The trace's final ledger, and what is left of it.
+    start: list[Holding]
+    remaining: list[Holding]
+    kept: list[RetireKept]
+    credential_bytes_remaining: int = camel("credentialBytesRemaining", ge=0)
+    user_credential_bytes: int = camel("userCredentialBytes", ge=0)
+    factory_key_bytes: int = camel("factoryKeyBytes", ge=0)
+    session_bytes_remaining: int = camel("sessionBytesRemaining", ge=0)
+    credential_bytes_on_host: int = camel("credentialBytesOnHost", ge=0)
+    implant: RetireImplant
+    order: list[RetireOrderStep]
+    intro: str
+    order_note: str = camel("orderNote")
+    sources: list[SourceLink]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str
@@ -236,3 +313,75 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- fingers, tries and the false-accept budget (DCI-290) ---------------------
+
+
+class BiometricSensor(CamelModel):
+    """One of Microsoft's reader classes. The rates are certification limits."""
+
+    id: str
+    label: str
+    definition: str
+    far_limit: float
+    frr_limit: float
+
+
+class ImpostorRow(CamelModel):
+    sensor: str
+    fingers: int
+    tries: int
+    probability: float
+    one_in: float
+
+
+class PinRow(CamelModel):
+    digits: int
+    tries: int
+    probability: float
+    one_in: float
+
+
+class FleetCase(CamelModel):
+    """A day of sign-ins for the fleet under one set of reject rates."""
+
+    id: str
+    label: str
+    frr_good: float
+    frr_bad: float
+    bad_day: float
+    average_frr: float
+    first_try_failures: float
+    fallbacks_clustered: float
+    fallbacks_independent: float
+    ratio: float
+
+
+class BiometricSource(CamelModel):
+    label: str
+    url: str
+    supports: str
+
+
+class BiometricsResponse(CamelModel):
+    sensors: list[BiometricSensor]
+    default_sensor: str
+    default_fingers: int
+    default_tries: int
+    max_fingers: int
+    max_tries: int
+    impostor: list[ImpostorRow]
+    pins: list[PinRow]
+    tpm_lock_failures: int
+    tpm_forget_minutes: int
+    pin_challenge_after: int
+    tpm_burst: PinRow
+    users: int
+    signins_per_day: int
+    fleet: list[FleetCase]
+    finding: str
+    floor: str
+    lockout: str
+    fleet_note: str
+    sources: list[BiometricSource]

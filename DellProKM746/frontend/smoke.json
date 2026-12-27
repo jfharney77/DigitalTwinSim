@@ -1,0 +1,143 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "day",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".km-level"
+      ],
+      "text": [
+        "Telemetry",
+        "A full charge: 2.7 V in the cell",
+        "The cell this trace runs on"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#claims",
+      "name": "claims",
+      "visible": [
+        ".claims-runtime",
+        ".claims-turbo",
+        ".claims-constants"
+      ],
+      "text": [
+        "Three months on a charge",
+        "Five seconds for a day",
+        "Every number the model uses",
+        "The mouse: two figures on one page"
+      ]
+    },
+    {
+      "hash": "#phase=turbo",
+      "name": "phase-turbo",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".km-level"
+      ],
+      "text": [
+        "Five seconds on USB-C from the cut-off"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=3",
+      "name": "step-3",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Day 90: the cell reaches 1.0 V and the keyboard stops"
+      ]
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Five seconds again: nothing usable"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Specs",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Features and limits",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "No battery inside",
+        "Five seconds from the cut-off"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/five-seconds-from-the-cutoff",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Five seconds from the cut-off",
+        "Five seconds on USB-C from the cut-off"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

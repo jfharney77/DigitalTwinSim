@@ -14,6 +14,7 @@ from .bufferreport import buffer_report
 from .constants import CONSTANTS
 from .engine import simulate
 from .labs import LABS, LABS_BY_ID, grade_scenario
+from .lanehealth import REPORT as LANE_HEALTH_REPORT
 from .linkreport import REPORT as LINK_HEALTH_REPORT
 from .media import MEDIA
 from .leveling import leveled, leveled_all, resolve
@@ -24,6 +25,7 @@ from .models import (
     Explain,
     FabricMap,
     GuidedScenario,
+    LaneHealthReport,
     LinkHealthReport,
     Scenario,
     SimResponse,
@@ -99,6 +101,14 @@ def get_link_health() -> LinkHealthReport:
     """The FEC cliff as a table, its crossing margins and a worked drain
     forecast (DCI-033). Built once from the pure link model."""
     return LINK_HEALTH_REPORT
+
+
+@app.get("/api/lanehealth", response_model=LaneHealthReport)
+def get_lane_health(level: int = Level) -> LaneHealthReport:
+    """Seven synthetic lanes read from their lasers' own diagnostics, the
+    table that decided each verdict and the seeded catch rates (DCI-348).
+    Built once from the pure lane model; the trace does not read it."""
+    return leveled(LANE_HEALTH_REPORT, level)
 
 
 @app.get("/api/buffer", response_model=BufferReport)

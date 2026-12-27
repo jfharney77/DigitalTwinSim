@@ -68,12 +68,84 @@
       ]
     },
     {
+      "hash": "#zoning/one-zone/host-h3",
+      "name": "zoning-planner",
+      "svg": true,
+      "visible": [
+        ".zoning-panel",
+        ".zoning-table",
+        ".flap-ring",
+        ".flap-source"
+      ],
+      "text": [
+        "Zoning planner: who may talk, and who hears a flap",
+        "A flap on h3 notifies 4 ports"
+      ],
+      "play": {
+        "click": "text=64 hosts, 4 array ports (an example)",
+        "watch": ".zoning-table",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=flogi",
+      "name": "ladder-flogi",
+      "svg": true,
+      "visible": [
+        ".login-glyphs[data-device='host-h1'][data-rung='1'] .login-rung-lit",
+        ".login-fcid",
+        ".login-note"
+      ],
+      "text": [
+        "01 00 00",
+        "01 31 00",
+        "The addresses are an illustration"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#phase=probe",
+      "name": "ladder-probe",
+      "svg": true,
+      "visible": [
+        ".login-glyphs[data-device='host-h3'] .login-struck",
+        ".login-glyphs[data-device='host-h1'] .login-sees",
+        ".refused-path"
+      ],
+      "text": [
+        "Name server says",
+        "not in directory"
+      ]
+    },
+    {
+      "hash": "#step=7",
+      "name": "rscn-storm",
+      "svg": true,
+      "visible": [
+        ".rscn-panel[data-hosts='320']",
+        ".rscn-table tr[data-style='one-zone']",
+        ".rscn-bar"
+      ],
+      "text": [
+        "A full chassis logs in: what each zoning style sends",
+        "73,536",
+        "18,874,240",
+        "766 notices",
+        "about 74 s",
+        "That rate is this twin's estimate; no Fabric OS figure was found."
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
       "text": [
         "Overview",
-        "Connectrix ED-DCX7-8B \u00b7 Fibre Channel director",
+        "Connectrix ED-DCX7-8B · Fibre Channel director",
         "Sources"
       ]
     },

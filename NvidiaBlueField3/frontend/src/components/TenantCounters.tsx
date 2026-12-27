@@ -43,7 +43,11 @@ export function TenantCounters({
   regionLabel,
   modes,
   failing = false,
+  whatIf,
 }: {
+  // Host cores for the data path as host software, at the position the
+  // data-path panel shows (DCI-400). Not a mode, and not from the trace.
+  whatIf?: string;
   // True on the failure scenario, where the lockdown phase is the step that
   // was skipped.
   failing?: boolean;
@@ -253,6 +257,16 @@ export function TenantCounters({
                   </td>
                 </tr>
               ))}
+              {whatIf !== undefined && (
+                <tr className="mode-what-if">
+                  <td>
+                    No offload: data path in host software
+                    <span className="ledger-class">the twin's what-if, not a mode</span>
+                  </td>
+                  <td>{whatIf}</td>
+                  <td>not counted</td>
+                </tr>
+              )}
             </tbody>
           </table>
           <div className="mini" style={{ marginTop: 8 }}>
@@ -261,9 +275,14 @@ export function TenantCounters({
             same functions under each of the three modes NVIDIA documents.
             The middle row is the card as a DPU model ships: the Arm side
             owns the switch, and the host can still push it a new operating
-            system, flash its firmware and take the ports. The last row is
+            system, flash its firmware and take the ports. The third row is
             how SuperNIC models ship: no second computer, so the control
             software runs on host cores. Hover a row for its basis.
+            {whatIf !== undefined &&
+              " The row under them is not a mode. It prices the three tasks " +
+                "the pipeline does as host software, at the load and packet " +
+                "sizes chosen in the panel under the charts, and part of it " +
+                "is an estimate."}
           </div>
         </div>
       )}

@@ -1,0 +1,110 @@
+/* Wi-Fi access-point planner (DCI-338). Dell clean-design: no dividers,
+   eyebrows or numbering; colours are the chrome's tokens only. */
+.app.dell .wifi-result svg text {
+  font-size: 11px;
+  fill: var(--dell-text);
+}
+.app.dell .wifi-lead,
+.app.dell .wifi-ports li,
+.app.dell .wifi-cell figcaption {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dell-text);
+}
+.app.dell .wifi-lead {
+  margin: 0 0 10px;
+}
+.wifi-track {
+  fill: var(--dell-border);
+}
+.wifi-band.b5 {
+  fill: var(--dell-blue);
+}
+.wifi-band.b6 {
+  fill: var(--dell-blue);
+  opacity: 0.55;
+}
+.wifi-mark rect,
+.wifi-cap {
+  fill: var(--dell-text);
+}
+.wifi-mark.caps rect {
+  fill: var(--core-hot);
+}
+.app.dell .wifi-ports {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+.wifi-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.wifi-cell {
+  flex: 1 1 240px;
+  max-width: 340px;
+  margin: 0;
+}
+.wifi-disc {
+  fill: var(--dell-surface);
+}
+.wifi-ring {
+  fill: var(--dell-blue);
+}
+.wifi-edge {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+}
+.wifi-client {
+  fill: var(--dell-surface);
+  stroke: var(--dell-text);
+  stroke-width: 1.4;
+}
+.wifi-client.dead {
+  stroke: var(--core-hot);
+  stroke-dasharray: 2 1.5;
+}
+.wifi-ap {
+  fill: var(--dell-text);
+}
+.app.dell .wifi-table {
+  border-collapse: collapse;
+  margin: 10px 0 6px;
+  font-size: 13px;
+  color: var(--dell-text);
+}
+.app.dell .wifi-table caption {
+  text-align: left;
+  font-size: 13px;
+  color: var(--dell-muted);
+  padding-bottom: 4px;
+}
+.app.dell .wifi-table th,
+.app.dell .wifi-table td {
+  padding: 4px 14px 4px 0;
+  text-align: left;
+  font-weight: 400;
+  border: none;
+}
+.app.dell .wifi-table thead th,
+.app.dell .wifi-table tbody th {
+  color: var(--dell-muted);
+}
+.app.dell .wifi-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.app.dell .wifi-figures .stat {
+  border-bottom: none;
+}
+.wifi-note {
+  margin: 10px 0 0;
+}
+.app.dell .wifi-sources {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}

@@ -1,0 +1,66 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "chain",
+      "svg": true,
+      "visible": [".phase", ".day-desc", ".tw-traceviz", ".cable-budget", ".panel-rate-a"],
+      "text": ["Telemetry", "One cable on the laptop, and the monitor asleep", "What Dell's guide lists for the chain", "What two pictures reserve", "The first monitor's watts", "cables on the laptop: 1", "Nothing is using the cable yet."],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#phase=one",
+      "name": "phase-one",
+      "svg": true,
+      "visible": [".phase", ".cable-budget", ".budget-segment-a"],
+      "text": ["first picture 17.28", "22.72 Gb/s at most is left for the hub.", "120 Hz, 8 bits", "not connected"]
+    },
+    {
+      "hash": "#phase=hub",
+      "name": "phase-hub",
+      "svg": true,
+      "visible": [".phase", ".budget-segment-usb", ".budget-segment-ethernet"],
+      "text": ["USB copy 10.00", "The hub asks for 12.50 Gb/s and gets all of it."]
+    },
+    {
+      "hash": "#phase=chain",
+      "name": "phase-chain",
+      "svg": true,
+      "visible": [".phase", ".budget-segment-a", ".budget-segment-b"],
+      "text": ["second picture 17.28", "5.44 Gb/s at most is left for the hub.", "34.56 of 40.00 Gb/s"]
+    },
+    {
+      "hash": "#phase=squeeze",
+      "name": "phase-squeeze",
+      "svg": true,
+      "visible": [".phase", ".budget-segment-usb"],
+      "text": ["One cable, 40 Gb/s: the pictures keep 34.56 and the USB copy slows to 2.94", "USB copy 2.94 of 10.00 asked", "The hub asks for 12.50 Gb/s and gets 5.44. The pictures keep theirs.", "cables on the laptop: 1"]
+    },
+    {
+      "hash": "#step=7",
+      "name": "usbc-host",
+      "svg": true,
+      "visible": [".phase", ".cable-budget"],
+      "text": ["not supported", "USB-C, no Thunderbolt", "ONE DISPLAYPORT LINK, 25.92 Gb/s", "It ends at the first monitor."]
+    },
+    { "hash": "#anatomy", "name": "anatomy", "svg": true, "text": ["Overview", "Dell UltraSharp 34 Curved Thunderbolt Hub Monitor · U3425WE", "Sources"] },
+    { "hash": "#components", "name": "components", "text": ["Categories", "The daisy chain", "The hub"] },
+    { "hash": "#usecases", "name": "usecases", "text": ["Build sheet", "What you get"] },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["The daisy-chain budget", "One cable on the laptop"],
+      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+    },
+    {
+      "hash": "#tour/one-cable-forty-gigabits",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current", ".cable-budget"],
+      "text": ["One cable, 40 Gb/s"],
+      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    }
+  ]
+}

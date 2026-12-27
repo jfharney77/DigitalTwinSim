@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -100,6 +100,27 @@ class ServerAnatomy(CamelModel):
     photo: Photo | None = None
 
 
+class TableConflict(CamelModel):
+    """Table 37 and the chassis's air table giving different A2 answers for
+    one processor. The verdict is Table 37's."""
+
+    matrix_table: str
+    matrix_kind: VerdictKind
+    matrix_max_inlet_c: int | None
+    air_table: str
+    air_kind: VerdictKind
+    air_max_inlet_c: int | None
+    # Both readings in one sentence, at the reading level.
+    note: str
+
+
+def _omit_agreement(data: dict) -> dict:
+    """``conflict`` is on the wire only where the tables disagree."""
+    if data.get("conflict") is None:
+        data.pop("conflict", None)
+    return data
+
+
 class VerdictCell(CamelModel):
     """Dell's answer for one processor in one chassis at one ASHRAE class."""
 
@@ -110,6 +131,12 @@ class VerdictCell(CamelModel):
     fan: str
     # The inlet limit Dell states for the cell; None where it states none.
     max_inlet_c: int | None
+    # Set on an ``alternatives`` cell where Dell's two tables disagree.
+    conflict: TableConflict | None = None
+
+    @model_serializer(mode="wrap")
+    def _serialize(self, handler):
+        return _omit_agreement(handler(self))
 
 
 class Order(CamelModel):
@@ -144,6 +171,72 @@ class Order(CamelModel):
     psu_mode: str
     # The same processor in every chassis at every class: 24 cells.
     alternatives: list[VerdictCell]
+    # The second reading for this order's own cell; absent where the tables
+    # agree (and at A3 and A4).
+    conflict: TableConflict | None = None
+
+    @model_serializer(mode="wrap")
+    def _serialize(self, handler):
+        return _omit_agreement(handler(self))
+
+
+ChangeKind = Literal["cpu", "chassis", "class"]
+
+
+class Move(CamelModel):
+    """One other order Dell's tables allow on air, and what moving to it
+    changes (``app/nearest.py``). Every field is a table lookup or a
+    difference of two counts."""
+
+    cpu_model: str
+    cpu_cores: int
+    cpu_tdp_watts: int
+    chassis_id: str
+    chassis_label: str
+    drive_bays: int
+    ashrae: str
+    cell: VerdictCell
+    # Against the order asked about: positive is more.
+    cores_delta: int
+    bays_delta: int
+    # The cell's inlet ceiling: 30 for a ** cell, else the class maximum.
+    inlet_cap_c: int
+    changes: list[ChangeKind]
+    # The chassis takes a different drive type (2.5-inch, 3.5-inch, E3.S, none).
+    drive_type_changed: bool
+    # One sentence naming the table the cell was read from.
+    note: str
+
+
+class NearestResponse(CamelModel):
+    """``/api/nearest``: the order asked about, and the nearest air orders."""
+
+    cpu: str
+    chassis: str
+    ashrae: str
+    verdict: VerdictCell
+    class_max_inlet_c: int
+    # What was held fixed in the search.
+    keep: list[ChangeKind]
+    # Ranked, cheapest first. Empty when the order is already on air.
+    moves: list[Move]
+    # The cheapest move per set of changes whose cell allows the class
+    # maximum. Empty when the order already does.
+    full_class: list[Move]
+    # Leveled prose: how the list is ranked, and why cores do not decide.
+    ranking: str
+    explain_title: str
+    explain: str
+
+
+class NearestRequest(CamelModel):
+    """The body of ``POST /api/nearest``. Defaults are the default order,
+    with the room class held fixed."""
+
+    cpu: str = "9755"
+    chassis: str = "10x25"
+    ashrae: str = "A2"
+    keep: list[str] = Field(default_factory=lambda: ["class"])
 
 
 class CoolingState(CamelModel):

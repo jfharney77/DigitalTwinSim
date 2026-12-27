@@ -8,6 +8,7 @@ export function AirflowControls({
   onPause,
   onStep,
   onReset,
+  scenario = false,
 }: {
   speed: number;
   running: boolean;
@@ -18,6 +19,8 @@ export function AirflowControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  // The clogged-filter steps are states at one load, not a timed session.
+  scenario?: boolean;
 }) {
   return (
     <div className="an-panel">
@@ -51,9 +54,10 @@ export function AirflowControls({
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         The trace is a fixed sequence computed by the backend; Run
-        only plays it back. Step walks one event at a time. The longest
-        real-world stage, the heat soak of a long session, stays on
-        screen longest.
+        only plays it back. Step walks one event at a time.{" "}
+        {scenario
+          ? "These steps are states at one load, not a timed sitting: how long a filter takes to clog is not published."
+          : "The longest real-world stage, the heat soak of a long session, stays on screen longest."}
       </div>
     </div>
   );

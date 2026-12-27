@@ -31,19 +31,26 @@ CI runs both with `--check`, so a status change that skips this step fails the
 
 ## Where things stand
 
-As of this document: 3 `reference`, 38 `built`, 1 `partial`, 7 `scaffold`,
-0 `archived`. `components.json` is the live count.
+`components.json` is the live count; the figures this section used to carry
+(3 `reference`, 38 `built`, 1 `partial`, 7 `scaffold`) were from September
+2026 and are not kept up here.
 
 The references are `GPU` (the pure-engine and trace pattern),
 `DellPowerEdgeR760` (the chassis twin) and `DellPowerEdgeR760Thermal` (the
 scenario-driven physics simulator).
 
-The one `partial` component (`DellPowerScale` was promoted to `built` in
-September 2026 once its trace steps were leveled and it gained a README):
+No component is `partial`. `DellPowerScale` was promoted to `built` in
+September 2026 once its trace steps were leveled and it gained a README.
 
-- `DellCircularDesign`: built from its spec, but its trace steps are
-  unleveled, its spec still says "spec only", and `CLAUDE.md` has no section
-  for it.
+**Update, 2026-12-18.** `DellCircularDesign`, the last `partial` component,
+was promoted to `built` (DCI-355). The three gaps this section listed for it
+had closed or stopped applying: its ten trace steps are authored at all five
+reading levels (`tests/test_leveling.py`), its `initial_spec.md` says built,
+and per-component guidance now lives in `<Component>/CLAUDE.md`, which it
+gained with the promotion. On that day its backend suite passed (84 tests),
+its frontend built, and its ten smoke routes passed. Its README had also
+listed "no `CustomerSetup/` page"; the rule for `built` above does not ask
+for one.
 
 The seven `scaffold` components are the specs the twin-discovery loop left
 behind (`LOOP_LOG.md` has the table): `DellAIDataPlatform`, `DellAPEX`,
@@ -67,6 +74,9 @@ is a reviewed step, not something a script does on its own.
   `scripts/gen_root_pytest.py` has written its `backend/conftest.py`. Add it to
   the `SHARD` list in `.gitlab-ci.yml`; `gen_root_pytest.py --check` fails
   until you do.
+- A twin that states a shelf, list, launch or subscription price registers it
+  in `price_watch.json`. `python3 scripts/price_watch.py` lists the prices due
+  another look; `--check` fails when the copy no longer states a registered one.
 - `built` to `partial`: add the `## What's missing` block to the top of the
   README first, or the generator will refuse.
 - `partial` to `built`: close the gaps, delete the block, set the status.

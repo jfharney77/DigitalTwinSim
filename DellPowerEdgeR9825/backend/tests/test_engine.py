@@ -3,6 +3,9 @@ whole simulate() trace, no HTTP layer."""
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from app.anatomy import ANATOMY
 from app.engine import (
     CORES_PER_WORKLOAD,
@@ -309,3 +312,32 @@ def test_the_final_step_is_the_new_server_alone():
     assert last.workloads_on_new == WORKLOADS_TOTAL
     assert last.old_servers_retired == OLD_SERVERS
     assert last.rack_units_occupied == NEW_RU
+
+
+def test_the_per_server_fields_add_up_to_the_totals():
+    """DCI-191: the map draws these, so they must be the ledger itself."""
+    trace = simulate()
+    for state in trace:
+        assert len(state.old_per_server) == len(state.old_powered_per_server) == OLD_SERVERS
+        assert sum(state.old_per_server) == state.workloads_on_old
+        assert sum(state.old_powered_per_server) == state.old_servers_powered
+    by_step = {s.step: s for s in trace}
+    assert by_step[5].old_per_server == [0] + [8] * 12
+    assert all(s.old_per_server == [0] * OLD_SERVERS for s in trace if s.step >= 6)
+    assert all(all(s.old_powered_per_server) for s in trace if s.step <= 7)
+    assert not any(any(s.old_powered_per_server) for s in trace if s.step >= 8)
+
+
+def test_the_map_fixture_is_the_engines_trace():
+    """``frontend/test/nodeGlyphs.test.ts`` runs on this saved trace."""
+    keys = {
+        "phase", "workloadsOnOld", "workloadsOnNew", "oldPerServer",
+        "oldPoweredPerServer", "coresOnlineNew", "coresCommittedNew",
+        "oldWatts", "rackUnitsOccupied",
+    }
+    path = Path(__file__).resolve().parents[2] / "frontend/test/fixtures/trace.json"
+    saved = json.loads(path.read_text())
+    assert saved == [
+        {k: v for k, v in s.model_dump(by_alias=True).items() if k in keys}
+        for s in simulate()
+    ]

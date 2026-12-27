@@ -91,9 +91,20 @@ export type MaintenancePhase =
   | "rebalance"
   | "restored";
 
+// Phases of the two-node scenarios (backend/app/twonode.py).
+export type TwoNodePhase =
+  | "healthy"
+  | "witness-lost"
+  | "node-lost"
+  | "recount"
+  | "witness-back"
+  | "restart"
+  | "node-back"
+  | "restored";
+
 export interface FirstRunState {
   step: number;
-  phase: BringUpPhase | NodeAddPhase | MaintenancePhase;
+  phase: BringUpPhase | NodeAddPhase | MaintenancePhase | TwoNodePhase;
   label: string;
   description: string;
   activeRegions: string[];
@@ -120,6 +131,22 @@ export interface FirstRunState {
   usedTb?: number;
   evacuatedTb?: number;
   awayHours?: number;
+  // Two-node-scenario fields (TI-072): absent everywhere else.
+  votesReachable?: number;
+  votesNeeded?: number;
+  votesTotal?: number;
+  dataCopiesHealthy?: number;
+}
+
+// GET /api/twonode: the eight up/down combinations, computed by the backend.
+export interface TwoNodeRow {
+  nodeA: boolean;
+  nodeB: boolean;
+  witness: boolean;
+  votesReachable: number;
+  votesNeeded: number;
+  dataCopies: number;
+  available: boolean;
 }
 
 // GET /api/drainline: the drain line by host count, computed by the backend.
@@ -181,4 +208,55 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// --- Rolling upgrade (DCI-285) ---
+
+export interface UpgradeRow {
+  link: number;
+  ram: number;
+  usedGb: number;
+  rho: number;
+  evacuateS: number;
+  perHostS: number;
+  clusterS: number;
+  rebootShare: number;
+}
+
+export interface UpgradeInput {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  basis: string;
+  note: string;
+}
+
+export interface UpgradeResponse {
+  request: import("./upgrade").Choice;
+  turn: import("./upgrade").Turn;
+  cluster: import("./upgrade").Cluster;
+  rows: UpgradeRow[];
+  question: {
+    prompt: string;
+    choices: string[];
+    answer: number;
+    fromS: number;
+    toS: number;
+    savedS: number;
+    savedShare: number;
+    explanation: string;
+  };
+  inputs: UpgradeInput[];
+  links: number[];
+  rams: number[];
+  dirtyRates: number[];
+  reboots: number[];
+  repairTimerS: number;
+  intro: string;
+  verdicts: { id: string; text: string }[];
+  floorNote: string;
+  precopyNote: string;
+  basis: string;
+  sources: { label: string; url: string }[];
 }

@@ -1136,6 +1136,12 @@ def grade_scenario(lab_id: str, scenario: Scenario) -> LabResult:
     unknown lab id (``main.py`` turns that into a 404).
     """
     lab = GRADABLE_BY_ID[lab_id]
+    # The labs are about one PDU. A second feed (TI-046) would halve every
+    # phase reading and pass them for free, so it is left out of the grade.
+    if scenario.config.second_feed:
+        scenario = scenario.model_copy(update={
+            "config": scenario.config.model_copy(update={"second_feed": False}),
+        })
     trace, _log, summary = simulate(scenario)
     metrics = measure(scenario, trace, summary, validate(scenario))
     return grade(lab, metrics)

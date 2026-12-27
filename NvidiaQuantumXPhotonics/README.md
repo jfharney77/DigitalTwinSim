@@ -146,6 +146,64 @@ a module is out), that the switch names the failed module, that the links
 retrain unaided, which module fails, and every time on the clock, including
 the four-hour wait. The pluggable column is blast radius only.
 
+## When it goes wrong: `one-port-dark`
+
+`GET /api/lightpath?scenario=one-port-dark&cause=<id>` with `connector`
+(default), `fibre`, `far-end`, `laser` or `engine`; an unknown cause, or a
+cause on another scenario, is a 404. `#scenario=one-port-dark&cause=<id>` in
+the UI. One port stops and there is no transceiver to move, so the trace
+counts dark ports first and then runs one procedure:
+`steady -> porterror -> clean -> movefibre -> loopback -> moduleswap ->
+verdict`, stopping as soon as the part is named. A step's text depends on
+what has been observed, never on the hidden cause.
+
+`GET /api/diagnosis` (`backend/app/diagnosis.py`) serves the decision table
+(`candidates(n)`: 2, 6 and 8 from the engine's constants), both builds'
+sequences and what was read. **The table and the procedure are the twin's
+reasoning from part counts, not an NVIDIA troubleshooting chart.** The
+switch keeps its diagnostics (port LEDs, NVOS link diagnostic codes, mlxlink
+counters and loopback modes); what is gone is the transceiver swap.
+
+| Cause | This switch | Pluggable build | End |
+|---|---|---|---|
+| connector | 3 actions | 3 | cleaned, nothing replaced |
+| fibre, far end | 5 | 5 | the part outside is replaced |
+| laser | 6 | 4 | found only by NVIDIA replacing the module (8 ports out) |
+| engine or ASIC lane | 6 | 4 | not separable further; the port stays down, no repair invented |
+
+So the pluggable build is shorter only for faults behind the faceplate, and
+by two actions, not one.
+
+Twin's choices: the dark port and its neighbour (laser module 7's first two
+ticks), the fibre trade, the MPO loopback plug, using a module replacement
+as a test, and every time. **One port per MPO connector is also a reading:**
+the manual's cabling page says the Q3450's 144 connectors each support two
+ports, for a total of 144 ports, which cannot both hold; the twin follows the
+lane counts. Not found: any statement that the switch reports optical power
+per port or per laser, which would shorten the sequence.
+
+## Why liquid: `thermal`
+
+`GET /api/lightpath?scenario=thermal` (`#scenario=thermal`, and the "Why
+liquid?" button) follows the 576 micro-rings while traffic stops and returns,
+in this switch and in an air-cooled one that does not exist. Nothing fails.
+`GET /api/ring-lock` serves the panel under it: heater watts, lock lag and the
+temperature band, each against its own limit, for three published or textbook
+rings. Derivation, sources and deviations:
+[`spec_ring_lock.md`](spec_ring_lock.md).
+
+**Every number is a model's and none is NVIDIA's.** On the default ring the
+limit reached first is how wide a band a heater can cancel (19.8 K, against
+7.9 K with liquid and 27.8 K with air). Heater power is under 1% of the optics
+budget and the lock lag is a hundredth of a kelvin. A ring with a 32 mW heater
+would follow the air band too, and NVIDIA does not publish its heater's range.
+
+Tested: the liquid case never flips a lane or runs a heater to its end; the
+band is the nearest limit in all nine sweep cases; the review's own worked
+figures are reproduced; `tools/qxp_ring_tables.py` agrees by a different
+method; and no other trace carries the `thermal` field, so they are byte for
+byte as before.
+
 ## Where research changed the brief
 
 - **Which product.** The directory was first named for Spectrum-X Photonics

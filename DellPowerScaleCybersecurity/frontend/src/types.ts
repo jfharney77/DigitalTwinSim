@@ -107,6 +107,69 @@ export interface IncidentResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // The fast incident's clock (DCI-226); null on the slow variant.
+  timing: Timing | null;
+  // The slow attack's thresholds (DCI-228); null on the fast incident.
+  slow: SlowReport | null;
+}
+
+export interface Timing {
+  t: Record<string, number>;
+  firstEncrypted: number;
+  encryptFilesPerSecond: number;
+  scheduledSnapshotAgeHours: number;
+}
+
+export type DetectorId = "rate" | "by-period" | "daily-total";
+
+export interface OwnerProfile {
+  singlesPerHDay: number;
+  burstsPerHDay: number;
+  burstMean: number;
+  singlesPerHNight: number;
+  dayHours: number;
+}
+
+export interface WindowRow {
+  windowS: number;
+  threshold: number;
+  oneWindowThreshold: number;
+  nightFiles: number;
+  dayFiles: number;
+  silentNightFiles: number;
+}
+
+export interface DetectorOption {
+  id: DetectorId;
+  name: string;
+  summary: string;
+  nightFiles: number;
+  dayFiles: number;
+  filesPerDay: number;
+  daysToReach: number | null;
+  falseLockoutsPerYearBudget: number;
+}
+
+export interface SlowReport {
+  profile: OwnerProfile;
+  calibrated: boolean;
+  seed: number;
+  days: number;
+  reachFiles: number;
+  windows: WindowRow[];
+  nightThreshold: number;
+  nightFiles: number;
+  dailyThreshold: number;
+  dailyExtraFiles: number;
+  detectors: DetectorOption[];
+  traceImplied: {
+    threshold: number;
+    windowS: number;
+    falseDayShare: number;
+    falseLockoutsPerYear: number;
+    workingDays: number;
+  };
+  notes: string[];
 }
 
 export interface CatalogOption {
@@ -139,4 +202,40 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// The stolen-administrator variant (TI-088, backend/app/admin.py).
+export type AdminPhase =
+  | "steady"
+  | "intrusion"
+  | "delete-snapshots"
+  | "encrypt"
+  | "signal"
+  | "lockout"
+  | "triage"
+  | "restore";
+
+export type MpaSetting = "off" | "on";
+
+export type RestoreSource = "scheduled-snapshot" | "protective-snapshots" | "vault";
+
+export interface AdminState extends Omit<IncidentState, "phase"> {
+  phase: AdminPhase;
+  restoreSources: RestoreSource[];
+  snapshotDelete: "not-tried" | "pending" | "rejected" | "done";
+  accountDisabled: boolean;
+  filesRestoredFromVault: number;
+  recoveryPointAgeHours: number;
+}
+
+export interface AdminResponse extends Omit<IncidentResponse, "trace" | "timing" | "slow"> {
+  trace: AdminState[];
+  scenario: string;
+  mpa: MpaSetting;
+  vaultAgeHours: number;
+  admin: {
+    scheduledHoldsAll: number;
+    assumptions: string[];
+    sources: SourceLink[];
+  };
 }

@@ -11,13 +11,15 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, FRAME_INTRO, FRAME_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import FRAME_LEDGER, STOP_LEDGER, simulate
+from .engine import FRAME_LEDGER, STOP_LATENCY_MS, STOP_LEDGER, simulate
 from .leveling import leveled, leveled_all
+from .motion import DEFAULT_MACHINE, machines_response, motion
 from .models import (
     BoardAnatomy,
     CatalogCategory,
     FrameResponse,
     ScenarioInfo,
+    MachinesResponse,
     SilentResponse,
     UseCase,
 )
@@ -29,6 +31,7 @@ from .smcusilent import (
     SCENARIO_ID,
     SCENARIOS,
     SILENT_STOP_LEDGER,
+    SILENT_STOP_MS,
     simulate_smcu_silent,
 )
 from .viz import SILENT_VIZ, VIZ
@@ -50,6 +53,7 @@ def frame_response() -> FrameResponse:
         viz=VIZ,
         frame_ledger=FRAME_LEDGER,
         stop_ledger=STOP_LEDGER,
+        motion=motion(DEFAULT_MACHINE, STOP_LATENCY_MS),
         intro_title=FRAME_INTRO_TITLE,
         intro=FRAME_INTRO,
     )
@@ -62,6 +66,7 @@ def silent_response() -> SilentResponse:
         viz=SILENT_VIZ,
         frame_ledger=FRAME_LEDGER,
         stop_ledger=SILENT_STOP_LEDGER,
+        motion=motion(DEFAULT_MACHINE, SILENT_STOP_MS),
         intro_title=FRAME_INTRO_TITLE,
         intro=FRAME_INTRO,
     )
@@ -88,6 +93,13 @@ def get_frame(
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The traces this twin can play: the happy path and its failure."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/machines", response_model=MachinesResponse)
+def get_machines(level: int = Level) -> MachinesResponse:
+    """The machine presets and what each does after the happy path's stop
+    signal reaches its drive (``app/motion.py``)."""
+    return leveled(machines_response(STOP_LATENCY_MS), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])
@@ -119,6 +131,7 @@ from .heartbeat import (  # noqa: E402
     DEFAULT_PAUSE_MEAN_MS,
     DEFAULT_PAUSE_RATE,
     DEFAULT_Q,
+    DEFAULT_STOPPING_MS,
     EXAMPLE_HOURS,
     INDEPENDENT,
     TARGET_PER_YEAR,
@@ -142,6 +155,10 @@ def get_heartbeat(
     target_per_year: float = Query(TARGET_PER_YEAR, gt=0),
     histogram: str = Query("", description="ms:count,ms:count (empirical model)"),
     histogram_hours: float = Query(EXAMPLE_HOURS, gt=0),
+    stopping_ms: int = Query(
+        DEFAULT_STOPPING_MS, ge=0, le=10_000,
+        description="ms from torque removal to standstill, for the distance",
+    ),
 ) -> HeartbeatResponse:
     """False stops a year and distance for a heartbeat setting, the
     planner's picks, and the comparison table."""
@@ -150,6 +167,7 @@ def get_heartbeat(
         body = heartbeat_response(
             window_mode, model, period_ms, beats, q, pause_rate_per_s,
             pause_mean_ms, target_per_year, hist, histogram_hours,
+            stopping_ms,
         )
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e

@@ -29,11 +29,13 @@
       "name": "phase-work",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".socket-gauge"
       ],
       "text": [
         "Office hours: working beside a person, nothing asked of the building",
-        "4.4 B"
+        "4.4 B",
+        "Cord A 142 W, cord B 143 W, socket 2.38 A of 12 A continuous"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -46,10 +48,18 @@
       "name": "step-7",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".cord-ledger",
+        ".cord-moved",
+        ".socket-gauge",
+        ".supply-share",
+        ".ledger-note"
       ],
       "text": [
-        "A cord is knocked out: one supply carries the server"
+        "A cord is knocked out: one supply carries the server",
+        "Cord A 0 W, cord B 165 W, socket 1.38 A",
+        "27.5 %",
+        "The 82 W on cord A moved"
       ]
     },
     {
@@ -76,6 +86,38 @@
         "watch": ".heard-total",
         "times": 1
       }
+    },
+    {
+      "hash": "#phase=warm",
+      "name": "room-heat",
+      "svg": true,
+      "visible": [
+        ".room-heat-plot",
+        ".room-heat-scripted"
+      ],
+      "text": [
+        "With the air conditioning off, the office is the heat sink",
+        "57.8 °C",
+        "shed 33 W per degree"
+      ]
+    },
+    {
+      "hash": "#phase=warm",
+      "name": "after-six",
+      "svg": true,
+      "visible": [
+        ".after-six-plot",
+        ".after-six-headline",
+        ".after-six-band-table"
+      ],
+      "text": [
+        "After six: whose heat warms the room",
+        "24.6 °C by 20:00, not 28 °C",
+        "about 366 W from the building",
+        "6.8 h (00:46)",
+        "the twin's line between Dell's two points",
+        "366 W of 531 W"
+      ]
     },
     {
       "hash": "#anatomy",

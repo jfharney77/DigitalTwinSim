@@ -167,6 +167,46 @@ stays at 8 of 8 and 7 of 7 throughout.
 - A new instance phase, `reset`, exists only in this scenario; a test holds
   the happy path free of it.
 
+## A neighbour felt through watts: `shared-power-cap`
+
+`#scenario=shared-power-cap` (TI-003). MIG divides SMs, cache, memory and
+engines; the power cap is one for the GPU. No tenant faults here and no
+tenant asks for more than its size.
+
+| Step (`phase`) | Demand | Delivered | Clock | GPU | Disturbed (MIG / TS) |
+|---|---|---|---|---|---|
+| `full` | 200 / 200 / 200 / 100 | all | 1 | 700 W | 0 / 0 |
+| `capped`: tenant 2 at 1.5x watts per unit | same | 175 / 175 / 175 / 87.5 | 0.875 | 700 W | 3 / 3 |
+| `moved`: hot job on another GPU | 200 / 0 / 200 / 100 | all | 1 | 526 W | 0 / 0 |
+| `derated`: rate cut to seven eighths | 175 / 175 / 175 / 87.5 | all | 1 | 700 W | 0 / 0 |
+
+`engine.clock_factor(delivered, intensity) = min(1, 610 / dynamic watts)`,
+with `dynamic watts = sum(delivered x intensity) x 610 / 700`. With every
+intensity at 1 the factor is 1 at any load, so the other two traces are
+unchanged, byte for byte. These steps are `PowerState`s, which add
+`intensities`, `clockFactor`, `dynamicWattsDemanded`,
+`dynamicWattsAvailable`, `powerCapWatts`, `lostUnits` and `disturbedBy`;
+work figures may be fractional.
+
+- **Documented by NVIDIA:** a power limit is set per GPU and software power
+  capping lowers the GPU's clocks
+  (https://docs.nvidia.com/deploy/nvidia-smi/index.html); an H100 80GB HBM3
+  with MIG enabled reports one 700 W cap and lists no power per MIG device
+  (MIG User Guide, getting started). Both read on December 12, 2026.
+- **The twin's reading:** the lower clock slows every instance by the same
+  factor. The MIG User Guide pages read (introduction, concepts, deployment
+  considerations, getting started, supported MIG profiles, virtualization,
+  device nodes) say nothing about per-instance power or clocks. Under
+  time-slicing the same factor is applied, which averages the power over
+  the turns; a GPU that changed clock turn by turn could spare the others,
+  and the pages read do not say.
+- **Estimates:** the intensities, the 90 W idle figure and a straight line
+  between clock and power. The line overstates the loss: a real chip lowers
+  voltage with clock, so a smaller cut would be enough. It also assumes
+  work done is proportional to clock.
+
+`tests/test_power.py` holds the arithmetic.
+
 ## Try a layout: the placement planner
 
 `backend/app/planner.py` (pure, AST-checked) answers a question the trace
@@ -352,8 +392,9 @@ every level; the static dispatcher's answer equal to FastAPI's).
   GPU instances and reset the GPU. The fault step and the catalog say so.
 - **Power and thermals:** the brief suggested naming them as shared. They
   are drawn as shared, but NVIDIA's MIG guide says nothing about them, so
-  the copy states that no per-instance share is documented and the twin
-  models no coupling.
+  the copy states that no per-instance share is documented. The default
+  trace models no coupling; `shared-power-cap` (above) does, as the twin's
+  reading of the one GPU power limit. Temperature is still not modelled.
 - Signature step id kept: `sliced-in-hardware`.
 
 ## Sourced / illustrative / the twin's reading

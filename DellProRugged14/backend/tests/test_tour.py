@@ -10,10 +10,12 @@ from fastapi.testclient import TestClient
 
 import app.tour
 from app.anatomy import ANATOMY
+from app.cold_shift import MODEL, run_cold, spare_temp
 from app.engine import simulate
 from app.leveling import LEVELS, registry
 from app.main import app as api
 from app.tour import SIGNATURE_STEP_ID, TOUR_RESPONSE, build_tour, layer_map
+from twinkit.battery import cold
 from twinkit.testing import assert_deterministic, assert_tour_invariants
 
 PUBLIC = pathlib.Path(__file__).resolve().parents[2] / "frontend" / "public"
@@ -206,40 +208,61 @@ def test_a_step_shows_a_photo_only_of_something_it_lights():
     assert shown == photos
 
 
-def _asking():
+#: Step id of each question, in tour order: the hot swap, then the cold spare.
+ASKING = ["load-moves-over", "spare-seated"]
+
+
+def _questions():
     asking = [s for s in TOUR.steps if s.question is not None]
-    assert len(asking) == 1, [s.id for s in asking]
-    return asking[0]
+    assert [s.id for s in asking] == ASKING
+    return asking
 
 
-def test_the_question_sits_on_the_beat_before_the_signature_step():
+def _asking():
+    """The swap question, which sits before the signature step."""
+    return _questions()[0]
+
+
+def test_each_question_sits_on_the_beat_before_what_it_asks_about():
     ids = [s.id for s in TOUR.steps]
-    assert ids.index(_asking().id) == ids.index(SIGNATURE_STEP_ID) - 1
+    assert ids.index("load-moves-over") == ids.index(SIGNATURE_STEP_ID) - 1
+    assert ids.index("spare-seated") == ids.index("spare-in-the-truck") - 1
 
 
-def test_the_question_is_authored_at_one_three_and_five():
+def test_the_questions_are_authored_at_one_three_and_five():
     reg = registry()
-    q = _asking().question
-    for text in [q.prompt, q.explanation, *(c.text for c in q.choices)]:
-        variants = reg.get(text)
-        assert variants is not None, f"not wrapped in L(): {text!r}"
-        assert {1, 3, 5} <= set(variants), (text, sorted(variants))
-        assert len(variants[1]) > len(variants[5]), text
+    for step in _questions():
+        q = step.question
+        for text in [q.prompt, q.explanation, *(c.text for c in q.choices)]:
+            variants = reg.get(text)
+            assert variants is not None, f"not wrapped in L(): {text!r}"
+            assert {1, 3, 5} <= set(variants), (text, sorted(variants))
+            assert len(variants[1]) > len(variants[5]), text
 
 
-def test_the_endpoint_serves_the_question_at_every_level():
+def test_the_endpoint_serves_the_questions_at_every_level():
     client = TestClient(api)
-    step_id = _asking().id
     seen = {}
     for level in LEVELS:
         steps = client.get(f"/api/tour?level={level}").json()["tour"]["steps"]
         asking = [s for s in steps if s["question"] is not None]
-        assert [s["id"] for s in asking] == [step_id]
+        assert [s["id"] for s in asking] == ASKING
         q = asking[0]["question"]
         assert [c["correct"] for c in q["choices"]] == [c.correct for c in _asking().question.choices]
         seen[level] = q
     assert seen[3]["prompt"] == _asking().question.prompt
     assert seen[1] != seen[3] != seen[5]
+
+
+def test_the_cold_question_agrees_with_the_cold_run():
+    """A 90-minute spare cannot boot the machine; a pocket spare can, and the
+    numbers in the explanation are the model's."""
+    cold_run = run_cold("vehicle90")
+    assert cold_run[6].label.endswith("it cannot boot the machine")
+    assert run_cold("pocket")[6].label.endswith("the machine boots again")
+    text = _questions()[1].question.explanation
+    assert f"{cold.threshold_temp(MODEL, 26.0):.1f} °C" in text
+    assert f"{spare_temp('vehicle90'):.1f} °C" in text
 
 
 def test_the_correct_choice_is_the_uninterrupted_swap_the_trace_plays():

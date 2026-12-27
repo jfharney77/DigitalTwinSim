@@ -3,14 +3,20 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
+from typing import Literal
+
+from fastapi import HTTPException, Query
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, POWERON_INTRO, POWERON_INTRO_TITLE
 from .catalog import CATALOG
+from .collective import compare
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PowerOnResponse, ServerAnatomy, UseCase
+from .models import (AllReduceResponse, CatalogCategory, PowerOnResponse, PsuResponse,
+                     ServerAnatomy, UseCase)
+from .psu import psu_table
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -37,6 +43,28 @@ def get_poweron(level: int = Level) -> PowerOnResponse:
         ),
         level,
     )
+
+
+@app.get("/api/psu", response_model=PsuResponse)
+def get_psu(level: int = Level) -> PsuResponse:
+    """The supplies against the draw (TI-122). The trace is untouched."""
+    return leveled(psu_table(), level)
+
+
+@app.get("/api/allreduce", response_model=AllReduceResponse)
+def get_allreduce(
+    bytes: int = Query(1_000_000_000, ge=1_000_000, le=100_000_000_000),
+    servers: int = Query(16, ge=1, le=128),
+    nicsPerServer: int = Query(8, ge=1, le=8),
+    board: Literal["h100", "h200", "b200"] = "h100",
+    stepLatencyUs: float = Query(0, ge=0, le=1000),
+) -> AllReduceResponse:
+    """What an all-reduce costs inside the chassis and across it (DCI-230).
+    Numbers only; the power-on trace is untouched."""
+    if board not in ("h100", "h200", "b200"):
+        raise HTTPException(status_code=422, detail="unknown board")
+    return AllReduceResponse.model_validate(
+        compare(bytes, servers, nicsPerServer, board, stepLatencyUs))
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

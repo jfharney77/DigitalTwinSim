@@ -32,6 +32,8 @@ tiering sequence on this card (it follows the kernel's documentation).
 
 from __future__ import annotations
 
+from twinkit import numa
+
 from .leveling import L
 from .models import MemoryState
 
@@ -97,8 +99,15 @@ def cxl_access_share(hot_in_cxl_gb: int, cold_in_cxl_gb: int) -> float:
 
 
 def mean_access_ns(cxl_share: float) -> int:
-    """Mean memory access latency for a given share of accesses on CXL."""
-    return round(DIMM_NS * (1 - cxl_share) + CXL_NS * cxl_share)
+    """Mean memory access latency for a given share of accesses on CXL.
+
+    Two tiers, ``twinkit.numa`` (DCI-220). Every DIMM access is counted as
+    local although there are two sockets; that question is open, see
+    ``tests/test_numa_question.py``."""
+    return round(numa.mean_cost(
+        {numa.NEAR: 1 - cxl_share, "cxl": cxl_share},
+        {numa.NEAR: numa.Tier("near", DIMM_NS), "cxl": numa.Tier("cxl", CXL_NS)},
+    ))
 
 
 def dimm_bandwidth_gbps(channels: int) -> float:
@@ -111,6 +120,27 @@ def cxl_bandwidth_gbps(modules: int, lanes: int = CXL_LANES_PER_MODULE) -> float
     (64 GB/s for sixteen). Dell does not state the card's PCIe generation;
     Gen5 is assumed, which is the generous case."""
     return modules * lanes * 4.0
+
+
+def mixed_ceiling(share: float, dimm: float, cxl: float) -> float:
+    """Peak GB/s for a program limited by bandwidth when ``share`` of its
+    traffic goes to CXL and the rest to the DIMMs. Each side has to carry its
+    fraction, so the first to fill sets the total:
+    ``min(dimm / (1 - share), cxl / share)``. At 0 only the DIMMs are used, at
+    1 only the cards. A ceiling from peak figures, never a measured speed."""
+    if not 0.0 <= share <= 1.0:
+        raise ValueError(f"share must be between 0 and 1, got {share}")
+    if share == 0.0:
+        return dimm
+    if share == 1.0:
+        return cxl
+    return min(dimm / (1.0 - share), cxl / share)
+
+
+def best_share(dimm: float, cxl: float) -> float:
+    """The CXL traffic share at which both memories fill together and
+    ``mixed_ceiling`` peaks, at ``dimm + cxl``."""
+    return cxl / (dimm + cxl)
 
 
 def _state(step: int, **kw) -> MemoryState:

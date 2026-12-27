@@ -1,8 +1,8 @@
 # DCI-135 A write burst against the destage in DellPowerStore: the NVRAM cache absorbs a burst for C / (λ − μ) seconds, and the same 6 GB/s burst fills it in about 5 s on pre-compressed data and never on 5:1 data
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-08
 
@@ -158,3 +158,5 @@ NVRAM capacity is the uncertain part.
 - 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
+- 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing writeburst.py and WriteBurstLab.tsx. Next step: commit the missing files, then check what is left against the acceptance criteria.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

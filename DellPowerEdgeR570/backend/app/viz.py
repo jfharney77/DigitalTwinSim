@@ -16,6 +16,8 @@ from twinkit.viz import (
     Viz,
 )
 
+from .models import Scenario
+
 CORES = "Cores bought"
 MEMORY = "Memory ceiling bought"
 
@@ -79,3 +81,16 @@ VIZ = Viz(
     charts=CHARTS,
     timeline=TimelineSpec(),
 )
+
+
+def viz_for(scenario: Scenario) -> Viz:
+    """``VIZ``, with the spare as its own band of the server stack in an N+1
+    scenario, so the bands still sum to the server count."""
+    if scenario.spare_policy != "n+1":
+        return VIZ
+    stack = CHARTS[0]
+    stack = stack.model_copy(update={
+        "fields": [*stack.fields, "openedAsSpare"],
+        "labels": [*stack.labels, "the spare"],
+    })
+    return VIZ.model_copy(update={"charts": [stack, *CHARTS[1:]]})

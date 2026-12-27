@@ -1,4 +1,6 @@
-import type { FabricAnatomy, FabricRegion, RegionKind, Zone } from "../types";
+import { useMemo } from "react";
+import type { DeviceRung, FabricAnatomy, FabricRegion, RegionKind, Zone } from "../types";
+import { directoryLines, ladder, rungWords, shortName } from "../loginGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven fabric renderer: draws whatever regions the backend sends, so a
@@ -13,6 +15,7 @@ const MARGIN = 2.5; // outline padding, in the anatomy's own units
 export const ZONE_COLORS = ["#4fb0c9", "#c9a94f", "#b07ad9", "#6ab585"];
 const WARN = "#e08a2b";
 const REFUSED = "#e0564f";
+const NOTIFIED = "#e884c4";
 
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
 const KINDS: readonly RegionKind[] = ["host", "storage", "portblade", "core", "control", "service", "manager", "chassis"];
@@ -33,6 +36,8 @@ export function FabricView({
   blockedPath,
   stalled,
   overlay,
+  flap,
+  rungs,
 }: {
   anatomy: FabricAnatomy;
   active?: Set<string>;
@@ -52,6 +57,11 @@ export function FabricView({
   stalled?: Set<string>;
   // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
   overlay?: React.ReactNode;
+  // The zoning planner's flapped port and the ports notified of it.
+  flap?: { port: string; notified: string[] } | null;
+  // DCI-321: each device's login rung, address and directory at this step.
+  // Absent, the map draws exactly as it did without them.
+  rungs?: DeviceRung[];
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -62,9 +72,20 @@ export function FabricView({
     tourCamera,
   });
   const camera = tourCamera ?? panZoom.camera;
+  const rungOf = useMemo(() => new Map((rungs ?? []).map((d) => [d.device, d])), [rungs]);
+  // A screen reader hears the ladder, the address and the directory with the
+  // device's name.
+  const namedRegions = useMemo(() => {
+    if (!rungs?.length) return anatomy.regions;
+    const label = (id: string) => anatomy.regions.find((r) => r.id === id)?.label ?? id;
+    return anatomy.regions.map((r) => {
+      const d = rungOf.get(r.id);
+      return d ? { ...r, label: `${r.label}, ${rungWords(d, label)}` } : r;
+    });
+  }, [anatomy.regions, rungs, rungOf]);
   const a11yMap = useAccessibleMap({
     name: anatomy.name,
-    regions: anatomy.regions,
+    regions: namedRegions,
     active,
     selected,
     onSelect,
@@ -123,6 +144,127 @@ export function FabricView({
         camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
       }`
     : `0 0 ${W} ${H + 4}`;
+
+  // DCI-321: the ladder to the outside of a device, its address beneath it,
+  // and on a host the directory the name server returned. Drawn inside the
+  // region's own group, so a tour's layer peel fades them with the device.
+  const loginGlyphs = (r: FabricRegion, d: DeviceRung) => {
+    const host = d.kind === "host";
+    const rungs4 = ladder(d.rung, d.kind, d.sessions);
+    const barW = 1.5;
+    const barH = Math.min(1.3, (r.h - 1.2) / 4 - 0.35);
+    const step = barH + 0.35;
+    const bx = host ? rx(r) - barW - 0.7 : rx(r) + r.w + 0.7;
+    const bottom = ry(r) + r.h - 0.6;
+    const ink = KIND_STYLE[r.kind].stroke;
+    const zoneOf = (target: string) =>
+      (zones ?? []).findIndex((z) => z.members.includes(r.id) && z.members.includes(target));
+    const lines = host && d.rung >= 3 ? directoryLines(d.sees, d.refused) : [];
+    const tx = rx(r) + 1.1;
+    return (
+      <g className="login-glyphs" data-device={d.device} data-rung={d.rung} pointerEvents="none">
+        {rungs4.lit.map((on, i) => (
+          <rect
+            key={i}
+            className={on ? "login-rung login-rung-lit" : "login-rung"}
+            x={bx}
+            y={bottom - (i + 1) * step + 0.35}
+            width={barW}
+            height={barH}
+            rx={0.25}
+            fill={on ? "var(--accent)" : "none"}
+            stroke={on ? "var(--accent)" : ink}
+            strokeOpacity={on ? 1 : 0.45}
+            strokeWidth={0.15}
+          />
+        ))}
+        {rungs4.count !== null && (
+          <text
+            className="login-sessions"
+            x={bx + barW / 2}
+            y={bottom - 4 * step + 0.35 + barH * 0.82}
+            textAnchor="middle"
+            fontSize={barH * 0.95}
+            fontWeight={700}
+            fill={rungs4.count > 0 ? "#0d1420" : "#8494aa"}
+          >
+            {rungs4.count}
+          </text>
+        )}
+        {d.fcid && (
+          <text
+            className="login-fcid"
+            x={rx(r) + r.w / 2}
+            y={ry(r) + r.h + 1.75}
+            textAnchor="middle"
+            fontSize={1.25}
+            fontFamily="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+            letterSpacing={0.12}
+            fill="#cdd6e3"
+          >
+            {d.fcid}
+          </text>
+        )}
+        {lines.length > 0 && (
+          <g className="login-directory">
+            {/* The card's own ground, clear of the zone dots at the right. */}
+            <rect
+              x={rx(r) + 0.6}
+              y={ry(r) + 3.2}
+              width={r.w - 2.9}
+              height={1.75 + lines.length * 1.3}
+              rx={0.4}
+              fill="#0d1420"
+              stroke="#2b3950"
+              strokeWidth={0.12}
+            />
+            <text x={tx} y={ry(r) + 4.3} fontSize={1.05} fill="#8494aa" letterSpacing={0.06}>
+              Name server says
+            </text>
+            {lines.map((line, i) => {
+              const y = ry(r) + 5.65 + i * 1.3;
+              const zi = zoneOf(line.target);
+              const name = `${shortName(line.target)} ${byId.get(line.target)?.label ?? ""}`.trim();
+              if (!line.struck) {
+                return (
+                  <text
+                    key={line.target}
+                    className="login-sees"
+                    x={tx}
+                    y={y}
+                    fontSize={1.12}
+                    fill={zi >= 0 ? ZONE_COLORS[zi % ZONE_COLORS.length] : "#cdd6e3"}
+                  >
+                    {name}
+                  </text>
+                );
+              }
+              const short = shortName(line.target);
+              return (
+                <g key={line.target} className="login-struck">
+                  <text x={tx} y={y} fontSize={1.12} fill={REFUSED} textDecoration="line-through">
+                    {short}
+                  </text>
+                  <text x={tx + short.length * 0.72 + 0.7} y={y} fontSize={1.0} fill={REFUSED}>
+                    not in directory
+                  </text>
+                  {/* Tied to the refused path, which leaves this edge. */}
+                  <line
+                    x1={tx + short.length * 0.72 + 0.7 + 8.4}
+                    y1={y - 0.35}
+                    x2={rx(r) + r.w}
+                    y2={cy(r) + 2}
+                    stroke={REFUSED}
+                    strokeWidth={0.15}
+                  />
+                </g>
+              );
+            })}
+          </g>
+        )}
+      </g>
+    );
+  };
 
   const renderRegion = (r: FabricRegion) => {
     const style = KIND_STYLE[r.kind];
@@ -210,6 +352,7 @@ export function FabricView({
             {r.label}
           </text>
         )}
+        {rungOf.has(r.id) && loginGlyphs(r, rungOf.get(r.id)!)}
       </g>
     );
   };
@@ -315,6 +458,31 @@ export function FabricView({
       {anatomy.regions.map(renderRegion)}
 
       {overlay}
+
+      {/* The zoning planner: the flapped port, dashed, and a solid ring on
+          each port the fabric notifies. */}
+      {flap &&
+        [flap.port, ...flap.notified].map((id) => {
+          const r = byId.get(id);
+          if (!r) return null;
+          const flapped = id === flap.port;
+          return (
+            <rect
+              key={`flap-${id}`}
+              className={flapped ? "flap-source" : "flap-ring"}
+              x={rx(r) - 0.8}
+              y={ry(r) - 0.8}
+              width={r.w + 1.6}
+              height={r.h + 1.6}
+              rx={1.2}
+              fill="none"
+              stroke={flapped ? REFUSED : NOTIFIED}
+              strokeWidth={0.55}
+              strokeDasharray={flapped ? "1.2 0.9" : undefined}
+              pointerEvents="none"
+            />
+          );
+        })}
 
       {/* An attempt the fabric refused: drawn from sender toward the
           destination and stopped inside the director. */}

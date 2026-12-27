@@ -95,7 +95,14 @@ export type AssemblePhase =
   | "check-fails"
   | "held"
   | "reseat"
-  | "retest";
+  | "retest"
+  // The midplane-fault scenario's own steps.
+  | "drain"
+  | "remove"
+  | "strip"
+  | "swap-assembly"
+  | "repopulate"
+  | "return";
 
 // One internal join as the cabled counterfactual would make it.
 export interface Ghost {
@@ -137,6 +144,9 @@ export interface AssembleState {
   cfGhostsDisturbed?: Ghost[];
   // Internal connection ids mated since the last whole-tray test.
   unverifiedMates?: string[];
+  // DCI-254: cycles on the most-used internal connector, and its rating.
+  cyclesUsedMax?: number;
+  cyclesRated?: number;
   trayTested: boolean;
   trayInRack: boolean;
   trayServing: boolean;
@@ -174,6 +184,47 @@ export interface AssembleResponse {
   intro: string;
   // Present only on a failure scenario's response.
   scenario?: ScenarioInfo;
+  // Present only on the midplane-fault scenario's response.
+  comparison?: FaultRow[];
+  comparisonNote?: string;
+  // Present only on the default trace's response (DCI-254).
+  wear?: WearBudget | null;
+}
+
+export interface WearBudget {
+  ratings: {
+    id: "io" | "liquid" | "edge";
+    label: string;
+    cycles: number;
+    basis: "source" | "estimate";
+    note: string;
+    source: SourceLink | null;
+  }[];
+  cyclesRated: number;
+  factoryCycles: number;
+  replacementsPerYear: number;
+  rows: {
+    id: string;
+    label: string;
+    reseatsPerYear: number;
+    cyclesPerYear: number;
+    yearsToBudget: number;
+    inTable: boolean;
+  }[];
+  note: string;
+}
+
+// One cell of the midplane-fault comparison: one fault, one design.
+export interface FaultRow {
+  fault: "bay-module" | "assembly";
+  design: "midplane" | "cabled";
+  faultLabel: string;
+  designLabel: string;
+  handsOnSeconds: number;
+  joinsDisturbed: number;
+  joinsText: string;
+  liquidJoinsOpened: number;
+  spare: string;
 }
 
 // One trace this twin can play (GET /api/scenarios).
@@ -217,4 +268,61 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// Spare trays in the NVLink domain (DCI-263, GET /api/spares).
+export interface SpareRow {
+  traysUsed: number;
+  spares: number;
+  canRun: number;
+  tauHours: number;
+  waste: number;
+  goodput: number;
+}
+
+export interface SpareCase {
+  rateId: string;
+  failPerDay: number;
+  repairHours: number;
+  crews: number;
+  rows: SpareRow[];
+  bestTraysUsed: number;
+  downShares: number[];
+}
+
+export interface SpareCrossover {
+  rateId: string;
+  crews: number;
+  fromTrays: number;
+  toTrays: number;
+  repairHours: number | null;
+  ruleOfThumbHours: number;
+}
+
+export interface SparesResponse {
+  trays: number;
+  gpusPerTray: number;
+  title: string;
+  intro: string;
+  inputs: {
+    id: string;
+    label: string;
+    value: number;
+    unit: string;
+    basis: "source" | "derived" | "estimate";
+    note: string;
+    source: SourceLink | null;
+  }[];
+  rates: { id: string; label: string; multiplier: number; failPerDay: number; mtbfDays: number }[];
+  repairs: { hours: number; label: string }[];
+  crewChoices: number[];
+  defaultRateId: string;
+  defaultRepairHours: number;
+  defaultCrews: number;
+  cases: SpareCase[];
+  crossovers: SpareCrossover[];
+  custom: SpareCase | null;
+  question: { prompt: string; answer: string };
+  note: string;
+  limits: string[];
 }

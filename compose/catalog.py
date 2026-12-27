@@ -422,6 +422,14 @@ _CHAIN_PROSE: dict[str, tuple[str, str]] = {
           novice="Watch both 'how well fed' lines move together: one is measured at the storage, one at the processors.",
           expert="Worst gauge gap 0.4 points; stall power keeps DC at ×0.84 while tokens fall to ×0.53."),
     ),
+    "storage-feed-node-loss": (
+        L(standard="The same three days, with one of the sixteen Lightning storage nodes gone from hour 48. The demand after hour 40 was chosen to be past what the storage can deliver, so the missing node shows up as idle GPUs.",
+          novice="The same storage and the same processors, but on the third day one of sixteen fast storage machines stops and stays stopped. The storage was already being asked for more than it could give, so the processors wait even longer. That was set up on purpose, to make the loss visible.",
+          expert="C3 with node_loss: lightning 16 → 15 from h 48 (1920k → 1800k), 5000k demand; adapter-side splice, no rebuild traffic; six operating points."),
+        L(standard="Read the headline's GPU-hours, then compare the storage and compute gauges after hour 48. The total weights each operating point by the hours storage spent there.",
+          novice="The headline says how many hours of processor time the lost machine cost. It counts how long the storage spent in each situation, not just how bad each one was.",
+          expert="+50.4 GPU-hours over 73 ticks (1157.0 against 1106.6); total matches the per-tick sum within the integer-feed rounding."),
+    ),
     "gray-fabric": (
         L(standard="One link in the fabric turns gray for the middle third of a month-long training run, then clears.",
           novice="For the middle part of a month-long job, one network link goes slightly bad without anyone being told.",

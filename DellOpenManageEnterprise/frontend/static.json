@@ -1,0 +1,35 @@
+{
+  "postBodies": {
+    "/api/canary": [
+      {
+        "fleet": 48,
+        "affected": 3,
+        "size": 2,
+        "soakDays": 1,
+        "meanDaysToShow": 7,
+        "variants": 3,
+        "draw": 1,
+        "level": 3
+      }
+    ],
+    "/api/plan": [
+      {
+        "fleet": "today",
+        "loads": [],
+        "ceiling": 0.9,
+        "windowMinutes": 120,
+        "maxDown": null
+      }
+    ],
+    "/api/staleness": [
+      {
+        "n": 500,
+        "daysBetweenChanges": 90,
+        "c": 4,
+        "w": 0.05,
+        "hours": 24,
+        "level": 3
+      }
+    ]
+  }
+}

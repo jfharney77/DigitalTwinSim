@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerProtectDM5500 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="14" y="27" width="292" height="146" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="183.4" y="76.6" width="116.8" height="43.8" rx="2" fill="#e3c24c"/>
+<rect x="89.9" y="76.6" width="93.4" height="43.8" rx="2" fill="#e3c24c"/>
+<rect x="19.8" y="138" width="90.5" height="29.2" rx="2" fill="#e3c24c"/>
+<rect x="114.7" y="138" width="90.5" height="29.2" rx="2" fill="#e3c24c"/>
+<rect x="209.6" y="138" width="90.5" height="29.2" rx="2" fill="#e3c24c"/>
+<rect x="19.8" y="32.8" width="90.5" height="26.3" rx="2" fill="#a9b1b6"/>
+<rect x="114.7" y="32.8" width="90.5" height="26.3" rx="2" fill="#59626e"/>
+<rect x="209.6" y="32.8" width="90.5" height="26.3" rx="2" fill="#59626e"/>
+<rect x="19.8" y="76.6" width="23.4" height="43.8" rx="2" fill="#e3c24c"/>
+<rect x="66.6" y="76.6" width="23.4" height="43.8" rx="2" fill="#e3c24c"/>
+<rect x="43.2" y="76.6" width="11.7" height="43.8" rx="2" fill="#a76ff6"/>
+<rect x="54.9" y="76.6" width="11.7" height="43.8" rx="2" fill="#a76ff6"/>
+</g>
+</svg>

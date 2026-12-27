@@ -1,13 +1,14 @@
 """Use-case sheets for the EB525 earbuds twin: backend data. Every
 ``category_id``/``option_id`` must resolve against catalog.py (enforced in
-tests/test_catalog.py). The three people are representative, not reported
-deployments, and every outcome is either Dell's stated figure or a count from
-the twin's trace."""
+tests/test_catalog.py). The four people are representative, not reported
+deployments. Every outcome is Dell's stated figure, a count from the twin's
+trace, or a labelled estimate from ``radio.py``."""
 
 from __future__ import annotations
 
 from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
+from .radio_page import CALL_TURN, HOP_CALL_TURN, MUSIC_TURN
 
 USE_CASES: list[UseCase] = [
     UseCase(
@@ -237,6 +238,102 @@ USE_CASES: list[UseCase] = [
             Stat(label="Firmware paths (Dell)", value="Dell Display and Peripheral Manager, or Dell Audio"),
             Stat(label="Fleet console (Dell)", value="Dell Device Management Console"),
             Stat(label="Fleet figures in this twin", value="None; not published"),
+        ],
+    ),
+    UseCase(
+        id="call-breaks-up",
+        title="The call breaks up when I turn to the whiteboard",
+        summary=(
+            "Music from the same laptop plays without a gap, and the call "
+            "stutters. The radio page works out why."
+        ),
+        narrative=[
+            L(
+                novice=(
+                    "This person sits in a meeting room with the laptop a few "
+                    "metres behind. Whenever they turn to the whiteboard the "
+                    "call stutters, yet music never does. Two things happen "
+                    "at once. Their head is now between the earbud and the "
+                    "laptop, so the signal is weaker. And turning slowly "
+                    "carries the earbud through spots where the signal almost "
+                    "vanishes. Music has enough sound stored to cover such a "
+                    "gap. A call does not."
+                ),
+                plain=(
+                    "Facing the whiteboard puts the wearer's head between the "
+                    "earbud and the laptop and weakens the signal. The slow "
+                    "turn then makes each fade last longer than the little "
+                    "audio a call keeps in hand. Music keeps more, so it "
+                    "rides over the same fades."
+                ),
+                standard=(
+                    "Turning away puts the head in the path, and the turn "
+                    "itself is slow, so each fade lasts longer than a call's "
+                    "buffer. On the twin's estimates, with one radio channel, "
+                    f"a call stays clean to {CALL_TURN:.1f} m during the turn "
+                    f"and music to {MUSIC_TURN:.0f} m. The second connected "
+                    "host is not the cause."
+                ),
+                technical=(
+                    "Body loss cuts the margin and a 0.3 m/s turn lengthens "
+                    f"the fades past a 40 ms buffer. One channel, estimated "
+                    f"budget: call {CALL_TURN:.1f} m, music {MUSIC_TURN:.0f} m."
+                ),
+                expert=(
+                    "Body loss plus low Doppler: fades outlast 40 ms. Call "
+                    f"{CALL_TURN:.1f} m, music {MUSIC_TURN:.0f} m (1 look, "
+                    "estimated budget)."
+                ),
+            ),
+            L(
+                novice=(
+                    "What helps is getting signal back: move the laptop, or "
+                    "the receiver in it, closer or to where the head does not "
+                    "block it. Unplugging the second device hardly matters. "
+                    "Dell publishes no figures for any of this, so the "
+                    "distances are guesses, and the comparison between a call "
+                    "and music is the part to trust."
+                ),
+                plain=(
+                    "Bring the laptop or its receiver closer, or to the side "
+                    "the wearer faces. Disconnecting the phone changes little. "
+                    "The distances are the twin's estimates; Dell publishes "
+                    "none."
+                ),
+                standard=(
+                    "The fix is margin: the receiver nearer, or on the side "
+                    "the wearer faces. Dropping the second connection buys "
+                    "almost nothing. Channel hopping helps by an unknown "
+                    "amount; with four independent channels the call would "
+                    f"reach {HOP_CALL_TURN:.0f} m. Dell publishes no buffer, "
+                    "power or sensitivity figure."
+                ),
+                technical=(
+                    "Recover margin: distance and line of sight. Multipoint "
+                    f"is second order. Four independent channels: "
+                    f"{HOP_CALL_TURN:.0f} m. Inputs are estimates."
+                ),
+                expert=(
+                    "Fix the margin, not multipoint. 4 looks: "
+                    f"{HOP_CALL_TURN:.0f} m. Estimates throughout."
+                ),
+            ),
+        ],
+        config=[
+            UseCaseItem(category_id="radio", option_id="usb-c-receiver", qty=1,
+                        rationale="Where it is plugged in decides how much of the room and the wearer is in the way."),
+            UseCaseItem(category_id="radio", option_id="bluetooth-53", qty=1,
+                        rationale="The phone's idle link costs the call almost nothing."),
+            UseCaseItem(category_id="hosts", option_id="connected-two", qty=1,
+                        rationale="The usual suspect, and not the cause."),
+            UseCaseItem(category_id="published", option_id="not-published", qty=1,
+                        rationale="Dell gives a 30 m range and no buffer or signal figure."),
+        ],
+        outcomes=[
+            Stat(label="Call while turning, one channel (estimate)", value=f"Clean to {CALL_TURN:.1f} m"),
+            Stat(label="Music while turning, one channel (estimate)", value=f"Clean to {MUSIC_TURN:.0f} m"),
+            Stat(label="Call while turning, four channels (estimate)", value=f"Clean to {HOP_CALL_TURN:.0f} m"),
+            Stat(label="Range (Dell)", value="30 m, no conditions given"),
         ],
     ),
 ]

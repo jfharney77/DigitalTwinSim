@@ -9,9 +9,19 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, INFERENCE_INTRO, INFERENCE_INTRO_TITLE
 from .catalog import CATALOG
+from .circuits import circuits_response
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, DeskAnatomy, InferenceResponse, PlacementResponse, UseCase
+from .load import load_response
+from .models import (
+    CatalogCategory,
+    CircuitResponse,
+    DeskAnatomy,
+    InferenceResponse,
+    LoadResponse,
+    PlacementResponse,
+    UseCase,
+)
 from .placement import placement_response
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -45,6 +55,19 @@ def get_placement(level: int = Level) -> PlacementResponse:
     """Fill the HBM by bytes read per token (DCI-154): the long-context
     placements beside the trace. Opt-in; ``/api/inference`` is unchanged."""
     return leveled(placement_response(), level)
+
+
+@app.get("/api/circuits", response_model=CircuitResponse)
+def get_circuits(level: int = Level) -> CircuitResponse:
+    """The supply's output against what a wall circuit carries (TI-013)."""
+    return leveled(circuits_response(simulate()), level)
+
+
+@app.get("/api/load", response_model=LoadResponse)
+def get_load(level: int = Level) -> LoadResponse:
+    """Where the map stage's 240 s comes from (DCI-279): every loader on
+    every drive layout. Opt-in; ``/api/inference`` is unchanged."""
+    return leveled(load_response(simulate()), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

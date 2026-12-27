@@ -85,6 +85,8 @@ def measure(
         if s.on:
             if s.content == "hdr":
                 drive = class_value(cfg.model, "hdr")
+                if s.limited:  # the backlight ceiling held it (TI-032)
+                    drive *= s.peak_nits / class_value(cfg.model, "nits")
             elif s.auto_brightness_pct is not None:
                 # The ambient light sensor set the drive (DCI-132).
                 drive = s.auto_brightness_pct / 100.0

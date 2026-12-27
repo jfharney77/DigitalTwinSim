@@ -1,8 +1,8 @@
 # DCI-225 How many remote seats a link carries, in DellProPrecision7R1: one seat's stream runs 6 to 60 Mbit/s across the twin's own session (24.5 Mbit/s on average under an estimated working mix), so a 1 GbE office link sized for every seat repainting at once holds 15 seats, 24 at a 0.1 % chance of running short, and 36 only if you size to the average
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -99,3 +99,4 @@ panel; the convolution is a few lines.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchAirflow, fetchTour } from "./api";
+import { fetchAnatomy, fetchAirflow, fetchScenarios, fetchTour, SESSION } from "./api";
+import { ScenarioPicker, SymptomTable } from "./components/ClogPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { FanCurvePage } from "./components/FanCurvePage";
+import { SupplyPage } from "./components/SupplyPage";
 import { TowerView } from "./components/TowerView";
 import { AirflowControls } from "./components/AirflowControls";
 import { AirflowCounters, LayoutTable } from "./components/AirflowCounters";
@@ -12,16 +15,23 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { AirflowState, LayoutRow, TowerAnatomy, } from "./types";
+import type { AirflowState, LayoutRow, Scenario, SymptomRow, TowerAnatomy } from "./types";
+import { layoutBalance } from "./airGlyphs";
 import { Legend } from "@twinsim/twin-ui";
 
 // Seven intakes at full speed in the backend's illustrative model
 // (engine.FULL_SPEED_CFM); used only to scale the arrows.
 const FULL_SPEED_CFM = 480;
 
+const LAYOUT_CHIP: Record<string, string> = {
+  "as-built": "As built",
+  "add-rear-fan": "Plus a rear fan",
+  flipped: "Top and bottom flipped",
+};
+
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "airflow" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "airflow" | "anatomy" | "components" | "usecases" | "tour" | "fancurves" | "supply";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -29,6 +39,8 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#fancurves")) return "fancurves";
+  if (h.startsWith("#supply")) return "supply";
   return "airflow";
 }
 
@@ -38,6 +50,8 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  fancurves: "fancurves",
+  supply: "supply",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -46,16 +60,22 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// #step=N / #phase=<name> deep-links start playback at a chosen step, and
+// #scenario=<id> picks the trace (the two combine: #scenario=<id>&phase=half);
+// all fall through pageFromHash() and land on the default page.
+function hashPart(key: "scenario" | "step" | "phase"): string | null {
+  const m = window.location.hash.match(new RegExp(`(?:^#|&)${key}=([a-z0-9_-]+)`, "i"));
+  return m ? m[1] : null;
+}
+const scenarioFromHash = () => hashPart("scenario") ?? SESSION;
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const step = hashPart("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = hashPart("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -71,7 +91,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|fancurves|supply)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -83,6 +103,9 @@ export function App() {
     null,
   );
   const [layoutRows, setLayoutRows] = useState<LayoutRow[]>([]);
+  // A fan layout picked above the map: a what-if at full speed. Null follows
+  // the trace, and playback returns to it.
+  const [picked, setPicked] = useState<string | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -92,12 +115,18 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  const [scenario, setScenario] = useState(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [symptoms, setSymptoms] = useState<SymptomRow[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
+  // The tour's beats are pinned to the session trace, whatever was picked.
+  const traceScenario = page === "tour" ? SESSION : scenario;
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Which scenario's trace is loaded: the #step=/#phase= deep-link applies when
+  // a different one arrives, so a reading-level refetch keeps the cursor.
+  const loaded = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<AirflowState[]>([]);
@@ -111,24 +140,43 @@ export function App() {
     setRunning(false);
   }, []);
 
-  // The trace is pure data from the backend engine; fetch it once and play
-  // it back here — the clock lives in the frontend, never in the engine.
+  // The trace is pure data from the backend engine; fetch it once per scenario
+  // and play it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchAirflow()])
-      .then(([an, po]) => {
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchAirflow(traceScenario), fetchScenarios()])
+      .then(([an, po, list]) => {
+        if (stale) return;
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setLayoutRows(po.layouts);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        setSymptoms(po.symptoms ?? []);
+        setScenarios(list);
+        if (loaded.current !== traceScenario) {
+          stop();
+          setPicked(null);
+          // On first load, and in the tour (which drives the cursor itself),
+          // only an explicit deep link moves it.
           const s = initialStepFromHash(po.trace);
           if (s !== null) setCursor(s);
+          else if (loaded.current !== null && !window.location.hash.startsWith("#tour")) setCursor(0);
+          loaded.current = traceScenario;
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => {
+        if (stale) return;
+        // A scenario id the backend does not know (a mistyped deep link).
+        if (traceScenario !== SESSION && String(e).includes("404")) {
+          setNotice(`There is no scenario called "${traceScenario}". Showing the normal session.`);
+          setScenario(SESSION);
+        } else setError(String(e));
+      });
+    return () => {
+      stale = true;
+    };
+  }, [level, traceScenario]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -145,6 +193,7 @@ export function App() {
 
   const run = useCallback(() => {
     if (timer.current !== null || trace.length === 0) return;
+    setPicked(null);
     setCursor((c) => (c >= trace.length - 1 ? 0 : c));
     setRunning(true);
     dwell.current = 0;
@@ -171,13 +220,17 @@ export function App() {
 
   const step = useCallback(() => {
     stop();
+    setPicked(null);
     setCursor((c) => Math.min(c + 1, trace.length - 1));
   }, [trace, stop]);
 
   const reset = useCallback(() => {
     stop();
+    setPicked(null);
     setCursor(0);
   }, [stop]);
+
+  useEffect(() => setPicked(null), [cursor]);
 
   // In-app hash changes (the use-case page's "Go deeper" buttons), the back
   // button, and a #step=/#phase= link typed into an open tab all change the
@@ -185,7 +238,10 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
-      const start = initialStepFromHash(traceRef.current);
+      const wanted = scenarioFromHash();
+      setScenario(wanted);
+      // Another scenario: the fetch applies the step once its trace is here.
+      const start = wanted === loaded.current ? initialStepFromHash(traceRef.current) : null;
       if (start !== null) {
         stop();
         setCursor(start);
@@ -205,6 +261,30 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
+
+  const clogging = traceScenario !== SESSION;
+  const pickScenario = (id: string) => {
+    setNotice(null);
+    window.location.hash = id === SESSION ? "" : `scenario=${id}`;
+  };
+
+  const pickedRow = layoutRows.find((r) => r.id === picked) ?? null;
+  // What the map draws: the picked layout's full-speed balance, or this step.
+  const air = pickedRow
+    ? layoutBalance(pickedRow)
+    : state && {
+        layout: undefined,
+        banks: [
+          { id: "fans-front", cfm: state.frontCfm },
+          { id: "fans-bottom", cfm: state.bottomCfm },
+          { id: "fans-top", cfm: state.topCfm },
+        ],
+        rear: state.rearVentCfm,
+        slot: state.slotVentCfm,
+        fanOut: 0,
+        pa: state.pressurePa,
+        unfiltered: state.unfilteredIntakeCfm,
+      };
 
   return (
     <div className="app dell">
@@ -236,6 +316,18 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "fancurves" ? "active" : ""}
+            onClick={() => setPage("fancurves")}
+          >
+            Fan curves
+          </button>
+          <button
+            className={page === "supply" ? "active" : ""}
+            onClick={() => setPage("supply")}
+          >
+            Power supply
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -244,7 +336,7 @@ export function App() {
         </nav>
         {page === "airflow" && (
           <span className="sub">
-            {state ? `${state.label} · t+${state.elapsedSeconds}s` : "—"}
+            {state ? (clogging ? state.label : `${state.label} · t+${state.elapsedSeconds}s`) : "—"}
           </span>
         )}
         <LevelControl />
@@ -254,6 +346,8 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "fancurves" && <FanCurvePage />}
+      {page === "supply" && <SupplyPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -329,23 +423,59 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
+              {notice && <div className="mini an-error">{notice}</div>}
+              {!clogging && anatomy && layoutRows.length > 0 && (
+                <div className="btnrow layout-chips" role="group" aria-label="Fan layout">
+                  <span className="mini">At full speed:</span>
+                  {layoutRows.map((r) => (
+                    <button
+                      key={r.id}
+                      className={picked === r.id ? "primary" : ""}
+                      aria-pressed={picked === r.id}
+                      title={r.name}
+                      onClick={() => {
+                        stop();
+                        setPicked(picked === r.id ? null : r.id);
+                      }}
+                    >
+                      {LAYOUT_CHIP[r.id] ?? r.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {pickedRow && (
+                <div className="mini layout-note">
+                  What-if at full speed: {pickedRow.name}. Flows are
+                  illustrative, so the widths show proportions. The trace
+                  below still plays the layout Dell ships; press the chip
+                  again, Step or Run to return to it.
+                </div>
+              )}
               {anatomy && (
                 <TowerView
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  banks={air?.banks}
+                  exits={air ?? undefined}
+                  pressurePa={air?.pa}
+                  unfilteredCfm={air?.unfiltered}
+                  layout={air?.layout}
+                  clogged={pickedRow ? undefined : state?.filterLostPercent}
                   overlay={
-                    <FlowLayer
-                      paths={anatomy.flowPaths}
-                      state={state}
-                      trace={trace}
-                      offset={2.5}
-                    />
+                    pickedRow ? undefined : (
+                      <FlowLayer
+                        paths={anatomy.flowPaths}
+                        state={state}
+                        trace={trace}
+                        offset={2.5}
+                      />
+                    )
                   }
                 />
               )}
-              {anatomy && (
+              {anatomy && !pickedRow && (
                 <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
               {state && (
@@ -353,6 +483,7 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {clogging && <SymptomTable rows={symptoms} />}
               <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
               <TraceViz
                 viz={viz}
@@ -368,7 +499,11 @@ export function App() {
                 moving markers at the three fan banks are air blown in; the
                 markers at the rear vents are air leaving with no fan behind
                 them, and each line speeds up with its own airflow in the
-                trace. Watch the exhaust-fan count: it reads
+                trace. The solid arrows are as wide as their air; the
+                column at the lower right is the case pressure, riding the
+                square law, and the ticks along the edges mark where a
+                case above room pressure leaks outward, not measured
+                leaks. Watch the exhaust-fan count: it reads
                 zero on every step, including the one where the graphics
                 card is at its limit. Click a block to pin what it is; the
                 full tour lives under Guided tour.
@@ -377,6 +512,7 @@ export function App() {
           </div>
 
           <aside className="controls">
+            <ScenarioPicker scenarios={scenarios} scenario={scenario} onPick={pickScenario} />
             <AirflowControls
               speed={speed}
               running={running}
@@ -387,13 +523,15 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              scenario={clogging}
             />
             <AirflowCounters
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+              scenario={clogging}
             />
-            <LayoutTable rows={layoutRows} />
+            {!clogging && <LayoutTable rows={layoutRows} />}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

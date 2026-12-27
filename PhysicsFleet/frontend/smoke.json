@@ -247,7 +247,9 @@
       "text": [
         "99 of 100 up",
         "1 tile = 3 nodes",
-        "one more failure loses service"
+        "one more failure loses service at 1 of 50 sites",
+        "exposure days per site",
+        "outage minutes per site"
       ]
     },
     {

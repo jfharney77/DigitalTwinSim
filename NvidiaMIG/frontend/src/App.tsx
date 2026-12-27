@@ -3,6 +3,7 @@ import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import {
   DEFAULT_SCENARIO,
+  POWER_SCENARIO,
   SCENARIO_IDS,
   fetchAnatomy,
   fetchRepartition,
@@ -565,6 +566,13 @@ export function App() {
                   demandUnits={state?.demandUnits}
                   deliveredUnits={state?.deliveredUnits}
                   cfDeliveredUnits={state?.cfDeliveredUnits}
+                  clockFactor={state?.clockFactor}
+                  lostUnits={state?.lostUnits}
+                  powerShare={
+                    state?.powerCapWatts
+                      ? Math.min(1, state.gpuWatts / state.powerCapWatts)
+                      : undefined
+                  }
                 />
               )}
               {state && (
@@ -595,7 +603,9 @@ export function App() {
                 the power delivery and the heat sink.{" "}
                 {labRun
                   ? "An instance asked for more than its size is tagged full, and when the busiest tenant faults its lane is outlined in red; the other lanes do not change either time."
-                  : "When instance 2 saturates, its lane is tagged full and the others do not change; when it faults, its lane is outlined in red and the others still do not change."}{" "}
+                  : scenario === POWER_SCENARIO
+                    ? "The strip on the power block is the GPU's draw against its one cap. When the cap binds, the red striped end of each lane is the work the lower clock took."
+                    : "When instance 2 saturates, its lane is tagged full and the others do not change; when it faults, its lane is outlined in red and the others still do not change."}{" "}
 In each SM block, one cell per SM slice fills to the work
                 the instance delivers. Idle cells are hatched while another
                 instance has work waiting, a red bar that stops at a wall is
@@ -647,7 +657,7 @@ In each SM block, one cell per SM slice fills to the work
                   regions={anatomy?.regions ?? []}
                   kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
                 />
-                <WallLegend />
+                <WallLegend power={!labRun && scenario === POWER_SCENARIO} />
               </section>
             )}
           </aside>

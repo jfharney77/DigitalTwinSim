@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchRepair, fetchTour } from "./api";
+import { fetchAnatomy, fetchModels, fetchRepair, fetchScenarios, fetchTour } from "./api";
+import { ConfigPicker } from "./components/ConfigPicker";
+import { DrivePicker } from "./components/DrivePicker";
+import { FleetPage } from "./components/FleetPage";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -12,12 +15,17 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { LaptopAnatomy, RepairState } from "./types";
+import type {
+  LaptopAnatomy,
+  ModelsResponse,
+  RepairState,
+  ScenarioInfo,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "repair" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "repair" | "fleet" | "anatomy" | "components" | "usecases" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -25,11 +33,13 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#fleet")) return "fleet";
   return "repair";
 }
 
 const PAGE_HASH: Record<Page, string> = {
   repair: "",
+  fleet: "fleet",
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
@@ -39,6 +49,18 @@ const PAGE_HASH: Record<Page, string> = {
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
 function tourStepFromHash(): string | null {
   const m = window.location.hash.match(/^#tour\/([a-z0-9-]+)$/i);
+  return m ? m[1] : null;
+}
+
+// #build=<id> runs the repair on one Pro 14 Plus configuration card.
+function buildFromHash(): string | null {
+  const m = window.location.hash.match(/^#build=([a-z0-9_]+)$/i);
+  return m ? m[1] : null;
+}
+
+// #scenario=<id> plays the repair on an encrypted drive.
+function scenarioFromHash(): string | null {
+  const m = window.location.hash.match(/^#scenario=([a-z0-9-]+)$/i);
   return m ? m[1] : null;
 }
 
@@ -67,7 +89,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|fleet)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -79,6 +101,10 @@ export function App() {
     null,
   );
   const [shipDays, setShipDays] = useState(5);
+  const [config, setConfig] = useState<string | null>(buildFromHash);
+  const [models, setModels] = useState<ModelsResponse | null>(null);
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -109,9 +135,15 @@ export function App() {
 
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
+  // The tour narrates the Pro 14 Premium's trace, whatever build is picked.
+  const shownConfig = page === "tour" ? null : config;
+  const shownScenario = page === "tour" ? null : scenario;
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchRepair()])
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchRepair(shownConfig, shownScenario)])
       .then(([an, po]) => {
+        if (stale) return;
+        setError(null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -123,8 +155,47 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
+      .catch((e) => !stale && setError(String(e)));
+    return () => {
+      stale = true;
+    };
+  }, [level, shownConfig, shownScenario]);
+
+  useEffect(() => {
+    fetchModels()
+      .then(setModels)
       .catch((e) => setError(String(e)));
   }, [level]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  const pickBuild = useCallback((id: string | null) => {
+    setConfig(id);
+    setScenario(null); // the drive stories are told on the Premium only
+    window.history.replaceState(
+      null,
+      "",
+      id ? `#build=${id}` : window.location.pathname + window.location.search,
+    );
+  }, []);
+
+  const pickScenario = useCallback((id: string | null) => {
+    if (timer.current !== null) clearInterval(timer.current);
+    timer.current = null;
+    setRunning(false);
+    setCursor(0); // the stories differ in length
+    setScenario(id);
+    setConfig(null);
+    window.history.replaceState(
+      null,
+      "",
+      id ? `#scenario=${id}` : window.location.pathname + window.location.search,
+    );
+  }, []);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -138,6 +209,12 @@ export function App() {
 
   const state = trace[cursor] ?? null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
+
+  // A build with no vPro label ends the trace with its laptop shipped. So
+  // does a drive nobody can unlock, but only its last stretch is different.
+  const shippedAtEnd = (trace[trace.length - 1]?.devicesShipped ?? 0) > 0;
+  const keyless = trace[trace.length - 1]?.recoveryKeySource === "none";
+  const boxed = shippedAtEnd && !keyless;
 
   const run = useCallback(() => {
     if (timer.current !== null || trace.length === 0) return;
@@ -181,6 +258,18 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      // A #build= link picks a build; a bare hash goes back to the Premium.
+      const h = window.location.hash;
+      const build = buildFromHash();
+      if (build !== null || h === "" || h === "#") setConfig(build);
+      const drive = scenarioFromHash();
+      if (drive !== null || build !== null || h === "" || h === "#") {
+        setScenario(drive);
+        if (drive !== null) {
+          setConfig(null);
+          setCursor(0);
+        }
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -212,6 +301,12 @@ export function App() {
             onClick={() => setPage("repair")}
           >
             A remote repair
+          </button>
+          <button
+            className={page === "fleet" ? "active" : ""}
+            onClick={() => setPage("fleet")}
+          >
+            A whole fleet
           </button>
           <button
             className={page === "anatomy" ? "active" : ""}
@@ -247,6 +342,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "fleet" && <FleetPage />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
@@ -334,6 +430,7 @@ export function App() {
                   pathId={state?.activePath ?? null}
                   selected={regionId}
                   onSelect={setRegionId}
+                  driveLocked={state?.driveLocked}
                 />
               )}
               {state && (
@@ -371,6 +468,8 @@ export function App() {
               running={running}
               done={done}
               phaseLabel={state?.label ?? "—"}
+              boxed={boxed}
+              keyless={keyless}
               onSpeed={setSpeed}
               onRun={run}
               onPause={stop}
@@ -382,7 +481,17 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
               shipRoundTripDays={shipDays}
+              boxed={boxed}
+              keyless={keyless}
             />
+            <DrivePicker
+              scenarios={scenarios}
+              scenario={scenario}
+              onSelect={pickScenario}
+            />
+            {models && (
+              <ConfigPicker data={models} config={config} onSelect={pickBuild} />
+            )}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

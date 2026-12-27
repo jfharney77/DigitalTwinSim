@@ -8,6 +8,8 @@ Changing a value here changes behavior without touching engine code.
 
 from __future__ import annotations
 
+from twinkit import air, eightyplus
+
 from .models import Constant
 
 CONSTANTS: dict[str, Constant] = {
@@ -111,6 +113,16 @@ CONSTANTS: dict[str, Constant] = {
         value=20, unit="% rpm", source="estimate", estimated=True,
         blurb="Idle fan floor — a 7U chassis never runs silent.",
     ),
+    "open_bay_conductance": Constant(
+        value=2.5, unit="×",
+        source=(
+            "estimate: Dell requires blanks in empty bays but publishes no "
+            "airflow figure for an open one (MX7000 Technical Guide, population "
+            "rules)"
+        ),
+        estimated=True,
+        blurb="Air an open bay with no blank passes, relative to a filled or blanked bay.",
+    ),
     "fan_kp": Constant(
         value=0.8, unit="%rpm per K per tick", source="estimate", estimated=True,
         blurb="Proportional gain of the shared fan controller.",
@@ -191,7 +203,7 @@ CONSTANTS: dict[str, Constant] = {
         blurb="Specific heat capacity of air at constant pressure.",
     ),
     "air_density": Constant(
-        value=1.2, unit="kg/m³",
+        value=air.CONSTANT_DENSITY, unit="kg/m³",  # twinkit.air (DCI-320)
         source="air density at sea level, ~20 °C — physical constant",
         estimated=False,
         blurb="Air density used for mass-flow conversion.",
@@ -230,13 +242,17 @@ CONSTANTS: dict[str, Constant] = {
 # specifications). The 20/50/100% points are the 80 PLUS Platinum 230 V
 # thresholds; the two light-load points are estimates. Linear
 # interpolation, flat beyond the ends.
-PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = [
-    (0.0, 0.85),
-    (0.10, 0.88),
-    (0.20, 0.90),
-    (0.50, 0.94),
-    (1.00, 0.91),
-]
+# The 20/50/100% points are read from twinkit's 80 PLUS table (DCI-275), row
+# Platinum, 230 V internal redundant; the list is the same five points as
+# before. The 10% estimate equals the 88% the programme prints as
+# "suggested" (not required) for that row.
+PSU_SUPPLY = eightyplus.SupplyCurve(
+    grade="platinum", input="230v-redundant",
+    light_load=((0.0, 0.85), (0.10, 0.88)),
+    light_load_source="estimate: Platinum certifies nothing below 20 % load",
+    light_load_estimated=True,
+)
+PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = eightyplus.points(PSU_SUPPLY)
 
 PSU_CURVE_SOURCE = (
     "estimate — Platinum-class approximation (Dell lists the MX7000 PSU "

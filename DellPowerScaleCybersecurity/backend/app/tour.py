@@ -1,9 +1,10 @@
 """The narrated tour of the PowerScale Cybersecurity Suite — pure data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: eight beats that
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats that
 start on the whole map, follow one stolen account down the data path, drop
 beneath the cluster to the audit stream and the detector that reads it, come
-back up for the lockout, look across the air gap, and end on the whole map.
+back up for the lockout, look across the air gap, consider the attack that is
+slow enough to pass, and end on the whole map.
 The frontend player owns the clock; nothing here knows about time, IO or the
 web (AST-checked in ``tests/test_tour.py``, the same rule as ``engine.py``).
 
@@ -51,6 +52,7 @@ from .engine import (
 )
 from .leveling import L
 from .models import PlatformAnatomy
+from .slow import DEFAULT_PROFILE, files_per_day
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "account-cut-off-not-the-cluster"
@@ -102,6 +104,8 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
     older = from_scheduled_snapshot()
     reach = list(shares_reachable(COMPROMISED))
     still_working = working_users("lockout")
+    night_one = files_per_day(DEFAULT_PROFILE, "rate")[0]
+    total_day = sum(files_per_day(DEFAULT_PROFILE, "daily-total"))
 
     steps = [
         TourStep(
@@ -471,6 +475,43 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
             layer_reveal=_BENEATH,
             trace_cursor=8,
             duration_ms=24_000,
+        ),
+        TourStep(
+            id="slow-enough-to-pass",
+            title="Slow enough to pass under the limit",
+            script=L(
+                novice=(
+                    "Now suppose the attacker is patient. The software "
+                    "counts changes, and its limit has to sit above the "
+                    "owner's own big copies, or the owner gets locked out. "
+                    "Stay under the limit and no alarm is raised. With one "
+                    f"limit for every hour, about {night_one:,} files can be "
+                    "scrambled in a single night. No alarm means this copy "
+                    "to the spare system goes ahead, damage and all. A lower "
+                    "night limit and a daily total cut the pace to about "
+                    f"{total_day:,} files a day. All of these numbers are "
+                    "estimates built on a guess about how the owner works."
+                ),
+                standard=(
+                    "A patient attacker never trips a count threshold that "
+                    "has to clear the owner's own rare copy bursts. Under "
+                    f"one one-hour limit about {night_one:,} files a night go "
+                    "unseen, no event opens and the vault takes them on "
+                    "schedule. A night threshold and a daily total bring the "
+                    f"pace to about {total_day:,} a day. Estimates from a "
+                    "counts-only model, not Dell's detector."
+                ),
+                expert=(
+                    f"Sub-threshold: ~{night_one:,}/night on one 1 h limit, "
+                    f"~{total_day:,}/day with night and daily limits. No "
+                    "event, vault syncs. Estimates."
+                ),
+            ),
+            camera=frame(*USERS, "onefs", "audit-stream", "detector", "air-gap", "vault"),
+            region_ids=["detector", "air-gap", "vault"],
+            layer_reveal=_BENEATH,
+            trace_cursor=10,
+            duration_ms=28_000,
         ),
         TourStep(
             id="nobody-else-interrupted",

@@ -1,5 +1,50 @@
 [
  {
+  "url": "https://manuals.plus/m/b641e2060a6a786d0b3b1006491eed2201c5b3aed74d1d89157e5fcf6c35ebea.pdf",
+  "label": "Dell PowerProtect Data Manager 19.22 Administrator Guide, February 2026 (copy of Dell's PDF on manuals.plus; Data Manager, not PowerProtect One)",
+  "publisher": "manuals.plus",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "saved policy changes mostly take effect immediately; says nothing on existing copies and retention",
+   "per-copy Edit Retention; locked copies extend only without the governance override"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/history.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-manager-dynamic-nas-protection-1",
+  "label": "Dell white paper, PowerProtect Data Manager: Dynamic NAS Protection (slices of 200 GB or 1 million files, one stream a slice; forever incremental)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "default slice size 200 GB or 1 million files, tolerance 30%; each slice serviced by one stream",
+   "eight streams per NAS asset by default, 1 to 256 allowed; 24 concurrent streams per Protection Engine",
+   "forever incremental backup and no periodic full"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/week.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerprotect-data-manager-virtual-machine-backup-and-recovery-1",
+  "label": "Dell white paper, PowerProtect Data Manager: virtual machine backup and recovery (a later backup moves only changed blocks)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "a backup after the first reads only changed blocks and overlays them on the last copy to make a new full"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/week.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/shop/cty/sf/powerprotect-one",
   "label": "Dell — PowerProtect One product page (single control plane, open architecture; footnoted claims)",
   "publisher": "dell.com",
@@ -8,6 +53,32 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ca/000323604/powerprotect-data-manager-upgrade-best-practices-and-recommendations",
+  "label": "Dell KB 000323604, PowerProtect Data Manager upgrade best practices (Data Manager, not PowerProtect One)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/window.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/enterprise-copy-data-management/pp-dm_19.15_ag/edit-the-retention-period-for-backup-copies?guid=guid-a3c67dff-7a70-4681-9606-de135053c70c&lang=en-us",
+  "label": "Dell, Data Manager 19.15: edit the retention period for backup copies (Data Manager, not PowerProtect One)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "retention of selected existing copies can be extended or shortened"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/history.py"
   ]
  },
  {

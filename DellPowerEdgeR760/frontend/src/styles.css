@@ -618,3 +618,45 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- Restart paths (TI-103) ----------------------------------------------- */
+.scenario-field { margin-top: 10px; }
+.scenario-note { display: block; margin-bottom: 8px; }
+.scenario-note a { display: block; }
+.reboot-compare { margin-top: 20px; }
+.reboot-compare h3 { margin: 0 0 6px; }
+.reboot-row { margin-top: 14px; }
+.reboot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 4px;
+}
+.reboot-head button.active { font-weight: 700; }
+.reboot-bar {
+  display: flex;
+  height: 18px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+/* Zero basis, so each segment's width is exactly its share of the seconds. */
+.reboot-bar span { flex-basis: 0; min-width: 0; }
+.reboot-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.reboot-stages i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+.reboot-fleet { margin-top: 16px; }
+.reboot-fleet input { width: 90px; }

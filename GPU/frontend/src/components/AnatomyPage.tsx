@@ -3,6 +3,7 @@ import { fetchAnatomies, fetchAtlas } from "../api";
 import { buildAnatomyHash, parseAnatomyHash } from "../anatomyHash";
 import { useLevel } from "../level";
 import { AnatomyView } from "./AnatomyView";
+import { PhotoComparison } from "@twinsim/twin-ui";
 import type { Atlas, DieAnatomy, Photo, RegionKind } from "../types";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
@@ -413,6 +414,11 @@ export function AnatomyPage({
               </span>
             ))}
           </section>
+        )}
+
+        {die && die.id === dies[0]?.id && (
+          // The photo comparison covers the first die only (tools/photo_compare/targets.json).
+          <PhotoComparison regions={die.regions} onSelect={setRegionId} />
         )}
 
         {die && (

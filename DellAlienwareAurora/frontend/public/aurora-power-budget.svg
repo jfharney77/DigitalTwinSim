@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" role="img" aria-labelledby="t d">
+  <title id="t">A 500 W power budget</title>
+  <desc id="d">One bar, 500 watts long, divided into four parts: 202 watts for the processor's rail, 180 watts for the graphics card, 40 watts for everything else, and 78 watts left over. A mark beyond the end of the bar shows the 600 watts the card's designer asks for.</desc>
+  <rect width="640" height="220" fill="#f5f6f7"/>
+  <text x="40" y="44" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#0e0e0e">Both parts at their limits: 422 W of a 500 W supply</text>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="14">
+    <rect x="40" y="80" width="190" height="56" fill="#0672cb"/>
+    <rect x="230" y="80" width="169" height="56" fill="#00468b"/>
+    <rect x="399" y="80" width="38" height="56" fill="#636363"/>
+    <rect x="437" y="80" width="73" height="56" fill="#ffffff" stroke="#636363" stroke-width="2"/>
+    <text x="50" y="113" fill="#ffffff">Processor rail 202</text>
+    <text x="240" y="113" fill="#ffffff">Graphics card 180</text>
+    <text x="399" y="156" fill="#0e0e0e">Rest 40</text>
+    <text x="456" y="113" fill="#0e0e0e">78 left</text>
+    <line x1="510" y1="70" x2="510" y2="146" stroke="#0e0e0e" stroke-width="2"/>
+    <text x="510" y="64" text-anchor="middle" fill="#0e0e0e">500 W</text>
+    <line x1="604" y1="70" x2="604" y2="146" stroke="#0e0e0e" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="604" y="64" text-anchor="middle" fill="#0e0e0e">600 W</text>
+    <text x="40" y="190" fill="#0e0e0e">Dashed mark: the system power NVIDIA asks for with this card. Rail and rest are estimates.</text>
+  </g>
+</svg>

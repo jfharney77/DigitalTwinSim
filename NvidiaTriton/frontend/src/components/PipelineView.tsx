@@ -1,4 +1,5 @@
 import type { PipelineAnatomy, PipelineRegion, RegionKind } from "../types";
+import { ExecutionsStrip, STRIP_H, type Executions } from "./ExecutionsStrip";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven request-path renderer: draws whatever regions the backend
@@ -26,6 +27,7 @@ export function PipelineView({
   camera: tourCamera,
   regionLook,
   overlay,
+  executions,
 }: {
   anatomy: PipelineAnatomy;
   active?: Set<string>;
@@ -41,13 +43,16 @@ export function PipelineView({
   // Drawn over the regions, in the map's own units (the compare view's
   // outlines).
   overlay?: React.ReactNode;
+  // Both lanes' GPU executions on one clock, drawn under the map (DCI-281).
+  executions?: Executions;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
+  const mapH = anatomy.height + (executions ? STRIP_H : 0);
   const panZoom = usePanZoom({
     id: anatomy.name,
     width: anatomy.width,
-    height: anatomy.height,
+    height: mapH,
     tourCamera,
   });
   const camera = tourCamera ?? panZoom.camera;
@@ -111,9 +116,9 @@ export function PipelineView({
 
   const viewBox = camera
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
-        camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
+        camera.h + (2 * MARGIN + 4) * (camera.h / mapH)
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : `0 0 ${W} ${mapH + 2 * MARGIN + 4}`;
 
   const renderRegion = (r: PipelineRegion) => {
     const style = KIND_STYLE[r.kind];
@@ -246,6 +251,16 @@ export function PipelineView({
       >
         ONE GPU, TWO CONFIGURATIONS →
       </text>
+      {executions && (
+        <ExecutionsStrip
+          {...executions}
+          x={MARGIN}
+          y={H + 4}
+          width={anatomy.width}
+          dynamicStyle={KIND_STYLE.batcher}
+          singleStyle={KIND_STYLE.baseline}
+        />
+      )}
     </svg>
     </MapFrame>
   );

@@ -463,6 +463,42 @@ MANIFOLD_CONSTANTS: dict[str, Constant] = {
 }
 
 
+# --- The strainer (TI-045) -------------------------------------------------------
+# Served by /api/strainer, kept out of CONSTANTS so that /api/constants
+# answers as before. Read only when a scenario models the strainer.
+
+_LENOVO_RM100 = "https://pubs.lenovo.com/hdc_rackcabinet/rm100_user_guide.pdf"
+
+STRAINER_CONSTANTS: dict[str, Constant] = {
+    "strainer_clean_dp_kpa": Constant(
+        value=10, unit="kPa",
+        source="estimate: a clean strainer's share of manifold_feed_dp_kpa "
+               "(60 kPa for the CDU's whole internal path) at 340 L/min. The "
+               "rest, 50 kPa, is the exchanger's coolant side and the piping. "
+               "No C7000 figure is published",
+        estimated=True,
+        blurb="Pressure drop across a clean strainer at the design flow.",
+    ),
+    "strainer_service_ratio": Constant(
+        value=2.0, unit="—",
+        source="estimate: service is called when the strainer's drop over "
+               "flow squared has doubled from clean, which at the design "
+               "flow is 20 kPa. The one published figure read is another "
+               "maker's: Lenovo's Neptune DWC RM100 in-rack CDU Operating & "
+               "Maintenance Guide measures a secondary filter differential "
+               "between two pressure sensors and raises 'filter dirty' above "
+               "0.2 bar (20 kPa) by default, settable 0.2 to 1.0 bar "
+               f"({_LENOVO_RM100}; text extracted from the PDF). The RM100 is "
+               "a much smaller unit (flow setpoint up to 130 L/min) and its "
+               "threshold is a fixed differential, not a ratio. Dell "
+               "publishes nothing for the C7000",
+        estimated=True,
+        blurb="Strainer drop over flow squared, against clean, that calls "
+              "for service.",
+    ),
+}
+
+
 # --- Free-cooling hours (DCI-079) -----------------------------------------------
 # Served by /api/economizer/stations, kept out of CONSTANTS for the same
 # reason as the manifold's. Read only when a scenario asks for the year view.
@@ -589,4 +625,160 @@ INVENTORY_CONSTANTS: dict[str, Constant] = {
         value=48.0, unit="h", estimated=True,
         source="estimate: time constant of that venting",
         blurb="Time constant of post-fill degassing."),
+}
+
+
+# --- Suction pressure and cavitation (DCI-318) ----------------------------------
+# Served by /api/npsh, kept out of CONSTANTS for the same reason as the
+# manifold's. Read only when a scenario carries ``loopPressure``. Dell
+# publishes no C7000 suction, pump or expansion-tank data: every pump, tank,
+# vent and membrane figure here is an estimate, and what is claimed is the
+# mechanism and the order of the terms, not a property of a Dell product.
+
+_HI_961 = "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.hi.9.6.1.2017.pdf"  # noqa: E501
+_FRISTAM_CURVES = "https://inspectapedia.com/water/Centrifugal-Curvebook-2014-Fristan.pdf"  # noqa: E501
+_NIST_SATURATION = "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=SatP&Digits=5&THigh=100&TLow=10&TInc=5&RefState=DEF&TUnit=C&PUnit=kPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=uPa*s&STUnit=N%2Fm"  # noqa: E501
+
+NPSH_CONSTANTS: dict[str, Constant] = {
+    "npshr_design_m": Constant(
+        value=2.0, unit="m", estimated=True,
+        source="estimate (the DCI-318 spec's): what each pump needs with "
+               "three pumps sharing 340 L/min. Fristam's 722 at 3,500 rpm, "
+               "the one measured curve read, needs 0.7 m (2.4 ft) at its "
+               f"lowest flow and 2.4 m (7.9 ft) at its highest ({_FRISTAM_CURVES}, "
+               "page 40 of the curve book, read off the drawn curve), so "
+               "2.0 m is inside what a small pump of this kind is "
+               "published at. No C7000 pump curve is published",
+        blurb="NPSH each pump needs (3 % head drop) at the design point: "
+              "three pumps, 113 L/min each."),
+    "npshr_bep_lpm": Constant(
+        value=170.0, unit="L/min", estimated=True,
+        source="estimate: the flow of one pump at its best-efficiency point, "
+               "taken as the design flow shared by two pumps (340 ÷ 2), so "
+               "that an N+1 set with one pump lost runs its survivors there",
+        blurb="One pump's best-efficiency flow at full speed."),
+    "npshr_floor_share": Constant(
+        value=0.410, unit="—", estimated=True,
+        source="fitted to a measured curve, on an estimated best-efficiency "
+               "flow. Fristam 722 at 3,500 rpm, 145 mm impeller "
+               f"({_FRISTAM_CURVES}, curve book page 40): the drawn NPSH "
+               "REQUIRED curve read at eleven flows from 21 to 127 gpm is "
+               "2.21 ft + 3.51e-4 ft/gpm² × Q² (least squares) to within "
+               "0.05 ft. The curve "
+               "shows no efficiency, so its best-efficiency flow is taken as "
+               "95 gpm (an estimate), where the constant term is 0.410 of "
+               "the whole. A pure Q² law has no such floor and is refused "
+               "by the same curve: from 60 to 90 gpm the need grows 1.44 "
+               "times, not 2.25",
+        blurb="Share of the best-efficiency NPSH need that does not fall "
+              "with flow (it scales with speed squared)."),
+    "suction_pipe_dp_kpa": Constant(
+        value=5.0, unit="kPa", estimated=True,
+        source="estimate (the DCI-318 spec's): pipe and fittings between "
+               "the strainer and the pump inlet at 340 L/min. It is part of "
+               "the 50 kPa the strainer model already gives the exchanger "
+               "and piping, not an addition to the loop",
+        blurb="Suction pipe and fittings between strainer and pump, at the "
+              "design flow."),
+    "npsh_margin_ratio": Constant(
+        value=1.3, unit="—", estimated=True,
+        source="the twin's warning line (the DCI-318 spec's choice), not a "
+               "figure for this service. ANSI/HI 9.6.1-2017, as read "
+               f"({_HI_961}): 1.3 is the allowable-region ratio for cooling "
+               "tower pumps and small boiler-feed pumps (Table 9.6.1.5.3). "
+               "For general industrial pumps the same guideline gives 1.05 "
+               "in the preferred region and 1.1 in the allowable region, "
+               "with a least margin of 0.6 m and 1.0 m (Table 9.6.1.5.10); "
+               "for building services it says NPSH is generally not a "
+               "concern in a closed system, which is typically filled to "
+               "30 to 70 kPa gauge (9.6.1.5.7)",
+        blurb="NPSH available over NPSH needed, below which the twin warns."),
+    "hi_margin_ratio": Constant(
+        value=1.1, unit="—", estimated=False,
+        source="ANSI/HI 9.6.1-2017, Rotodynamic Pumps: Guideline for NPSH "
+               "Margin, Table 9.6.1.5.10 (general industrial pumping "
+               "applications, all pump types): margin ratio 1.1 in the "
+               f"allowable operating region ({_HI_961}; the copy published "
+               "by Public.Resource.Org, text read 2026-12-19)",
+        blurb="The Hydraulic Institute's margin ratio for general "
+              "industrial pumps across their allowable operating region."),
+    "hi_margin_min_m": Constant(
+        value=1.0, unit="m", estimated=False,
+        source="ANSI/HI 9.6.1-2017, Table 9.6.1.5.10: least margin 1.0 m "
+               f"(3.3 ft) in the allowable operating region ({_HI_961})",
+        blurb="The least NPSH margin the same table asks for."),
+    "head_drop_at_npsh3": Constant(
+        value=0.03, unit="fraction", estimated=False,
+        source="ANSI/HI 9.6.1-2017, 9.6.1.2: the NPSH a pump is published "
+               "as needing (NPSH3) is the NPSH at which its head has fallen "
+               f"3 % ({_HI_961})",
+        blurb="Head a pump has already lost when NPSH available equals "
+              "the published need."),
+    "water_mass_fraction": Constant(
+        value=0.694, unit="—", estimated=True,
+        source="derived from Dow's own table (the DOWFROST data sheet "
+               "twinkit/fluids.py reads, page 3, 'Typical Freezing and "
+               "Boiling Points'): 29.4 % propylene glycol by volume is "
+               "30.0 % by weight and 34.4 % is 35.0 %, so 30 % by volume is "
+               "30.6 % glycol by weight. Inhibitors are counted as glycol",
+        blurb="Water's share of the coolant by mass."),
+    "water_activity_gain": Constant(
+        value=1.0, unit="—", estimated=True,
+        source="Raoult's law (activity coefficient 1). Checked against the "
+               "same Dow table: it prints 102.2 °C as the boiling point at "
+               "101 kPa of the 30 % by weight solution, which with NIST's "
+               "water vapour pressure is a coefficient of about 1.02; the "
+               "table prints whole °F, so 1.01 to 1.03. Pure water (1 ÷ "
+               "0.905 = 1.10) is the hard upper bound. The twin shows the "
+               "Raoult figure and the pure-water figure side by side",
+        blurb="Water's activity coefficient in the coolant."),
+    "tank_fill_c": Constant(
+        value=20.0, unit="°C", estimated=True,
+        source="estimate: coolant temperature when the loop was filled "
+               "and the tank charged (as the leak bench's fill_coolant_c)",
+        blurb="Coolant temperature at fill."),
+    "tank_relief_kpa_g": Constant(
+        value=400.0, unit="kPa", estimated=True,
+        source="estimate: a relief valve setting; the tank's pressure is "
+               "not allowed past it",
+        blurb="Relief valve setting, gauge."),
+    "vent_area_mm2": Constant(
+        value=0.8, unit="mm²", estimated=True,
+        source="estimate: the seat of an automatic air vent, about 1 mm "
+               "across. Range used in the tables: 0.2 to 3 mm²",
+        blurb="Opening through which a high point below room pressure "
+              "takes in air."),
+    "vent_cd": Constant(
+        value=0.6, unit="—", estimated=True,
+        source="estimate: discharge coefficient of a sharp-edged opening",
+        blurb="Discharge coefficient of that opening."),
+    "riser_area_cm2": Constant(
+        value=34.7, unit="cm²", estimated=True,
+        source="derived from an estimate: two manifold headers of the "
+               "manifold model's 47 mm bore, 2 × π/4 × 4.7² cm². The liquid "
+               "above the tank's tee stands in them",
+        blurb="Cross-section of the liquid columns above the tank's tee."),
+    "gas_bind_fraction": Constant(
+        value=0.08, unit="fraction", estimated=True,
+        source="estimate: the gas volume fraction at a centrifugal pump's "
+               "inlet at which it stops making head. Range used: 0.05 to "
+               "0.15. No correlation was read",
+        blurb="Gas fraction at the inlet at which a pump air-binds."),
+    "precharge_loss_per_year": Constant(
+        value=0.05, unit="1/year", estimated=True,
+        source="estimate: fraction of a membrane tank's gas lost by "
+               "permeation each year. Range used: 0.02 to 0.10. No "
+               "maker's figure was read",
+        blurb="Rate at which the tank's gas charge leaks away."),
+    "fitting_bore_mm": Constant(
+        value=25.4, unit="mm", estimated=True,
+        source="estimate: bore of a bank's quick-disconnect pair, one inch",
+        blurb="Bore of the fitting at a bank's branch."),
+    "fitting_sigma_incipient": Constant(
+        value=2.0, unit="—", estimated=True,
+        source="estimate: cavitation index (local pressure above vapour "
+               "pressure, over the velocity head) below which a "
+               "quick-disconnect or balancing valve starts to cavitate. "
+               "Range used: 1.5 to 3",
+        blurb="Cavitation index at which a fitting starts to cavitate."),
 }

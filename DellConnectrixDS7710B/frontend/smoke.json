@@ -1,0 +1,153 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "fabric",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-charts",
+        ".tw-hero-counter"
+      ],
+      "text": [
+        "Telemetry",
+        "Two switches, two fabrics, racked and dark"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=grow",
+      "name": "phase-grow",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".port-dark"
+      ],
+      "text": [
+        "A seventh host is cabled to port 9, and the port stays dark"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".port-online"
+      ],
+      "text": [
+        "Switch A's power-and-fan unit fails, and switch A stops"
+      ]
+    },
+    {
+      "hash": "#scenario=half-zoned&phase=io2",
+      "name": "half-zoned-looks-fine",
+      "svg": true,
+      "visible": [
+        ".path-check td.path-none",
+        ".scenario-panel"
+      ],
+      "text": [
+        "Zoned on one fabric only",
+        "Seven hosts run I/O, and everything looks right",
+        "Path check"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=half-zoned&phase=unitfail",
+      "name": "half-zoned-host-down",
+      "svg": true,
+      "visible": [
+        ".path-check td.path-none",
+        ".path-check td.path-switch-down"
+      ],
+      "text": [
+        "Switch A's power-and-fan unit fails, and host 7 loses its storage"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".open-questions"
+      ],
+      "text": [
+        "Overview",
+        "Connectrix DS-7710B · two switches, two fabrics",
+        "Open question: one power-and-fan unit, or three fans?",
+        "Open question: 24 ports or 32, 64G or 32G?",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "SAN design",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Two switches, two fabrics, and a port that waits for a licence",
+        "Two switches that are never connected"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/the-san-is-redundant",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Switch A's power-and-fan unit fails, and switch A stops",
+        "the SAN is"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

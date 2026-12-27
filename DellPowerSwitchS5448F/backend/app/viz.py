@@ -44,3 +44,30 @@ VIZ = Viz(
     charts=CHARTS,
     timeline=TimelineSpec(),
 )
+
+#: The failure traces (TI-060): bonds down stays 0 in both, so the counter
+#: that tells them apart is how many leaves claim to be primary.
+SCENARIO_VIZ = Viz(
+    hero_counters=[
+        HeroCounterSpec(
+            field="bondsDown",
+            label="Server bonds down",
+            expected=0,
+            unit="servers",
+            meaning="a server lost both of its links",
+        ),
+        HeroCounterSpec(
+            field="leavesClaimingPrimary",
+            label="Leaves claiming primary",
+            expected=1,
+            meaning="each leaf believes the other is dead, while every bond still reads healthy",
+        ),
+    ],
+    ledgers=[],
+    charts=[
+        ChartSpec(fields=["capacityPercent"], unit="%", labels=["share of the pair's capacity forwarding"]),
+        ChartSpec(fields=["leavesClaimingPrimary"], unit="", labels=["leaves claiming primary"]),
+        ChartSpec(fields=["bondMembersUp"], unit="links", labels=["member links up in each server's bond"]),
+    ],
+    timeline=TimelineSpec(),
+)

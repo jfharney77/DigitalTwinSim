@@ -7,6 +7,7 @@ import type {
   Explain,
   GuidedScenario,
   FabricMap,
+  LaneHealthReport,
   LinkHealthReport,
   Scenario,
   SimResponse,
@@ -58,6 +59,13 @@ export async function fetchExplain(): Promise<Explain[]> {
 export async function fetchLinkHealth(): Promise<LinkHealthReport> {
   const r = await apiFetch(`${BASE}/linkhealth`);
   if (!r.ok) throw new Error(`linkhealth ${r.status}`);
+  return r.json();
+}
+
+/** Seven synthetic lanes read from their lasers' diagnostics (DCI-348). */
+export async function fetchLaneHealth(): Promise<LaneHealthReport> {
+  const r = await apiFetch(url("/lanehealth"));
+  if (!r.ok) throw new Error(`lanehealth ${r.status}`);
   return r.json();
 }
 

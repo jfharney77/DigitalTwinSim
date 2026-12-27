@@ -258,3 +258,90 @@ def get_swing(level: int = Level, preset: str = DEFAULT_PRESET) -> SwingResponse
             detail=f"unknown preset {preset!r}; one of {', '.join(PRESET_IDS)}",
         )
     return leveled(swing_response(preset), level)
+
+
+# --- A short on the DC bus (TI-044) ------------------------------------------
+# Another separate route and model. app/fault.py and app/fault_presets.py are
+# pure.
+from fastapi import Query  # noqa: E402
+
+from .fault import BRANCH_DEVICES, LOOP_INDUCTANCE_UH, ROW_DEVICES  # noqa: E402
+from .fault_presets import (  # noqa: E402
+    DEFAULT_DEVICE,
+    DEFAULT_RIDE_MS,
+    DEFAULT_ROW,
+    MAX_INDUCTANCE_UH,
+    MAX_RIDE_MS,
+    MIN_INDUCTANCE_UH,
+    fault_response,
+)
+from .models import FaultResponse  # noqa: E402
+
+
+@app.get("/api/fault", response_model=FaultResponse)
+def get_fault(
+    level: int = Level,
+    device: str = DEFAULT_DEVICE,
+    inductanceUh: float = Query(
+        LOOP_INDUCTANCE_UH.value, ge=MIN_INDUCTANCE_UH, le=MAX_INDUCTANCE_UH
+    ),
+    ride: float = Query(DEFAULT_RIDE_MS, ge=0, le=MAX_RIDE_MS),
+    row: str = DEFAULT_ROW,
+) -> FaultResponse:
+    """A short on one rack's branch: current, let-through and sag for each
+    branch device, and whether the row device above it opens too. ``ride`` is
+    the neighbouring racks' hold-up time in milliseconds."""
+    for name, value, known in (("device", device, BRANCH_DEVICES), ("row device", row, ROW_DEVICES)):
+        if value not in known:
+            raise HTTPException(
+                status_code=404,
+                detail=f"unknown {name} {value!r}; one of {', '.join(known)}",
+            )
+    return leveled(fault_response(device, inductanceUh, ride, row), level)
+
+
+# --- The breaker's race (DCI-258) --------------------------------------------
+# A third separate route. app/breaker_race.py and app/breaker_race_presets.py
+# are pure; /api/fault and the power-path trace are not touched.
+from . import breaker_race_presets as _race  # noqa: E402
+from .breaker_race import BREAKERS as _RACE_BREAKERS  # noqa: E402
+from .breaker_race import DEFAULT_CAP_MF, DEFAULT_DELAY_US, DEFAULT_LOOP_UH  # noqa: E402
+from .models import BreakerRaceResponse  # noqa: E402
+
+
+@app.get("/api/faultrace", response_model=BreakerRaceResponse)
+def get_fault_race(
+    level: int = Level,
+    preset: str = _race.DEFAULT_PRESET,
+    cap: float | None = Query(None, ge=_race.MIN_CAP_MF, le=_race.MAX_CAP_MF),
+    loop: float | None = Query(None, ge=_race.MIN_LOOP_UH, le=_race.MAX_LOOP_UH),
+    delay: float | None = Query(None, ge=_race.MIN_DELAY_US, le=_race.MAX_DELAY_US),
+    breaker: str | None = None,
+) -> BreakerRaceResponse:
+    """A bolted short on the 800 V bus, and a breaker that trips at a
+    threshold and opens a delay later. The answer carries every capacitance,
+    inductance and delay the page offers, plus one run played step by step:
+    a preset (``base``, ``slow-sscb``, ``mccb``, ``54v``), or the caller's own
+    ``cap`` (mF), ``loop`` (uH), ``delay`` (us) and ``breaker``. Every circuit
+    value is an estimate."""
+    if preset not in _race.PRESET_IDS:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown preset {preset!r}; one of {', '.join(_race.PRESET_IDS)}",
+        )
+    if breaker is not None and breaker not in _RACE_BREAKERS:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown breaker {breaker!r}; one of {', '.join(_RACE_BREAKERS)}",
+        )
+    if all(v is None for v in (cap, loop, delay, breaker)):
+        return leveled(_race.race_response(preset), level)
+    return leveled(
+        _race.custom_response(
+            DEFAULT_CAP_MF if cap is None else cap,
+            DEFAULT_LOOP_UH if loop is None else loop,
+            DEFAULT_DELAY_US if delay is None else delay,
+            breaker or "sscb",
+        ),
+        level,
+    )

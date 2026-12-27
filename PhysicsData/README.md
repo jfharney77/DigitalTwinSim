@@ -87,6 +87,20 @@ drift takes to reach k, and the build panel says detections there are
 mostly luck. The two scored labs still grade the timetable mode; moving them
 to Gaussian noise waits for the owner.
 
+The health line says what it computes. The console scores three components
+out of 100 (capacity, performance, config), each 100 minus a risk; the risk
+sizes (up to 100 for capacity above a 70% fill, 40 and then 20 for the gray
+link, 30 for the fan) are estimates. `healthScoreWorst` is the lowest of the
+three and no weight enters it. `healthScoreMean` is 100 minus the weighted
+mean risk. An undetected gray link at the default 40/40/20 weights reads
+worst 60, mean 84. **The two columns changed meaning on 2026-12-12**: in
+`#run=` links and CSV exports made before then, `healthScoreWorst` held
+today's mean and `healthScoreMean` held the number halfway between it and
+100. A `#run=` link stores the request, so reopening one shows the new
+numbers; an already exported CSV keeps the old ones. The device status light
+now turns red while the array is 100% full, and stays green through the gray
+link and fan drift. The map's fleet and console colouring is unchanged.
+
 ## Run
 
 ```

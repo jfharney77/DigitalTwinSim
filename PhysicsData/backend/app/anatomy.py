@@ -91,8 +91,9 @@ def _regions() -> list[MapRegion]:
             description=(
                 "The synthetic estate the console observes, colored by "
                 "composed risk. Its device status lights never admit "
-                "the injected issues — that gap is the console's "
-                "reason to exist."
+                "the injected gray link or fan drift; only a full array "
+                "turns one red. That gap is the console's reason to "
+                "exist."
             ),
         ),
         MapRegion(
@@ -118,9 +119,10 @@ def _regions() -> list[MapRegion]:
             id="console", kind="console", label="Dell AIOps console (formerly CloudIQ)",
             x=2, y=51, w=96, h=8,
             description=(
-                "The health scores, the feed, the forecasts — opinions "
-                "composed from weighted risks, and honest about being "
-                "opinions: re-weight them and watch rankings shuffle."
+                "The health scores, the feed, the forecasts. 'Worst' is "
+                "the lowest component score; 'mean' weighs the risks, "
+                "and is an opinion: re-weight it and watch it move while "
+                "'worst' stays put."
             ),
         ),
     ]
@@ -229,17 +231,19 @@ CLOUDIQ = _map(
             "scoreboard (spec 06's 'the sim knows the truth — score "
             "the user's tuning'). Days-to-full is a rolling linear "
             "fit whose window is the lag: the demand-change event "
-            "makes forecast error spike and decay. Health scores "
-            "are weighted opinions (re-weight and watch rankings "
-            "shuffle), and the gray failure pays off the fabric "
-            "app's toggle: status green, trend caught. The closing "
+            "makes forecast error spike and decay. The mean health "
+            "score is a weighted opinion (re-weight and watch it move "
+            "while the worst component does not), and the gray failure "
+            "pays off the fabric app's toggle: status green, trend "
+            "caught. The closing "
             "note is the suite's: a live fleet feeding these panels "
             "is the data layer a digital twin binds to."
         ),
         expert=(
             "Ground truth → scored k (P/R/MTTD). Forecast = "
-            "windowed fit → lag on slope change. Scores are "
-            "weighted opinions. Green-but-sick caught by trend. "
+            "windowed fit → lag on slope change. Mean health is a "
+            "weighted opinion; worst is min(components). "
+            "Green-but-sick caught by trend. "
             "Dashboards → twins, the suite's closing loop."
         ),
     ),

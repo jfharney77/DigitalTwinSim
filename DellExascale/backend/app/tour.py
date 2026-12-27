@@ -233,7 +233,10 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
                         "together. Because it is out of the path, it could be "
                         "restarted in the middle of the read and the transfer would "
                         "not be interrupted. The speed is the speeds of the data "
-                        "servers added together, not the limit of one controller."
+                        "servers added together, not the limit of one controller. "
+                        "That holds because these files are big. If there were a "
+                        "billion small files, the question would be asked a billion "
+                        "times, and answering it would set the speed."
                     ),
                     standard=(
                         "Holding the layout, the client opens a stream to every data "
@@ -242,12 +245,15 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
                         "at once. The metadata server is out of the path and could be "
                         "restarted mid-read without stopping the transfer, and "
                         "throughput is the sum of the servers streaming, not the "
-                        "ceiling of one controller."
+                        "ceiling of one controller. The client asks one question per "
+                        "file, so this holds for large files; with a billion small "
+                        "ones, opening them sets the pace."
                     ),
                     expert=(
                         "The client reads all four data servers in parallel from the "
                         "held layout. MDS is dark, off the path and restartable "
-                        "mid-read; throughput is the sum of the servers."
+                        "mid-read; throughput is the sum of the servers, until files "
+                        "are small enough that opens bound it."
                     ),
                 ),
             ),
@@ -370,8 +376,8 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
             title="The checkpoint burst",
             script=L(
                 novice=(
-                    "This is the longest stage in the trace, so the Data path "
-                    "page lingers here. "
+                    "The Data path page stays on this step longest, although "
+                    "the save itself takes only seconds. "
                     "Every so often the training job saves its own progress, "
                     "called a checkpoint. For a very large model that progress "
                     "is terabytes, and it arrives all at once from every GPU "
@@ -379,14 +385,17 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
                     "save makes new files, so the GPUs first ask the metadata "
                     "server for a map of them. That takes a few tiny messages, "
                     "too brief to draw, and none of the saved data goes through "
-                    "it. The saving itself trains nothing. But "
+                    "it. The save is quick because all four servers take a "
+                    "share of the writing at once. The saving itself trains "
+                    "nothing. But "
                     "it decides how much work a failure can wipe out, so a "
                     "faster save means saving more often, and losing minutes "
                     "instead of hours when a GPU dies."
                 ),
                 standard=(
-                    "The trace's longest stage, where the Data path page "
-                    "dwells. The job saves "
+                    "The Data path page dwells longest here, though the "
+                    "pause is only seconds because the write fans out. The job "
+                    "saves "
                     "itself: a trillion-parameter model's state runs to "
                     "terabytes, and it lands all at once from every GPU rack, "
                     "across the same striped layout. A checkpoint is pure "
@@ -399,8 +408,8 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
                     "bypasses it as the reads do."
                 ),
                 expert=(
-                    "Max dwell: checkpoint burst, terabytes from every rack "
-                    "across the stripes. Overhead that bounds redo on failure. "
+                    "Checkpoint burst, terabytes from every rack "
+                    "across the stripes; seconds, by fan-out. Overhead that bounds redo on failure. "
                     "Create, rw layout and commit touch the MDS, undrawn: zero "
                     "bulk bytes."
                 ),

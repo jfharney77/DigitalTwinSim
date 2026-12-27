@@ -2,6 +2,19 @@
  "_comment": "Claims about products that were announced, not shipping, or of unconfirmed status when a twin was written. `checked` is the date the claim was last researched (null where the build date is not recorded); `recheckBy` is when to look again. List what is due with: python3 scripts/status_watch.py. The script only reminds; rechecking is web research. When a status changes, update the twin's copy, set `checked`, move `recheckBy`, and append the old wording to `history`.",
  "entries": [
   {
+   "twin": "PhysicsClient",
+   "claim": "Dell Pro Precision 7 T1 row: the RTX PRO 2000 and 4000 Blackwell cards were marked \"coming soon\" in the sheet the catalog item read. Neither Dell's sheet nor NVIDIA's pages were re-read for this row.",
+   "checked": "2026-12-26",
+   "recheckBy": "2027-03-19",
+   "basis": "backend/app/pw7t1.py; DCI-297",
+   "history": [
+    {
+     "date": "2026-12-26",
+     "note": "Re-read dell.com's T1 product page: it lists only RTX A400 and A1000 builds, no RTX PRO card and no supply; an unattached \"Coming soon.\" footnote names no item. NVIDIA's RTX PRO 2000 page offers \"Sign up to Be Notified on Availability\"; the RTX PRO 4000 page does not. Dell's sheet and configurator were not re-read (support pages answer 403). Status unconfirmed, wording unchanged. The same flag is now also in DellProMaxTowerT2/backend/app/t1.py."
+    }
+   ]
+  },
+  {
    "twin": "NvidiaKyber800VDC",
    "claim": "Kyber and full-scale 800 V DC are announced, not in volume service. NVIDIA dated them to 2027; a slip to 2028 was reported in July 2026 and NVIDIA said its roadmap is intact.",
    "checked": "2026-11-25",
@@ -247,6 +260,14 @@
    "checked": "2026-11-25",
    "recheckBy": "2027-02-25",
    "basis": "README: shipping status and names",
+   "history": []
+  },
+  {
+   "twin": "DellProMaxTowerT2",
+   "claim": "The RTX PRO 2000 Blackwell and RTX PRO 4000 Blackwell were listed as \"coming soon\" for the Dell Pro Precision 7 T1 on the reseller's sheet the /api/t1 panel cites.",
+   "checked": "2026-12-26",
+   "recheckBy": "2027-03-26",
+   "basis": "backend/app/t1.py: CARDS (DCI-297)",
    "history": []
   }
  ]

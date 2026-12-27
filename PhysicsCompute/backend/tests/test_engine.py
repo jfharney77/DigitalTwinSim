@@ -220,10 +220,15 @@ def test_cdu_excursion_translates_the_loop():
 
 
 def test_restricted_tray_throttles_alone():
+    # On a warm-water day the pinched tray has no margin left for its extra
+    # rise; at the 25 °C supply it runs hot but stays under the line.
     trace, _, _ = run(
         Scenario(
             config=XE9712_FULL, workload=TRAINING, duration_s=900,
-            events=[SimEvent(at_s=300, action="restrict-tray", index=17)],
+            events=[
+                SimEvent(at_s=0, action="set-coolant-supply", value=42),
+                SimEvent(at_s=300, action="restrict-tray", index=17),
+            ],
         )
     )
     later = [s for s in trace if s.t > 500]

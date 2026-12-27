@@ -24,17 +24,40 @@
       "name": "phase-fault",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".hold-bracket",
+        ".chapter[data-holder='held']",
+        ".shadow-track"
       ],
       "text": [
         "Channel A faults at speed; the actuators hold",
-        "120 ms"
+        "120 ms",
+        "3.0 m of road in 120 ms"
       ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
         "times": 1
       }
+    },
+    {
+      "hash": "#phase=fault",
+      "name": "hold-cost",
+      "svg": true,
+      "visible": [
+        ".holdcost table",
+        ".holdcost tr[data-hold-row='lead-brakes'][data-kind='headway']",
+        ".holdcost tr[data-hold-row='lane-change'][data-kind='lateral']"
+      ],
+      "text": [
+        "What the 120 ms hold costs, by what the car was doing",
+        "0.07 mm",
+        "0.62 mm",
+        "3.0 m, 0.12 s",
+        "5.0 m, 0.20 s",
+        "6% of the 50 m gap",
+        "500 m of road"
+      ]
     },
     {
       "hash": "#phase=mrm",
@@ -52,10 +75,12 @@
       "name": "step-8",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".authority-ledger"
       ],
       "text": [
-        "Stopped and secured on one computer"
+        "Stopped and secured on one computer",
+        "computed on B, not used: 660,120 ms"
       ]
     },
     {
@@ -83,13 +108,15 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".region-failed >> nth=0"
+        ".region-failed >> nth=0",
+        ".chapter[data-holder='vehicle']"
       ],
       "text": [
         "Last resort: the vehicle's own brake controller stops the car in lane",
         "authority: vehicle (last resort)",
         "78.1 m",
-        "expected 0 s"
+        "expected 0 s",
+        "5.0 m of road in 200 ms"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -98,12 +125,59 @@
       }
     },
     {
+      "hash": "#scenario=silent-wrong-answer&phase=disagree",
+      "name": "scenario-silent-wrong-answer",
+      "svg": true,
+      "visible": [
+        ".drift-strip",
+        ".drift-line",
+        ".rule-select"
+      ],
+      "text": [
+        "Two commands differ; neither side can prove the other wrong",
+        "if nothing acts: 894 ms",
+        "drift now: 40 mm"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=silent-wrong-answer&rule=third-voter&phase=mrm",
+      "name": "scenario-silent-wrong-answer-third-voter",
+      "svg": true,
+      "visible": [
+        ".drift-strip",
+        ".ghost-judge"
+      ],
+      "text": [
+        "B steers back to the lane, then stops the car",
+        "furthest: 57 mm",
+        "stays in the lane"
+      ]
+    },
+    {
+      "hash": "#scenario=silent-wrong-answer&phase=stopped",
+      "name": "scenario-silent-wrong-answer-no-rule",
+      "svg": true,
+      "visible": [
+        ".drift-strip"
+      ],
+      "text": [
+        "Stopped outside the lane, both computers running and unheeded",
+        "furthest: 1,290 mm",
+        "out of the lane"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA DRIVE Hyperion · two computers, one vehicle",
+        "NVIDIA DRIVE Hyperion \u00b7 two computers, one vehicle",
         "Sources"
       ]
     },

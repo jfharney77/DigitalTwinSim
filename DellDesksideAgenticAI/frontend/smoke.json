@@ -13,7 +13,7 @@
       ],
       "text": [
         "Telemetry",
-        "Idle — a policy loaded, a model resident, nothing sent",
+        "Idle \u2014 a policy loaded, a model resident, nothing sent",
         "tokens sent to cloud",
         "actions outside policy"
       ],
@@ -24,6 +24,24 @@
       }
     },
     {
+      "hash": "",
+      "name": "capacity",
+      "svg": true,
+      "visible": [
+        ".capacity-panel",
+        ".capacity-line"
+      ],
+      "text": [
+        "How many colleagues this box serves",
+        "10 colleagues at 3 tasks an hour each wait about 45 s"
+      ],
+      "play": {
+        "click": ".capacity-panel .capacity-check input",
+        "watch": ".capacity-line",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=queue",
       "name": "phase-queue",
       "svg": true,
@@ -31,7 +49,7 @@
         ".phase"
       ],
       "text": [
-        "Queue — two tasks ahead, one token rate",
+        "Queue \u2014 two tasks ahead, one token rate",
         "queue wait"
       ],
       "play": {
@@ -45,12 +63,59 @@
       "name": "phase-refused",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".traversal-panel"
       ],
       "text": [
-        "Refused — the documents stay on the desk",
-        "refused, not executed"
+        "Refused \u2014 the documents stay on the desk",
+        "refused, not executed",
+        "A path that walks out",
+        "/home/a/.ssh/authorized_keys",
+        "would allow"
       ]
+    },
+    {
+      "hash": "#step=9",
+      "name": "call-record",
+      "svg": true,
+      "visible": [
+        ".dart-allowed >> nth=1",
+        ".dart-refused",
+        ".token-tally .tally-read",
+        ".sent-zero",
+        ".ghost-band >> nth=1",
+        ".crossings-explain"
+      ],
+      "text": [
+        "fs.read \u00b7 allowed",
+        "net.post refused at the edge, nothing sent",
+        "fs.write \u00b7 allowed",
+        "29,400 read \u00b7 3,300 generated",
+        "0 tokens sent",
+        "19,800 tokens",
+        "29,400 tokens",
+        "Why two dashed bands and no solid one"
+      ]
+    },
+    {
+      "hash": "#step=4",
+      "name": "call-record-first",
+      "svg": true,
+      "visible": [
+        ".dart-allowed[data-current='true']",
+        ".token-tally",
+        ".sent-zero"
+      ],
+      "text": [
+        "fs.read \u00b7 allowed",
+        "2,400 read \u00b7 600 generated",
+        "0 tokens sent"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#step=6",
@@ -60,7 +125,7 @@
         ".phase"
       ],
       "text": [
-        "Draft — the work is done on the local model"
+        "Draft \u2014 the work is done on the local model"
       ]
     },
     {
@@ -69,7 +134,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell Deskside Agentic AI · NVIDIA NemoClaw on a Dell workstation",
+        "Dell Deskside Agentic AI \u00b7 NVIDIA NemoClaw on a Dell workstation",
         "Sources"
       ]
     },
@@ -116,7 +181,7 @@
         ".tour-step-current"
       ],
       "text": [
-        "Refused — the documents stay on the desk",
+        "Refused \u2014 the documents stay on the desk",
         "a denied action is not executed"
       ],
       "play": {

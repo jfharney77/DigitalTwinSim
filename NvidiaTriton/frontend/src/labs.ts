@@ -31,7 +31,7 @@ export interface Objective {
   equation: string;
 }
 
-export interface Lab {
+export interface Lab<S = Scenario> {
   id: string;
   title: string;
   difficulty: number;
@@ -39,7 +39,7 @@ export interface Lab {
   criteria: Criterion[];
   objective: Objective | null;
   hints: string[];
-  start: Scenario;
+  start: S;
 }
 
 export interface CriterionResult {

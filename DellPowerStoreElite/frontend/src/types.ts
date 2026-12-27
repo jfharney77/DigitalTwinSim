@@ -82,14 +82,43 @@ export interface JoinState {
   // Percent of the estate's volumes resident on the Elite. Illustrative: a
   // constant copy rate on the trace's clock, not a measured migration.
   dataOnElitePct: number;
-  // Whose front-end ports production hosts are served through.
-  servingFrontEnd: "prior" | "elite";
+  // Percent of the estate's volumes served through the Elite's ports. Each
+  // volume's host paths move with it, so it equals dataOnElitePct.
+  servedByElitePct: number;
   cycleCost: number;
 }
 
 export interface JoinResponse {
   trace: JoinState[];
   viz?: Viz | null;
+  // Only on ?scenario=paced-copy (DCI-314).
+  scenario?: ScenarioInfo;
+  pace?: PacedPlan;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  basis: string;
+  sources: SourceLink[];
+}
+
+// The pace the paced-copy scenario runs at: the pace model's estimates.
+export interface PacedPlan {
+  copySharePct: number;
+  capPct: number;
+  floorPct: number;
+  priorHostsIopsThousands: number;
+  copyRateMbPerS: number;
+  movedTb: number;
+  reduction: number;
+  copySeconds: number;
+  copyHours: number;
+  copyEndSeconds: number;
+  defaultCopyHours: number;
+  shiftSeconds: number;
 }
 
 export interface CatalogOption {
@@ -122,4 +151,50 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// GET /api/pace (DCI-314): how fast the rebalance may copy under the service
+// floor. An estimate served beside the trace; the trace does not read it.
+export interface PaceRow {
+  copySharePct: number;
+  hostIopsThousands: number;
+  hostSharePct: number;
+  copyRateMbPerS: number;
+  reducedHours: number;
+  unreducedHours: number;
+}
+
+export interface PaceWindow {
+  movedTb: number;
+  needsRateMbPerS: number;
+  needsSharePct: number;
+  fits: boolean;
+}
+
+export interface PaceConstant {
+  name: string;
+  value: string;
+  estimated: boolean;
+  source: string;
+  url: string | null;
+}
+
+export interface PaceResponse {
+  title: string;
+  intro: string;
+  verdict: string;
+  traceNote: string;
+  modelNote: string;
+  floorPct: number;
+  capPct: number;
+  baseIopsThousands: number;
+  estateTb: number;
+  reduction: number;
+  reducedTb: number;
+  windowSeconds: number;
+  windowHours: number;
+  windowReduced: PaceWindow;
+  windowUnreduced: PaceWindow;
+  rows: PaceRow[];
+  constants: PaceConstant[];
 }

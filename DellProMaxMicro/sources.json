@@ -1,0 +1,50 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-max-micro-desktop/spd/dell-pro-max-fcm2250-micro",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Core Ultra 5 235 default (14 cores, 2.9 to 5.0 GHz, 65W); options to Ultra 9 285, all 65W",
+   "RTX PRO 2000 Blackwell (70W) and RTX PRO 4000 Blackwell SFF Edition (70W) 24GB GDDR7 options",
+   "280W 7.4mm AC Adapter default; 180W 7.4mm, 19.5V AC Adapter option",
+   "96GB: 2x48GB DDR5 6400 MT/s CSoDIMM; one Gen4 and one Gen5 M.2 2280 slot",
+   "2 PCIe Gen4 x8 slot (x8 and x1 electrically)",
+   "206 x 79.30 x 178 mm; 2.34 to 2.54 kg; $1,417.00",
+   "The page does not describe cooling or fans"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/241674/intel-core-ultra-5-processor-235-24m-cache-up-to-5-00-ghz/specifications.html",
+  "label": "Intel: Core Ultra 5 processor 235 specifications",
+  "publisher": "intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Processor base power 65 W, maximum turbo power 121 W",
+   "Max operating temperature 105 °C; max turbo 5 GHz"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-au/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/",
+  "label": "NVIDIA: RTX PRO 4000 Blackwell SFF Edition",
+  "publisher": "nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Max power consumption 70 W",
+   "2.7 in H x 6.6 in L, dual slot; thermal: active",
+   "24 GB GDDR7 with ECC"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -1,8 +1,8 @@
 # DCI-207 Dell 14S and Dell 16S twin: one 70 Wh pack and six battery-life claims from 14 to 39 hours, which are six average powers from 1.8 to 5.0 W, and the 16S's streaming figure beating its productivity figure while the 14S's does the opposite
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-11
 
@@ -152,3 +152,4 @@ reading and the fit.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

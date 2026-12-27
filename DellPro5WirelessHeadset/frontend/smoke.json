@@ -1,0 +1,155 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "pack",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".figures-table",
+        ".line-table",
+        ".plan-panel",
+        ".pack-gauge"
+      ],
+      "text": [
+        "Telemetry",
+        "A new pack: 750 mAh and Dell's four run times",
+        "headsets replaced for a battery",
+        "The line, as currents",
+        "Whose numbers these are",
+        "When does the pack need changing?"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#plan",
+      "name": "plan",
+      "visible": [
+        ".plan-panel",
+        ".battery-bar",
+        ".second-table"
+      ],
+      "text": [
+        "When does the pack need changing?",
+        "the twin's estimate",
+        "A second estimate"
+      ],
+      "play": {
+        "click": "button:text-is('Contact-centre seat: 40 h calls')",
+        "watch": ".plan-result",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=swap",
+      "name": "phase-swap",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pack-link-flow"
+      ],
+      "text": [
+        "The pack comes out and the headset stays",
+        "Battery Replaceable: Yes",
+        "HB727"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=5",
+      "name": "step-5",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "About four and a half years: the pack holds 80 %"
+      ]
+    },
+    {
+      "hash": "#step=2",
+      "name": "step-2",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Charging over USB-C: 15 minutes for up to 25 hours"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Pro 5 Wireless ANC Headset · WL527",
+        "Sources",
+        "Not published"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get",
+        "An IT pool of 200 headsets"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A headset drawn around its battery",
+        "The pack comes out and the headset stays"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/pack-out-headset-stays",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The pack comes out and the headset stays"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

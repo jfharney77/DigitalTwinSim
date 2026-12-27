@@ -1,4 +1,6 @@
-import type { CoolingState, Options, Order, OrderRequest, VerdictCell } from "../types";
+import { useState } from "react";
+import type { CoolingState, NearestResponse, Options, Order, OrderRequest, VerdictCell } from "../types";
+import { NearestOrders } from "./NearestOrders";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -24,11 +26,17 @@ export function CoolingCounters({
   state,
   stepIndex,
   stepCount,
+  nearest,
+  onOrder,
 }: {
   order: Order | null;
   state: CoolingState | null;
   stepIndex: number;
   stepCount: number;
+  // The nearest air orders for this order (GET /api/nearest); drawn only
+  // where the list is not empty, and only with a way to load one.
+  nearest?: NearestResponse | null;
+  onOrder?: (o: OrderRequest) => void;
 }) {
   return (
     <div className="an-panel">
@@ -40,6 +48,10 @@ export function CoolingCounters({
             {order.refused ? " · order refused" : ""}
           </div>
           <p className="mini verdict-reason">{order.reason}</p>
+          {order.conflict && (
+            <p className="mini verdict-conflict">{order.conflict.note}</p>
+          )}
+          {onOrder && <NearestOrders nearest={nearest ?? null} onOrder={onOrder} />}
         </>
       )}
       <div className="stat">
@@ -133,6 +145,11 @@ export function VerdictGrid({
   onOrder: (o: OrderRequest) => void;
 }) {
   const classes = options.classes.map((c) => c.id);
+  // The split cell under focus or the pointer; its two readings are written
+  // out under the table.
+  const [shown, setShown] = useState<string | null>(null);
+  const split = order.alternatives.filter((a) => a.conflict);
+  const shownNote = split.find((a) => a.chassisId === shown)?.conflict?.note;
   return (
     <section className="an-card verdict-grid-card">
       <h3 className="grid-title">
@@ -141,6 +158,8 @@ export function VerdictGrid({
       <p className="mini">
         Dell&apos;s Table 37 for A2, and the air tables for A3 and A4. The
         order&apos;s own cell has a border. Pick a cell to play that order.
+        {split.length > 0 &&
+          " A split corner marks a cell where Dell's two tables give different answers."}
       </p>
       <div className="verdict-grid-scroll">
         <table className="verdict-grid">
@@ -167,9 +186,14 @@ export function VerdictGrid({
                   return (
                     <td key={k}>
                       <button
-                        className={`vcell verdict-${c.kind}${mine ? " vcell-mine" : ""}`}
+                        className={`vcell verdict-${c.kind}${mine ? " vcell-mine" : ""}${c.conflict ? " vcell-split" : ""}`}
                         aria-pressed={mine}
-                        aria-label={`${ch.label} at ${k}: ${cellText(c)}`}
+                        aria-label={`${ch.label} at ${k}: ${cellText(c)}${c.conflict ? `. ${c.conflict.note}` : ""}`}
+                        title={c.conflict?.note}
+                        onFocus={() => setShown(c.conflict ? ch.id : null)}
+                        onBlur={() => setShown(null)}
+                        onMouseEnter={() => setShown(c.conflict ? ch.id : null)}
+                        onMouseLeave={() => setShown(null)}
                         onClick={() => onOrder({ ...current, chassis: ch.id, ashrae: k })}
                       >
                         {cellText(c)}
@@ -182,6 +206,11 @@ export function VerdictGrid({
           </tbody>
         </table>
       </div>
+      {shownNote && (
+        <p className="mini verdict-conflict" aria-hidden="true">
+          {options.chassis.find((ch) => ch.id === shown)?.label} at A2. {shownNote}
+        </p>
+      )}
     </section>
   );
 }

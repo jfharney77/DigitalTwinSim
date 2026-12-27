@@ -9,7 +9,10 @@ import {
   fetchAirField,
 } from "./api";
 import { BuildPanel } from "./components/BuildPanel";
+import { CAP_DEFAULT_W, CAP_MAX_W, CAP_MIN_W, CAP_STEP_W, capAt } from "./powerCap";
 import { FanLoopPanel } from "./components/FanLoopPanel";
+import { RideThroughPanel } from "./components/RideThroughPanel";
+import { ON_UPS, ROOM_DEFAULTS, onUpsName, withRoom } from "./rideThrough";
 import { stillMovingText } from "./fanLoop";
 import { Instruments } from "./components/Instruments";
 import { airGrid, hottestText } from "./airField";
@@ -173,6 +176,8 @@ export function App() {
   const [environment, setEnvironment] = useState<Environment>(DEFAULT_ENV);
   const [events, setEvents] = useState<SimEvent[]>([]);
   const [durationS, setDurationS] = useState(900);
+  // The cap on wall watts (TI-104); null is no cap.
+  const [powerCapW, setPowerCapW] = useState<number | null>(null);
 
   const [result, setResult] = useState<SimResponse | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -229,8 +234,11 @@ export function App() {
   }, []);
 
   const scenario: Scenario = useMemo(
-    () => ({ config, workload, environment: normalizeEnvironment(environment), durationS, events }),
-    [config, workload, environment, durationS, events],
+    () => ({
+      config, workload, environment: normalizeEnvironment(environment), durationS, events,
+      ...(powerCapW != null ? { powerCapW } : {}),
+    }),
+    [config, workload, environment, durationS, events, powerCapW],
   );
 
   // Debounced re-simulation on any scenario change.
@@ -368,6 +376,7 @@ export function App() {
     setEnvironment(g.scenario.environment);
     setEvents(g.scenario.events);
     setDurationS(g.scenario.durationS);
+    setPowerCapW(g.scenario.powerCapW ?? null);
     setCursor(0);
     setRunning(true);
   }, []);
@@ -402,6 +411,7 @@ export function App() {
     setEnvironment(lab.start.environment);
     setEvents(lab.start.events);
     setDurationS(lab.start.durationS);
+    setPowerCapW(lab.start.powerCapW ?? null);
     setCursor(0);
     setRunning(false);
   }, []);
@@ -469,6 +479,7 @@ export function App() {
     .sort((a, b) => a.atS - b.atS)
     .pop();
   const inletNow = inletEvent?.value ?? environment.inletC;
+  const capNow = capAt(powerCapW, events, state?.t ?? 0);
   // Before/after for a guided scenario: the tick before its first timed
   // event against the cursor, so nobody has to write the baseline down.
   const firstEventAt = activeScenario?.scenario.events.length
@@ -578,6 +589,27 @@ export function App() {
                 )}
                 {activeScenario.id === "fans-hunt" && (
                   <FanLoopPanel scenario={scenario} level={level} cursor={cursor} />
+                )}
+                {activeScenario.id === "cooling-stops" && (
+                  <RideThroughPanel
+                    scenario={scenario}
+                    level={level}
+                    cursor={cursor}
+                    playing={events.some((e) => e.action === "set-inlet")}
+                    onRoom={(room) => {
+                      // The played air belongs to the old settings.
+                      setEnvironment((env) => ({ ...env, room }));
+                      setEvents((evs) => evs.filter((e) => e.action !== "set-inlet"));
+                    }}
+                    onPlay={(inlet) => {
+                      setEvents((evs) => [
+                        ...evs.filter((e) => e.action !== "set-inlet"),
+                        ...(inlet ?? []),
+                      ]);
+                      setCursor(0);
+                      setRunning(true);
+                    }}
+                  />
                 )}
               </div>
             )}
@@ -825,6 +857,47 @@ export function App() {
                 </label>
               </div>
             )}
+            {events.some((e) => e.action === "cooling-stop") && (
+              <div className="room-controls">
+                <div className="mini">
+                  {level <= 2
+                    ? "The room's cooling stops during this run. From then on the servers breathe the room's own air, and it warms."
+                    : "The cooling plant stops during this run; from then on the room's air is the inlet. Room figures are estimates."}
+                </div>
+                <label className="field">
+                  {level <= 2 ? "Kept running on the battery" : "On the UPS"}
+                  <select
+                    className="room-on-ups"
+                    value={(environment.room ?? ROOM_DEFAULTS).onUps}
+                    onChange={(e) =>
+                      setEnvironment({
+                        ...environment,
+                        room: withRoom(environment.room, { onUps: e.target.value as (typeof ON_UPS)[number] }),
+                      })
+                    }
+                  >
+                    {ON_UPS.map((v) => (
+                      <option key={v} value={v}>{onUpsName(v, level <= 2)}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  {level <= 2 ? "Cold water in the pipes" : "Loop water"}{" "}
+                  {(environment.room ?? ROOM_DEFAULTS).loopWaterM3.toFixed(2)} m³
+                  <input
+                    className="room-loop"
+                    type="range" min={0} max={200}
+                    value={Math.round(100 * (environment.room ?? ROOM_DEFAULTS).loopWaterM3)}
+                    onChange={(e) =>
+                      setEnvironment({
+                        ...environment,
+                        room: withRoom(environment.room, { loopWaterM3: +e.target.value / 100 }),
+                      })
+                    }
+                  />
+                </label>
+              </div>
+            )}
             <label className="field">
               Blocked intake {environment.blockedIntakePct}%
               <input
@@ -838,6 +911,33 @@ export function App() {
                 }
               />
             </label>
+            <label className="air-toggle cap-toggle">
+              <input
+                type="checkbox"
+                checked={powerCapW != null}
+                onChange={(e) => {
+                  setPowerCapW(e.target.checked ? CAP_DEFAULT_W : null);
+                  setEvents((evs) => evs.filter((ev) => ev.action !== "set-power-cap"));
+                }}
+              />
+              {level <= 2 ? "Limit the watts from the wall" : "Power cap (wall watts)"}
+            </label>
+            {powerCapW != null && (
+              <label className="field">
+                {level <= 2 ? "Limit" : "Cap"} {capNow ?? powerCapW} W
+                <input
+                  className="power-cap"
+                  type="range" min={CAP_MIN_W} max={CAP_MAX_W} step={CAP_STEP_W}
+                  value={powerCapW}
+                  onChange={(e) => setPowerCapW(+e.target.value)}
+                />
+                <span className="mini">
+                  {level <= 2
+                    ? "The limit is met by slowing processors and graphics cards, never the fans. That is this model's rule: Dell does not say which parts a real server slows."
+                    : "Met by clamping processor and GPU power only; fans are never clamped. Scope and response time are assumptions, not published iDRAC figures."}
+                </span>
+              </label>
+            )}
             <div className="btnrow">
               <button
                 onClick={() =>

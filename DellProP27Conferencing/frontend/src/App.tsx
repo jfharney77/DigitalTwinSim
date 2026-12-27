@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchDesk, fetchTour } from "./api";
+import { fetchAnatomy, fetchDesk, fetchScenarios, fetchTour } from "./api";
+import { NetworkPanel } from "./components/NetworkPanel";
+import { RoomPanel } from "./components/RoomPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { DeskView } from "./components/DeskView";
+import type { NetworkDrawing } from "./components/DeskView";
 import { DeskControls } from "./components/DeskControls";
 import { DeskCounters } from "./components/DeskCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -13,7 +16,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { DeskState, DeskAnatomy } from "./types";
+import type { DeskState, DeskAnatomy, NetworkRow, ScenarioInfo } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -43,14 +46,22 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
+// #scenario=<id> · #scenario=<id>&step=N — the only scenario is the one
+// GET /api/scenarios lists, so anything else plays the default trace.
+function scenarioFromHash(): string | null {
+  return /(?:^#|&)scenario=wired-only(?:&|$)/.test(window.location.hash)
+    ? "wired-only"
+    : null;
+}
+
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
+  const step = h.match(/(?:^#|&)step=(\d+)(?:&|$)/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const phase = h.match(/(?:^#|&)phase=([a-z0-9_-]+)(?:&|$)/i);
   if (phase) {
     const i = states.findIndex((s) => s.phase === phase[1]);
     return i >= 0 ? i : null;
@@ -61,10 +72,21 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  // Which trace plays on the call page; null is the default.
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [rows, setRows] = useState<NetworkRow[]>([]);
+  const [fix, setFix] = useState("");
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
-    const want = PAGE_HASH[page];
+    // Coming back to the call page keeps the chosen scenario in the URL.
+    const want =
+      page === "day" && scenarioRef.current
+        ? `scenario=${scenarioRef.current}`
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
@@ -94,9 +116,9 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply the #step=/#phase= deep-link once per scenario: a reading-level
+  // refetch must not yank the cursor back, but a new scenario is a new trace.
+  const hashApplied = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<DeskState[]>([]);
@@ -112,9 +134,13 @@ export function App() {
 
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
+  // The tour's cursor indexes the default trace, so it never sees a scenario.
+  const liveScenario = page === "tour" ? null : scenario;
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchDesk()])
+    let current = true;
+    Promise.all([fetchAnatomy(), fetchDesk(liveScenario)])
       .then(([an, po]) => {
+        if (!current) return;
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -122,14 +148,45 @@ export function App() {
         setMaxWall(po.maxWallWatts);
         setOperating(po.operatingWatts);
         setDevices(po.devices);
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        const key = liveScenario ?? "";
+        if (hashApplied.current !== key) {
+          const first = hashApplied.current === null;
+          hashApplied.current = key;
           const s = initialStepFromHash(po.trace);
           if (s !== null) setCursor(s);
+          else if (!first) setCursor(0);
         }
       })
       .catch((e) => setError(String(e)));
+    return () => {
+      current = false;
+    };
+  }, [level, liveScenario]);
+
+  // The scenario list and the two-row comparison, which the default page
+  // shows too.
+  useEffect(() => {
+    fetchScenarios()
+      .then((list) => {
+        setScenarios(list);
+        return list.length > 0 ? fetchDesk(list[0].id) : null;
+      })
+      .then((r) => {
+        setRows(r?.comparison ?? []);
+        setFix(r?.fix ?? "");
+      })
+      .catch((e) => setError(String(e)));
   }, [level]);
+
+  const pickScenario = (id: string | null) => {
+    stop();
+    setScenario(id);
+    window.history.replaceState(
+      null,
+      "",
+      id ? `#scenario=${id}` : window.location.pathname + window.location.search,
+    );
+  };
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -186,6 +243,15 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "day") {
+        const next = scenarioFromHash();
+        if (next !== scenarioRef.current) {
+          // A new scenario is a new trace; the fetch places the cursor.
+          stop();
+          setScenario(next);
+          return;
+        }
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -221,6 +287,21 @@ export function App() {
       const tag = parts.filter(Boolean).join(" · ");
       if (tag) tags[h.id] = tag;
     }
+  }
+
+  // Scenario only: which computer the wired network reaches, and what each
+  // computer's network is.
+  let network: NetworkDrawing | undefined;
+  if (state?.networkPath) {
+    const holder = state.devicesOn.ethernet;
+    const laptop = state.networkPath === "monitor-ethernet";
+    network = {
+      owner: laptop ? "laptop" : holder === "desktop" ? "desktop" : null,
+      captions: {
+        laptop: laptop ? "Network: monitor's port" : "Network: none",
+        ...(holder === "desktop" ? { desktop: "Network: monitor's port" } : {}),
+      },
+    };
   }
 
   const selectedRegion =
@@ -364,6 +445,7 @@ export function App() {
                   owners={state?.regionOwners}
                   regionText={regionText}
                   tags={tags}
+                  network={network}
                 />
               )}
               {state && (
@@ -390,6 +472,7 @@ export function App() {
                 Click a block to pin what it is.
               </div>
             </div>
+            <RoomPanel />
           </div>
 
           <aside className="controls">
@@ -413,6 +496,13 @@ export function App() {
               operatingWatts={operating}
               viz={viz}
               trace={trace}
+            />
+            <NetworkPanel
+              scenarios={scenarios}
+              current={scenario}
+              rows={rows}
+              fix={fix}
+              onPick={pickScenario}
             />
             {selectedRegion && (
               <section className="an-panel">

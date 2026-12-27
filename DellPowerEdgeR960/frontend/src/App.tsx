@@ -4,8 +4,10 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { NodeView } from "./components/NodeView";
+import { AccessTraffic } from "./components/AccessTraffic";
 import { PlacementControls } from "./components/PlacementControls";
 import { PlacementCounters } from "./components/PlacementCounters";
+import { PowerCapPage } from "./components/PowerCapPage";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -22,7 +24,7 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "poweron" | "cap" | "anatomy" | "components" | "usecases" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -30,11 +32,14 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  // #cap, or #cap=<watts>,<policy>,<workload> (DCI-253).
+  if (/^#cap(=|$)/.test(h)) return "cap";
   return "poweron";
 }
 
 const PAGE_HASH: Record<Page, string> = {
   poweron: "",
+  cap: "cap",
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
@@ -72,7 +77,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|cap(=|$))/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -219,6 +224,12 @@ export function App() {
             Placement
           </button>
           <button
+            className={page === "cap" ? "active" : ""}
+            onClick={() => setPage("cap")}
+          >
+            Power cap
+          </button>
+          <button
             className={page === "anatomy" ? "active" : ""}
             onClick={() => setPage("anatomy")}
           >
@@ -252,6 +263,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "cap" && <PowerCapPage anatomy={anatomy} />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
@@ -345,7 +357,11 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  traffic={state && state.accessesPer10k > 0 ? state : null}
                 />
+              )}
+              {state && arithmetic && state.accessesPer10k > 0 && (
+                <AccessTraffic state={state} arithmetic={arithmetic} />
               )}
               {state && (
                 <div className="poweron-desc">
@@ -362,7 +378,9 @@ export function App() {
                 }}
               />
               <div className="mini an-hint">
-                Highlighted blocks are powered and in use at this step. The
+                Highlighted blocks are powered and in use at this step. While queries
+                run, ring: where a socket&apos;s accesses land; link fill:
+                share of 40 GB/s each way, illustrative capacity. The
                 server is opened and seen from above, front at the left. Each
                 processor sits between its own two banks of memory, and a
                 bank lights only while its processor is online and has

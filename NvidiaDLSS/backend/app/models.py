@@ -60,6 +60,11 @@ PixelPhase = Literal[
     "heavier",   # the scene gets heavier; 6X holds the panel at 240
     "ceiling",   # heavier again; 6X is the highest multiplier and the panel is 12 short
     "starved",   # heavier again; the panel is 66 frames short
+    # The fixed-share what-if only: the part of a frame that does not shrink.
+    "share-0",
+    "share-20",
+    "share-40",
+    "share-60",
 ]
 
 
@@ -234,6 +239,49 @@ class ModeRow(CamelModel):
     basis: str
 
 
+class LadderRow(CamelModel):
+    """One frame-generation setting on one scene, Performance mode, with the
+    output held to the panel's refresh rate (an assumption, see
+    ``engine.multiplier_ladder``)."""
+
+    multiplier: int = camel("multiplier", ge=1, le=6)
+    # Frames the game renders, and so input reads, a second.
+    rendered_fps: int = camel("renderedFps", ge=0)
+    # What the card could render at this setting with nothing holding it back.
+    card_fps: int = camel("cardFps", ge=0)
+    # True where the panel, not the GPU, sets the rendered rate.
+    panel_limited: bool = camel("panelLimited")
+    frames_shown: int = camel("framesShown", ge=0)
+    # The hold-back of interpolation. Not click-to-photon latency.
+    added_wait_ms: float = camel("addedWaitMs", ge=0)
+    # Against the row above (0 for the first row).
+    frames_added: int = camel("framesAdded")
+    reads_lost: int = camel("readsLost")
+    # True where the frame generation time is the twin's extension of
+    # NVIDIA's 2X and 4X figures.
+    cost_estimated: bool = camel("costEstimated")
+
+
+class SceneLadder(CamelModel):
+    """The ladder for one of the twin's illustrative scenes."""
+
+    scene: str
+    # Render time of one 1080p frame (illustrative).
+    render_ms: float = camel("renderMs")
+    # Native 4K frame rate: matches ``cfNativeFps`` of a step in this scene.
+    native_fps: float = camel("nativeFps")
+    rows: list[LadderRow]
+    note: str
+
+
+class LadderTable(CamelModel):
+    title: str
+    # One sentence shown beside the latency step.
+    pointer: str
+    basis: str
+    scenes: list[SceneLadder]
+
+
 class ScenarioInfo(CamelModel):
     """One trace this twin can play: the happy path or a failure."""
 
@@ -249,6 +297,139 @@ class ScenarioInfo(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
 
 
+class SpeedupRow(ModeRow):
+    """A mode row in the fixed-share what-if: the same row, plus how much
+    faster one frame is than native 4K. Only ``/api/fixedshare`` serves it, so
+    the default mode table is byte-identical."""
+
+    speedup_vs_native: float = camel("speedupVsNative")
+
+
+class FixedShareColumn(CamelModel):
+    fixed_share: float = camel("fixedShare")
+    native_ms: float = camel("nativeMs")
+    native_fps: float = camel("nativeFps")
+    rows: list[SpeedupRow]
+
+
+class FixedShareResponse(CamelModel):
+    """``GET /api/fixedshare``: the mode comparison at each fixed share."""
+
+    title: str
+    note: str
+    basis: str
+    columns: list[FixedShareColumn]
+
+
+class PacingMetrics(CamelModel):
+    """One pacing run (DCI-353). Latency is the mean time from a frame's
+    content instant to its display; judder is the RMS of that time about its
+    mean. Estimates, like everything ``/api/pacing`` serves."""
+
+    latency_ms: float
+    judder_ms: float
+    p99_ms: float = camel("p99Ms")
+    judder_px: float
+    dropped_share: float
+    shown_per_s: float
+
+
+class PacingRow(CamelModel):
+    id: str
+    label: str
+    pacer: str
+    multiplier: int
+    mean_ms: float
+    cv: float
+    # The least time the panel needs for a batch over the mean interval.
+    utilisation: float
+    vrr: PacingMetrics
+    fixed: PacingMetrics
+    basis: str
+
+
+class PacingPoint(CamelModel):
+    cv: float
+    latency_ms: float
+    judder_ms: float
+    dropped_share: float
+
+
+class PacingCurve(CamelModel):
+    id: str
+    label: str
+    points: list[PacingPoint]
+
+
+class PacingCheck(CamelModel):
+    """A closed form beside the simulated figure it should predict."""
+
+    id: str
+    label: str
+    formula: str
+    closed: float
+    simulated: float
+    unit: str
+    # (closed - simulated) / simulated.
+    difference: float
+    note: str
+
+
+class PacingRunLength(CamelModel):
+    frames: int
+    every_ms: float
+    short_ms: float
+
+
+class PacingInputs(CamelModel):
+    multiplier: int
+    render_ms: float
+    upscale_ms: float
+    generate_ms: float
+    mean_ms: float
+    rendered_per_s: float
+    shown_per_s: float
+    panel_hz: int
+    slot_ms: float
+    utilisation: float
+    # The rendered frame's wait with no wobble: M - 1 output intervals.
+    hold_back_intervals: int
+    hold_back_ms: float
+    cv: float
+    alpha: float
+    plan_short: float
+    cap_fps: int
+    seed: int
+    frames: int
+    warmup: int
+    pan_px_per_s: int
+
+
+class PacingSource(CamelModel):
+    label: str
+    url: str
+
+
+class PacingResponse(CamelModel):
+    """``GET /api/pacing`` (DCI-353): the pace step with a render-time
+    wobble. Not part of any trace."""
+
+    title: str
+    intro: str
+    lessons: list[str]
+    run_length_note: str
+    assumptions: str
+    inputs: PacingInputs
+    rows: list[PacingRow]
+    curves: list[PacingCurve]
+    checks: list[PacingCheck]
+    run_lengths: list[PacingRunLength]
+    # The plan-5%-short row with correlated render times; ``cv`` carries the
+    # correlation.
+    correlated: list[PacingPoint]
+    sources: list[PacingSource]
+
+
 class PixelsResponse(CamelModel):
     trace: list[PixelState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -260,6 +441,8 @@ class PixelsResponse(CamelModel):
     panel_hz: int
     panel_pixels_per_second: int
     modes: list[ModeRow]
+    # Every frame-generation setting side by side (``engine.ladder_table``).
+    multipliers: LadderTable | None = None
     intro_title: str = ""
     intro: str = ""
 

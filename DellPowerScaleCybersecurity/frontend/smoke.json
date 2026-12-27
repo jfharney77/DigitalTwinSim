@@ -28,11 +28,14 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".region-denied"
+        ".region-denied",
+        ".loss-strip",
+        ".loss-bracket"
       ],
       "text": [
         "The account is cut off; the cluster keeps serving",
-        "LOCKED OUT"
+        "LOCKED OUT",
+        "80 s to the lock"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -45,12 +48,66 @@
       "name": "step-8",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".loss-restore"
       ],
       "text": [
         "The damaged files are restored from snapshots",
-        "Restore ledger"
+        "Restore ledger",
+        "480 files from the scheduled snapshot, 6 h old",
+        "160 clean, seconds old"
       ]
+    },
+    {
+      "hash": "#scenario=stolen-admin&phase=restore",
+      "name": "stolen-admin",
+      "svg": true,
+      "visible": [
+        ".admin-sources-panel",
+        ".tw-ledgerflow"
+      ],
+      "text": [
+        "Restored from the vault copy, which is older",
+        "24 h old",
+        "What this rests on"
+      ],
+      "play": {
+        "click": "button:text-is('Back')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=stolen-admin&mpa=on&phase=restore",
+      "name": "stolen-admin-mpa",
+      "svg": true,
+      "visible": [
+        ".admin-sources-panel"
+      ],
+      "text": [
+        "Restored from the snapshots, as in the base incident",
+        "snapshot delete request",
+        "6 h old"
+      ]
+    },
+    {
+      "hash": "#slow",
+      "name": "slow",
+      "svg": true,
+      "visible": [
+        ".slow-table",
+        ".slow-implied"
+      ],
+      "text": [
+        "How slow an attack must go to stay unseen",
+        "The same cluster, before a patient attack",
+        "estimates, editable"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
     },
     {
       "hash": "#anatomy",
@@ -58,7 +115,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "PowerScale Cybersecurity Suite · the account is cut off, not the cluster",
+        "PowerScale Cybersecurity Suite \u00b7 the account is cut off, not the cluster",
         "Sources"
       ]
     },

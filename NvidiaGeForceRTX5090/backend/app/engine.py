@@ -11,7 +11,8 @@ pins state its limit before the card draws anything. On every step
 
     card      = slot + connector                (the supply ledger)
     card      = gpu + memory + regulator loss + rest   (the same watts, spent)
-    above     = max(0, connector - limit in force)     (exists to be 0)
+    above     = max(0, connector - limit in force)     (exists to be 0;
+                                                        a sustained figure)
     even pin  = connector / 12 V / 6 pins
 
 ``sense_table()`` repeats the arithmetic for every state of the two sense
@@ -294,8 +295,9 @@ def simulate() -> list[PowerState]:
                     "card a little power by itself, at most 75 watts, which "
                     "is nowhere near enough. Everything else must arrive "
                     "through one cable that is not plugged in yet. Every "
-                    "counter reads zero. One of them, the watts drawn above "
-                    "the limit, is meant to stay there for the whole story."
+                    "counter reads zero. One of them, the sustained watts "
+                    "drawn above the limit, meaning the average over a "
+                    "second, is meant to stay there for the whole story."
                 ),
                 plain=(
                     "The GeForce RTX 5090 is seated in the motherboard's "
@@ -304,7 +306,8 @@ def simulate() -> list[PowerState]:
                     "at least 500 W has to come another way, and on this "
                     "card it all comes through one 16-pin connector called "
                     "12V-2x6. The cable is not connected yet, and every "
-                    "counter reads zero."
+                    "counter reads zero. The one to watch is the sustained "
+                    "draw above the limit, an average over one second."
                 ),
                 standard=(
                     "A GeForce RTX 5090 seated in a PCIe x16 slot, PC off, "
@@ -313,8 +316,9 @@ def simulate() -> list[PowerState]:
                     "has one other feed and only one: a single 16-pin "
                     "12V-2x6 connector rated for 600 W. The ledger this "
                     "trace keeps is card = slot + connector, with one "
-                    "counter that exists to be zero: connector watts drawn "
-                    "above the limit the cable's sense pins state. A second "
+                    "counter that exists to be zero: sustained connector "
+                    "watts, a one-second average, above the limit the "
+                    "cable's sense pins state. A second "
                     "counter, the number of 12 V pins the card measures "
                     "individually, is also zero on NVIDIA's own Founders "
                     "Edition design, and there zero is a limitation."
@@ -324,7 +328,7 @@ def simulate() -> list[PowerState]:
                     "(NVIDIA). Slot limit 75 W, 12V-2x6 limit 600 W (PCIe "
                     "CEM). Ledger per step: card = slot + connector; above "
                     "= max(0, connector - limit in force), constrained to "
-                    "0. pinsMonitoredIndividually = 0 of 6 on the Founders "
+                    "0 as a sustained (1 s average) figure. pinsMonitoredIndividually = 0 of 6 on the Founders "
                     "Edition."
                 ),
                 expert="Seated, no aux. 575 W TGP vs 75 W slot + one 600 W 12V-2x6. Ledger zeroed.",
@@ -532,12 +536,12 @@ def simulate() -> list[PowerState]:
                     "and one for after software configuration, and until "
                     "the driver loads the lower one applies: 375 W here. "
                     "The connector's 30 W is 2.5 A, 0.42 A per pin on an "
-                    "even share. Above the limit: 0."
+                    "even share. Sustained above the limit: 0."
                 ),
                 technical=(
                     "POST and OS boot. Card ~40 W (illustrative): slot 10, "
                     "connector 30 (2.5 A, 0.42 A/pin even). Active limit = "
-                    "initial 375 W; headroom 345 W; above = 0."
+                    "initial 375 W; headroom 345 W; sustained above = 0."
                 ),
                 expert="Boot ~40 W: slot 10 + connector 30. Initial limit 375 W in force.",
             ),
@@ -581,7 +585,7 @@ def simulate() -> list[PowerState]:
                     "Driver up: active limit = sustained 600 W (the twin "
                     "equates driver load with software configuration). Idle "
                     "~30 W (illustrative): slot 8, connector 22 (1.83 A). "
-                    "Headroom 578 W; above = 0."
+                    "Headroom 578 W; sustained above = 0."
                 ),
                 expert="Driver up: 600 W limit in force. Idle ~30 W, headroom 578 W.",
             ),
@@ -622,13 +626,14 @@ def simulate() -> list[PowerState]:
                     "about 240 W in the GPU, 30 W in the GDDR7, 20 W in "
                     "fans and outputs and 40 W lost in the regulators "
                     "converting 12 V to about 1 V. Both sums are exact on "
-                    "every step. Headroom 282 W, above the limit 0."
+                    "every step. Headroom 282 W, sustained draw above the "
+                    "limit 0."
                 ),
                 technical=(
                     "Ramp ~330 W (illustrative): slot 12, connector 318 "
                     "(26.5 A; 4.42 A/pin even; margin 2.08 against 9.2 A). "
                     "Spent: GPU 240, GDDR7 30, regulator loss 40, rest 20. "
-                    "Limit 600 W, headroom 282 W, above = 0."
+                    "Limit 600 W, headroom 282 W, sustained above = 0."
                 ),
                 expert="Ramp ~330 W: slot 12 + connector 318 (26.5 A). Headroom 282 W.",
             ),
@@ -642,8 +647,8 @@ def simulate() -> list[PowerState]:
                     "The card reaches its full rated power, 575 watts. The "
                     "slot gives 12 of them. The cable gives the other 563. "
                     "The ceiling the sense pins announced is 600, so the "
-                    "card is 37 watts under it, and the counter of watts "
-                    "above the limit still reads zero. Suppose the cable "
+                    "card is 37 watts under it, and the counter of sustained "
+                    "watts above the limit still reads zero. Suppose the cable "
                     "had been a 450 watt one instead. A card that ignored "
                     "the sense pins would be 113 watts over. Testers who "
                     "tried it with other makers' RTX 5090 cards found that "
@@ -657,7 +662,8 @@ def simulate() -> list[PowerState]:
                     "The card is at NVIDIA's rated 575 W: 12 W from the "
                     "slot (illustrative) and 563 W through the connector. "
                     "The limit in force is 600 W, so headroom is 37 W and "
-                    "the counter reads 0. The connector's 563 W is 46.92 A. "
+                    "the counter of sustained excess reads 0. The "
+                    "connector's 563 W is 46.92 A. "
                     "Shared evenly, that is 7.82 A on each of the six 12 V "
                     "pins against a 9.2 A rating, a margin of 1.18. For "
                     "contrast, the same 563 W against a 450 W sense code "
@@ -668,7 +674,7 @@ def simulate() -> list[PowerState]:
                 standard=(
                     "Full power: 575 W, NVIDIA's total graphics power. Slot "
                     "12 W (illustrative), connector 563 W, limit 600 W, "
-                    "headroom 37 W, above the limit 0. The counter is a "
+                    "headroom 37 W, sustained draw above the limit 0. The counter is a "
                     "subtraction, and the same subtraction against the "
                     "other sense codes is not zero: an RTX 5090 that "
                     "ignored a 450 W code would be 113 W over, and ComputerBase's "
@@ -685,7 +691,7 @@ def simulate() -> list[PowerState]:
                 ),
                 technical=(
                     "Full: card 575 (TGP) = slot 12 (illustrative) + "
-                    "connector 563; limit 600, headroom 37, above = 0. "
+                    "connector 563; limit 600, headroom 37, sustained above = 0. "
                     "Counterfactual, sense ignored: 563 vs 450/300/150 W "
                     "gives +113/+263/+413. Measured (ComputerBase; Asus "
                     "Astral and Zotac Solid): 450 W cap on 3 x 8-pin. "
@@ -695,7 +701,7 @@ def simulate() -> list[PowerState]:
                     "~560 to ~615 W card averages and millisecond "
                     "excursions far higher; excursions are not modelled."
                 ),
-                expert="575 = slot 12 + connector 563; limit 600, above 0. 46.92 A, 7.82 A/pin even, margin 1.18.",
+                expert="575 = slot 12 + connector 563; limit 600, sustained above 0. 46.92 A, 7.82 A/pin even, margin 1.18.",
             ),
             list(_LOADED), read=True, limit_w=sense.sustained_w,
             slot_w=full_slot, connector_w=full_conn,
@@ -707,7 +713,7 @@ def simulate() -> list[PowerState]:
                 novice=(
                     "Three hours later the game is still running and "
                     "nothing has changed: 563 watts through the cable, 37 "
-                    "under the ceiling, zero above it. This is the part of "
+                    "under the ceiling, zero sustained above it. This is the part of "
                     "the story to slow down for. The sense pins told the "
                     "card one thing, once, at the start: how much the cable "
                     "may carry in total. They cannot tell it how that total "
@@ -727,7 +733,7 @@ def simulate() -> list[PowerState]:
                 plain=(
                     "Three hours on, the ledger is unchanged: 575 W, 563 W "
                     "of it through the connector, 37 W of headroom, 0 W "
-                    "above the limit. What the trace cannot show is how "
+                    "of sustained draw above the limit. What the trace cannot show is how "
                     "that 46.92 A divides between the six 12 V pins. The "
                     "sense pins state a total and are read once. According "
                     "to the published board analyses, the Founders Edition "
@@ -738,11 +744,12 @@ def simulate() -> list[PowerState]:
                     "about 2 A in the rest on a Founders Edition with a "
                     "used cable, with one connector at 150 °C. The table "
                     "beside the counters works that pattern through: same "
-                    "total, counter still zero, two pins far over 9.2 A."
+                    "total, sustained counter still zero, two pins far "
+                    "over 9.2 A."
                 ),
                 standard=(
                     "Three hours in, the load is what it was: 563 W on the "
-                    "connector, 37 W under the limit, 0 above. This is the "
+                    "connector, 37 W under the limit, 0 sustained above. This is the "
                     "longest stage of the trace because it is where the "
                     "idea's cost is paid. The sense pins bound the total "
                     "and were read once, in the first second. For three "
@@ -767,7 +774,7 @@ def simulate() -> list[PowerState]:
                 ),
                 technical=(
                     "Sustained ~3 h (illustrative): connector 563 W, "
-                    "46.92 A, above = 0 throughout. Sense is a static "
+                    "46.92 A, sustained above = 0 throughout. Sense is a static "
                     "strap on the total; per-pin share is unobserved on the "
                     "FE (six 12 V pins merged into one plane ahead of a "
                     "single shunt, per Buildzoid via Hackaday and heise). "
@@ -779,7 +786,7 @@ def simulate() -> list[PowerState]:
                     "the same total. ASUS ROG Astral: per-pin shunts, "
                     "report only. Max dwell."
                 ),
-                expert="3 h at 563 W / 46.92 A, above 0. Total bounded by a strap; per-pin share unobserved on the FE (0 of 6).",
+                expert="3 h at 563 W / 46.92 A, sustained above 0. Total bounded by a strap; per-pin share unobserved on the FE (0 of 6).",
             ),
             list(_LOADED), read=True, limit_w=sense.sustained_w,
             slot_w=full_slot, connector_w=full_conn,
@@ -791,9 +798,9 @@ def simulate() -> list[PowerState]:
                 novice=(
                     "The game closes and the card drops back to about 30 "
                     "watts. The fans slow. The ceiling is still 600 watts, "
-                    "because the cable is the same cable. At no point did "
-                    "the card draw more through the cable than the sense "
-                    "pins said it could. That promise was kept. The promise "
+                    "because the cable is the same cable. Averaged over any "
+                    "second, the card never drew more through the cable "
+                    "than the sense pins said it could. That promise was kept. The promise "
                     "nobody made is that the six pins shared the work "
                     "fairly, and on this card nothing checks."
                 ),
@@ -801,15 +808,15 @@ def simulate() -> list[PowerState]:
                     "The load ends and the card returns to about 30 W "
                     "(illustrative). The sensed limit has been 600 W since "
                     "it was read, the connector never carried more than "
-                    "563 W, and the counter never left zero. The smallest "
+                    "563 W sustained, and the counter never left zero. The smallest "
                     "headroom of the run was 37 W. The number of pins "
                     "measured individually was also zero throughout."
                 ),
                 standard=(
                     "Back to idle draw, about 30 W (illustrative). Across "
                     "the trace the card's power was always slot plus "
-                    "connector, the connector never exceeded the limit in "
-                    "force, headroom never fell below 37 W, and the limit "
+                    "connector, the connector's sustained draw never exceeded "
+                    "the limit in force, headroom never fell below 37 W, and the limit "
                     "was known before the first connector watt. Those are "
                     "the things the sense pins guarantee. The even share "
                     "between pins that the 9.2 A rating relies on was "
@@ -818,11 +825,11 @@ def simulate() -> list[PowerState]:
                 ),
                 technical=(
                     "Done: ~30 W (illustrative). Trace-wide: card = slot + "
-                    "connector, above = 0, min headroom 37 W, limit read at "
+                    "connector, sustained above = 0, min headroom 37 W, limit read at "
                     "zero connector current. pinsMonitoredIndividually = 0 "
                     "on all steps."
                 ),
-                expert="Idle again. Above 0 throughout, min headroom 37 W; per-pin share never observed.",
+                expert="Idle again. Sustained above 0 throughout, min headroom 37 W; per-pin share never observed.",
             ),
             list(_CARRYING), read=True, limit_w=sense.sustained_w, slot_w=8, connector_w=22,
             spent=(14, 5, 4, 7), elapsed=11120,

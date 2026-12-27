@@ -308,6 +308,8 @@ def _walk(obj, seen: set[int], found: list[tuple[str, str | None]]) -> None:
     elif isinstance(obj, (list, tuple, set, frozenset)):
         items, values = None, list(obj)
     elif hasattr(type(obj), "model_fields"):                 # a pydantic model
+        if getattr(obj, "live", None) is True:
+            return      # a live picture is remote on purpose: test_live_pictures.py holds its rules
         items = {name: getattr(obj, name, None) for name in type(obj).model_fields}
         values = list(items.values())
     else:

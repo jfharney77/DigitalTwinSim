@@ -34,8 +34,16 @@ def server():
     spec = importlib.util.spec_from_file_location(name, SERVER)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
+    # make_app mounts a twin's photo routes when a twin's ``app`` package is
+    # loaded. In a combined run the last suite's still is, so set it aside
+    # while this server is built.
+    other = sys.modules.pop("app", None)
     try:
-        spec.loader.exec_module(module)
+        try:
+            spec.loader.exec_module(module)
+        finally:
+            if other is not None:
+                sys.modules["app"] = other
         yield module
     finally:
         sys.modules.pop(name, None)

@@ -7,12 +7,14 @@ this test file — if you change one, change them all.
 from __future__ import annotations
 
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
+import app.contact  # noqa: F401
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.scenarios import simulate_half_seated
+from app.psu import RIDE_ID, TRIP_ID, psu_note, simulate_psu
 from app.leveling import (
     DEFAULT_LEVEL,
     LEVELS,
@@ -30,6 +32,10 @@ from app.models import PowerResponse
 # registry is complete.
 simulate()
 simulate_half_seated()
+simulate_psu(RIDE_ID)
+simulate_psu(TRIP_ID)
+psu_note()
+app.contact.connector_report()
 
 
 def test_levels_are_one_to_five():

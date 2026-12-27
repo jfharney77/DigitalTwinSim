@@ -1,7 +1,9 @@
 import { FlowLayer, FlowLegend, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchInference, fetchTour } from "./api";
+import { fetchAnatomy, fetchContext, fetchInference, fetchTour } from "./api";
+import { ContextPanel, choiceFrom, contextMode } from "./components/ContextPanel";
+import type { ContextChoice } from "./components/ContextPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,7 +15,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { DeviceAnatomy, InferenceState, } from "./types";
+import type { ContextResponse, DeviceAnatomy, InferenceState } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -86,6 +88,17 @@ export function App() {
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
+  // Context that fits beside the weights: its own fetch, never the trace's.
+  const [context, setContext] = useState<ContextResponse | null>(null);
+  const [choice, setChoice] = useState<ContextChoice | null>(null);
+  useEffect(() => {
+    fetchContext()
+      .then((c) => {
+        setContext(c);
+        setChoice((old) => old ?? choiceFrom(c));
+      })
+      .catch((e) => setError(String(e)));
+  }, [level]);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -388,6 +401,11 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {state?.phase === "resident" && context && choice && (
+                <div className="poweron-desc context-note">
+                  {contextMode(context, choice)?.note}
+                </div>
+              )}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -459,6 +477,9 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            {context && choice && (
+              <ContextPanel data={context} choice={choice} onChoice={setChoice} />
+            )}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

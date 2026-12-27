@@ -9,9 +9,11 @@ other block. Every claim here is one ``tests/test_engine.py`` makes.
 
 from __future__ import annotations
 
-from twinkit import fluids
-
 from .leveling import L
+from .looprise import (  # noqa: F401  (the temperature is re-exported)
+    COOLANT_DESIGN_TEMP_C,
+    COOLANT_W_PER_LPM_K_EXACT,
+)
 from .models import PageCopy
 
 #: Heat the rack coolant carries per L/min of flow for each kelvin of rise,
@@ -19,10 +21,7 @@ from .models import PageCopy
 #: (Dow's typical properties for 30 % propylene glycol by volume, the
 #: nearest table to PG25 that was opened) at an illustrative 40 °C mid-loop
 #: temperature, a printed row. kJ/(m³·K) ÷ 60 is W per L/min per K.
-COOLANT_DESIGN_TEMP_C = 40.0
-COOLANT_W_PER_LPM_K = round(
-    fluids.rho_cp(fluids.DOWFROST_30V, COOLANT_DESIGN_TEMP_C) / 60.0
-)
+COOLANT_W_PER_LPM_K = round(COOLANT_W_PER_LPM_K_EXACT)
 
 PAGE_COPY = PageCopy(
     intro=L(

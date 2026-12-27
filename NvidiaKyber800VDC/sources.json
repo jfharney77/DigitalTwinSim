@@ -25,20 +25,30 @@
   "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/7rj0u54stc41tk6s57dbs2p0qdte5874.pdf",
   "label": "NVIDIA white paper: 800 VDC Architecture, Industry Alignment and Execution (Huntington and Tu, 2026; linked from NVIDIA's August 11, 2026 post)",
   "publisher": "dam-cdn.nvd.orangelogic.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "DC fault protection: MCCB clearing up to about 20 ms at the 125 A branch; solid-state breakers sub-millisecond and long term; current limiting at DC sources",
+   "re-read 2026-12-19 (PDF text): 'SSCBs detect faults electronically and interrupt current before the fault reaches its maximum value'; 'SSCBs can isolate faults within sub-millisecond timeframes'",
+   "'125A air-cooled SSCBs for DC/DC (800V-to-54V) Power Shelves' and '1250A SSCBs, likely utilizing liquid-cooled designs, for future native 800 VDC compute rack power interfaces' as the two target ratings",
+   "'At the 125A branch level, MCCBs can support initial tap can protection needs, although clearing time may be up to approximately 20 ms'",
+   "'Similar current-limiting approaches should be used for batteries, capacitors, and other energy storage systems connected to the DC network'",
+   "gives no bus capacitance, loop inductance, trip threshold or breaker delay"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/breaker_race_presets.py"
   ]
  },
  {
   "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/qq0vy0u48xfr0c81i2m1781pwea64n8v.pdf",
   "label": "NVIDIA white paper: 800 VDC Architecture for Next-Generation AI Infrastructure (Huntington and Tu, October 2025)",
   "publisher": "dam-cdn.nvd.orangelogic.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A solid-state breaker on each feeder busduct; fuses on both inputs of the in-rack DC/DC (October 2025)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py",
    "backend/app/scenarios.py"
@@ -93,11 +103,19 @@
   "url": "https://www.opencompute.org/documents/dcf-power-distribution-lvdc-white-paper-version-1-1-0-pdf",
   "label": "Open Compute Project white paper: Low Voltage Direct Current Power Distribution, version 1.1.0 (September 2, 2026)",
   "publisher": "opencompute.org",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "PDF text read 2026-12-19, section 7 (pages numbered 110 to 126)",
+   "'in the event of a short circuit the fault current increases very rapidly; an increase in the order of several tens of A/µs has been experienced'",
+   "reference 800 V design, bolted short at one server (simulation): 'reaches a high peak about 92 kA ... The initial rate of rise is about 1 kA/μs'",
+   "solid-state breakers: 'breaking time in the order of microseconds'; the key figure is 'the maximum rate of rise of the fault current (di/dt) that the circuit breaker can interrupt safely. Depending on the design, SSCBs can break currents up to several hundreds A/µs'",
+   "electromechanical breakers: 'Breaking time in short circuit ranges from about 1 ms, for small miniature circuit breakers (MCBs), to a few tens of milliseconds, for power circuit breakers'",
+   "the time for the bus to fall below its minimum operating voltage 'depends on the capacitors and on the fault-loop inductance and can be lower than 100 μs'"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/breaker_race_presets.py"
   ]
  },
  {

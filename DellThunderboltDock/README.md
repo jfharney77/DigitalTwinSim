@@ -100,6 +100,27 @@ Key invariants (enforced in `backend/tests/`):
   cable, PD above; every port sits behind the router; the adapter is at the far
   edge, so power crosses the dock.
 
+## What is left for an external drive (TI-025)
+
+The plug-in page draws the link as two bars, to the dock and back to the
+laptop: screens, USB, Ethernet and the drive's PCIe backup, with the rest
+hatched. `backend/app/drive.py` (pure) computes the drive's ceiling,
+`min(link down - display - USB - Ethernet, 64)`, and `GET /api/drive-budget`
+serves it, so `GET /api/dock` is unchanged. For one, two and three 4K 120 Hz
+screens it is 45, 13 and 21 Gb/s: in this model the third screen raises the
+ceiling because it turns on Bandwidth Boost, and the return path halves from
+80 to 40 Gb/s.
+
+- **Sourced (Intel's Thunderbolt 5 technology brief):** 80/80 and 120/40 Gb/s,
+  64 Gb/s of PCIe.
+- **Illustrative:** 32 Gb/s per screen (uncompressed; compression takes far
+  less), 0.5 Gb/s USB, 2.5 Gb/s Ethernet, the 10.8 Gb/s backup, and the point
+  at which the twin engages Boost.
+- **Not modelled:** DisplayPort bandwidth that is reserved but unused, the
+  connection manager's 90 percent explicit allocation limit
+  ([Microsoft](https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/usb4-design-details-and-general-requirements)),
+  and the drive's own controller. The hatched part is a ceiling.
+
 ## What is sourced, and what is not
 
 - **Dell's figures**: 330 W adapter; up to 300 W to Dell systems and 240 W to
@@ -130,6 +151,51 @@ identity on a barrel jack; this twin is the USB-C version), `DellXPS14/` (a
 laptop that would sit on this cable), `PhysicsDisplay/` (the same
 delivered-power-is-not-heat lesson for a monitor's USB-C hub), `PhysicsClient/`
 (the undersized-charger scenario is this twin's shortfall column as physics).
+
+## The USB-C sibling: Pro Dock WD25 (`?model=wd25`, DCI-202)
+
+The same page draws Dell's USB-C dock when the picker (or `#wd25`) chooses it.
+`GET /api/dock`, `/api/anatomy` and `/api/catalog` take `model=sd25tb5` (the
+default, answering exactly as before) or `model=wd25`. The tour and the use
+cases are the Thunderbolt dock's only. Constants and the lane arithmetic are in
+`backend/app/docks.py`, the trace in `app/wd25.py`, the map and catalog in
+`app/wd25_extras.py`; `tests/test_wd25.py` pins them.
+
+The one idea there: **two DisplayPort lanes set the pixels.** Two HBR3 lanes
+give 2 x 8.1 x 0.8 x 63/64 = 12.758 Gb/s to streams. A mode reserves pixel
+clock x 24 bit x 1.006. One 4K, two QHD, three FHD and four SXGA screens at
+60 Hz fit; two 4K, three QHD and four FHD do not (four lanes would take them).
+Ledgers on every step: `adapterWatts == hostWatts + downstreamWatts +
+dockWatts` under 130 W, `streamGbps <= dpLanes x 6.48 x 63/64`, and USB plus
+Ethernet inside 10 Gb/s.
+
+Sourced, from the WD25/WD25Z/SD25 User's Guide Rev. A00 (mirrored copy): the
+two-lane split ("HBR3 x 2 lanes - 12.9 Gbps"), 130 W, 100 W / 96 W, port
+budgets, 2.5 GbE, 0.9 m, up to four displays, the resolution table. Computed:
+the stream budget and every mode's need (VESA timings). Assumed: 3:1 for DSC.
+Illustrative: every watt drawn, data rates, timings. Not read: US price, dock
+weight, how the dock shares the 30 W left beside a 100 W laptop (port budgets
+alone total 40.5 W).
+
+Where sources differ: the guide's quad row is 1280 x 1024, the family brochure
+(as DCI-202 recorded it, not re-read) 1280 x 720. Dell's 12.8 Gb/s minimum for
+4K at 60 Hz is above the 12.758 multi-stream budget and under the 12.96 raw
+rate; the guide asks for monitor MST to be off on that row. The DSC rows fit at
+3:1, but so do sets Dell does not list, so DSC upper limits are not derived.
+
+## The cable's two budgets on the map (DCI-276)
+
+On the plug-in page the Thunderbolt dock's map draws each step's watts and
+gigabits (`frontend/src/budgets.ts`, pure, and `components/CableBudgets.tsx`).
+Power lines are as thick as the square root of their watts. A bar under the
+adapter stacks laptop, ports and dock, which sum to `adapterWatts`, against the
+330 W rating. The cable's four 40 Gb/s lanes run 2 / 2, then 3 / 1 once
+Bandwidth Boost is on. `npm test` in `frontend/` checks the helpers.
+
+- **Published**: 330 W, and 300 W + 70.5 W = 370.5 W of maxima (the hatch).
+- **Illustrative**: the watts and stream rates, as in the trace.
+- **Drawing choice**: tunnels fill lanes in order; upstream is one strand,
+  because the trace has only its total.
 
 ## Photos
 

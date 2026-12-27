@@ -3,6 +3,9 @@ import type {
   CatalogCategory,
   RackAnatomy,
   BringUpResponse,
+  BranchesResponse,
+  FlowLossResponse,
+  Scenario,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -23,8 +26,10 @@ export async function fetchAnatomy(): Promise<RackAnatomy> {
   return r.json();
 }
 
-export async function fetchBringUp(): Promise<BringUpResponse> {
-  const r = await apiFetch(url("/bringup"));
+// The healthy trace is requested without ?scenario=, as before scenarios.
+export async function fetchBringUp(scenario = "healthy"): Promise<BringUpResponse> {
+  const q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/bringup") + q);
   if (!r.ok) throw new Error(`bringup ${r.status}`);
   return r.json();
 }
@@ -44,5 +49,23 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<Scenario[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchBranches(): Promise<BranchesResponse> {
+  const r = await apiFetch(url("/branches"));
+  if (!r.ok) throw new Error(`branches ${r.status}`);
+  return r.json();
+}
+
+export async function fetchFlowLoss(): Promise<FlowLossResponse> {
+  const r = await apiFetch(url("/flow-loss"));
+  if (!r.ok) throw new Error(`flow-loss ${r.status}`);
   return r.json();
 }

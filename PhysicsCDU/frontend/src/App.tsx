@@ -3,6 +3,7 @@ import {
   fetchAnatomy,
   fetchConfigPresets,
   fetchExplain,
+  fetchNpsh,
   fetchScenarios,
   fetchWorkloadPresets,
   simulate,
@@ -12,6 +13,7 @@ import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
 import { LeakBench } from "./components/LeakBench";
 import { ManifoldPanel } from "./components/ManifoldPanel";
+import { SuctionPanel } from "./components/SuctionPanel";
 import { YearCard } from "./components/YearCard";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -24,12 +26,15 @@ import { useLevel } from "./level";
 import type {
   EconomizerRequest,
   Manifold,
+  Strainer,
   CduConfig,
   ConfigPreset,
   Environment,
   Explain,
   GuidedScenario,
   LoopMap,
+  LoopPressure,
+  NpshTables,
   Scenario,
   SimEvent,
   SimResponse,
@@ -58,10 +63,15 @@ const RUN_LENGTHS = [900, 1800, 3600, 7200];
 
 const SPEEDS = [1, 10, 60];
 
+// The guided scenario whose fault is not named until the reader asks (TI-045).
+const HIDDEN_FAULT_ID = "which-fault";
+// Rules that would name it.
+const FAULT_RULES = ["strainer", "hx-fouling"];
+
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: size-the-cdu, warm-water-day, warm-water-panic,
 // one-pump-down, no-spare, fouled-exchanger, humid-morning, chillers-stop,
-// chillers-stop-pumps-dark, chillers-stop-flat-cap). Returns null when the hash
+// chillers-stop-pumps-dark, chillers-stop-flat-cap, which-fault). Returns null when the hash
 // names no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
@@ -97,6 +107,10 @@ export function App() {
   // default request stays the one a static build has prebaked.
   const [manifold, setManifold] = useState<Manifold | null>(null);
   const [economizer, setEconomizer] = useState<EconomizerRequest | null>(null);
+  const [strainer, setStrainer] = useState<Strainer | null>(null);
+  const [loopPressure, setLoopPressure] = useState<LoopPressure | null>(null);
+  const [npshTables, setNpshTables] = useState<NpshTables | null>(null);
+  const [revealed, setRevealed] = useState(false);
   const [leakOpen, setLeakOpen] = useState(() => window.location.hash === "#leak");
   // Restart estimate carried by the next chiller-trip / utility-loss event.
   const [restartS, setRestartS] = useState(600);
@@ -143,13 +157,24 @@ export function App() {
       .catch((e) => setError(String(e)));
   }, []);
 
+  // The suction tables are fetched when the reader first switches the
+  // pressure model on, so a default page load asks for nothing new.
+  const wantTables = loopPressure !== null && npshTables === null;
+  useEffect(() => {
+    if (!wantTables) return;
+    fetchNpsh().then(setNpshTables).catch((e) => setError(String(e)));
+  }, [wantTables]);
+
   const scenario: Scenario = useMemo(
     () => ({
       config, workload, environment, durationS, events,
       ...(manifold ? { manifold } : {}),
       ...(economizer ? { economizer } : {}),
+      ...(strainer ? { strainer } : {}),
+      ...(loopPressure ? { loopPressure } : {}),
     }),
-    [config, workload, environment, durationS, events, manifold, economizer],
+    [config, workload, environment, durationS, events, manifold, economizer, strainer,
+     loopPressure],
   );
 
   // Debounced re-simulation on any scenario change.
@@ -219,6 +244,9 @@ export function App() {
     setEvents(g.scenario.events);
     setDurationS(g.scenario.durationS);
     setManifold(g.scenario.manifold ?? null);
+    setStrainer(g.scenario.strainer ?? null);
+    setLoopPressure(g.scenario.loopPressure ?? null);
+    setRevealed(false);
     setCursor(0);
     setRunning(true);
   }, []);
@@ -255,6 +283,8 @@ export function App() {
     setDurationS(lab.start.durationS);
     setManifold((lab.start as Scenario).manifold ?? null);
     setEconomizer((lab.start as Scenario).economizer ?? null);
+    setStrainer((lab.start as Scenario).strainer ?? null);
+    setLoopPressure((lab.start as Scenario).loopPressure ?? null);
     setCursor(0);
     setRunning(false);
   }, []);
@@ -316,6 +346,7 @@ export function App() {
     setRunning(true);
   };
 
+  const faultHidden = activeScenarioId === HIDDEN_FAULT_ID && !revealed;
   const selectedRegion = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const visibleLog = (result?.log ?? []).filter((e) => e.t <= (state?.t ?? 0));
 
@@ -409,7 +440,9 @@ export function App() {
           <ControlPanel
             config={config}
             presets={configPresets}
-            validations={result?.validations ?? []}
+            validations={(result?.validations ?? []).filter(
+              (v) => !(faultHidden && FAULT_RULES.includes(v.ruleId)),
+            )}
             onChange={(c) => setConfig(c)}
             onPreset={(p) => {
               setConfig(p.config);
@@ -435,7 +468,7 @@ export function App() {
                   <p key={i}>{p}</p>
                 ))}
                 <p className="scenario-question">? {activeScenario.question}</p>
-                {activeScenario.answer && (
+                {activeScenario.answer && activeScenario.id !== HIDDEN_FAULT_ID && (
                   <details className="scenario-answer" key={activeScenario.id}>
                     <summary>Show the answer</summary>
                     <p>{activeScenario.answer}</p>
@@ -454,6 +487,7 @@ export function App() {
               <LoopView
                 anatomy={anatomy}
                 state={state}
+                start={trace[0] ?? null}
                 deadPumps={deadPumps}
                 installedPumps={config.pumps}
                 facilityVolumeL={environment.facilityVolumeL}
@@ -507,6 +541,23 @@ export function App() {
               level={level}
               notice={shared.notice}
             />
+            {activeScenario?.id === HIDDEN_FAULT_ID && (
+              <div className="mini fault-prompt">
+                <p>
+                  <strong>Name the fault.</strong> Is it a clogging strainer, a
+                  fouled exchanger or a failed pump? Run it and watch which
+                  gauge moves first. The pressure gauges are assumed: no
+                  C7000 pressure instrumentation is published.
+                </p>
+                {revealed ? (
+                  <p className="fault-answer">{activeScenario.answer}</p>
+                ) : (
+                  <button className="fault-reveal" onClick={() => setRevealed(true)}>
+                    Reveal the fault
+                  </button>
+                )}
+              </div>
+            )}
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}
@@ -517,10 +568,13 @@ export function App() {
           <div className="an-panel">
             <h2>Event log</h2>
             <div className="event-log">
-              {visibleLog.length === 0 && (
+              {faultHidden && (
+                <div className="mini">Held back until you reveal the fault.</div>
+              )}
+              {!faultHidden && visibleLog.length === 0 && (
                 <div className="mini">No events yet — provoke some.</div>
               )}
-              {visibleLog.slice(-12).map((e, i) => (
+              {!faultHidden && visibleLog.slice(-12).map((e, i) => (
                 <div key={i} className={`mini log-${e.severity}`}>
                   t+{e.t}s — {e.message}
                 </div>
@@ -685,7 +739,27 @@ export function App() {
               >
                 Add a tray bank now
               </button>
+              <button
+                onClick={() =>
+                  setEvents((evs) => [
+                    ...evs,
+                    { atS: state?.t ?? 0, action: "set-strainer", value: 8 },
+                  ])
+                }
+              >
+                Clog the strainer (8×) now
+              </button>
             </div>
+            <label className="mini strainer-toggle">
+              <input
+                type="checkbox"
+                checked={strainer != null}
+                onChange={(e) => setStrainer(e.target.checked ? { multiplier: 1 } : null)}
+              />{" "}
+              {level <= 2
+                ? "Show the pressure gauges (made up for teaching: the maker has not published any)"
+                : "Show the CDU's pressure gauges (assumed instrumentation)"}
+            </label>
           </div>
           <div className="an-panel outage-panel">
             <h2>When the chillers stop</h2>
@@ -806,6 +880,16 @@ export function App() {
             state={state}
             level={level}
             onChange={setManifold}
+            onEvent={(e) => setEvents((evs) => [...evs, e])}
+          />
+          <SuctionPanel
+            loopPressure={loopPressure}
+            state={state}
+            level={level}
+            tables={npshTables}
+            explains={explains}
+            explainOn={explainOn}
+            onChange={setLoopPressure}
             onEvent={(e) => setEvents((evs) => [...evs, e])}
           />
           <YearCard

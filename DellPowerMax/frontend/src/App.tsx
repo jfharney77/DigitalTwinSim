@@ -2,19 +2,28 @@ import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { fetchAnatomy, fetchPowerOn, fetchTour } from "./api";
+import { fetchAnatomy, fetchPowerOn, fetchScenarios, fetchSps, fetchTour } from "./api";
 import { AnatomyPage } from "./components/AnatomyPage";
+import { BatteryPanel } from "./components/BatteryPanel";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { ChassisView } from "./components/ChassisView";
 import type { Gauge } from "./components/ChassisView";
+import { PairLegend, PairOverlay } from "./components/PairOverlay";
+import { describePair } from "./pairMarks";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
 import { TourPlayer, TwinLayout, useReducedMotion } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
-import type { ChassisAnatomy, PowerOnState, RegionKind } from "./types";
+import type {
+  ChassisAnatomy,
+  PowerOnState,
+  RegionKind,
+  ScenarioInfo,
+  SpsStudy,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -57,20 +66,53 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
+// The battery-aging scenario: /#scenario=battery-aging[&age=5&temp=35][&step=N].
+// Ages and temperatures are limited to the values a static build snapshots
+// (frontend/static.json).
+const BATTERY_SCENARIO = "battery-aging";
+const BATTERY_AGES = [0, 1, 2, 3, 5, 7];
+const BATTERY_TEMPS = [25, 35];
+
+function batteryFromHash(): { on: boolean; ageYears: number; cabinetC: number } {
+  const h = window.location.hash;
+  const pick = (name: string, allowed: number[]) => {
+    const m = h.match(new RegExp(`[#&]${name}=(\\d+)`));
+    return m && allowed.includes(Number(m[1])) ? Number(m[1]) : allowed[0];
+  };
+  return {
+    on: /[#&]scenario=battery-aging(&|$)/.test(h),
+    ageYears: pick("age", BATTERY_AGES),
+    cabinetC: pick("temp", BATTERY_TEMPS),
+  };
+}
+
+function batteryHash(ageYears: number, cabinetC: number): string {
+  return `scenario=${BATTERY_SCENARIO}&age=${ageYears}&temp=${cabinetC}`;
+}
+
 // Deep-link into the trace: /#step=N or /#phase=<name>. Returns the starting
 // cursor, or null when the hash matches neither pattern (or names an unknown
 // phase) — in which case playback starts at 0 as before.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const h = window.location.hash;
-  const step = h.match(/#step=(\d+)$/);
+  const step = h.match(/[#&]step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/#phase=([a-z0-9_-]+)$/i);
+  const phase = h.match(/[#&]phase=([a-z0-9_-]+)$/i);
   if (phase) {
     const i = states.findIndex((s) => s.phase === phase[1]);
     return i >= 0 ? i : null;
   }
   return null;
+}
+
+// The step the battery scenario changes. The default trace carries no battery
+// figures, so it is found by the region only that step lights alone.
+function spsStepOf(states: PowerOnState[]): number {
+  const i = states.findIndex(
+    (s) => s.activeRegions.length > 0 && s.activeRegions.every((id) => id.startsWith("sps-")),
+  );
+  return Math.max(0, i);
 }
 
 // Whether the guided tour is playing. The shared player does not hand its
@@ -116,6 +158,9 @@ const KIND_LABEL: Record<RegionKind, string> = {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  const [battery, setBattery] = useState(batteryFromHash);
+  const batteryRef = useRef(battery);
+  batteryRef.current = battery;
   useEffect(() => {
     // Only overwrite the hash for top-level switches; pages may append their
     // own deep-link segments (e.g. #anatomy/<regionId>).
@@ -126,14 +171,23 @@ export function App() {
     const onPage = want
       ? h.startsWith(`#${want}`)
       : !/^#(anatomy|components|usecases|tour)/.test(h);
-    if (!onPage) window.location.hash = want;
+    // Coming back to the power-on page keeps a chosen battery scenario.
+    const { on, ageYears, cabinetC } = batteryRef.current;
+    if (!onPage) {
+      window.location.hash =
+        page === "poweron" && on ? batteryHash(ageYears, cabinetC) : want;
+    }
     document.body.classList.add("dell-body");
   }, [page]);
 
   // Follow hash changes made outside the tabs (the use-case page's "Go
   // deeper" buttons, the browser's back/forward) so the URL and page agree.
   useEffect(() => {
-    const onHash = () => setPage(pageFromHash());
+    const onHash = () => {
+      setPage(pageFromHash());
+      // Another page's hash says nothing about the battery, so leave it.
+      if (pageFromHash() === "poweron") setBattery(batteryFromHash());
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -168,10 +222,20 @@ export function App() {
   }, []);
 
   // The trace is pure data from the backend engine; fetch it once and play
-  // it back here — the clock lives in the frontend, never in the engine.
+  // it back here — the clock lives in the frontend, never in the engine. The
+  // tour always narrates the plain power-on.
+  const batteryLive = battery.on && page !== "tour";
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchPowerOn()])
+    // Only the newest request may land: the age buttons can be clicked faster
+    // than the backend answers.
+    let stale = false;
+    const want = batteryLive
+      ? { ageYears: battery.ageYears, cabinetC: battery.cabinetC }
+      : undefined;
+    Promise.all([fetchAnatomy(), fetchPowerOn(want)])
       .then(([an, po]) => {
+        if (stale) return;
+        setError(null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -179,10 +243,29 @@ export function App() {
           hashApplied.current = true;
           const start = initialStepFromHash(po.trace);
           if (start !== null) setCursor(start);
+          else if (want) setCursor(spsStepOf(po.trace));
         }
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => !stale && setError(String(e)));
+    return () => {
+      stale = true;
+    };
+  }, [level, batteryLive, battery.ageYears, battery.cabinetC]);
+
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [study, setStudy] = useState<SpsStudy | null>(null);
+  const [studyError, setStudyError] = useState<string | null>(null);
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch(() => setScenarios([])); // no picker; power-on still plays
   }, [level]);
+  useEffect(() => {
+    if (!battery.on) return;
+    fetchSps()
+      .then(setStudy)
+      .catch((e) => setStudyError(String(e)));
+  }, [level, battery.on]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled server-side).
@@ -284,6 +367,27 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
 
+  const chooseScenario = useCallback(
+    (id: string) => {
+      stop();
+      const on = id === BATTERY_SCENARIO;
+      const next = { ...batteryRef.current, on };
+      setBattery(next);
+      window.history.replaceState(
+        null,
+        "",
+        on ? `#${batteryHash(next.ageYears, next.cabinetC)}` : window.location.pathname,
+      );
+      // The self-test is the step this scenario changes, so go to it.
+      if (on) setCursor(spsStepOf(trace));
+    },
+    [stop, trace],
+  );
+  const chooseBattery = useCallback((ageYears: number, cabinetC: number) => {
+    setBattery({ on: true, ageYears, cabinetC });
+    window.history.replaceState(null, "", `#${batteryHash(ageYears, cabinetC)}`);
+  }, []);
+
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
 
@@ -376,6 +480,20 @@ export function App() {
               volume goes online. Play the trace and watch each stage light up
               the hardware it runs on.
             </p>
+            {scenarios.length > 1 && (
+              <div className="uc-tabs sps-scenarios">
+                {scenarios.map((sc) => (
+                  <button
+                    key={sc.id}
+                    className={(sc.id === BATTERY_SCENARIO) === battery.on ? "active" : ""}
+                    title={sc.summary}
+                    onClick={() => chooseScenario(sc.id)}
+                  >
+                    {sc.name}
+                  </button>
+                ))}
+              </div>
+            )}
             <button
               className="primary poweron-tour-link"
               onClick={() => setPage("tour")}
@@ -396,7 +514,12 @@ export function App() {
                   woke={woke}
                   gaugesStill={reducedMotion}
                   wakeFadeMs={wakeFadeMs}
+                  overlay={<PairOverlay regions={anatomy.regions} trace={trace} cursor={cursor} />}
+                  overlayDescription={describePair(trace, cursor, anatomy.regions)}
                 />
+              )}
+              {anatomy && trace.length > 0 && (
+                <PairLegend regions={anatomy.regions} trace={trace} />
               )}
               {state && (
                 <div className="poweron-desc">
@@ -421,6 +544,19 @@ export function App() {
                 this run's peak (the trace carries no power supply rating).
               </div>
             </div>
+            {battery.on && studyError && (
+              <div className="mini an-error">{studyError}</div>
+            )}
+            {battery.on && study && (
+              <BatteryPanel
+                study={study}
+                ages={BATTERY_AGES}
+                temps={BATTERY_TEMPS}
+                ageYears={battery.ageYears}
+                cabinetC={battery.cabinetC}
+                onChoose={chooseBattery}
+              />
+            )}
           </div>
 
           <aside className="controls">

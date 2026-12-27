@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from twinkit.glossary import term
 
+from .engine import NIC_GBITS, NVLINK_GBPS_BIDIR
 from .leveling import L
 from .models import CatalogCategory, CatalogOption
 
@@ -187,7 +188,7 @@ CATALOG: list[CatalogCategory] = [
                                 "Eight H100 SXM modules, each with 80 GB of HBM3 "
                                 "(high-bandwidth memory — "
                                 + term("HBM", "DRAM stacked directly beside the GPU die")
-                                + ") and 900 GB/s of NVLink into the NVSwitch complex, pooling to "
+                                + f") and {NVLINK_GBPS_BIDIR} GB/s of NVLink into the NVSwitch complex, pooling to "
                                 "640 GB across the domain. SXM is the socketed form factor: no "
                                 "card edge, no power cables, just a module bolted to the "
                                 "baseboard, which is what lets each GPU draw up to 700 W — "
@@ -199,7 +200,7 @@ CATALOG: list[CatalogCategory] = [
                             "HBM3, a very fast kind of memory. HBM stands for "
                             "high-bandwidth memory, and it is made of memory chips stacked "
                             "right beside the GPU chip. Each module also has NVLink "
-                            "connections that carry 900 gigabytes per second to the "
+                            f"connections that carry {NVLINK_GBPS_BIDIR} gigabytes per second to the "
                             "NVSwitch chips. Because the eight are joined, their memory "
                             "adds up to 640 GB that the whole group can use. The modules "
                             "are in a shape called SXM. An SXM module does not plug into a "
@@ -209,7 +210,7 @@ CATALOG: list[CatalogCategory] = [
                             "card."
                         ),
                         expert=(
-                            "Eight H100 SXM: 80 GB HBM3 and 900 GB/s NVLink each, 640 GB "
+                            f"Eight H100 SXM: 80 GB HBM3 and {NVLINK_GBPS_BIDIR} GB/s NVLink each, 640 GB "
                             "pooled. SXM is socketed, with no card edge or power cables, "
                             "which allows up to 700 W against 350 to 400 W for the "
                             "PCIe-card H100."
@@ -329,7 +330,7 @@ CATALOG: list[CatalogCategory] = [
                 name="NVSwitch complex (on-baseboard)",
                 summary=(
                     "Switch silicon soldered to the HGX board: every GPU "
-                    "reads every other's memory at 900 GB/s (H100/H200)."
+                    f"reads every other's memory at {NVLINK_GBPS_BIDIR} GB/s (H100/H200)."
                 ),
                 details=(
                     L(
@@ -391,10 +392,10 @@ CATALOG: list[CatalogCategory] = [
         options=[
             CatalogOption(
                 id="connectx-400",
-                name="8× 400 GbE, one per GPU (ConnectX-7 or BlueField-3 SuperNIC)",
+                name=f"8× {NIC_GBITS} GbE, one per GPU (ConnectX-7 or BlueField-3 SuperNIC)",
                 summary=(
                     "The Colossus pattern: every GPU gets its own "
-                    "400 GbE port onto a Spectrum-X Ethernet fabric."
+                    f"{NIC_GBITS} GbE port onto a Spectrum-X Ethernet fabric."
                 ),
                 details=(
                     L(
@@ -405,10 +406,10 @@ CATALOG: list[CatalogCategory] = [
                             "without the host CPU touching it) straight onto the "
                             "data-center fabric. One NIC per GPU means all-to-all "
                             "training traffic never queues behind a shared port: "
-                            "8 × 400 GbE is 3.2 Tb/s of GPU networking per "
+                            f"8 × {NIC_GBITS} GbE is 3.2 Tb/s of GPU networking per "
                             "server. At Colossus the per-GPU adapters were "
                             "reported as BlueField-3 SuperNICs, with a ninth "
-                            "400 GbE ConnectX-7 for the host — the roughly "
+                            f"{NIC_GBITS} GbE ConnectX-7 for the host — the roughly "
                             "3.6 Tb/s per server in the published tour. The "
                             "SN6000 twin is the other end of these cables."
                         ),
@@ -419,10 +420,10 @@ CATALOG: list[CatalogCategory] = [
                             "from one GPU's memory to another's, and the host processor "
                             "never handles it. During training every GPU talks to every "
                             "other. With one card for each GPU, that traffic never has to "
-                            "wait in line at a shared port. Eight cards at 400 gigabits per "
+                            f"wait in line at a shared port. Eight cards at {NIC_GBITS} gigabits per "
                             "second give 3.2 terabits per second of GPU networking for each "
                             "server. At Colossus the cards for the GPUs were reported to be "
-                            "BlueField-3 SuperNICs, with a ninth 400-gigabit ConnectX-7 "
+                            f"BlueField-3 SuperNICs, with a ninth {NIC_GBITS}-gigabit ConnectX-7 "
                             "card for the host. That ninth card is why the published tour "
                             "gives roughly 3.6 terabits per second for each server. The "
                             "SN6000 twin shows the switches at the other end of these "
@@ -430,7 +431,7 @@ CATALOG: list[CatalogCategory] = [
                         ),
                         expert=(
                             "One adapter per GPU carrying its RDMA straight to the fabric; "
-                            "no shared port for all-to-all traffic. 8 x 400 GbE is 3.2 Tb/s "
+                            f"no shared port for all-to-all traffic. 8 x {NIC_GBITS} GbE is 3.2 Tb/s "
                             "per server. Colossus as reported: BlueField-3 SuperNICs per "
                             "GPU plus a ninth ConnectX-7 for the host, roughly 3.6 Tb/s. "
                             "The SN6000 twin is the far end."
@@ -482,7 +483,7 @@ CATALOG: list[CatalogCategory] = [
                 id="infiniband-ndr",
                 name="8× ConnectX-7 NDR InfiniBand option",
                 summary=(
-                    "The same one-per-GPU pairing on 400 Gb/s InfiniBand "
+                    f"The same one-per-GPU pairing on {NIC_GBITS} Gb/s InfiniBand "
                     "for clusters standardized on IB."
                 ),
                 details=(
@@ -673,8 +674,8 @@ CATALOG: list[CatalogCategory] = [
             ),
             novice=(
                 "This server has six power supplies where an ordinary server "
-                "has two. Together they deliver about 11 kilowatts to each "
-                "server."
+                "has two. They supply the roughly 11 kilowatts that each "
+                "server draws."
             ),
             expert=(
                 "Six PSUs, ~11 kW per box."
@@ -686,14 +687,15 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="psu-2800",
                 name="6× 2,800 W hot-swap PSUs",
-                summary="Capacity plus redundancy for a server that draws like a rack.",
+                summary="Six supplies, one of them spare, for a server that draws like a rack.",
                 details=(
                     L(
                         standard=(
                             "Six 2,800 W Titanium supplies feed the chassis's "
-                            "full-load draw (on the order of 11 kW, illustrative) "
-                            "with headroom to lose units and keep "
-                            "running, hot-swappable from the rear. The arithmetic "
+                            "full-load draw (on the order of 11 kW, illustrative), "
+                            "hot-swappable from the rear. Five carry that with "
+                            "one spare at full performance; three give 8.4 kW, so "
+                            "a lost feed means reduced performance. The arithmetic "
                             "deserves saying plainly: one XE9680 draws roughly what "
                             "an entire rack of ordinary 1U servers draws, so power "
                             "delivery and heat rejection — not floor space — are "
@@ -706,9 +708,10 @@ CATALOG: list[CatalogCategory] = [
                             "Six power supplies, each rated at 2,800 watts and at the top "
                             "efficiency grade, Titanium, feed the server when it is working "
                             "flat out. That is something like 11 kilowatts, an illustrative "
-                            "figure. There is enough to spare that some supplies can fail "
-                            "and the server keeps running, and a supply can be pulled out "
-                            "from the back and replaced without switching anything off. The "
+                            "figure. One supply can fail and the server keeps running at full "
+                            "speed, and a supply can be pulled out from the back and replaced "
+                            "without switching anything off. Three supplies alone give only "
+                            "8.4 kilowatts, so if three are lost the server must slow down. The "
                             "arithmetic is worth saying plainly. One of these servers uses "
                             "about as much electricity as a whole rack of ordinary one-unit "
                             "servers. So the number of them a building can hold is limited "
@@ -720,8 +723,8 @@ CATALOG: list[CatalogCategory] = [
                         ),
                         expert=(
                             "Six 2,800 W Titanium supplies for a full-load draw on the "
-                            "order of 11 kW (illustrative), with headroom to lose units; "
-                            "rear hot-swap. One XE9680 draws about what a rack of 1U "
+                            "order of 11 kW (illustrative): 5+1 at full performance, 3+3 "
+                            "reduced; rear hot-swap. One XE9680 draws about what a rack of 1U "
                             "servers draws, so power delivery and heat rejection, not floor "
                             "space, set the limit. Times roughly 12,500 at Colossus."
                         ),
@@ -894,7 +897,7 @@ CATALOG: list[CatalogCategory] = [
                         standard=(
                             "Eight 4U liquid-cooled 8-GPU servers (the XE9680L is "
                             "Dell's box of this shape) share one rack and one "
-                            "coolant loop — 64 GPUs and 64 GPU-facing 400 GbE "
+                            f"coolant loop — 64 GPUs and 64 GPU-facing {NIC_GBITS} GbE "
                             "ports per rack, times roughly 1,500 racks in the "
                             "first build, as reported from the Supermicro half "
                             "of Colossus. Note "
@@ -908,7 +911,7 @@ CATALOG: list[CatalogCategory] = [
                             "Eight liquid-cooled servers, each four rack units tall and "
                             "each holding eight GPUs, share one rack and one loop of "
                             "coolant. The XE9680L is Dell's server of this shape. That "
-                            "makes 64 GPUs in a rack, and 64 network ports of 400 gigabits "
+                            f"makes 64 GPUs in a rack, and 64 network ports of {NIC_GBITS} gigabits "
                             "per second serving those GPUs. The first build had roughly "
                             "1,500 such racks, as reported from the half of Colossus that "
                             "Supermicro built. Notice what the rack is not. The groups of "
@@ -920,7 +923,7 @@ CATALOG: list[CatalogCategory] = [
                         ),
                         expert=(
                             "Eight 4U liquid-cooled 8-GPU servers (Dell's is the XE9680L) "
-                            "on one rack and loop: 64 GPUs and 64 GPU-facing 400 GbE ports, "
+                            f"on one rack and loop: 64 GPUs and 64 GPU-facing {NIC_GBITS} GbE ports, "
                             "times roughly 1,500 racks, as reported from Supermicro's half "
                             "of Colossus. NVLink domains stay at eight; the rack is a "
                             "plumbing and cabling unit, the opposite of the XE9712."

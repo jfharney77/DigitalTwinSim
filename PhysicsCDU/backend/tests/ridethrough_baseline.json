@@ -1,0 +1,819 @@
+{
+ "traceFields": [
+  "approachC",
+  "bankStatus",
+  "capPct",
+  "capping",
+  "chipSteadyC",
+  "chipTempC",
+  "deliveredKwh",
+  "dewMarginC",
+  "facDtC",
+  "facFlowCapPct",
+  "facFlowLpm",
+  "facReturnC",
+  "facSupplyC",
+  "facValvePct",
+  "facValveSaturated",
+  "floorActive",
+  "foulingPct",
+  "groupsOnline",
+  "groupsPresent",
+  "heatRemovedKw",
+  "hotEndGapC",
+  "hxEffectiveness",
+  "hxLoadPct",
+  "hxNtu",
+  "hxOutC",
+  "itLoadKw",
+  "itToFacilityKw",
+  "pumpPowerKw",
+  "pumpSpeedPct",
+  "pumpsAlive",
+  "rChipKPerKw",
+  "regionTemps",
+  "secFlowLpm",
+  "secReturnC",
+  "secSupplyC",
+  "secSupplySteadyC",
+  "storageInKw",
+  "storageKw",
+  "storageOutKw",
+  "t",
+  "trips",
+  "uaKwPerK"
+ ],
+ "summaryFields": [
+  "cappedSeconds",
+  "deliveredKwh",
+  "minCapPct",
+  "peakChipC",
+  "peakItKw",
+  "steadyItKw",
+  "trips"
+ ],
+ "runs": [
+  {
+   "name": "default",
+   "scenario": {
+    "config": {
+     "trayGroups": 5,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "1898f80c3b28006ad603fa16f257e95859ff81dbe8f8b15812a089e2589449fe"
+  },
+  {
+   "name": "g:fouled-exchanger",
+   "scenario": {
+    "config": {
+     "trayGroups": 6,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 1500,
+    "events": [
+     {
+      "atS": 300,
+      "action": "set-fouling",
+      "index": null,
+      "value": 100.0
+     },
+     {
+      "atS": 600,
+      "action": "set-fouling",
+      "index": null,
+      "value": 200.0
+     },
+     {
+      "atS": 900,
+      "action": "set-fouling",
+      "index": null,
+      "value": 300.0
+     }
+    ]
+   },
+   "ticks": 1501,
+   "sha256": "0351d392f3862793bd970d237b51726386fc748951fa209a225c905f92c1bb76"
+  },
+  {
+   "name": "g:humid-morning",
+   "scenario": {
+    "config": {
+     "trayGroups": 1,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 10
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 20.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 600,
+    "events": [
+     {
+      "atS": 200,
+      "action": "set-min-supply",
+      "index": null,
+      "value": 24.0
+     },
+     {
+      "atS": 400,
+      "action": "set-dew-point",
+      "index": null,
+      "value": 23.0
+     }
+    ]
+   },
+   "ticks": 601,
+   "sha256": "be19ede9114b7a2df2d2e201a958597f591a92e384e5a09362ddd9edf9529a72"
+  },
+  {
+   "name": "g:no-spare",
+   "scenario": {
+    "config": {
+     "trayGroups": 5,
+     "pumps": 2,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 700,
+    "events": [
+     {
+      "atS": 300,
+      "action": "fail-pump",
+      "index": 0,
+      "value": null
+     }
+    ]
+   },
+   "ticks": 701,
+   "sha256": "04dccfd13339165d618a2799d2996dc3d98ebe3575a02554879c8da220c14f60"
+  },
+  {
+   "name": "g:one-pump-down",
+   "scenario": {
+    "config": {
+     "trayGroups": 5,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 700,
+    "events": [
+     {
+      "atS": 300,
+      "action": "fail-pump",
+      "index": 0,
+      "value": null
+     }
+    ]
+   },
+   "ticks": 701,
+   "sha256": "84c5edf39e3432b5dd17c476b1098524ce6a369583b692a98bd227ca8bb3139c"
+  },
+  {
+   "name": "g:size-the-cdu",
+   "scenario": {
+    "config": {
+     "trayGroups": 3,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 1200,
+    "events": [
+     {
+      "atS": 180,
+      "action": "add-tray-group",
+      "index": null,
+      "value": null
+     },
+     {
+      "atS": 360,
+      "action": "add-tray-group",
+      "index": null,
+      "value": null
+     },
+     {
+      "atS": 540,
+      "action": "add-tray-group",
+      "index": null,
+      "value": null
+     }
+    ]
+   },
+   "ticks": 1201,
+   "sha256": "fcb7942c92d7727a69fbdcc19ea1be020bbcdceb0515e1ba0e8f0fe3505e9441"
+  },
+  {
+   "name": "g:warm-water-day",
+   "scenario": {
+    "config": {
+     "trayGroups": 6,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 2100,
+    "events": [
+     {
+      "atS": 420,
+      "action": "set-facility-supply",
+      "index": null,
+      "value": 40.0
+     },
+     {
+      "atS": 780,
+      "action": "set-facility-flow-cap",
+      "index": null,
+      "value": 18.0
+     }
+    ]
+   },
+   "ticks": 2101,
+   "sha256": "64235a2b23afdd69898eb2e8ede0100fad2811422504f142912974714d7ed2f1"
+  },
+  {
+   "name": "g:warm-water-panic",
+   "scenario": {
+    "config": {
+     "trayGroups": 6,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "uncoordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 2100,
+    "events": [
+     {
+      "atS": 420,
+      "action": "set-facility-supply",
+      "index": null,
+      "value": 40.0
+     },
+     {
+      "atS": 780,
+      "action": "set-facility-flow-cap",
+      "index": null,
+      "value": 18.0
+     }
+    ]
+   },
+   "ticks": 2101,
+   "sha256": "c762b5d5849d87c23bfbbf67cac71cbc66d4b438b60fde1779769d7010da7044"
+  },
+  {
+   "name": "lab:full-rack-lean-pumps",
+   "scenario": {
+    "config": {
+     "trayGroups": 6,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 40.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 340.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "a08ff9447b19bcf8b42b071b21e19fb4889b7dfd648819102d0c28fc7b827f3c"
+  },
+  {
+   "name": "lab:pump-down-warm-day",
+   "scenario": {
+    "config": {
+     "trayGroups": 5,
+     "pumps": 2,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 40.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 340.0
+    },
+    "durationS": 900,
+    "events": [
+     {
+      "atS": 60,
+      "action": "fail-pump",
+      "index": 0,
+      "value": null
+     }
+    ]
+   },
+   "ticks": 901,
+   "sha256": "72a2420e6adf655441ffb4d045dc9ee949ece637cab106c07904b42827dc8af7"
+  },
+  {
+   "name": "lab:ride-the-flow-loss",
+   "scenario": {
+    "config": {
+     "trayGroups": 6,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "uncoordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": [
+     {
+      "atS": 120,
+      "action": "set-facility-flow-cap",
+      "index": null,
+      "value": 10.0
+     },
+     {
+      "atS": 520,
+      "action": "set-facility-flow-cap",
+      "index": null,
+      "value": 100.0
+     }
+    ]
+   },
+   "ticks": 901,
+   "sha256": "44c740e113faf9561e7b4246bb59da94a0f3d95494bc2e87884d533418cf258c"
+  },
+  {
+   "name": "p:full-rack:full",
+   "scenario": {
+    "config": {
+     "trayGroups": 6,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "555095b068b78cb0fcb55fef5ba4704a07bcb4da96f180c605fb75f7b5b5eaa3"
+  },
+  {
+   "name": "p:full-rack:idle",
+   "scenario": {
+    "config": {
+     "trayGroups": 6,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 10
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "fc34cfda19303d151ffd620e56c4afe8d5042be0d8f7a962cb72f612f68d2f3f"
+  },
+  {
+   "name": "p:full-rack:steady",
+   "scenario": {
+    "config": {
+     "trayGroups": 6,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 60
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "72e5a2f244d2ee6d7c5ffddd6295a22b63ef741ebfef57b430d05f568f87fc28"
+  },
+  {
+   "name": "p:half-rack:full",
+   "scenario": {
+    "config": {
+     "trayGroups": 3,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "e296f33ded5b1b3e8d402b9017e767d3280463e6b64499115d274460c17af0f0"
+  },
+  {
+   "name": "p:half-rack:idle",
+   "scenario": {
+    "config": {
+     "trayGroups": 3,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 10
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "c038eb6cdd031d6a147e69ff947ceac95677cd075c73451100a62f3f2dcbe9e8"
+  },
+  {
+   "name": "p:half-rack:steady",
+   "scenario": {
+    "config": {
+     "trayGroups": 3,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 60
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "87a006c2af14e0e2259d8394ee75f08fc2cfcc7823c2277d38a1f6242bd218b4"
+  },
+  {
+   "name": "p:no-spare:full",
+   "scenario": {
+    "config": {
+     "trayGroups": 5,
+     "pumps": 2,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "d5d6f859afd09a03457320f076f561cd14565e5f4ecbdca8b5785e6fa9291802"
+  },
+  {
+   "name": "p:no-spare:idle",
+   "scenario": {
+    "config": {
+     "trayGroups": 5,
+     "pumps": 2,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 10
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "1dbe737d214504fb310a7d88a883c68585e5341b3dc05655d4b5453990dfd3b6"
+  },
+  {
+   "name": "p:no-spare:steady",
+   "scenario": {
+    "config": {
+     "trayGroups": 5,
+     "pumps": 2,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 60
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "69901078f1bd8675b542eb0a4ee3400c1c9534bfbb177535810e213e8f28e36a"
+  },
+  {
+   "name": "p:standard:full",
+   "scenario": {
+    "config": {
+     "trayGroups": 5,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "1898f80c3b28006ad603fa16f257e95859ff81dbe8f8b15812a089e2589449fe"
+  },
+  {
+   "name": "p:standard:idle",
+   "scenario": {
+    "config": {
+     "trayGroups": 5,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 10
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "9b287bc9639dd51278e5e88645c2a40f592b705185a5ebe6ff77bf8e9884c260"
+  },
+  {
+   "name": "p:standard:steady",
+   "scenario": {
+    "config": {
+     "trayGroups": 5,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "coordinated"
+    },
+    "workload": {
+     "utilPct": 60
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "3703bfde0abbeab9b3390c8f452c72c55c9821e5f55881b4687303ce8e3e193d"
+  },
+  {
+   "name": "p:uncoordinated:full",
+   "scenario": {
+    "config": {
+     "trayGroups": 6,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "uncoordinated"
+    },
+    "workload": {
+     "utilPct": 100
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "555095b068b78cb0fcb55fef5ba4704a07bcb4da96f180c605fb75f7b5b5eaa3"
+  },
+  {
+   "name": "p:uncoordinated:idle",
+   "scenario": {
+    "config": {
+     "trayGroups": 6,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "uncoordinated"
+    },
+    "workload": {
+     "utilPct": 10
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "fc34cfda19303d151ffd620e56c4afe8d5042be0d8f7a962cb72f612f68d2f3f"
+  },
+  {
+   "name": "p:uncoordinated:steady",
+   "scenario": {
+    "config": {
+     "trayGroups": 6,
+     "pumps": 3,
+     "flowSetpointLpm": 340,
+     "minSupplyC": 32.0,
+     "policy": "uncoordinated"
+    },
+    "workload": {
+     "utilPct": 60
+    },
+    "environment": {
+     "facilitySupplyC": 17.0,
+     "dewPointC": 12.0,
+     "facilityFlowPct": 100.0,
+     "hxFoulingPct": 0.0
+    },
+    "durationS": 900,
+    "events": []
+   },
+   "ticks": 901,
+   "sha256": "72e5a2f244d2ee6d7c5ffddd6295a22b63ef741ebfef57b430d05f568f87fc28"
+  }
+ ],
+ "rederived": "2026-12-10, DCI-125: every digest re-derived after the rack coolant moved from the typed 1.04 kg/L and 3.8 kJ/(kg·K) to Dow's 30 % propylene glycol table read every tick, and UA0 was recalibrated 47.3 -> 47.4 kW/K. No ride-through code changed; the scenarios are the stored ones, unchanged."
+}

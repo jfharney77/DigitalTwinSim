@@ -117,11 +117,13 @@ def test_the_longest_stage_gets_a_beat():
     assert beat.duration_ms > min(s.duration_ms for s in TOUR.steps)
 
 
-def test_the_last_beat_shows_the_machine_stopped():
+def test_the_last_beat_shows_torque_removed():
     trace = simulate()
     beat = TOUR.steps[-1]
     state = trace[beat.trace_cursor]
-    assert state.phase == "safe" and not state.machine_moving
+    assert state.phase == "safe" and state.torque_removed_ms == 42
+    # Torque is off, and the mass has not come to rest yet.
+    assert state.machine_moving and state.standstill_ms == 242
     assert "machine" in beat.region_ids and "bmc" in beat.region_ids
 
 

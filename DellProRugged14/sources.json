@@ -22,6 +22,20 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-nz/shop/cty/pdp/spd/dell-pro-ra13250-rugged-laptop",
+  "label": "Dell — Pro Rugged 13 product page, New Zealand (battery with airbay cover options; read by the catalog item, not re-read here)",
+  "publisher": "dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [
+   "airbay cover option, as recorded by catalog item DCI-217"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/builds.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/shop/dell-laptops/dell-pro-rugged-14-laptop/spd/dell-pro-rb14250-rugged-laptop",
   "label": "Dell — Pro Rugged 14 (RB14250) configurator (53.5 Wh primary and secondary packs, 1,100-nit touch panel, Snapdragon X62 5G, u-blox GPS, DDR5)",
   "publisher": "dell.com",
@@ -33,11 +47,110 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-ra13250-rugged-laptop/dell-pro-rugged_13_ra13250_om/battery?guid=guid-16cfcd18-523f-4562-9734-bd22ab9498ba&lang=en-us",
+  "label": "Dell — Pro Rugged 13 RA13250 owner's manual, battery (same pack and temperature limits)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/builds.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-ra13250-rugged-laptop/dell-pro-rugged_13_ra13250_om/dimensions-and-weight?guid=guid-362133ff-c5e8-4acd-a164-4ce876572659&lang=en-us",
+  "label": "Dell — Pro Rugged 13 RA13250 owner's manual, dimensions and weight (from 2.40 kg)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/builds.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-ra13250-rugged-laptop/dell-pro-rugged_13_ra13250_om/display?guid=guid-9a84b60c-7490-4c29-bb19-1523eaee9f99&lang=en-us",
+  "label": "Dell — Pro Rugged 13 RA13250 owner's manual, display (13.3 in, 1,400 nit, 7.5 W maximum)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/builds.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-ra13250-rugged-laptop/dell-pro-rugged_13_ra13250_om/operating-and-storage-environment?guid=guid-a67d7238-922d-4c9b-9c0b-85858894c30f&lang=en-us",
+  "label": "Dell — Pro Rugged 13 RA13250 owner's manual, environment (operating -29 to 63 C)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/builds.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-ra13250-rugged-laptop/dell-pro-rugged_13_ra13250_om/removing-the-batteries?guid=guid-d0c0f22b-0ee4-497b-bb30-f58c1d022038&lang=en-us",
+  "label": "Dell — Pro Rugged 13 RA13250 owner's manual, removing the batteries (two swappable batteries)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/builds.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-rb14250-rugged-laptop/dell-pro-rugged_14_rb14250_om/battery?guid=guid-16cfcd18-523f-4562-9734-bd22ab9498ba&lang=en-us",
+  "label": "Dell — Pro Rugged 14 RB14250 owner's manual, battery (11.4 V, 0.265 kg, charge 0 to 50 C, discharge -20 to 70 C)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "express charging takes about two hours (spare-pool planner)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/builds.py",
+   "backend/app/pool.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-rb14250-rugged-laptop/dell-pro-rugged_14_rb14250_om/display?guid=guid-290e2cdc-50e5-43da-92f9-8b92e9318f79&lang=en-us",
+  "label": "Dell — Pro Rugged 14 RB14250 owner's manual, display (1,100-nit panel, 5.95 W maximum)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/builds.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Dell-unveils-fully-rugged-laptop-with-6-foot-drop-rating-IP66-protection-and-1-400-nit-display.1413236.0.html",
+  "label": "Notebookcheck — Dell Pro Rugged 13 Extreme (1,400 nits, two hot-swappable batteries, claimed cold boot at -20 C)",
+  "publisher": "notebookcheck.net",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/builds.py"
+  ]
+ },
+ {
   "url": "https://www.notebookcheck.net/Dell-unveils-rugged-laptop-with-RTX-Pro-500-Blackwell-graphics-and-upgradeable-LPCAMM2-memory.1413256.0.html",
   "label": "Notebookcheck — Dell unveils rugged laptop with RTX Pro 500 Blackwell graphics and upgradeable LPCAMM2 memory (2026 refresh)",
   "publisher": "notebookcheck.net",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
@@ -47,11 +160,12 @@
   "url": "https://www.storagereview.com/news/dell-pro-rugged-13-extreme-pro-rugged-14-intel-core-ultra-series-3",
   "label": "StorageReview — Pro Rugged 13 Extreme and Pro Rugged 14 move to Core Ultra Series 3 (PR514260: processors, LPCAMM2, displays, X72 5G, GNSS, availability)",
   "publisher": "storagereview.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/builds.py"
   ]
  },
  {
@@ -63,6 +177,32 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/product-details/en-us/product/dell-pro-rb14250-rugged-laptop/resources/manuals",
+  "label": "Dell — Pro Rugged 14 RB14250 manuals list (lists the Mobile Battery Charger user's guide)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "a Dell Mobile Battery Charger exists for the Pro Rugged 13 and 14"
+  ],
+  "citedIn": [
+   "backend/app/pool.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/content/manual83564028-dell-mobile-battery-charger-for-dell-pro-rugged-13-14-user-s-guide.pdf?language=en-us",
+  "label": "Dell — Mobile Battery Charger for Dell Pro Rugged 13/14 user's guide (answered 403; two slots charging in turn comes from search excerpts)",
+  "publisher": "dl.dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [
+   "two slots, charged one after the other (search excerpt only)"
+  ],
+  "citedIn": [
+   "backend/app/pool.py"
   ]
  }
 ]

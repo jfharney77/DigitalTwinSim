@@ -1,0 +1,346 @@
+{
+ "regions": [
+  {
+   "id": "dme",
+   "kind": "storage",
+   "label": "48× NVMe DME",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 9.0,
+   "h": 51.0
+  },
+  {
+   "id": "fans-a",
+   "kind": "cooling",
+   "label": "Fans A",
+   "x": 10.5,
+   "y": 1.0,
+   "w": 6.0,
+   "h": 24.0
+  },
+  {
+   "id": "vault-a",
+   "kind": "vault",
+   "label": "Vault flash",
+   "x": 17.0,
+   "y": 1.0,
+   "w": 8.0,
+   "h": 11.0
+  },
+  {
+   "id": "sps-a",
+   "kind": "battery",
+   "label": "SPS A",
+   "x": 17.0,
+   "y": 13.0,
+   "w": 8.0,
+   "h": 12.0
+  },
+  {
+   "id": "cache-a",
+   "kind": "cache",
+   "label": "Cache (DRAM)",
+   "x": 26.0,
+   "y": 1.0,
+   "w": 9.0,
+   "h": 24.0
+  },
+  {
+   "id": "cpu-a",
+   "kind": "cpu",
+   "label": "Xeon · Node A",
+   "x": 36.0,
+   "y": 1.0,
+   "w": 12.0,
+   "h": 24.0
+  },
+  {
+   "id": "fabric-a",
+   "kind": "fabric",
+   "label": "InfiniBand",
+   "x": 49.0,
+   "y": 1.0,
+   "w": 10.0,
+   "h": 24.0
+  },
+  {
+   "id": "iomod-a1",
+   "kind": "io",
+   "label": "FE I/O 0",
+   "x": 60.0,
+   "y": 1.0,
+   "w": 11.0,
+   "h": 11.5
+  },
+  {
+   "id": "iomod-a2",
+   "kind": "io",
+   "label": "FE I/O 1",
+   "x": 60.0,
+   "y": 13.5,
+   "w": 11.0,
+   "h": 11.5
+  },
+  {
+   "id": "mgmt-a",
+   "kind": "management",
+   "label": "Mgmt",
+   "x": 72.0,
+   "y": 1.0,
+   "w": 10.0,
+   "h": 11.0
+  },
+  {
+   "id": "board-a",
+   "kind": "board",
+   "label": "Node A board",
+   "x": 72.0,
+   "y": 13.0,
+   "w": 10.0,
+   "h": 12.0
+  },
+  {
+   "id": "psu-a",
+   "kind": "power",
+   "label": "PSU A",
+   "x": 83.0,
+   "y": 1.0,
+   "w": 16.0,
+   "h": 24.0
+  },
+  {
+   "id": "fabric-bus",
+   "kind": "fabric",
+   "label": "Dynamic Fabric",
+   "x": 26.0,
+   "y": 25.2,
+   "w": 45.0,
+   "h": 1.6
+  },
+  {
+   "id": "fans-b",
+   "kind": "cooling",
+   "label": "Fans B",
+   "x": 10.5,
+   "y": 27.0,
+   "w": 6.0,
+   "h": 24.0
+  },
+  {
+   "id": "vault-b",
+   "kind": "vault",
+   "label": "Vault flash",
+   "x": 17.0,
+   "y": 27.0,
+   "w": 8.0,
+   "h": 11.0
+  },
+  {
+   "id": "sps-b",
+   "kind": "battery",
+   "label": "SPS B",
+   "x": 17.0,
+   "y": 39.0,
+   "w": 8.0,
+   "h": 12.0
+  },
+  {
+   "id": "cache-b",
+   "kind": "cache",
+   "label": "Cache (DRAM)",
+   "x": 26.0,
+   "y": 27.0,
+   "w": 9.0,
+   "h": 24.0
+  },
+  {
+   "id": "cpu-b",
+   "kind": "cpu",
+   "label": "Xeon · Node B",
+   "x": 36.0,
+   "y": 27.0,
+   "w": 12.0,
+   "h": 24.0
+  },
+  {
+   "id": "fabric-b",
+   "kind": "fabric",
+   "label": "InfiniBand",
+   "x": 49.0,
+   "y": 27.0,
+   "w": 10.0,
+   "h": 24.0
+  },
+  {
+   "id": "iomod-b1",
+   "kind": "io",
+   "label": "FE I/O 0",
+   "x": 60.0,
+   "y": 27.0,
+   "w": 11.0,
+   "h": 11.5
+  },
+  {
+   "id": "iomod-b2",
+   "kind": "io",
+   "label": "FE I/O 1",
+   "x": 60.0,
+   "y": 39.5,
+   "w": 11.0,
+   "h": 11.5
+  },
+  {
+   "id": "mgmt-b",
+   "kind": "management",
+   "label": "Mgmt",
+   "x": 72.0,
+   "y": 27.0,
+   "w": 10.0,
+   "h": 11.0
+  },
+  {
+   "id": "board-b",
+   "kind": "board",
+   "label": "Node B board",
+   "x": 72.0,
+   "y": 39.0,
+   "w": 10.0,
+   "h": 12.0
+  },
+  {
+   "id": "psu-b",
+   "kind": "power",
+   "label": "PSU B",
+   "x": 83.0,
+   "y": 27.0,
+   "w": 16.0,
+   "h": 24.0
+  }
+ ],
+ "trace": [
+  {
+   "phase": "off",
+   "activeRegions": []
+  },
+  {
+   "phase": "power",
+   "activeRegions": [
+    "psu-a",
+    "psu-b"
+   ]
+  },
+  {
+   "phase": "power",
+   "activeRegions": [
+    "sps-a",
+    "sps-b"
+   ]
+  },
+  {
+   "phase": "power",
+   "activeRegions": [
+    "fans-a",
+    "fans-b"
+   ]
+  },
+  {
+   "phase": "vault",
+   "activeRegions": [
+    "vault-a",
+    "vault-b",
+    "cache-a",
+    "cache-b"
+   ]
+  },
+  {
+   "phase": "boot",
+   "activeRegions": [
+    "cpu-a",
+    "cpu-b",
+    "board-a",
+    "board-b"
+   ]
+  },
+  {
+   "phase": "boot",
+   "activeRegions": [
+    "cpu-a",
+    "cpu-b",
+    "cache-a",
+    "cache-b"
+   ]
+  },
+  {
+   "phase": "fabric",
+   "activeRegions": [
+    "fabric-a",
+    "fabric-b",
+    "fabric-bus"
+   ]
+  },
+  {
+   "phase": "drives",
+   "activeRegions": [
+    "dme",
+    "fabric-a",
+    "fabric-b"
+   ]
+  },
+  {
+   "phase": "pool",
+   "activeRegions": [
+    "dme",
+    "cpu-a",
+    "cpu-b"
+   ]
+  },
+  {
+   "phase": "services",
+   "activeRegions": [
+    "cpu-a",
+    "cpu-b",
+    "cache-a",
+    "cache-b"
+   ]
+  },
+  {
+   "phase": "services",
+   "activeRegions": [
+    "iomod-a1",
+    "iomod-a2",
+    "iomod-b1",
+    "iomod-b2"
+   ]
+  },
+  {
+   "phase": "services",
+   "activeRegions": [
+    "mgmt-a",
+    "mgmt-b"
+   ]
+  },
+  {
+   "phase": "online",
+   "activeRegions": [
+    "dme",
+    "fabric-bus",
+    "cpu-a",
+    "cpu-b",
+    "cache-a",
+    "cache-b",
+    "fabric-a",
+    "fabric-b",
+    "iomod-a1",
+    "iomod-a2",
+    "iomod-b1",
+    "iomod-b2",
+    "mgmt-a",
+    "mgmt-b",
+    "vault-a",
+    "vault-b",
+    "fans-a",
+    "fans-b"
+   ]
+  }
+ ]
+}

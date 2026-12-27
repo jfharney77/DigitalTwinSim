@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchPowerMode, fetchScenarios, fetchTour } from "./api";
+import { fetchAnatomy, fetchDecode, fetchPowerMode, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { KitView } from "./components/KitView";
+import { RateRoof } from "./components/RateRoof";
+import { DecodeSplit } from "./components/DecodeSplit";
 import { ModeControls } from "./components/ModeControls";
 import { PowerCounters } from "./components/PowerCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -13,7 +15,14 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ModeState, KitAnatomy, PowerMode, Scenario } from "./types";
+import type {
+  DecodeReport,
+  ModeState,
+  KitAnatomy,
+  PowerMode,
+  RateRoof as Roof,
+  Scenario,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -44,6 +53,7 @@ function tourStepFromHash(): string | null {
 }
 
 const HEALTHY = "healthy";
+const MODEL_DOES_NOT_FIT = "model-does-not-fit";
 
 // #step=N / #phase=<name> deep-links start playback at a chosen step, and
 // #scenario=<id> picks the trace. They compose with "&" in any order
@@ -92,6 +102,9 @@ export function App() {
   const [viz, setViz] = useState<Viz | null>(null);
   // The mode table the response carries: the map draws each row's caps.
   const [modes, setModes] = useState<PowerMode[]>([]);
+  // Memory ceiling against GPU-clock line; the healthy session only.
+  const [roof, setRoof] = useState<Roof | null>(null);
+  const [decode, setDecode] = useState<DecodeReport | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -144,6 +157,7 @@ export function App() {
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setModes(po.modes);
+        setRoof(po.rateRoof);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -167,6 +181,22 @@ export function App() {
       stale = true;
     };
   }, [level, scenario]);
+
+  // Where a token's time goes (DCI-343), drawn under the healthy session.
+  // It is its own request, so the trace's request is the one it always was.
+  useEffect(() => {
+    let stale = false;
+    fetchDecode()
+      .then((d) => {
+        if (!stale) setDecode(d);
+      })
+      .catch(() => {
+        if (!stale) setDecode(null);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [level]);
 
   // The guided tour narrates the healthy trace and drives this same cursor.
   useEffect(() => {
@@ -432,7 +462,20 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              {failing ? (
+              {!failing && roof && <RateRoof roof={roof} />}
+              {!failing && decode && <DecodeSplit report={decode} state={state} />}
+              {scenario === "fan-stops" ? (
+                <div className="mini an-hint">
+                  Highlighted blocks are what is in use at this step. The
+                  lit row of the power-mode table stays the 25 W row until
+                  the last step, and the bar beside the module never passes
+                  its rim: the budget is kept throughout. What moves is the
+                  junction temperature in the telemetry, which no row of
+                  the table reads. Click a block to pin what it is. Every
+                  temperature, time and watt in this scenario is
+                  illustrative; the 99 C trip point is NVIDIA&rsquo;s.
+                </div>
+              ) : failing ? (
                 <div className="mini an-hint">
                   Highlighted blocks are what is in use at this step. On the
                   left, the lit row of the power-mode table changes between
@@ -503,6 +546,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
               failing={failing}
+              memoryRows={scenario === MODEL_DOES_NOT_FIT}
               note={activeScenario?.telemetryNote ?? ""}
             />
             {selectedRegion && (

@@ -1,0 +1,302 @@
+[
+ {
+  "step": 0,
+  "phase": "off",
+  "sledPhases": [
+   "off",
+   "off",
+   "off",
+   "off"
+  ],
+  "sledWatts": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "powerWatts": 0,
+  "fanPercent": 0,
+  "fanRequests": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "fanWinner": null,
+  "fanWattsWithoutWinner": 0,
+  "fanWatts": 0,
+  "supplyWatts": 2400,
+  "supplyLoadPercent": 0.0,
+  "neighboursDisturbed": 0
+ },
+ {
+  "step": 1,
+  "phase": "standby",
+  "sledPhases": [
+   "standby",
+   "standby",
+   "standby",
+   "standby"
+  ],
+  "sledWatts": [
+   12,
+   12,
+   12,
+   12
+  ],
+  "powerWatts": 60,
+  "fanPercent": 22,
+  "fanRequests": [
+   22,
+   22,
+   22,
+   22
+  ],
+  "fanWinner": 1,
+  "fanWattsWithoutWinner": 1,
+  "fanWatts": 1,
+  "supplyWatts": 2400,
+  "supplyLoadPercent": 2.5,
+  "neighboursDisturbed": 0
+ },
+ {
+  "step": 2,
+  "phase": "first",
+  "sledPhases": [
+   "post",
+   "standby",
+   "standby",
+   "standby"
+  ],
+  "sledWatts": [
+   150,
+   12,
+   12,
+   12
+  ],
+  "powerWatts": 216,
+  "fanPercent": 45,
+  "fanRequests": [
+   45,
+   22,
+   22,
+   22
+  ],
+  "fanWinner": 1,
+  "fanWattsWithoutWinner": 1,
+  "fanWatts": 11,
+  "supplyWatts": 2400,
+  "supplyLoadPercent": 9.0,
+  "neighboursDisturbed": 0
+ },
+ {
+  "step": 3,
+  "phase": "staggered",
+  "sledPhases": [
+   "os",
+   "post",
+   "post",
+   "standby"
+  ],
+  "sledWatts": [
+   260,
+   150,
+   150,
+   12
+  ],
+  "powerWatts": 644,
+  "fanPercent": 63,
+  "fanRequests": [
+   63,
+   45,
+   45,
+   22
+  ],
+  "fanWinner": 1,
+  "fanWattsWithoutWinner": 11,
+  "fanWatts": 30,
+  "supplyWatts": 2400,
+  "supplyLoadPercent": 26.8,
+  "neighboursDisturbed": 0
+ },
+ {
+  "step": 4,
+  "phase": "staggered",
+  "sledPhases": [
+   "os",
+   "os",
+   "os",
+   "post"
+  ],
+  "sledWatts": [
+   260,
+   140,
+   330,
+   150
+  ],
+  "powerWatts": 992,
+  "fanPercent": 75,
+  "fanRequests": [
+   63,
+   43,
+   75,
+   45
+  ],
+  "fanWinner": 3,
+  "fanWattsWithoutWinner": 30,
+  "fanWatts": 51,
+  "supplyWatts": 2400,
+  "supplyLoadPercent": 41.3,
+  "neighboursDisturbed": 0
+ },
+ {
+  "step": 5,
+  "phase": "running",
+  "sledPhases": [
+   "os",
+   "os",
+   "os",
+   "os"
+  ],
+  "sledWatts": [
+   260,
+   140,
+   330,
+   190
+  ],
+  "powerWatts": 1034,
+  "fanPercent": 75,
+  "fanRequests": [
+   63,
+   43,
+   75,
+   52
+  ],
+  "fanWinner": 3,
+  "fanWattsWithoutWinner": 30,
+  "fanWatts": 51,
+  "supplyWatts": 2400,
+  "supplyLoadPercent": 43.1,
+  "neighboursDisturbed": 0
+ },
+ {
+  "step": 6,
+  "phase": "fault",
+  "sledPhases": [
+   "os",
+   "os",
+   "failed",
+   "os"
+  ],
+  "sledWatts": [
+   260,
+   140,
+   12,
+   190
+  ],
+  "powerWatts": 676,
+  "fanPercent": 63,
+  "fanRequests": [
+   63,
+   43,
+   22,
+   52
+  ],
+  "fanWinner": 1,
+  "fanWattsWithoutWinner": 17,
+  "fanWatts": 30,
+  "supplyWatts": 2400,
+  "supplyLoadPercent": 28.2,
+  "neighboursDisturbed": 0
+ },
+ {
+  "step": 7,
+  "phase": "service",
+  "sledPhases": [
+   "os",
+   "os",
+   "removed",
+   "os"
+  ],
+  "sledWatts": [
+   260,
+   140,
+   0,
+   190
+  ],
+  "powerWatts": 663,
+  "fanPercent": 63,
+  "fanRequests": [
+   63,
+   43,
+   0,
+   52
+  ],
+  "fanWinner": 1,
+  "fanWattsWithoutWinner": 17,
+  "fanWatts": 30,
+  "supplyWatts": 2400,
+  "supplyLoadPercent": 27.6,
+  "neighboursDisturbed": 0
+ },
+ {
+  "step": 8,
+  "phase": "rejoin",
+  "sledPhases": [
+   "os",
+   "os",
+   "post",
+   "os"
+  ],
+  "sledWatts": [
+   260,
+   140,
+   150,
+   190
+  ],
+  "powerWatts": 822,
+  "fanPercent": 63,
+  "fanRequests": [
+   63,
+   43,
+   45,
+   52
+  ],
+  "fanWinner": 1,
+  "fanWattsWithoutWinner": 17,
+  "fanWatts": 30,
+  "supplyWatts": 2400,
+  "supplyLoadPercent": 34.3,
+  "neighboursDisturbed": 0
+ },
+ {
+  "step": 9,
+  "phase": "steady",
+  "sledPhases": [
+   "os",
+   "os",
+   "os",
+   "os"
+  ],
+  "sledWatts": [
+   260,
+   140,
+   330,
+   190
+  ],
+  "powerWatts": 1034,
+  "fanPercent": 75,
+  "fanRequests": [
+   63,
+   43,
+   75,
+   52
+  ],
+  "fanWinner": 3,
+  "fanWattsWithoutWinner": 30,
+  "fanWatts": 51,
+  "supplyWatts": 2400,
+  "supplyLoadPercent": 43.1,
+  "neighboursDisturbed": 0
+ }
+]

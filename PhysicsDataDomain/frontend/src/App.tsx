@@ -2,11 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchAnatomy,
   fetchAppliances,
+  fetchCleaning,
   fetchDatasetPresets,
   fetchExplain,
   fetchScenarios,
   simulate,
+  simulateCleaning,
 } from "./api";
+import { CleanLedgerChart } from "./components/CleanLedgerChart";
+import { CleaningPanel } from "./components/CleaningPanel";
 import { CapacityChart } from "./components/CapacityChart";
 import { DatasetPanel } from "./components/DatasetPanel";
 import { Instruments } from "./components/Instruments";
@@ -22,6 +26,11 @@ import { useLevel } from "./level";
 import type {
   Appliance,
   ApplianceId,
+  CleanGuided,
+  CleanPolicy,
+  CleanResponse,
+  CleanScenario,
+  CleaningGuide,
   Dataset,
   DatasetPreset,
   Explain,
@@ -49,6 +58,13 @@ const ALARM_FLOOR = 85; // mirrors entropy_alarm_floor_pct for the chart line
 // index-knee, retention-dial, licence-bump, installed-ceiling). Returns null when the hash names no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
+  return m ? m[1] : null;
+}
+
+// Deep link to a guided cleaning scenario (DCI-294): /#cleaning=<id>, ids
+// from GET /api/cleaning (tuesdays-clean, lock-outlived-catalog).
+function cleaningIdFromHash(): string | null {
+  const m = window.location.hash.match(/#cleaning=([a-z0-9_-]+)$/i);
   return m ? m[1] : null;
 }
 
@@ -81,7 +97,14 @@ export function App() {
   const [licensedTbu, setLicensedTbu] = useState<number | null>(null);
   const [installedTier, setInstalledTier] = useState<number | null>(null);
 
-  const [result, setResult] = useState<SimResponse | null>(null);
+  // The cleaner's schedule and Retention Lock (DCI-294). null is off: the
+  // run goes through /api/simulate and the engine's own daily clean.
+  const [cleaning, setCleaning] = useState<CleanPolicy | null>(null);
+  const [cleanGuide, setCleanGuide] = useState<CleaningGuide | null>(null);
+  const [activeCleanId, setActiveCleanId] = useState<string | null>(null);
+  const activeClean = cleanGuide?.scenarios.find((g) => g.id === activeCleanId) ?? null;
+
+  const [result, setResult] = useState<SimResponse | CleanResponse | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(true);
   const [speed, setSpeed] = useState(4);
@@ -96,6 +119,7 @@ export function App() {
   const activeLab = labs.find((l) => l.id === activeLabId) ?? null;
   const setActiveScenario = (g: GuidedScenario | null) => {
     setActiveScenarioId(g ? g.id : null);
+    setActiveCleanId(null);
     // Leaving a guided scenario inside lab mode keeps the lab's deep link.
     const labHash = labFromHash();
     const rest = labHash.open ? (labHash.id ? `#lab=${labHash.id}` : "#labs") : "";
@@ -112,6 +136,7 @@ export function App() {
       })
       .catch((e) => setError(String(e)));
     fetchLabs().then(setLabs).catch((e) => setError(String(e)));
+    fetchCleaning().then(setCleanGuide).catch((e) => setError(String(e)));
   }, [level]);
 
   useEffect(() => {
@@ -136,12 +161,23 @@ export function App() {
     [applianceId, dataset, schedule, durationDays, events, licensedTbu, installedTier],
   );
 
+  // What is sent and shared: the scenario, plus the policy when it is on.
+  const body: CleanScenario = useMemo(
+    () => (cleaning ? { ...scenario, cleaning } : scenario),
+    [scenario, cleaning],
+  );
+  const run = useCallback(
+    (b: CleanScenario): Promise<SimResponse | CleanResponse> =>
+      b.cleaning ? simulateCleaning(b) : simulate(b),
+    [],
+  );
+
   // Debounced re-simulation on any scenario change.
   const debounce = useRef<number | null>(null);
   useEffect(() => {
     if (debounce.current !== null) clearTimeout(debounce.current);
     debounce.current = window.setTimeout(() => {
-      simulate(scenario)
+      run(body)
         .then((r) => {
           setResult(r);
           setCursor((c) => Math.min(c, r.trace.length - 1));
@@ -152,7 +188,7 @@ export function App() {
     return () => {
       if (debounce.current !== null) clearTimeout(debounce.current);
     };
-  }, [scenario]);
+  }, [body, run]);
 
   const trace = result?.trace ?? [];
   const state = trace[cursor] ?? null;
@@ -173,6 +209,8 @@ export function App() {
 
   const applyGuided = useCallback((g: GuidedScenario) => {
     setActiveScenarioId(g.id);
+    setActiveCleanId(null);
+    setCleaning(null);
     writeHash(`#scenario=${g.id}`);
     setApplianceId(g.scenario.appliance);
     setDataset(g.scenario.dataset);
@@ -184,6 +222,38 @@ export function App() {
     setCursor(0);
     setRunning(true);
   }, []);
+
+  // A guided cleaning scenario sets the same dials and the policy with them.
+  const applyClean = useCallback((g: CleanGuided) => {
+    setActiveScenarioId(null);
+    setActiveCleanId(g.id);
+    writeHash(`#cleaning=${g.id}`);
+    setLabsOpen(false);
+    setApplianceId(g.scenario.appliance);
+    setDataset(g.scenario.dataset);
+    setSchedule(g.scenario.schedule);
+    setDurationDays(g.scenario.durationDays);
+    setEvents(g.scenario.events);
+    setLicensedTbu(g.scenario.licensedTbu ?? null);
+    setInstalledTier(g.scenario.installedTier ?? null);
+    setCleaning(g.scenario.cleaning);
+    setCursor(0);
+    setRunning(true);
+  }, []);
+  const cleanHashApplied = useRef(false);
+  useEffect(() => {
+    if (!cleanGuide) return;
+    const follow = () => {
+      const g = cleanGuide.scenarios.find((x) => x.id === cleaningIdFromHash());
+      if (g) applyClean(g);
+    };
+    if (!cleanHashApplied.current) {
+      cleanHashApplied.current = true;
+      follow();
+    }
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, [cleanGuide, applyClean]);
 
   // Apply a #scenario= deep link once the scenario list first arrives, and
   // follow the hash afterwards (a link typed into an open tab, back button).
@@ -210,6 +280,9 @@ export function App() {
   // the learner's own work with the same dials every other mode uses.
   const loadLabStart = useCallback((lab: Lab) => {
     setActiveScenarioId(null);
+    setActiveCleanId(null);
+    // Labs grade a plain Scenario, so the cleaning policy is switched off.
+    setCleaning(null);
     setApplianceId(lab.start.appliance);
     setDataset(lab.start.dataset);
     setSchedule(lab.start.schedule);
@@ -225,15 +298,16 @@ export function App() {
   // It is sent through this app's own simulate first, so the model accepts or
   // refuses it, and only then loaded with the setters a lab's start uses. It
   // never opens a lab: choosing a lab afterwards loads that lab's start.
-  const shared = useSharedRun<Scenario>({
-    scenario,
+  const shared = useSharedRun<CleanScenario>({
+    scenario: body,
     ready: anatomy !== null,
     regionIds: anatomy?.regions.map((r) => r.id),
-    validate: simulate,
+    validate: run,
     apply: (body, at) => {
       setLabsOpen(false);
       setActiveLabId(null);
       loadLabStart({ start: body } as Lab);
+      setCleaning(body.cleaning ?? null);
       if (at.t !== null) setCursor(at.t);
       setRegionId(at.sel);
     },
@@ -279,6 +353,7 @@ export function App() {
   const visibleLog = (result?.log ?? []).filter((e) => e.day <= (state?.day ?? 0));
   const appliance = appliances.find((a) => a.id === applianceId);
   const maxLogicalTb = Math.max(0, ...trace.map((s) => s.todaysLogicalTb));
+  const cleanResult = result && "ledger" in result && cleaning ? result : null;
 
   return (
     <div className="app dell thermal-app">
@@ -295,6 +370,11 @@ export function App() {
             className={labsOpen ? "active nav-labs" : "nav-labs"}
             onClick={() => {
               setLabsOpen(!labsOpen);
+              // Labs grade a plain Scenario: the cleaning policy goes off.
+              if (!labsOpen) {
+                setCleaning(null);
+                setActiveCleanId(null);
+              }
               writeHash(labsOpen ? "" : activeLabId ? `#lab=${activeLabId}` : "#labs");
             }}
           >
@@ -405,6 +485,21 @@ export function App() {
               setActiveScenario(null);
             }}
           />
+          <CleaningPanel
+            guide={cleanGuide}
+            policy={cleaning}
+            active={activeClean}
+            retentionDays={schedule.retentionDays}
+            day={state?.day ?? 0}
+            onGuided={applyClean}
+            onPolicy={(p) => {
+              setCleaning(p);
+              if (activeCleanId) {
+                setActiveCleanId(null);
+                writeHash("");
+              }
+            }}
+          />
           <div className="an-panel">
             <h2>Guided scenarios</h2>
             <div className="scenario-list">
@@ -472,7 +567,7 @@ export function App() {
             <RunTools
               twin="PhysicsDataDomain"
               scenarioId={activeScenarioId}
-              scenario={scenario}
+              scenario={body}
               trace={trace}
               cursor={cursor}
               sel={regionId}
@@ -530,6 +625,18 @@ export function App() {
               />
             </div>
           )}
+          {appliance && cleanResult && (
+            <div className="an-panel">
+              <h2>Where the space is</h2>
+              <CleanLedgerChart
+                ledger={cleanResult.ledger}
+                cursor={cursor}
+                usableTb={state?.licensedTbu ?? appliance.usableTb}
+                retentionDays={schedule.retentionDays}
+                summary={cleanResult.cleaning}
+              />
+            </div>
+          )}
           <div className="an-panel">
             <h2>Event log</h2>
             <div className="event-log">
@@ -546,7 +653,12 @@ export function App() {
           <div className="mini footnote">
             What we don't model: real hashing or chunk boundaries (novelty
             is closed-form from change rate and entropy), compression-region
-            layout, replication, Cloud Tier, or restore paths. Ingest follows
+            layout, replication or Cloud Tier. With a cleaning schedule on,
+            a clean frees everything on the day it runs: its hours at the 50%
+            throttle, repeat cleans, and replication or snapshot holds are
+            not modelled. Restore hours are modelled,
+            not Dell's: one read per container, no read-ahead or
+            defragmentation, and no network or client limit. Ingest follows
             the published Summary Vector and locality-cache design (FAST
             2008) with no cleaning defragmentation, so it is an upper bound on
             fragmentation; Data Domain's real cache and prefetch policies are

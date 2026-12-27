@@ -48,7 +48,7 @@
   "label": "NVIDIA — GPUDirect RDMA guide, CUDA documentation (same upstream PCIe root complex; pinning GPU memory takes up to milliseconds; lazy unpinning and registration caches; BAR size limits)",
   "publisher": "docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-12-05",
+  "dateAccessed": "2026-12-12",
   "supports": [
    "Release 13.5, dated November 2, 2026",
    "Re-read 2026-12-05 for the DCI-020 trace decision: the 8 ms registration time is the twin's choice inside this bound",
@@ -57,7 +57,8 @@
    "Verbatim: 'the two devices must share the same upstream PCI Express root complex'",
    "Verbatim: 'Pinning GPU device memory in BAR is an expensive operation, taking up to milliseconds'",
    "Lazy unpinning and registration caches recommended; pinnable amount limited by the GPU's BAR size",
-   "GPU memory is pinned by functions of the NVIDIA kernel driver, host memory by get_user_pages()"
+   "GPU memory is pinned by functions of the NVIDIA kernel driver, host memory by get_user_pages()",
+   "Re-read 2026-12-12 for DCI-199: the guide states no relation between pinning time and region size, so the twin keeps one 8 ms figure for every size"
   ],
   "citedIn": [
    "backend/app/anatomy.py",
@@ -129,7 +130,7 @@
   "label": "NVIDIA — ConnectX-8 SuperNIC user manual, Introduction (800 Gb/s InfiniBand and Ethernet, RDMA and RoCE, PCIe Gen6)",
   "publisher": "networking-docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-18",
   "supports": [
    "InfiniBand and Ethernet at up to 800 Gb/s",
    "PCIe Gen6 @ 64GT/s through x16 edge connector; Gen5 through the auxiliary card or MCIO",
@@ -137,7 +138,8 @@
    "Up to 400 Gigabit Ethernet",
    "RDMA and RoCE; IPsec and PSP acceleration; hardware PTP clock, PPS in/out, SyncE on selected cards; secure boot and secure firmware update; BMC management",
    "Rendezvous protocol offload, MPI_Alltoall offloads",
-   "Socket Direct: the SuperNIC's 32-lane PCIe bus split into two 16-lane buses"
+   "Socket Direct: the SuperNIC's 32-lane PCIe bus split into two 16-lane buses",
+   "Re-read 2026-12-18 (page updated October 30, 2026): 'NVIDIA offers ConnectX-8 Socket Direct, which enables 800Gb/s or 400Gb/s connectivity for servers with PCIe Gen5 or Gen4 capability, respectively'; 2x PCIe x16 configurations are Gen6/5 through the edge connector plus Gen5 through the auxiliary card"
   ],
   "citedIn": [
    "backend/app/anatomy.py"
@@ -148,13 +150,17 @@
   "label": "NVIDIA — ConnectX-8 SuperNIC user manual, PCIe Auxiliary Card Kit (Socket Direct: the card's 32-lane PCIe bus split into two 16-lane buses)",
   "publisher": "networking-docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-18",
   "supports": [
    "Socket Direct gives each CPU its own PCIe interface; the card's 32-lane PCIe bus is split into two 16-lane buses",
-   "Down Stream Port option: connectivity to a backplane or PCIe switch through MCIO, default x4 x 4 for four SSDs"
+   "Down Stream Port option: connectivity to a backplane or PCIe switch through MCIO, default x4 x 4 for four SSDs",
+   "Re-read 2026-12-12 (page updated September 30, 2026): 'Socket Direct enables 800Gb/s or 400Gb/s connectivity for servers with PCIe Gen5 or Gen4 capability, respectively'; Socket Direct SuperNICs 'can function as separate x16 PCIe cards'",
+   "The package contents list a 'PCIe x16 Gen5 Auxiliary Connection Card'; the part-number table on the same page says 'Additional PCIe Gen6x16 Connection'. The twin models Gen5, as the Specifications page does",
+   "Re-read 2026-12-18 (page updated September 30, 2026): unchanged"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/pcie.py"
   ]
  },
  {
@@ -162,17 +168,20 @@
   "label": "NVIDIA — ConnectX-8 SuperNIC user manual, Specifications (C8180, C8180L, C8240; OSFP and QSFP112; PCIe Gen6 x16)",
   "publisher": "networking-docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-18",
   "supports": [
    "C8180 and C8180L: half-height half-length, single OSFP cage, InfiniBand XDR/NDR/HDR..., Ethernet 400/200/100 Gb/s",
    "C8180L is the partner-cooled variant",
    "C8240: dual QSFP112, Ethernet default, InfiniBand NDR and below (no XDR listed)",
    "Gen6 SERDES @ 64GT/s x16, Gen5 compatible; optional additional PCIe x16 Gen5 through the auxiliary card and MCIO harness",
    "Voltages only; power figures are in a Product Specifications document behind NVOnline",
-   "Page last updated November 9, 2026"
+   "Page last updated November 9, 2026",
+   "Re-read 2026-12-12: the optional second link is 'PCIe x16 Gen5 @ SERDES 32GT/s through the PCIe auxiliary card and MCIO'",
+   "Re-read 2026-12-18 (page updated November 9, 2026): unchanged, 'Gen6 SERDES @ 64GT/s, x16 lanes (Gen 5 compatible)'"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/pcie.py"
   ]
  },
  {
@@ -251,6 +260,52 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.openfabrics.org/wp-content/uploads/2022-workshop/2022-workshop-presentations/206_DDasSharma.pdf",
+  "label": "PCI-SIG board member D. Das Sharma, PCIe 6.0 specification, OFA Virtual Workshop 2022 (rates and encodings of PCIe 4.0, 5.0 and 6.0; 236 packet bytes in a 256-byte FLIT)",
+  "publisher": "openfabrics.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "PDF text: 32.0 GT/s with 128b/130b (PCIe 5.0); 64.0 GT/s PAM4 with FLIT (PCIe 6.0)",
+   "Verbatim: 'Flit size: 256B' and '236B TLP, 6B DLP, 8B CRC, 6B FEC'",
+   "A presentation by a PCI-SIG director, not the specification itself, which was not read",
+   "Re-read 2026-12-18 (PDF text, mutool): the generations table gives PCIe 4.0 as '16.0 (128b/130b)', which is what the Gen4 x16 ceiling of about 252 Gb/s is computed from"
+  ],
+  "citedIn": [
+   "backend/app/pcie.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/connectx8hw/supported-interfaces",
+  "label": "NVIDIA, ConnectX-8 SuperNIC user manual, Supported Interfaces (the edge connector is PCIe Gen6, 5.0 and 4.0 compatible)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Verbatim: 'ConnectX-8 SuperNIC supports PCI Express Gen6 (5.0 and 4.0 compatible) through an x16 edge connector'",
+   "Host interface features listed: PCIe Gen6 or Gen5, Multi-Host (up to 4 hosts), MSI/MSI-X",
+   "Page last updated October 30, 2026. Read with curl, HTML stripped locally"
+  ],
+  "citedIn": [
+   "backend/app/pcie.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-xe9780",
+  "label": "Dell, PowerEdge XE9780 product page (card slots listed as Gen5 x16)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Tech specs, Slots: 'PCIe B300: 4 x 150W Gen5 x16 FHHL cards; B200: up to 12 (8 x 75W, 4 x up to 150W) Gen5 x16 FHHL cards'",
+   "Tech specs, Embedded: 'OSFP B300: 8 x CX8 OSFP (default)'. The page does not give the generation of the link between a GPU and its embedded ConnectX-8, and the twin does not state one",
+   "Read with curl, HTML stripped locally"
+  ],
+  "citedIn": [
+   "backend/app/pcie.py"
   ]
  }
 ]

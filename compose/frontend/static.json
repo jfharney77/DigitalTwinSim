@@ -4,6 +4,7 @@
       "heat-to-cdu",
       "closed-loop",
       "storage-feed",
+      "storage-feed-node-loss",
       "gray-fabric",
       "wall-watts",
       "attack-to-appliance",

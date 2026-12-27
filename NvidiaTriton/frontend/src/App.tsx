@@ -22,6 +22,7 @@ import { GeneratePage } from "./components/GeneratePage";
 import { PipelineView } from "./components/PipelineView";
 import { BatchControls } from "./components/BatchControls";
 import { BatchCounters } from "./components/BatchCounters";
+import { ShapesPanel } from "./components/ShapesPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -38,6 +39,7 @@ import type {
 import { CompareView, DiffOutline, diffRegions } from "@twinsim/twin-ui";
 import type {
   BatchState,
+  BatchRecord,
   ComparisonRow,
   ModelSettings,
   PipelineAnatomy,
@@ -161,6 +163,7 @@ export function App() {
   const [viz, setViz] = useState<Viz | null>(null);
   const [settings, setSettings] = useState<ModelSettings | null>(null);
   const [comparison, setComparison] = useState<ComparisonRow[]>([]);
+  const [runs, setRuns] = useState<{ batches: BatchRecord[]; singleBatches: BatchRecord[] } | null>(null);
   const [configText, setConfigText] = useState("");
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
@@ -232,6 +235,7 @@ export function App() {
         setViz(po.viz ?? null);
         setSettings(po.settings);
         setComparison(po.comparison);
+        setRuns({ batches: po.batches, singleBatches: po.singleBatches });
         setConfigText(po.configText);
         setIntro({ title: po.introTitle, body: po.intro });
         if (labKey) {
@@ -665,6 +669,11 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  executions={
+                    runs && settings && state
+                      ? { ...runs, maxBatchSize: settings.maxBatchSize, elapsedUs: state.elapsedUs }
+                      : undefined
+                  }
                 />
               )}
               {state && (
@@ -714,6 +723,9 @@ export function App() {
                 compared. Click a block to pin what it is; the full map
                 lives under Inside the server.
               </div>
+              {page === "batch" && !labsOpen && scenario === DEFAULT_SCENARIO && (
+                <ShapesPanel />
+              )}
             </div>
           </div>
 

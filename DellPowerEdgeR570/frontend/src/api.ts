@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  BoundsResponse,
   CatalogCategory,
   PackResponse,
   ScenarioInfo,
@@ -30,6 +31,13 @@ export async function fetchPack(scenario: string | null): Promise<PackResponse> 
   const extra = scenario ? `&scenario=${encodeURIComponent(scenario)}` : "";
   const r = await apiFetch(url("/pack") + extra);
   if (!r.ok) throw new Error(`pack ${r.status}`);
+  return r.json();
+}
+
+// The lower bound on every scenario's server count, in one answer.
+export async function fetchBounds(): Promise<BoundsResponse> {
+  const r = await apiFetch(url("/bounds"));
+  if (!r.ok) throw new Error(`bounds ${r.status}`);
   return r.json();
 }
 

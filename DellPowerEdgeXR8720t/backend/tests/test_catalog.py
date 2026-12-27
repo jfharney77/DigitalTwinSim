@@ -96,6 +96,10 @@ def test_the_cellsite_endpoint_serves_the_trace_at_every_level():
         "portsNeeded", "coresNeeded", "sledPorts", "sledCores",
         "serversPerSite", "previousPorts", "previousCores",
         "previousServersPerSite", "hccCores", "hccServersPerSite", "note",
+        # DCI-239: what one fronthaul port carries.
+        "carrierMhz", "streamsPerRadio", "bfpBits", "radioPeakGbps",
+        "portGbps", "busiestPortPercent", "fronthaulRows", "fronthaulNote",
+        "fronthaulSources",
     } == set(base["arithmetic"])
     one = client.get("/api/cellsite?level=1").json()
     five = client.get("/api/cellsite?level=5").json()
@@ -110,4 +114,4 @@ def test_the_catalog_has_no_accelerator_card_and_one_integrated_option():
     assert [o.id for o in cat.options] == ["vran-boost"]
     assert cat.region_ids == ["vran-boost"]
     assert 9 <= len(CATALOG) <= 11
-    assert len(USE_CASES) == 3
+    assert len(USE_CASES) == 4

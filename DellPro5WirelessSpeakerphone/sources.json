@@ -1,0 +1,22 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-5-wireless-speakerphone-sl525/mt5d2/-",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Product name Dell Pro 5 Wireless Speakerphone - SL525; Dell Price $189.99, Add to Cart; header gives Manufacturer part MT5D2 and Dell part mt5d2, tech specs give Manufacturer Part Number 3GWC2 and Product Name Pro Plus Wireless Speakerphone",
+   "Microphones: 4, omni-directional, digital MEMS, 100Hz - 14kHz, Microphone Pickup Range 98.40 in; feature copy: sound quality up to 2.5 meters between you and the device, ideal for huddle spaces, home offices, or small conference rooms",
+   "Speaker: 60 mm dynamic, mono, RMS Output Power 8 W, Sound Pressure Level 82 dB, Peak Audio Output 86 dB; 100Hz - 14kHz (talk mode), 90Hz - 20kHz (music mode)",
+   "Features: Digital Signal Processing, Echo Cancellation, Full Duplex Audio, Water Resistant; Artificial Intelligence Noise Cancelling (AINC) Yes, toggled in Dell Display and Peripheral Manager; no filter length or echo figures",
+   "Bluetooth 5.3, Bluetooth Range 98.43 ft, Cable Length 29.53 in, Maximum Number of Paired Devices Supported 8, Maximum Number of Simultaneous Connections 2, Host Interface USB-C; in the box: wireless audio receiver, USB-A adapter, travel pouch",
+   "Battery: Lithium Polymer, Battery Capacity 3200 (no unit), Maximum Battery Recharge Time 2.50 Hour, 12 Hour (talk mode), 9 Hour (music mode), Minimum Charging Power 2.50 W, Maximum Charging Power 15 W, Charger Included No; footnote: Dell analysis (talk time mode), Apr 2025",
+   "IP64; Depth 1.54 in, Diameter 4.92 in, Weight 12.52 oz; certified for Microsoft Teams and Zoom; Limited Warranty 3 Year with Advanced Exchange",
+   "Read as text (curl), tech specs and feature copy in full; product images, videos and audio samples not viewed. Dell's SL525 support and user-guide pages returned 403 and were not read"
+  ],
+  "citedIn": [
+   "backend/app/room.py"
+  ]
+ }
+]

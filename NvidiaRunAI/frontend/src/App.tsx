@@ -30,6 +30,7 @@ import { LedgerTable } from "./components/LedgerTable";
 import { CheckpointPanel } from "./components/CheckpointPanel";
 import { TopologyPanel } from "./components/TopologyPanel";
 import { PowerPanel } from "./components/PowerPanel";
+import { ThrashStrip, thrashFromHash } from "./components/ThrashStrip";
 import type { TopologyChoice } from "./components/TopologyPanel";
 import { ScheduleControls } from "./components/ScheduleControls";
 import { ScheduleCounters } from "./components/ScheduleCounters";
@@ -88,10 +89,10 @@ function tourStepFromHash(): string | null {
 //   #checkpoint=young · #checkpoint=young&mb=<minutes> · either with &step=N
 //   #topology=node|flat · &day=the-split-gang · &consolidate=off (DCI-103)
 // All of them fall through pageFromHash() and land on the default page.
-function hashParams(): Record<string, string> {
+export function hashParams(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const part of window.location.hash.replace(/^#/, "").split("&")) {
-    const m = part.match(/^(step|phase|scenario|checkpoint|mb|topology|day|consolidate|power|pp)=([a-z0-9_-]+)$/i);
+    const m = part.match(/^(step|phase|scenario|checkpoint|mb|topology|day|consolidate|power|pp|thrash|tp|to|tk|tr|tm|tg)=([a-z0-9_-]+)$/i);
     if (m) out[m[1]] = m[2];
   }
   return out;
@@ -754,6 +755,9 @@ export function App() {
                 queue under its project. Click a block to pin what it is; the
                 full map lives under The pool and its projects.
               </div>
+              {!labRun && scenario === DEFAULT_SCENARIO && (
+                <ThrashStrip initial={thrashFromHash(hashParams())} />
+              )}
             </div>
           </div>
 

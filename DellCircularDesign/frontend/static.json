@@ -1,0 +1,7 @@
+{
+  "postBodies": {
+    "/api/levers": [
+      {"repairedYears": 7, "secondLifeYears": 3, "feedstockYield": 0.543, "level": 3}
+    ]
+  }
+}

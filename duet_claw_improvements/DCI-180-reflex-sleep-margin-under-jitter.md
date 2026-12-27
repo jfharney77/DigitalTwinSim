@@ -1,8 +1,8 @@
 # DCI-180 Reflex when frame times wobble, in NvidiaReflex: the sleep needs a safety margin, the GPU's lost time is a normal loss function of that margin, the best margin is a quantile (a newsvendor rule), and even a 2.3 ms margin keeps most of the 10 ms the queue used to cost
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -132,3 +132,4 @@ the scenario and a two-curve panel.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

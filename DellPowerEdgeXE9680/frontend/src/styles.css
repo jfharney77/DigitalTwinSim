@@ -600,3 +600,108 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+.allreduce-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 12px;
+}
+.allreduce-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+  font-size: 13px;
+}
+.allreduce-bars {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.allreduce-bar {
+  display: grid;
+  grid-template-columns: 160px 1fr 70px;
+  gap: 10px;
+  align-items: center;
+}
+.allreduce-track {
+  display: block;
+  height: 14px;
+}
+.allreduce-fill {
+  display: block;
+  height: 100%;
+  background: var(--dell-blue);
+}
+.allreduce table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.allreduce th,
+.allreduce td {
+  text-align: left;
+  padding: 3px 16px 3px 0;
+}
+
+/* Supplies against the draw */
+.psu-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 8px 0 10px;
+}
+.psu-panel th,
+.psu-panel td {
+  text-align: left;
+  vertical-align: top;
+  padding: 3px 6px 3px 0;
+}
+.psu-panel td + td {
+  white-space: nowrap;
+}
+.psu-panel th {
+  font-weight: 600;
+  color: var(--txt-dim);
+}
+.psu-panel tr.psu-short td {
+  font-weight: 700;
+}
+.psu-panel input {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--dell-border, var(--line));
+  border-radius: 6px;
+  padding: 6px 10px;
+  font: inherit;
+}
+
+/* --- DCI-376: the wall gauge under the map --- */
+.wall-gauge {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-text);
+}
+.wall-gauge-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.wall-gauge-bar {
+  display: inline-block;
+  height: 10px;
+  flex: none;
+}
+.wall-gauge-in {
+  background: var(--dell-blue);
+}
+.wall-gauge-out {
+  background: var(--dell-muted);
+}
+.wall-gauge-note {
+  margin: 6px 0 0;
+  color: var(--dell-muted);
+}

@@ -1,0 +1,325 @@
+{
+ "rows": [
+  {
+   "keepaliveS": 60,
+   "firewall": "azure",
+   "idleS": 240,
+   "held": true,
+   "silent": {
+    "detectS": 30,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   },
+   "reset": {
+    "detectS": 0,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   }
+  },
+  {
+   "keepaliveS": 60,
+   "firewall": "aws",
+   "idleS": 350,
+   "held": true,
+   "silent": {
+    "detectS": 30,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   },
+   "reset": {
+    "detectS": 0,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   }
+  },
+  {
+   "keepaliveS": 60,
+   "firewall": "gcp",
+   "idleS": 1200,
+   "held": true,
+   "silent": {
+    "detectS": 30,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   },
+   "reset": {
+    "detectS": 0,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   }
+  },
+  {
+   "keepaliveS": 60,
+   "firewall": "enterprise",
+   "idleS": 3600,
+   "held": true,
+   "silent": {
+    "detectS": 30,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   },
+   "reset": {
+    "detectS": 0,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   }
+  },
+  {
+   "keepaliveS": 300,
+   "firewall": "azure",
+   "idleS": 240,
+   "held": false,
+   "silent": {
+    "detectS": 30,
+    "deadShare": 0.2793,
+    "meanWaitS": 13.0,
+    "worstWaitS": 93.0
+   },
+   "reset": {
+    "detectS": 0,
+    "deadShare": 0.2079,
+    "meanWaitS": 6.5,
+    "worstWaitS": 63.0
+   }
+  },
+  {
+   "keepaliveS": 300,
+   "firewall": "aws",
+   "idleS": 350,
+   "held": true,
+   "silent": {
+    "detectS": 30,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   },
+   "reset": {
+    "detectS": 0,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   }
+  },
+  {
+   "keepaliveS": 300,
+   "firewall": "gcp",
+   "idleS": 1200,
+   "held": true,
+   "silent": {
+    "detectS": 30,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   },
+   "reset": {
+    "detectS": 0,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   }
+  },
+  {
+   "keepaliveS": 300,
+   "firewall": "enterprise",
+   "idleS": 3600,
+   "held": true,
+   "silent": {
+    "detectS": 30,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   },
+   "reset": {
+    "detectS": 0,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   }
+  },
+  {
+   "keepaliveS": 900,
+   "firewall": "azure",
+   "idleS": 240,
+   "held": false,
+   "silent": {
+    "detectS": 30,
+    "deadShare": 0.7428,
+    "meanWaitS": 257.4,
+    "worstWaitS": 693.0
+   },
+   "reset": {
+    "detectS": 0,
+    "deadShare": 0.7342,
+    "meanWaitS": 243.4,
+    "worstWaitS": 663.0
+   }
+  },
+  {
+   "keepaliveS": 900,
+   "firewall": "aws",
+   "idleS": 350,
+   "held": false,
+   "silent": {
+    "detectS": 30,
+    "deadShare": 0.6249,
+    "meanWaitS": 182.1,
+    "worstWaitS": 583.0
+   },
+   "reset": {
+    "detectS": 0,
+    "deadShare": 0.6124,
+    "meanWaitS": 169.3,
+    "worstWaitS": 553.0
+   }
+  },
+  {
+   "keepaliveS": 900,
+   "firewall": "gcp",
+   "idleS": 1200,
+   "held": true,
+   "silent": {
+    "detectS": 30,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   },
+   "reset": {
+    "detectS": 0,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   }
+  },
+  {
+   "keepaliveS": 900,
+   "firewall": "enterprise",
+   "idleS": 3600,
+   "held": true,
+   "silent": {
+    "detectS": 30,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   },
+   "reset": {
+    "detectS": 0,
+    "deadShare": 0.0,
+    "meanWaitS": 0.0,
+    "worstWaitS": 0.0
+   }
+  }
+ ],
+ "chosen": {
+  "keepaliveS": 60,
+  "firewall": "azure",
+  "idleS": 240,
+  "held": true,
+  "silent": {
+   "detectS": 30,
+   "deadShare": 0.0,
+   "meanWaitS": 0.0,
+   "worstWaitS": 0.0
+  },
+  "reset": {
+   "detectS": 0,
+   "deadShare": 0.0,
+   "meanWaitS": 0.0,
+   "worstWaitS": 0.0
+  }
+ },
+ "keepalives": [
+  60,
+  300,
+  900
+ ],
+ "firewalls": [
+  {
+   "id": "azure",
+   "name": "Azure load balancer or NAT gateway, default",
+   "idleS": 240,
+   "confirmed": true,
+   "resets": true,
+   "source": "Microsoft, read 2026-12-19: default 4 minutes; the NAT gateway drops the flow silently and resets when traffic is next seen on it",
+   "url": "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-resource"
+  },
+  {
+   "id": "aws",
+   "name": "AWS NAT gateway",
+   "idleS": 350,
+   "confirmed": true,
+   "resets": true,
+   "source": "AWS, read 2026-12-19: idle for 350 seconds or more times out; an RST goes to a resource behind it that tries to continue",
+   "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html"
+  },
+  {
+   "id": "gcp",
+   "name": "Google Cloud NAT, default",
+   "idleS": 1200,
+   "confirmed": true,
+   "resets": false,
+   "source": "Google, read 2026-12-19: TCP Established Connection Idle Timeout default 1,200 seconds; no reset behaviour stated there",
+   "url": "https://cloud.google.com/nat/docs/tune-nat-configuration"
+  },
+  {
+   "id": "enterprise",
+   "name": "Enterprise firewall, one-hour TCP timeout",
+   "idleS": 3600,
+   "confirmed": false,
+   "resets": false,
+   "source": "Quoted, not re-read: a commonly cited default. Palo Alto's page returned 404 and Cisco's 403 on 2026-12-19",
+   "url": ""
+  }
+ ],
+ "detectS": 30,
+ "reconnectS": 3,
+ "polling": {
+  "heartbeatS": 300,
+  "meanWaitS": 150.0,
+  "worstWaitS": 300.0
+ },
+ "perConnection": "Traffic on port 443 does not keep the 8443 line alive: a stateful firewall keeps one timer per connection, and these are two connections.",
+ "notes": [
+  "Every figure about the gateway here is an estimate. Dell publishes no keep-alive, heartbeat or reconnect time for Secure Connect Gateway that this twin has read, and Dell's pages could not be opened on 2026-12-19. The firewall timeouts are each vendor's documented default except the one-hour enterprise figure, which is quoted and was not re-read.",
+  "The model covers a line killed by idleness and nothing else. If the keep-alive is shorter than the firewall's timeout, the timer never runs out. If it is not, the line is dead from the timeout until the gateway's next keep-alive fails and it has reconnected. Some firewalls answer that keep-alive with a reset, as AWS and Azure document for their NAT gateways, and then the gateway learns at once; the read-out shows both cases. A TCP keep-alive set on the gateway's operating system, separate from MQTT's, could also hold the line.",
+  "Whether a request sent to a dead line survives depends on Dell's broker, and that is not public. If the broker keeps the gateway's session and the message is sent at a quality of service that asks for an acknowledgement, the request is delivered after the reconnect and the waits shown apply. If not, it is lost and Dell has to send it again, and the wait is Dell's resend interval, which is unpublished. The read-out assumes the first case and says so.",
+  "For comparison, Dell's older security paper describes a request queued until the gateway's next heartbeat collects it. With a heartbeat every 300 seconds (an estimate) every request waits 150 seconds on average and up to 300. Polling does not depend on the firewall's memory. A held line delivers at once and is only as reliable as its keep-alive is short."
+ ],
+ "sources": [
+  {
+   "label": "OASIS: MQTT 3.1.1, section 3.1.2.10 Keep Alive (PINGREQ, the reasonable wait for PINGRESP, one and a half periods)",
+   "url": "https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html"
+  },
+  {
+   "label": "OASIS: MQTT 5.0, section 3.1.2.10 Keep Alive (the same rules, and Server Keep Alive)",
+   "url": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html"
+  },
+  {
+   "label": "Microsoft: Azure Load Balancer TCP idle timeout (default 4 minutes)",
+   "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-tcp-idle-timeout"
+  },
+  {
+   "label": "Microsoft: Azure NAT Gateway (TCP idle timeout 4 to 120 minutes; silent drop, reset on next traffic)",
+   "url": "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-resource"
+  },
+  {
+   "label": "AWS: NAT gateway troubleshooting (connection drops after 350 seconds idle; RST to the instance)",
+   "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html"
+  },
+  {
+   "label": "Google: Cloud NAT timeouts (TCP established idle timeout default 1,200 seconds)",
+   "url": "https://cloud.google.com/nat/docs/tune-nat-configuration"
+  },
+  {
+   "label": "RFC 5382, REQ-5 (a NAT's established idle timeout must not be less than 2 hours 4 minutes)",
+   "url": "https://www.rfc-editor.org/rfc/rfc5382.txt"
+  }
+ ]
+}

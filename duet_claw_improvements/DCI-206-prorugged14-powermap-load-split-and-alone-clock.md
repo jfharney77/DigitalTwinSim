@@ -1,8 +1,8 @@
 # DCI-206 Draw where the watts go on DellProRugged14's PowerMapView: a load-split bar above the bus (17 W outdoors as 5 computing, 7.5 display, 4.5 radio against 8.5 W in the cab), a bus line as thick as its watts, an "alone for" clock on the feeding pack (3.1 h at 17 W with the other bay open, 6.3 h at 8.5 W), and a ledger strip that crosses the 107 Wh installed line 70 minutes into the last stretch
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -138,3 +138,4 @@ map's 105 × 73 box.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

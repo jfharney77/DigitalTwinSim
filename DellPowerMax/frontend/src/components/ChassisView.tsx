@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ChassisAnatomy, ChassisRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
@@ -119,6 +120,8 @@ export function ChassisView({
   woke,
   gaugesStill,
   wakeFadeMs,
+  overlay,
+  overlayDescription,
 }: {
   anatomy: ChassisAnatomy;
   active?: Set<string>;
@@ -142,6 +145,12 @@ export function ChassisView({
   // The ring fades over this long when the trace is playing; without it the
   // ring stays, so a reader stepping by hand can see what just woke.
   wakeFadeMs?: number;
+  // Marks drawn over the regions, in the anatomy's own coordinates (the
+  // outline margin is added here), and the name a screen reader gives them
+  // (the map's own description stays one element: e2e/keyboard.spec.ts).
+  // Both optional; without them the floorplan draws exactly as before.
+  overlay?: ReactNode;
+  overlayDescription?: string;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -352,6 +361,15 @@ export function ChassisView({
           </g>
         );
       })}
+      {overlay && (
+        <g
+          className="pm-pair"
+          transform={`translate(${MARGIN} ${MARGIN})`}
+          {...(overlayDescription ? { role: "img", "aria-label": overlayDescription } : {})}
+        >
+          {overlay}
+        </g>
+      )}
       {/* Orientation: DME / drive end vs director / cabling end. */}
       <text
         x={MARGIN}

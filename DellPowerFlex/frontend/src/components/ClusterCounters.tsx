@@ -33,7 +33,13 @@ export function ClusterCounters({
       <h2>Telemetry</h2>
       <div className="stat">
         <span>phase</span>
-        <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+        <span>
+          {state
+            ? state.phase === "steady" && degraded
+              ? "degraded, no room"
+              : PHASE_LABEL[state.phase]
+            : "—"}
+        </span>
       </div>
       <div className="stat">
         <span>step</span>

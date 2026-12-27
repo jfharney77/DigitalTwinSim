@@ -1,4 +1,18 @@
 import type { SledAnatomy, SledRegion, RegionKind } from "../types";
+import {
+  BADGE_WORDS,
+  HOLD_TINT,
+  UNSYNCED_TINT,
+  badges,
+  cages,
+  jobColour,
+  jobWords,
+  litCages,
+  regionSummary,
+  ring,
+  ringWords,
+} from "../cageGlyphs";
+import type { ClockState } from "../cageGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven sled floorplan renderer: draws whatever regions the backend
@@ -21,6 +35,18 @@ const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 const SOC_KINDS: RegionKind[] = ["cores", "accelerator"];
 const SOC_PAD = 1.2;
 
+// DCI-311: what the bring-up page adds to the map. Absent (the tour, the
+// anatomy page) the floorplan draws exactly as before.
+export interface SledCells {
+  cageJobs: Record<string, string[]>;
+  sectors: number;
+  transportLinksUp: number;
+  state: ClockState;
+}
+
+const RING_R = 1.5;
+const INK = "#0d1420";
+
 export function SledView({
   anatomy,
   active,
@@ -29,7 +55,9 @@ export function SledView({
   onHover,
   camera: tourCamera,
   regionLook,
+  cells,
 }: {
+  cells?: SledCells;
   anatomy: SledAnatomy;
   active?: Set<string>;
   selected?: string | null;
@@ -51,9 +79,31 @@ export function SledView({
     tourCamera,
   });
   const camera = tourCamera ?? panZoom.camera;
+  // Cage cells, lock ring and badges, all in the anatomy's own coordinates.
+  const lit = cells
+    ? litCages(cells.cageJobs, cells.state.fronthaulLinksUp, cells.transportLinksUp)
+    : {};
+  const cageCells = cells
+    ? anatomy.regions.flatMap((r) =>
+        cells.cageJobs[r.id] ? cages(r, cells.cageJobs[r.id], lit[r.id] ?? []) : [],
+      )
+    : [];
+  const lock = cells ? ring(cells.state) : null;
+  const sectorBadges = cells ? badges(cells.state, cells.sectors) : [];
+  const timing = anatomy.regions.find((r) => r.kind === "timing");
+  // The counts reach a screen reader through each port region's name.
+  const namedRegions = cells
+    ? anatomy.regions.map((r) =>
+        cells.cageJobs[r.id]
+          ? { ...r, label: regionSummary(r.label, cells.cageJobs[r.id], lit[r.id] ?? []) }
+          : r.kind === "timing" && lock
+            ? { ...r, label: `${r.label}: clock ${ringWords(lock)}` }
+            : r,
+      )
+    : anatomy.regions;
   const a11yMap = useAccessibleMap({
     name: anatomy.name,
-    regions: anatomy.regions,
+    regions: namedRegions,
     active,
     selected,
     onSelect,
@@ -89,7 +139,15 @@ export function SledView({
     <svg
       {...a11yMap.svgProps}
       viewBox={viewBox}
-      aria-label={`${anatomy.name} floorplan`}
+      aria-label={
+        cells && lock
+          ? `${anatomy.name} floorplan. ${cageCells.length} port cages, ${
+              cageCells.filter((c) => c.lit).length
+            } lit, ${cageCells.filter((c) => c.job === "spare").length} spare. Clock ${ringWords(
+              lock,
+            )}. ${sectorBadges.map((b) => `Sector ${b.sector} ${BADGE_WORDS[b.look]}`).join(", ")}.`
+          : `${anatomy.name} floorplan`
+      }
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -212,6 +270,122 @@ export function SledView({
           </g>
         );
       })}
+      {cells && lock && timing && (
+        <g pointerEvents="none" className="sled-cells">
+          {/* Ties: time arrives over the transport links, then goes out to
+              the radios over fronthaul. One trunk beside the port column. */}
+          {(() => {
+            const trunkX = MARGIN + timing.x + timing.w + 0.75;
+            const ringY = MARGIN + timing.y + timing.h / 2;
+            const tied = anatomy.regions.filter((r) => {
+              const jobs = cells.cageJobs[r.id];
+              if (!jobs) return false;
+              const fh = lock.ties === "all" || lock.ties === "fronthaul";
+              const tr = lock.ties === "all" || lock.ties === "transport";
+              return (fh && jobs.some((j) => j.startsWith("fh-"))) || (tr && jobs.includes("transport"));
+            });
+            if (tied.length === 0) return null;
+            const stubY = (r: SledRegion) => MARGIN + r.y + r.h - 2.3;
+            const bottom = Math.max(...tied.map(stubY));
+            return (
+              <g className="clock-ties" stroke="#8fb4d9" strokeWidth={0.22} fill="none">
+                <line x1={trunkX} x2={trunkX} y1={ringY} y2={bottom} />
+                {tied.map((r) => (
+                  <line key={r.id} x1={MARGIN + r.x + r.w} x2={trunkX} y1={stubY(r)} y2={stubY(r)} />
+                ))}
+              </g>
+            );
+          })()}
+          {cageCells.map((c) => (
+            <rect
+              key={`${c.region}-${c.index}`}
+              className={c.lit ? "cage cage-lit" : "cage"}
+              data-job={c.job}
+              x={c.x + MARGIN}
+              y={c.y + MARGIN}
+              width={c.w}
+              height={c.h}
+              rx={0.25}
+              fill={c.lit ? jobColour(c.job) : INK}
+              stroke={c.lit ? INK : jobColour(c.job)}
+              strokeWidth={c.lit ? 0.12 : 0.22}
+              strokeDasharray={c.job === "spare" ? "0.5 0.35" : undefined}
+            >
+              <title>{`${c.region} cage ${c.index + 1}: ${jobWords(c.job)}, ${
+                c.lit ? "link up" : c.job === "spare" ? "not used" : "link down"
+              }`}</title>
+            </rect>
+          ))}
+          {/* The lock ring: the left half closes on SyncE, the right on PTP. */}
+          {(() => {
+            const cx = MARGIN + timing.x + timing.w + 0.75 + RING_R + 0.9;
+            const cy = MARGIN + timing.y + timing.h / 2;
+            const half = (side: -1 | 1, closed: boolean) => (
+              <path
+                d={`M ${cx} ${cy - RING_R} A ${RING_R} ${RING_R} 0 0 ${side === 1 ? 1 : 0} ${cx} ${cy + RING_R}`}
+                fill="none"
+                stroke={closed ? "var(--accent)" : lock.holdover ? HOLD_TINT : "#4a5a70"}
+                strokeWidth={closed ? 0.55 : 0.3}
+                strokeDasharray={closed ? undefined : "0.6 0.5"}
+                strokeLinecap="round"
+              />
+            );
+            const words =
+              lock.arc === 1 ? "SyncE + PTP locked" : lock.arc === 0.5 ? "SyncE only, no PTP" : "clock not locked";
+            return (
+              <g className="lock-ring" data-arc={lock.arc} data-holdover={lock.holdover ? "yes" : "no"}>
+                <line
+                  x1={MARGIN + timing.x + timing.w}
+                  x2={cx - RING_R}
+                  y1={cy}
+                  y2={cy}
+                  stroke="#8fb4d9"
+                  strokeWidth={0.22}
+                />
+                {half(-1, lock.arc >= 0.5)}
+                {half(1, lock.arc === 1)}
+                <text x={cx + RING_R + 0.9} y={cy - 0.15} fill="#c9d6e8" fontSize={1.3}>
+                  {words}
+                </text>
+                {lock.holdover && (
+                  <text x={cx + RING_R + 0.9} y={cy + 1.55} fill={HOLD_TINT} fontSize={1.15}>
+                    oscillator holding
+                  </text>
+                )}
+              </g>
+            );
+          })()}
+          {sectorBadges.map((b, i) => {
+            const x = MARGIN + timing.x + timing.w + 2.2;
+            const y = MARGIN + anatomy.height / 2 - (sectorBadges.length * 4.6) / 2 + i * 4.6;
+            const tint = jobColour(`fh-${b.sector}`);
+            const edge =
+              b.look === "unsynced" ? UNSYNCED_TINT : b.look === "holding" ? HOLD_TINT : b.look === "on-air" ? "var(--accent)" : "#4a5a70";
+            return (
+              <g key={b.sector} className="sector-badge" data-look={b.look}>
+                <rect
+                  x={x}
+                  y={y}
+                  width={13}
+                  height={3.8}
+                  rx={0.7}
+                  fill={INK}
+                  stroke={edge}
+                  strokeWidth={b.look === "off" ? 0.22 : 0.45}
+                  strokeDasharray={b.look === "off" ? "0.7 0.5" : undefined}
+                />
+                <rect x={x + 0.8} y={y + 1.15} width={1.5} height={1.5} rx={0.25} fill={b.onAir ? tint : INK} stroke={tint} strokeWidth={0.22} />
+                <text x={x + 3} y={y + 1.75} fill="#c9d6e8" fontSize={1.25}>
+                  Sector {b.sector}
+                </text>
+                <text x={x + 3} y={y + 3.15} fill={b.look === "unsynced" ? UNSYNCED_TINT : b.look === "off" ? "#8494aa" : "#c9d6e8"} fontSize={1.1}>
+                  {BADGE_WORDS[b.look]}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      )}
       {/* Orientation: top-down into the sled, front at the left. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         FRONT — every port and the timing connectors

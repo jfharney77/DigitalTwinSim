@@ -12,6 +12,7 @@ from app.presets import (
     CONSOLE_DEAF,
     CONSOLE_TOUCHY,
     DEFAULT_WL,
+    GUIDED_SCENARIOS,
     HUNGRY_WL,
     PIPELINE_CPU,
     PIPELINE_GPU,
@@ -255,9 +256,54 @@ def test_health_score_weights_are_opinions():
     })
     a, _, _ = run(Scenario(config=cap_weighted, duration_h=480, events=ev))
     b, _, _ = run(Scenario(config=perf_weighted, duration_h=480, events=ev))
-    assert a[-1].health_score_worst < b[-1].health_score_worst, (
-        "re-weighting the same facts changes the score — scores are opinions"
+    assert a[-1].health_score_mean < b[-1].health_score_mean, (
+        "re-weighting the same facts changes the mean — it is an opinion"
     )
+    assert [s.health_score_worst for s in a] == [s.health_score_worst for s in b], (
+        "no weight enters the worst component"
+    )
+
+
+def test_health_worst_is_the_minimum_component_on_every_tick():
+    for g in GUIDED_SCENARIOS:
+        trace, _, _ = run(g.scenario)
+        for s in trace:
+            assert set(s.health_components) == {"capacity", "performance", "config"}
+            assert s.health_score_worst == min(s.health_components.values())
+            assert s.health_score_worst <= s.health_score_mean
+
+
+def test_no_weight_setting_moves_the_worst_score():
+    base, _, _ = run(Scenario(config=CONSOLE, duration_h=480, events=ISSUES))
+    for weights in ((0, 0, 0), (100, 0, 0), (0, 100, 0), (0, 0, 100), (7, 13, 91)):
+        cfg = CONSOLE.model_copy(update=dict(zip(
+            ("weight_capacity", "weight_performance", "weight_config"), weights)))
+        other, _, _ = run(Scenario(config=cfg, duration_h=480, events=ISSUES))
+        assert [s.health_score_worst for s in other] == [s.health_score_worst for s in base]
+
+
+def test_an_undetected_gray_link_reads_worst_60_mean_84_and_stays_green():
+    trace, _, _ = run(Scenario(
+        config=CONSOLE, duration_h=360,
+        events=[SimEvent(at_h=72, action="inject-gray")],
+    ))
+    hidden = [s for s in trace if s.issues_active > s.issues_detected]
+    assert hidden
+    for s in hidden:
+        assert s.health_components == {
+            "capacity": 100.0, "performance": 60.0, "config": 100.0}
+        assert (s.health_score_worst, s.health_score_mean) == (60.0, 84.0)
+    assert all(s.device_status_all_green for s in trace)
+
+
+def test_a_full_array_turns_the_status_light_red():
+    trace, _, summary = run(Scenario(
+        config=CONSOLE, duration_h=720,
+        events=[SimEvent(at_h=48, action="inject-capacity")],
+    ))
+    assert summary.capacity_outage
+    full = next(s.t_h for s in trace if s.array_fill_pct >= 100.0)
+    assert all(s.device_status_all_green == (s.t_h < full) for s in trace)
 
 
 def test_region_load_matches_map():

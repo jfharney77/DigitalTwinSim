@@ -1,0 +1,124 @@
+{
+ "zero-touch": [
+  {
+   "phase": "crated",
+   "elapsedSeconds": 0
+  },
+  {
+   "phase": "power",
+   "elapsedSeconds": 120
+  },
+  {
+   "phase": "attest",
+   "elapsedSeconds": 300
+  },
+  {
+   "phase": "onboard",
+   "elapsedSeconds": 360
+  },
+  {
+   "phase": "provision",
+   "elapsedSeconds": 600
+  },
+  {
+   "phase": "blueprint",
+   "elapsedSeconds": 660
+  },
+  {
+   "phase": "workload",
+   "elapsedSeconds": 720
+  },
+  {
+   "phase": "managed",
+   "elapsedSeconds": 780
+  }
+ ],
+ "attestation-fails": [
+  {
+   "phase": "crated",
+   "elapsedSeconds": 0
+  },
+  {
+   "phase": "power",
+   "elapsedSeconds": 120
+  },
+  {
+   "phase": "attest",
+   "elapsedSeconds": 300
+  },
+  {
+   "phase": "quarantine",
+   "elapsedSeconds": 330
+  },
+  {
+   "phase": "onboard",
+   "elapsedSeconds": 360
+  },
+  {
+   "phase": "provision",
+   "elapsedSeconds": 600
+  },
+  {
+   "phase": "blueprint",
+   "elapsedSeconds": 660
+  },
+  {
+   "phase": "workload",
+   "elapsedSeconds": 720
+  },
+  {
+   "phase": "managed",
+   "elapsedSeconds": 780
+  },
+  {
+   "phase": "replace",
+   "elapsedSeconds": 259200
+  },
+  {
+   "phase": "recovered",
+   "elapsedSeconds": 259980
+  }
+ ],
+ "voucher-missing": [
+  {
+   "phase": "crated",
+   "elapsedSeconds": 0
+  },
+  {
+   "phase": "power",
+   "elapsedSeconds": 120
+  },
+  {
+   "phase": "looking",
+   "elapsedSeconds": 180
+  },
+  {
+   "phase": "attest",
+   "elapsedSeconds": 300
+  },
+  {
+   "phase": "onboard",
+   "elapsedSeconds": 360
+  },
+  {
+   "phase": "waiting",
+   "elapsedSeconds": 780
+  },
+  {
+   "phase": "registered",
+   "elapsedSeconds": 14400
+  },
+  {
+   "phase": "proving",
+   "elapsedSeconds": 14580
+  },
+  {
+   "phase": "claimed",
+   "elapsedSeconds": 14640
+  },
+  {
+   "phase": "managed",
+   "elapsedSeconds": 15060
+  }
+ ]
+}

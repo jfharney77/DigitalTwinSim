@@ -6,10 +6,12 @@ import {
   fetchFirstRun,
   fetchScenarios,
   fetchTour,
+  fetchTwoNodeTable,
 } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { UpgradePage } from "./components/UpgradePage";
 import { ClusterView } from "./components/ClusterView";
 import { FirstRunControls } from "./components/FirstRunControls";
 import { FirstRunCounters, clockLabel } from "./components/FirstRunCounters";
@@ -25,19 +27,21 @@ import type {
   DrainTable,
   FirstRunState,
   ScenarioInfo,
+  TwoNodeRow,
 } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const NODE_ADD_SCENARIO = "node-add-mismatch";
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "firstrun" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "firstrun" | "anatomy" | "components" | "usecases" | "upgrade" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
+  if (h.startsWith("#upgrade")) return "upgrade";
   if (h.startsWith("#tour")) return "tour";
   return "firstrun";
 }
@@ -81,6 +85,7 @@ const PAGE_HASH: Record<Page, string> = {
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
+  upgrade: "upgrade",
   tour: "tour",
 };
 
@@ -310,7 +315,24 @@ export function App() {
   // The node-add page copy is that scenario's own; the maintenance scenarios
   // (DCI-129) take their heading and summary from the backend.
   const isNodeAdd = scenario === NODE_ADD_SCENARIO;
-  const isMaintenance = isFailure && !isNodeAdd;
+  const isTwoNode = scenario.startsWith("two-node");
+  const isMaintenance = isFailure && !isNodeAdd && !isTwoNode;
+
+  const [voteRows, setVoteRows] = useState<TwoNodeRow[] | null>(null);
+  useEffect(() => {
+    if (!isTwoNode || voteRows) return;
+    let stale = false;
+    fetchTwoNodeTable()
+      .then((t) => {
+        if (!stale) setVoteRows(t.rows);
+      })
+      .catch(() => {
+        // The table restates the rule; the trace works without it.
+      });
+    return () => {
+      stale = true;
+    };
+  }, [isTwoNode, voteRows]);
 
   // The drain-line table is numbers only, so one fetch serves every level.
   const [drainTable, setDrainTable] = useState<DrainTable | null>(null);
@@ -362,6 +384,12 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "upgrade" ? "active" : ""}
+            onClick={() => setPage("upgrade")}
+          >
+            Upgrade
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -380,6 +408,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "upgrade" && <UpgradePage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -443,13 +472,15 @@ export function App() {
         <>
           <div className="an-hero">
             <h2>
-              {isMaintenance
+              {isTwoNode
+                ? scenarioInfo?.title ?? "A two-node site loses its witness link"
+                : isMaintenance
                 ? scenarioInfo?.title ?? "A host leaves the datastore"
                 : isFailure
                 ? "What happens when a node add is refused"
                 : "What happens on a cluster's first run"}
             </h2>
-            {isMaintenance ? (
+            {isMaintenance || isTwoNode ? (
               <p>{scenarioInfo?.summary}</p>
             ) : isFailure ? (
               <p>
@@ -547,7 +578,14 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              {isMaintenance ? (
+              {isTwoNode ? (
+                <div className="mini an-hint">
+                  Highlighted blocks are the parts doing work at this step.
+                  A dashed red outline marks what cannot be reached: a failed
+                  node, or the link to the witness. The witness itself holds
+                  no data, only a vote.
+                </div>
+              ) : isMaintenance ? (
                 <div className="mini an-hint">
                   Highlighted blocks are the parts doing work at this step.
                   The bar on each NVMe block is that host's own fill. The bar
@@ -604,9 +642,54 @@ export function App() {
                   </table>
                 </div>
               )}
+              {isTwoNode && voteRows && (
+                <div className="mini drain-table vote-table">
+                  <p>
+                    All eight states of the three voters, one vote each,
+                    before vSAN counts the votes again. The table has no
+                    order in it, and the order matters: after a node fails,
+                    the recount lets the other node carry on without the
+                    witness.
+                  </p>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Node A</th>
+                        <th>Node B</th>
+                        <th>Witness</th>
+                        <th>Votes</th>
+                        <th>Copies</th>
+                        <th>Data usable</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {voteRows.map((row) => (
+                        <tr key={`${row.nodeA}${row.nodeB}${row.witness}`}>
+                          <td>{row.nodeA ? "up" : "down"}</td>
+                          <td>{row.nodeB ? "up" : "down"}</td>
+                          <td>{row.witness ? "reachable" : "lost"}</td>
+                          <td>{`${row.votesReachable} of 3`}</td>
+                          <td>{row.dataCopies}</td>
+                          <td>{row.available ? "yes" : "no"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
               {isFailure && scenarioInfo && (
                 <div className="mini scenario-note">
-                  {isMaintenance ? (
+                  {isTwoNode ? (
+                    <p>
+                      The vote rule, the recount after a node failure and HA
+                      needing quorum follow the sources below; the witness-first
+                      order was tested by one of them on vSAN 8. The return of
+                      the VMs when the link comes back with node A still down
+                      is that rule applied, not a documented walk-through. The
+                      recounted vote weights, VM count, watts and timings are
+                      illustrative.
+                    </p>
+                  ) : isMaintenance ? (
                     <p>
                       The layout rule, the 24-hour re-layout and what full
                       data migration does follow the sources below; the drain

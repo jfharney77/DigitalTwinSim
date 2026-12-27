@@ -50,6 +50,7 @@ model over measured numbers (project scope guardrail).
 
 from __future__ import annotations
 
+from .cutover import SERVICE_DOWNTIME_SECONDS
 from .leveling import L
 from .models import CloudState
 
@@ -627,7 +628,8 @@ def simulate() -> list[CloudState]:
             hypervisors_active=2,
             workloads=120,
             control_planes=1,
-            workload_downtime_seconds=0,
+            # Read off the cutover plan's schedule (cutover.py), not typed.
+            workload_downtime_seconds=SERVICE_DOWNTIME_SECONDS,
             elapsed_minutes=520,
             cycle_cost=6,
         ),
@@ -701,7 +703,8 @@ def simulate() -> list[CloudState]:
             hypervisors_active=2,
             workloads=120,
             control_planes=1,
-            workload_downtime_seconds=0,
+            # Read off the cutover plan's schedule (cutover.py), not typed.
+            workload_downtime_seconds=SERVICE_DOWNTIME_SECONDS,
             elapsed_minutes=640,
         ),
     ]

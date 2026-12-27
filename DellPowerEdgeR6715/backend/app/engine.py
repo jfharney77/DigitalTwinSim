@@ -37,7 +37,14 @@ from __future__ import annotations
 from typing import NamedTuple, Sequence
 
 from .leveling import L
-from .models import ContrastRow, KitRow, PopulateState
+from .models import (
+    ContrastRow,
+    KitRow,
+    PopulateState,
+    UpgradeOption,
+    UpgradePlan,
+    UpgradeStart,
+)
 
 # --- Published figures (Dell R6715 Installation and Service Manual) -------
 SOCKETS = 1
@@ -192,6 +199,23 @@ def evaluate(slots: Sequence[int], dimm_gb: int) -> Population:
     )
 
 
+def lane_gbps(per_channel: int, mts: int) -> float:
+    """One channel's share of the ceiling: MT/s x 8 bytes, in GB/s, and
+    nothing for a channel with no DIMM. The populated lanes add up to
+    ``bandwidth_gbps`` (DCI-366)."""
+    return bandwidth_gbps(1, mts) if per_channel else 0.0
+
+
+def sweep_seconds(capacity_gb: int, ceiling_gbps: float) -> float | None:
+    """Seconds to read every installed byte once at the bandwidth ceiling:
+    capacity over ceiling. A ceiling like the bandwidth it is built from, not
+    a measurement: real throughput is lower, so a real pass takes longer.
+    ``None`` with no memory installed."""
+    if not capacity_gb or not ceiling_gbps:
+        return None
+    return capacity_gb / ceiling_gbps
+
+
 def peak_bandwidth_gbps() -> float:
     """The most this machine's memory can carry: all twelve channels at the
     one-DIMM-per-channel speed."""
@@ -301,6 +325,100 @@ def contrast() -> list[ContrastRow]:
             ),
         ),
     ]
+
+
+# --- Upgrading a part-filled board --------------------------------------------
+
+#: Every DIMM count Dell allows in a server that has memory.
+UPGRADE_COUNTS = ONE_DPC_COUNTS + TWO_DPC_COUNTS
+
+
+def upgrades(count: int, dimm_gb: int, target_gb: int = 0) -> list[UpgradeOption]:
+    """Every build Dell allows that holds at least ``target_gb``, seen from a
+    server that has ``count`` modules of ``dimm_gb``: what stays, what is
+    bought and what comes out. One module size per build (Dell supports no
+    mixing), so a change of size keeps nothing. Highest bandwidth first, then
+    fewest modules bought.
+
+    Each new build is laid out as Dell's order for a fresh fill. The manual
+    states no rule for adding to a populated server (the twin's assumption),
+    so a kept module whose slot the new layout leaves empty is counted as
+    moved. A raise of ``ValueError`` means the starting build is not one Dell
+    allows."""
+    if count not in UPGRADE_COUNTS:
+        raise ValueError(f"Dell's manual does not allow {count} DIMMs in an R6715")
+    if dimm_gb not in RDIMMS:
+        raise ValueError(f"Dell lists no {dimm_gb} GB RDIMM for the R6715")
+    start = evaluate(slots_for(count), dimm_gb)
+    old = set(start.slots)
+
+    options = []
+    for gb, module in RDIMMS.items():
+        for n in UPGRADE_COUNTS:
+            if n * gb < target_gb:
+                continue
+            pop = evaluate(slots_for(n), gb)
+            new = set(pop.slots)
+            same = gb == dimm_gb
+            kept = min(count, n) if same else 0
+            in_place = sorted(old & new) if same else []
+            # Kept modules whose slot is not in the new layout go into the
+            # lowest-numbered new slots that were empty.
+            moved_to = sorted(new - old)[: kept - len(in_place)] if same else []
+            options.append(
+                UpgradeOption(
+                    id=f"{n}x{gb}",
+                    count=n,
+                    dimm_gb=gb,
+                    capacity_gb=pop.capacity_gb,
+                    kept=kept,
+                    bought=n - kept,
+                    pulled=count - kept,
+                    moved=len(moved_to),
+                    bus_mts=pop.bus_mts,
+                    bandwidth_gbps=pop.bandwidth_gbps,
+                    bandwidth_change_percent=round(
+                        100 * (pop.bandwidth_gbps / start.bandwidth_gbps - 1), 1
+                    ),
+                    needs_hpr_fans=module.needs_hpr_fans,
+                    kept_slots=in_place,
+                    moved_slots=moved_to,
+                    new_slots=sorted(new - set(in_place) - set(moved_to)),
+                )
+            )
+    options.sort(
+        key=lambda o: (-o.bandwidth_gbps, o.bought, o.pulled, o.capacity_gb, o.dimm_gb)
+    )
+    return options
+
+
+def upgrade_plan(count: int, dimm_gb: int, target_gb: int = 0) -> UpgradePlan:
+    """``upgrades`` with the starting build beside it, and a sentence when no
+    build reaches the target."""
+    options = upgrades(count, dimm_gb, target_gb)
+    start = evaluate(slots_for(count), dimm_gb)
+    sentence = ""
+    if not options:
+        sentence = (
+            f"No build Dell allows holds {target_gb:,} GB. The most is "
+            f"{MAX_CAPACITY_GB:,} GB, {SLOTS_TOTAL} x {LARGEST_GB} GB."
+        )
+    return UpgradePlan(
+        start=UpgradeStart(
+            count=count,
+            dimm_gb=dimm_gb,
+            capacity_gb=start.capacity_gb,
+            bus_mts=start.bus_mts,
+            bandwidth_gbps=start.bandwidth_gbps,
+            needs_hpr_fans=RDIMMS[dimm_gb].needs_hpr_fans,
+            slots=list(start.slots),
+        ),
+        target_gb=target_gb,
+        options=options,
+        sentence=sentence,
+        counts=list(UPGRADE_COUNTS),
+        sizes_gb=sorted(RDIMMS),
+    )
 
 
 def slot_id(slot: int) -> str:

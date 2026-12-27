@@ -22,6 +22,19 @@
   ]
  },
  {
+  "url": "https://community.hpe.com/hpeb/attachments/hpeb/itrc-248/37355/1/326763.pdf",
+  "label": "Brocade white paper, Secure SAN Zoning Best Practices (HPE community attachment; older Fabric OS)",
+  "publisher": "community.hpe.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Nodes communicate only if zoned together; nodes unaffected by a fabric change do not receive the RSCN"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://docs.broadcom.com/doc/X7-Director-PB",
   "label": "Broadcom — Brocade X7 Director product brief",
   "publisher": "docs.broadcom.com",
@@ -52,6 +65,35 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773885.html",
+  "label": "Broadcom — Fabric OS 9.2.x Administration: Peer Zoning",
+  "publisher": "techdocs.broadcom.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "A peer zone's principal talks to the other members; non-principal members talk to the principal only and not to each other",
+   "In a peer zone, principal-to-principal communication is not allowed, so two array ports that are each a principal share no zone (DCI-324)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773885/v26773654.html",
+  "label": "Broadcom — Fabric OS 9.2.x Administration: Peer Zoning Compared to Other Zoning Types",
+  "publisher": "techdocs.broadcom.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Single-initiator zoning removes host-to-host visibility and reduces RSCN traffic at the cost of many zones",
+   "Peer zoning's RSCN traffic is the same as single-initiator zoning's; flat zoning raises it",
+   "Flat zoning brings a significant increase in RSCN traffic over the other zoning types; no notification or name-server query rate is given (DCI-324)"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

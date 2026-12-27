@@ -633,3 +633,94 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+/* --- Retirement planner --- */
+.app.dell .retire-card {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.app.dell .retire-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.app.dell .retire-card h4 {
+  margin: 14px 0 4px;
+  font-size: 14px;
+  color: var(--dell-text);
+}
+.app.dell .retire-card p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.app.dell .retire-kept td:last-child,
+.app.dell .retire-kept th:last-child {
+  white-space: normal;
+}
+.app.dell .retire-kept td:first-child {
+  min-width: 140px;
+}
+.retire-check {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+.retire-check + .btnrow {
+  margin-top: 8px;
+}
+.retire-step {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.retire-step p {
+  margin: 4px 0 0;
+}
+
+/* --- Fingers and tries (DCI-290) --- */
+.policy-card svg {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  margin: 4px 0 10px;
+}
+.policy-read {
+  font-size: 14px;
+}
+.policy-bar {
+  fill: var(--dell-blue);
+  opacity: 0.3;
+}
+.policy-axis {
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+}
+.policy-tick {
+  fill: var(--dell-muted);
+  font-size: 10px;
+}
+.policy-label {
+  fill: var(--dell-text);
+  font-size: 12px;
+}
+.policy-mark {
+  stroke: var(--dell-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.policy-mark.policy-stranger {
+  stroke: var(--dell-blue);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.app.dell .policy-table td:last-child,
+.app.dell .policy-table th:last-child {
+  white-space: normal;
+}
+.app.dell .policy-fleet {
+  margin-top: 16px;
+}

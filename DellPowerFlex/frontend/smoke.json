@@ -63,6 +63,42 @@
       }
     },
     {
+      "hash": "#phase=failure",
+      "name": "pool-chunks-failure",
+      "svg": true,
+      "visible": [
+        ".chunk-shelf[data-node='node-6'] .chunk-slot[data-state='lost']",
+        ".chunk-shelf[data-node='node-1'] .chunk-slot[data-state='only']",
+        ".spare-bar",
+        ".chunk-chip-only"
+      ],
+      "text": [
+        "6 / 9",
+        "10 of 30 chunks have one copy.",
+        "Free before the failure: 2 of 12 slots on every node (1/6)."
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".chunk-count",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "pool-chunks-rebuild",
+      "svg": true,
+      "visible": [
+        ".chunk-move[data-done='true']",
+        ".chunk-move[data-done='false']",
+        ".chunk-slot[data-state='incoming']",
+        ".chunk-slot[data-state='rebuilt']"
+      ],
+      "text": [
+        "3 of 30 chunks have one copy.",
+        "7 of 10 copies have landed; each survivor sends two and receives two."
+      ]
+    },
+    {
       "hash": "#step=8",
       "name": "pool-step-last",
       "svg": true,
@@ -78,6 +114,62 @@
       "play": {
         "click": "button:text-is('Reset')",
         "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=second-node&fill=90&step=10",
+      "name": "second-node-90",
+      "svg": true,
+      "visible": [
+        ".cap-bar",
+        ".cap-table",
+        ".flow-legend"
+      ],
+      "text": [
+        "A second node, a week later",
+        "No room left: protection stays at 78%",
+        "78% \u2014 degraded",
+        "Second copies missing: 0.5 of a node's worth.",
+        "11 / 11"
+      ],
+      "play": {
+        "click": "button:text-is('70% of usable')",
+        "watch": ".cap-missing",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=second-node&fill=70&phase=failure",
+      "name": "second-node-70",
+      "svg": true,
+      "visible": [
+        ".cap-bar"
+      ],
+      "text": [
+        "A node dies",
+        "6 / 11"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "pool-second-node-pointer",
+      "svg": true,
+      "visible": [
+        ".scn-pointer a"
+      ],
+      "text": [
+        "8 / 9",
+        "What a second loss does to a fuller pool"
+      ],
+      "play": {
+        "click": ".scn-pointer a",
+        "watch": ".an-hero h2",
         "times": 1
       }
     },

@@ -54,9 +54,11 @@ RegionKind = Literal[
 # put the reader: inside an incident that nothing has noticed yet.
 DetectPhase = Literal[
     "clean",      # normal operations; snapshots on schedule
+    "adminuse",   # snapshot-flood only: a stolen storage credential
     "intrusion",  # the attacker is inside, doing nothing visible
     "encrypt",    # corruption begins, deliberately shaped to look ordinary
     "blind",      # metadata and behaviour detection see nothing at all
+    "flood",      # snapshot-flood only: new copies push the old ones out
     "inspect",    # content inspection reads the actual bytes in each snapshot
     "classify",   # the trained model scores every snapshot
     "verdict",    # the deliverable: the last provably clean copy, by name
@@ -124,6 +126,14 @@ _RESTORE_ONLY = {
     "p_dirty", "pDirty",
     "restore_advice", "restoreAdvice",
     "restore",
+    # intermittent scenario only (DCI-223).
+    "ruined_files", "ruinedFiles",
+    "file_entropy_bits", "fileEntropyBits",
+    "intermittent",
+    # snapshot-flood scenario only (app/scenario_flood.py).
+    "snapshot_interval_minutes", "snapshotIntervalMinutes",
+    "locked_copies", "lockedCopies",
+    "locked",
 }
 
 
@@ -214,6 +224,16 @@ class DetectState(_DropUnsetRestoreFields, CamelModel):
     # P(snapshot r is dirty | counts), oldest first.
     p_dirty: list[float] | None = None
     restore_advice: RestoreAdvice | None = None
+    # --- intermittent scenario only (DCI-223, app/intermittent.py).
+    # Files ruined so far in the newest snapshot (ground truth of the model).
+    ruined_files: int | None = None
+    # Whole-file byte entropy of an attacked file, bits per byte.
+    file_entropy_bits: float | None = None
+    # --- snapshot-flood scenario only (app/scenario_flood.py).
+    # The interval the snapshot schedule is set to at this step.
+    snapshot_interval_minutes: int | None = None
+    # Copies locked until an expiry date; set only in the locked branch.
+    locked_copies: int | None = None
 
 
 class AdviceRow(CamelModel):
@@ -251,6 +271,62 @@ class RestorePanel(CamelModel):
     note: str
 
 
+class AttackOption(CamelModel):
+    id: str
+    label: str
+    blocks_encrypted: int
+    work: float  # share of the work of encrypting each whole file
+    entropy_bits: float
+
+
+class ScanOption(CamelModel):
+    id: str
+    label: str
+    reads: int  # clean-corpus block reads per snapshot
+
+
+class ScanRow(CamelModel):
+    """One attack pattern under one scan policy (app/intermittent.py)."""
+
+    pattern: str
+    policy: str
+    p_file: float
+    threshold: int
+    files_to_alarm: int | None  # None: this test never alarms
+    p_alarm: list[float]  # per snapshot, oldest first
+    first_alarm: int | None
+    threshold_pick: int  # newest snapshot whose expected count is under the line
+    p_dirty: list[float]  # DCI-153's posterior fed with this scan's p_file
+
+
+class DripRow(CamelModel):
+    new_files: int
+    p_alarm: float
+
+
+class SweepRow(CamelModel):
+    fb: float
+    sample: int
+    full: int
+    changed: int
+
+
+class IntermittentPanel(CamelModel):
+    """What the scan panel draws: every number is computed here, the page only
+    picks a row."""
+
+    snapshots: list[int]
+    ruined_by_snapshot: list[int]
+    patterns: list[AttackOption]
+    policies: list[ScanOption]
+    rows: list[ScanRow]
+    drip: list[DripRow]
+    sweep: list[SweepRow]
+    default_pattern: str
+    default_policy: str
+    note: str
+
+
 class DetectResponse(_DropUnsetRestoreFields, CamelModel):
     trace: list[DetectState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -260,6 +336,10 @@ class DetectResponse(_DropUnsetRestoreFields, CamelModel):
     scenario: str = "baseline"
     # The restore-point panel, slow-start scenario only (DCI-153).
     restore: RestorePanel | None = None
+    # The scan-policy panel, intermittent scenario only (DCI-223).
+    intermittent: IntermittentPanel | None = None
+    # Whether the clean copies are locked; snapshot-flood scenario only.
+    locked: bool | None = None
 
 
 class ScenarioInfo(CamelModel):

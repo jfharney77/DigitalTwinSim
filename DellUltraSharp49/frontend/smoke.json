@@ -1,0 +1,66 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "link",
+      "svg": true,
+      "visible": [".phase", ".day-desc", ".tw-traceviz", ".tw-ch-line", ".trade-offs"],
+      "text": ["Telemetry", "Monitor on mains, nothing plugged in", "Both settings on one cable", "Would 10-bit colour fit?", "Pair 1: unused"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#phase=high_data",
+      "name": "phase-high-data",
+      "svg": true,
+      "visible": [".phase", "rect[data-carry='dp']", "rect[data-carry='usb3']"],
+      "text": ["High Data Speed: two pairs carry the picture at 86.9% full", "2 x HBR3, 12.96 Gb/s", "Pair 1: picture", "Pair 3: USB 3"]
+    },
+    {
+      "hash": "#phase=ten_bit_ask",
+      "name": "phase-ten-bit-ask",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["The laptop asks for 10-bit colour: 108.6% of two lanes", "60 Hz, 10 bits: 108.6%"]
+    },
+    {
+      "hash": "#phase=high_resolution",
+      "name": "phase-high-resolution",
+      "svg": true,
+      "visible": [".phase", "rect[data-carry='dp']"],
+      "text": ["all four pairs carry picture", "about 0.3 Gb/s (estimate)", "Pair 4: picture", "10-bit colour, USB 3 hub"]
+    },
+    {
+      "hash": "#phase=older_laptop",
+      "name": "phase-older-laptop",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["A DisplayPort 1.2 laptop on High Data Speed: 30 Hz", "2 x HBR2, 8.64 Gb/s", "60 Hz, 10-bit colour"]
+    },
+    {
+      "hash": "#step=7",
+      "name": "second-cable",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Two cables: DisplayPort for the picture, USB-C for the hub", "8 + 2 dithered", "none listed on these ports", "nothing"]
+    },
+    { "hash": "#anatomy", "name": "anatomy", "svg": true, "text": ["Overview", "Dell UltraSharp 49 Curved USB-C Hub Monitor · U4924DW", "Sources"] },
+    { "hash": "#components", "name": "components", "text": ["Categories", "USB-C Prioritization", "Where it lives"] },
+    { "hash": "#usecases", "name": "usecases", "text": ["Build sheet", "What you get"] },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["Four pairs, two ways", "One cable for everything"],
+      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+    },
+    {
+      "hash": "#tour/four-pairs-two-ways",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["Four pairs, two ways to spend them"],
+      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    }
+  ]
+}

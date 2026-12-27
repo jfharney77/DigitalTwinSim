@@ -32,6 +32,8 @@ from .models import (
     ScenarioInfo,
     ScheduleResponse,
     PowerResponse,
+    ThrashInput,
+    ThrashResponse,
     TopologyResponse,
     UseCase,
 )
@@ -42,6 +44,7 @@ from .scenarios import (
     SCENARIOS,
     simulate_non_preemptible,
 )
+from .thrash import thrash
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -165,6 +168,34 @@ def get_power(
     return PowerResponse(
         steps=power_steps(budget_pct, policy), power=power_model(budget_pct, policy)
     )
+
+
+@app.get("/api/thrash", response_model=ThrashResponse)
+def get_thrash(
+    level: int = Level,
+    period: int = Query(30, ge=10, le=240, description="Minutes between owner jobs."),
+    ownerMinutes: int = Query(10, ge=1, le=120),
+    checkpoint: int = Query(30, ge=1, le=240),
+    restart: int = Query(2, ge=0, le=30),
+    minRuntime: int = Query(0, ge=0, le=240),
+    grace: int = Query(0, ge=0, le=5, description="Minutes to save on exit; 0 is off."),
+) -> ThrashResponse:
+    """An owner that keeps coming back (TI-054): the sweep's day when its GPUs
+    are taken every ``period`` minutes. ``GET /api/schedule`` is unchanged."""
+    if ownerMinutes >= period:
+        raise HTTPException(status_code=422, detail="ownerMinutes must be less than period")
+    inputs = ThrashInput(
+        period=period, owner_minutes=ownerMinutes, checkpoint=checkpoint,
+        restart=restart, min_runtime=minRuntime, grace=grace,
+    )
+    return leveled(thrash(inputs), level)
+
+
+@app.post("/api/thrash", response_model=ThrashResponse)
+def post_thrash(inputs: ThrashInput, level: int = Level) -> ThrashResponse:
+    """The same answer from a body, so the hosted build can run any choice in
+    the browser."""
+    return leveled(thrash(inputs), level)
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])

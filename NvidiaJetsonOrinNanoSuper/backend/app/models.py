@@ -64,6 +64,11 @@ ModePhase = Literal[
     "attempt",   # a model larger than the pool is offered at 15 W
     "retry",     # the same model is offered again at 25 W
     "fallback",  # a model that fits is loaded and generates
+    # The fan-stops failure scenario's own phases.
+    "fan-stop",  # the fan stops; the heatsink is on its own
+    "climb",     # two minutes on, still at the row's full draw
+    "trip",      # the software-throttling trip point is reached
+    "retreat",   # the 15 W row, which the bare heatsink can carry
 ]
 
 
@@ -137,6 +142,153 @@ class PowerMode(CamelModel):
     memory_max_mhz: float = camel("memoryMaxMhz")
     # The map region that draws this row, when the map draws it.
     region_id: str | None = None
+    # The most tokens per second the row's memory clock allows the trace's
+    # model (``engine.token_ceiling``). Filled by ``engine.mode_table``.
+    ceiling_tok_s: float | None = camel("ceilingTokS", default=None)
+
+
+class RateRow(CamelModel):
+    """One column of the two-roof chart: a Super-table row."""
+
+    mode_id: str
+    name: str
+    gpu_max_mhz: float = camel("gpuMaxMhz")
+    memory_max_mhz: float = camel("memoryMaxMhz")
+    bandwidth_gb_s: float = camel("bandwidthGbS")
+    # The memory ceiling with the twin's weights, and with the smaller ones.
+    ceiling_tok_s: float = camel("ceilingTokS")
+    ceiling_small_tok_s: float = camel("ceilingSmallTokS")
+    # The straight line on the GPU clock (``engine.token_rate``).
+    gpu_line_tok_s: float = camel("gpuLineTokS")
+    # NVIDIA's published figure for the row, where there is one.
+    measured_tok_s: float | None = camel("measuredTokS", default=None)
+    # The competing estimate for a row with no figure: NVIDIA's figure for
+    # the row with the same memory clock.
+    memory_ruled_tok_s: float | None = camel("memoryRuledTokS", default=None)
+
+
+class RateRoof(CamelModel):
+    """The memory ceiling drawn against the GPU-clock line."""
+
+    weights_gb: float = camel("weightsGb")
+    smaller_weights_gb: float = camel("smallerWeightsGb")
+    rows: list[RateRow]
+    title: str
+    caption: str
+
+
+class DecodeConstant(CamelModel):
+    """One input of the decode-time model, with where it came from."""
+
+    value: float
+    unit: str
+    source: str
+    estimated: bool
+
+
+class DecodeModel(CamelModel):
+    """The inputs of ``decode.decode_time``: bytes read per token and the
+    two fitted amounts of work."""
+
+    weight_gb: DecodeConstant = camel("weightGb")
+    # Bytes read per token over the weights' size (1 / the achieved share
+    # of peak bandwidth).
+    bytes_scale: DecodeConstant = camel("bytesScale")
+    g_s_mhz: DecodeConstant = camel("gSMhz")
+    h_s_mhz: DecodeConstant = camel("hSMhz")
+    kv_bytes_per_ctx_token: DecodeConstant = camel("kvBytesPerCtxToken")
+
+
+class RateBreakdown(CamelModel):
+    """Where one token's time goes in a row, by the decode-time model."""
+
+    mode_id: str = camel("modeId")
+    name: str
+    memory_max_mhz: float = camel("memoryMaxMhz")
+    gpu_max_mhz: float = camel("gpuMaxMhz")
+    cpu_max_mhz: float = camel("cpuMaxMhz")
+    bandwidth_gb_s: float = camel("bandwidthGbS")
+    memory_ms: float = camel("memoryMs")
+    gpu_ms: float = camel("gpuMs")
+    cpu_ms: float = camel("cpuMs")
+    total_ms: float = camel("totalMs")
+    rate: float
+    # The lowest and highest rate over the fits that hold both published
+    # points within the limit.
+    rate_low: float = camel("rateLow")
+    rate_high: float = camel("rateHigh")
+    # NVIDIA's figure for the row, and the trace's straight line.
+    measured_tok_s: float | None = camel("measuredTokS", default=None)
+    gpu_line_tok_s: float | None = camel("gpuLineTokS", default=None)
+    # Illustrative module watts of the trace's generation step in this
+    # row, and the energy per token they give. None where the trace never
+    # generates in the row.
+    module_watts: float | None = camel("moduleWatts", default=None)
+    joules_per_token: float | None = camel("joulesPerToken", default=None)
+
+
+class GainSplit(CamelModel):
+    """A gain between two rows, split between the memory clock and the GPU
+    clock (two-factor Shapley shares of the log of the gain)."""
+
+    before_id: str = camel("beforeId")
+    after_id: str = camel("afterId")
+    gain: float
+    memory_share: float = camel("memoryShare")
+    gpu_share: float = camel("gpuShare")
+
+
+class ContextRow(CamelModel):
+    """Rates with a context of ``context`` tokens in the cache."""
+
+    context: int
+    bytes_gb: float = camel("bytesGb")
+    rates: dict[str, float]
+
+
+class DecodeFitRow(CamelModel):
+    """One fit: a bytes-per-token figure and what it implies."""
+
+    label: str
+    bytes_gb: float = camel("bytesGb")
+    g_s_mhz: float = camel("gSMhz")
+    h_s_mhz: float = camel("hSMhz")
+    residual_original: float = camel("residualOriginal")
+    residual_maxn: float = camel("residualMaxn")
+    rate_15w: float = camel("rate15w")
+    rate_25w: float = camel("rate25w")
+    ratio: float
+    # Whether both published points are held within the limit.
+    admitted: bool
+
+
+class DecodeReport(CamelModel):
+    """``GET /api/decode``: the decode-time model beside the trace's line."""
+
+    title: str
+    caption: str
+    # The sentence about the 1.37 GB the two published rates imply.
+    tension: str
+    model: DecodeModel
+    rows: list[RateBreakdown]
+    splits: list[GainSplit]
+    contexts: list[ContextRow]
+    fits: list[DecodeFitRow]
+    exact_fit_gb: float = camel("exactFitGb")
+    envelope_low_gb: float = camel("envelopeLowGb")
+    envelope_high_gb: float = camel("envelopeHighGb")
+    residual_limit: float = camel("residualLimit")
+    # The 25 W over 15 W ratio by this model and by the trace's line.
+    ratio_model: float = camel("ratioModel")
+    ratio_line: float = camel("ratioLine")
+    # Energy per token at 25 W over 15 W, less one, by each.
+    energy_premium_model: float = camel("energyPremiumModel")
+    energy_premium_line: float = camel("energyPremiumLine")
+    # The variant where memory and GPU time overlap.
+    overlapped_bytes_gb: float = camel("overlappedBytesGb")
+    overlapped_rate_25w: float = camel("overlappedRate25w")
+    overlapped_ratio: float = camel("overlappedRatio")
+    sources: list[SourceLink] = Field(default_factory=list)
 
 
 class ModeState(CamelModel):
@@ -224,6 +376,8 @@ class PowerModeResponse(CamelModel):
     intro: str = ""
     # Which scenario this trace is; "healthy" is the original session.
     scenario: str = "healthy"
+    # Memory ceiling against GPU-clock line, for the healthy session's model.
+    rate_roof: RateRoof | None = None
 
 
 class Scenario(CamelModel):

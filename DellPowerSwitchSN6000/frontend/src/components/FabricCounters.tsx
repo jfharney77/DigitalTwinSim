@@ -18,6 +18,13 @@ const PHASE_LABEL: Record<FabricPhase, string> = {
   drain: "port shut down on purpose",
   replace: "optic replaced, retraining",
   restored: "eight clean uplinks",
+  hang: "one NIC sending pause",
+  fill: "queue filling",
+  leafpause: "leaf pausing upstream",
+  spinepause: "spines pausing leaves",
+  stopped: "fabric stopped",
+  watchdog: "watchdog discarding",
+  isolated: "one port cut off",
 };
 
 const STATUS_LABEL: Record<LinkStatus, string> = {
@@ -63,6 +70,12 @@ function fecTail(hist: number[]): string {
   return `, histogram tail at bin ${tail} of 15`;
 }
 
+function sinceHangLabel(ms: number | null | undefined): string {
+  if (ms === null || ms === undefined) return "not yet";
+  if (ms < 1000) return `${ms} ms`;
+  return ms < 60_000 ? `${ms / 1000} s` : `${ms / 60_000} min`;
+}
+
 // "leaf-l2:spine-s1" -> "leaf 2 to spine 1"
 function linkName(id: string): string {
   return id
@@ -76,6 +89,7 @@ export function FabricCounters({
   stepIndex,
   stepCount,
   failing = false,
+  storm = false,
   baselineMs = 0,
   note = "",
 }: {
@@ -84,6 +98,8 @@ export function FabricCounters({
   // True on a failure scenario: the panel leads with that scenario's hero
   // number (all-reduce time) and adds the per-link rows.
   failing?: boolean;
+  // True on the pause storm: adds the paused-link rows.
+  storm?: boolean;
   // All-reduce time on the scenario's first, healthy step.
   baselineMs?: number;
   state: FabricState | null;
@@ -137,6 +153,38 @@ export function FabricCounters({
         <span>{pfcRowLabel(level)}</span>
         <span>{state ? `${state.pfcPausesPerSec} /s` : "0 /s"}</span>
       </div>
+      {storm && state && (
+        <>
+          <div className="stat">
+            <span>links reporting up</span>
+            <span>{state.linksUp} / 12</span>
+          </div>
+          <div className="stat">
+            <span>links held by pause</span>
+            <span className={state.pausedLinks?.length ? "stat-bad" : undefined}>
+              {state.pausedLinks?.length ?? 0} / 12
+            </span>
+          </div>
+          <div className="stat">
+            <span>racks caught by pause</span>
+            <span className={state.victimEndpoints?.length ? "stat-bad" : undefined}>
+              {state.victimEndpoints?.length ?? 0} / 4
+            </span>
+          </div>
+          <div className="stat">
+            <span>discarded by watchdog</span>
+            <span>{(state.watchdogDropped ?? 0).toLocaleString()}</span>
+          </div>
+          <div className="stat">
+            <span>port cut off</span>
+            <span>{state.isolatedPort ? "one, on leaf 2" : "none"}</span>
+          </div>
+          <div className="stat">
+            <span>since the hang</span>
+            <span>{sinceHangLabel(state.sinceHangMs)}</span>
+          </div>
+        </>
+      )}
       {failing && state && (
         <>
           <div className="stat">

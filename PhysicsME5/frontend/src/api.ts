@@ -1,5 +1,6 @@
 import { apiFetch } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
+import type { DriveModel, QueueDepthTable } from "./driveModel";
 import type {
   ArrayMap,
   ConfigPreset,
@@ -62,5 +63,19 @@ export async function simulate(scenario: Scenario): Promise<SimResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`simulate ${r.status}`);
+  return r.json();
+}
+
+// DCI-278: the drive positioning model and chunk reads on RAID 6.
+export async function fetchDriveModel(): Promise<DriveModel> {
+  const r = await apiFetch(url("/drive-model"));
+  if (!r.ok) throw new Error(`drive model ${r.status}`);
+  return r.json();
+}
+
+// Queue depth on a 7.2k drive (DCI-278).
+export async function fetchQueueDepth(): Promise<QueueDepthTable> {
+  const r = await apiFetch(url("/queue-depth"));
+  if (!r.ok) throw new Error(`queue depth ${r.status}`);
   return r.json();
 }

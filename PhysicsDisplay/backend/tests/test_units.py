@@ -24,6 +24,7 @@ _EVENT_VALUE = {
     "set-dimming": "1",
     "hub-plug": "W",
     "set-auto-brightness": "1",
+    "set-seat": "cm",
 }
 
 SPEC = TwinUnits(
@@ -31,8 +32,16 @@ SPEC = TwinUnits(
         "SimEvent.value": lambda ev: _EVENT_VALUE.get(ev.action),
         # ``kgco2`` carries no suffix the table knows: carbon per kWh.
         "Lifecycle.grid_kgco2_per_kwh": "kgCO2e/kWh",
+        # DCI-312: the seat is a length; ``_cm`` is not a suffix the table knows.
+        "DisplayConfig.seat_cm": "cm",
     },
-    module_units={"engine": {"DT": "s"}},
+    # DCI-397: the room's light stays a plain number (lux), as the sensor law
+    # reads it; the Lambertian 1/π carries the luminance it turns into.
+    # DCI-312: the seat in cm meets a width and a radius in mm through
+    # MM_PER_CM, so only pure ratios reach the trigonometry in viewing.py.
+    module_units={"engine": {"DT": "s", "NITS_PER_LUX": "cd/m^2",
+                             "MM_PER_CM": "mm/cm", "SEAT_MIN_CM": "cm",
+                             "SEAT_MAX_CM": "cm"}},
     # DCI-132: the sensor's range shift is in points of the brightness
     # slider, which this engine carries as a plain number (brightness_pct
     # is never a quantity here), so the shift is a plain number too.
@@ -45,8 +54,23 @@ SPEC = TwinUnits(
         "lifetime_kg": "kgCO2e",
         # Energy a year: on-hours and standby hours are per year.
         "annual_kwh": "kWh/year",
+        # TI-032: luminance.
+        "peak_nits": "cd/m^2",
+        # DCI-397: what the viewer sees.
+        "white_nits": "cd/m^2",
+        "reflected_nits": "cd/m^2",
+        "black_nits": "cd/m^2",
+        # DCI-312: where the viewer sits.
+        "seat_cm": "cm",
     },
-    unitless_fields={"lit_fraction", "zones_lit"},
+    unitless_fields={"lit_fraction", "zones_lit", "contrast_seen",
+                     "contrast_seen_low", "contrast_seen_high",
+                     "contrast_ordinary_ips",
+                     # DCI-312: angles in degrees and contrasts are pure
+                     # numbers; the shares are fractions of the width.
+                     "edge_angle_deg", "flat_edge_angle_deg", "edge_contrast",
+                     "flat_edge_contrast", "share_above_1500",
+                     "flat_share_above_1500"},
 )
 
 

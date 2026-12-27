@@ -1,0 +1,27 @@
+{
+ "banks": {
+  "fans-bottom": 140,
+  "fans-front": 220,
+  "fans-top": 120
+ },
+ "flippedOut": [
+  "fans-bottom",
+  "fans-top"
+ ],
+ "rearFanCfm": 55,
+ "ventK": 120.0,
+ "vents": {
+  "add-rear-fan": {
+   "rear-vent": 340,
+   "slot-vent": 85
+  },
+  "as-built": {
+   "rear-vent": 384,
+   "slot-vent": 96
+  },
+  "flipped": {
+   "rear-vent": 0,
+   "slot-vent": 0
+  }
+ }
+}

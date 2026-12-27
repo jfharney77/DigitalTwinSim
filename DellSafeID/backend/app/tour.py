@@ -1,6 +1,6 @@
 """The narrated tour of Dell SafeID with ControlVault — pure data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats that
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: ten beats that
 follow one fingerprint from enrolment to sign-in, then a compromised host and
 the ReVault firmware flaws, pin the trace at the moments that carry the
 story, and narrate each one. The frontend player owns the clock; nothing here
@@ -394,6 +394,56 @@ def build_tour(anatomy: SafeIdAnatomy) -> Tour:
             layer_reveal=_CHIP,
             trace_cursor=7,
             duration_ms=24_000,
+        ),
+        # DCI-290: the other half of the match. Figures are biometrics.py's:
+        # Microsoft's small-area limit (FAR under 0.002 %), the twin's assumed
+        # reader class and tries, and the four-digit PIN at the same tries.
+        TourStep(
+            id="yes-to-the-wrong-finger",
+            title="Yes to the wrong finger",
+            script=L(
+                novice=(
+                    "The chip keeps the template safe. How often it says yes "
+                    "to the wrong finger is a different question, and it is "
+                    "a policy choice. No fingerprint reader is perfect. "
+                    "Microsoft's rules for a small reader like this one "
+                    "allow at most 2 wrong yeses in 100,000 comparisons. "
+                    "Every finger a person enrols and every extra try "
+                    "Windows allows is another comparison a stranger gets. "
+                    "With two fingers and five tries, a stranger's chance is "
+                    "about 1 in 5,000. With all ten fingers and five tries "
+                    "it is about 1 in 1,000, which is twice as easy as "
+                    "guessing a four-digit PIN in five goes. The twin "
+                    "assumes the small reader and the five tries, because "
+                    "no page read for this twin states them. "
+                    "The Fingers and tries page lets you change them."
+                ),
+                standard=(
+                    "The chip keeps the template safe. How often it says yes "
+                    "to the wrong finger is a policy choice. Microsoft's "
+                    "Windows Hello requirements cap a small-area sensor's "
+                    "false accept rate below 0.002 % per comparison, and an "
+                    "impostor is compared against every enrolled finger on "
+                    "every try. Two fingers and five tries: about 1 in "
+                    "5,000. Ten fingers and five tries: about 1 in 1,000, "
+                    "twice the odds of a random four-digit PIN with the same "
+                    "five tries (1 in 2,000). The sensor class and the tries "
+                    "are the twin's assumptions; the limits are "
+                    "certification ceilings, not measurements of a Dell "
+                    "reader. The Fingers and tries page varies them."
+                ),
+                expert=(
+                    "Policy, not vault: small-area FAR < 0.002 %, m fingers "
+                    "x k tries. 2 x 5 about 1 in 5,000; 10 x 5 about 1 in "
+                    "1,000 against 1 in 2,000 for a 4-digit PIN. Class and k "
+                    "assumed."
+                ),
+            ),
+            camera=frame("host-os", "usb-link", "secure-processor", "cv-firmware"),
+            region_ids=["secure-processor", "cv-firmware", "host-os"],
+            layer_reveal=_CHIP,
+            trace_cursor=7,
+            duration_ms=28_000,
         ),
         TourStep(
             id="malware-reads-everything-it-can",

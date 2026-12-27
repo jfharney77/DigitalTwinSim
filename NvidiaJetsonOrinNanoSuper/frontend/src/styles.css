@@ -621,3 +621,43 @@ select:hover {
     display: none;
   }
 }
+
+/* The memory ceiling against the GPU-clock line (RateRoof.tsx). */
+.rate-roof {
+  margin-top: 18px;
+  max-width: 640px;
+}
+.rate-roof h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.rate-roof .roof-caption {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Where a token's time goes (DecodeSplit.tsx, DCI-343). */
+.decode-split {
+  margin-top: 22px;
+  max-width: 640px;
+}
+.decode-split h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.decode-split .decode-context {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 10px;
+  font-size: 12px;
+}
+.decode-split .decode-context input {
+  width: 100%;
+  max-width: 396px;
+  accent-color: var(--dell-blue);
+}
+.decode-split .decode-caption {
+  font-size: 12px;
+  line-height: 1.6;
+}

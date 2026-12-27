@@ -21,9 +21,12 @@ adds the qualification it leaves out: a different kind of node arrives as a
 pool, three at a minimum, and data reaches it by policy.
 
 ```
-backend/   app/{models,anatomy,engine,scenarios,catalog,usecases,leveling,tour,viz,main}.py + tests/
+backend/   app/{models,anatomy,engine,scenarios,catalog,usecases,leveling,tour,viz,heal,
+           move_plan,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{ClusterView,AnatomyPage,
-           CatalogPage,UseCasePage,ExpandControls,PoolCounters,LevelControl}.tsx
+           CatalogPage,UseCasePage,ExpandControls,PoolCounters,LevelControl,
+           HealCard,MovePlanner}.tsx
+           src/{stripeGlyphs,healGauge,movePlanStrip}.ts (pure; `npm test` runs test/)
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -49,6 +52,31 @@ target pool, selected and moved TB), node counts (cluster, provisioned,
 unprovisioned), `pools`, `namespaces`, `pathsChanged`, the capacity ledger
 `usedF600Tb + usedF910Tb = usedTb`, `usableTb` and `usedPercent`.
 
+## The heal line and the move planner
+
+Two questions the trace does not ask are answered on their own routes, so
+the trace and its golden are unchanged.
+
+- **Can a pool lose a node and heal?** (`GET /api/heal?scenario=&level=`,
+  `app/heal.py`, DCI-319.) At the twin's +2d:1n bound a pool of N nodes with
+  raw space R has R(N-2)/N usable after losing a node: the heal line,
+  (N-2)/(N-1) of usable space. The F600 pool's line is 122.88 TB, so the
+  trace starts 27.12 TB over it and the policy move is what brings the pool
+  under (12.88 TB under at 40 TB moved, 62.88 TB settled). The F910 pool's
+  line is 368.64 TB, 50%. The map draws each pool's fill under its bar with a
+  tick at the line; the telemetry panel and a card under the charts carry
+  the figures. The one-node scenario never gets under the line.
+- **When can the 90 TB move run?** (`GET /api/move-plan?start=&target=&level=`,
+  `app/move_plan.py`, page `#planner`, DCI-243.) A share-and-queue estimate:
+  the job takes a share of a 12 GB/s write-bound bottleneck, readers see
+  `ln(100) S / (1 - load - share)` at the 99th percentile, and each hour runs
+  the highest impact level that keeps a target. From 22:00 at 5 ms that is
+  MEDIUM all night, done at 04:56. Derivation, proof and deviations:
+  [`spec_move_schedule.md`](spec_move_schedule.md). An independent
+  implementation is `tools/f910_move_schedule.py`. The page offers start
+  hours 20, 22 and 0 and targets 4, 5 and 8 ms, which are the snapshots
+  `frontend/static.json` lists for the hosted build.
+
 ## Invariants (enforced in `backend/tests/`)
 
 - **Used bytes are conserved across the policy move** (both scenarios, every
@@ -72,6 +100,14 @@ unprovisioned), `pools`, `namespaces`, `pathsChanged`, the capacity ledger
   map before it joins.
 - **Prose quotes the state**: every figure the step text quotes is the one
   the state carries, and every step is authored at levels 1, 3 and 5.
+- **The heal line is the survivors' usable space** (`test_heal.py`): rebuilt
+  from the engine's own usable fraction, margin = line - data on every step
+  of both scenarios, the share rises with the node count, and the trace
+  gains no key.
+- **The planner never runs a level over the target** (`test_move_plan.py`,
+  seeded random profiles), greedy finishes no later than any admissible
+  schedule, more client load never shortens a plan, and every figure agrees
+  with `tools/f910_move_schedule.py`, including a simulated queue.
 - Shared trace invariants, determinism and engine purity (`twinkit.testing`).
 - Geometry (`test_anatomy.py`): the namespace bar is the only cluster region
   spanning both pools; each pool bar sits over its own nodes only; the policy
@@ -107,6 +143,21 @@ Sourced from Dell pages read for this build (quotes in `sources.json`):
   available, leaves no stubs; default protection +2d:1n.
 - **OneFS Operating System** (H04609.29): one file system; 3 to 252 nodes.
 
+Read on 2026-12-19 for the heal line and the planner:
+
+- **Storage Tiering with PowerScale SmartPools**: impact policies Low "10
+  percent or less", Medium "30 percent or less", High "maximum amount" of
+  Job Engine allocated resources; the SmartPools job defaults to 10 p.m.
+  "with a low impact policy"; Virtual Hot Spare defaults to one virtual
+  drive, with writes denied into the reserve.
+- **PowerScale OneFS Best Practices**: 15 to 20% free space for clusters of
+  3 to 7 nodes, because "a full smartfail of a node in smaller clusters may
+  require more than one node's worth of space"; FlexProtect alone runs in
+  degraded mode and other jobs pause; run SmartPools off-hours.
+- **High Availability and Data Protection with PowerScale**: OneFS "will
+  attempt to use an equivalent mirrored layout if there is an insufficient
+  stripe width"; three nodes per pool for the F910.
+
 Illustrative (labelled so in the UI):
 
 - The F600 nodes' drive count and size (8 x 7.68 TB). No page read states
@@ -124,14 +175,43 @@ The twin's own derivation:
   metadata mirrors, the virtual hot spare, reserve space and the narrower
   stripes small pools really get. 184.32 TB and 737.28 TB usable follow from
   it.
+- **The stripe and what one more node buys.** Each pool state carries one
+  stripe, 2N-2 data units and 2 parity (F600 pool 6+2, F910 pool 4+2), and
+  `nextNodeUsableTb`, the difference of two usable figures: 368.64 TB for the
+  F910 pool, a node's whole raw size. The map draws the stripe as two cells
+  under each node and, on `pool` and `tiered`, a dashed "+1 node" ghost. The
+  first use case tables three to six F910 nodes (1.50, 1.33, 1.25, 1.20 TB raw
+  per usable TB). All upper bounds, before metadata and reserve.
+- **Assumption: the stripe stops widening at 16+2, nine nodes**
+  (`MAX_WIDENING_NODES`). Past it the twin states no stripe and no next-node
+  figure. A search summary of the OneFS 7.2.1 administration guide gave 4+2 at
+  three nodes, 6+2 at four and a 16+2 ceiling; the guide itself did not load,
+  and no current Dell table was read. `usable_fraction` still returns (N-1)/N
+  above nine nodes, where it overstates; no pool in the twin has more than
+  four.
+- **Assumption: these pools run +2d:1n.** It is the default. Dell's
+  best-practices article says hybrid schemes suit dense all-flash nodes such
+  as the F910; what OneFS suggests for this pool was not found.
 - **The F600 and F910 as different compatibility classes.** Dell names the F900
   as the F910's only pool-compatible platform and says F600 clusters need a
   separate pool for the F710; no page read states an F600 and F910 rule
   directly. The twin treats "not named" as "not compatible" and says so.
 
+- **The heal line** R(N-2)/N. A best case: no metadata, no reserve. Dell's
+  default one-drive hot spare is not subtracted, because Dell describes it
+  as space re-protection uses. A three-node pool is left with two nodes,
+  where Dell says OneFS may mirror and gives no capacity, so the F910 pool's
+  50% may be too generous. The ten-node row is 88.9% by (N-2)/(N-1) and
+  90.0% if the stripe stops at 16+2.
+- **Every rate in the move planner**: 4 GB/s read per F600 node, 6 GB/s
+  write per F910 node, a 0.5 ms read, client load of 0.10, 0.30 and 0.45 by
+  time of day, HIGH as 0.6, a six-hour rebuild. Assumptions, listed on the
+  page. With a burstier read (hyperexponential, cv2 = 4) a 5 ms target is
+  met at no load, so "MEDIUM by night" holds only for exponential reads.
+
 Not published, or not found on the pages read: power and capacity of the
-F600 nodes as drawn; any condition on the F900 pairing; protection-overhead
-tables. The F910 spec sheet PDF (h15963) returned HTTP 403 and was not read.
+F600 nodes as drawn; any condition on the F900 pairing; a current
+protection-overhead table. The F910 spec sheet PDF (h15963) returned HTTP 403 and was not read.
 
 What the model leaves out: inline data reduction (on by default on all three
 platforms), metadata and spare space, the extra space a file takes while it

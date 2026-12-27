@@ -1,6 +1,8 @@
 import { getLevel } from "./level";
 import type {
+  BiometricsResponse,
   CatalogCategory,
+  RetireResponse,
   SignInResponse,
   SafeIdAnatomy,
   UseCase,
@@ -44,5 +46,20 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The actions go in the planner's own order, which the static build's
+// snapshots are named by (frontend/static.json).
+export async function fetchRetire(actions: string[]): Promise<RetireResponse> {
+  const q = actions.length ? `&actions=${actions.join(",")}` : "";
+  const r = await apiFetch(`${url("/retire")}${q}`);
+  if (!r.ok) throw new Error(`retire ${r.status}`);
+  return r.json();
+}
+
+export async function fetchBiometrics(): Promise<BiometricsResponse> {
+  const r = await apiFetch(url("/biometrics"));
+  if (!r.ok) throw new Error(`biometrics ${r.status}`);
   return r.json();
 }

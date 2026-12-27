@@ -1,0 +1,145 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "order",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-ch-line",
+        ".xr-builds",
+        ".xr-toggle"
+      ],
+      "text": [
+        "Telemetry",
+        "The build is picked",
+        "Four builds, two chassis",
+        "Open questions",
+        "4th Generation",
+        "parts running above their line"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#step=1",
+      "name": "step-1",
+      "svg": true,
+      "visible": [
+        ".xr-ceiling",
+        ".xr-cost"
+      ],
+      "text": [
+        "Ordered front-accessed: 50 °C here, 40 °C the other way, for good",
+        "10 °C"
+      ]
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [
+        ".xr-above",
+        ".xr-other-above"
+      ],
+      "text": [
+        "50 °C: the NVIDIA L4 at its line, nothing over"
+      ]
+    },
+    {
+      "hash": "#phase=filter",
+      "name": "phase-filter",
+      "svg": true,
+      "text": [
+        "The bezel filter asks to be changed"
+      ]
+    },
+    {
+      "hash": "#scenario=psu-fail&phase=psu-failed",
+      "name": "scenario-psu-fail",
+      "svg": true,
+      "visible": [
+        ".scenario-picker",
+        ".xr-supplies",
+        ".xr-ceiling-now",
+        ".xr-now",
+        "[data-failed='true']"
+      ],
+      "text": [
+        "PSU 2 fails: the server stays up, the line falls to 50 °C",
+        "the supply configuration (one supply)",
+        "Two supplies or one"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell PowerEdge XR5610 · 1U short-depth edge server",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Chassis",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A server for places that are not data centres"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/faces-one-way-for-good",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Which way it faces is decided on the order form"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

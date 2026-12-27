@@ -51,36 +51,33 @@ USE_CASES: list[UseCase] = [
             ),
             L(
                 standard=(
-                    "The Elite path deletes the window instead of arguing about "
-                    "it. A new PowerStore 5500 racks in below the existing "
-                    "array, joins its cluster live, and drains the volumes "
-                    "over the cluster network while clinicians keep charting. "
-                    "Cutover is a multipathing event no application notices. "
-                    "The old 5000T stays in the cluster as the snapshot-retention "
-                    "and test tier — a lighter job on hardware the hospital "
-                    "already owns and trusts. Off-site replication still goes to "
-                    "a separate cluster, as it must."
+                    "The Elite path deletes the window instead of arguing about it. A "
+                    "new PowerStore 5500 racks in below the existing array, joins its "
+                    "cluster live, and drains the volumes over the cluster network "
+                    "while clinicians keep charting. Each volume's hosts switch paths "
+                    "as that volume arrives, and no application notices. The old 5000T "
+                    "stays in the cluster as the snapshot-retention and test tier — a "
+                    "lighter job on hardware the hospital already owns and trusts. "
+                    "Off-site replication still goes to a separate cluster, as it must."
                 ),
                 novice=(
-                    "With the Elite there is no switch-over period to argue "
-                    "about. A new PowerStore 5500 is fitted into the rack below "
-                    "the existing system and joins its cluster while everything "
-                    "stays running. The volumes are moved across to it over the "
-                    "cluster network while doctors and nurses keep updating "
-                    "records. The moment of switching is handled by the computers "
-                    "changing which route they use to reach their data, and no "
-                    "application notices. The old 5000T stays in the cluster, "
-                    "holding older saved copies and serving tests. That is "
-                    "lighter work, on equipment the hospital already owns and "
-                    "trusts. Copies kept at another site still go to a separate "
-                    "cluster, as they have to."
+                    "With the Elite there is no switch-over period to argue about. A "
+                    "new PowerStore 5500 is fitted into the rack below the existing "
+                    "system and joins its cluster while everything stays running. The "
+                    "volumes are moved across to it over the cluster network while "
+                    "doctors and nurses keep updating records. As each volume arrives, "
+                    "the computers change which route they use to reach it, and no "
+                    "application notices. The old 5000T stays in the cluster, holding "
+                    "older saved copies and serving tests. That is lighter work, on "
+                    "equipment the hospital already owns and trusts. Copies kept at "
+                    "another site still go to a separate cluster, as they have to."
                 ),
                 expert=(
                     "A PowerStore 5500 racks in below, joins the cluster live and "
-                    "drains the volumes over the cluster network; cutover is a "
-                    "multipathing event. The 5000T stays as the "
-                    "snapshot-retention and test tier. Off-site replication still "
-                    "targets a separate cluster."
+                    "drains the volumes over the cluster network; each volume ends in "
+                    "its own path switch. The 5000T stays as the snapshot-retention "
+                    "and test tier. Off-site replication still targets a separate "
+                    "cluster."
                 ),
             ),
             L(
@@ -121,8 +118,8 @@ USE_CASES: list[UseCase] = [
             UseCaseItem(
                 category_id="modernization", option_id="mixed-gen-cluster", qty=1,
                 rationale=(
-                    "The whole point: join, rebalance and cut over with the "
-                    "EHR online throughout."
+                    "The whole point: join and move every volume with the EHR online "
+                    "throughout."
                 ),
             ),
             UseCaseItem(
@@ -155,7 +152,7 @@ USE_CASES: list[UseCase] = [
             ),
         ],
         outcomes=[
-            Stat(label="Cutover downtime", value="0 seconds"),
+            Stat(label="Migration downtime", value="0 seconds"),
             Stat(label="Reads", value="Up to 70% faster (Dell claim)"),
             Stat(label="Old array's fate", value="Snapshot & test tier"),
         ],

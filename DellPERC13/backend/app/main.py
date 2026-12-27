@@ -3,6 +3,8 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -10,7 +12,16 @@ from .anatomy import ANATOMY, WRITE_INTRO, WRITE_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import WRITE_KIB, energy_budget, policy_outcomes, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, ControllerAnatomy, UseCase, WriteResponse
+from .models import (
+    CatalogCategory,
+    ControllerAnatomy,
+    PackLifeResponse,
+    ScenarioInfo,
+    UseCase,
+    WriteResponse,
+)
+from .pack import PACK_LIFE
+from .scenarios import INTROS, SCENARIOS, scenario_infos, simulate_scenario
 from .tour import TOUR_RESPONSE
 from .viz import VIZ
 from .usecases import USE_CASES
@@ -27,7 +38,29 @@ def get_anatomy(level: int = Level) -> ControllerAnatomy:
 
 
 @app.get("/api/write", response_model=WriteResponse)
-def get_write(level: int = Level) -> WriteResponse:
+def get_write(level: int = Level, scenario: str | None = None) -> WriteResponse:
+    """The write trace. ``?scenario=<id>`` plays a failure instead (ids from
+    ``/api/scenarios``); the three-policy table belongs to the default trace,
+    so a scenario answers it empty."""
+    if scenario is not None:
+        if scenario not in SCENARIOS:
+            raise HTTPException(
+                status_code=404,
+                detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+            )
+        title, intro = INTROS[scenario]
+        return leveled(
+            WriteResponse(
+                trace=simulate_scenario(scenario),
+                viz=VIZ,
+                write_kib=WRITE_KIB,
+                energy=energy_budget(),
+                policies=[],
+                intro_title=title,
+                intro=intro,
+            ),
+            level,
+        )
     return leveled(
         WriteResponse(
             trace=simulate(),
@@ -40,6 +73,20 @@ def get_write(level: int = Level) -> WriteResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """What can go wrong after the save, and what each ending costs."""
+    return leveled_all(scenario_infos(), level)
+
+
+@app.get("/api/pack-life", response_model=PackLifeResponse)
+def get_pack_life(level: int = Level) -> PackLifeResponse:
+    """How long the energy pack keeps write-back on, by pack temperature and
+    charge policy (``app/pack.py``). Estimates throughout; the write trace
+    does not read it."""
+    return leveled(PACK_LIFE, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

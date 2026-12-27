@@ -31,18 +31,26 @@ binds does not depend on the node count: it depends on the node.
 The policy is a pure function too (``target_pool``): three rules tried in
 order, first match wins, evaluated only on the steps where the SmartPools
 job runs. A move changes ``file_pool`` and nothing else about the file.
+
+``simulate(access_time_tracking=False)`` is the ``atime-off`` scenario: the
+file is read every day and the cluster records none of it. OneFS ships with
+access time tracking off (Dell KB 000021583). That the recorded access time
+then stays at the day the file was created is this twin's assumption, not a
+documented behaviour (README.md, "The atime-off scenario").
 """
 
 from __future__ import annotations
 
 from .leveling import L
 from .models import (
+    AccessTimeState,
     Constant,
     FileState,
     Limiter,
     NodeKind,
     PolicyRule,
     Pool,
+    ScenarioInfo,
     SweepPool,
     SweepRow,
 )
@@ -317,6 +325,41 @@ _TIMELINE: tuple[tuple[str, int, int, int, bool, int], ...] = (
 )
 
 
+SCENARIO_ATIME_OFF = "atime-off"
+
+#: Reads of the file on every day of the ``atime-off`` scenario.
+BUSY_READS_PER_DAY = 12
+
+#: The same columns as ``_TIMELINE`` for the ``atime-off`` scenario: the file
+#: is read every day, so the true idle time is 0 throughout. The job runs
+#: nightly, so the access-time rule first matches on day ``COLD_DAYS``.
+_TIMELINE_ATIME_OFF: tuple[tuple[str, int, int, int, bool, int], ...] = tuple(
+    (phase, day, 0, BUSY_READS_PER_DAY, job_runs, dwell)
+    for phase, day, job_runs, dwell in (
+        ("ingest", 0, False, 2),
+        ("age-flash", 30, False, 3),
+        ("policy-h", 31, True, 2),
+        ("age-hybrid", COLD_DAYS - 1, False, 6),
+        ("policy-a", COLD_DAYS, True, 2),
+        ("recall", 400, False, 3),
+        ("steady", 401, True, 2),
+    )
+)
+
+
+# Sources for this scenario, and how far each goes (sources.json):
+#   tracking off by default, the settings:
+#     https://www.dell.com/support/kbdoc/en-us/000021583/isilon-onefs-how-to-enable-access-time-tracking-atime
+#   a third-party copy of Dell's 9.5 CLI guide, same default:
+#     https://theblackperl.com/images/powerscale/pdfs/onefs9500cliadmin.pdf
+#   one forum report of access time showing the modify time (not documentation):
+#     https://www.dell.com/community/Isilon/emcopy-access-time-not-getting-copied/td-p/7014751
+def recorded_days_since_access(age_days: int) -> int:
+    """With tracking off, days since the access time the cluster holds. The
+    ASSUMPTION of the ``atime-off`` scenario: the stamp stays at creation."""
+    return age_days
+
+
 def _n(value: float) -> str:
     return f"{value:,.0f}"
 
@@ -423,7 +466,11 @@ def _prose(phase: str, p: Pool, prev: Pool | None, secs: float) -> tuple[str, st
                 f"path, ready to read at {rate} megabytes a second if anyone asks. "
                 "Nobody does. The H710's processors are more than this file needs "
                 "now. This is the longest stretch in the file's story, and nothing "
-                "happens in it except time passing."
+                "happens in it except time passing. The six-month rule only works "
+                "if the cluster writes down each time a file is read. That "
+                "record is called access time tracking. OneFS leaves it off "
+                "until an administrator turns it on, and this cluster has it "
+                "turned on."
             ),
             standard=(
                 f"The file was last read on day 34. By day 214 it has gone "
@@ -431,11 +478,14 @@ def _prose(phase: str, p: Pool, prev: Pool | None, secs: float) -> tuple[str, st
                 "for. It is still on the H710 pool at the same path, with the same "
                 f"{rate} MB/s ceiling. Access time is one of the file attributes "
                 "Dell's SmartPools paper lists as a policy criterion; the "
-                f"{COLD_DAYS}-day threshold is this twin's own choice."
+                f"{COLD_DAYS}-day threshold is this twin's own choice. The rule "
+                "depends on access time tracking being on: OneFS has it off by "
+                "default, and this cluster has turned it on."
             ),
             expert=(
                 f"Day 214: {COLD_DAYS} days since last access, still on H710 at "
-                f"{rate} MB/s. Rule 2 (access time) now matches."
+                f"{rate} MB/s. Rule 2 (access time) now matches. Requires access "
+                "time tracking, off by default in OneFS and on here."
             ),
         )
     if phase == "policy-a":
@@ -528,8 +578,171 @@ def _prose(phase: str, p: Pool, prev: Pool | None, secs: float) -> tuple[str, st
     )
 
 
-def simulate() -> list[FileState]:
-    """One file's life: flash, H710, A310, read in place, and back."""
+def _prose_atime_off(
+    phase: str, p: Pool, prev: Pool | None, secs: float, tracked: Pool,
+) -> tuple[str, str]:
+    """Label and leveled description for one step of ``atime-off``. ``tracked``
+    is the pool the same rules would keep the file on with tracking on."""
+    rate, lim = _n(p.read_mbps), p.read_limiter
+    size = f"{FILE_SIZE_GB / 1000:g} TB"
+    n = BUSY_READS_PER_DAY
+    if phase == "ingest":
+        return "The same file is written; access time tracking is off", L(
+            novice=(
+                f"The same {size} file is written to the same cluster, at "
+                f"{FILE_PATH}, and lands in the flash pool. One setting is "
+                "different. Access time tracking is the cluster writing down when "
+                "each file was last read, and here it is off, which is how OneFS "
+                f"arrives. This file will be read {n} times every day. The file "
+                f"reads at {rate} megabytes a second, an illustrative figure."
+            ),
+            standard=(
+                f"An instrument writes the same {size} file at {FILE_PATH} to the "
+                "flash pool. Access time tracking is off, the OneFS default. The "
+                f"file will be read {n} times a day for the whole story. Read "
+                f"ceiling {rate} MB/s (illustrative). This model assumes the "
+                "recorded access time now stays at the day of creation."
+            ),
+            expert=(
+                f"{FILE_PATH} to flash, atime tracking off (default). {n} reads a "
+                f"day throughout. Ceiling {rate} MB/s. Assumed: recorded atime "
+                "stays at creation."
+            ),
+        )
+    if phase == "age-flash":
+        return "Thirty days on, read every day", L(
+            novice=(
+                f"A month goes by. The file has been read {n} times a day and it "
+                "still is. The cluster has written none of those reads down. As "
+                "far as its records show, nobody has opened the file since the "
+                f"day it was made. It still reads at {rate} megabytes a second."
+            ),
+            standard=(
+                f"Day 30: {n} reads a day, ceiling {rate} MB/s. True days since "
+                "the last read: 0. Recorded: 30, the file's age. Rule 1 has "
+                "expired, so the next job run will re-place the file."
+            ),
+            expert=(
+                f"Day 30: {rate} MB/s; true idle 0 d, recorded 30 d. Rule 1 "
+                "expired."
+            ),
+        )
+    if phase == "policy-h":
+        assert prev is not None
+        return "The job moves the file to the H710 pool, as expected", L(
+            novice=(
+                "The nightly job finds a file older than thirty days. Its records "
+                "say the last read was 31 days ago, which is not yet six months, "
+                "so it goes to the H710 pool. That is the right place for a busy "
+                f"file, reached on wrong information. It now reads at {rate} "
+                f"megabytes a second, limited by the disks, at the same path."
+            ),
+            standard=(
+                "Rule 3 places the file on the H710 pool. The result is right and "
+                "the input is not: the job sees 31 days since the last read, the "
+                f"truth is 0. Ceiling {_n(prev.read_mbps)} to {rate} MB/s, bound "
+                f"by the disks; path unchanged."
+            ),
+            expert=(
+                f"Rule 3 to H710, {rate} MB/s ({lim}-bound). Recorded idle 31 d, "
+                "true 0 d."
+            ),
+        )
+    if phase == "age-hybrid":
+        return "One day short of the cold rule", L(
+            novice=(
+                f"For months the file is read {n} times a day on the H710 pool, at "
+                f"{rate} megabytes a second. The cluster's record still says it "
+                "has not been touched since the day it was written, and that "
+                f"record is now {COLD_DAYS - 1} days old. The rule for cold files "
+                f"takes effect at {COLD_DAYS} days. Tomorrow it will."
+            ),
+            standard=(
+                f"Day {COLD_DAYS - 1}: {n} reads a day on H710 at {rate} MB/s. "
+                f"Recorded days since access {COLD_DAYS - 1}, true 0. Rule 2 "
+                f"matches at {COLD_DAYS}, and nothing on the cluster disagrees "
+                "with the record."
+            ),
+            expert=(
+                f"Day {COLD_DAYS - 1}: {rate} MB/s on H710; recorded idle "
+                f"{COLD_DAYS - 1} d, true 0 d."
+            ),
+        )
+    if phase == "policy-a":
+        assert prev is not None
+        return "The job moves a busy file to the A310 pool", L(
+            novice=(
+                f"The job runs on day {COLD_DAYS}. By its records the file has "
+                "not been read for six months, so the rule sends it to the A310 "
+                f"archive pool. In fact it was read {n} times today. It now reads "
+                f"at {rate} megabytes a second instead of {_n(prev.read_mbps)}, "
+                "and the limit is the processors, half the size of the H710's. "
+                "The rule did exactly what it says. It was told the wrong thing. "
+                "How a real cluster treats this rule with tracking off is an "
+                "assumption here: we found no Dell page that says."
+            ),
+            standard=(
+                f"Day {COLD_DAYS}: rule 2 matches on a recorded age of {COLD_DAYS} "
+                f"days, and the file goes to the A310 pool while it is read {n} "
+                f"times a day. Ceiling {_n(prev.read_mbps)} to {rate} MB/s, now "
+                "bound by the processors. Path unchanged. With tracking on, rule "
+                f"3 would have kept it on the H710 pool at {_n(tracked.read_mbps)} "
+                "MB/s. That the recorded time stays at creation is this model's "
+                "assumption."
+            ),
+            expert=(
+                f"Day {COLD_DAYS}: rule 2 on recorded atime; busy file to A310, "
+                f"{_n(prev.read_mbps)} to {rate} MB/s ({lim}-bound). Tracked: "
+                f"H710, {_n(tracked.read_mbps)}. Stale atime assumed."
+            ),
+        )
+    if phase == "recall":
+        return "Still read every day, still on the archive pool", L(
+            novice=(
+                f"More than a year on, people still open the file {n} times a "
+                "day. Each read works, at the same path, from the A310 pool, at "
+                f"{rate} megabytes a second. The whole {size} takes about "
+                f"{secs:.0f} seconds. No amount of reading brings it back, "
+                "because no read is written down."
+            ),
+            standard=(
+                f"Day 400: {n} reads a day served in place from A310 at {rate} "
+                f"MB/s, about {secs:.0f} seconds for the whole file. Recorded days "
+                "since access 400, true 0. Reading it changes neither."
+            ),
+            expert=(
+                f"Day 400: {rate} MB/s ({lim}-bound), recorded idle 400 d, true 0 d."
+            ),
+        )
+    return "The job runs again and leaves it on the A310 pool", L(
+        novice=(
+            "The job runs again, as it has every night. Its records say the file "
+            "has been cold for more than a year, so it stays on the A310 pool at "
+            f"{rate} megabytes a second. The file moved twice and its path never "
+            "changed. The fix is the setting: turn access time tracking on. It "
+            "records reads from then on, not the ones already missed, and it "
+            "costs some extra writing to the file's records."
+        ),
+        standard=(
+            "Every later run matches rule 2 again, so the file stays on A310 at "
+            f"{rate} MB/s. Two moves, zero path changes. The policy is unchanged "
+            "and right about what it was told. Turning access time tracking on "
+            "applies from then forward, at the price of extra metadata writes."
+        ),
+        expert=(
+            f"Job run: rule 2 again, stays on A310 at {rate} MB/s. Two moves, zero "
+            "path changes. Enabling atime is not retroactive."
+        ),
+    )
+
+
+def simulate(access_time_tracking: bool = True) -> list[FileState]:
+    """One file's life: flash, H710, A310, read in place, and back.
+
+    With ``access_time_tracking`` False it is the ``atime-off`` scenario: the
+    file is read daily, the policy is told the recorded idle time instead of
+    the true one, and each step is an :class:`AccessTimeState`."""
+    timeline = _TIMELINE if access_time_tracking else _TIMELINE_ATIME_OFF
     by_id = {p.id: p for p in pools()}
     cluster_raw = round(sum(p.raw_tb for p in by_id.values()), 2)
     file_tb = FILE_SIZE_GB / 1000
@@ -541,11 +754,14 @@ def simulate() -> list[FileState]:
     # separate system per tier, where the system is part of the address.
     path, cf_path = FILE_PATH, separate_system_path(current)
     path_changes = cf_path_changes = 0
-    for step, (phase, day, idle, reads, job_runs, dwell) in enumerate(_TIMELINE):
+    for step, (phase, day, idle, reads, job_runs, dwell) in enumerate(timeline):
         prev_pool = by_id[current]
         moved = False
+        # What the policy is told. It differs from the truth only when the
+        # cluster is not recording reads.
+        recorded = idle if access_time_tracking else recorded_days_since_access(day)
         if job_runs:
-            want = target_pool(day, idle)
+            want = target_pool(day, recorded)
             if want != current:
                 new_path = restripe(path, want)
                 path_changes += new_path != path
@@ -557,7 +773,12 @@ def simulate() -> list[FileState]:
                 moves += 1
         pool = by_id[current]
         secs = round(FILE_SIZE_GB * 1000 / pool.read_mbps, 1)
-        label, description = _prose(phase, pool, prev_pool if moved else None, secs)
+        moved_from = prev_pool if moved else None
+        if access_time_tracking:
+            label, description = _prose(phase, pool, moved_from, secs)
+        else:
+            tracked = by_id[target_pool(day, idle)]
+            label, description = _prose_atime_off(phase, pool, moved_from, secs, tracked)
         active = ["namespace", *_pool_regions(current)]
         if job_runs:
             active += ["policy", "interconnect"]
@@ -567,8 +788,12 @@ def simulate() -> list[FileState]:
             pid: round(_BASE_USED_TB[pid] + (file_tb if pid == current else 0.0), 2)
             for pid in POOL_IDS
         }
+        model, extra = FileState, {}
+        if not access_time_tracking:
+            model = AccessTimeState
+            extra = dict(recorded_days_since_access=recorded, true_days_since_access=idle)
         trace.append(
-            FileState(
+            model(
                 step=step,
                 phase=phase,
                 label=label,
@@ -596,6 +821,51 @@ def simulate() -> list[FileState]:
                 a310_used_tb=used["a310"],
                 used_tb=round(sum(used.values()), 2),
                 cluster_raw_tb=cluster_raw,
+                **extra,
             )
         )
     return trace
+
+
+def scenario_infos() -> list[ScenarioInfo]:
+    """The what-ifs of the trace, with their end states read off the runs."""
+    off = simulate(access_time_tracking=False)[-1]
+    by_id = {p.id: p for p in pools()}
+    tracked = by_id[target_pool(off.elapsed_days, off.true_days_since_access)]
+    return [
+        ScenarioInfo(
+            id=SCENARIO_ATIME_OFF,
+            title="Access time tracking is off, so a busy file looks cold",
+            summary=L(
+                novice=(
+                    f"The same file and the same rules, but the file is read "
+                    f"{BUSY_READS_PER_DAY} times every day and the cluster is not "
+                    "writing down when files are read. That is how OneFS arrives. "
+                    f"On day {COLD_DAYS} the six-month rule sends the busy file to "
+                    f"the archive pool, where it reads at {_n(off.read_mbps)} "
+                    f"megabytes a second instead of {_n(tracked.read_mbps)}. That "
+                    "the cluster's record stays at the day the file was made is an "
+                    "assumption of this twin, not something Dell states. Speeds "
+                    "are illustrative."
+                ),
+                standard=(
+                    f"The same file and policy, read {BUSY_READS_PER_DAY} times a "
+                    "day on a cluster with access time tracking off, the OneFS "
+                    f"default. Rule 2 moves it to the A310 pool on day {COLD_DAYS}: "
+                    f"{_n(off.read_mbps)} MB/s where it should have had "
+                    f"{_n(tracked.read_mbps)}. Assumption, not from Dell: with "
+                    "tracking off the recorded access time stays at creation. "
+                    "Rates are illustrative."
+                ),
+                expert=(
+                    f"atime off, {BUSY_READS_PER_DAY} reads/day: A310 on day "
+                    f"{COLD_DAYS}, {_n(off.read_mbps)} vs {_n(tracked.read_mbps)} "
+                    "MB/s. Stale-at-creation atime is assumed."
+                ),
+            ),
+            final_pool=off.file_pool,
+            final_read_mbps=off.read_mbps,
+            tracking_on_pool=tracked.id,
+            tracking_on_read_mbps=tracked.read_mbps,
+        )
+    ]

@@ -165,6 +165,97 @@ class PlacementResponse(CamelModel):
     intro: str = ""
 
 
+# --- sub-NUMA clustering (DCI-219) ----------------------------------------
+
+
+class SncState(CamelModel):
+    """One step of the trace under one sub-NUMA clustering mode."""
+
+    step: int
+    phase: PlacementPhase
+    # NUMA nodes described to the operating system: the domain count once
+    # the firmware has described the machine, 0 before.
+    numa_nodes: int = Field(ge=0)
+    # Each domain's share of the database, GB, domain 1 first; empty until
+    # the workload is placed.
+    domain_used_gb: list[int]
+    memory_accesses_m: int = Field(ge=0)
+    # Still the hero counter, and still zero: there is one socket.
+    cross_socket_accesses_m: int = Field(ge=0)
+    # Accesses whose thread and page sit in different domains of the one
+    # socket; null with SNC off, where there is only one domain.
+    cross_domain_accesses_m: int | None = None
+    cross_domain_percent: float | None = None
+    # Mean access latency as a multiple of a near-domain access, with SNC in
+    # this mode and with SNC off on the same split of the die. Both 0 while
+    # nothing runs; both null with SNC off.
+    mean_latency_multiple: float | None = None
+    snc_off_latency_multiple: float | None = None
+
+
+class SncWhatIf(CamelModel):
+    """The latency at every slider position, so the browser does no sums."""
+
+    far_ratio_percents: list[int]
+    migrated_percents: list[int]
+    # [far ratio][migrated share], SNC on.
+    mean_latency: list[list[float]]
+    # [far ratio], SNC off on the same split.
+    snc_off_latency: list[float]
+    # [migrated share]: the percent of accesses that cross a domain.
+    cross_domain_percent: list[float]
+
+
+class SncMode(CamelModel):
+    id: Literal["off", "snc2", "snc4"]
+    label: str
+    domains: int = Field(ge=1)
+    cores_per_domain: int
+    channels_per_domain: int
+    memory_per_domain_gb: int
+    threads_per_domain: int
+    bandwidth_per_domain_gbs: float
+    total_bandwidth_gbs: float
+    # The migrated share at which SNC on and off tie, (k - 1) / k, percent.
+    break_even_percent: float | None = None
+    capacity_warning: str = ""
+    trace: list[SncState]
+    what_if: SncWhatIf | None = None
+
+
+class SncResponse(CamelModel):
+    modes: list[SncMode]
+    far_ratio_percent: int
+    migrated_percent: int
+    note: str
+
+
+# --- what the zero is worth (TI-115) -----------------------------------------
+
+
+class YardstickPreset(CamelModel):
+    id: str
+    label: str
+    # An estimate of the fraction of accesses going to shared data.
+    shared_percent: int = Field(ge=0, le=100)
+    summary: str
+
+
+class YardstickResponse(CamelModel):
+    """Cross-socket share at every slider position, so the browser does no
+    sums. Both grids are indexed [migrated share][shared share]."""
+
+    shared_percents: list[int]
+    migrated_percents: list[int]
+    one_socket_percent: list[list[float]]
+    two_socket_percent: list[list[float]]
+    default_shared_percent: int
+    default_migrated_percent: int
+    presets: list[YardstickPreset]
+    pinning: str
+    note: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str
@@ -198,3 +289,91 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- bandwidth per core and loaded latency (DCI-385) ------------------------
+
+
+class BandwidthMachine(CamelModel):
+    """One machine's memory bus beside the trace's workload."""
+
+    id: Literal["r9810", "r770"]
+    label: str
+    # "announced" for the R9810 (Dell: available in 2027), "shipping" for
+    # the R770. The page prints it.
+    status: Literal["announced", "shipping"]
+    sockets: int = Field(ge=1)
+    channels: int = Field(ge=1)
+    mts: int = Field(ge=1)
+    cores: int = Field(ge=1)
+    # channels x 8 bytes x MT/s: the bus's peak, not a measurement.
+    peak_gbs: float
+    per_core_gbs: float
+    # The estimated sustained ceiling, eta x peak.
+    sustained_gbs: float
+    # The trace's workload against that ceiling, and its estimated latency.
+    utilisation: float
+    loaded_latency_ns: float
+    # Every core running a thread at the trace's access rate.
+    all_cores_demand_gbs: float
+    all_cores_utilisation: float
+    all_cores_latency_ns: float
+
+
+class BandwidthPoint(CamelModel):
+    utilisation_percent: int = Field(ge=0, lt=100)
+    latency_ns: float
+
+
+class BandwidthSaturation(CamelModel):
+    """What it would take to load the R9810's memory to the target."""
+
+    target_percent: int
+    demand_gbs: float
+    # Threads needed at the trace's access rate, against the cores there are.
+    threads_needed: int
+    cores: int
+    reachable: bool
+    # Accesses per core per second (millions) on every core to reach the
+    # target, and to reach the sustained ceiling itself.
+    accesses_per_core_m_to_target: float
+    accesses_per_core_m_to_ceiling: float
+    # The first of those as a multiple of the trace's access rate.
+    rate_multiple: float
+
+
+class BandwidthStep(CamelModel):
+    """The trace's own access count read as traffic, step by step."""
+
+    step: int
+    memory_demand_gbs: float
+    memory_utilisation: float
+
+
+class BandwidthSum(CamelModel):
+    label: str
+    expression: str
+    value: str
+
+
+class BandwidthResponse(CamelModel):
+    machines: list[BandwidthMachine]
+    threads: int
+    accesses_per_thread_m: int
+    line_bytes: int
+    demand_gbs: float
+    # The three estimates, shown beside every result they produce.
+    eta_percent: int
+    idle_latency_ns: int
+    service_ns: int
+    curve: list[BandwidthPoint]
+    saturation: BandwidthSaturation
+    steps: list[BandwidthStep]
+    # The R9810's peak over the 256 cores Intel described at Hot Chips.
+    family_cores: int
+    family_per_core_gbs: float
+    sums: list[BandwidthSum]
+    verdict: str
+    note: str
+    demand_note: str
+    module_note: str

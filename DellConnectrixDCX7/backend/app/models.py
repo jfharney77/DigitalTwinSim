@@ -194,6 +194,121 @@ class Zone(CamelModel):
     members: list[str]
 
 
+class ZoningZone(CamelModel):
+    """A planned zone (TI-056). ``principal`` is set for a peer zone only."""
+
+    name: str
+    members: list[str]
+    principal: str | None = None
+
+
+class ZoningPairs(CamelModel):
+    """Unordered port pairs that may talk, split by what the two ends are."""
+
+    total: int
+    host_target: int
+    host_host: int
+    target_target: int
+
+
+class ZoningRow(CamelModel):
+    style: str
+    name: str
+    zone_count: int
+    allowed_pairs: int
+    host_host_pairs: int
+    host_port: str
+    host_flap_recipients: int
+    target_port: str
+    target_flap_recipients: int
+
+
+class ZoningPlanResponse(CamelModel):
+    style: str
+    name: str
+    hosts: int
+    targets: int
+    zone_count: int
+    first_zone: ZoningZone
+    pairs: ZoningPairs
+    # port -> the other ports notified when it changes state.
+    recipients: dict[str, list[str]]
+    # Whether the trace's refused probe (h3 to s1) would be permitted.
+    probe_allowed: bool
+    explanation: str
+    notes: list[str]
+    comparison: list[ZoningRow]
+
+
+class RscnLoad(CamelModel):
+    """One zoning style's control-plane load on the scaled fabric (DCI-324)."""
+
+    style: str
+    name: str
+    zones: int
+    # Notifications sent while every port logs in, one after another.
+    rscn_boot: int
+    # Name-server directory entries returned to the ports that then ask.
+    entries_boot: int
+    # Name-server queries: one per notification, one per port that logs in.
+    queries_boot: int
+    # Notifications when one host link goes down and comes back.
+    rscn_per_bounce: int
+    # The same for the array port with the most hosts.
+    rscn_per_array_bounce: int
+    # queries_boot at the model's estimated query rate.
+    drain_seconds: float
+
+
+class RscnModel(CamelModel):
+    """The boot storm and the link bounce under every style. Served only by
+    ``GET /api/rscn``; the trace is not involved."""
+
+    hosts: int
+    array_ports: int
+    targets_per_host: int
+    ports: int
+    chassis_ports: int
+    # An estimate: no Fabric OS figure was found.
+    ns_queries_per_sec: float
+    ns_queries_per_sec_is_estimate: bool = True
+    rows: list[RscnLoad]
+    lead: str
+    notes: list[str]
+
+
+class DeviceRung(CamelModel):
+    """How far one device has got up the login ladder (DCI-321)."""
+
+    device: str
+    kind: Literal["host", "storage"]
+    # 0 none, 1 address (FLOGI), 2 registered, 3 zoned, 4 session (hosts only).
+    rung: int = Field(ge=0, le=4)
+    # Illustrative 24-bit address, "DD AA PP" in hex, once rung >= 1.
+    fcid: str | None = None
+    # What the name server told a host: visible_targets(device), once zoned.
+    sees: list[str] = Field(default_factory=list)
+    # Targets this device aimed at and was refused, from the probe on.
+    refused: list[str] = Field(default_factory=list)
+    # Sessions open: a host's port logins, or the hosts logged in to a target.
+    sessions: int = Field(default=0, ge=0)
+
+
+class RungStep(CamelModel):
+    phase: FabricPhase
+    devices: list[DeviceRung]
+
+
+class RungsResponse(CamelModel):
+    """Per-device login state for every phase of the trace. Served only by
+    ``GET /api/rungs``, so ``GET /api/fabric`` is unchanged."""
+
+    rung_names: list[str]
+    phases: list[RungStep]
+    # The addresses are an illustration; this says so.
+    address_note: str
+
+
 class FabricResponse(CamelModel):
     trace: list[FabricState]
     zones: list[Zone]

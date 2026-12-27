@@ -16,12 +16,20 @@ its kind sits on; nothing is ever routed to air because no region of the
 map can carry it. Wattages, flows and timings are illustrative, chosen to
 land at Dell's "more than 300 kW" rack figure; favor a correct mental model
 over measured numbers (project scope guardrail).
+
+That ledger is drawn around the compute trays. A second one, drawn around the
+whole rack, is in ``room.py``: the power shelves' conversion loss, the
+busbar's resistance and the warm outer surfaces do put some heat into the
+room, and each step carries that as a range (``room_watts_low`` to
+``room_watts_high``) beside ``facility_watts``. It changes nothing above:
+``air_watts`` is the trays' and stays zero.
 """
 
 from __future__ import annotations
 
 from twinkit import fluids
 
+from . import room
 from .anatomy import BOARDS, BOARDS_PER_RACK, GPUS_PER_BOARD, board_regions
 from .leveling import L
 from .models import PowerOnState
@@ -57,19 +65,22 @@ NVLINKS = _per_board("nvlink")
 NICS = _per_board("nic")
 
 
-def heat_ledger(per_board: dict[str, int]) -> tuple[int, int, int]:
+def heat_ledger(
+    per_board: dict[str, int], boards: int = BOARDS_PER_RACK
+) -> tuple[int, int, int]:
     """(it_watts, liquid_watts, air_watts) for one rack.
 
     ``per_board`` is one NVL4 board's electrical budget by component. The
-    electrical load is that budget times the rack's 36 boards. Heat is routed
+    electrical load is that budget times the boards drawing it (the rack's 36,
+    or 35 with one board out in ``scenarios.py``). Heat is routed
     by where each component sits: every heat-producing kind sits on its
     board's cold-plate branch (pinned in tests/test_anatomy.py), so all of
     it goes to liquid. The air term is the heat of components with no
     branch under them, and there are none."""
     on_branch = {"standby", "cpu", "gpu", "nic"}
-    it = sum(per_board.values()) * BOARDS_PER_RACK
-    liquid = sum(w for k, w in per_board.items() if k in on_branch) * BOARDS_PER_RACK
-    air = sum(w for k, w in per_board.items() if k not in on_branch) * BOARDS_PER_RACK
+    it = sum(per_board.values()) * boards
+    liquid = sum(w for k, w in per_board.items() if k in on_branch) * boards
+    air = sum(w for k, w in per_board.items() if k not in on_branch) * boards
     return it, liquid, air
 
 
@@ -79,6 +90,27 @@ def coolant_rise_c(it_watts: int, flow_lpm: int) -> float:
         return 0.0
     m_dot = flow_lpm / 60.0 * COOLANT_DENSITY_KG_PER_L
     return round(it_watts / (m_dot * COOLANT_CP_J_PER_KG_K), 1)
+
+
+def room_fields(
+    it_watts: int, flow_lpm: int, rise_c: float, shelf_cooling: str = "unknown"
+) -> dict[str, int]:
+    """The rack-boundary figures one step carries, in whole watts.
+
+    ``shelf_cooling`` is "air", "liquid" or "unknown". Dell has not published
+    which, so the default is "unknown" and the range spans both. The surface
+    term is computed at the step's own ``coolant_rise_c`` and is not taken
+    back out of it: at full load it is under 0.4 % of the heat in the coolant
+    and does not move the rise's one decimal (spec_room.md, Lemma 4)."""
+    ledger = room.room_ledger(
+        it_watts, flow_lpm, rise_c,
+        shelf=room.DEFAULT_SHELF._replace(cooling=shelf_cooling),
+    )
+    return {
+        "room_watts_low": round(ledger.room_watts_low),
+        "room_watts_high": round(ledger.room_watts_high),
+        "facility_watts": round(ledger.facility_watts),
+    }
 
 
 def _state(
@@ -94,8 +126,10 @@ def _state(
     cost: int = 1,
     fused: bool = False,
     fabric: bool = False,
+    boards: int = BOARDS_PER_RACK,
 ) -> PowerOnState:
-    it, liquid, air = heat_ledger(per_board)
+    it, liquid, air = heat_ledger(per_board, boards)
+    rise = coolant_rise_c(it, flow_lpm)
     return PowerOnState(
         step=step,
         phase=phase,
@@ -107,9 +141,10 @@ def _state(
         air_watts=air,
         fans_installed=0,
         flow_lpm=flow_lpm,
-        coolant_rise_c=coolant_rise_c(it, flow_lpm),
+        coolant_rise_c=rise,
+        **room_fields(it, flow_lpm, rise),
         gpus_in_domain=GPUS_PER_BOARD if fused else 0,
-        domains_fused=BOARDS_PER_RACK if fused else 0,
+        domains_fused=boards if fused else 0,
         fabric_up=fabric,
         elapsed_seconds=elapsed,
         cycle_cost=cost,
@@ -130,8 +165,24 @@ _EVERYTHING_BUT_PLANT = (
 )
 
 
-def simulate() -> list[PowerOnState]:
-    """The rack's journey from dry and dark to steady full load, as pure data."""
+def simulate(shelf_cooling: str = "unknown") -> list[PowerOnState]:
+    """The rack's journey from dry and dark to steady full load, as pure data.
+
+    ``shelf_cooling`` says how the power shelves are cooled, which only the
+    room figures read: "unknown" (the default, and what is published) gives
+    the range across both answers, "air" and "liquid" narrow it."""
+    if shelf_cooling not in room.SHELF_COOLING:
+        raise ValueError(f"unknown shelf cooling {shelf_cooling!r}")
+    trace = _bring_up()
+    if shelf_cooling == "unknown":
+        return trace
+    return [
+        s.model_copy(update=room_fields(s.it_watts, s.flow_lpm, s.coolant_rise_c, shelf_cooling))
+        for s in trace
+    ]
+
+
+def _bring_up() -> list[PowerOnState]:
     return [
         _state(
             step=0,

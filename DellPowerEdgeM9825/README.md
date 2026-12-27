@@ -151,6 +151,37 @@ opened 2026-12-10). The table is not extrapolated outside 10 to 120 °C.
 - `python3 tools/fluid_audit.py --check` fails if a density or specific heat
   is typed into a backend again.
 
+## A partly used rack (TI-078)
+
+`GET /api/packing?busy=0.5` (and `POST /api/packing`, which the slider on the
+bring-up page uses) compares three placements of the same work: spread over
+every node, packed with the rest booted and idle, and packed with the rest off.
+A booted, idle rack draws 51,120 W, 47.3 % of its 108,000 W full load. At half
+load the first two draw 79,560 W and the third 55,080 W. Packing fills whole
+nodes and leaves at most one partly busy, so the three always do the same work.
+Restore time is the trace's own, shelves on to network up (15 minutes).
+
+Two assumptions: node power is linear between idle and full load, which real
+hardware is not; and an emptied sled can be powered off and on by software.
+Dell's [iDRAC Redfish scripts](https://raw.githubusercontent.com/dell/iDRAC-Redfish-Scripting/master/Redfish%20Python/GetSetPowerStateREDFISH.py)
+change a PowerEdge server's power state (opened 2026-12-12 through a summary);
+nothing read confirms it for the M9825. Every wattage is this twin's estimate
+(`backend/app/packing.py`).
+
+## Margins (DCI-204)
+
+`GET /api/margins` and the panel on the bring-up page report all three limits
+`cores_supported` takes the least of, and the air path it does not count. At
+the twin's settings slots bind (72 nodes); the shelves would cover 88 (22.2 %
+to spare) and the coolant 86 (20.6 %). Coolant binds first as the processors
+draw more (above 663 W a socket; power at 716 W) or below 99.5 L/min. The air
+row uses Dell's enclosed rear door, up to 80 kW as ITPro reported it, and is
+not counted: Dell has not said an M9825 rack carries that door. The engine
+re-holds a reserve shelf after a failure, so its rule strands 3,072 cores on
+the first lost shelf; spending the reserve keeps all 72 nodes until a second
+is lost. The panel shows both. Shelf rating is Dell's; node watts and coolant
+are this twin's estimates (`backend/app/margins.py`).
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

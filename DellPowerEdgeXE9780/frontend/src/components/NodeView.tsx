@@ -34,6 +34,29 @@ const BANK_COLOR = KIND_STYLE.power.text;
 const BANK_EDGE = KIND_STYLE.power.stroke;
 const HATCH_COLOR = KIND_STYLE.slot.text;
 const PORTS = 8; // the lanes go solid when every on-board port is up
+const DOWN_COLOR = "#a9b1bf"; // a road that is down
+const DETOUR_COLOR = "#f2b84b";
+
+// The corners of a detour: [gpu, switches, other gpu, its SuperNIC, its port].
+// It runs along the two GPUs' rows and crosses between them inside the switch
+// block, so it does not cut across other parts.
+function detourPoints(regions: (NodeRegion | undefined)[]): [number, number][] | null {
+  const [from, sw, to, nic, port] = regions;
+  if (!from || !sw || !to || !nic || !port) return null;
+  const mid = (r: NodeRegion): [number, number] => [r.x + r.w / 2, r.y + r.h / 2];
+  const y0 = mid(from)[1] + 0.9;
+  // The other GPU's share of the road starts in the switches and ends on its
+  // SuperNIC's row, so seven detours stay seven lines.
+  const y1 = nic.y + nic.h - 0.4;
+  const x = sw.x + sw.w / 2;
+  return [
+    [from.x + from.w, y0],
+    [x, y0],
+    [x, y1],
+    [nic.x + nic.w / 2, y1],
+    [port.x + port.w / 2, y1],
+  ];
+}
 
 export function NodeView({
   anatomy,
@@ -91,8 +114,15 @@ export function NodeView({
 
   // The trace layers. Everything is read from `state` and the anatomy.
   const stepActive = new Set(state?.activeRegions ?? []);
-  const roads = state ? lanes(anatomy, stepActive) : [];
-  const lanesSolid = !!state && state.gpuFabricPortsUp >= PORTS;
+  // A scenario step names the road that is down and the roads taken instead.
+  const dead = new Set(state?.deadRegions ?? []);
+  const detours = state?.detourPaths ?? [];
+  const deadGpu = (from: string) =>
+    anatomy.links.some((l) => l.kind === "fabric" && l.a === from && dead.has(l.b));
+  const roads = state
+    ? lanes(anatomy, stepActive).filter((lane) => !deadGpu(lane.gpu))
+    : [];
+  const lanesSolid = !!state && (state.gpuFabricPortsUp >= PORTS || dead.size > 0);
   const slots = anatomy.regions.filter((r) => r.kind === "slot");
   const ports = anatomy.regions.filter((r) => r.kind === "fabricport");
   // The trace's fan percent covers the CPU fans too, so only GPU fan banks
@@ -177,6 +207,7 @@ export function NodeView({
           const look = regionLook?.(l.a);
           const live = l.kind === "nvlink" ? !!nvlinkLive : !!fabricLive;
           const color = l.kind === "nvlink" ? "#5a9ad6" : "var(--accent)";
+          const down = l.kind === "fabric" && dead.has(l.b);
           return (
             <line
               key={l.id}
@@ -184,10 +215,11 @@ export function NodeView({
               y1={ry(a) + a.h / 2}
               x2={rx(b) + b.w / 2}
               y2={ry(b) + b.h / 2}
-              stroke={live ? color : "#3a4a5e"}
-              strokeOpacity={live ? 0.8 : 0.45}
-              strokeWidth={live ? 0.34 : 0.18}
-              strokeDasharray={live ? undefined : "0.8 0.8"}
+              className={down ? "board-link link-down" : undefined}
+              stroke={down ? DOWN_COLOR : live ? color : "#3a4a5e"}
+              strokeOpacity={down ? 0.9 : live ? 0.8 : 0.45}
+              strokeWidth={down ? 0.5 : live ? 0.34 : 0.18}
+              strokeDasharray={down || live ? undefined : "0.8 0.8"}
               style={look ? { opacity: look.opacity } : undefined}
             />
           );
@@ -206,7 +238,10 @@ export function NodeView({
         const showLabel = !!r.label && r.h > 3.4 && hSize >= 1.05;
         const showVLabel = !showLabel && !!r.label && r.w >= 3 && vSize >= 1.05;
         const fontSize = hSize;
-        const stroke = isSel
+        const isDown = dead.has(r.id);
+        const stroke = isDown
+          ? DOWN_COLOR
+          : isSel
           ? "var(--accent)"
           : isActive
             ? "var(--accent)"
@@ -215,7 +250,9 @@ export function NodeView({
           <g
             key={r.id}
             {...a11yMap.region(r.id)}
-            className={isActive ? "an-region region-active" : "an-region"}
+            className={
+              isDown ? "an-region region-down" : isActive ? "an-region region-active" : "an-region"
+            }
             onClick={(e) => {
               e.stopPropagation();
               onSelect?.(isSel ? null : r.id);
@@ -237,9 +274,10 @@ export function NodeView({
               width={r.w}
               height={r.h}
               rx={0.8}
-              fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
+              fill={isDown ? "#2a2f37" : isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
               stroke={stroke}
-              strokeWidth={isSel || isActive ? 0.5 : 0.25}
+              strokeWidth={isSel || isActive || isDown ? 0.5 : 0.25}
+              strokeDasharray={isDown ? "1 0.6" : undefined}
             />
             {showVLabel && (
               <text
@@ -259,7 +297,7 @@ export function NodeView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + (r.h < 6 ? r.h / 2 + fontSize * 0.35 : 2.6)}
                 textAnchor="middle"
-                fill={isSel || isActive ? "var(--accent)" : style.text}
+                fill={isDown ? DOWN_COLOR : isSel || isActive ? "var(--accent)" : style.text}
                 fontSize={fontSize}
                 letterSpacing={0.12}
               >
@@ -269,6 +307,27 @@ export function NodeView({
           </g>
         );
       })}
+      {detours.length > 0 && (
+        // Over NVLink: out of the dead port's GPU, down the switch block to
+        // the other GPU's row, then out along that GPU's own road.
+        <g className="detours" pointerEvents="none">
+          {detours.map((path) => {
+            const points = detourPoints(path.map((id) => byId.get(id)));
+            if (!points) return null;
+            return (
+              <polyline
+                key={path.join(">")}
+                className="detour-path"
+                points={points.map(([x, y]) => `${x + MARGIN},${y + MARGIN}`).join(" ")}
+                fill="none"
+                stroke={DETOUR_COLOR}
+                strokeWidth={0.45}
+                strokeDasharray="1.2 0.8"
+              />
+            );
+          })}
+        </g>
+      )}
       {state && lanesSolid && slots.length > 0 && (
         // From the step the ports come up, the host's card slots are marked:
         // every lane is complete and none of them touches a slot.

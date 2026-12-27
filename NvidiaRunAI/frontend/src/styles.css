@@ -683,3 +683,18 @@ select:hover {
 .power-clock-bar { display: block; height: 6px; background: var(--sm-edge); border-radius: 3px; overflow: hidden; }
 .power-clock-bar i { display: block; height: 100%; background: var(--accent); }
 .power-clock-value { opacity: 1; }
+
+/* TI-054: an owner that keeps coming back */
+.thrash { margin-top: 18px; }
+.thrash h2 { font-size: 16px; margin: 0 0 8px; }
+.thrash p { font-size: 13px; line-height: 1.5; }
+.thrash-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 8px 0; }
+.thrash-inputs select { display: block; width: 100%; margin-top: 4px; }
+.thrash-strip { display: block; width: 100%; height: 28px; margin-top: 10px; }
+.thrash-axis { display: flex; justify-content: space-between; font-size: 11px; }
+.thrash .thrash-legend { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; margin: 6px 0; font-size: 12px; }
+.thrash-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; }
+.thrash-curves { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.thrash-curves figure { margin: 0; }
+.thrash-curves figcaption { font-size: 12px; margin-bottom: 4px; }
+.thrash-curve { display: block; width: 100%; height: 72px; }

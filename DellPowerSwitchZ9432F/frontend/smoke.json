@@ -1,0 +1,241 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "optics",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-charts",
+        ".tw-hero-counter",
+        ".cage-strip",
+        ".budget-card",
+        ".power-band",
+        ".builds-table",
+        ".ceiling-table",
+        ".forwarding-table"
+      ],
+      "text": [
+        "Telemetry",
+        "A 1U 400 GbE spine with air set I/O to PSU, dark",
+        "Other builds",
+        "Every port at its ceiling",
+        "4 x 20 + 28 x 15",
+        "about 924 W",
+        "900 W typical",
+        "1,404 W maximum",
+        "quoted, not re-read",
+        "162.5 Mpps",
+        "about 288-byte frames",
+        "Optics refused"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=optics",
+      "name": "phase-optics",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cage-high",
+        ".cage-fits",
+        ".optics-badge",
+        ".air-intake",
+        ".air-exhaust"
+      ],
+      "text": [
+        "32 optics checked against the airflow: four at 20 W fit, 500 W in all",
+        "500 W of optics powered · 0 refused",
+        "intake: air comes in here"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=fanfault",
+      "name": "phase-fanfault",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".module-out"
+      ],
+      "text": [
+        "One fan fails, and six are enough",
+        "stopped",
+        "6 of 7"
+      ]
+    },
+    {
+      "hash": "#phase=psufault",
+      "name": "phase-psufault",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".module-out",
+        ".cage-link"
+      ],
+      "text": [
+        "One supply is pulled on 200 to 240 V: the other carries the switch",
+        "pulled",
+        "1 of 2, no spare"
+      ]
+    },
+    {
+      "hash": "#scenario=reverse-airflow&phase=optics",
+      "name": "scenario-reverse",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-panel",
+        ".cage-rejected",
+        ".cage-confirm"
+      ],
+      "text": [
+        "Reverse airflow refuses all 4 optics at 20 W: 420 W on 28 ports",
+        "420 W of optics powered · 4 refused · 28 to confirm",
+        "PSU to I/O (reverse)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=fifth-20w-optic&phase=optics",
+      "name": "scenario-fifth",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cage-rejected",
+        ".cage-high"
+      ],
+      "text": [
+        "The fifth 20 W optic is refused: 485 W on 31 ports",
+        "485 W of optics powered · 1 refused",
+        "the fifth, in port 5, is refused"
+      ]
+    },
+    {
+      "hash": "#scenario=low-line&phase=psufault",
+      "name": "scenario-low-line",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cage-dark"
+      ],
+      "text": [
+        "One supply is pulled on 100 to 127 V: the switch goes dark",
+        "no power: every optic is off",
+        "0 of 32"
+      ]
+    },
+    {
+      "hash": "#scenario=second-fan-fault&phase=fanfault",
+      "name": "scenario-second-fan",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".module-out"
+      ],
+      "text": [
+        "A second fan fails: five of seven is outside Dell's 6+1",
+        "5 of 7, outside 6+1"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".open-questions"
+      ],
+      "text": [
+        "Overview",
+        "PowerSwitch Z9432F-ON · one 1U spine, lid off",
+        "Open question: the reverse-airflow threshold",
+        "Open question: which four ports take 20 W",
+        "Open question: how 5.2 Bpps is counted",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "visible": [
+        ".builds-table"
+      ],
+      "text": [
+        "Categories",
+        "The builds side by side",
+        "Airflow direction",
+        "Optics, by power class",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "In 1U, the air's direction decides which optics fit",
+        "One rack unit, 32 ports"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/airflow-picks-the-optics",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "32 optics checked against the airflow: four at 20 W fit, 500 W in all",
+        "The air's direction picks the optics"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/a-spare-supply-on-high-line",
+      "name": "tour-supply",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A spare supply, on 200 to 240 volts"
+      ]
+    }
+  ]
+}

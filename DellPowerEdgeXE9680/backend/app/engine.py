@@ -25,6 +25,13 @@ from __future__ import annotations
 from .leveling import L
 from .models import PowerOnState
 
+#: NVLink bandwidth per GPU on the H100/H200 board, GB/s, both directions.
+NVLINK_GBPS_BIDIR = 900
+#: The same on the B200 board (NVLink 5, "1.8 TB/s").
+NVLINK_GBPS_BIDIR_B200 = 1800
+#: Line rate of each scale-out NIC, gigabits per second, one direction.
+NIC_GBITS = 400
+
 # The eight SXM sockets on the HGX baseboard, and the eight scale-out NICs
 # that pair with them one-to-one (anatomy.py draws both sets).
 GPUS = ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8"]
@@ -118,9 +125,11 @@ def simulate() -> list[PowerOnState]:
                     "one: it checks what hardware is present, watches "
                     "temperatures, and decides when the main processors may "
                     "start. Six supplies where an ordinary server has two is "
-                    "the first hint of what this box is: together they can "
-                    "deliver about eleven kilowatts, roughly what four homes "
-                    "draw at once."
+                    "the first hint of what this box is: it draws about eleven "
+                    "kilowatts when working flat out (an example figure), "
+                    "roughly what four homes draw at once. One spare supply is "
+                    "easy to afford. Losing three at once, as when one of two "
+                    "power lines fails, leaves too little for full speed."
                 ),
                 plain=(
                     "The six rear PSUs energize and put out standby power, and "
@@ -128,9 +137,11 @@ def simulate() -> list[PowerOnState]:
                     "controller, a small always-on computer that supervises the "
                     "big one — boots, inventories the hardware, and starts "
                     "watching temperatures. Six supplies instead of a normal "
-                    "server's two is the tell: together they can feed on the "
-                    "order of eleven kilowatts, most of it destined for the "
-                    "GPU tray."
+                    "server's two is the tell: the box draws on the order of "
+                    "eleven kilowatts, most of it destined for the GPU tray. "
+                    "Six 2,800 W supplies are rated for 16.8 kW together, but "
+                    "three of them only 8.4 kW, so losing one of two power "
+                    "feeds means the server has to draw less."
                 ),
                 standard=(
                     "The six power supplies at the rear energize and present "
@@ -140,19 +151,24 @@ def simulate() -> list[PowerOnState]:
                     "whole twin about it) boots, inventories the hardware, "
                     "and begins watching thermals. Nothing else is on yet. "
                     "Six PSUs where an ordinary PowerEdge carries two is the "
-                    "first tell of what this chassis is: together they can "
-                    "feed on the order of 11 kW, and nearly all of it is "
-                    "spoken for by the GPU tray."
+                    "first tell of what this chassis is: it draws on the "
+                    "order of 11 kW (illustrative), and nearly all of the "
+                    "growth ahead is the GPU tray. The six are rated for "
+                    "16.8 kW, but three give only 8.4 kW, so the server "
+                    "cannot lose a whole feed and keep drawing 11."
                 ),
                 technical=(
-                    "PSU bank (six supplies, N+N-capable) energizes; iDRAC "
-                    "boots on standby, inventories, starts thermal watch. No "
-                    "compute silicon on. The PSU count is sized for ~11 kW "
-                    "sustained, dominated by the HGX tray."
+                    "PSU bank (six 2,800 W supplies) energizes; iDRAC boots on "
+                    "standby, inventories, starts thermal watch. No compute "
+                    "silicon on. Sustained draw ~11 kW (illustrative), "
+                    "dominated by the HGX tray. Dell lists 5+1, or a 3+3 mode "
+                    "with reduced GPU performance once two or more supplies "
+                    "fail: 3 × 2,800 = 8.4 kW."
                 ),
                 expert=(
                     "PSUs up, iDRAC on standby, inventory + thermal watch. "
-                    "~11 kW envelope, HGX-dominated."
+                    "~11 kW against 8.4 kW on three supplies; 5+1, or 3+3 "
+                    "reduced."
                 ),
             ),
             active_regions=["psu-bank", "idrac"],
@@ -311,7 +327,7 @@ def simulate() -> list[PowerOnState]:
                 plain=(
                     "The NVSwitch chips on the baseboard stitch the eight "
                     "GPUs into one NVLink domain — every GPU can read and "
-                    "write every other's HBM at 900 GB/s (the H100/H200 "
+                    f"write every other's HBM at {NVLINK_GBPS_BIDIR} GB/s (the H100/H200 "
                     "figure; Blackwell boards double it), an order of "
                     "magnitude past PCIe, so software addresses something "
                     "close to one large accelerator. The counter snaps 0 → 8 "
@@ -328,7 +344,7 @@ def simulate() -> list[PowerOnState]:
                     "generation earlier on Hopper boards — stitch "
                     "the eight GPUs into a single NVLink domain: every GPU "
                     "can now read and write every other's HBM directly at "
-                    "900 GB/s on H100 and H200 boards (1.8 TB/s on "
+                    f"{NVLINK_GBPS_BIDIR} GB/s on H100 and H200 boards (1.8 TB/s on "
                     "Blackwell), roughly an order of magnitude beyond PCIe, "
                     "and software addresses something close to one large "
                     "accelerator with 640 GB to 1.4 TB of pooled memory, "
@@ -343,7 +359,7 @@ def simulate() -> list[PowerOnState]:
                 ),
                 technical=(
                     "NVSwitch complex fuses 8× SXM into one NVLink domain: "
-                    "900 GB/s per GPU peer-to-peer HBM access on H100/H200 "
+                    f"{NVLINK_GBPS_BIDIR} GB/s per GPU peer-to-peer HBM access on H100/H200 "
                     "(1.8 TB/s on B200), pooled memory 640 GB / 1.1 TB / "
                     "1.4 TB by baseboard. Atomic — "
                     "gpusInDomain ∈ {0, 8}, asserted; and 8 is a hard "
@@ -351,7 +367,7 @@ def simulate() -> list[PowerOnState]:
                     "training: the fuse is fast because it is small."
                 ),
                 expert=(
-                    "NVSwitch fuse: 8-GPU domain, 900 GB/s/GPU P2P HBM "
+                    f"NVSwitch fuse: 8-GPU domain, {NVLINK_GBPS_BIDIR} GB/s/GPU P2P HBM "
                     "(H100/H200). "
                     "gpusInDomain ∈ {0, 8}; 8 is the ceiling. Board traces, "
                     "not cables — fast because small."
@@ -376,7 +392,7 @@ def simulate() -> list[PowerOnState]:
                     "Now the box reaches outward. Eight network cards, "
                     "called NICs — one for each graphics chip, which is a "
                     "striking design choice — set up their links to the "
-                    "network switch at the top of the rack, each at 400 "
+                    f"network switch at the top of the rack, each at {NIC_GBITS} "
                     "gigabits per second. That setting-up is what 'training' "
                     "a link means: the two ends test the cable and agree on "
                     "a speed. The network they join is called the fabric, "
@@ -403,30 +419,30 @@ def simulate() -> list[PowerOnState]:
                     "terabits in all."
                 ),
                 plain=(
-                    "The box reaches outward: eight 400 GbE NICs — one per "
+                    f"The box reaches outward: eight {NIC_GBITS} GbE NICs — one per "
                     "GPU, the pairing that defines this class of machine — "
-                    "train their 400 GbE links to the leaf switch, and the "
+                    f"train their {NIC_GBITS} GbE links to the leaf switch, and the "
                     "NICs-on-the-fabric counter climbs to eight. Each GPU gets a "
                     "private on-ramp to the data-center fabric (RDMA "
                     "traffic bypasses the host CPU entirely), so all-to-all "
                     "training traffic never queues behind a shared port. "
-                    "Watch the units: NVLink's 900 GB/s (H100/H200) is bytes, both "
-                    "directions added; 400 Gb/s is bits, about 50 GB/s each "
+                    f"Watch the units: NVLink's {NVLINK_GBPS_BIDIR} GB/s (H100/H200) is bytes, both "
+                    f"directions added; {NIC_GBITS} Gb/s is bits, about 50 GB/s each "
                     "way and 100 GB/s both ways. Past the wall a GPU has "
                     "roughly one ninth of what it has inside. The trace "
                     "shows this step after the fuse to draw that hierarchy; "
                     "on real hardware the NIC links and the NVLink fuse do "
                     "not wait on each other. "
                     "This is the step the SN6000 fabric twin receives: "
-                    "8 × 400 GbE is 3.2 Tb/s of GPU networking per server "
+                    f"8 × {NIC_GBITS} GbE is 3.2 Tb/s of GPU networking per server "
                     "(~3.6 Tb/s was reported at Colossus, counting a ninth "
                     "host link)."
                 ),
                 standard=(
-                    "Now the box reaches outward. Eight 400 GbE NICs — "
+                    f"Now the box reaches outward. Eight {NIC_GBITS} GbE NICs — "
                     "ConnectX-7 adapters or BlueField-3 SuperNICs, "
                     "one dedicated to each GPU, the design choice that "
-                    "defines this class of machine — train their 400 GbE "
+                    f"defines this class of machine — train their {NIC_GBITS} GbE "
                     "links against the leaf switch at the top of the rack, "
                     "and the NICs-on-the-fabric counter climbs to eight. "
                     "One NIC per "
@@ -440,8 +456,8 @@ def simulate() -> list[PowerOnState]:
                     "chassis, and from here outward it rides Ethernet — "
                     "3.2 Tb/s of it per server for the GPUs. Mind the unit "
                     "change, because it is what crossing the wall costs. "
-                    "NVLink's 900 GB/s (H100 and H200 boards) is gigabytes, summed over both "
-                    "directions; 400 Gb/s is gigabits, about 50 GB/s each "
+                    f"NVLink's {NVLINK_GBPS_BIDIR} GB/s (H100 and H200 boards) is gigabytes, summed over both "
+                    f"directions; {NIC_GBITS} Gb/s is gigabits, about 50 GB/s each "
                     "way, 100 GB/s counted the way NVLink counts. Past the "
                     "wall each GPU has roughly one ninth of the bandwidth "
                     "it has inside (one eighteenth on a Blackwell board), "
@@ -453,26 +469,26 @@ def simulate() -> list[PowerOnState]:
                     "loads their drivers, often before the NVLink domain "
                     "is configured. (The roughly "
                     "3.6 Tb/s reported from xAI's Colossus counts a ninth "
-                    "400 GbE link for the host, on the Supermicro servers "
+                    f"{NIC_GBITS} GbE link for the host, on the Supermicro servers "
                     "that were toured.)"
                 ),
                 technical=(
-                    "8× 400 GbE NICs (ConnectX-7 / BlueField-3) link-train to the leaf — one "
+                    f"8× {NIC_GBITS} GbE NICs (ConnectX-7 / BlueField-3) link-train to the leaf — one "
                     "per GPU, so per-accelerator RDMA never shares a port. "
                     "NICs on the fabric 0 → 8; 3.2 Tb/s of GPU networking per server "
                     "onto the scale-out fabric (Spectrum-X at Colossus, "
                     "reported ~3.6 Tb/s with the host's ninth link). GPU-to-GPU past the "
-                    "chassis wall is GPUDirect RDMA from here on: 400 Gb/s "
+                    f"chassis wall is GPUDirect RDMA from here on: {NIC_GBITS} Gb/s "
                     "is ~50 GB/s per direction (100 GB/s bidirectional) "
-                    "against NVLink4's 900 GB/s bidirectional, about 9:1. "
+                    f"against NVLink4's {NVLINK_GBPS_BIDIR} GB/s bidirectional, about 9:1. "
                     "Fuse-then-fabric is the trace's ordering, not a gate — "
                     "real NIC links train at driver load, independent of "
                     "the NVSwitch fabric manager."
                 ),
                 expert=(
-                    "8× 400 GbE train, 1:1 NIC:GPU, 3.2 Tb/s/server. "
+                    f"8× {NIC_GBITS} GbE train, 1:1 NIC:GPU, 3.2 Tb/s/server. "
                     "Past the wall it's GPUDirect RDMA on the scale-out "
-                    "fabric: 100 GB/s bidir vs 900 in-box (H100/H200), ~9:1. Step "
+                    f"fabric: 100 GB/s bidir vs {NVLINK_GBPS_BIDIR} in-box (H100/H200), ~9:1. Step "
                     "order is illustrative, not a gate."
                 ),
             ),

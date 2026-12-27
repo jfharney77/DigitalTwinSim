@@ -1,4 +1,9 @@
+import type { MonitorId, MonitorInfo } from "../types";
+
 export function DeskControls({
+  monitor,
+  monitors,
+  onMonitor,
   speed,
   running,
   done,
@@ -9,6 +14,9 @@ export function DeskControls({
   onStep,
   onReset,
 }: {
+  monitor: MonitorId;
+  monitors: MonitorInfo[];
+  onMonitor: (id: MonitorId) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -22,6 +30,20 @@ export function DeskControls({
   return (
     <div className="an-panel">
       <h2>Playback</h2>
+      {monitors.length > 0 && (
+        <div className="btnrow monitor-chips" role="group" aria-label="Monitor">
+          {monitors.map((m) => (
+            <button
+              key={m.id}
+              className={m.id === monitor ? "active" : ""}
+              aria-pressed={m.id === monitor}
+              onClick={() => onMonitor(m.id)}
+            >
+              {m.short}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="btnrow tw-controls-bar">
         {running ? (
           <button className="primary" onClick={onPause}>
@@ -52,8 +74,10 @@ export function DeskControls({
       <div className="mini" style={{ marginTop: 8 }}>
         The desk is a fixed trace computed by the backend; Run only plays
         it back. Step walks one moment at a time. Playback lingers longest
-        where a person at the desk would actually wait: the four-way split,
-        while every computer re-detects its share of the panel.
+        where a person at the desk would actually wait:{" "}
+        {monitor === "u3225qe"
+          ? "the split, while both computers re-detect their share of the panel."
+          : "the four-way split, while every computer re-detects its share of the panel."}
       </div>
     </div>
   );

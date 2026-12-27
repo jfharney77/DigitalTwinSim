@@ -1,0 +1,151 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "burst",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".stream-panel",
+        ".tw-controls-bar",
+        ".lanes"
+      ],
+      "text": [
+        "The slot gives 12 V, and nothing at DRAM voltage",
+        "Your stream",
+        "Both subchannels carry the same number of lines"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=two-at-once",
+      "name": "phase-two-at-once",
+      "svg": true,
+      "visible": [
+        ".in-flight",
+        ".delivered",
+        ".beside"
+      ],
+      "text": [
+        "Subchannel B fetches another line in the same 2.857 ns",
+        "44.8 GB/s"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=ddr4",
+      "name": "scenario-ddr4",
+      "svg": true,
+      "visible": [
+        ".generation",
+        ".phase"
+      ],
+      "text": [
+        "The same cache line on DDR4",
+        "DDR4-3200"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=one-sided&step=1",
+      "name": "scenario-one-sided",
+      "svg": true,
+      "visible": [
+        ".delivered"
+      ],
+      "text": [
+        "Subchannel B waits: 22.4 GB/s, half the peak"
+      ]
+    },
+    {
+      "hash": "#stream=5600/1024/100",
+      "name": "stream-one-sided",
+      "svg": true,
+      "visible": [
+        ".stream-panel",
+        ".lanes",
+        ".lane-busy"
+      ],
+      "text": [
+        "Every line maps to one subchannel",
+        "22.4 of 44.8 GB/s (50%)",
+        "One 64-bit bus at 5600 MT/s: 44.8 GB/s. A DDR4-3200 RDIMM: 25.6 GB/s."
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "JEDEC standard module \u00b7 288-pin registered DIMM",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Speed bin",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get",
+        "Try this stream"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One server memory module"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/one-module-two-channels",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "One module, two channels"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

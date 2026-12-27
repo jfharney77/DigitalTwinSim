@@ -10,6 +10,8 @@ import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
+import app.drift  # noqa: F401  (the hand-fix scenario's prose)
+import app.mapnotes  # noqa: F401  (the map's reading marks, DCI-351)
 from app.anatomy import ANATOMY
 from app.engine import INTENT_INFO, simulate
 from app.leveling import (

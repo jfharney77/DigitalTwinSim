@@ -1,0 +1,243 @@
+{
+ "twin": "DellPowerEdgeXE9680",
+ "product": "Dell PowerEdge XE9680",
+ "anatomy": "xe9680",
+ "date": "2026-12-23",
+ "provider": "cerebras",
+ "model": "qwen-3.8-27b",
+ "tokens": {
+  "input": 6605,
+  "output": 9103
+ },
+ "cost_usd": null,
+ "photo": {
+  "url": "https://www.storagereview.com/wp-content/uploads/2023/05/StorageReview-Dell-PowerEdge-XE9680-DW-5.jpg",
+  "page": "https://www.storagereview.com/review/dell-poweredge-xe9680-review-my-favorite-server-ever-tested",
+  "source": "page",
+  "licence_class": "reference",
+  "licence": null,
+  "licence_family": null,
+  "author": null,
+  "commons": null,
+  "sha256": "f6c6ee6ece5d866c1701c37de2700f3d34a9decbb5d18955d6d5e7546203cae7",
+  "width": 1500,
+  "height": 1121,
+  "judgement": {
+   "is_product": true,
+   "view": "angled",
+   "shows_internals": true,
+   "quality": "good",
+   "reason": "The unit bears the Dell logo on the honeycomb front grille and a model label reading 'XE9680' at the bottom right, identifying it as a Dell PowerEdge XE9680. The photo is taken from the front at a slight angle, with the left side panel also visible. The front access door/bezel is removed, exposing the internal front bays, drive caddies, and PCIe/riser slots, so internal components are visible. The image is sharp and well lit."
+  }
+ },
+ "region_ids": [
+  "nvme-bay",
+  "fan-bank-a",
+  "fan-bank-b",
+  "gpu-g1",
+  "gpu-g2",
+  "gpu-g3",
+  "gpu-g4",
+  "gpu-g5",
+  "gpu-g6",
+  "gpu-g7",
+  "gpu-g8",
+  "nvswitch",
+  "host-cpus",
+  "idrac",
+  "psu-bank",
+  "nic-g1",
+  "nic-g2",
+  "nic-g3",
+  "nic-g4",
+  "nic-g5",
+  "nic-g6",
+  "nic-g7",
+  "nic-g8"
+ ],
+ "unassessed": [],
+ "unknown_ids": [],
+ "result": {
+  "photo_shows_product": true,
+  "photo_view": "front",
+  "map_relation": "logical_diagram",
+  "regions": [
+   {
+    "id": "nvme-bay",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "No 2.5\"/E3.S drive faceplates are visible at the front; the lower front bay instead holds the NIC cage modules, so the NVMe drives/bay are not visible in this config (unpopulated or hidden behind the grille)."
+   },
+   {
+    "id": "fan-bank-a",
+    "verdict": "match",
+    "photo_location": "upper front, behind the honeycomb grille",
+    "note": "The front honeycomb 'X' grille (with the DELL emblem) is the intake cover for the front fan wall; the individual counter-rotating fans sit behind it and are not resolvable, but the region as a whole is present at the front."
+   },
+   {
+    "id": "fan-bank-b",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The second/redundant fan bank (rear or other half) is not visible from this front view; only one grille face is shown."
+   },
+   {
+    "id": "gpu-g1",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "SXM GPUs and their heatsinks are internal to the closed chassis; the dark finned structure on the tabletop behind the unit is a separate display piece, not this chassis's GPUs."
+   },
+   {
+    "id": "gpu-g2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal to the closed chassis; not visible from the front."
+   },
+   {
+    "id": "gpu-g3",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal to the closed chassis; not visible from the front."
+   },
+   {
+    "id": "gpu-g4",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal to the closed chassis; not visible from the front."
+   },
+   {
+    "id": "gpu-g5",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal to the closed chassis; not visible from the front."
+   },
+   {
+    "id": "gpu-g6",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal to the closed chassis; not visible from the front."
+   },
+   {
+    "id": "gpu-g7",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal to the closed chassis; not visible from the front."
+   },
+   {
+    "id": "gpu-g8",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal to the closed chassis; not visible from the front."
+   },
+   {
+    "id": "nvswitch",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "NVSwitch silicon is on the internal HGX baseboard and cannot be seen through the closed front."
+   },
+   {
+    "id": "host-cpus",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The two Xeons and DIMM riser are internal and not visible from the front."
+   },
+   {
+    "id": "idrac",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The iDRAC front port is visible on the right edge, but the BMC board region itself is internal and not visible."
+   },
+   {
+    "id": "psu-bank",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The six-PSU bank is at the rear and not visible from this front view; no PSU cages are seen."
+   },
+   {
+    "id": "nic-g1",
+    "verdict": "match",
+    "photo_location": "lower front open bay, leftmost dual-cage module",
+    "note": "One of the eight scale-out NIC cage modules is visible in the open lower bay; total count (4 modules x 2 cages = 8) matches the map."
+   },
+   {
+    "id": "nic-g2",
+    "verdict": "match",
+    "photo_location": "lower front open bay, leftmost dual-cage module",
+    "note": "Visible as part of the same dual-cage NIC module in the lower bay; count consistent."
+   },
+   {
+    "id": "nic-g3",
+    "verdict": "match",
+    "photo_location": "lower front open bay, second dual-cage module",
+    "note": "Visible in the lower bay; consistent with the 8-NIC complement."
+   },
+   {
+    "id": "nic-g4",
+    "verdict": "match",
+    "photo_location": "lower front open bay, second dual-cage module",
+    "note": "Visible in the lower bay; count consistent."
+   },
+   {
+    "id": "nic-g5",
+    "verdict": "match",
+    "photo_location": "lower front open bay, third dual-cage module",
+    "note": "Visible in the lower bay; count consistent."
+   },
+   {
+    "id": "nic-g6",
+    "verdict": "match",
+    "photo_location": "lower front open bay, third dual-cage module",
+    "note": "Visible in the lower bay; count consistent."
+   },
+   {
+    "id": "nic-g7",
+    "verdict": "match",
+    "photo_location": "lower front open bay, fourth dual-cage module",
+    "note": "Visible in the lower bay; count consistent."
+   },
+   {
+    "id": "nic-g8",
+    "verdict": "match",
+    "photo_location": "lower front open bay, fourth dual-cage module",
+    "note": "Visible in the lower bay; the eight cages total the map's eight NICs."
+   }
+  ],
+  "unmodelled": [
+   {
+    "name": "Front honeycomb intake grille / DELL logo bezel",
+    "photo_location": "upper front face",
+    "note": "The decorative honeycomb 'X' grille and central DELL emblem that cover the fan wall are not themselves a mapped region."
+   },
+   {
+    "name": "Power button",
+    "photo_location": "right edge, top",
+    "note": "Front power button visible on the right bezel; not modelled."
+   },
+   {
+    "name": "iDRAC front port",
+    "photo_location": "right edge, upper",
+    "note": "The recessed management port connector is visible on the right; the map's iDRAC region is the internal board only."
+   },
+   {
+    "name": "VGA / video port",
+    "photo_location": "right edge, mid",
+    "note": "HD15 video connector visible on the right bezel; not modelled."
+   },
+   {
+    "name": "Front USB port(s)",
+    "photo_location": "right edge, lower",
+    "note": "Slim USB connector(s) below the video port; not modelled."
+   },
+   {
+    "name": "Rack-mount ears / side retention tabs",
+    "photo_location": "left and right sides",
+    "note": "Black side rails with thumb-screw retention latches and mounting holes are visible on both flanks; not modelled."
+   },
+   {
+    "name": "Model badge (XE9680)",
+    "photo_location": "bottom-right of front",
+    "note": "Small front product label; not modelled."
+   }
+  ],
+  "summary": "The photo is a front (slightly angled) view of a Dell PowerEdge XE9680, while the twin is a logical front-to-rear block diagram, so geometric placement cannot be cross-checked. Visible from the front are the honeycomb fan-wall grille (fan-bank-a), the eight scale-out NIC cage modules in the open lower bay (all nic-g* present, count 8 matches), and front I/O (power, iDRAC, VGA, USB). All internal components (8 SXM GPUs, NVSwitch, host CPUs/dimms, the iDRAC board, the PSU bank) and the second fan bank are hidden behind the closed chassis, and no NVMe drive faceplates are visible in this config. The dark finned structure on the table behind the unit is a separate display item, not part of this chassis."
+ }
+}

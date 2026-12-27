@@ -1,4 +1,5 @@
-import type { ExpandPhase, ExpandState } from "../types";
+import type { ExpandPhase, ExpandState, HealStep } from "../types";
+import { healVerdict } from "../healGauge";
 
 const PHASE_LABEL: Record<ExpandPhase, string> = {
   running: "running on one pool",
@@ -17,7 +18,10 @@ export function PoolCounters({
   stepIndex,
   stepCount,
   level,
+  heal,
 }: {
+  // The step's heal figures from /api/heal; absent until they load.
+  heal?: HealStep | null;
   state: ExpandState | null;
   stepIndex: number;
   stepCount: number;
@@ -65,6 +69,12 @@ export function PoolCounters({
         <span>file data</span>
         <span>{state ? `${state.usedTb} TB, ${state.usedPercent}%` : "none"}</span>
       </div>
+      <div className="stat heal-stat">
+        <span>can lose a node and heal</span>
+        <span>
+          {heal ? healVerdict(heal.pools, heal.worstPoolId, heal.worstMarginTb) : "none"}
+        </span>
+      </div>
       <div className="stat">
         <span>policy move</span>
         <span>
@@ -101,6 +111,43 @@ export function PoolCounters({
               ))}
             </tbody>
           </table>
+
+          {heal && (
+            <>
+              <h2 className="pool-heading">Room to lose a node</h2>
+              <table className="pool-table heal-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Pool</th>
+                    <th scope="col">Heal line</th>
+                    <th scope="col">Margin</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {heal.pools.map((p) => (
+                    <tr key={p.poolId} className={p.provisioned ? "" : "pool-waiting"}>
+                      <th scope="row">{p.model}</th>
+                      <td>
+                        {p.provisioned ? `${p.healLineTb} TB, ${p.healLinePercent}%` : "no pool"}
+                      </td>
+                      <td>
+                        {!p.provisioned
+                          ? "holds no data"
+                          : p.healMarginTb < 0
+                            ? `${Math.abs(p.healMarginTb)} TB over`
+                            : `${p.healMarginTb} TB under`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mini pool-note">
+                The heal line is the most a pool can hold and still rebuild
+                its protection after losing a node. It is this twin's
+                estimate and a best case, not a Dell figure.
+              </p>
+            </>
+          )}
 
           <h2 className="pool-heading">Where each directory sits</h2>
           <table className="pool-table">

@@ -86,5 +86,18 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://iaeimagazine.org/magazine/2016/may2016/100-vs-80-choosing-the-right-ocpd-solution",
+  "label": "IAEI Magazine — 100% vs 80%: choosing the right OCPD solution (quotes NEC 210.20(A): a device rated not less than the noncontinuous load plus 125% of the continuous load)",
+  "publisher": "iaeimagazine.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "the 80% continuous-load derating on the rack page"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
  }
 ]

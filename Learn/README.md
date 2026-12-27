@@ -213,14 +213,16 @@ Learn/
   index.html            course home: tracks, modules, progress
   modules/<id>.html     one page per module (generated shells)
   course.js             the course as data: window.COURSE = <JSON>
+  prereqs.js            what a track skips: the pure part (see below)
   learn.js              renderer + progress store (plain ES5, no build)
   learn.css             accents over ../CustomerSetup/shared/setup.css
   scripts/serve.sh      python3 -m http.server 5172 over the repo root
   scripts/gen_pages.py  writes modules/<id>.html from course.js
   tests/test_links.py   pins everything below
+  tests/test_prereqs.py track order, the skipped-prerequisite table, the gates
 ```
 
-- **Pages load `course.js`, `learn.js`, then `../CustomerSetup/shared/setup.js`.**
+- **Pages load `course.js`, `prereqs.js`, `learn.js`, then `../CustomerSetup/shared/setup.js`.**
   `learn.js` renders synchronously, so when `setup.js` runs on
   `DOMContentLoaded` the entry links exist and get their liveness chips, start
   hints and step-count readout (`data-twin-port` / `data-twin-start` /
@@ -242,6 +244,37 @@ Learn/
   track reads novice unless the reader has already picked a level.
 - **Dell clean design**: no eyebrow text, no visible step or module numbering,
   no divider rules, no highlighted text, no serifs.
+
+## What a track skips
+
+A module's `prereqs` are ideas, and a track may leave out the module that
+teaches one. Ten of the eleven tracks do (26 skipped modules, counted once a
+track; the table is `SKIPPED` in `tests/test_prereqs.py`). `prereqs.js` works
+out what each track takes for granted, and `learn.js` acts on it:
+
+- **A gate.** A module whose track skips a prerequisite opens with that
+  module's own `predict` question, ahead of the objectives. A right answer is
+  noted. A wrong one shows the answer and a link to the skipped module. Nothing
+  is locked either way. At most two questions open a module: the two skipped
+  prerequisites deepest in the prerequisite graph, later in course order on a
+  tie; the rest stay links in the "Before you start" line.
+- **Tracks with no prediction** ("What goes wrong", "Labs") get one line with
+  the links and no question.
+- **The track page** lists each skipped module once: "Assumes … · you answered
+  its question right", "you missed its question" or "not yet asked". A reader
+  who already committed the module's own prediction on another track is not
+  asked again.
+- **The store** keeps `gates[trackId][moduleId] = { predicted, right }` beside
+  `modules` in `learn-progress-v1`. A record without `gates` means nothing was
+  asked, and loads as before. `progress.js` exports, imports and merges it (an
+  answer given in this browser stays).
+- **Order.** A track may skip a prerequisite; it may not teach it after the
+  stop that needs it. `test_no_track_puts_a_module_before_its_own_prerequisite`
+  fails on that. "Power and cooling" (M4 now before M5) and "Platform
+  operations" (M7 and M9 now before M10) were reordered to pass it.
+
+`e2e/learn_gates.check.mjs` clicks it in a browser against the repo root
+served as files.
 
 ## Adding or changing a module
 

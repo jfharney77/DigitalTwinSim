@@ -28,7 +28,7 @@ them, which would have made them constants; the four tests kept are ones a
 real T560 build can fail.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,thermal,acoustics,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{TowerView,AnatomyPage,
            CatalogPage,UseCasePage,DayControls,DayCounters,LevelControl}.tsx
            public/t560-office.svg (self-made schematic, credited)
@@ -169,6 +169,112 @@ At the cord-pull step (phase `cordpull`): the single-socket T160 has one
 cabled supply, so the same fault stops it; see `DellPowerEdgeT160/`
 `#tour/no-second-anything`. (This link lives here rather than in the step's
 prose because the trace prose is pinned by `tests/golden.json`.)
+
+## The socket ledger on the map (DCI-251)
+
+`frontend/src/socketLedger.ts` (pure) and `TowerView`'s optional `ledger` prop
+draw the AC ledger the trace already keeps. No engine field or served answer
+changed.
+
+| Step | Cord A W | Cord B W | Wall A | Headroom A | Share of 600 W, A and B |
+|---|---|---|---|---|---|
+| standby | 6 | 7 | 0.11 | 11.89 | 1.0 %, 1.2 % |
+| poweron | 88 | 88 | 1.47 | 10.53 | 14.7 %, 14.7 % |
+| post | 137 | 137 | 2.28 | 9.72 | 22.8 %, 22.8 % |
+| idle, settled | 77 | 77 | 1.28 | 10.72 | 12.8 %, 12.8 % |
+| work | 142 | 143 | 2.38 | 9.62 | 23.7 %, 23.8 % |
+| warm | 82 | 83 | 1.38 | 10.62 | 13.7 %, 13.8 % |
+| cordpull | 0 | 165 | 1.38 | 10.62 | 0 %, 27.5 % |
+
+Tested: the cords sum to the wall watts on every step; width rises with watts;
+the gauge never passes 12 A; at the cord pull cord A is empty, cord B gains
+exactly what A lost, and the gauge does not move. `test_socket_ledger.py` holds
+the four limits the drawing repeats (120 V, 12 A, 15 A, 600 W) equal to the
+engine's.
+
+Sourced: the 600 W rating (Dell). Illustrative: the watts, and so the amperes.
+Drawing choices: the square-root width scale, full width at 12 A x 120 V =
+1,440 W, and the share itself, which sets AC watts against a DC output rating
+and is neither an efficiency nor a load factor. The ledger is drawn on the
+office-day page only; the tour and Overview maps are unchanged.
+
+## The office is the heat sink (TI-119)
+
+The trace writes the evening's 28 °C into its script. A second card computes a
+temperature instead, for the air conditioning off. `backend/app/thermal.py` is
+a one-node room:
+
+    C dT/dt = P - UA (T - T_start)
+    T(t)    = T_start + (P / UA) (1 - exp(-t UA / C))
+
+`P` is wall watts, all of which ends up in the room; `UA` is what the room
+sheds per kelvin; the surroundings are held at the starting temperature. It is
+served by `GET /api/room?watts=&ua=&start=&level=` (`ua` 5 to 500, `start` 10
+to 35, `watts` picks out or adds a build). `/api/office` is unchanged.
+
+| Left running | Wall W | UA to hold 35 °C from 23 °C | Settles at UA 50 |
+|---|---|---|---|
+| This build, idle | 165 | 13.8 W/K | 26.3 °C |
+| This build, working | 285 | 23.8 W/K | 28.7 °C |
+| Two quiet towers, idle | 330 | 27.5 W/K | 29.6 °C |
+| GPU build (1,600 W DC / 0.92) | 1739 | 144.9 W/K | 57.8 °C |
+
+The GPU build needs **10.5 times** the idle build's heat escape and **6.1
+times** the working one's. The bound `UA >= P / 12` and those ratios do not
+depend on any estimate; the temperatures and times do.
+
+Estimates with no source: UA (the page offers 30 to 100 W/K) and the
+multiplier of 3 that lets furniture store heat with the air (it changes how
+soon, never where). The 5 x 4 x 2.7 m office is the illustrative one below;
+its air holds 65.5 kJ/K (1.205 kg/m³, 1.006 kJ/(kg K), The Engineering
+ToolBox, "Air - Thermophysical Properties", read in summary on 2026-12-12;
+its specific heat is printed for 0 °C). Server watts are the twin's
+illustrative figures. The model ignores sun, people, open doors and any change
+in server power, including past 35 °C. The trace's 28 °C stays scripted; the
+idle build's heat alone would settle there at UA 33 W/K.
+
+## After six: whose heat warms the room (DCI-379)
+
+The trace has the room at 28 °C two hours after the air conditioning stops.
+`backend/app/room.py` (pure, on top of `thermal.py`) asks the same one-node
+room how much of that the server's own watts account for, served by
+`GET /api/evening?watts=&ua=&c=&level=` (`ua` in W/K, `c` in kJ/K) and drawn
+by `AfterSixCard` under the heat-sink card. The office-day trace is untouched
+at level 3; the warm step's level-4 text gained one sentence pointing here.
+
+At the central estimates (UA 30 W/K, C 650 kJ/K, time constant 6.0 h):
+
+| | Idle, 165 W | Job left running, 285 W |
+|---|---|---|
+| Settles at | 28.5 °C | 32.5 °C |
+| At 20:00, two hours in | 24.6 °C | 25.7 °C |
+| Idle sound leaves category 1 (26.7 °C) | after 6.8 h | after 3.0 h |
+| Reaches 28 °C | after 14.4 h | after 4.5 h |
+
+Reaching 28 °C in the trace's two hours takes 531 W of steady heat, so about
+366 W has to come from the building. With the room storing 300 or 1,200 kJ/K
+that share is 127 W or 746 W, and the idle server reaches 28 °C after 6.7 or
+26.6 h.
+
+- **Dell's:** the quietest column's idle sound power, 4.3 B at 25 °C ambient
+  and 5.0 B at 28 °C (Technical Guide Rev. A02, Table 19, read from a
+  reseller's copy on 2026-12-18; Dell's own copy returned 403), and category
+  1's 4.7 B idle limit.
+- **The twin's reading:** the straight line between those two points, which
+  meets 4.7 B at 26.71 °C. Dell prints no curve and nothing cooler than 25 °C;
+  the twin holds 4.3 B from 23 to 25 °C. `idle_crossings()` never extends the
+  line past either point.
+- **Estimates with no source:** UA (30 W/K, the low end of the heat-sink
+  card's range; the slider offers 30 to 100) and C (650 kJ/K, band 300 to
+  1,200). The heat-sink card above keeps its own lighter room, three times the
+  air (196 kJ/K) at 50 W/K, so the two cards agree only when given the same
+  two numbers (`test_the_room_is_the_one_the_heat_sink_card_uses`).
+- **Different from the spec:** DCI-379 put Dell's cold point at the trace's
+  23 °C room and got 25.86 °C, 4.4 h idle and 2.2 h with a job running. Dell's
+  table heads the row 25 °C, which gives 26.71 °C, 6.8 h and 3.0 h. The panel
+  prints the 25.9 °C alternative beside its own. The spec's office was
+  4 x 3.5 m (37.8 m³); the twin's is the 5 x 4 x 2.7 m room of the other two
+  cards (54 m³, air alone 65.5 kJ/K). C is given directly, so no result moves.
 
 ## What it sounds like where you sit (DCI-120)
 

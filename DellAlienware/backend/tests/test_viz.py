@@ -69,8 +69,9 @@ def test_the_battery_band_is_the_hybrid_supplement():
 def test_the_failure_trace_carries_no_declaration():
     """The diagnostic walk is a different trace; it draws its own readout."""
     scenario = SCENARIOS[0]
-    ids = [s["id"] for s in client.get("/api/scenarios").json()]
-    failing = [i for i in ids if _post(scenario, f"?scenario={i}").get("traceScenario")]
+    # hybrid-endurance is a plug-in-shaped trace and keeps the declaration.
+    failing = [s["id"] for s in client.get("/api/scenarios").json()
+               if s["kind"] == "failure"]
     assert failing
     for i in failing:
         assert _post(scenario, f"?scenario={i}").get("viz") is None

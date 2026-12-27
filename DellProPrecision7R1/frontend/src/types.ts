@@ -153,3 +153,96 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// How many seats a link carries (DCI-225).
+export interface SeatMixRow {
+  activity: string;
+  phase: string;
+  rateMbps: number;
+  sharePercent: number;
+}
+
+export interface SeatLink {
+  linkMbps: number;
+  name: string;
+  usableMbps: number;
+  peakSized: number;
+  averageSized: number;
+  averageSizedOverflow: number;
+}
+
+export interface SeatChoice {
+  linkMbps: number;
+  linkName: string;
+  usableMbps: number;
+  risk: number;
+  seats: number;
+  overflowProbability: number;
+  histogram: number[];
+  uplinkMbps: number;
+}
+
+export interface SeatSensitivity {
+  linkMbps: number;
+  name: string;
+  risk: number;
+  seatsLow: number;
+  seatsHigh: number;
+}
+
+export interface SeatsResponse {
+  title: string;
+  intro: string;
+  mix: SeatMixRow[];
+  meanMbps: number;
+  sdMbps: number;
+  peakMbps: number;
+  links: SeatLink[];
+  risks: number[];
+  choices: SeatChoice[];
+  chosen: SeatChoice | null;
+  sweep: SeatSensitivity[];
+  sweepNote: string;
+  notes: string[];
+}
+
+// How many machines one rack carries (TI-021).
+export interface RackFit {
+  rackU: number;
+  budgetKw: number;
+  shareRendering: number;
+  redundancy: "single" | "ab";
+  wattsOverride: number | null;
+  wattsPerMachine: number;
+  usableKw: number;
+  fitBySpace: number;
+  fitByPower: number;
+  machines: number;
+  binding: "power" | "space" | "both";
+  emptyUnits: number;
+  heatKw: number;
+  btuPerHour: number;
+  allRenderingKw: number;
+  overBudgetIfAllRender: boolean;
+  overnightKw: number;
+  machinesAtTheWall: number;
+}
+
+export interface RackFitResponse {
+  title: string;
+  intro: string;
+  default: RackFit;
+  choices: RackFit[];
+  chosen: RackFit | null;
+  budgets: { budgetKw: number; name: string }[];
+  shares: number[];
+  wattChoices: (number | null)[];
+  modelWatts: number;
+  idleWatts: number;
+  captionPower: string;
+  captionSpace: string;
+  captionBoth: string;
+  peakWarning: string;
+  overnight: string;
+  notes: string[];
+}

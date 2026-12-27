@@ -1,5 +1,21 @@
 [
  {
+  "url": "https://dl.dell.com/manuals/common/dell-emc-idrac9-telemetry-streaming-basics.pdf",
+  "label": "Dell white paper: Telemetry Streaming with iDRAC9, What You Need to Get Started (June 2020)",
+  "publisher": "dl.dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Minimum ReportInterval of 5 s is allowed; 60 s recommended for CUPS, PowerMetrics, CPUMemMetrics, ThermalMetrics and GPUMetrics",
+   "DevicePollFrequency 5 s and ReportInterval 60 s give 12 data instances a report",
+   "Datacenter licence for most reports",
+   "Sample PowerMetrics report (appendix C): nine MetricValues, measured at 179 bytes a value and 2,080 bytes a report as compact JSON"
+  ],
+  "citedIn": [
+   "backend/app/telemetry.py"
+  ]
+ },
+ {
   "url": "https://dl.dell.com/manuals/common/dell-emc-poweredge-cyber-resilient-security.pdf",
   "label": "Dell white paper: Cyber Resilient Security in PowerEdge Servers",
   "publisher": "dl.dell.com",
@@ -11,6 +27,20 @@
   ]
  },
  {
+  "url": "https://dl.dell.com/manuals/common/dell-emc-telemetry-customreports-getstarted.pdf",
+  "label": "Dell white paper: Telemetry Streaming with iDRAC9, Custom Reports Get Started (May 2021)",
+  "publisher": "dl.dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Minimum report interval of 10 s is allowed on iDRAC9 4.40 and later; 60 s recommended for SystemUsage, PowerMetrics, CPUMemMetrics, ThermalMetrics and GPUMetrics",
+   "A high report interval (2 hr) makes large reports"
+  ],
+  "citedIn": [
+   "backend/app/telemetry.py"
+  ]
+ },
+ {
   "url": "https://en.wikipedia.org/wiki/Aluminum_electrolytic_capacitor",
   "label": null,
   "publisher": "en.wikipedia.org",
@@ -19,6 +49,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/prognostics.py"
+  ]
+ },
+ {
+  "url": "https://github.com/dell/iDRAC-Telemetry-Reference-Tools",
+  "label": "Dell on GitHub: iDRAC Telemetry Reference Tools, the list of reports and metric ids",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "24 report types; 262 metric ids counted in the README's list",
+   "A MetricDefinition carries a SensingInterval (PT60S in the example)"
+  ],
+  "citedIn": [
+   "backend/app/telemetry.py"
   ]
  },
  {
@@ -179,6 +223,19 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000202926/poweredge-power-settings",
+  "label": "Dell KB 000202926: PowerEdge power settings",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Power Cap Policy is an iDRAC Enterprise or Datacenter licensed feature"
+  ],
+  "citedIn": [
+   "backend/app/powercap.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/kbdoc/en-us/000213056/steps-to-roll-back-idrac9-firmware-via-idrac9-gui",
   "label": "Dell KB 000213056: rolling back iDRAC9 firmware (no server reboot required)",
   "publisher": "dell.com",
@@ -256,6 +313,21 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/manuals/en-us/oth-r240/idrac9_7.xx_ug/viewing-and-configuring-power-cap-policy?guid=guid-8b420aae-ecdb-4d50-9cc9-13ac6669afd5&lang=en-us",
+  "label": "Dell iDRAC9 User's Guide: viewing and configuring power cap policy",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "performance is dynamically adjusted to keep consumption close to the threshold",
+   "consumption may momentarily exceed the threshold until performance adjustments are completed",
+   "a cap under the minimum recommended threshold may not be maintained"
+  ],
+  "citedIn": [
+   "backend/app/powercap.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/manuals/en-us/oth-r760xl/idrac_telemetry_reference_guide_pub",
   "label": "Dell iDRAC Telemetry Reference Guide: telemetry requires an iDRAC Datacenter license; lists the Fan Sensor and PSU Metrics reports",
   "publisher": "dell.com",
@@ -279,6 +351,32 @@
   ],
   "citedIn": [
    "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t140/idrac9_4.00.00.00_ug_new/licensed-features-in-idrac9?guid=guid-e8a767a7-3648-48d7-945a-a700da1d5c96&lang=en-us",
+  "label": "Dell iDRAC9 User's Guide: licensed features (power capping: Enterprise and Datacenter)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "licensed-features table: power capping is not in Basic, Express or Express for Blades; it is in Enterprise and Datacenter"
+  ],
+  "citedIn": [
+   "backend/app/powercap.py"
+  ]
+ },
+ {
+  "url": "https://www.vldb.org/pvldb/vol8/p1816-teller.pdf",
+  "label": "Pelkonen and others, Gorilla: A Fast, Scalable, In-Memory Time Series Database (VLDB 2015)",
+  "publisher": "vldb.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Compression from 16 bytes to an average of 1.37 bytes a data point, on Facebook's monitoring data"
+  ],
+  "citedIn": [
+   "backend/app/telemetry.py"
   ]
  }
 ]

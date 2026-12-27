@@ -1,0 +1,15 @@
+/* Staleness of the compliance view (StalenessPanel.tsx). Dell clean design: no
+   dividers, no highlighted text; one accent for the best interval. */
+.stale-panel { margin-top: 24px; }
+.stale-panel h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--dell-text); }
+.stale-lede { margin: 0 0 12px; color: var(--dell-muted); max-width: 72ch; }
+.stale-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 14px; align-items: flex-end; }
+.stale-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--dell-text); }
+.stale-track { position: relative; height: 10px; margin: 4px 0 8px; background: var(--dell-border); border-radius: 5px; }
+.stale-mark { position: absolute; top: -3px; width: 6px; height: 16px; margin-left: -3px; border-radius: 3px; }
+.stale-chosen { background: var(--dell-text); }
+.stale-best { background: var(--dell-blue); }
+.stale-result { font-size: 0.9rem; color: var(--dell-text); }
+.stale-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; color: var(--dell-text); margin-bottom: 8px; }
+.stale-table th { text-align: left; font-weight: 600; color: var(--dell-muted); padding: 4px 8px 4px 0; vertical-align: bottom; }
+.stale-table td { padding: 4px 8px 4px 0; }

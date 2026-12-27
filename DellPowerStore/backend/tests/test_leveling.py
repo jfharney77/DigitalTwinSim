@@ -11,6 +11,7 @@ import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 import app.writeburst  # noqa: F401  (the write-burst lab's explanation)
+from app.resiliency import DEFAULT_DRIVES, DEFAULT_TOLERANCE, resiliency
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import (
@@ -29,6 +30,7 @@ from app.models import PowerOnResponse
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+resiliency(DEFAULT_DRIVES, DEFAULT_TOLERANCE)
 
 
 def test_levels_are_one_to_five():

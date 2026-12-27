@@ -225,8 +225,11 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
                     "server went first as a trial. The other twelve "
                     "follow over about two weeks, an illustrative "
                     "figure. At the end the count is 0 on the old side, "
-                    "104 on the new, and none lost. The old servers are "
-                    "empty but still switched on."
+                    "104 on the new, and none lost. Each small square on "
+                    "the map is one program. The old servers are empty "
+                    "but still switched on, dashed with an orange dot: "
+                    "the way back. The trace page works out how long to "
+                    "keep them."
                 ),
                 standard=(
                     "The longest stage. After a pilot of one server, "
@@ -236,13 +239,16 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
                     "live-migrate across processor vendors, so each "
                     "workload takes one planned restart. The ledger "
                     "ends at 0 on the old row, 104 on the new server, 0 "
-                    "stranded, with 416 of 512 cores committed. Every "
-                    "old server is drained, and every one is still on."
+                    "stranded, with 416 of 512 cores committed. Each pip "
+                    "is a workload, and a dashed server with an ember is "
+                    "drained and still on: the way back. The trace page "
+                    "works out how long to keep it."
                 ),
                 expert=(
                     "Cold migration in waves, ~2 weeks (illustrative). "
                     "Ledger 0 / 104 / 0; 104 restarts; 416 of 512 "
-                    "cores. Old row drained, powered."
+                    "cores. Old row drained, powered (embers). Hold "
+                    "length: see the trace page."
                 ),
             ),
             camera=frame(*_OLD, "dc-network", *_CPUS, *_DIMMS),

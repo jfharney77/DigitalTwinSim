@@ -1,8 +1,8 @@
 # DCI-200 Rank the levers in DellCircularDesign by virgin material per device-year: repair (4 to 7 years) cuts it 43 %, a three-year second life for the 3,100 refurbished laptops 32 %, and the recycled share rising from 34 % to 46 % 18 %, and derive that 46 % from the cohort's own 3,350 reclaimed kilograms instead of typing it (it needs 54 % of them to come back as usable feedstock)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -120,3 +120,4 @@ one panel. About 4 hours.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

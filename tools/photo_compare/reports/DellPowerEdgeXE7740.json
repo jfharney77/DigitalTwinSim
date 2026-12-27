@@ -1,0 +1,273 @@
+{
+ "twin": "DellPowerEdgeXE7740",
+ "product": "Dell PowerEdge XE7740",
+ "anatomy": "xe7740",
+ "date": "2026-12-23",
+ "provider": "cerebras",
+ "model": "qwen-3.8-27b",
+ "tokens": {
+  "input": 6893,
+  "output": 23893
+ },
+ "cost_usd": null,
+ "photo": {
+  "url": "https://www.storagereview.com/wp-content/uploads/2026/02/StorageReview-Dell-PowerEdge-XE7740-03.jpg",
+  "page": "https://www.storagereview.com/review/dell-poweredge-xe7740-inside-the-architecture-of-enterprise-ai-inference",
+  "source": "page",
+  "licence_class": "reference",
+  "licence": null,
+  "licence_family": null,
+  "author": null,
+  "commons": null,
+  "sha256": "a2fc53a02bb6e567031740c48a0c7d22467ccc7ef16e7339931baca8c7de1492",
+  "width": 1500,
+  "height": 812,
+  "judgement": {
+   "is_product": true,
+   "view": "overhead",
+   "shows_internals": true,
+   "quality": "good",
+   "reason": "Top-down photograph of a Dell rack-mounted server with the outer cover removed, exposing the internal architecture: two CPU heatsinks with banks of DDR DIMM slots, orange-latch modular power supplies, the BOSS S6100nd label, control-board connector labels (BP-241, BP-243), and the green motherboard with cabling. The horizontal dual-socket modular layout is consistent with a Dell PowerEdge XE7740-class server. Internals are clearly visible, shot straight from above on a wooden table, in sharp, well-lit detail."
+  }
+ },
+ "region_ids": [
+  "e3s-bay",
+  "mid-fans",
+  "dimms-0",
+  "cpu-0",
+  "cpu-1",
+  "dimms-1",
+  "dc-scm",
+  "psu-1",
+  "psu-2",
+  "boss-n1",
+  "gpu-fans",
+  "pcie-6-9",
+  "ocp",
+  "pcie-1-4",
+  "psu-3",
+  "psu-4",
+  "psu-5",
+  "psu-6",
+  "psu-7",
+  "psu-8",
+  "slot-21",
+  "slot-23",
+  "slot-25",
+  "slot-27",
+  "slot-29",
+  "slot-31",
+  "slot-33",
+  "slot-35"
+ ],
+ "unassessed": [],
+ "unknown_ids": [],
+ "result": {
+  "photo_shows_product": true,
+  "photo_view": "overhead",
+  "map_relation": "same_view",
+  "regions": [
+   {
+    "id": "e3s-bay",
+    "verdict": "wrong_count",
+    "photo_location": "left edge (front), on the carrier board",
+    "note": "The front EDSFF carrier is present with orange retention tabs, but only four E3.S drive positions are visible (two pairs), not the eight the map labels."
+   },
+   {
+    "id": "mid-fans",
+    "verdict": "not_visible",
+    "photo_location": "just behind the drive carrier, centre-left",
+    "note": "The mid-tray area is taken up by a black shroud/plate marked BOSS-N1; no fan modules can be distinguished in it."
+   },
+   {
+    "id": "dimms-0",
+    "verdict": "match",
+    "photo_location": "centre, banks flanking the first CPU",
+    "note": "Dense DDR5 banks of 8 (two rows of 8 = 16 for this socket) are visible adjacent to the left/first CPU heatsink, as the map places them on the outer side of the CPU row."
+   },
+   {
+    "id": "cpu-0",
+    "verdict": "match",
+    "photo_location": "centre-left, silver fin stack",
+    "note": "One of the two CPU sockets with its large open heatspreader/heatsink is visible in the CPU zone, with DIMM banks around it, matching the map's middle of the strip."
+   },
+   {
+    "id": "cpu-1",
+    "verdict": "match",
+    "photo_location": "centre-right, silver fin stack",
+    "note": "Second CPU heatsink visible next to the first, separated by the short gap the map shows between cpu-0 and cpu-1."
+   },
+   {
+    "id": "dimms-1",
+    "verdict": "match",
+    "photo_location": "centre, banks flanking the second CPU",
+    "note": "The second 16-DIMM bank (two rows of 8) is visible on the outer side of the second socket, mirroring dimms-0."
+   },
+   {
+    "id": "dc-scm",
+    "verdict": "not_visible",
+    "photo_location": "rear of CPU zone, right of the CPU heatsinks",
+    "note": "That area shows a green board with cables and a white ribbon, but the DC-SCM/iDRAC10 board itself cannot be identified among the shrouds."
+   },
+   {
+    "id": "psu-1",
+    "verdict": "not_visible",
+    "photo_location": "rear corner, bottom right",
+    "note": "A single PSU-like module/shroud sits at the rear corner; the individual supply of slot 1 cannot be distinguished inside it."
+   },
+   {
+    "id": "psu-2",
+    "verdict": "not_visible",
+    "photo_location": "rear, next to the corner module",
+    "note": "No separate supply top is visible in the adjacent slot area; the rear tray there shows board/shroud, so this unit is not individually visible."
+   },
+   {
+    "id": "boss-n1",
+    "verdict": "match",
+    "photo_location": "front edge, black shroud marked 'BOSS-N1'",
+    "note": "The printed BOSS-N1 marking sits at the front, at the CPU/GPU zone boundary, exactly where the map (x 34-44, front) places the module."
+   },
+   {
+    "id": "gpu-fans",
+    "verdict": "not_visible",
+    "photo_location": "front of the GPU zone",
+    "note": "No wall of twelve fan modules is visible at the front of the GPU zone; the tray/front rail is not discernible in this image, so the fans cannot be confirmed."
+   },
+   {
+    "id": "pcie-6-9",
+    "verdict": "match",
+    "photo_location": "right edge (rear I/O), upper group of slots",
+    "note": "One group of four empty full-length rear PCIe x16 slot openings is visible at the rear, consistent with slots 6-9; all empty."
+   },
+   {
+    "id": "ocp",
+    "verdict": "absent",
+    "photo_location": "right edge, between the two PCIe groups",
+    "note": "The OCP 3.0 position shows only bare board/connectors with no card installed; it is optional, and it is not present in this unit."
+   },
+   {
+    "id": "pcie-1-4",
+    "verdict": "match",
+    "photo_location": "right edge (rear I/O), lower group of slots",
+    "note": "Second group of four empty rear PCIe x16 openings visible at the rear, matching the map's slots 1-4; all empty."
+   },
+   {
+    "id": "psu-3",
+    "verdict": "not_visible",
+    "photo_location": "rear, GPU zone side",
+    "note": "The rear GPU-zone area shows one corner module and I/O board, but six separate supplies are individually visible."
+   },
+   {
+    "id": "psu-4",
+    "verdict": "not_visible",
+    "photo_location": "rear, GPU zone side",
+    "note": "No individually visible supply in this position; only the shared corner module/shroud and rear board are seen."
+   },
+   {
+    "id": "psu-5",
+    "verdict": "not_visible",
+    "photo_location": "rear, GPU zone side",
+    "note": "Not individually visible from this view; rear tray area shows board/cabling rather than distinct supply tops."
+   },
+   {
+    "id": "psu-6",
+    "verdict": "not_visible",
+    "photo_location": "rear, GPU zone side",
+    "note": "Not individually visible; the six GPU-zone supplies are not distinguishable as separate units in the photo."
+   },
+   {
+    "id": "psu-7",
+    "verdict": "not_visible",
+    "photo_location": "rear, GPU zone side",
+    "note": "Not individually visible; only the corner module at the far end is seen."
+   },
+   {
+    "id": "psu-8",
+    "verdict": "not_visible",
+    "photo_location": "rear corner, top right",
+    "note": "The corner PSU-like module/shroud at the opposite rear corner is present, but the individual supply of slot 8 cannot be distinguished inside it."
+   },
+   {
+    "id": "slot-21",
+    "verdict": "match",
+    "photo_location": "GPU zone, left of the card area",
+    "note": "No accelerator is installed; the empty double-wide slot position lies where the map draws slot 21, at the front-left of the slot row."
+   },
+   {
+    "id": "slot-23",
+    "verdict": "match",
+    "photo_location": "GPU zone, slot row",
+    "note": "Empty double-wide slot position as mapped; card not installed."
+   },
+   {
+    "id": "slot-25",
+    "verdict": "match",
+    "photo_location": "GPU zone, slot row",
+    "note": "Empty double-wide slot position as mapped; card not installed."
+   },
+   {
+    "id": "slot-27",
+    "verdict": "match",
+    "photo_location": "GPU zone, slot row",
+    "note": "Empty double-wide slot position as mapped; card not installed."
+   },
+   {
+    "id": "slot-29",
+    "verdict": "match",
+    "photo_location": "GPU zone, slot row",
+    "note": "Empty double-wide slot position as mapped; card not installed."
+   },
+   {
+    "id": "slot-31",
+    "verdict": "match",
+    "photo_location": "GPU zone, slot row",
+    "note": "Empty double-wide slot position as mapped; card not installed."
+   },
+   {
+    "id": "slot-33",
+    "verdict": "match",
+    "photo_location": "GPU zone, slot row",
+    "note": "Empty double-wide slot position as mapped; card not installed."
+   },
+   {
+    "id": "slot-35",
+    "verdict": "match",
+    "photo_location": "GPU zone, right of the card area",
+    "note": "Empty double-wide slot position as mapped; card not installed."
+   }
+  ],
+  "unmodelled": [
+   {
+    "name": "Service label panel",
+    "photo_location": "far left edge, full height",
+    "note": "Metal panel carrying Lift Handles, WARNING, Component Location Label and Removal Order for GPU stickers; not represented by any region."
+   },
+   {
+    "name": "Central black shroud",
+    "photo_location": "centre, over the CPU zone",
+    "note": "Black cover with DELL logo and BOSS-N1 marking that hides the CPU-zone internals; not a region of its own."
+   },
+   {
+    "name": "Rear I/O connectors / OCP port bevels",
+    "photo_location": "right edge between the PCIe groups",
+    "note": "Blue-latched connectors and port bevels of the rear panel; only the OCP slot region is modelled, the other I/O bevels are not."
+   },
+   {
+    "name": "Cable bundles (power/data)",
+    "photo_location": "top-right and right side",
+    "note": "Black power cords and signal cables routed through the GPU zone; no region models cabling."
+   },
+   {
+    "name": "Chassis rails and mounting ears",
+    "photo_location": "right edge, orange rail ends",
+    "note": "Rack rails/ears at both ends of the chassis are visible but unmodelled."
+   },
+   {
+    "name": "White blanking panel / bracket",
+    "photo_location": "bottom-right, rear corner",
+    "note": "White blank/shroud plate near the rear I/O that is not represented in the map."
+   }
+  ],
+  "summary": "The photo is an overhead view of the opened XE7740, rotated ~90 degrees relative to the map (front of chassis at the left edge). The two CPUs with heatsinks, their 16-DIMM banks, the BOSS-N1 marking, the four empty rear PCIe x16 slot groups and the empty double-wide GPU slot positions all agree with the map. The front E3.S carrier shows only four drive positions instead of eight, the OCP slot is empty (absent), and the fan trays, DC-SCM board and the six GPU-zone supplies (only two corner PSU-like modules are visible) cannot be individually distinguished, so those are marked not_visible conservatively."
+ }
+}

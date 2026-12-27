@@ -28,6 +28,7 @@ from app.models import PowerOnResponse
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+simulate("port-down")
 
 
 def test_levels_are_one_to_five():

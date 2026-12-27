@@ -1,0 +1,343 @@
+{
+ "headsets": [
+  {
+   "id": "wl327",
+   "label": "WL327 \u00b7 500 mAh",
+   "capacityMah": 500.0,
+   "listenAncOffH": 75.0,
+   "listenAncOnH": 45.0,
+   "talkAncOffH": 35.0,
+   "talkAncOnH": 20.0,
+   "replaceable": true,
+   "endNote": "At 80 % the pack is changed and the headset stays."
+  },
+  {
+   "id": "wl527",
+   "label": "WL527 \u00b7 750 mAh",
+   "capacityMah": 750.0,
+   "listenAncOffH": 95.0,
+   "listenAncOnH": 60.0,
+   "talkAncOffH": 55.0,
+   "talkAncOnH": 35.0,
+   "replaceable": true,
+   "endNote": "At 80 % the pack is changed and the headset stays."
+  },
+  {
+   "id": "wl5024",
+   "label": "WL5024 \u00b7 750 mAh",
+   "capacityMah": 750.0,
+   "listenAncOffH": 78.0,
+   "listenAncOnH": 50.0,
+   "talkAncOffH": 34.0,
+   "talkAncOnH": 20.0,
+   "replaceable": false,
+   "endNote": "At 80 % there is no pack to change: Dell's datasheet lists none."
+  }
+ ],
+ "assumptions": {
+  "cycleFadePerCycle": 0.0004,
+  "calendarFadePerYear": 0.025,
+  "weeksPerYear": 52.0,
+  "endOfLife": 0.8,
+  "warrantyYears": 3.0
+ },
+ "second": {
+  "rests": [
+   {
+    "id": "mid",
+    "label": "Charged when low, resting near 60 %",
+    "restSocPct": 60.0,
+    "calCoef": 0.00036479103318647695
+   },
+   {
+    "id": "full",
+    "label": "Kept on a charger at 100 %",
+    "restSocPct": 100.0,
+    "calCoef": 0.0005468262785133256
+   }
+  ],
+  "cycCoef": 0.007065596440891029,
+  "zCal": 0.75,
+  "zCyc": 0.5,
+  "tempC": 25.0,
+  "horizonYears": 20.0,
+  "note": "Functional form: Schmalstieg, Kabitz, Ecker and Sauer, J. Power Sources 257 (2014) 325-334. Constants as written in DCI-063 from memory, NOT checked against the paper (paywalled; no copy read). OCV table illustrative."
+ },
+ "rows": [
+  {
+   "headset": "wl527",
+   "callH": 20.0,
+   "listenH": 20.0,
+   "anc": "on",
+   "talkMa": 21.428571,
+   "listenMa": 12.5,
+   "weekMah": 678.571429,
+   "cyclesPerWeek": 0.904762,
+   "cyclesPerYear": 47.047619,
+   "cycleFadePctPerYear": 1.881905,
+   "calendarFadePctPerYear": 2.5,
+   "fadePctPerYear": 4.381905,
+   "yearsToEnd": 4.564225,
+   "cyclesAtEnd": 214.735927,
+   "calendarShare": 0.570528,
+   "capacityAtWarrantyPct": 86.854286,
+   "outlivesWarranty": true,
+   "packsPer100PerYear": 21.909524,
+   "listenAncOffHAtEnd": 76.0,
+   "second": {
+    "mid": 4.613921136552095,
+    "full": 3.304074064087179
+   }
+  },
+  {
+   "headset": "wl527",
+   "callH": 40.0,
+   "listenH": 0.0,
+   "anc": "on",
+   "talkMa": 21.428571,
+   "listenMa": 12.5,
+   "weekMah": 857.142857,
+   "cyclesPerWeek": 1.142857,
+   "cyclesPerYear": 59.428571,
+   "cycleFadePctPerYear": 2.377143,
+   "calendarFadePctPerYear": 2.5,
+   "fadePctPerYear": 4.877143,
+   "yearsToEnd": 4.100762,
+   "cyclesAtEnd": 243.702402,
+   "calendarShare": 0.512595,
+   "capacityAtWarrantyPct": 85.368571,
+   "outlivesWarranty": true,
+   "packsPer100PerYear": 24.385714,
+   "listenAncOffHAtEnd": 76.0,
+   "second": {
+    "mid": 4.165883262757802,
+    "full": 3.037624936235023
+   }
+  },
+  {
+   "headset": "wl527",
+   "callH": 0.0,
+   "listenH": 40.0,
+   "anc": "off",
+   "talkMa": 13.636364,
+   "listenMa": 7.894737,
+   "weekMah": 315.789474,
+   "cyclesPerWeek": 0.421053,
+   "cyclesPerYear": 21.894737,
+   "cycleFadePctPerYear": 0.875789,
+   "calendarFadePctPerYear": 2.5,
+   "fadePctPerYear": 3.375789,
+   "yearsToEnd": 5.92454,
+   "cyclesAtEnd": 129.716246,
+   "calendarShare": 0.740568,
+   "capacityAtWarrantyPct": 89.872632,
+   "outlivesWarranty": true,
+   "packsPer100PerYear": 16.878947,
+   "listenAncOffHAtEnd": 76.0,
+   "second": {
+    "mid": 6.104980578798823,
+    "full": 4.146189522189699
+   }
+  },
+  {
+   "headset": "wl527",
+   "callH": 5.0,
+   "listenH": 10.0,
+   "anc": "on",
+   "talkMa": 21.428571,
+   "listenMa": 12.5,
+   "weekMah": 232.142857,
+   "cyclesPerWeek": 0.309524,
+   "cyclesPerYear": 16.095238,
+   "cycleFadePctPerYear": 0.64381,
+   "calendarFadePctPerYear": 2.5,
+   "fadePctPerYear": 3.14381,
+   "yearsToEnd": 6.361709,
+   "cyclesAtEnd": 102.393214,
+   "calendarShare": 0.795214,
+   "capacityAtWarrantyPct": 90.568571,
+   "outlivesWarranty": true,
+   "packsPer100PerYear": 15.719048,
+   "listenAncOffHAtEnd": 76.0,
+   "second": {
+    "mid": 6.688244401886495,
+    "full": 4.4597855495168925
+   }
+  },
+  {
+   "headset": "wl527",
+   "callH": 20.0,
+   "listenH": 20.0,
+   "anc": "off",
+   "talkMa": 13.636364,
+   "listenMa": 7.894737,
+   "weekMah": 430.62201,
+   "cyclesPerWeek": 0.574163,
+   "cyclesPerYear": 29.856459,
+   "cycleFadePctPerYear": 1.194258,
+   "calendarFadePctPerYear": 2.5,
+   "fadePctPerYear": 3.694258,
+   "yearsToEnd": 5.413807,
+   "cyclesAtEnd": 161.637094,
+   "calendarShare": 0.676726,
+   "capacityAtWarrantyPct": 88.917225,
+   "outlivesWarranty": true,
+   "packsPer100PerYear": 18.471292,
+   "listenAncOffHAtEnd": 76.0,
+   "second": {
+    "mid": 5.502311138505393,
+    "full": 3.813344081838091
+   }
+  },
+  {
+   "headset": "wl327",
+   "callH": 20.0,
+   "listenH": 20.0,
+   "anc": "on",
+   "talkMa": 25.0,
+   "listenMa": 11.111111,
+   "weekMah": 722.222222,
+   "cyclesPerWeek": 1.444444,
+   "cyclesPerYear": 75.111111,
+   "cycleFadePctPerYear": 3.004444,
+   "calendarFadePctPerYear": 2.5,
+   "fadePctPerYear": 5.504444,
+   "yearsToEnd": 3.633428,
+   "cyclesAtEnd": 272.910779,
+   "calendarShare": 0.454178,
+   "capacityAtWarrantyPct": 83.486667,
+   "outlivesWarranty": true,
+   "packsPer100PerYear": 27.522222,
+   "listenAncOffHAtEnd": 60.0,
+   "second": {
+    "mid": 3.729206958850165,
+    "full": 2.7708588937281933
+   }
+  },
+  {
+   "headset": "wl327",
+   "callH": 40.0,
+   "listenH": 0.0,
+   "anc": "on",
+   "talkMa": 25.0,
+   "listenMa": 11.111111,
+   "weekMah": 1000.0,
+   "cyclesPerWeek": 2.0,
+   "cyclesPerYear": 104.0,
+   "cycleFadePctPerYear": 4.16,
+   "calendarFadePctPerYear": 2.5,
+   "fadePctPerYear": 6.66,
+   "yearsToEnd": 3.003003,
+   "cyclesAtEnd": 312.312312,
+   "calendarShare": 0.375375,
+   "capacityAtWarrantyPct": 80.02,
+   "outlivesWarranty": true,
+   "packsPer100PerYear": 33.3,
+   "listenAncOffHAtEnd": 60.0,
+   "second": {
+    "mid": 3.15233487767252,
+    "full": 2.406363096825708
+   }
+  },
+  {
+   "headset": "wl5024",
+   "callH": 20.0,
+   "listenH": 20.0,
+   "anc": "on",
+   "talkMa": 37.5,
+   "listenMa": 15.0,
+   "weekMah": 1050.0,
+   "cyclesPerWeek": 1.4,
+   "cyclesPerYear": 72.8,
+   "cycleFadePctPerYear": 2.912,
+   "calendarFadePctPerYear": 2.5,
+   "fadePctPerYear": 5.412,
+   "yearsToEnd": 3.695492,
+   "cyclesAtEnd": 269.031781,
+   "calendarShare": 0.461936,
+   "capacityAtWarrantyPct": 83.764,
+   "outlivesWarranty": true,
+   "packsPer100PerYear": 27.06,
+   "listenAncOffHAtEnd": 62.4,
+   "second": {
+    "mid": 3.786577054222522,
+    "full": 2.8063318206078165
+   }
+  },
+  {
+   "headset": "wl5024",
+   "callH": 0.0,
+   "listenH": 0.0,
+   "anc": "off",
+   "talkMa": 22.058824,
+   "listenMa": 9.615385,
+   "weekMah": 0.0,
+   "cyclesPerWeek": 0.0,
+   "cyclesPerYear": 0.0,
+   "cycleFadePctPerYear": 0.0,
+   "calendarFadePctPerYear": 2.5,
+   "fadePctPerYear": 2.5,
+   "yearsToEnd": 8.0,
+   "cyclesAtEnd": 0.0,
+   "calendarShare": 1.0,
+   "capacityAtWarrantyPct": 92.5,
+   "outlivesWarranty": true,
+   "packsPer100PerYear": 12.5,
+   "listenAncOffHAtEnd": 62.4,
+   "second": {
+    "mid": 12.293859827275462,
+    "full": 7.166074084943244
+   }
+  },
+  {
+   "headset": "wl527",
+   "callH": 80.0,
+   "listenH": 80.0,
+   "anc": "on",
+   "talkMa": 21.428571,
+   "listenMa": 12.5,
+   "weekMah": 2714.285714,
+   "cyclesPerWeek": 3.619048,
+   "cyclesPerYear": 188.190476,
+   "cycleFadePctPerYear": 7.527619,
+   "calendarFadePctPerYear": 2.5,
+   "fadePctPerYear": 10.027619,
+   "yearsToEnd": 1.994491,
+   "cyclesAtEnd": 375.344287,
+   "calendarShare": 0.249311,
+   "capacityAtWarrantyPct": 69.917143,
+   "outlivesWarranty": false,
+   "packsPer100PerYear": 50.138095,
+   "listenAncOffHAtEnd": 76.0,
+   "second": {
+    "mid": 2.223487809482317,
+    "full": 1.7847461522076
+   }
+  },
+  {
+   "headset": "wl527",
+   "callH": 12.5,
+   "listenH": 7.25,
+   "anc": "off",
+   "talkMa": 13.636364,
+   "listenMa": 7.894737,
+   "weekMah": 227.691388,
+   "cyclesPerWeek": 0.303589,
+   "cyclesPerYear": 15.786603,
+   "cycleFadePctPerYear": 0.631464,
+   "calendarFadePctPerYear": 2.5,
+   "fadePctPerYear": 3.131464,
+   "yearsToEnd": 6.386789,
+   "cyclesAtEnd": 100.825699,
+   "calendarShare": 0.798349,
+   "capacityAtWarrantyPct": 90.605608,
+   "outlivesWarranty": true,
+   "packsPer100PerYear": 15.657321,
+   "listenAncOffHAtEnd": 76.0,
+   "second": {
+    "mid": 6.724246078322212,
+    "full": 4.478886307751704
+   }
+  }
+ ]
+}

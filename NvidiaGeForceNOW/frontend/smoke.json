@@ -8,14 +8,26 @@
         ".phase",
         ".session-desc",
         ".ring-track",
-        ".ring-notch-label"
+        ".ring-notch-label",
+        ".datacap-panel",
+        ".datacap-row[data-rung='4k120'][data-month='1890'][data-fits='false']",
+        ".ratecontrol-panel[data-policy='bound'][data-late='10'][data-backoffs='13'][data-covered='true']",
+        ".ladder-rate",
+        ".ladder-late"
       ],
       "text": [
         "Telemetry",
         "Idle \u2014 a launcher on a device with no gaming GPU",
         "round trip, click to photon",
         "frames past deadline",
-        "One lap of the ring is 42.5 ms, the closed round trip"
+        "The cap runs out at hour 63.5 of 100",
+        "NVIDIA asks for a 45 Mbit/s connection",
+        "illustrative bitrate",
+        "One lap of the ring is 42.5 ms, the closed round trip",
+        "Rate control when the path changes",
+        "10 late frames of 960",
+        "A step may overshoot the path by up to 24.0% with no late frame",
+        "is 86%, so every step is covered"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -112,6 +124,41 @@
         "watch": ".phase",
         "times": 1
       }
+    },
+    {
+      "hash": "#rate=jump-250ms,8,75,20",
+      "name": "rate-jump-back",
+      "svg": true,
+      "visible": [
+        ".ratecontrol-panel[data-policy='jump-250ms'][data-late='172'][data-backoffs='18']"
+      ],
+      "text": [
+        "172 late frames of 960"
+      ]
+    },
+    {
+      "hash": "#rate=hold",
+      "name": "rate-hold",
+      "svg": true,
+      "visible": [
+        ".ratecontrol-panel[data-policy='hold'][data-late='10'][data-steps='0']"
+      ],
+      "text": [
+        "mean 19.6 Mbit/s over 8 seconds"
+      ]
+    },
+    {
+      "hash": "#rate=bound,12,90,40",
+      "name": "rate-slow-feedback",
+      "svg": true,
+      "visible": [
+        ".ratecontrol-panel[data-policy='bound'][data-late='52'][data-covered='false']"
+      ],
+      "text": [
+        "52 late frames of 960",
+        "over 5 + 2 frames",
+        "only 48%, so 70% is not covered"
+      ]
     },
     {
       "hash": "#scenario=path-collapses",

@@ -1,8 +1,8 @@
 # DCI-162 Dell Pro 24 All-in-One (QC24250) in PhysicsClient: a 65 W desktop processor that turbos to 121 W, a 250-nit 23.8-inch panel and an internal supply, all in one 57.9 mm-deep shell, where about 150 W of burst sits close to a 160 W supply
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-09
 
@@ -147,3 +147,4 @@ can be trusted.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

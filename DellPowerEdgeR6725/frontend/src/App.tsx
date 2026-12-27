@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchCooling, fetchOptions, fetchTour } from "./api";
+import { fetchAnatomy, fetchCooling, fetchNearest, fetchOptions, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -11,9 +11,10 @@ import { CoolingCounters, VerdictGrid } from "./components/CoolingCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
+import { verdictGlyphs } from "./verdictGlyphs";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { CoolingState, Options, Order, OrderRequest, ServerAnatomy } from "./types";
+import type { CoolingState, NearestResponse, Options, Order, OrderRequest, ServerAnatomy } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -91,6 +92,7 @@ export function App() {
   // The order picked on the page; null until options arrive or a hash names one.
   const [picked, setPicked] = useState<OrderRequest | null>(orderFromHash);
   const [order, setOrder] = useState<Order | null>(null);
+  const [nearest, setNearest] = useState<NearestResponse | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -156,6 +158,19 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, orderKey]);
+
+  // The nearest air orders for the same order: a second search of the same
+  // tables. The trace does not wait for it, and a failure leaves the list out.
+  useEffect(() => {
+    let live = true;
+    fetchNearest(isDefault ? null : picked)
+      .then((n) => live && setNearest(n))
+      .catch(() => live && setNearest(null));
+    return () => {
+      live = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level, orderKey]);
 
@@ -267,6 +282,18 @@ export function App() {
         : [],
     ),
   };
+
+  // Dell's verdict as marks on the trace page's map. Every value is the
+  // order's, the options' or this step's; the tour's map stays as it was.
+  const klass = options?.classes.find((c) => c.id === order?.ashrae);
+  const verdictMarks =
+    order && options && klass
+      ? verdictGlyphs(order, {
+          heatsinkLineW: options.storeHeatsinkLineWatts,
+          classMinC: klass.minC,
+          coldPlates: state?.coldPlates ?? 0,
+        })
+      : undefined;
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -403,6 +430,7 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   {...mapPaths}
+                  verdict={verdictMarks}
                 />
               )}
               {state && (
@@ -425,8 +453,17 @@ export function App() {
                 strongly the more of the heat it carries. On an order that
                 needs liquid the solid line is the coolant, from the two cold
                 plates to the rear, and the tube route is drawn faint and
-                dotted on an order that does not. Click a block to pin what it
-                is; the full tour lives under Guided tour.
+                dotted on an order that does not. Where Dell&apos;s cell says
+                Require DLC and no module is fitted yet, the coolant route is
+                dashed. The ruler under the map is the inlet air: the grey
+                band is the room class, the tick is the limit in Dell&apos;s
+                cell, and hatching marks degrees the cell takes from the
+                class. The bar on each processor is its TDP against the
+                {options ? ` ${options.storeHeatsinkLineWatts} W ` : " "}
+                line on Dell&apos;s UK store heat-sink label, and the fan wall
+                is tinted by the fan type the cell names (S, V or P). Click a
+                block to pin what it is; the full tour lives under Guided
+                tour.
               </div>
             </div>
             {order && options && current && (
@@ -461,6 +498,13 @@ export function App() {
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+              nearest={
+                nearest && order && nearest.cpu === order.cpuModel &&
+                nearest.chassis === order.chassisId && nearest.ashrae === order.ashrae
+                  ? nearest
+                  : null
+              }
+              onOrder={pickOrder}
             />
             {selectedRegion && (
               <section className="an-panel">

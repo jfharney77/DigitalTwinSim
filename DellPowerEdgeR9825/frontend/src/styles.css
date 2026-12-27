@@ -600,3 +600,56 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- How long to keep the way back (DCI-195) --- */
+.fallback {
+  margin-top: 20px;
+  scroll-margin-top: 16px;
+  line-height: 1.6;
+  font-size: 13px;
+}
+.fallback h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 500;
+}
+.fallback table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+.fallback th,
+.fallback td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 12px 4px 0;
+}
+.fallback th {
+  color: var(--dell-muted);
+  font-weight: 600;
+}
+.fallback .note {
+  color: var(--dell-muted);
+}
+.fallback-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: var(--dell-muted);
+}
+.fallback-key i {
+  display: inline-block;
+  width: 22px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px solid var(--dell-blue);
+}
+.fallback-key i.dashed {
+  border-top: 2px dashed var(--dell-muted);
+}
+.fallback-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 24px;
+  margin-top: 8px;
+}

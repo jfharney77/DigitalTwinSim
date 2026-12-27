@@ -136,6 +136,32 @@
       }
     },
     {
+      "hash": "#scenario=shared-power-cap&phase=capped",
+      "name": "scenario-power-capped",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-note",
+        ".slice-wall .slice-lost",
+        ".power-fill",
+        ".clock-stat"
+      ],
+      "text": [
+        "2 / 4",
+        "Instance 2 turns up a heavier kernel and every clock drops",
+        "87.5 of 100 asked",
+        "700 of 700 W cap",
+        "the shared power cap",
+        "Lost to the power cap"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

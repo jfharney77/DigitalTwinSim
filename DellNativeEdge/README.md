@@ -127,6 +127,96 @@ The guided tour narrates the happy path only. Its steps drive the shared
 playback cursor by index, so opening the tour switches the sim back to the
 happy-path trace.
 
+## Scenario: the device arrives before its voucher
+
+`GET /api/onboard?scenario=voucher-missing`, or `/#scenario=voucher-missing`
+(`backend/app/voucher.py`, tests in `backend/tests/test_voucher_missing.py`).
+One of the four ownership vouchers was never loaded. The device asks the
+rendezvous server for its owner, gets an error and retries. The other three
+onboard on the usual clock. Head office loads the voucher and the fourth
+attests and joins where it stands. Operator actions stays at 1, central actions
+rises to 1, nothing is quarantined or returned. The page adds a rendezvous block
+to the map and a two-row comparison with the attestation failure.
+
+Sourced: the FDO exchanges (register, look up, verify), the error when nobody
+has registered, the retry, the 120 s ± 30 s fallback delay, Dell's public
+rendezvous server (KB 000319166), the voucher upload preceding onboarding, and
+Dell's token-based voucher fetch with a 2025 fault in it (KB 000333293).
+Illustrative: the missed voucher and every timing. Not published: what the
+console shows for the unclaimed device and the retry delay Dell sets.
+
+## Who acted (DCI-261)
+
+The strip under the map (`frontend/src/components/ActorStrip.tsx`, pure logic in
+`frontend/src/actorLanes.ts`) draws each step in the lane of whoever does it, on
+the trace's own clock. The lanes are derived from `phase` and not stored, so the
+trace is unchanged. Happy path: person at the site 120 s, device 180 s,
+Orchestrator 420 s, then a thin line for the managed site.
+
+- A jump of more than an hour breaks the axis and is never counted as work. The
+  act after it (the swap, or head office loading a voucher) is a narrow block
+  with no length, because the trace does not say how long it takes.
+- The missing-voucher scenario adds a fourth lane for the person at head office.
+- `recovered` sits in the Orchestrator lane although it includes the
+  replacement's own attestation: the trace keeps it as one step.
+
+Every time is illustrative, and who does each step is the twin's reading of its
+phases. `frontend/test/actorLanes.test.ts` (`npm test`) runs on `traces.json`,
+which `backend/tests/test_actor_lanes.py` keeps equal to the engine.
+
+## Provisioning over a bad WAN (DCI-265)
+
+`GET` and `POST /api/wan` (`backend/app/wan.py`, pure; panel
+`frontend/src/components/WanPanel.tsx` under the trace). The trace gives the
+provision step 240 s and no link speed. The model adds a link and its outages
+and leaves the trace and its prose untouched.
+
+Four devices pull 6 GB each, 24 GB in all, then take 48 s to verify and install.
+The link is up 190 min and down 10 min on average, both exponential, and a
+reconnect costs 30 s. Expected minutes:
+
+| Link | No outages | Resume | Restart from zero |
+|---|---|---|---|
+| 1 Gb/s | 4.0 | 4.2 | 4.2 |
+| 100 Mb/s | 32.8 | 34.6 | 37.6 |
+| 50 Mb/s | 64.8 | 68.3 | 81.1 |
+| 20 Mb/s | 160.8 | 169.6 | 265.7 |
+| 10 Mb/s | 320.8 | 338.5 | 880.6 |
+
+Invariants (`backend/tests/test_wan.py`): the defaults give the trace's 240 s at
+1 Gb/s; resume is never slower than restart; with no outages both equal the
+clean time; the 240 s is read from the engine.
+
+**Every input is illustrative.** The install time was chosen so that 1 Gb/s
+reproduces the trace, so the implied link is a consequence of the assumed
+download size and not a Dell requirement. That downloads resume is the trace's
+claim. Real outages cluster, and devices may not pull in lockstep; neither is
+modelled.
+
+## Availability: two nodes and a witness (DCI-210)
+
+`GET` and `POST /api/availability` (`backend/app/availability.py`, pure;
+panel `frontend/src/components/AvailabilityPanel.tsx` under the trace, and a
+note on the retail use case). The deployment trace is untouched.
+
+With the estimates MTBF 100,000 h, repair 72 h, witness reachable 99.9% and
+400 sites: one node is down 2,521 site-hours a year; two nodes without a
+witness 5,040 (worse, under a strict-majority rule; Dell requires a witness);
+two nodes and a witness 6.9, of which 1.8 is both nodes down and 5.0 one node
+down with the witness unreachable. Visits: about 70 a year. A witness link
+ten times better (99.99%) gives 2.3; repair twice as fast gives 3.0; repair
+three times as fast (24 h) gives 1.9; nodes failing twice as often gives 17.3.
+The length of a witness outage does not move these long-run averages.
+
+Sources, opened 2026-12-12: the NativeEdge 4.2 Administration Guide
+(a two-node cluster requires a software-based quorum witness; only one
+endpoint failure is permitted), Dell's InfoHub clustering white paper for
+Distributed Private Cloud (where the witness can run, up to 200 ms latency,
+applications continue if the witness fails) and KB 000457924. **None states a
+vote count; 2 of 3 is the twin's assumption.** MTBF, repair time and witness
+availability are estimates. Sites are treated as independent; a central host
+running many witnesses would correlate them, a follow-up.
+
 ## Photos
 
 None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

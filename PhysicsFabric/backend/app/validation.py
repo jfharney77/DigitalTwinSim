@@ -4,13 +4,82 @@ from __future__ import annotations
 
 from .constants import value as C
 from .ecmp import imbalance
-from .engine import flows_per_endpoint, oversub_ratio, poe_demand_w
+from . import polarization
+from .engine import (
+    ecmp_state,
+    flows_per_endpoint,
+    job_active,
+    leaf_uplink_demand,
+    oversub_ratio,
+    poe_demand_w,
+)
 from .models import Scenario, Validation
 
 
 
 def _elephant_imbalance(cfg, wl) -> float:
+    if cfg.lag_members > 1:
+        return ecmp_state(cfg, wl, cfg.spines, False).imbalance_static
     return imbalance(cfg.endpoints_per_leaf * flows_per_endpoint(cfg, wl), cfg.spines, 2 * cfg.leaves)
+
+_LAG_SOURCE = "spec_polarization.md, Lemmas 1 and 2: wires reached = S x m / gcd(S, m)"
+
+
+def _lag_rule(cfg) -> Validation:
+    m, s = cfg.lag_members, cfg.spines
+    if cfg.product == "e3200":
+        return Validation(
+            rule_id="lag", level="warning",
+            message=(
+                "LAG members and LAG hash apply to a leaf/spine fabric. The "
+                "campus tree has no ECMP choice to collide with; here they "
+                "change nothing."
+            ),
+            source=_LAG_SOURCE,
+        )
+    wire = cfg.uplink_gbps / m
+    rate = f"{wire:.0f}" if wire == int(wire) else f"{wire:.1f}"
+    d_up = polarization.gcd_stage(s, m, cfg.lag_hash)
+    d_down = polarization.gcd_stage(s, m, cfg.spine_lag_hash)
+    approx = (
+        polarization.is_approximate(s, m, cfg.lag_hash)
+        or polarization.is_approximate(s, m, cfg.spine_lag_hash)
+    )
+    parts = [f"Each spine link is {m} wires of {rate} Gb/s."]
+    if cfg.adaptive_routing and (d_up > 1 or d_down > 1):
+        parts.append(
+            f"The LAG hash alone would reach {s * m // max(d_up, d_down)} of a "
+            f"leaf's {s * m} wires; adaptive routing places by load and uses all of them."
+        )
+    elif d_up > 1 or d_down > 1:
+        sides = []
+        if d_up > 1:
+            sides.append(f"{s * m // d_up} of {s * m} going up")
+        if d_down > 1:
+            sides.append(f"{s * m // d_down} of {s * m} coming down")
+        parts.append(
+            f"The LAG hash repeats the ECMP choice: each leaf's flows reach "
+            f"{' and '.join(sides)}, because gcd({s}, {m}) = {max(d_up, d_down)}. "
+            "The other wires carry nothing."
+        )
+    else:
+        parts.append(f"The LAG hash is independent of the ECMP choice: all {s * m} wires a leaf can carry flows.")
+    if approx:
+        parts.append(
+            "With an XOR seed the odd factor of the gcd depends on the seed's "
+            "value; only the power-of-two part is counted."
+        )
+    if cfg.product == "x800":
+        parts.append(
+            "InfiniBand forwards by destination tables, not a per-flow hash; "
+            "the LAG rule is applied here as it would be on Ethernet."
+        )
+    polarized = (d_up > 1 or d_down > 1) and not cfg.adaptive_routing
+    return Validation(
+        rule_id="lag", level="warning" if polarized or cfg.product == "x800" else "ok",
+        message=" ".join(parts), source=_LAG_SOURCE,
+    )
+
 
 def validate(scenario: Scenario) -> list[Validation]:
     cfg = scenario.config
@@ -43,7 +112,20 @@ def validate(scenario: Scenario) -> list[Validation]:
     # Rule 2 — demand vs bisection.
     if p != "e3200":
         bisection = cfg.leaves * cfg.spines * cfg.uplink_gbps
-        if wl.demand_gbps > bisection:
+        if job_active(cfg, wl):
+            # TI-068: a placed job's demand is derived, and only the part
+            # that leaves its leaf has to fit.
+            crossing = sum(leaf_uplink_demand(cfg, wl))
+            out.append(Validation(
+                rule_id="bisection",
+                level="warning" if crossing > bisection else "ok",
+                message=(
+                    f"The job sends {crossing:.0f} Gb/s across the spine against "
+                    f"a {bisection} Gb/s bisection."
+                ),
+                source="MODEL.md section 5: job placement",
+            ))
+        elif wl.demand_gbps > bisection:
             out.append(Validation(
                 rule_id="bisection", level="warning",
                 message=(
@@ -105,6 +187,27 @@ def validate(scenario: Scenario) -> list[Validation]:
             source="spec 03",
         ))
 
+    if wl.job_endpoints is not None:
+        capacity = cfg.leaves * cfg.endpoints_per_leaf
+        if not job_active(cfg, wl):
+            out.append(Validation(
+                rule_id="job", level="warning",
+                message=(
+                    "Job size and placement apply to all-to-all traffic on a "
+                    "leaf/spine fabric only; here they change nothing."
+                ),
+                source="MODEL.md section 5: job placement",
+            ))
+        elif wl.job_endpoints > capacity:
+            out.append(Validation(
+                rule_id="job", level="warning",
+                message=(
+                    f"A job of {wl.job_endpoints} endpoints does not fit "
+                    f"{capacity}: modeled as {capacity}."
+                ),
+                source="MODEL.md section 5: job placement",
+            ))
+
     if cfg.selective_retransmit and p != "sn6000":
         out.append(Validation(
             rule_id="retransmit", level="error",
@@ -125,6 +228,10 @@ def validate(scenario: Scenario) -> list[Validation]:
             ),
             source="MODEL.md section 2.5: dynamic thresholds",
         ))
+
+    # DCI-393: ECMP over LAGs. How many of the wires the LAG's hash reaches.
+    if cfg.lag_members > 1:
+        out.append(_lag_rule(cfg))
 
     # Rule 5 — elephant flows without adaptive routing.
     if p == "sn6000" and wl.pattern == "elephant" and not cfg.adaptive_routing:

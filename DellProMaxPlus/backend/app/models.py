@@ -21,8 +21,9 @@ That is why the subject is the *discrete NPU*, not the laptop around it.
 The Dell Pro Max 16 Plus is the first mobile workstation with an
 enterprise-grade discrete Neural Processing Unit: a Qualcomm AI 100 PC
 Inference Card carrying two AI-100 NPUs, 32 AI cores, and 64 GB of
-dedicated on-card AI memory — enough to hold a model of roughly 120 billion
-parameters resident, at FP16, with no network connection at all.
+dedicated on-card AI memory — enough to hold a 109-billion-parameter model
+resident, its weights stored at about four bits and computed at FP16, with no
+network connection at all (the arithmetic is in ``fit.py``).
 
 ``link_gbps`` is on every state and is nonzero during exactly one phase.
 That is enforced in ``tests/test_engine.py`` and is the twin's whole point.
@@ -190,3 +191,91 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# DCI-164: how much context fits beside the resident weights (app/context.py).
+CacheMode = Literal["full", "chunked"]
+
+
+class ContextBank(CamelModel):
+    """One NPU's 32 GB at one context length."""
+
+    region_id: str
+    layers: int
+    global_layers: int
+    weights_gb: float
+    kv_gb: float
+    headroom_gb: float
+    fits: bool
+
+
+class ContextCase(CamelModel):
+    context_tokens: int
+    cache_mode: CacheMode
+    kv_bits: int
+    npu1_layers: int = Field(alias="npu1Layers")
+    kv_gb: float
+    headroom_left_gb: float
+    fits: bool
+    # None when the context does not fit: there is no rate to quote.
+    tokens_per_second: float | None
+    banks: list[ContextBank]
+    # The refusal, a caution past the runtime reserve, or empty.
+    message: str
+
+
+class ContextMode(CamelModel):
+    """The limits for one choice of cache mode, precision and layer split."""
+
+    cache_mode: CacheMode
+    kv_bits: int
+    npu1_layers: int = Field(alias="npu1Layers")
+    max_tokens: int
+    max_tokens_with_reserve: int
+    first_bank_to_fill: str | None
+    # The headroom in tokens, shown beside the trace's resident step.
+    note: str
+
+
+class ContextResponse(CamelModel):
+    title: str
+    intro: str
+    notes: str
+    context_lengths: list[int]
+    default_tokens: int
+    default_cache_mode: CacheMode
+    default_kv_bits: int
+    default_npu1_layers: int = Field(alias="defaultNpu1Layers")
+    npu1_layer_choices: list[int] = Field(alias="npu1LayerChoices")
+    headroom_gb: float
+    reserve_gb: float
+    modes: list[ContextMode]
+    cases: list[ContextCase]
+    sources: list[SourceLink]
+
+
+# TI-015: size per weight against the card's memory (app/fit.py).
+class FitRow(CamelModel):
+    bits: float
+    label: str
+    gb_109: float = Field(alias="gb109")
+    fits_109: bool = Field(alias="fits109")
+    gb_120: float = Field(alias="gb120")
+    fits_120: bool = Field(alias="fits120")
+    # Largest model, billions of parameters, that leaves the reserve and cache.
+    largest_billion: float
+    used: bool
+
+
+class FitResponse(CamelModel):
+    title: str
+    intro: str
+    verdict: str
+    notes: str
+    card_gb: int
+    reserve_gb: float
+    cache_tokens: int
+    cache_gb: float
+    bits_used: float
+    rows: list[FitRow]
+    sources: list[SourceLink]

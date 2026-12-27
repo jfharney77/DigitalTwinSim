@@ -238,9 +238,13 @@ def test_region_photos_are_the_tours_photos():
 
 # --- the question before the signature beat (spec 29) -------------------------
 
+#: The second question, about a fleet, sits on the download beat (DCI-264).
+FLEET_STEP_ID = "the-one-long-download"
+
+
 def _asking():
     asking = [s for s in TOUR.steps if s.question is not None]
-    assert len(asking) == 1, [s.id for s in asking]
+    assert [s.id for s in asking][1:] == [FLEET_STEP_ID]
     return asking[0]
 
 
@@ -252,8 +256,10 @@ def test_the_question_sits_on_the_beat_before_the_signature_step():
 
 def test_the_question_is_authored_at_one_three_and_five():
     reg = registry()
-    q = _asking().question
-    for text in [q.prompt, q.explanation, *(c.text for c in q.choices)]:
+    questions = [s.question for s in TOUR.steps if s.question is not None]
+    for text in [
+        t for q in questions for t in (q.prompt, q.explanation, *(c.text for c in q.choices))
+    ]:
         variants = reg.get(text)
         assert variants is not None, f"not wrapped in L(): {text!r}"
         assert {1, 3, 5} <= set(variants), (text, sorted(variants))
@@ -267,7 +273,7 @@ def test_the_endpoint_serves_the_question_at_every_level():
     for level in LEVELS:
         steps = client.get(f"/api/tour?level={level}").json()["tour"]["steps"]
         asking = [s for s in steps if s["question"] is not None]
-        assert [s["id"] for s in asking] == [step_id]
+        assert [s["id"] for s in asking] == [step_id, FLEET_STEP_ID]
         q = asking[0]["question"]
         assert [c["correct"] for c in q["choices"]] == [c.correct for c in _asking().question.choices]
         assert q["prompt"].strip() and q["explanation"].strip()
@@ -293,3 +299,13 @@ def test_the_answer_is_the_claim_the_signature_step_makes():
     signature = next(s for s in TOUR.steps if s.id == SIGNATURE_STEP_ID)
     pinned = _simulate()[signature.trace_cursor]
     assert "after it sees the GPU" in pinned.description
+
+
+def test_the_fleet_question_quotes_the_fleet_model():
+    from app.fleet import FleetInputs, direct, shared_cache
+
+    q = next(s for s in TOUR.steps if s.id == FLEET_STEP_ID).question
+    inputs = FleetInputs(16)
+    for text in registry()[q.explanation].values():
+        assert f"{direct(inputs).download_s:.0f} s" in text
+        assert f"{shared_cache(inputs).download_s:.0f} s" in text.replace("\n", " ")

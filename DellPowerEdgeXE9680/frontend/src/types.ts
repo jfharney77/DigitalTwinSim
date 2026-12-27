@@ -89,6 +89,15 @@ export interface PowerOnResponse {
   intro: string;
 }
 
+export interface PsuTable {
+  wattsEach: number;
+  rows: { live: number; usableWatts: number; feedLost: boolean }[];
+  fullLoadWatts: number;
+  nonGpuWattsEstimate: number;
+  reducedGpuCapWatts: number;
+  note: string;
+}
+
 export interface CatalogOption {
   id: string;
   name: string;

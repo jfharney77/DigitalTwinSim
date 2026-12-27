@@ -69,6 +69,37 @@ class ServerRegion(CamelModel):
     h: float
     description: str
     photo: Photo | None = None
+    # The processor (0 or 1) a slot, or the processor itself, is attached to.
+    processor: Literal[0, 1] | None = None
+    # The grid a power supply is fed from. ILLUSTRATIVE: Dell gives three and
+    # three in the GPU zone, not the bays.
+    grid: Literal["A", "B"] | None = None
+
+
+class JobPlacement(CamelModel):
+    """A job of ``cards`` cards: where it goes in a full cage, and where
+    Dell's install order would put that many cards in a part-filled one."""
+
+    cards: int
+    slots: list[int]
+    same_pairs: int
+    cross_pairs: int
+    dell_slots: list[int]
+    dell_same_pairs: int
+    dell_cross_pairs: int
+
+
+class PopulationWiring(CamelModel):
+    population: PopulationId
+    same_pairs: int
+    cross_pairs: int
+    jobs: list[JobPlacement]
+
+
+class Wiring(CamelModel):
+    caption: str
+    unknown: str
+    populations: list[PopulationWiring]
 
 
 class ZoneBox(CamelModel):
@@ -128,6 +159,7 @@ class ServerAnatomy(CamelModel):
     regions: list[ServerRegion]
     zones: list[ZoneBox] = Field(default_factory=list)
     populations: list[Population] = Field(default_factory=list)
+    wiring: Wiring | None = None
     stats: list[Stat]
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str
@@ -179,6 +211,11 @@ class PowerOnState(CamelModel):
     gpu_zone_load_watts: int
     gpu_zone_psus_live: int = Field(ge=0, le=6)
     gpu_zone_capacity_watts: int
+    # What each grid's live GPU-zone supplies are rated to deliver, so what is
+    # left when the other grid is lost (DCI-241). Like every figure here it is
+    # a rating: it does not go to zero while the server is off.
+    gpu_zone_grid_a_watts: int = Field(ge=0)
+    gpu_zone_grid_b_watts: int = Field(ge=0)
     # What the zone still has if either grid is lost: the smaller grid.
     gpu_zone_guaranteed_watts: int
     # guaranteed minus load. Negative: losing a grid now would leave the
@@ -187,10 +224,39 @@ class PowerOnState(CamelModel):
     grid_redundant: bool
     # The fewest GPU-zone supplies that carry the zone's budget at this line.
     gpu_zone_psus_needed: int
+    # The same ledger with the fans estimated by the cube law at this step's
+    # inlet limit (DCI-244, app/airflow.py). An estimate beside Dell's one fan
+    # figure, never a replacement for it.
+    gpu_fan_watts_estimate: int | None = None
+    gpu_zone_load_estimate_watts: int | None = None
+    gpu_zone_headroom_estimate_watts: int | None = None
 
     # --- the CPU zone (supplies 1 and 2): only the published term ---
     cpu_watts: int
     cpu_zone_guaranteed_watts: int
+
+
+class FanModel(CamelModel):
+    """The fan what-if panel (DCI-244): constants, caps and leveled prose."""
+
+    full_fan_watts: int
+    other_watts: int
+    cal_watts: int
+    cal_inlet_c: int
+    air_limit_c: int
+    min_airflow: float
+    guaranteed_watts: int
+    wide_cards: int
+    wide_cap_watts: int
+    narrow_cards: int
+    narrow_cap_watts: int
+    # The largest whole-watt cap per double-wide card that fits one grid, one
+    # entry per degree of inlet from caps_from_inlet_c up.
+    caps_from_inlet_c: int
+    caps: list[int]
+    intro: str
+    reading: str
+    caveat: str
 
 
 class PowerOnResponse(CamelModel):
@@ -202,6 +268,7 @@ class PowerOnResponse(CamelModel):
     # (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    fan_model: FanModel | None = None
 
 
 class CatalogOption(CamelModel):

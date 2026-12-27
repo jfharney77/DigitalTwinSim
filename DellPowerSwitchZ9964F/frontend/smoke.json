@@ -21,6 +21,26 @@
       }
     },
     {
+      "hash": "#step=9",
+      "name": "reliability-panel",
+      "svg": true,
+      "visible": [
+        ".rl-panel",
+        ".rl-table"
+      ],
+      "text": [
+        "What breaks, and how much it takes with it",
+        "260 h",
+        "78.1 h",
+        "22,964"
+      ],
+      "play": {
+        "click": "button:text-is(\"Outline one leaf's pod on the map\")",
+        "watch": ".rl-show",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=1",
       "name": "thermal-panel",
       "svg": true,

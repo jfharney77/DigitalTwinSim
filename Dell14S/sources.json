@@ -1,0 +1,38 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/blog/slim-stylish-superpowered-meet-the-new-dell-14s-and-dell-16s/",
+  "label": "Dell blog, Slim. Stylish. Superpowered: Meet the New Dell 14S and Dell 16S, 14 May 2026 (read 2026-12-11)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/cty/pdp/spd/dell-ds16260-laptop",
+  "label": "Dell US product page, Dell 16S (DS16260), read 2026-12-11",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-laptops/spd/dell14sds14260",
+  "label": "Dell US product page, Dell 14S (DS14260), read 2026-12-11",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
+  ]
+ }
+]

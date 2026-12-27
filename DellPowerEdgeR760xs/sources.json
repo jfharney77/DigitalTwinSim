@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-poweredge-servers/poweredge-r760xs-rack-server/spd/poweredge-r760xs",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Contact Sales only, no price shown (2026-12-10)",
+   "5th gen Xeon up to 28 cores; 4th gen up to 32",
+   "16 DDR5 RDIMM slots, up to 5200 MT/s, 1.5 TB",
+   "Front 8/12 x 3.5, 8/16 x 2.5, 16 + 8 NVMe; rear up to 2 x 2.5",
+   "Accelerators 2 x 75 W SW, LP; fans Standard, HPR Silver, HPR Gold; air-cooled chassis"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xs/r760xs_ism_pub/environmental-specifications?guid=guid-33259df4-b619-4e3d-8670-427bc591e4f7&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "A2 10-35 °C, 1 °C per 300 m above 900 m",
+   "A3 5-40 °C, 1 °C per 175 m",
+   "A4 5-45 °C, 1 °C per 125 m"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xs/r760xs_ism_pub/system-memory-guidelines?guid=guid-487d3436-550c-4b5c-b70e-b514e3181670&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "16 memory sockets organized into 8 channels per processor, 1 DPC",
+   "Up to 4800 MT/s, up to 5200 MT/s with 5600-rated DIMMs"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xs/r760xs_ism_pub/thermal-restriction-matrix?guid=guid-dab3d66d-ffec-431d-9415-cb42f8fa2302&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Table 3: ambient limit per component (CPU rows by TDP, DIMM rows with W at 1DPC, PCIe, A2 GPU, OCP, BOSS) per eight drive configurations",
+   "A2 GPU Not supported in both 12 x 3.5-inch columns; BOSS 35 °C in every column",
+   "Ambient for a configuration set by its most limiting component",
+   "Fan speed in the 3.5-inch chassis limited to 90% (drive dynamic profile)",
+   "A2 slots 3, 4 and 6; HPR heat sink for >= 185 W CPUs and 12 x 3.5-inch",
+   "Table 4 fan population: standard / HPR Silver fans 2-6, HPR Gold in zone 1 with BOSS, GPU, rear module",
+   "Extended ambient: two PSUs; no 12 x 3.5-inch, BOSS, CPU > 185 W, PCIe > 25 W, 128 GB+ DIMMs, rear drive",
+   "12 x 3.5-inch network card limits (300 LFM at 55 °C, some 100 Gb adapters)"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ }
+]

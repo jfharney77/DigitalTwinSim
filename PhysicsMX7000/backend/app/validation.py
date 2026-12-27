@@ -14,6 +14,30 @@ from .models import ChassisConfig, Scenario, SledLoad, Validation
 
 FULL = SledLoad(cpu_pct=100, mem_pct=100, storage_pct=100)
 
+BLANKS_SOURCE = (
+    "Dell EMC PowerEdge MX7000 Technical Guide (Rev. A09, February 2023), "
+    "population rules: \"All the empty slots in the MX7000 enclosure must be "
+    "populated with blanks (Sled, IOM, EC, and PSU). This is required for "
+    "proper cooling of the enclosure and components.\" It gives no airflow "
+    "figure; how much air an open bay passes is this simulator's estimate."
+)
+
+
+def _bays_open_at_some_point(scenario: Scenario) -> list[int]:
+    """1-based bays that are empty and unblanked at the start or after a
+    ``pull-sled`` event inside the run."""
+    sleds = scenario.config.sleds
+    found = {
+        i + 1 for i in range(8)
+        if i < len(sleds) and sleds[i].kind == "empty" and not sleds[i].blank
+    }
+    found |= {
+        e.index + 1 for e in scenario.events
+        if e.action == "pull-sled" and e.value != 1 and e.index is not None
+        and 0 <= e.index < 8 and e.at_s <= scenario.duration_s
+    }
+    return sorted(found)
+
 
 def _max_theoretical_dc(cfg: ChassisConfig) -> float:
     """Worst-case DC draw: every occupied sled flat out, fans at max."""
@@ -154,6 +178,21 @@ def validate(scenario: Scenario) -> list[Validation]:
                 "hottest sled to target, and every bay pays for it."
             ),
             source="estimate — refine against Dell's MX thermal restrictions",
+        ))
+
+    # Rule 6 — every empty bay wants its blank. Emitted only when one is
+    # missing, so a fully blanked build answers exactly what it did before.
+    holes = _bays_open_at_some_point(scenario)
+    if holes:
+        out.append(Validation(
+            rule_id="blanks", level="warning",
+            message=(
+                f"Bay(s) {', '.join(map(str, holes))} run with no sled and no "
+                "blank for some or all of this run. The shared fans draw air "
+                "through the hole, so every filled bay gets less and the fans "
+                "speed up to make it back."
+            ),
+            source=BLANKS_SOURCE,
         ))
 
     return out

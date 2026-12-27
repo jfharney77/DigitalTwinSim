@@ -1,9 +1,12 @@
 import type {
   ChassisAnatomy,
   ChassisRegion,
+  PowerOnState,
   RegionKind,
   SledPhase,
 } from "../types";
+import { FanOverlay } from "./FanOverlay";
+import { setBy } from "../fanGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven enclosure map: draws whatever regions the backend sends, so a
@@ -74,10 +77,15 @@ export function ChassisView({
   camera: tourCamera,
   regionLook,
   sledPhases,
+  state,
+  previous,
 }: {
   anatomy: ChassisAnatomy;
   // What each sled is doing, sled 1 first; omit on pages with no trace.
   sledPhases?: SledPhase[];
+  // The current and previous trace steps, for the shared-fan overlay.
+  state?: PowerOnState | null;
+  previous?: PowerOnState | null;
   active?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
@@ -131,6 +139,13 @@ export function ChassisView({
             sledPhases.map((p, i) => `sled ${i + 1} ${SLED_TAG[p]}`).join(", ") +
             "."
           : ""
+      }${state ? ` ${setBy(state)}.` : ""}${
+        state?.failedRegions?.length
+          ? ` Failed or out for repair: ${anatomy.regions
+              .filter((r) => state.failedRegions?.includes(r.id))
+              .map((r) => r.label)
+              .join(", ")}.`
+          : ""
       }`}
       onClick={() => onSelect?.(null)}
     >
@@ -177,7 +192,8 @@ export function ChassisView({
         const sled = sledOf(r.id);
         const sp = sled !== null ? phaseOf(sled) : undefined;
         const gone = sp === "removed";
-        const failed = sp === "failed" && !isActive;
+        const broken = state?.failedRegions?.includes(r.id) ?? false;
+        const failed = broken || (sp === "failed" && !isActive);
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
         const len = r.label.length || 1;
@@ -187,11 +203,14 @@ export function ChassisView({
         const showVLabel = !showLabel && !!r.label && r.w >= 2 && vSize >= 1.05;
         const fontSize = hSize;
         const stroke = isSel || isActive ? "var(--accent)" : failed ? ERROR : style.stroke;
+        const heavy = isSel || isActive || broken;
         return (
           <g
             key={r.id}
             {...a11yMap.region(r.id)}
-            className={isActive ? "an-region region-active" : "an-region"}
+            className={
+              isActive ? "an-region region-active" : broken ? "an-region region-failed" : "an-region"
+            }
             onClick={(e) => {
               e.stopPropagation();
               onSelect?.(isSel ? null : r.id);
@@ -217,7 +236,7 @@ export function ChassisView({
               rx={0.8}
               fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
               stroke={stroke}
-              strokeWidth={isSel || isActive ? 0.5 : 0.25}
+              strokeWidth={heavy ? 0.5 : 0.25}
               strokeDasharray={failed || gone ? "1 0.7" : undefined}
             />
             {showVLabel && (
@@ -279,6 +298,7 @@ export function ChassisView({
           })}
         </g>
       )}
+      {state && <FanOverlay state={state} previous={previous} lanes={lanes} margin={MARGIN} />}
       {/* Orientation: a logical map, front at the left. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         FRONT — drive bays, wired per sled

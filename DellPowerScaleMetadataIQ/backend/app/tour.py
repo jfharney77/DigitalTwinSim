@@ -302,7 +302,11 @@ def build_tour(anatomy: IndexAnatomy) -> Tour:
                     "changes behind. A file created a minute ago is not in "
                     "it. A file deleted a minute ago still is. This is the "
                     "second cost of the design. The first build is paid "
-                    "once. This one is permanent."
+                    "once. This one is permanent. The timer cannot simply "
+                    "be set very short, either. Each round costs about "
+                    "three minutes of preparation whatever has changed, so "
+                    "a cluster allowed to spend a tenth of its time on this "
+                    "can start a round about every half hour."
                 ),
                 standard=(
                     "Between ticks the pipeline is idle and the file "
@@ -312,18 +316,22 @@ def build_tour(anatomy: IndexAnatomy) -> Tour:
                     "and a 4-minute cycle its age runs between 4 and 34 "
                     "minutes. A shorter schedule narrows that range; "
                     "nothing makes it 0. Dell publishes no freshness "
-                    "figure."
+                    "figure. In this twin the 3 fixed minutes of a cycle, "
+                    "not the amount that changed, set how short the "
+                    "schedule can go: a tenth of the cluster's time buys "
+                    "about 30 minutes."
                 ),
                 expert=(
                     "Drift: age 26 min, 390 K unseen changes. Range 4 to "
-                    "34 min on this schedule."
+                    "34 min on this schedule. Period floor is about c0 "
+                    "over the job budget."
                 ),
             ),
             camera=whole_map(anatomy),
             region_ids=[*fs],
             layer_reveal=_CLUSTERS,
             trace_cursor=7,
-            duration_ms=26_000,
+            duration_ms=32_000,
             # Asked when this beat's narration ends; the signature beat that
             # follows is the answer.
             question=TourQuestion(

@@ -1,0 +1,85 @@
+{
+ "trace": [
+  {
+   "step": 0,
+   "phase": "off",
+   "switchesFlooded": 0,
+   "flowLpm": 0.0,
+   "liquidWatts": 0,
+   "coolantRiseC": 0.0,
+   "cycleCost": 1
+  },
+  {
+   "step": 1,
+   "phase": "seat",
+   "switchesFlooded": 0,
+   "flowLpm": 0.0,
+   "liquidWatts": 0,
+   "coolantRiseC": 0.0,
+   "cycleCost": 2
+  },
+  {
+   "step": 2,
+   "phase": "fill",
+   "switchesFlooded": 8,
+   "flowLpm": 16.0,
+   "liquidWatts": 0,
+   "coolantRiseC": 0.0,
+   "cycleCost": 6
+  },
+  {
+   "step": 3,
+   "phase": "verify",
+   "switchesFlooded": 8,
+   "flowLpm": 45.6,
+   "liquidWatts": 0,
+   "coolantRiseC": 0.0,
+   "cycleCost": 3
+  },
+  {
+   "step": 4,
+   "phase": "power",
+   "switchesFlooded": 8,
+   "flowLpm": 45.6,
+   "liquidWatts": 960,
+   "coolantRiseC": 0.3,
+   "cycleCost": 1
+  },
+  {
+   "step": 5,
+   "phase": "nos",
+   "switchesFlooded": 8,
+   "flowLpm": 45.6,
+   "liquidWatts": 6080,
+   "coolantRiseC": 2.0,
+   "cycleCost": 2
+  },
+  {
+   "step": 6,
+   "phase": "linktrain",
+   "switchesFlooded": 8,
+   "flowLpm": 45.6,
+   "liquidWatts": 23392,
+   "coolantRiseC": 7.7,
+   "cycleCost": 4
+  },
+  {
+   "step": 7,
+   "phase": "traffic",
+   "switchesFlooded": 8,
+   "flowLpm": 45.6,
+   "liquidWatts": 26400,
+   "coolantRiseC": 8.7,
+   "cycleCost": 2
+  },
+  {
+   "step": 8,
+   "phase": "steady",
+   "switchesFlooded": 8,
+   "flowLpm": 45.6,
+   "liquidWatts": 26400,
+   "coolantRiseC": 8.7,
+   "cycleCost": 1
+  }
+ ]
+}

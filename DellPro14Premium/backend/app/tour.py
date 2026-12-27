@@ -1,6 +1,6 @@
 """The narrated tour of the Dell Pro 14 Premium (PA14260) — pure data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: ten beats
 that move a camera across the management map, peel it from what is outside
 the laptop to the host band and then to the always-on band beneath it, pin
 the repair trace at the moments that carry the story, and narrate each one.
@@ -470,6 +470,43 @@ def build_tour(anatomy: LaptopAnatomy) -> Tour:
             layer_reveal=_STANDBY,
             trace_cursor=8,
             duration_ms=30_000,
+        ),
+        TourStep(
+            id="the-label-on-the-card",
+            title="The label on the card",
+            script=L(
+                novice=(
+                    "One limit was settled before this laptop was ever "
+                    "switched on. The small management computer only does "
+                    "this job if the laptop was bought with vPro. Dell's "
+                    "cheaper sibling, the Pro 14 Plus, was listed in fifteen "
+                    "ready-made builds, and eleven carried the vPro label. "
+                    "Two of them cost the same 2,015 dollars and list the "
+                    "same processor, memory, disk and screen: one has the "
+                    "label and one does not. On the one without, this "
+                    "morning ends with a box."
+                ),
+                standard=(
+                    "One condition was decided at purchase: vPro. On the Dell "
+                    "Pro 14 Plus, 11 of the 15 configuration cards on Dell's "
+                    "US page carried the label when read on 2026-12-11. Two "
+                    "cards at $2,015.00 list the same processor, memory, SSD "
+                    "and display, and only one has it. Run this repair on a "
+                    "card without the label and no step below the operating "
+                    "system has a channel: one laptop shipped. The label "
+                    "names no tier, so check that it includes AMT's KVM."
+                ),
+                expert=(
+                    "PB14250: 11/15 cards labelled vPro (2026-12-11). Two "
+                    "matching $2,015 cards differ only in the label. Tier "
+                    "unstated."
+                ),
+            ),
+            camera=frame("wifi", "csme", "panel"),
+            region_ids=["csme"],
+            layer_reveal=_STANDBY,
+            trace_cursor=8,
+            duration_ms=28_000,
         ),
         TourStep(
             id="nothing-shipped",

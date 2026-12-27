@@ -1,8 +1,8 @@
 # DCI-217 Dell Pro Rugged 13 (RA13250, and its PR713260 "Extreme" refresh) as DellProRugged14's fully rugged sibling: the same 53.5 Wh pack, a second bay that ships with either a pack or a blank airbay cover, and a 1,400-nit panel, so the one-pack build loses power 4.6 hours into the Rugged 14's shift while the two-pack build with spares still never turns off
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-11
 
@@ -144,3 +144,4 @@ the reading of Dell's manual (which may change the second-bay reading).
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

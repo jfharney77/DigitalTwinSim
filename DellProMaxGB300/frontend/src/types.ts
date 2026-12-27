@@ -77,7 +77,9 @@ export interface InferenceState {
   label: string;
   description: string;
   activeRegions: string[];
+  // What the supply delivers (DC); wallWatts is what the wall gives it.
   powerWatts: number;
+  wallWatts: number;
   coherentMemoryGb: number;
   weightsHbmGb: number;
   weightsLpddrGb: number;
@@ -167,4 +169,88 @@ export interface PlacementResponse {
   variants: PlacementCase[];
   estimates: string[];
   summary: string;
+}
+
+// TI-013: GET /api/circuits, supply output against what a circuit carries.
+export interface CircuitCheck {
+  id: string;
+  label: string;
+  volts: number;
+  breakerAmps: number;
+  breakerWatts: number;
+  continuousWatts: number;
+  wallWatts: number;
+  amps: number;
+  marginW: number;
+  fits: boolean;
+}
+
+export interface CircuitResponse {
+  title: string;
+  efficiency: number;
+  continuousFraction: number;
+  loads: {
+    id: string;
+    label: string;
+    dcWatts: number;
+    wallWatts: number;
+    circuits: CircuitCheck[];
+  }[];
+  summary: string;
+  note: string;
+}
+
+// DCI-279: GET /api/load, where the map stage's 240 s comes from.
+export interface LoadStage {
+  phase: string;
+  label: string;
+  seconds: number;
+  endsAtSeconds: number;
+}
+
+export interface LoadCase {
+  id: string;
+  loader: string;
+  layout: string;
+  dropAfterCopy: boolean;
+  loaderLabel: string;
+  layoutLabel: string;
+  rateGbps: number;
+  drivesGbps: number;
+  loadSeconds: number;
+  loadBoundBy: "loader" | "one-drive" | "four-drives";
+  loadBoundLabel: string;
+  lpddrPeakGb: number;
+  lpddrMarginGb: number;
+  fits: boolean;
+  stages: LoadStage[];
+  firstTokenSeconds: number;
+  longestStage: string;
+  longestLabel: string;
+  longestSeconds: number;
+  shorterThanBoot: boolean;
+  shorterThanPost: boolean;
+}
+
+export interface LoadResponse {
+  title: string;
+  modelGb: number;
+  poolGb: number;
+  osReserveGb: number;
+  drives: number;
+  driveGbps: number;
+  linkGbps: number;
+  mmapGbps: number;
+  parallelEfficiency: number;
+  stagingSeconds: number;
+  traceMapSeconds: number;
+  defaultId: string;
+  loaders: { id: string; label: string }[];
+  layouts: { id: string; label: string }[];
+  cases: LoadCase[];
+  summary: string;
+  memoryNote: string;
+  estimates: string[];
+  sourceLabel: string;
+  sourceUrl: string;
 }

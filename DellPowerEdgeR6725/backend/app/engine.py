@@ -36,6 +36,8 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from twinkit import air
+
 from .leveling import L
 from .matrix import (
     AIR,
@@ -51,6 +53,7 @@ from .matrix import (
     DERATE_M_PER_C,
     DLC_REQUIRED,
     NOT_LISTED,
+    NOT_SUPPORTED,
     RESTRICTED_INLET_C,
     all_verdicts,
     cell,
@@ -58,7 +61,7 @@ from .matrix import (
     conditions,
     verdict,
 )
-from .models import CoolingState, Order, VerdictCell
+from .models import CoolingState, Order, TableConflict, VerdictCell
 
 # --- Published figures (Dell R6725 Installation and Service Manual, A06) ---
 SOCKETS = 2
@@ -79,7 +82,7 @@ FACE_AREA_TWO_U_M2 = 2 * FACE_AREA_M2
 STORE_PSU_WATTS = (800, 1100, 1500)
 
 # --- Physical constants ----------------------------------------------------
-RHO_AIR = 1.2      # kg/m^3, dry air near 20 C at sea level (textbook value)
+RHO_AIR = air.CONSTANT_DENSITY  # 1.2 kg/m^3, dry air near 20 C at sea level
 CP_AIR = 1005.0    # J/(kg K), specific heat of air at constant pressure
 
 # --- Illustrative figures (nothing below is Dell's) ------------------------
@@ -180,8 +183,49 @@ def pick_psu(peak_watts: int) -> tuple[int, str]:
     return STORE_PSU_WATTS[-1], "2+0"
 
 
-def _cell_model(v) -> VerdictCell:
-    return VerdictCell(chassis_id=v.chassis, ashrae=v.ashrae, kind=v.kind, fan=v.fan, max_inlet_c=v.max_inlet_c)
+def _cell_model(v, with_conflict: bool = False) -> VerdictCell:
+    return VerdictCell(
+        chassis_id=v.chassis, ashrae=v.ashrae, kind=v.kind, fan=v.fan, max_inlet_c=v.max_inlet_c,
+        conflict=_conflict_model(v) if with_conflict else None,
+    )
+
+
+def _reading_words(r) -> tuple[str, str]:
+    """One table's answer: (in the table's terms, spelled out)."""
+    if r.kind == DLC_REQUIRED:
+        return "Require DLC", "liquid cooling is required (Require DLC, Direct Liquid Cooling)"
+    if r.kind == NOT_SUPPORTED:
+        return "not supported on air", "this processor is not supported with air cooling"
+    return (
+        f"air, room at most {r.max_inlet_c} °C",
+        f"air cooling is allowed, with the room at {r.max_inlet_c} °C or cooler",
+    )
+
+
+def _conflict_model(v) -> TableConflict | None:
+    c = v.conflict
+    if c is None:
+        return None
+    first, first_plain = _reading_words(c.matrix)
+    other, other_plain = _reading_words(c.air)
+    table = c.air.table
+    return TableConflict(
+        matrix_table=c.matrix.table,
+        matrix_kind=c.matrix.kind,
+        matrix_max_inlet_c=c.matrix.max_inlet_c,
+        air_table=table,
+        air_kind=c.air.kind,
+        air_max_inlet_c=c.air.max_inlet_c,
+        note=L(
+            standard=f"Dell's Table 37 says: {first}. Dell's {table} says: {other}. "
+            "The twin follows Table 37. Ask Dell before ordering.",
+            novice=f"Dell's manual gives two different answers here. Table 37, its grid of "
+            f"processors against drive chassis, says {first_plain}. {table}, the table for "
+            f"cooling this chassis with air, says {other_plain}. The twin goes by Table 37. "
+            f"Ask Dell which is right before you order.",
+            expert=f"T37: {first}; {table}: {other}. Twin follows T37; confirm with Dell.",
+        ),
+    )
 
 
 def _reason(cpu: str, chassis: str, ashrae: str) -> str:
@@ -238,7 +282,8 @@ def build_order(
         memory_gb=memory_gb(dimm),
         psu_watts=psu,
         psu_mode=mode,
-        alternatives=[_cell_model(a) for a in all_verdicts(cpu)],
+        alternatives=[_cell_model(a, with_conflict=True) for a in all_verdicts(cpu)],
+        conflict=_conflict_model(v),
     )
 
 

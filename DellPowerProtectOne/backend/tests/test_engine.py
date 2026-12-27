@@ -302,3 +302,36 @@ def test_claims_in_the_trace_are_labelled():
             assert "Dell" in s.description, s.step
     last = simulate()[-1].description
     assert "twin's reading" in last and "not a Dell figure" in last
+
+
+def test_every_seam_joins_two_real_regions_on_both_maps():
+    """DCI-371: the map draws each seam as a stitch between two regions, so
+    both ids must exist on the PowerProtect One map and on the two-product map
+    the compare view draws, and must be two different parts."""
+    from app.counterfactual import COUNTERFACTUAL
+
+    ours = {r.id for r in ANATOMY.regions}
+    theirs = {r.id for r in COUNTERFACTUAL.anatomy.regions}
+    for seam in SEAMS:
+        a, b = seam.regions
+        assert a != b, seam.id
+        assert {a, b} <= ours, seam.id
+        assert {a, b} <= theirs, seam.id
+        # A stitch never ends on either console: it joins the parts that
+        # have to agree, and the consoles are where somebody types.
+        assert not {a, b} & {CONTROL, GHOST}, seam.id
+    assert {seam.id: seam.regions for seam in SEAMS} == {
+        "identity-twice": ("access", "protection-store"),
+        "register-storage": ("policy-engine", "su-policy"),
+        "third-party-target": ("third-party", "su-open"),
+        "two-dashboards": ("dashboard", "protection-store"),
+        "lock-and-retention": ("policy-engine", "retention-lock"),
+        "two-updates": ("updater", "appliance"),
+    }
+
+
+def test_the_seam_field_changes_no_step_of_the_trace():
+    """The stitches accumulate as cfHandoffs counts, and that count is what
+    it was before the seams gained their regions."""
+    assert [s.cf_handoffs for s in simulate()] == [0, 0, 1, 1, 1, 2, 2, 3, 4, 5, 6, 6]
+    assert all(s.manual_handoffs == 0 for s in simulate())

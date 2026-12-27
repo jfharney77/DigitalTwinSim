@@ -78,11 +78,44 @@ export interface ClusterState {
   protectedPercent: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // TI-132, second-node scenario only.
+  fillPct?: number;
+  spareNodesFree?: number;
+}
+
+export interface CapacityStep {
+  step: number;
+  data: number;
+  copies: number;
+  spare: number;
+  free: number;
+  lost: number;
+  missing: number;
+}
+
+export interface Capacity {
+  fillPct: number;
+  poolNodes: number;
+  usable: number;
+  steps: CapacityStep[];
+  thresholds: { nodes: number; percent: number }[];
+  note: string;
+}
+
+export interface Scenario {
+  id: string;
+  title: string;
+  kind: "happy" | "failure";
+  summary: string;
+  hero: string;
+  phases: ClusterPhase[];
+  sources: SourceLink[];
 }
 
 export interface ClusterResponse {
   trace: ClusterState[];
   viz?: Viz | null;
+  capacity?: Capacity;
 }
 
 export interface CatalogOption {

@@ -174,7 +174,9 @@ function NodeBandNotes({ r, x, y, state }: { r: MapRegion; x: number; y: number;
   const dot = Math.min(0.55, lastH * 0.2, lastW * 0.2);
   const more = last && last.driftOverflow > 0 ? `+${last.driftOverflow}` : "";
   const moreOutside = !!more && Math.min(1.4, lastH * 0.45, (lastW - 2 * dot - 1.0) / (more.length * 0.62)) < 1.0;
-  const label = model?.exposure ? exposureText(model.exposure.days) : "";
+  const label = model?.exposure
+    ? exposureText(model.exposure.days, model.exposure.exposedSites, model.exposure.sites)
+    : "";
   const yTop = y - 1.75;
   const half = label.length * 0.43 + 1;
   const mid = x + r.w / 2;
@@ -255,7 +257,9 @@ function nodeBandSummary(state: SimState | null): string {
     `${state.driftCount} drifted`,
   ];
   if (state.updating) parts.push("an update is in progress");
-  if (m.exposure) parts.push(exposureText(m.exposure.days));
+  if (m.exposure) {
+    parts.push(exposureText(m.exposure.days, m.exposure.exposedSites, m.exposure.sites));
+  }
   return parts.join(", ");
 }
 

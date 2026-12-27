@@ -10,6 +10,7 @@ import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
+import app.main  # noqa: F401  (builds the multiplier ladder's leveled prose)
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import (
@@ -41,9 +42,10 @@ def _day() -> PixelsResponse:
 # registry is complete.
 simulate()
 # The failure scenario's steps are leveled prose too.
-from app.scenarios import simulate_input_starved  # noqa: E402
+from app.scenarios import simulate_fixed_share, simulate_input_starved  # noqa: E402
 
 simulate_input_starved()
+simulate_fixed_share()
 
 
 def test_levels_are_one_to_five():

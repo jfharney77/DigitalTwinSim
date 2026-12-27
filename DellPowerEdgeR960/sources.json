@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://cdn.shopify.com/s/files/1/0248/8539/5502/files/Dell_PowerEdge_R960_Technical_Guide.pdf",
+  "label": "Dell PowerEdge R960 Technical Guide, reseller-hosted copy (memory chapter names no protection mode)",
+  "publisher": "cdn.shopify.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Text search of the 49-page copy finds no 'mirror', 'fault resilient' or memory operating mode"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-ca/shop/ipovw/poweredge-r960",
   "label": "Dell: PowerEdge R960 product page, Canada (the same specifications)",
   "publisher": "dell.com",
@@ -34,6 +47,19 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000138771/poweredge-how-to-configure-the-memory-in-the-bios",
+  "label": "Dell article 000138771: configuring memory in the BIOS (returned HTTP 404; search summary only)",
+  "publisher": "dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Search summary only: names Mirror Mode among PowerEdge memory modes in general, with no tie to the R960; nothing in the twin rests on it"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {
@@ -81,6 +107,21 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r960/per960_ism_pub/memory-settings?guid=guid-a00c86b4-1194-430a-8de6-0d5f19118c1f&lang=en-us",
+  "label": "Dell R960 Installation and Service Manual: memory settings (operating modes Optimizer, Dell FRM and Dell NUMA FRM; no mirroring)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Memory Operating Mode describes Optimizer Mode, Dell Fault Resilient Mode and Dell NUMA Fault Resilient Mode; the word 'mirror' does not appear",
+   "ADDDC applies to x4 DIMMs only and is enabled by default; DIMM self healing on uncorrectable error is enabled by default",
+   "Node Interleaving is disabled and unsupported for four-processor configurations"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

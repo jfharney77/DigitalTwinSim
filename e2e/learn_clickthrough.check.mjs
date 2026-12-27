@@ -112,8 +112,9 @@ for (const m of labModules) {
 for (const m of course.modules) {
   const path = `/Learn/modules/${m.id.toLowerCase()}.html`;
   const { page, errors } = await open(path);
-  // The module's own prediction, not a failure stop (which reuses the class).
-  const predict = page.locator("section.predict:not(.failure)").first();
+  // The module's own prediction, not a failure stop or a question
+  // about a module the track skips (DCI-335); both reuse the class.
+  const predict = page.locator("section.predict:not(.failure):not(.gate)").first();
   if ((await predict.count()) < 1) problems.push(`${m.id}: no prediction rendered`);
   const options = await predict.locator(".option").count();
   if (options < 3) problems.push(`${m.id}: ${options} prediction options`);

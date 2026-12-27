@@ -16,6 +16,7 @@ export function ExtendControls({
   onPause,
   onStep,
   onReset,
+  failover = false,
 }: {
   speed: number;
   running: boolean;
@@ -26,6 +27,7 @@ export function ExtendControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  failover?: boolean;
 }) {
   return (
     <ControlPanel
@@ -39,6 +41,13 @@ export function ExtendControls({
       onReset={onReset}
       onSpeed={onSpeed}
       note={
+        failover ? (
+          <>
+            The sequence is a fixed trace computed by the backend; Run only
+            plays it back. Watch who can write, then how long the copy home
+            takes.
+          </>
+        ) : (
         <>
           The sequence is a fixed trace computed by the backend; Run only
           plays it back. Step walks one event at a time. Note which stage
@@ -46,6 +55,7 @@ export function ExtendControls({
           but it still has to cross the WAN link, and the link sets the
           pace whatever sits at either end.
         </>
+        )
       }
     />
   );

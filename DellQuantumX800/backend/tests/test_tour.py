@@ -38,9 +38,9 @@ def test_tour_is_deterministic():
     assert_deterministic(lambda: build_tour(ANATOMY))
 
 
-def test_six_to_nine_beats_exterior_first():
+def test_six_to_ten_beats_exterior_first():
     steps = TOUR.steps
-    assert 6 <= len(steps) <= 9
+    assert 6 <= len(steps) <= 10  # ten since DCI-250 added the cable beat
     first = steps[0]
     assert first.layer_reveal == 0
     assert (first.camera.w, first.camera.h) == (ANATOMY.width, ANATOMY.height)

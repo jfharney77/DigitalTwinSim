@@ -303,3 +303,52 @@ class WriteBurstResponse(CamelModel):
     horizon_s: float
     cases: list[BurstCase]
     sources: list[SourceLink] = Field(default_factory=list)
+
+
+# --- drive failure tolerance planner (app/resiliency.py, TI-139) --------------
+
+
+class ResiliencyChoice(CamelModel):
+    """One tolerance level at one drive count. Shares are fractions of raw."""
+
+    tolerance: int
+    data: int
+    parity: int
+    width: str  # "8+1"
+    spare_drives: int
+    parity_efficiency: float
+    usable_share: float
+    usable_drives: float  # usable_share x drives
+
+
+class ResiliencyRow(CamelModel):
+    drives: int
+    single: ResiliencyChoice
+    # None below the double-tolerance minimum.
+    double: ResiliencyChoice | None = None
+    # Drives' worth of usable capacity the second failure costs.
+    second_failure_cost_drives: float | None = None
+
+
+class ResiliencyRule(CamelModel):
+    tolerance: int
+    min_drives: int
+    width: str
+    basis: str  # what was read, and what is unconfirmed
+
+
+class ResiliencyResponse(CamelModel):
+    title: str
+    explain: list[str]
+    note: str
+    excluded: str
+    disagreement: str
+    drives: int
+    tolerance: int
+    selected: ResiliencyChoice
+    rows: list[ResiliencyRow]
+    min_drives_single: int
+    min_drives_double: int
+    max_drives: int
+    rules: list[ResiliencyRule]
+    sources: list[SourceLink] = Field(default_factory=list)

@@ -30,7 +30,8 @@
         ".phase"
       ],
       "text": [
-        "Sled 3 faults; three neighbours never notice"
+        "Sled 3 faults; three neighbours never notice",
+        "the counter counts draw, not air"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -50,6 +51,29 @@
       ]
     },
     {
+      "hash": "#step=5",
+      "name": "step-5-fans",
+      "svg": true,
+      "visible": [
+        ".fan-overlay"
+      ],
+      "text": [
+        "set by sled 3",
+        "sled 3 causes 21 W of fan"
+      ]
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6-bystanders",
+      "svg": true,
+      "visible": [
+        ".fan-overlay .air-loss"
+      ],
+      "text": [
+        "Fans slowed under sleds 1, 2 and 4: the counter counts draw, not air"
+      ]
+    },
+    {
       "hash": "#step=9",
       "name": "step-9",
       "svg": true,
@@ -61,12 +85,61 @@
       ]
     },
     {
+      "hash": "#scenario=shared-part-fails&step=1",
+      "name": "scenario-supply-fault",
+      "svg": true,
+      "visible": [
+        ".an-region.region-failed",
+        ".repair-stat",
+        ".scenario-picker"
+      ],
+      "text": [
+        "One supply fails; the other carries all four sleds",
+        "servers down for one repair"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=shared-part-fails&phase=board-fault",
+      "name": "scenario-board-fault",
+      "svg": true,
+      "visible": [
+        ".an-region.region-failed",
+        ".repair-stat"
+      ],
+      "text": [
+        "The power distribution board faults; all four sleds lose power",
+        "an assumption of the twin"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=shared-part-fails&step=8",
+      "name": "scenario-end",
+      "svg": true,
+      "visible": [
+        ".repair-stat"
+      ],
+      "text": [
+        "one supply cost no server, one board cost four",
+        "four separate 1U servers"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
       "text": [
         "Overview",
-        "PowerEdge C6600 · four sleds in 2U",
+        "PowerEdge C6600 \u00b7 four sleds in 2U",
         "Sources"
       ]
     },

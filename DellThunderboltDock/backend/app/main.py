@@ -3,6 +3,8 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -14,11 +16,25 @@ from .engine import (
     host_contracts,
     simulate,
 )
+from .docks import DSC_RATIO, WD25, stream_budget_gbps
+from .drive import drive_budget
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, DockAnatomy, DockResponse, UseCase
+from .models import (
+    CatalogCategory,
+    DockAnatomy,
+    DockModel,
+    DockResponse,
+    DriveBudget,
+    UseCase,
+    Wd25Response,
+)
 from .tour import TOUR_RESPONSE
 from .viz import VIZ
 from .usecases import USE_CASES
+from .viz import WD25_VIZ
+from .wd25 import WD25_NOTES, fit_rows, simulate_wd25
+from .wd25 import host_contracts as wd25_contracts
+from .wd25_extras import WD25_ANATOMY, WD25_CATALOG, WD25_INTRO, WD25_INTRO_TITLE
 
 app = make_app(
     title="Dell Pro Thunderbolt 5 Smart Dock Inside",
@@ -26,13 +42,39 @@ app = make_app(
 )
 
 
+def _is_wd25(model: str) -> bool:
+    """``?model=``: the Thunderbolt dock by default, or its USB-C sibling."""
+    if model not in ("sd25tb5", "wd25"):
+        raise HTTPException(status_code=404, detail=f"unknown dock model {model!r}")
+    return model == "wd25"
+
+
 @app.get("/api/anatomy", response_model=DockAnatomy)
-def get_anatomy(level: int = Level) -> DockAnatomy:
-    return leveled(ANATOMY, level)
+def get_anatomy(level: int = Level, model: DockModel = "sd25tb5") -> DockAnatomy:
+    return leveled(WD25_ANATOMY if _is_wd25(model) else ANATOMY, level)
 
 
-@app.get("/api/dock", response_model=DockResponse)
-def get_dock(level: int = Level) -> DockResponse:
+# No response_model: the two docks answer with different models, and each is
+# serialised by alias as it is, so the default answer is unchanged.
+@app.get("/api/dock", response_model=None)
+def get_dock(level: int = Level, model: DockModel = "sd25tb5") -> DockResponse:
+    if _is_wd25(model):
+        return leveled(
+            Wd25Response(
+                trace=simulate_wd25(),
+                viz=WD25_VIZ,
+                adapter_rating_watts=WD25.adapter_w,
+                downstream_budget_watts=WD25.downstream_budget_w,
+                contracts=wd25_contracts(),
+                intro_title=WD25_INTRO_TITLE,
+                intro=WD25_INTRO,
+                modes=fit_rows(),
+                stream_budget_gbps=round(stream_budget_gbps(WD25.dp_lanes), 3),
+                dsc_ratio=DSC_RATIO,
+                notes=WD25_NOTES,
+            ),
+            level,
+        )
     return leveled(
         DockResponse(
             trace=simulate(),
@@ -47,9 +89,16 @@ def get_dock(level: int = Level) -> DockResponse:
     )
 
 
+@app.get("/api/drive-budget", response_model=DriveBudget)
+def get_drive_budget(level: int = Level) -> DriveBudget:
+    """What the Thunderbolt dock's link leaves for an external drive (TI-025).
+    A route of its own, so the plug-in trace's answer does not change."""
+    return leveled(drive_budget(), level)
+
+
 @app.get("/api/catalog", response_model=list[CatalogCategory])
-def get_catalog(level: int = Level) -> list[CatalogCategory]:
-    return leveled_all(CATALOG, level)
+def get_catalog(level: int = Level, model: DockModel = "sd25tb5") -> list[CatalogCategory]:
+    return leveled_all(WD25_CATALOG if _is_wd25(model) else CATALOG, level)
 
 
 @app.get("/api/usecases", response_model=list[UseCase])

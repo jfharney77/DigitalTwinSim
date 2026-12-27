@@ -26,7 +26,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.flow import FlowPath
-from twinkit.models import CamelModel
+from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
 
 RegionKind = Literal[
@@ -180,6 +180,107 @@ class PathModel(CamelModel):
     setup_ms: int
     transfer_ms: int
     socket_transfer_ms: int
+
+
+class CacheInputs(CamelModel):
+    """The registration-cache question (``app/regcache.py``). The buffer mix
+    is illustrative: equal buffers with Zipf popularity."""
+
+    buffers: int = Field(192, ge=1, le=1024)
+    alpha: float = Field(0.8, ge=0, le=2)
+    # Buffers the cache holds; at or above ``buffers`` the pool is pinned once.
+    cache: int = Field(64, ge=0, le=1024)
+    message_gb: float = camel("messageGb", default=1.0, ge=0.1, le=4)
+    pipelined: bool = False
+
+
+class CacheRow(CamelModel):
+    cache_buffers: int = camel("cacheBuffers")
+    hit_rate: float = camel("hitRate")
+    per_message_ms: float = camel("perMessageMs")
+    link_share: float = camel("linkShare")
+    link_gbps: int = camel("linkGbps")
+    pipelined_ms: float = camel("pipelinedMs")
+    pipelined_share: float = camel("pipelinedShare")
+
+
+class CachePlan(CamelModel):
+    inputs: CacheInputs
+    strategy: Literal[
+        "pin-per-message", "cache", "pipelining", "cache-and-pipelining",
+        "register-once",
+    ]
+    strategy_label: str = camel("strategyLabel")
+    hit_rate: float = camel("hitRate")
+    per_message_ms: float = camel("perMessageMs")
+    link_share: float = camel("linkShare")
+    link_gbps: int = camel("linkGbps")
+    pool_gb: float = camel("poolGb")
+    register_ms: int = camel("registerMs")
+    transfer_ms: float = camel("transferMs")
+    hidden_from_gb: float = camel("hiddenFromGb")
+    break_even_gb: float = camel("breakEvenGb")
+    table: list[CacheRow]
+    title: str
+    explanation: str
+    basis: str
+
+
+PayloadBytes = Literal[0, 128, 256, 512]
+
+
+class PathInputs(CamelModel):
+    """The links of the two servers (``app/pcie.py``). ``payload_bytes`` 0
+    leaves packet headers out."""
+
+    adapter_a: Literal["gen4", "gen5", "gen6", "gen5-aux"] = "gen6"
+    gpu_a: Literal["gen4", "gen5", "gen6"] = "gen5"
+    adapter_b: Literal["gen4", "gen5", "gen6", "gen5-aux"] = "gen6"
+    gpu_b: Literal["gen4", "gen5", "gen6"] = "gen5"
+    payload_bytes: PayloadBytes = 0
+
+
+class PathHop(CamelModel):
+    id: str
+    label: str
+    gbps: float
+    # True when this hop is the slowest on the path.
+    limiting: bool
+    # For the drawing (DCI-359): what the hop is and the link it runs on.
+    role: str = ""
+    link: str = ""
+
+
+class PathRow(CamelModel):
+    adapter: str
+    gpu: str
+    adapter_label: str
+    gpu_label: str
+    path_gbps: float
+    transfer_ms: int
+
+
+class PathPlan(CamelModel):
+    inputs: PathInputs
+    hops: list[PathHop]
+    path_gbps: float
+    transfer_ms: int
+    tensor_gb: int
+    port_gbps: int
+    port_ms: int
+    # The path's ceiling as a share of the port's rate, in percent (DCI-359).
+    line_rate_used_percent: int = 100
+    gen_four_gbps: float = 0.0
+    gen_five_gbps: float
+    gen_six_gbps: float
+    # With an auxiliary card only: the adapters' links taken together.
+    both_links_gbps: float | None = None
+    table: list[PathRow]
+    title: str
+    explanation: str
+    aux_note: str
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
 
 
 class TransferResponse(CamelModel):

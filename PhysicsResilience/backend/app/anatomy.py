@@ -66,7 +66,10 @@ def _regions() -> list[MapRegion]:
                 "The operational air gap — closed except during "
                 "scheduled sync windows, opened from the vault side. "
                 "Lit only in the moments it is open. Everything right "
-                "of this strip is unreachable from production."
+                "of this strip is unreachable from production. A sync "
+                "carries the newest repository copy without inspecting "
+                "it; once a detector fires, the sync is suspended (this "
+                "model's choice)."
             ),
         ),
         MapRegion(
@@ -74,9 +77,10 @@ def _regions() -> list[MapRegion]:
             x=70, y=1, w=28, h=30,
             description=(
                 "Locked, immutable copies behind the gap. The incident "
-                "cannot reach them — the tests assert it — so the "
-                "question the vault answers is never 'did a copy "
-                "survive?' but 'which one, and how old?'"
+                "cannot reach a copy once it is here, but a sync can "
+                "carry a corrupt one in, and enough of those push the "
+                "clean ones out. The question is how many are still "
+                "clean, and how old."
             ),
         ),
         MapRegion(
@@ -172,7 +176,10 @@ POWERPROTECT = _map(
             "that encrypts one usually encrypts both. On the right, "
             "behind a strip that is almost always closed: the vault, "
             "where copies are locked so that nothing — including an "
-            "administrator — can alter them. The simulator's incident "
+            "administrator — can alter them. Locked does not mean "
+            "checked: whatever the backup store holds when the strip "
+            "opens is what gets copied in, damaged or not, and each "
+            "new copy eventually pushes the oldest out. The simulator's incident "
             "is deliberately abstract (corruption starting at a time, "
             "spreading at a rate); what it teaches is which copies "
             "are still there afterwards, and how long getting them "
@@ -184,8 +191,12 @@ POWERPROTECT = _map(
             "The backup topology as physics: repository copies are "
             "reachable from production and the incident corrupts them "
             "(spec 05's common, devastating pattern, shown "
-            "abstractly); vault copies behind the operational air gap "
-            "survive — the tests assert the gap holds. RPO is the "
+            "abstractly); copies already behind the operational air "
+            "gap cannot be touched, but the gap does not inspect what "
+            "it takes in, so an unnoticed incident fills the vault "
+            "with corrupt copies until retention drops the clean "
+            "ones. A detector that fires suspends the sync, which is "
+            "this model's choice. RPO is the "
             "last-clean-point age; RTO = decision hours + TB ÷ "
             "restore-throughput (the '200 TB at N GB/s takes days' "
             "surprise, done live); retention × change-rate ÷ dedupe "
@@ -194,8 +205,9 @@ POWERPROTECT = _map(
             "scrubber."
         ),
         expert=(
-            "Repo dies with prod; vault survives by construction "
-            "(asserted). RPO = clean-point age; RTO = decide + "
+            "Repo dies with prod; vault copies are immutable, not "
+            "inspected: clean history lasts retention × cadence "
+            "unless detection halts sync. RPO = clean-point age; RTO = decide + "
             "TB/GBps — days at scale. Retention·Δ/dedupe fills the "
             "line. The twin narrates; this scrubs."
         ),

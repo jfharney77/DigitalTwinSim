@@ -1,0 +1,6755 @@
+{
+ "inputs": {
+  "used-fraction": 70.0,
+  "usable-link": 80.0,
+  "dirty": 0.5,
+  "reboot": 15.0,
+  "rejoin": 60.0,
+  "writes": 50.0,
+  "resync": 1.0,
+  "checks": 120.0,
+  "repair-timer": 60.0
+ },
+ "cases": [
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 10,
+   "dirty": 0.1,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 1.0,
+    "rho": 0.1,
+    "converges": true,
+    "movedGb": 199.1,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 199.1,
+      "share": 0.15
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6782
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0452
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0362
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0904
+     }
+    ],
+    "totalS": 1327.1
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5308.4,
+    "startsS": [
+     0.0,
+     1327.1,
+     2654.2,
+     3981.3
+    ],
+    "rebootShare": 0.6782,
+    "networkShare": 0.15,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 10,
+   "dirty": 0.25,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 1.0,
+    "rho": 0.25,
+    "converges": true,
+    "movedGb": 238.9,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 238.9,
+      "share": 0.1748
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6584
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0439
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0351
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0878
+     }
+    ],
+    "totalS": 1366.9
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5467.6,
+    "startsS": [
+     0.0,
+     1366.9,
+     2733.8,
+     4100.7
+    ],
+    "rebootShare": 0.6584,
+    "networkShare": 0.1748,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 10,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 1.0,
+    "rho": 0.5,
+    "converges": true,
+    "movedGb": 358.4,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 358.4,
+      "share": 0.2411
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6055
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0404
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0323
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0807
+     }
+    ],
+    "totalS": 1486.4
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5945.6,
+    "startsS": [
+     0.0,
+     1486.4,
+     2972.8,
+     4459.2
+    ],
+    "rebootShare": 0.6055,
+    "networkShare": 0.2411,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 10,
+   "dirty": 0.75,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 1.0,
+    "rho": 0.75,
+    "converges": true,
+    "movedGb": 716.8,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 716.8,
+      "share": 0.3886
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.4879
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0325
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.026
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.065
+     }
+    ],
+    "totalS": 1844.8
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 7379.2,
+    "startsS": [
+     0.0,
+     1844.8,
+     3689.6,
+     5534.4
+    ],
+    "rebootShare": 0.4879,
+    "networkShare": 0.3886,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 10,
+   "dirty": 1.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 1.0,
+    "rho": 1.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 10,
+   "dirty": 1.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 1.0,
+    "rho": 1.5,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 10,
+   "dirty": 2.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 1.0,
+    "rho": 2.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 10,
+   "dirty": 2.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 1.0,
+    "rho": 2.5,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 10,
+   "dirty": 3.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 1.0,
+    "rho": 3.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 10,
+   "dirty": 0.1,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 1.0,
+    "rho": 0.1,
+    "converges": true,
+    "movedGb": 398.2,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 398.2,
+      "share": 0.2609
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.5897
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0393
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0315
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0786
+     }
+    ],
+    "totalS": 1526.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 6104.8,
+    "startsS": [
+     0.0,
+     1526.2,
+     3052.4,
+     4578.6
+    ],
+    "rebootShare": 0.5897,
+    "networkShare": 0.2609,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 10,
+   "dirty": 0.25,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 1.0,
+    "rho": 0.25,
+    "converges": true,
+    "movedGb": 477.9,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 477.9,
+      "share": 0.2976
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.5604
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0374
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0299
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0747
+     }
+    ],
+    "totalS": 1605.9
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 6423.6,
+    "startsS": [
+     0.0,
+     1605.9,
+     3211.8,
+     4817.7
+    ],
+    "rebootShare": 0.5604,
+    "networkShare": 0.2976,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 10,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 1.0,
+    "rho": 0.5,
+    "converges": true,
+    "movedGb": 716.8,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 716.8,
+      "share": 0.3886
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.4879
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0325
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.026
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.065
+     }
+    ],
+    "totalS": 1844.8
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 7379.2,
+    "startsS": [
+     0.0,
+     1844.8,
+     3689.6,
+     5534.4
+    ],
+    "rebootShare": 0.4879,
+    "networkShare": 0.3886,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 10,
+   "dirty": 0.75,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 1.0,
+    "rho": 0.75,
+    "converges": true,
+    "movedGb": 1433.6,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 1433.6,
+      "share": 0.5597
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.3513
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0234
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0187
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0468
+     }
+    ],
+    "totalS": 2561.6
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 10246.4,
+    "startsS": [
+     0.0,
+     2561.6,
+     5123.2,
+     7684.8
+    ],
+    "rebootShare": 0.3513,
+    "networkShare": 0.5597,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 10,
+   "dirty": 1.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 1.0,
+    "rho": 1.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 10,
+   "dirty": 1.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 1.0,
+    "rho": 1.5,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 10,
+   "dirty": 2.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 1.0,
+    "rho": 2.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 10,
+   "dirty": 2.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 1.0,
+    "rho": 2.5,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 10,
+   "dirty": 3.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 1.0,
+    "rho": 3.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 10,
+   "dirty": 0.1,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 1.0,
+    "rho": 0.1,
+    "converges": true,
+    "movedGb": 796.4,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 796.4,
+      "share": 0.4139
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.4677
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0312
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0249
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0624
+     }
+    ],
+    "totalS": 1924.4
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 7697.6,
+    "startsS": [
+     0.0,
+     1924.4,
+     3848.8,
+     5773.2
+    ],
+    "rebootShare": 0.4677,
+    "networkShare": 0.4139,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 10,
+   "dirty": 0.25,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 1.0,
+    "rho": 0.25,
+    "converges": true,
+    "movedGb": 955.7,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 955.7,
+      "share": 0.4587
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.4319
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0288
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.023
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0576
+     }
+    ],
+    "totalS": 2083.7
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 8334.8,
+    "startsS": [
+     0.0,
+     2083.7,
+     4167.4,
+     6251.1
+    ],
+    "rebootShare": 0.4319,
+    "networkShare": 0.4587,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 10,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 1.0,
+    "rho": 0.5,
+    "converges": true,
+    "movedGb": 1433.6,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 1433.6,
+      "share": 0.5597
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.3513
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0234
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0187
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0468
+     }
+    ],
+    "totalS": 2561.6
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 10246.4,
+    "startsS": [
+     0.0,
+     2561.6,
+     5123.2,
+     7684.8
+    ],
+    "rebootShare": 0.3513,
+    "networkShare": 0.5597,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 10,
+   "dirty": 0.75,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 1.0,
+    "rho": 0.75,
+    "converges": true,
+    "movedGb": 2867.2,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 2867.2,
+      "share": 0.7177
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.2253
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.015
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.012
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.03
+     }
+    ],
+    "totalS": 3995.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 15980.8,
+    "startsS": [
+     0.0,
+     3995.2,
+     7990.4,
+     11985.6
+    ],
+    "rebootShare": 0.2253,
+    "networkShare": 0.7177,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 10,
+   "dirty": 1.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 1.0,
+    "rho": 1.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 10,
+   "dirty": 1.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 1.0,
+    "rho": 1.5,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 10,
+   "dirty": 2.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 1.0,
+    "rho": 2.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 10,
+   "dirty": 2.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 1.0,
+    "rho": 2.5,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 10,
+   "dirty": 3.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 1.0,
+    "rho": 3.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 10,
+   "dirty": 0.1,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 1.0,
+    "rho": 0.1,
+    "converges": true,
+    "movedGb": 1592.9,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 1592.9,
+      "share": 0.5854
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.3308
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0221
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0176
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0441
+     }
+    ],
+    "totalS": 2720.9
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 10883.6,
+    "startsS": [
+     0.0,
+     2720.9,
+     5441.8,
+     8162.7
+    ],
+    "rebootShare": 0.3308,
+    "networkShare": 0.5854,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 10,
+   "dirty": 0.25,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 1.0,
+    "rho": 0.25,
+    "converges": true,
+    "movedGb": 1911.5,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 1911.5,
+      "share": 0.6289
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.2961
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0197
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0158
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0395
+     }
+    ],
+    "totalS": 3039.5
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 12158.0,
+    "startsS": [
+     0.0,
+     3039.5,
+     6079.0,
+     9118.5
+    ],
+    "rebootShare": 0.2961,
+    "networkShare": 0.6289,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 10,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 1.0,
+    "rho": 0.5,
+    "converges": true,
+    "movedGb": 2867.2,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 2867.2,
+      "share": 0.7177
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.2253
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.015
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.012
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.03
+     }
+    ],
+    "totalS": 3995.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 15980.8,
+    "startsS": [
+     0.0,
+     3995.2,
+     7990.4,
+     11985.6
+    ],
+    "rebootShare": 0.2253,
+    "networkShare": 0.7177,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 10,
+   "dirty": 0.75,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 1.0,
+    "rho": 0.75,
+    "converges": true,
+    "movedGb": 5734.4,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 5734.4,
+      "share": 0.8356
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.1311
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0087
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.007
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0175
+     }
+    ],
+    "totalS": 6862.4
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 27449.6,
+    "startsS": [
+     0.0,
+     6862.4,
+     13724.8,
+     20587.2
+    ],
+    "rebootShare": 0.1311,
+    "networkShare": 0.8356,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 10,
+   "dirty": 1.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 1.0,
+    "rho": 1.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 10,
+   "dirty": 1.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 1.0,
+    "rho": 1.5,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 10,
+   "dirty": 2.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 1.0,
+    "rho": 2.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 10,
+   "dirty": 2.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 1.0,
+    "rho": 2.5,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 10,
+   "dirty": 3.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 1.0,
+    "rho": 3.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 25,
+   "dirty": 0.1,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 2.5,
+    "rho": 0.04,
+    "converges": true,
+    "movedGb": 186.7,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 74.7,
+      "share": 0.0621
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7483
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0499
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0399
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0998
+     }
+    ],
+    "totalS": 1202.7
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4810.8,
+    "startsS": [
+     0.0,
+     1202.7,
+     2405.4,
+     3608.1
+    ],
+    "rebootShare": 0.7483,
+    "networkShare": 0.0621,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 25,
+   "dirty": 0.25,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 2.5,
+    "rho": 0.1,
+    "converges": true,
+    "movedGb": 199.1,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 79.6,
+      "share": 0.066
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7453
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0497
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0397
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0994
+     }
+    ],
+    "totalS": 1207.6
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4830.4,
+    "startsS": [
+     0.0,
+     1207.6,
+     2415.2,
+     3622.8
+    ],
+    "rebootShare": 0.7453,
+    "networkShare": 0.066,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 224.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 89.6,
+      "share": 0.0736
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7392
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0493
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0394
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0986
+     }
+    ],
+    "totalS": 1217.6
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4870.4,
+    "startsS": [
+     0.0,
+     1217.6,
+     2435.2,
+     3652.8
+    ],
+    "rebootShare": 0.7392,
+    "networkShare": 0.0736,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 25,
+   "dirty": 0.75,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 2.5,
+    "rho": 0.3,
+    "converges": true,
+    "movedGb": 256.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 102.4,
+      "share": 0.0832
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7315
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0488
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.039
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0975
+     }
+    ],
+    "totalS": 1230.4
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4921.6,
+    "startsS": [
+     0.0,
+     1230.4,
+     2460.8,
+     3691.2
+    ],
+    "rebootShare": 0.7315,
+    "networkShare": 0.0832,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 25,
+   "dirty": 1.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 2.5,
+    "rho": 0.4,
+    "converges": true,
+    "movedGb": 298.7,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 119.5,
+      "share": 0.0958
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7215
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0481
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0385
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0962
+     }
+    ],
+    "totalS": 1247.5
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4990.0,
+    "startsS": [
+     0.0,
+     1247.5,
+     2495.0,
+     3742.5
+    ],
+    "rebootShare": 0.7215,
+    "networkShare": 0.0958,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 25,
+   "dirty": 1.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 2.5,
+    "rho": 0.6,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.1371
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6885
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0459
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0367
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0918
+     }
+    ],
+    "totalS": 1307.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5228.8,
+    "startsS": [
+     0.0,
+     1307.2,
+     2614.4,
+     3921.6
+    ],
+    "rebootShare": 0.6885,
+    "networkShare": 0.1371,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 25,
+   "dirty": 2.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 2.5,
+    "rho": 0.8,
+    "converges": true,
+    "movedGb": 896.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 358.4,
+      "share": 0.2411
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6055
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0404
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0323
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0807
+     }
+    ],
+    "totalS": 1486.4
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5945.6,
+    "startsS": [
+     0.0,
+     1486.4,
+     2972.8,
+     4459.2
+    ],
+    "rebootShare": 0.6055,
+    "networkShare": 0.2411,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 25,
+   "dirty": 2.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 2.5,
+    "rho": 1.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 25,
+   "dirty": 3.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 2.5,
+    "rho": 1.2,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.1,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.04,
+    "converges": true,
+    "movedGb": 373.3,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 149.3,
+      "share": 0.1169
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7046
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.047
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0376
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0939
+     }
+    ],
+    "totalS": 1277.3
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5109.2,
+    "startsS": [
+     0.0,
+     1277.3,
+     2554.6,
+     3831.9
+    ],
+    "rebootShare": 0.7046,
+    "networkShare": 0.1169,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.25,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.1,
+    "converges": true,
+    "movedGb": 398.2,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 159.3,
+      "share": 0.1237
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6991
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0466
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0373
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0932
+     }
+    ],
+    "totalS": 1287.3
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5149.2,
+    "startsS": [
+     0.0,
+     1287.3,
+     2574.6,
+     3861.9
+    ],
+    "rebootShare": 0.6991,
+    "networkShare": 0.1237,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.1371
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6885
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0459
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0367
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0918
+     }
+    ],
+    "totalS": 1307.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5228.8,
+    "startsS": [
+     0.0,
+     1307.2,
+     2614.4,
+     3921.6
+    ],
+    "rebootShare": 0.6885,
+    "networkShare": 0.1371,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.75,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.3,
+    "converges": true,
+    "movedGb": 512.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 204.8,
+      "share": 0.1537
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6753
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.045
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.036
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.09
+     }
+    ],
+    "totalS": 1332.8
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5331.2,
+    "startsS": [
+     0.0,
+     1332.8,
+     2665.6,
+     3998.4
+    ],
+    "rebootShare": 0.6753,
+    "networkShare": 0.1537,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 1.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.4,
+    "converges": true,
+    "movedGb": 597.3,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 238.9,
+      "share": 0.1748
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6584
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0439
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0351
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0878
+     }
+    ],
+    "totalS": 1366.9
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5467.6,
+    "startsS": [
+     0.0,
+     1366.9,
+     2733.8,
+     4100.7
+    ],
+    "rebootShare": 0.6584,
+    "networkShare": 0.1748,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 1.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.6,
+    "converges": true,
+    "movedGb": 896.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 358.4,
+      "share": 0.2411
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6055
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0404
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0323
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0807
+     }
+    ],
+    "totalS": 1486.4
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5945.6,
+    "startsS": [
+     0.0,
+     1486.4,
+     2972.8,
+     4459.2
+    ],
+    "rebootShare": 0.6055,
+    "networkShare": 0.2411,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 2.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.8,
+    "converges": true,
+    "movedGb": 1792.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 716.8,
+      "share": 0.3886
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.4879
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0325
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.026
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.065
+     }
+    ],
+    "totalS": 1844.8
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 7379.2,
+    "startsS": [
+     0.0,
+     1844.8,
+     3689.6,
+     5534.4
+    ],
+    "rebootShare": 0.4879,
+    "networkShare": 0.3886,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 2.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 1.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 3.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 1.2,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 25,
+   "dirty": 0.1,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 2.5,
+    "rho": 0.04,
+    "converges": true,
+    "movedGb": 746.7,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 298.7,
+      "share": 0.2093
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6308
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0421
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0336
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0841
+     }
+    ],
+    "totalS": 1426.7
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5706.8,
+    "startsS": [
+     0.0,
+     1426.7,
+     2853.4,
+     4280.1
+    ],
+    "rebootShare": 0.6308,
+    "networkShare": 0.2093,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 25,
+   "dirty": 0.25,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 2.5,
+    "rho": 0.1,
+    "converges": true,
+    "movedGb": 796.4,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 318.6,
+      "share": 0.2202
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6222
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0415
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0332
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.083
+     }
+    ],
+    "totalS": 1446.6
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5786.4,
+    "startsS": [
+     0.0,
+     1446.6,
+     2893.2,
+     4339.8
+    ],
+    "rebootShare": 0.6222,
+    "networkShare": 0.2202,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 896.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 358.4,
+      "share": 0.2411
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6055
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0404
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0323
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0807
+     }
+    ],
+    "totalS": 1486.4
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5945.6,
+    "startsS": [
+     0.0,
+     1486.4,
+     2972.8,
+     4459.2
+    ],
+    "rebootShare": 0.6055,
+    "networkShare": 0.2411,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 25,
+   "dirty": 0.75,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 2.5,
+    "rho": 0.3,
+    "converges": true,
+    "movedGb": 1024.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 409.6,
+      "share": 0.2664
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.5853
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.039
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0312
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.078
+     }
+    ],
+    "totalS": 1537.6
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 6150.4,
+    "startsS": [
+     0.0,
+     1537.6,
+     3075.2,
+     4612.8
+    ],
+    "rebootShare": 0.5853,
+    "networkShare": 0.2664,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 25,
+   "dirty": 1.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 2.5,
+    "rho": 0.4,
+    "converges": true,
+    "movedGb": 1194.7,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 477.9,
+      "share": 0.2976
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.5604
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0374
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0299
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0747
+     }
+    ],
+    "totalS": 1605.9
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 6423.6,
+    "startsS": [
+     0.0,
+     1605.9,
+     3211.8,
+     4817.7
+    ],
+    "rebootShare": 0.5604,
+    "networkShare": 0.2976,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 25,
+   "dirty": 1.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 2.5,
+    "rho": 0.6,
+    "converges": true,
+    "movedGb": 1792.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 716.8,
+      "share": 0.3886
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.4879
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0325
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.026
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.065
+     }
+    ],
+    "totalS": 1844.8
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 7379.2,
+    "startsS": [
+     0.0,
+     1844.8,
+     3689.6,
+     5534.4
+    ],
+    "rebootShare": 0.4879,
+    "networkShare": 0.3886,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 25,
+   "dirty": 2.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 2.5,
+    "rho": 0.8,
+    "converges": true,
+    "movedGb": 3584.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 1433.6,
+      "share": 0.5597
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.3513
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0234
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0187
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0468
+     }
+    ],
+    "totalS": 2561.6
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 10246.4,
+    "startsS": [
+     0.0,
+     2561.6,
+     5123.2,
+     7684.8
+    ],
+    "rebootShare": 0.3513,
+    "networkShare": 0.5597,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 25,
+   "dirty": 2.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 2.5,
+    "rho": 1.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 25,
+   "dirty": 3.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 2.5,
+    "rho": 1.2,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 25,
+   "dirty": 0.1,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 2.5,
+    "rho": 0.04,
+    "converges": true,
+    "movedGb": 1493.3,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 597.3,
+      "share": 0.3462
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.5216
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0348
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0278
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0696
+     }
+    ],
+    "totalS": 1725.3
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 6901.2,
+    "startsS": [
+     0.0,
+     1725.3,
+     3450.6,
+     5175.9
+    ],
+    "rebootShare": 0.5216,
+    "networkShare": 0.3462,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 25,
+   "dirty": 0.25,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 2.5,
+    "rho": 0.1,
+    "converges": true,
+    "movedGb": 1592.9,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 637.2,
+      "share": 0.361
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.5099
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.034
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0272
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.068
+     }
+    ],
+    "totalS": 1765.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 7060.8,
+    "startsS": [
+     0.0,
+     1765.2,
+     3530.4,
+     5295.6
+    ],
+    "rebootShare": 0.5099,
+    "networkShare": 0.361,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 1792.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 716.8,
+      "share": 0.3886
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.4879
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0325
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.026
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.065
+     }
+    ],
+    "totalS": 1844.8
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 7379.2,
+    "startsS": [
+     0.0,
+     1844.8,
+     3689.6,
+     5534.4
+    ],
+    "rebootShare": 0.4879,
+    "networkShare": 0.3886,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 25,
+   "dirty": 0.75,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 2.5,
+    "rho": 0.3,
+    "converges": true,
+    "movedGb": 2048.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 819.2,
+      "share": 0.4207
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.4622
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0308
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0247
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0616
+     }
+    ],
+    "totalS": 1947.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 7788.8,
+    "startsS": [
+     0.0,
+     1947.2,
+     3894.4,
+     5841.6
+    ],
+    "rebootShare": 0.4622,
+    "networkShare": 0.4207,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 25,
+   "dirty": 1.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 2.5,
+    "rho": 0.4,
+    "converges": true,
+    "movedGb": 2389.3,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 955.7,
+      "share": 0.4587
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.4319
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0288
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.023
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0576
+     }
+    ],
+    "totalS": 2083.7
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 8334.8,
+    "startsS": [
+     0.0,
+     2083.7,
+     4167.4,
+     6251.1
+    ],
+    "rebootShare": 0.4319,
+    "networkShare": 0.4587,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 25,
+   "dirty": 1.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 2.5,
+    "rho": 0.6,
+    "converges": true,
+    "movedGb": 3584.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 1433.6,
+      "share": 0.5597
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.3513
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0234
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0187
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0468
+     }
+    ],
+    "totalS": 2561.6
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 10246.4,
+    "startsS": [
+     0.0,
+     2561.6,
+     5123.2,
+     7684.8
+    ],
+    "rebootShare": 0.3513,
+    "networkShare": 0.5597,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 25,
+   "dirty": 2.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 2.5,
+    "rho": 0.8,
+    "converges": true,
+    "movedGb": 7168.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 2867.2,
+      "share": 0.7177
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.2253
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.015
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.012
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.03
+     }
+    ],
+    "totalS": 3995.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 15980.8,
+    "startsS": [
+     0.0,
+     3995.2,
+     7990.4,
+     11985.6
+    ],
+    "rebootShare": 0.2253,
+    "networkShare": 0.7177,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 25,
+   "dirty": 2.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 2.5,
+    "rho": 1.0,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 25,
+   "dirty": 3.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 2.5,
+    "rho": 1.2,
+    "converges": false,
+    "movedGb": null,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [],
+    "totalS": null
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": null,
+    "startsS": [],
+    "rebootShare": null,
+    "networkShare": null,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "never-converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 100,
+   "dirty": 0.1,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 10.0,
+    "rho": 0.01,
+    "converges": true,
+    "movedGb": 181.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 18.1,
+      "share": 0.0158
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7853
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0524
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0419
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1047
+     }
+    ],
+    "totalS": 1146.1
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4584.4,
+    "startsS": [
+     0.0,
+     1146.1,
+     2292.2,
+     3438.3
+    ],
+    "rebootShare": 0.7853,
+    "networkShare": 0.0158,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 100,
+   "dirty": 0.25,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 10.0,
+    "rho": 0.025,
+    "converges": true,
+    "movedGb": 183.8,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 18.4,
+      "share": 0.016
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7851
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0523
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0419
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1047
+     }
+    ],
+    "totalS": 1146.4
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4585.6,
+    "startsS": [
+     0.0,
+     1146.4,
+     2292.8,
+     3439.2
+    ],
+    "rebootShare": 0.7851,
+    "networkShare": 0.016,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 100,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 10.0,
+    "rho": 0.05,
+    "converges": true,
+    "movedGb": 188.6,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 18.9,
+      "share": 0.0164
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7847
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0523
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0419
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1046
+     }
+    ],
+    "totalS": 1146.9
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4587.6,
+    "startsS": [
+     0.0,
+     1146.9,
+     2293.8,
+     3440.7
+    ],
+    "rebootShare": 0.7847,
+    "networkShare": 0.0164,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 100,
+   "dirty": 0.75,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 10.0,
+    "rho": 0.075,
+    "converges": true,
+    "movedGb": 193.7,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 19.4,
+      "share": 0.0169
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7844
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0523
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0418
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1046
+     }
+    ],
+    "totalS": 1147.4
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4589.6,
+    "startsS": [
+     0.0,
+     1147.4,
+     2294.8,
+     3442.2
+    ],
+    "rebootShare": 0.7844,
+    "networkShare": 0.0169,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 100,
+   "dirty": 1.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 10.0,
+    "rho": 0.1,
+    "converges": true,
+    "movedGb": 199.1,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 19.9,
+      "share": 0.0173
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.784
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0523
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0418
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1045
+     }
+    ],
+    "totalS": 1147.9
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4591.6,
+    "startsS": [
+     0.0,
+     1147.9,
+     2295.8,
+     3443.7
+    ],
+    "rebootShare": 0.784,
+    "networkShare": 0.0173,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 100,
+   "dirty": 1.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 10.0,
+    "rho": 0.15,
+    "converges": true,
+    "movedGb": 210.8,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 21.1,
+      "share": 0.0183
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7832
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0522
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0418
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1044
+     }
+    ],
+    "totalS": 1149.1
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4596.4,
+    "startsS": [
+     0.0,
+     1149.1,
+     2298.2,
+     3447.3
+    ],
+    "rebootShare": 0.7832,
+    "networkShare": 0.0183,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 100,
+   "dirty": 2.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 10.0,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 224.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 22.4,
+      "share": 0.0195
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7823
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0522
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0417
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1043
+     }
+    ],
+    "totalS": 1150.4
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4601.6,
+    "startsS": [
+     0.0,
+     1150.4,
+     2300.8,
+     3451.2
+    ],
+    "rebootShare": 0.7823,
+    "networkShare": 0.0195,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 100,
+   "dirty": 2.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 10.0,
+    "rho": 0.25,
+    "converges": true,
+    "movedGb": 238.9,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 23.9,
+      "share": 0.0207
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7813
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0521
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0417
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1042
+     }
+    ],
+    "totalS": 1151.9
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4607.6,
+    "startsS": [
+     0.0,
+     1151.9,
+     2303.8,
+     3455.7
+    ],
+    "rebootShare": 0.7813,
+    "networkShare": 0.0207,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 256,
+   "link": 100,
+   "dirty": 3.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 179.2,
+    "rateGbS": 10.0,
+    "rho": 0.3,
+    "converges": true,
+    "movedGb": 256.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 25.6,
+      "share": 0.0222
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7802
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.052
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0416
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.104
+     }
+    ],
+    "totalS": 1153.6
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4614.4,
+    "startsS": [
+     0.0,
+     1153.6,
+     2307.2,
+     3460.8
+    ],
+    "rebootShare": 0.7802,
+    "networkShare": 0.0222,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 100,
+   "dirty": 0.1,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 10.0,
+    "rho": 0.01,
+    "converges": true,
+    "movedGb": 362.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 36.2,
+      "share": 0.0311
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7731
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0515
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0412
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1031
+     }
+    ],
+    "totalS": 1164.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4656.8,
+    "startsS": [
+     0.0,
+     1164.2,
+     2328.4,
+     3492.6
+    ],
+    "rebootShare": 0.7731,
+    "networkShare": 0.0311,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 100,
+   "dirty": 0.25,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 10.0,
+    "rho": 0.025,
+    "converges": true,
+    "movedGb": 367.6,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 36.8,
+      "share": 0.0316
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7727
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0515
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0412
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.103
+     }
+    ],
+    "totalS": 1164.8
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4659.2,
+    "startsS": [
+     0.0,
+     1164.8,
+     2329.6,
+     3494.4
+    ],
+    "rebootShare": 0.7727,
+    "networkShare": 0.0316,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 100,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 10.0,
+    "rho": 0.05,
+    "converges": true,
+    "movedGb": 377.3,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 37.7,
+      "share": 0.0324
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7721
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0515
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0412
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1029
+     }
+    ],
+    "totalS": 1165.7
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4662.8,
+    "startsS": [
+     0.0,
+     1165.7,
+     2331.4,
+     3497.1
+    ],
+    "rebootShare": 0.7721,
+    "networkShare": 0.0324,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 100,
+   "dirty": 0.75,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 10.0,
+    "rho": 0.075,
+    "converges": true,
+    "movedGb": 387.5,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 38.7,
+      "share": 0.0332
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7714
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0514
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0411
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1029
+     }
+    ],
+    "totalS": 1166.7
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4666.8,
+    "startsS": [
+     0.0,
+     1166.7,
+     2333.4,
+     3500.1
+    ],
+    "rebootShare": 0.7714,
+    "networkShare": 0.0332,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 100,
+   "dirty": 1.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 10.0,
+    "rho": 0.1,
+    "converges": true,
+    "movedGb": 398.2,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 39.8,
+      "share": 0.0341
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7707
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0514
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0411
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1028
+     }
+    ],
+    "totalS": 1167.8
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4671.2,
+    "startsS": [
+     0.0,
+     1167.8,
+     2335.6,
+     3503.4
+    ],
+    "rebootShare": 0.7707,
+    "networkShare": 0.0341,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 100,
+   "dirty": 1.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 10.0,
+    "rho": 0.15,
+    "converges": true,
+    "movedGb": 421.6,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 42.2,
+      "share": 0.036
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7691
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0513
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.041
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1025
+     }
+    ],
+    "totalS": 1170.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4680.8,
+    "startsS": [
+     0.0,
+     1170.2,
+     2340.4,
+     3510.6
+    ],
+    "rebootShare": 0.7691,
+    "networkShare": 0.036,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 100,
+   "dirty": 2.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 10.0,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 44.8,
+      "share": 0.0382
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7674
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0512
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0409
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1023
+     }
+    ],
+    "totalS": 1172.8
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4691.2,
+    "startsS": [
+     0.0,
+     1172.8,
+     2345.6,
+     3518.4
+    ],
+    "rebootShare": 0.7674,
+    "networkShare": 0.0382,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 100,
+   "dirty": 2.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 10.0,
+    "rho": 0.25,
+    "converges": true,
+    "movedGb": 477.9,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 47.8,
+      "share": 0.0406
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7654
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.051
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0408
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1021
+     }
+    ],
+    "totalS": 1175.8
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4703.2,
+    "startsS": [
+     0.0,
+     1175.8,
+     2351.6,
+     3527.4
+    ],
+    "rebootShare": 0.7654,
+    "networkShare": 0.0406,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 100,
+   "dirty": 3.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 10.0,
+    "rho": 0.3,
+    "converges": true,
+    "movedGb": 512.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 51.2,
+      "share": 0.0434
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7632
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0509
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0407
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1018
+     }
+    ],
+    "totalS": 1179.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4716.8,
+    "startsS": [
+     0.0,
+     1179.2,
+     2358.4,
+     3537.6
+    ],
+    "rebootShare": 0.7632,
+    "networkShare": 0.0434,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 100,
+   "dirty": 0.1,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 10.0,
+    "rho": 0.01,
+    "converges": true,
+    "movedGb": 724.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 72.4,
+      "share": 0.0603
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7497
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.05
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.04
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1
+     }
+    ],
+    "totalS": 1200.4
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4801.6,
+    "startsS": [
+     0.0,
+     1200.4,
+     2400.8,
+     3601.2
+    ],
+    "rebootShare": 0.7497,
+    "networkShare": 0.0603,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 100,
+   "dirty": 0.25,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 10.0,
+    "rho": 0.025,
+    "converges": true,
+    "movedGb": 735.2,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 73.5,
+      "share": 0.0612
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7491
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0499
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0399
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0999
+     }
+    ],
+    "totalS": 1201.5
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4806.0,
+    "startsS": [
+     0.0,
+     1201.5,
+     2403.0,
+     3604.5
+    ],
+    "rebootShare": 0.7491,
+    "networkShare": 0.0612,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 100,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 10.0,
+    "rho": 0.05,
+    "converges": true,
+    "movedGb": 754.5,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 75.5,
+      "share": 0.0627
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7478
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0499
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0399
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0997
+     }
+    ],
+    "totalS": 1203.5
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4814.0,
+    "startsS": [
+     0.0,
+     1203.5,
+     2407.0,
+     3610.5
+    ],
+    "rebootShare": 0.7478,
+    "networkShare": 0.0627,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 100,
+   "dirty": 0.75,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 10.0,
+    "rho": 0.075,
+    "converges": true,
+    "movedGb": 774.9,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 77.5,
+      "share": 0.0643
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7466
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0498
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0398
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0995
+     }
+    ],
+    "totalS": 1205.5
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4822.0,
+    "startsS": [
+     0.0,
+     1205.5,
+     2411.0,
+     3616.5
+    ],
+    "rebootShare": 0.7466,
+    "networkShare": 0.0643,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 100,
+   "dirty": 1.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 10.0,
+    "rho": 0.1,
+    "converges": true,
+    "movedGb": 796.4,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 79.6,
+      "share": 0.066
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7453
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0497
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0397
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0994
+     }
+    ],
+    "totalS": 1207.6
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4830.4,
+    "startsS": [
+     0.0,
+     1207.6,
+     2415.2,
+     3622.8
+    ],
+    "rebootShare": 0.7453,
+    "networkShare": 0.066,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 100,
+   "dirty": 1.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 10.0,
+    "rho": 0.15,
+    "converges": true,
+    "movedGb": 843.3,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 84.3,
+      "share": 0.0696
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7424
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0495
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0396
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.099
+     }
+    ],
+    "totalS": 1212.3
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4849.2,
+    "startsS": [
+     0.0,
+     1212.3,
+     2424.6,
+     3636.9
+    ],
+    "rebootShare": 0.7424,
+    "networkShare": 0.0696,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 100,
+   "dirty": 2.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 10.0,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 896.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 89.6,
+      "share": 0.0736
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7392
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0493
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0394
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0986
+     }
+    ],
+    "totalS": 1217.6
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4870.4,
+    "startsS": [
+     0.0,
+     1217.6,
+     2435.2,
+     3652.8
+    ],
+    "rebootShare": 0.7392,
+    "networkShare": 0.0736,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 100,
+   "dirty": 2.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 10.0,
+    "rho": 0.25,
+    "converges": true,
+    "movedGb": 955.7,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 95.6,
+      "share": 0.0781
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7356
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.049
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0392
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0981
+     }
+    ],
+    "totalS": 1223.6
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4894.4,
+    "startsS": [
+     0.0,
+     1223.6,
+     2447.2,
+     3670.8
+    ],
+    "rebootShare": 0.7356,
+    "networkShare": 0.0781,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 1024,
+   "link": 100,
+   "dirty": 3.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 716.8,
+    "rateGbS": 10.0,
+    "rho": 0.3,
+    "converges": true,
+    "movedGb": 1024.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 102.4,
+      "share": 0.0832
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7315
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0488
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.039
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0975
+     }
+    ],
+    "totalS": 1230.4
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 4921.6,
+    "startsS": [
+     0.0,
+     1230.4,
+     2460.8,
+     3691.2
+    ],
+    "rebootShare": 0.7315,
+    "networkShare": 0.0832,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 100,
+   "dirty": 0.1,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 10.0,
+    "rho": 0.01,
+    "converges": true,
+    "movedGb": 1448.1,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 144.8,
+      "share": 0.1138
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7071
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0471
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0377
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0943
+     }
+    ],
+    "totalS": 1272.8
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5091.2,
+    "startsS": [
+     0.0,
+     1272.8,
+     2545.6,
+     3818.4
+    ],
+    "rebootShare": 0.7071,
+    "networkShare": 0.1138,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 100,
+   "dirty": 0.25,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 10.0,
+    "rho": 0.025,
+    "converges": true,
+    "movedGb": 1470.4,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 147.0,
+      "share": 0.1153
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7059
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0471
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0376
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0941
+     }
+    ],
+    "totalS": 1275.0
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5100.0,
+    "startsS": [
+     0.0,
+     1275.0,
+     2550.0,
+     3825.0
+    ],
+    "rebootShare": 0.7059,
+    "networkShare": 0.1153,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 100,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 10.0,
+    "rho": 0.05,
+    "converges": true,
+    "movedGb": 1509.1,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 150.9,
+      "share": 0.118
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7037
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0469
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0375
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0938
+     }
+    ],
+    "totalS": 1278.9
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5115.6,
+    "startsS": [
+     0.0,
+     1278.9,
+     2557.8,
+     3836.7
+    ],
+    "rebootShare": 0.7037,
+    "networkShare": 0.118,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 100,
+   "dirty": 0.75,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 10.0,
+    "rho": 0.075,
+    "converges": true,
+    "movedGb": 1549.8,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 155.0,
+      "share": 0.1208
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.7015
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0468
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0374
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0935
+     }
+    ],
+    "totalS": 1283.0
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5132.0,
+    "startsS": [
+     0.0,
+     1283.0,
+     2566.0,
+     3849.0
+    ],
+    "rebootShare": 0.7015,
+    "networkShare": 0.1208,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 100,
+   "dirty": 1.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 10.0,
+    "rho": 0.1,
+    "converges": true,
+    "movedGb": 1592.9,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 159.3,
+      "share": 0.1237
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6991
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0466
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0373
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0932
+     }
+    ],
+    "totalS": 1287.3
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5149.2,
+    "startsS": [
+     0.0,
+     1287.3,
+     2574.6,
+     3861.9
+    ],
+    "rebootShare": 0.6991,
+    "networkShare": 0.1237,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 100,
+   "dirty": 1.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 10.0,
+    "rho": 0.15,
+    "converges": true,
+    "movedGb": 1686.6,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 168.7,
+      "share": 0.1301
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6941
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0463
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.037
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0925
+     }
+    ],
+    "totalS": 1296.7
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5186.8,
+    "startsS": [
+     0.0,
+     1296.7,
+     2593.4,
+     3890.1
+    ],
+    "rebootShare": 0.6941,
+    "networkShare": 0.1301,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 100,
+   "dirty": 2.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 10.0,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 1792.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.1371
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6885
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0459
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0367
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0918
+     }
+    ],
+    "totalS": 1307.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5228.8,
+    "startsS": [
+     0.0,
+     1307.2,
+     2614.4,
+     3921.6
+    ],
+    "rebootShare": 0.6885,
+    "networkShare": 0.1371,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 100,
+   "dirty": 2.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 10.0,
+    "rho": 0.25,
+    "converges": true,
+    "movedGb": 1911.5,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 191.1,
+      "share": 0.1449
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6823
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0455
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0364
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.091
+     }
+    ],
+    "totalS": 1319.1
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5276.4,
+    "startsS": [
+     0.0,
+     1319.1,
+     2638.2,
+     3957.3
+    ],
+    "rebootShare": 0.6823,
+    "networkShare": 0.1449,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 2048,
+   "link": 100,
+   "dirty": 3.0,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 1433.6,
+    "rateGbS": 10.0,
+    "rho": 0.3,
+    "converges": true,
+    "movedGb": 2048.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 204.8,
+      "share": 0.1537
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6753
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.045
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.036
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.09
+     }
+    ],
+    "totalS": 1332.8
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5331.2,
+    "startsS": [
+     0.0,
+     1332.8,
+     2665.6,
+     3998.4
+    ],
+    "rebootShare": 0.6753,
+    "networkShare": 0.1537,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 5,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 360.0,
+    "missedGb": 18.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.2646
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 300.0,
+      "share": 0.443
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0886
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 18.0,
+      "share": 0.0266
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1772
+     }
+    ],
+    "totalS": 677.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 2708.8,
+    "startsS": [
+     0.0,
+     677.2,
+     1354.4,
+     2031.6
+    ],
+    "rebootShare": 0.443,
+    "networkShare": 0.2646,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 10,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 660.0,
+    "missedGb": 33.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.1806
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 600.0,
+      "share": 0.6047
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0605
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 33.0,
+      "share": 0.0333
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.1209
+     }
+    ],
+    "totalS": 992.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 3968.8,
+    "startsS": [
+     0.0,
+     992.2,
+     1984.4,
+     2976.6
+    ],
+    "rebootShare": 0.6047,
+    "networkShare": 0.1806,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.1371
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6885
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0459
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0367
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0918
+     }
+    ],
+    "totalS": 1307.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 5228.8,
+    "startsS": [
+     0.0,
+     1307.2,
+     2614.4,
+     3921.6
+    ],
+    "rebootShare": 0.6885,
+    "networkShare": 0.1371,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 20,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 1260.0,
+    "missedGb": 63.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.1105
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 1200.0,
+      "share": 0.7397
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.037
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 63.0,
+      "share": 0.0388
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.074
+     }
+    ],
+    "totalS": 1622.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 6488.8,
+    "startsS": [
+     0.0,
+     1622.2,
+     3244.4,
+     4866.6
+    ],
+    "rebootShare": 0.7397,
+    "networkShare": 0.1105,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 30,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 1860.0,
+    "missedGb": 93.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.0796
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 1800.0,
+      "share": 0.7992
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0266
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 93.0,
+      "share": 0.0413
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0533
+     }
+    ],
+    "totalS": 2252.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 9008.8,
+    "startsS": [
+     0.0,
+     2252.2,
+     4504.4,
+     6756.6
+    ],
+    "rebootShare": 0.7992,
+    "networkShare": 0.0796,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 45,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 2760.0,
+    "missedGb": 138.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.056
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 2700.0,
+      "share": 0.8445
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0188
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 138.0,
+      "share": 0.0432
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0375
+     }
+    ],
+    "totalS": 3197.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 12788.8,
+    "startsS": [
+     0.0,
+     3197.2,
+     6394.4,
+     9591.6
+    ],
+    "rebootShare": 0.8445,
+    "networkShare": 0.056,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 60,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 3660.0,
+    "missedGb": 183.0,
+    "insideRepairTimer": false,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.0433
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 3600.0,
+      "share": 0.8691
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0145
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 183.0,
+      "share": 0.0442
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.029
+     }
+    ],
+    "totalS": 4142.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 16568.8,
+    "startsS": [
+     0.0,
+     4142.2,
+     8284.4,
+     12426.6
+    ],
+    "rebootShare": 0.8691,
+    "networkShare": 0.0433,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "past-repair-timer"
+  },
+  {
+   "hosts": 4,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 75,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 4560.0,
+    "missedGb": 228.0,
+    "insideRepairTimer": false,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.0352
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 4500.0,
+      "share": 0.8846
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0118
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 228.0,
+      "share": 0.0448
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0236
+     }
+    ],
+    "totalS": 5087.2
+   },
+   "cluster": {
+    "hosts": 4,
+    "totalS": 20348.8,
+    "startsS": [
+     0.0,
+     5087.2,
+     10174.4,
+     15261.6
+    ],
+    "rebootShare": 0.8846,
+    "networkShare": 0.0352,
+    "restMemoryShare": 0.9333,
+    "restMemoryFits": true
+   },
+   "verdictId": "past-repair-timer"
+  },
+  {
+   "hosts": 3,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.1371
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6885
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0459
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0367
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0918
+     }
+    ],
+    "totalS": 1307.2
+   },
+   "cluster": {
+    "hosts": 3,
+    "totalS": 3921.6,
+    "startsS": [
+     0.0,
+     1307.2,
+     2614.4
+    ],
+    "rebootShare": 0.6885,
+    "networkShare": 0.1371,
+    "restMemoryShare": 1.05,
+    "restMemoryFits": false
+   },
+   "verdictId": "memory-does-not-fit"
+  },
+  {
+   "hosts": 6,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.1371
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6885
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0459
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0367
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0918
+     }
+    ],
+    "totalS": 1307.2
+   },
+   "cluster": {
+    "hosts": 6,
+    "totalS": 7843.2,
+    "startsS": [
+     0.0,
+     1307.2,
+     2614.4,
+     3921.6,
+     5228.8,
+     6536.0
+    ],
+    "rebootShare": 0.6885,
+    "networkShare": 0.1371,
+    "restMemoryShare": 0.84,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  },
+  {
+   "hosts": 16,
+   "ram": 512,
+   "link": 25,
+   "dirty": 0.5,
+   "reboot": 15,
+   "turn": {
+    "usedGb": 358.4,
+    "rateGbS": 2.5,
+    "rho": 0.2,
+    "converges": true,
+    "movedGb": 448.0,
+    "awayS": 960.0,
+    "missedGb": 48.0,
+    "insideRepairTimer": true,
+    "stages": [
+     {
+      "id": "evacuate",
+      "name": "Evacuate by vMotion",
+      "seconds": 179.2,
+      "share": 0.1371
+     },
+     {
+      "id": "reboot",
+      "name": "Update and reboot",
+      "seconds": 900.0,
+      "share": 0.6885
+     },
+     {
+      "id": "rejoin",
+      "name": "Rejoin",
+      "seconds": 60.0,
+      "share": 0.0459
+     },
+     {
+      "id": "resync",
+      "name": "vSAN resync",
+      "seconds": 48.0,
+      "share": 0.0367
+     },
+     {
+      "id": "checks",
+      "name": "Checks",
+      "seconds": 120.0,
+      "share": 0.0918
+     }
+    ],
+    "totalS": 1307.2
+   },
+   "cluster": {
+    "hosts": 16,
+    "totalS": 20915.2,
+    "startsS": [
+     0.0,
+     1307.2,
+     2614.4,
+     3921.6,
+     5228.8,
+     6536.0,
+     7843.2,
+     9150.4,
+     10457.6,
+     11764.8,
+     13072.0,
+     14379.2,
+     15686.4,
+     16993.6,
+     18300.8,
+     19608.0
+    ],
+    "rebootShare": 0.6885,
+    "networkShare": 0.1371,
+    "restMemoryShare": 0.7467,
+    "restMemoryFits": true
+   },
+   "verdictId": "converges"
+  }
+ ]
+}

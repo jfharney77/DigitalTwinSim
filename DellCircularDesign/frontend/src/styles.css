@@ -611,6 +611,10 @@ select:hover {
 .lifecycle-tour-link {
   margin-top: 14px;
 }
+
+.materials-link {
+  margin-top: 10px;
+}
 .tour-trace {
   font-size: 13px;
   line-height: 1.5;

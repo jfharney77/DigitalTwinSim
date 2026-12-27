@@ -8,6 +8,10 @@ from __future__ import annotations
 
 from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
+from .slowpath import DEFAULT_FRAME, FRAMES, break_even_packets
+
+#: The planner's break-even at the default frame, so the sheet cannot drift.
+_EDGE = round(break_even_packets({f[0]: f[2] for f in FRAMES}[DEFAULT_FRAME]))
 
 USE_CASES: list[UseCase] = [
     UseCase(
@@ -92,6 +96,37 @@ USE_CASES: list[UseCase] = [
                         "powered; policy is installed; then the host gets power. "
                         "The DPU is also patched as a computer, since its flaws "
                         "are the wall's."
+                    ),
+                )
+            ),
+            (
+                L(
+                    standard=(
+                        "How much of the work the hardware carries depends on "
+                        "the tenant's traffic. Bulk storage moves long "
+                        "connections and barely touches the Arm cores. A "
+                        "service that opens a connection for every short "
+                        "request sends each one's first packet to them, and in "
+                        "this twin's estimate flows under about "
+                        f"{_EDGE} packets of 1,538 bytes cannot fill a 400 "
+                        "Gb/s link."
+                    ),
+                    novice=(
+                        "How much work the fast hardware takes on depends on "
+                        "what the tenant runs. Copying large amounts of stored "
+                        "data uses long connections, so the card's processor "
+                        "cores are hardly involved. A service that opens a new "
+                        "connection for every small request sends the first "
+                        "packet of each one to those cores. In this twin's "
+                        "estimate, if connections carry fewer than about "
+                        f"{_EDGE} full-sized packets, the cores become the "
+                        "limit and a 400 gigabit link cannot be filled."
+                    ),
+                    expert=(
+                        "Traffic shape decides: bulk storage barely touches "
+                        "the Arm cores; short-request services hit them per "
+                        f"connection, limiting below about {_EDGE} packets per "
+                        "flow (estimate)."
                     ),
                 )
             ),

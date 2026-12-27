@@ -13,7 +13,7 @@ const PHASE_LABEL: Record<FramePhase, string> = {
   hang: "AI stack hung",
   detect: "heartbeat window",
   stop: "safe stop asserted",
-  safe: "machine in safe state",
+  safe: "torque removed",
   running: "running, run permit fresh",
   silent: "safety MCU silent",
   lapse: "run permit lapsed",
@@ -134,8 +134,22 @@ export function FrameCounters({
       )}
       <div className="stat">
         <span>machine</span>
-        <span>{state ? (state.machineMoving ? "moving" : "stopped") : "—"}</span>
+        <span>
+          {!state
+            ? "—"
+            : !state.machineMoving
+              ? "stopped"
+              : state.torqueRemovedMs != null
+                ? "moving, torque off"
+                : "moving"}
+        </span>
       </div>
+      {state?.standstillMs != null && (
+        <div className="stat">
+          <span>at rest (estimate)</span>
+          <span>{state.standstillMs} ms</span>
+        </div>
+      )}
       <div className="stat">
         <span>elapsed (illustrative)</span>
         <span>{state ? `t+${state.elapsedMs} ms` : "t+0 ms"}</span>
@@ -150,7 +164,7 @@ export function FrameCounters({
         title="Stop ledger (illustrative)"
         lines={stopLedger}
         phase={state?.phase ?? null}
-        total={silentScenario ? "silent to safe state" : "hang to safe state"}
+        total={silentScenario ? "silent to torque off" : "hang to torque off"}
       />
       <div className="mini" style={{ marginTop: 8 }}>
         Both ledgers close exactly: the totals are the sums of their lines and

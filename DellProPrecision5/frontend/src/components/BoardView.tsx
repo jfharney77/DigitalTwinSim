@@ -1,4 +1,5 @@
-import type { LaptopAnatomy, BoardRegion, RegionKind } from "../types";
+import type { LaptopAnatomy, BoardRegion, RegionKind, UpgradeState } from "../types";
+import { attachMarks, lensTag, memoryBars, retireSet, type Bar } from "../ledgerGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven service-view renderer: draws whatever regions the backend
@@ -16,6 +17,15 @@ const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
 const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
+
+// DCI-176: the strip under the map for the memory bars, in anatomy units.
+const BAR_STRIP = 8;
+const BAR_X = 22; // where the bars start, right of their labels
+const BAR_FILL: Record<Bar["id"], string> = {
+  installed: KIND_STYLE.memory.stroke,
+  usable: "var(--accent)",
+  paged: KIND_STYLE.storage.stroke, // the paged gigabytes live on the SSD
+};
 
 // The mainboard, derived from the data: the bounding box of every soldered
 // part, which by construction (and by test) contains the module too.
@@ -39,6 +49,8 @@ export function BoardView({
   camera: tourCamera,
   regionLook,
   memoryOut,
+  lens,
+  upgrade,
 }: {
   anatomy: LaptopAnatomy;
   active?: Set<string>;
@@ -53,6 +65,11 @@ export function BoardView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // True while the trace has no module installed: the slot is drawn empty.
   memoryOut?: boolean;
+  // DCI-176: attachment marks on every part, and a hatched "leaves with it"
+  // set for the selected one.
+  lens?: boolean;
+  // The current step, for the installed / usable / paged bars under the map.
+  upgrade?: UpgradeState;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -76,13 +93,15 @@ export function BoardView({
   const rx = (r: BoardRegion) => r.x + MARGIN;
   const ry = (r: BoardRegion) => r.y + MARGIN;
   const board = boardOutline(anatomy);
+  const leaving = lens && selected ? retireSet(anatomy, selected) : null;
+  const strip = upgrade ? BAR_STRIP : 0;
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
   const viewBox = camera
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
-        camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
+        camera.h + (2 * MARGIN + 4 + strip) * (camera.h / anatomy.height)
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : `0 0 ${W} ${H + 4 + strip}`;
 
   return (
     <MapFrame map={a11yMap}>
@@ -102,6 +121,13 @@ export function BoardView({
         stroke="#1f2935"
         strokeWidth={0.6}
       />
+      {lens && (
+        <defs>
+          <pattern id="leaves-hatch" width={1.4} height={1.4} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width={0.45} height={1.4} fill="var(--accent)" fillOpacity={0.35} />
+          </pattern>
+        </defs>
+      )}
       {board && (
         <g pointerEvents="none">
           <rect
@@ -215,7 +241,83 @@ export function BoardView({
           </g>
         );
       })}
-      {/* Orientation: what stays, and what unscrews. */}
+      {/* DCI-176: how each part is held. Hidden where a part is too small for
+          its label, and hatched over the set that leaves with the selection. */}
+      {lens &&
+        anatomy.regions.map((r) => {
+          const len = r.label.length || 1;
+          const hSize = Math.min(1.9, r.h * 0.45, (r.w - 1.6) / (len * 0.62));
+          const vSize = Math.min(1.9, r.w * 0.42, (r.h - 1.6) / (len * 0.62));
+          const labelled = (r.h > 3.4 && hSize >= 1.05) || (r.w >= 3 && vSize >= 1.05);
+          const look = regionLook?.(r.id);
+          return (
+            <g key={`lens-${r.id}`} pointerEvents="none" opacity={look?.opacity}>
+              {leaving?.parts.includes(r.id) && (
+                <rect
+                  data-leaves={r.id}
+                  x={rx(r)}
+                  y={ry(r)}
+                  width={r.w}
+                  height={r.h}
+                  rx={0.8}
+                  fill="url(#leaves-hatch)"
+                  stroke="var(--accent)"
+                  strokeWidth={0.4}
+                />
+              )}
+              {labelled &&
+                attachMarks(r).map((m, i) =>
+                  m.kind === "tab" ? (
+                    <rect key={i} x={m.x + MARGIN} y={m.y + MARGIN} width={m.w} height={m.h} rx={0.2} fill="#8494aa" />
+                  ) : m.kind === "screw" ? (
+                    <g key={i}>
+                      <circle cx={m.cx + MARGIN} cy={m.cy + MARGIN} r={m.r} fill="#0d1420" stroke="#cdd6e3" strokeWidth={0.2} />
+                      <path
+                        d={`M${m.cx + MARGIN - 0.35},${m.cy + MARGIN}h0.7M${m.cx + MARGIN},${m.cy + MARGIN - 0.35}v0.7`}
+                        stroke="#cdd6e3"
+                        strokeWidth={0.18}
+                      />
+                    </g>
+                  ) : (
+                    <circle key={i} cx={m.cx + MARGIN} cy={m.cy + MARGIN} r={m.r} fill="#cdd6e3" />
+                  ),
+                )}
+            </g>
+          );
+        })}
+      {leaving?.mainboard && board && (
+        <g pointerEvents="none" data-leaves="mainboard">
+          <rect
+            x={board.x + MARGIN}
+            y={board.y + MARGIN}
+            width={board.w}
+            height={board.h}
+            rx={1}
+            fill="none"
+            stroke="url(#leaves-hatch)"
+            strokeWidth={1.8}
+          />
+          <rect
+            x={board.x + MARGIN}
+            y={board.y + MARGIN}
+            width={board.w}
+            height={board.h}
+            rx={1}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth={0.3}
+            strokeDasharray="1.4 0.8"
+          />
+        </g>
+      )}
+      {/* Orientation: what stays, and what unscrews. With a part selected
+          under the lens, the same band says what leaves with it. */}
+      {leaving ? (
+        <text x={W / 2} y={H + 2.6} textAnchor="middle" fill="#8494aa" fontSize={1.9} letterSpacing={0.2}>
+          {`${anatomy.regions.find((r) => r.id === selected)?.label ?? ""}: ${lensTag(leaving)}`}
+        </text>
+      ) : (
+        <>
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         MAINBOARD — soldered parts leave only with the board
       </text>
@@ -229,6 +331,27 @@ export function BoardView({
       >
         LPCAMM2 — the memory unscrews
       </text>
+        </>
+      )}
+      {upgrade && (
+        <g className="memory-bars" pointerEvents="none">
+          {memoryBars(upgrade).map((b, i) => {
+            const y = H + 4.4 + i * 2.5;
+            const full = W - MARGIN - BAR_X;
+            return (
+              <g key={b.id}>
+                <text x={MARGIN} y={y + 1.5} fill="#8494aa" fontSize={1.6}>
+                  {b.label}
+                </text>
+                <rect x={BAR_X} y={y} width={full} height={1.9} rx={0.4} fill="none" stroke="#3a4a60" strokeWidth={0.2} />
+                {b.share > 0 && (
+                  <rect data-bar={b.id} x={BAR_X} y={y} width={full * b.share} height={1.9} rx={0.4} fill={BAR_FILL[b.id]} />
+                )}
+              </g>
+            );
+          })}
+        </g>
+      )}
     </svg>
     </MapFrame>
   );

@@ -28,11 +28,13 @@ wattage the laptop gets is whatever the handshake on that one cable decides.
 
 from __future__ import annotations
 
+from .docks import SD25TB5
 from .leveling import L
 from .models import DockState, HostContract
 
-#: The AC adapter's rating (Dell).
-ADAPTER_RATING_W = 330.0
+#: The AC adapter's rating (Dell). The dock's own figures live in
+#: docks.py beside its USB-C sibling's (DCI-202).
+ADAPTER_RATING_W = SD25TB5.adapter_w
 
 #: The cable current limit USB Power Delivery allows (5 A, with a cable rated
 #: for it).
@@ -45,21 +47,12 @@ EPR_VOLTS = (28.0, 36.0, 48.0)
 
 #: Dell's figures for this dock: up to 300 W to Dell systems, up to 240 W to
 #: non-Dell systems.
-DELL_HOST_W = 300.0
+DELL_HOST_W = SD25TB5.dell_host_w
 STANDARD_CEILING_W = EPR_VOLTS[-1] * PD_MAX_AMPS  # 240.0
 
 #: Per-port power budgets from Dell's product page, in watts.
-DOWNSTREAM_PORT_BUDGETS_W = {
-    "usb-a-1": 4.5,
-    "usb-a-2": 4.5,
-    "usb-a-3": 4.5,
-    "usb-a-4": 4.5,
-    "usb-c-data": 15.0,
-    "usb-c-mfdp": 7.5,
-    "tb5-down-1": 15.0,
-    "tb5-down-2": 15.0,
-}
-DOWNSTREAM_BUDGET_W = sum(DOWNSTREAM_PORT_BUDGETS_W.values())  # 70.5
+DOWNSTREAM_PORT_BUDGETS_W = dict(SD25TB5.port_budgets_w)
+DOWNSTREAM_BUDGET_W = SD25TB5.downstream_budget_w  # 70.5
 
 #: Thunderbolt 5 link modes, Gb/s (Intel): symmetric, and Bandwidth Boost.
 LINK_SYMMETRIC = (80.0, 80.0)

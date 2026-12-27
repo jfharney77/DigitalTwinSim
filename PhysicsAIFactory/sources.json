@@ -1,5 +1,20 @@
 [
  {
+  "url": "https://arxiv.org/abs/2212.07770",
+  "label": "Asorey and Mayo-García, Calculation of the High-Energy Neutron Flux for Anticipating Errors and Recovery Techniques in Exascale Supercomputer Centres (J. Supercomputing, 2022)",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "13 n/cm²/h above 10 MeV at sea level, New York",
+   "26.4 ± 1.1 n/cm²/h (> 50 MeV) at Los Alamos, 2,125 m; 3.7 ± 0.2 at sea-level Guangzhou"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/ser.py"
+  ]
+ },
+ {
   "url": "https://arxiv.org/abs/2407.21783",
   "label": null,
   "publisher": "arxiv.org",
@@ -8,6 +23,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://arxiv.org/abs/2507.00909",
+  "label": "Colangelo et al., Turning AI Data Centers into Grid-Interactive Assets: Results from a Field Demonstration in Phoenix, Arizona (2025), abstract",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "A 256-GPU cluster in a commercial hyperscale data center held a 25% reduction in cluster power for three hours during peak grid events, by software alone"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/curtail.py"
   ]
  },
  {
@@ -63,21 +92,6 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
-  ]
- },
- {
-  "url": "https://arxiv.org/abs/2212.07770",
-  "label": "Asorey and Mayo-García, Calculation of the High-Energy Neutron Flux for Anticipating Errors and Recovery Techniques in Exascale Supercomputer Centres (J. Supercomputing, 2022)",
-  "publisher": "arxiv.org",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-10",
-  "supports": [
-   "13 n/cm²/h above 10 MeV at sea level, New York",
-   "26.4 ± 1.1 n/cm²/h (> 50 MeV) at Los Alamos, 2,125 m; 3.7 ± 0.2 at sea-level Guangzhou"
-  ],
-  "citedIn": [
-   "README.md",
-   "backend/app/ser.py"
   ]
  }
 ]

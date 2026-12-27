@@ -82,6 +82,79 @@ export interface NamespaceState {
   // Per-node fill, keyed by node region id (node_used_tb / node_capacity_tb).
   nodeUsedTb?: Record<string, number>;
   nodeCapacityTb?: Record<string, number>;
+  // DCI-394: set only by the reprotect scenario's trace.
+  protection?: string;
+  layoutData?: number;
+  layoutFec?: number;
+  usableTb?: number;
+  fileTb?: number;
+  onDiskTb?: number;
+  reprotected?: boolean;
+}
+
+export interface Scenario {
+  id: string;
+  title: string;
+  kind: "happy" | "what-if";
+  summary: string;
+  hero: string;
+  sources: { label: string; url: string }[];
+}
+
+export interface OverheadLedgerRow {
+  step: number;
+  nodes: number;
+  rawTb: number;
+  layoutData: number | null;
+  layoutFec: number | null;
+  usableTb: number;
+  fileTb: number;
+  onDiskTb: number;
+  usedPercent: number;
+  protectionTb: number;
+  staleFileTb: number;
+  holdsAsLaidOutTb: number;
+  reprotected: boolean;
+}
+
+export interface OverheadResponse {
+  protection: string;
+  intro: string;
+  guideNote: string;
+  restripeNote: string;
+  hoursNote: string;
+  table: {
+    nodes: number;
+    dataUnits: number;
+    fecUnits: number;
+    dellOverhead: string;
+    usableSharePct: number;
+  }[];
+  ledgers: Record<string, OverheadLedgerRow[]>;
+  expansion: {
+    oldNodes: number;
+    newNodes: number;
+    oldLayout: string;
+    newLayout: string;
+    rawBeforeTb: number;
+    rawAfterTb: number;
+    usableBeforeTb: number;
+    usableAfterTb: number;
+    usableIfLayoutStayedTb: number;
+    fileTb: number;
+    keptOnDiskTb: number;
+    keptPercent: number;
+    reprotectedOnDiskTb: number;
+    reprotectedPercent: number;
+    freedTb: number;
+    movedTb: number;
+    rewrittenTb: number;
+    writeRatio: number;
+    movedHours: number;
+    rewrittenHours: number;
+    assumedGbPerS: number;
+  };
+  sources: { label: string; url: string }[];
 }
 
 export interface NamespaceResponse {
@@ -123,7 +196,53 @@ export interface UseCase {
 
 // --- Protection explorer (DCI-008) -------------------------------------------
 
+export interface SizeClass {
+  fileKib: number;
+  sharePct: number;
+}
+
+export interface FileTile {
+  node: number;
+  stripe: number;
+  kind: "copy" | "data" | "parity";
+  blocks: number;
+}
+
+export interface FileAtSize {
+  fileKib: number;
+  policy: string;
+  whyNot: string | null;
+  mirrored: boolean;
+  copies: number;
+  efficiencyAtSizePct: number | null;
+  diskKib: number | null;
+  dataBlocks: number;
+  stripes: number;
+  stripesDrawn: number;
+  tiles: FileTile[];
+  curve: { fileKib: number; efficiencyPct: number; mirrored: boolean }[];
+  byPolicy: {
+    id: string;
+    copies: number;
+    diskKib: number | null;
+    efficiencyPct: number | null;
+  }[];
+  mix: {
+    classes: (SizeClass & { efficiencyPct: number })[];
+    efficiencyPct: number;
+    usableTb: number;
+    largeFileEfficiencyPct: number;
+    largeFileUsableTb: number;
+  } | null;
+  summary: string;
+  note: string;
+  packingNote: string;
+}
+
 export interface ProtectionQuery {
+  fileKib?: number;
+  policy?: string;
+  mix?: SizeClass[];
   nodes: number;
   drivesPerNode: number;
   driveTb: number;
@@ -171,6 +290,80 @@ export interface ProtectionResponse {
   raidRepairHours: number;
   rows: ProtectionRow[];
   comparison: ProtectionRow;
+  constants: ProtectionConstant[];
+  caveat: string;
+  atSize?: FileAtSize;
+}
+
+// --- Mirroring, neighborhoods, outages that end (DCI-008, /api/durability) ---
+
+export type NodeStyle = "stand-alone" | "chassis";
+
+export interface DurabilityQuery {
+  nodes: number;
+  drivesPerNode: number;
+  driveTb: number;
+  fillPct: number;
+  nodeAfrPct: number;
+  reprotectMbpsPerDrive: number;
+  nodeStyle: NodeStyle;
+  permanentSharePct: number;
+  returnHours: number;
+}
+
+export interface NeighborhoodRow {
+  id: string;
+  supported: boolean;
+  whyNot: string | null;
+  dataUnits: number | null;
+  mttdlYears: number | null;
+  mttdlYearsNoUre: number | null;
+  pLossFiveYears: number | null;
+  oneGroupMttdlYears: number | null;
+  oneGroupMttdlYearsNoUre: number | null;
+}
+
+export interface NeighborhoodView {
+  nodeStyle: NodeStyle;
+  sizes: number[];
+  split: boolean;
+  idealSize: number;
+  maximumSize: number;
+  chassisNodesTogether: number | null;
+  note: string;
+  rows: NeighborhoodRow[];
+}
+
+export interface TransientRow {
+  id: string;
+  supported: boolean;
+  whyNot: string | null;
+  mttdlYears: number | null;
+  mttdlYearsNoUre: number | null;
+  pLossFiveYears: number | null;
+  pLossFiveYearsNoUre: number | null;
+  permanentMttdlYears: number | null;
+  permanentMttdlYearsNoUre: number | null;
+  unavailableHoursPerYear: number | null;
+  dominant: "ure" | "node" | "drive" | null;
+  dominantText: string | null;
+}
+
+export interface TransientView {
+  permanentSharePct: number;
+  returnHours: number;
+  note: string;
+  rows: TransientRow[];
+}
+
+export interface DurabilityResponse {
+  scenario: DurabilityQuery;
+  intro: string;
+  defaultPolicy: string;
+  mirrorNote: string;
+  mirrors: ProtectionRow[];
+  neighborhoods: NeighborhoodView;
+  transient: TransientView;
   constants: ProtectionConstant[];
   caveat: string;
 }

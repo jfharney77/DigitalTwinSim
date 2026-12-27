@@ -1,0 +1,73 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-premium-wireless-anc-headset-wl7024/d9f09/-",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Product name Dell Pro Premium Wireless ANC Headset - WL7024; price $359.99; manufacturer part number CWP2X; product line Premier",
+   "Battery: Lithium Polymer (Li-Polymer), 750 mAh, Battery Rechargeable Yes; no Battery Replaceable line and no replacement battery among the accessories (ear cushions HE724 and receiver HR024 are listed)",
+   "Battery Listening Time Details: Up to 80hrs (ANC Off & Busy light Off); Up to 60hrs (ANC On & Busy light Off)",
+   "Battery Talk Time Details: Up to 28hrs (ANC Off & Busy light Off); Up to 26hrs (ANC On & Busy light Off); Battery Talk Time (ANC on) 26 Hour, (ANC off) 28 Hour",
+   "Headline: up to 80 hours of listening time on a full charge; footnote: Based on Dell analysis (busy light and ANC off mode) of battery life usage, July 2024",
+   "Rapid charge: Just 15 minutes on the charging dock gives you 12 hours of listening time; footnote: Based on Dell analysis (busy light and ANC off mode) of battery life usage, January 2024. This settles the mode of the 12 hours: ANC off",
+   "Fast Charging Time 15 Minute; Minimum and Maximum Charging Power 2.50 W; Charging Method Charging Base; Charging Interface USB Type-C; Charger Included No",
+   "Package contents: USB-C dongle (wireless audio receiver), USB-A adapter, Type-C to C charging cable, 3.5mm audio cable, charging dock with Type-C plug, carry case",
+   "Product features diagram: power contacts for dock charging, USB-C port, 3.5mm audio port, ANC button, mute button, Microsoft Teams button, busy light LEDs",
+   "Number of Microphones 7; Omni-directional; Noise Reduction; Beamforming Microphone listed among features; boomless design; dual-directional AI-based noise cancellation; Adaptive ANC; transparency mode",
+   "Bluetooth 5.3; up to 8 devices, 2 simultaneously; wireless operating distance 98.4 ft; Bluetooth LE Audio; Google Fast Pair; Microsoft Teams (Open Office) and Zoom certified",
+   "Driver size 1.57 in; impedance 32 Ohm; 20 Hz to 20 kHz; over-the-ear, circumaural; weight 10.48 oz",
+   "3 Year Limited Hardware with Advanced Exchange Service",
+   "Not found on the page: cell voltage or watt-hours, full charge time, the level the fast charge is measured from, codecs, standby draw, any run time with the busy light on, test volume, launch date",
+   "Read as text (curl), tech specs, feature copy and footnotes in full; product images and videos not viewed"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/battery.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-5-wireless-anc-headset-wl527/5dkng/-",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "For the comparison table only: WL527 Battery Capacity 750 mAh; listening 95 Hours (ANC off) and 60 Hours (ANC on); talk 55 Hours (ANC off) and 35 Hours (ANC on)",
+   "Fast Charging Time: 15 mins = Up to 25 hrs; Number of Microphones 5; discreet boom mic; Dell price $209.99",
+   "Read as text (curl); only the battery, microphone and price lines were re-read today for this twin"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/battery.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/search/wl7024",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Dell's US shop search for WL7024 returned one product, the Dell Pro Premium Wireless ANC Headset - WL7024, and its product page address",
+   "Read as text (curl); used only to find the product page"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/product-details/en-us/product/dell-wl7024-headset/docs",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Dell's support documents page for the WL7024 returned 403 to curl; the User's Guide was not read, and nothing in the twin rests on it"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ }
+]

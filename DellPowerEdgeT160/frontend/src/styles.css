@@ -600,3 +600,84 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* The power-cut picker and the line under the hero counter. */
+.scenario-panel .scenario-label {
+  margin: 8px 0 4px;
+}
+.outside-chassis {
+  margin: 0 0 8px;
+}
+
+/* The builds table's downtime bars (DCI-231). */
+.downtime-mini {
+  display: block;
+  width: 120px;
+  height: 9px;
+  margin-top: 4px;
+}
+
+/* In the tour the rings move with the blocks they mark. */
+.tour-stage .exposed-rings rect {
+  transition: opacity 0.6s ease, transform 0.8s ease;
+}
+.tour-reduced .exposed-rings rect {
+  transition: opacity 0.3s linear;
+}
+
+/* The week's wait chart and its key (DCI-368). */
+.wait-week {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  margin-top: 12px;
+  color: var(--dell-text);
+}
+.wait-week .ww-label {
+  font-size: 3px;
+  fill: currentColor;
+}
+.wait-week .ww-grid {
+  stroke: var(--dell-border);
+  stroke-width: 0.15;
+}
+.wait-week .ww-nbd {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 0.6;
+}
+.wait-week .ww-onsite {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 0.5;
+}
+.wait-week .ww-scripted {
+  stroke: var(--dell-text);
+  stroke-width: 0.3;
+  stroke-dasharray: 1.5 1;
+}
+.wait-week .ww-long {
+  stroke: var(--dell-text);
+  stroke-width: 0.3;
+  stroke-dasharray: 0.5 0.8;
+}
+.wait-key .wk {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  margin: 0 4px 3px 6px;
+  border-top: 2px solid var(--dell-blue);
+}
+.wait-key .wk-onsite {
+  border-top-color: var(--dell-muted);
+}
+.wait-key .wk-scripted {
+  border-top: 2px dashed var(--dell-text);
+}
+.wait-key .wk-long {
+  border-top: 2px dotted var(--dell-text);
+}
+[data-panel="odds"],
+[data-panel="losscurve"] {
+  margin-top: 28px;
+}

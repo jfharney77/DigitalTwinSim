@@ -119,6 +119,32 @@ two power figures and the port count is an estimate, shown with its source
 in the panel. Model, proofs, table and deviations:
 [`spec_thermal.md`](spec_thermal.md).
 
+## Parts as failures (TI-063)
+
+`GET /api/reliability` (`backend/app/reliability.py`, pure) and a panel under
+the counters read the 131,072-endpoint build's switches and link ends as
+failure sources, and each leaf as a blast radius. The switch MTBF (200,000 h),
+link-end MTBF (5,000,000 h) and 4 h replacement time are **estimates**: Dell's
+spec sheets refused our fetch (HTTP 403, 2026-12-12) and nothing read gives a
+figure. Sliders move both MTBFs.
+
+| | Two tiers (512 ports) | Three tiers (256 ports) |
+|---|---|---|
+| A switch fails every (est.) | 260 h | 78 h |
+| A link end fails every (est.) | 9.5 h | 6.4 h |
+| Job stops a week, every failure counted (est.) | 18.3 | 28.6 |
+| Job stops a week, only cut-offs counted (est.) | 9.2 | 9.7 |
+| Endpoints behind one leaf | 256 | 128 |
+| Endpoint-hours lost to leaf failures a year (est.) | 22,964 | 22,964 |
+
+Two results hold at any MTBF: failures of each kind of part arrive in
+proportion to its count (switches 2,560/768, link ends 1.5), and with equal
+per-switch rates the leaf-failure endpoint-hours are equal. The two "job
+stops" rows are bounds. A failed spine or leaf-to-spine link removes paths,
+not endpoints, so the lower row leaves them out, and the two designs then
+differ by little because both have the same 262,144 access link ends. Link
+ends are counted per 200 Gb/s link; a 1.6T module carries eight.
+
 ## Sources
 
 - Dell press release, Nov 17, 2025 — "Dell Technologies Accelerates

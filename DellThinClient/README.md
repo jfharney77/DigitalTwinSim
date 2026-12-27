@@ -38,9 +38,11 @@ This is the deliberate inverse of `DellProMaxPlus/`, where the point is that
 everything stays on the device.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main,
+                drops,drops_panel,thermal,calls,call_panel}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{StackView,AnatomyPage,
-           CatalogPage,UseCasePage,SessionControls,SessionCounters,LevelControl}.tsx
+           CatalogPage,UseCasePage,SessionControls,SessionCounters,LevelControl,DropsPanel,
+           HeatPanel,CallPanel}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -51,9 +53,11 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8062` (override with `API_TARGET`).
   Trace endpoint is `GET /api/session` returning `SessionResponse`; also
   `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
-  `/api/health`. Pages: `/` (the session), `#anatomy`, `#components`,
+  `/api/health`, `/api/scenarios`, `/api/drops` and `/api/thermal?room=&mount=`. Pages: `#drops`,
+  `#anatomy/heat`, `/` (the session), `#anatomy`, `#components`,
   `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep
-  links.
+  links, `#scenario=call-offloaded` / `call-not-offloaded` (joined with
+  `&step=N` or `&phase=call`).
 
 Phase order:
 `off → boot → checkin → signin → connect → work → drop → resume → powerloss → empty`.
@@ -123,7 +127,7 @@ good enough (the case that shows the price). The organisations are
 representative, not named customers.
 
 Reading levels: the anatomy overview, the session intro and all 12 trace steps
-are authored at all five levels; the tour intro and its 9 scripts at 1, 3 and
+are authored at all five levels; the tour intro and its 10 scripts at 1, 3 and
 5. Tour signature step: `nothing-on-the-endpoint`, pinned to trace step 6 (the
 save).
 
@@ -153,6 +157,125 @@ save).
   WorkSpaces).
 - Every session number (megabytes, Mbit/s, kbit/s, 28 ms, 40 s, 240 KB of
   policy) is illustrative.
+
+## A video call
+
+`GET /api/session?scenario=call-offloaded|call-not-offloaded` plays the first
+five steps and then `invite`, `call`, `end`. Without the parameter the answer
+is unchanged. `userDataOnDeviceMb` is still zero (frames are volatile), and the
+map has a `meeting-service` region outside the datacentre.
+
+| On the call step | Offloaded | Not offloaded |
+|---|---|---|
+| Camera up, Mbit/s | 1.5 | 1.5 |
+| Call video direct from the service, Mbit/s | 1.5 | 0 |
+| Display stream, Mbit/s | 0.3 | 4.0 |
+| Whole link, Mbit/s | 3.3 | 5.5 |
+| Desktop cores | 0.2 | 2.0 |
+| Thin client processor | 55 % | 30 % |
+
+- Arithmetic: raw 720p30 at 16 bits a pixel is 442 Mbit/s.
+- Read: [Microsoft's recommended 1,500 kbit/s each way for one-to-one
+  video](https://learn.microsoft.com/en-us/microsoftteams/prepare-network);
+  [offloaded media goes direct and an unoptimised call is processed in the
+  virtual machine](https://learn.microsoft.com/en-us/microsoftteams/vdi-2);
+  [Citrix compresses a redirected webcam on the client and does not transcode
+  it on the host](https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/multimedia/webcam-compression.html).
+- Estimates: the display stream's rates, the redirected camera's rate, every
+  processor figure. The not-offloaded link carries more only while the display
+  stream's video costs over 1.8 Mbit/s. The Citrix page also gives 350,000
+  bit/s as a default for webcam video, which would lower that path's uplink and
+  leave the ordering as it is (4.35 against 3.3).
+- **Not read:** which call plugins ThinOS 10 ships. Dell's release notes PDF
+  returned 403, so no plugin is named.
+- **Assumption:** the plugin stores nothing on the device. Microsoft's Windows
+  plugin keeps logs and settings on the endpoint (it says user data can grow to
+  about 100 MB). What a ThinOS plugin keeps was not read, so the zero on the
+  call steps rests on Dell's general design claim.
+
+## What a link drop costs
+
+"A drop costs time but not work" is true for the 40 s drop the trace plays,
+and it has a condition: **the drop must end before the broker logs the
+disconnected session off**. `drops.py` puts an outage against three timers
+(the hold, the automatic reconnect, the logoff); the logoff counts from the
+end of the hold, so work is lost only past hold + logoff. The drop step
+carries `dropBand` (`hold`).
+
+Under the worked policy (Citrix's 180 s and 120 s defaults, and a one-hour
+logoff that is an estimate, not anyone's default), with lognormal outages of
+median 6 s and log-spread 1.6 (estimates): 98.32 % of drops are held, 0.95 %
+sign back in by themselves, 0.72 % (about 1 in 140) need a sign-in by hand and
+0.003 % lose work. Mean outage 21.6 s, mean pause 21.9 s. Shortening the hold
+to 60 s adds 0.72 s to the mean pause and takes hand sign-ins to 1.67 %.
+
+Citrix as shipped does not log disconnected sessions off at all. Azure Virtual
+Desktop retries for about 30 s and then asks. Omnissa's pages refused the
+read, so its row is a placeholder, hatched on screen.
+
+## The fanless box
+
+`twinkit/thermal/passive.py` (physics) and `thermal.py` (this box) model three
+guesses: an aluminium top, a steel shell, and a vented plastic shell. Dell's
+pages that were read name no shell material, vents, pad or operating range, so
+none of the three is claimed to be the product. In all of them the touch limit
+(48 C, an estimate; IEC 62368-1 was not read) is reached at fewer watts than
+Intel's 105 C junction. With the aluminium top: 7.66 W flat and 6.57 W
+standing in a 25 C room, 4.16 and 3.62 W at 35 C. Behind a monitor is modelled
+as standing in air 10 K warmer. A 2 mm plastic face spreads heat about 6 mm and
+works at 8 % of a face at pad temperature. `python3 tools/passive_tables.py`
+regenerates the spreading and watts tables with a finite-difference fin.
+
+## Where the desktop can live
+
+`latency.py` splits the trace's 28 ms "key press to changed pixel" into work
+that costs the same at any distance and time in the fibre (DCI-289), and the
+panel under the session trace (`#reach`) draws it. The engine's work steps
+now read their 28.0 from this module; the trace is byte-identical.
+
+    rtt   = fixed + 2 x route factor x distance x 5 us/km
+    fixed = input 1 + render 3 + encode 5 + decode 3 + half a frame
+
+Half a frame at 60 frames a second is 8.33 ms, so fixed is 20.33 ms and the
+28 ms leaves 7.67 ms of fibre: about 767 km of cable, about 511 km on the map
+at a route factor of 1.5.
+
+| Budget | Frame rate | Fixed | Left for the network | Reach on the map |
+|---|---|---|---|---|
+| 28 ms (trace, no jitter allowance) | 60 | 20.33 ms | 7.67 ms | 511 km |
+| 50 ms (5 ms kept for jitter) | 60 | 20.33 ms | 24.67 ms | 1,644 km |
+| 100 ms (5 ms kept for jitter) | 60 | 20.33 ms | 74.67 ms | 4,978 km |
+| 28 ms | 30 | 28.67 ms | none | nowhere |
+| 50 ms | 30 | 28.67 ms | 16.33 ms | 1,089 km |
+| 100 ms | 30 | 28.67 ms | 66.33 ms | 4,422 km |
+
+Dropping the host to 30 frames a second costs 8.33 ms, the same as 556 km.
+
+- **Sourced (read 2026-12-19):** Citrix's target frame rate defaults to a
+  30 fps maximum; RDP is limited to 30 fps unless `DWMFRAMEINTERVAL` is set on
+  the session host; Microsoft asks for a network round trip under 150 ms to
+  the Azure region (the network alone: 10,000 km at this route factor);
+  Nielsen's 0.1 s is a usability heuristic. So the 28 ms assumes a host tuned
+  to 60 fps: at the vendors' default the fixed work alone is more than 28 ms.
+- **Estimates:** every part of the fixed work, the 5 ms jitter allowance, the
+  route factor, and the 50 ms typing budget. All move on sliders. 5 us/km
+  follows from a fibre index near 1.47.
+- **Not read:** Omnissa Blast's frame-rate default.
+- **Graded lab** (`#labs`, `#lab=distance-or-frame-rate`; `GET /api/labs`,
+  `POST /api/labs/{id}/grade`, `GET /api/explain`; `app/labs.py`, pure): "1,200
+  km: distance or frame rate?" The body is the reach panel's inputs. The start
+  (1,200 km, 30 fps, the twin's estimates) reads 51.67 ms against the 50 ms
+  typing budget with the 5 ms allowance and fails; 60 fps reads 43.33 ms and
+  scores 100. Criteria, all measured from the inputs: frames sent >= 30 (the
+  work line; 0 fps fails), fps <= 60 (the most the RDP page names), the four
+  parts >= 12 ms, jitter >= 5 ms, route factor >= 1.5, and the budget. The
+  objective is the distance the desktop moves, par 0, worst 111.1 km: moving to
+  about 1,089 km at 30 fps also passes, at 70. That a move costs more than a
+  setting is the lab's assumption; no price is modelled. From 34 fps up the
+  desktop can stay where it is.
+
+The spec's own table (530, 1,670, 5,000, 1,130, 4,470 km) rounds the half
+frame to 8 ms; `tests/test_latency.py` pins both tables.
 
 Cross-references: `DellProMaxPlus/` (the inverse: everything stays on the
 device), `DellNativeEdge/` (the same check-in-and-take-policy idea for edge

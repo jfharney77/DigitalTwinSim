@@ -122,6 +122,32 @@
   ]
  },
  {
+  "url": "https://download.sew-eurodrive.com/download/html/30588332/en-EN/34298116619.html",
+  "label": "SEW-EURODRIVE documentation: safety subfunctions (STO and SS1-t according to IEC 61800-5-2, stop categories 0 and 1)",
+  "publisher": "download.sew-eurodrive.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "STO and SS1-t according to IEC 61800-5-2, stop categories 0 and 1"
+  ],
+  "citedIn": [
+   "backend/app/motion.py"
+  ]
+ },
+ {
+  "url": "https://library.e.abb.com/public/1b2451642cc428b6c1257b01004c1c06/EN_ACSM1_ACS850_ACQ810_STO_ApplicationGuide_H_screen.pdf",
+  "label": "ABB: Safe torque off application guide for ACSM1, ACS850 and ACQ810 drives (a running drive stopped by STO coasts)",
+  "publisher": "library.e.abb.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "a running drive stopped by STO coasts"
+  ],
+  "citedIn": [
+   "backend/app/motion.py"
+  ]
+ },
+ {
   "url": "https://web.archive.org/web/20230607184250/https://docs.nvidia.com/igx-orin/product-specification/latest/safety-mcu.html",
   "label": "NVIDIA docs: IGX Orin product specification, safety MCU (Internet Archive copy of June 2023): power, recovery and supply-enable pins, always on",
   "publisher": "web.archive.org",

@@ -1,0 +1,31 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/armsstandsmounts/apd/dell-pro-dual-monitor-arm-mda20/gp1mk/-",
+  "label": "Dell — Dell Pro Dual Monitor Arm MDA20, US shop page (load range, monitor sizes, VESA pattern, tilt, pivot, pan, weight, price)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Load per arm 2.2 to 10.0 kg; minimum printed as 4.8 lb in the feature text and 4.90 lb in the Tech Specs table; maximum 22 lb",
+   "Monitor size 19 to 27 in. in the Tech Specs table and 19 to 34 in. in the feature text",
+   "Mounting pattern 100 x 100 mm; tilt -35 to +80 degrees; pivot 90 degrees; pan 180 degrees",
+   "Arm weight 19 lb; up to 10 cables; C-clamp and 2-inch grommet mounting; price $369.99 on the day read"
+  ],
+  "citedIn": [
+   "backend/app/arm.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000153027/the-features-of-the-dell-pro-dual-monitor-arm-mda20",
+  "label": "Dell — KB 000153027, The features of the Dell Pro Dual Monitor Arm MDA20 (height range, depth range, clamp and grommet limits)",
+  "publisher": "dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Not opened: the page answered HTTP 403 to every fetch on 2026-12-17. Height adjustment 266 mm, depth adjustment 548 mm, clamp opening 53 mm and grommet 50.8 mm are quoted from the DCI-402 spec's reading of this article and labelled quoted, not re-read"
+  ],
+  "citedIn": [
+   "backend/app/arm.py"
+  ]
+ }
+]

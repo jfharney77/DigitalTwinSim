@@ -627,3 +627,122 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+/* --- Pack life (DCI-363): chart and tables on the use-case page --- */
+.app.dell .pack-life {
+  margin-top: 20px;
+}
+.app.dell .pack-life h3 {
+  margin: 0 0 8px;
+  color: var(--dell-text);
+  font-size: 20px;
+  font-weight: 500;
+}
+.app.dell .pack-chart {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  margin: 8px 0 4px;
+}
+.app.dell .pack-grid {
+  stroke: var(--dell-border);
+  stroke-width: 1;
+}
+.app.dell .pack-tick,
+.app.dell .pack-axis {
+  fill: var(--dell-muted);
+  font-size: 11px;
+}
+.app.dell .pack-series polyline,
+.app.dell .pack-legend line {
+  fill: none;
+  stroke-width: 2;
+}
+.app.dell .pack-series-1 {
+  stroke: var(--viz-1);
+  fill: var(--viz-1);
+}
+.app.dell .pack-series-2 {
+  stroke: var(--viz-2);
+  fill: var(--viz-2);
+}
+.app.dell .pack-series-3 {
+  stroke: var(--viz-3);
+  fill: var(--viz-3);
+}
+.app.dell .pack-series-4 {
+  stroke: var(--viz-6);
+  fill: var(--viz-6);
+}
+.app.dell .pack-series polyline {
+  fill: none;
+}
+.app.dell .pack-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--dell-text);
+  font-size: 13px;
+}
+.app.dell .pack-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.app.dell .pack-legend svg {
+  width: 34px;
+  height: 8px;
+}
+.app.dell .pack-table {
+  width: 100%;
+  max-width: 640px;
+  margin: 14px 0 6px;
+  border-collapse: collapse;
+  font-size: 14px;
+  color: var(--dell-text);
+}
+.app.dell .pack-table caption {
+  text-align: left;
+  padding-bottom: 4px;
+  color: var(--dell-text);
+  font-weight: 700;
+}
+.app.dell .pack-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--dell-muted);
+  padding: 4px 12px 4px 0;
+  vertical-align: top;
+}
+.app.dell .pack-table td {
+  padding: 4px 12px 4px 0;
+  vertical-align: top;
+}
+.app.dell .pack-constants {
+  max-width: none;
+  font-size: 13px;
+}
+.app.dell .pack-basis {
+  color: var(--dell-muted);
+}
+.app.dell .pack-constants td:nth-child(2) {
+  white-space: nowrap;
+}
+.app.dell .pack-details {
+  margin: 12px 0;
+  color: var(--dell-text);
+  font-size: 14px;
+}
+.app.dell .pack-details summary {
+  cursor: pointer;
+  color: var(--dell-blue);
+}
+@media (max-width: 880px) {
+  .app.dell .pack-life {
+    overflow-x: auto;
+  }
+}

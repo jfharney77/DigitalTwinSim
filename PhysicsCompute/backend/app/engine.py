@@ -11,8 +11,10 @@ One engine, three personalities:
   producing few tokens.
 * **XE9712** swaps the fan wall for a liquid loop: the heat split
   identity (liquid + air = DC, exactly) and ΔT = Q/(ṁ·cp) with water's
-  cp are the spec's core physics; pump degradation, CDU supply
-  excursions, and per-tray restrictions are timed events.
+  cp are the spec's core physics. The trays hang side by side between a
+  supply and a return manifold, so every tray is fed the same supply
+  water; pump degradation, CDU supply excursions, and per-tray
+  restrictions are timed events.
 
 Purity rule as everywhere: no FastAPI, no IO, no timers, no randomness.
 """
@@ -61,8 +63,11 @@ def steady_air_c(inlet_c: float, rise_at_full_cooling: float, rpm: float) -> flo
     tick's ``seat_in + P·R / cool`` with ``cool = 0.35 + 0.65·rpm``."""
     return inlet_c + rise_at_full_cooling / (0.35 + 0.65 * (rpm / 100.0))
 
-def psu_efficiency(load_fraction: float) -> float:
-    pts = PSU_EFFICIENCY_CURVE
+def psu_efficiency(load_fraction: float,
+                   curve: list[tuple[float, float]] | None = None) -> float:
+    """Piecewise-linear interpolation over the supply's curve: the default
+    one, or ``constants.PSU_CERTIFIED_CURVE`` (opt-in, DCI-275)."""
+    pts = PSU_EFFICIENCY_CURVE if curve is None else curve
     if load_fraction <= pts[0][0]:
         return pts[0][1]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
@@ -70,6 +75,21 @@ def psu_efficiency(load_fraction: float) -> float:
             f = (load_fraction - x0) / (x1 - x0)
             return y0 + f * (y1 - y0)
     return pts[-1][1]
+
+
+def tray_flows(total: float, n: int, restricted: set[int]) -> list[float]:
+    """Each tray's share of the manifold flow. Trays sit in parallel, so
+    the pump's flow divides among them: equally when all are clear, while a
+    restricted tray keeps only ``restricted_flow_fraction`` of the equal
+    share and the clear trays take up what it gives up. With every tray
+    restricted there is nobody to take it, so the split is equal again."""
+    share = total / n
+    k = len(restricted)
+    if k == 0 or k == n:
+        return [share] * n
+    cut = C("restricted_flow_fraction") * share
+    rest = (total - k * cut) / (n - k)
+    return [cut if p in restricted else rest for p in range(n)]
 
 
 def gpu_count(cfg: SystemConfig) -> int:
@@ -309,6 +329,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     t_cpu = env.inlet_c
     coolant_supply = cfg.coolant_supply_c
     coolant_return = coolant_supply
+    # The loop's settled rise, lagged like the return but apart from it, so a
+    # supply step moves every tray's inlet without bending the trays' own rise.
+    loop_rise = 0.0
     flow_lpm = float(cfg.coolant_flow_lpm)
     pump_degrade = 0.0
     restricted: set[int] = set()
@@ -485,12 +508,22 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 # The loop's water volume lags the target return temp.
                 target_return = coolant_supply + delta_t
                 coolant_return += (target_return - coolant_return) * DT / C("coolant_tau")
+                loop_rise += (delta_t - loop_rise) * DT / C("coolant_tau")
+                # Parallel feeds: every tray takes in the supply water and
+                # warms only its own share of the flow. The rack's liquid
+                # heat (switch trays and pump included) is split over the
+                # compute trays by their power, so the flow-weighted mix of
+                # the tray outlets is the rack return.
+                flows = tray_flows(m_dot, n_pos, restricted)
+                other_w = (dc - gpu_w) / n_pos
+                tray_w = [gpus_per_pos * w + other_w for w in per_gpu_at]
+                tray_sum = sum(tray_w)
                 for p in range(n_pos):
-                    # Supply-side trays run coolest; return-side hottest.
-                    local = coolant_supply + (coolant_return - coolant_supply) * (p + 1) / n_pos
-                    if p in restricted:
-                        local += 32.0  # starved cold plate runs hot
-                    seat_in[p] = local
+                    # This tray's rise as a multiple of the rack's.
+                    ratio = (tray_w[p] / tray_sum) / (flows[p] / m_dot)
+                    seat_in[p] = coolant_supply
+                    # The cold plate sees the mean of inlet and outlet.
+                    local = coolant_supply + loop_rise * ratio / 2.0
                     per_gpu = per_gpu_at[p]
                     t_ss = local + per_gpu * C("gpu_r_th_liquid")
                     t_gpu[p] += (t_ss - t_gpu[p]) * DT / C("gpu_tau")
@@ -501,6 +534,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 air_w = dc
                 delta_t = 0.0
                 coolant_return = coolant_supply
+                loop_rise = 0.0
                 cool = 0.35 + 0.65 * (rpm / 100.0)
                 r_gpu_air = (
                     C("gpu_r_th_pcie") if product == "xe7745" else C("gpu_r_th_sxm")
@@ -591,6 +625,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             liquid_w = air_w = 0.0
             delta_t = 0.0
             coolant_return = coolant_supply
+            loop_rise = 0.0
             rpm = 0.0
             # Dark: no preheat and no loop rise, only the room or the supply.
             seat_in = [coolant_supply if liquid else env.inlet_c] * max(n_pos, 1)
@@ -663,8 +698,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             }
         else:
             def tray_temp(i: int) -> float:
-                p = min(i, n_pos - 1)
-                return t_gpu[p]
+                # Each drawn block stands for a quarter of the trays and
+                # shows its hottest, so one starved tray is never hidden.
+                group = [t_gpu[p] for p in range(n_pos) if p * 4 // n_pos == i]
+                return max(group) if group else t_gpu[min(i, n_pos - 1)]
             region_temps = {
                 "shelf": round(amb if off else amb + 12, 1),
                 "rmc": round(amb if off else amb + 8, 1),
@@ -672,7 +709,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 "cdu": round(coolant_supply, 1),
                 "manifold-supply": round(coolant_supply, 1),
                 "manifold-return": round(coolant_return, 1),
-                **{f"tray-{i}": round(tray_temp(i * max(n_pos // 4, 1)), 1)
+                **{f"tray-{i}": round(tray_temp(i), 1)
                    for i in range(4)},
             }
 

@@ -10,6 +10,9 @@ from __future__ import annotations
 from .models import Appliance, CapacityTier, Constant
 
 FAST08 = "https://www.usenix.org/legacy/event/fast08/tech/full_papers/zhu/zhu.pdf"
+COMMVAULT_RESTORE = (
+    "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-all-flash-appliance-with-commvault"
+)
 
 CONSTANTS: dict[str, Constant] = {
     # --- Chunking & the store ---------------------------------------------
@@ -130,6 +133,27 @@ CONSTANTS: dict[str, Constant] = {
                "SSD",
         estimated=True,
         blurb="Sequential write rate of one flash drive.",
+    ),
+    # --- Restore (TI-091) --------------------------------------------------
+    "hdd_seq_read_mbps": Constant(
+        value=200.0, unit="MB/s per drive",
+        source="estimate — taken equal to the sequential write rate of the "
+               "same drive; used only for the modelled restore",
+        estimated=True,
+        blurb="Sequential read rate of one hard drive, while it transfers a "
+              "container.",
+    ),
+    "ssd_seq_read_mbps": Constant(
+        value=500.0, unit="MB/s per drive",
+        source="estimate — taken equal to the sequential write rate of the "
+               "same drive, which is low for a flash read; used only for the "
+               "modelled restore. For scale, a Dell and Commvault test of the "
+               "DD9910F reports restores of up to 51 TB/hr under ideal "
+               "conditions, below what this model allows that appliance "
+               "(read 2026-12-12) — " + COMMVAULT_RESTORE,
+        estimated=True,
+        blurb="Sequential read rate of one flash drive, while it transfers a "
+              "container.",
     ),
     # --- Licensed capacity (DCI-052) ------------------------------------------
     "shelf_lead_time_days": Constant(

@@ -69,6 +69,43 @@
       }
     },
     {
+      "hash": "#scenario=placement&t=200",
+      "name": "scenario-placement-packed",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".job-leaves .job-leaf.lit[data-leaf='0'][data-endpoints='16']",
+        ".job-readout",
+        ".demand-derived input:disabled",
+        "select.job-placement"
+      ],
+      "text": [
+        "Where the job lands",
+        "0 Gb/s \u00b7 0% of its uplinks",
+        "set by the job",
+        "Job size (16 of 64 endpoints)"
+      ]
+    },
+    {
+      "hash": "#scenario=placement&t=400",
+      "name": "scenario-placement-spread",
+      "svg": true,
+      "visible": [
+        ".job-leaves .job-leaf.lit[data-leaf='3'][data-endpoints='4']",
+        ".job-readout"
+      ],
+      "text": [
+        "1280 Gb/s \u00b7 80% of its uplinks",
+        "5120 of 6400 Gb/s"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".job-readout",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=sharp",
       "name": "scenario-sharp",
       "svg": true,
@@ -169,6 +206,30 @@
       }
     },
     {
+      "hash": "#scenario=gray-failure",
+      "name": "lane-health",
+      "svg": true,
+      "visible": [
+        ".link-health .lane-health",
+        ".lane-row[data-cause='rapid'] .lane-spark",
+        ".lane-row[data-cause='path_loss'][data-action='clean']",
+        ".lane-detail",
+        ".lane-sudden"
+      ],
+      "text": [
+        "Which optic, read from its laser",
+        "rapid degradation",
+        "swap in the next window",
+        "clean the connector",
+        "not predicted"
+      ],
+      "play": {
+        "click": ".lane-row[data-cause='path_loss']",
+        "watch": ".lane-detail",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=gray-failure&t=300",
       "name": "gray-link-on-the-map",
       "svg": true,
@@ -250,6 +311,48 @@
       ]
     },
     {
+      "hash": "#scenario=lag-polarized&t=100",
+      "name": "scenario-lag-polarized",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".lag-wires[data-dark='1'] .lag-wire.dark",
+        ".lag-wire.lit",
+        ".lag-legend",
+        ".lag-readout[data-gcd='2']",
+        "select.lag-members",
+        "select.lag-hash"
+      ],
+      "text": [
+        "Half the wires dark",
+        "Why did the hottest wire not cool?",
+        "4 of 8 up \u00b7 4 of 8 down",
+        "never chosen by the hash (4 of 8 a leaf)",
+        "16 flows on 8 wires: worst 8.3 vs fair 2.0"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".lag-block",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=lag-polarized&t=300",
+      "name": "scenario-lag-polarized-spine-down",
+      "svg": true,
+      "visible": [
+        ".lag-wires[data-dark='0'] .lag-wire.lit",
+        ".lag-wire.dead",
+        ".lag-readout[data-gcd='1']"
+      ],
+      "text": [
+        "6 of 6 up \u00b7 6 of 6 down",
+        "all 6 a leaf carry flows",
+        "16 flows on 6 wires: worst 6.8 vs fair 2.7"
+      ]
+    },
+    {
       "hash": "#labs",
       "name": "labs",
       "svg": true,
@@ -281,6 +384,25 @@
         "times": 1
       }
     },
-    {"hash": "#run=1.TZBBayMxDIX_yzt7wWnTNvi2W0opFBpSyh7KHrS2JjVxZGPZk0PIf19m0mZ705PEp_d0hM8yxC3cERSotDjyJvcWZQs3UFI28FKepHEdKb0p3I018CW_lBa9XpZCPkiKsnv8WxRuYcASSo7SdM31mWmAW64MEtPICrc0SFk1seome75gSuafM-B2rn_1sOX2G-5uaefGPe250rRw1uuPLBPvemFQag7dNzjw9ZW1MCjaNxy6BJIG12pnA-XEfo7JrZLoPrbLdf2gWv6rEmf2wqCXb9nsySD0Si1meYW7tdaAR5amcO9HkJ8GcNjFlH4U7TCg9gq3WFmDkVJnOOkpGRxy3aVM4axPf753jvA5fVpdT6msQeA9STjbuFoaDCkfpv8-fP76i1uoNa6Thy5xyHWPKbcErgq3Op3-AQ&t=70", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "t+70s · worst link 30% · 24 Gb/s"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}}
+    {
+      "hash": "#run=1.TZBBayMxDIX_yzt7wWnTNvi2W0opFBpSyh7KHrS2JjVxZGPZk0PIf19m0mZ705PEp_d0hM8yxC3cERSotDjyJvcWZQs3UFI28FKepHEdKb0p3I018CW_lBa9XpZCPkiKsnv8WxRuYcASSo7SdM31mWmAW64MEtPICrc0SFk1seome75gSuafM-B2rn_1sOX2G-5uaefGPe250rRw1uuPLBPvemFQag7dNzjw9ZW1MCjaNxy6BJIG12pnA-XEfo7JrZLoPrbLdf2gWv6rEmf2wqCXb9nsySD0Si1meYW7tdaAR5amcO9HkJ8GcNjFlH4U7TCg9gq3WFmDkVJnOOkpGRxy3aVM4axPf753jvA5fVpdT6msQeA9STjbuFoaDCkfpv8-fP76i1uoNa6Thy5xyHWPKbcErgq3Op3-AQ&t=70",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "t+70s \u00b7 worst link 30% \u00b7 24 Gb/s"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
+        "times": 1
+      }
+    }
   ]
 }

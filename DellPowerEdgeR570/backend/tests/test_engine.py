@@ -138,15 +138,20 @@ def test_server_count_never_falls_and_every_server_says_what_opened_it(sid):
         assert (after.opened_by is not None) == (grew == 1), after.step
         if grew:
             assert after.servers[-1].opened_by == after.opened_by
-            assert after.target_server == after.server_count
+            if after.opened_by == "spare":
+                # The N+1 spare is added when packing is done, and stays empty.
+                assert after.phase == "packed" and after.servers[-1].workloads == 0
+            else:
+                assert after.target_server == after.server_count
     final = trace[-1]
     assert [s.index for s in final.servers] == list(range(1, final.server_count + 1))
     assert final.servers[0].opened_by == "first"
     for s in final.servers[1:]:
-        assert s.opened_by in RESOURCES, s.index
+        assert s.opened_by in RESOURCES or (s.opened_by == "spare" and sid.endswith("--spare")), s.index
     assert (
         final.opened_first + final.opened_by_cores + final.opened_by_memory
         + final.opened_by_accelerators + final.opened_by_power
+        + (final.opened_as_spare or 0)
     ) == final.server_count
 
 

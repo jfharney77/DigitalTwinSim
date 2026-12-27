@@ -15,7 +15,10 @@ function fmt(n: number): string {
   return Number.isInteger(n) ? n.toLocaleString("en-US") : n.toFixed(Math.abs(n) < 10 ? 2 : 1);
 }
 
-export function LabPanel({
+// Generic over the body a lab grades: the batching labs grade a Scenario
+// through /api/labs; the prefill lab (DCI-303) grades a PrefillAttempt
+// through /api/prefill/labs and passes its own `grade`, `heading` and `lede`.
+export function LabPanel<S = Scenario>({
   labs,
   lab,
   scenario,
@@ -25,22 +28,28 @@ export function LabPanel({
   onSelect,
   onLoadStart,
   onClose,
+  grade = gradeLab as unknown as (id: string, body: S) => Promise<LabResult>,
+  heading = "Labs",
+  lede,
 }: {
-  labs: Lab[];
-  lab: Lab | null;
-  scenario: Scenario | null;
+  labs: Lab<S>[];
+  lab: Lab<S> | null;
+  scenario: S | null;
   explains: Explain[];
   // The twin's own inputs for the scenario, and what they produced.
   controls: ReactNode;
   // One sentence: why doing nothing passes nothing on this twin.
   idleNote: string;
-  onSelect: (lab: Lab) => void;
-  onLoadStart: (lab: Lab) => void;
+  onSelect: (lab: Lab<S>) => void;
+  onLoadStart: (lab: Lab<S>) => void;
   onClose: () => void;
+  grade?: (id: string, body: S) => Promise<LabResult>;
+  heading?: string;
+  lede?: string;
 }) {
   const level = useLevel();
   const [result, setResult] = useState<LabResult | null>(null);
-  const [graded, setGraded] = useState<Scenario | null>(null);
+  const [graded, setGraded] = useState<S | null>(null);
   const [grading, setGrading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hintsShown, setHintsShown] = useState(0);
@@ -54,10 +63,10 @@ export function LabPanel({
     setError(null);
   }, [lab?.id]);
 
-  const run = (sc: Scenario | null) => {
+  const run = (sc: S | null) => {
     if (!lab || !sc) return;
     setGrading(true);
-    gradeLab(lab.id, sc)
+    grade(lab.id, sc)
       .then((r) => {
         setResult(r);
         setGraded(sc);
@@ -79,11 +88,11 @@ export function LabPanel({
   const explain = (id: string) => explains.find((e) => e.id === id) ?? null;
 
   return (
-    <section className="lab-panel" aria-label="Labs">
-      <h2>Labs</h2>
+    <section className="lab-panel" aria-label={heading}>
+      <h2>{heading}</h2>
       <p className="lab-lede">
-        A lab gives you a goal instead of a script. Set the inputs, watch the
-        map and the telemetry below play your run, then run and grade it.
+        {lede ??
+          "A lab gives you a goal instead of a script. Set the inputs, watch the map and the telemetry below play your run, then run and grade it."}{" "}
         Work delivered is always part of the grade. {idleNote} Scores and the
         work measure are illustrative.
       </p>
@@ -118,7 +127,7 @@ export function LabPanel({
             </ul>
             {lab.objective && (
               <p className="lab-meta">
-                Beyond a pass: {lab.objective.direction} {lab.objective.label.toLowerCase()}.
+                Beyond a pass: {lab.objective.direction} {/^[A-Z][a-z]/.test(lab.objective.label) ? lab.objective.label[0].toLowerCase() + lab.objective.label.slice(1) : lab.objective.label}.
                 Full marks at {fmt(lab.objective.par)} {lab.objective.unit}.
               </p>
             )}

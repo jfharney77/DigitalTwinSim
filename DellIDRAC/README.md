@@ -22,6 +22,8 @@ backend/   FastAPI + pure engine
     models.py    SubsystemMap, Block, BringUpState (pydantic; camelCase JSON)
     anatomy.py   the iDRAC9 block diagram (blocks in a normalized space)
     engine.py    pure simulate() -> BringUpState[]  (AC → ready controller)
+    powercap.py  pure host power-cap model (TI-050)
+    telemetry.py pure telemetry-streaming budget (DCI-284)
     catalog.py   license tiers + capabilities (Basic/Express/Enterprise/Datacenter)
     usecases.py  management scenarios (lights-out deploy, fleet, telemetry)
     main.py      FastAPI: /api/health, /api/anatomy, /api/bringup, /api/catalog, /api/usecases
@@ -53,6 +55,7 @@ PowerStore 8002/5175, Alienware 8003/5176) so all five run together.
 ```bash
 cd backend && . .venv/bin/activate && python -m pytest -q   # backend tests
 cd frontend && npm run build                                 # typecheck / build
+cd frontend && npm test                                      # the boot ribbon's arithmetic
 ```
 
 ## Pages
@@ -67,6 +70,37 @@ cd frontend && npm run build                                 # typecheck / build
 
 Content is grounded in Dell's iDRAC9 documentation (see the Sources panel on
 the anatomy page); timings and wattages are illustrative, not measured.
+
+## Boot ribbon: where the seconds go (DCI-361)
+
+Under the block map on the bring-up page is a strip with one segment per
+trace step, as wide as the step's seconds and as tall as its watts, coloured
+by the kind most of the step's lit blocks have (a tie goes against the SoC,
+which is lit on almost every step). The playhead writes the time, the watts
+and the energy so far. `frontend/src/bootRibbon.ts` is the arithmetic (pure,
+tested by `npm test` against `frontend/test/fixtures/traces.json`, which
+`backend/tests/test_boot_ribbon_fixture.py` keeps equal to the engine);
+`frontend/src/components/BootRibbon.tsx` draws it. No engine or served answer
+changed.
+
+Read from the bring-up trace, with a step's length taken as its stamp minus
+the stamp before it (the engine's convention):
+
+| Figure | Value |
+|---|---|
+| Step lengths, s | 1, 2, 3, 4, 8, 6, 6, 25, 7, 6, 6, 6, 6 (86 s in all) |
+| To ready (step 12) | 80 s, 568 J, 7.1 W on average |
+| Longest step | Lifecycle Controller init, 25 s (31.25% of the 80 s) and 200 J (35% of the 568 J) |
+| Management NIC has its address (step 9) | 62 s, 77.5% of the way to ready |
+
+The firmware-update trace gets the same strip with its own two marks, read
+from `managementReachable`: management dark at 210 s and reachable again at
+330 s. The predictive-failure and memory scenarios are told in days and
+weeks and get no ribbon.
+
+**All of it is illustrative.** The seconds and watts are the engine's
+plausible values, not measurements, and the strip says so in its own corner.
+The 62 s is not a figure for real hardware.
 
 ## Failure scenario: a firmware update that rolls back
 
@@ -205,6 +239,75 @@ Estimated: ten devices per codeword, device-correcting ECC, the growth rates,
 and the 0.1% threshold (a choice). The recommendation is the twin's model, not
 Dell's policy.
 
+## Power cap (TI-050)
+
+`/#powercap` shows what an iDRAC power cap can and cannot do. The host is a
+fixed 220 W (fans, memory, drives, network cards and board) plus processors
+that draw 60 W idle, 400 W flat out, and no less than 130 W at their slowest
+under heavy load. Delivered power is `min(demand, max(cap, floor))`, where the
+floor is `min(demand, 350 W)`, so a 300 W cap on 20 loaded servers promises
+6,000 W and draws 7,000 W. Performance is the square root of the share of
+processor watts delivered. A timeline shows the load step, the overshoot and
+the settling; a rack view sets servers x cap, the settled draw and servers x
+floor against a circuit.
+
+- API: `GET /api/powercap?cap=&load=&servers=&circuitW=&level=`, and a `POST`
+  with the same names (plus `level`) in the body, which the page uses so that
+  the hosted site can run the model in the browser. `frontend/static.json`
+  prebakes the default inputs.
+- Code: `app/powercap.py` (pure), `components/PowerCapPage.tsx`, tests in
+  `tests/test_powercap.py`. The catalog gains a Power control category.
+- The bring-up trace is unchanged, and breakers are PhysicsRackPower's subject.
+
+Sourced: power capping needs Enterprise or Datacenter (the User's Guide's
+licensed-features table and KB 000202926); it is enforced by adjusting
+performance; power may exceed the cap until the adjustment completes; a cap
+under the minimum recommended value may not hold. Estimated: every watt, the
+2 s reaction and 2 s settling, and the performance curve. The Dell pages read
+give no response time. Treating memory, drives, fans and network cards as
+outside the cap is the model's simplification.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## Telemetry budget (DCI-284)
+
+The capabilities page (`/#components`) carries a panel under the licence tiers
+that puts numbers on telemetry streaming: what a reporting interval costs on
+the management network, at the collector and on its disk, and which limit
+breaks first as the interval shortens.
+
+- **Model** (`app/telemetry.py`, pure): per server `metrics x bytes x 8 /
+  interval`; per switch that times 48 against a 1 GbE uplink; at the collector
+  the fleet's JSON against a parse rate per core; on disk the fleet's samples
+  at a stored size, kept for 30 days. Each limit reports the interval below
+  which it breaks, and `binding_limit` is the one that breaks first.
+- **Read from Dell on 2026-12-19:** the minimum report interval, which two
+  Dell white papers give differently (5 s in June 2020, 10 s in May 2021 for
+  custom reports on firmware 4.40 and later; the panel shows both and the
+  model uses 10 s); 60 s recommended for the large reports; that a report
+  carries every poll inside its interval (5 s polls in a 60 s report are 12
+  samples); 262 metric ids in 24 reports; one sample report, measured at 179
+  bytes a value.
+- **Estimates, all listed in the panel as inputs:** 400 values a server, 250
+  bytes a value, 48 servers a switch, 100 MB/s parsed per core, 8 cores, 30
+  days on 2 TB. The 1.37 stored bytes a sample is the Gorilla paper's average
+  on Facebook's data.
+- **Not read:** Dell's per-report table of interval bounds (the Telemetry
+  Reference Guide answered 403), so no per-report table is drawn.
+- **Results with the defaults:** 0.8 Mb/s a server at 1 s, which iDRAC does
+  not take; at the 10 s minimum, 0.08 Mb/s a server, 0.384% of the uplink, and
+  for 1,000 servers 0.864 TB of JSON and 4.7 GB stored a day. The network is
+  the last limit at every interval; at 50,000 servers the disk breaks before
+  iDRAC's minimum.
+- API: `GET /api/telemetry?interval=&fleet=&poll=&level=`. The page fetches
+  the defaults once and works the sliders with `src/telemetry.ts`, which
+  `test/telemetry.test.ts` runs against a fixture that
+  `tests/test_telemetry.py` keeps equal to the backend.
+- The tour's beat `how-often-to-listen` (added 2026-12-26) follows the
+  signature step on the same trace step and points from the wear scenario's
+  daily records to the streaming interval, with the panel's own figures. The
+  tour's step cap in `tests/test_tour.py` went from nine to ten for it (5 min
+  4 s in all, inside the shared 2 to 6 minutes). The panel still links the
+  wear scenario.

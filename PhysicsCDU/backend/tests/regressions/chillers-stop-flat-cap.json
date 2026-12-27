@@ -1,0 +1,28 @@
+{
+ "property": "every-tick",
+ "reason": "A flat cap is sized at the start of the outage tick and that tick's heat is made under it; the replay of the cap in force has to follow, or the load identity is 56 kW out on that one tick.",
+ "found": "2026-12-09, written with DCI-108",
+ "xfail": false,
+ "scenario": {
+  "config": {
+   "outagePolicy": "flat-cap"
+  },
+  "durationS": 400,
+  "events": [
+   {
+    "atS": 120,
+    "action": "chiller-trip",
+    "value": 200
+   },
+   {
+    "atS": 200,
+    "action": "set-util",
+    "value": 70
+   },
+   {
+    "atS": 330,
+    "action": "chiller-restore"
+   }
+  ]
+ }
+}

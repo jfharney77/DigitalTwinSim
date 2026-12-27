@@ -35,17 +35,17 @@ the 99 C software-throttling trip point (same guide), the 8 GB of unified
 memory, and the two ends of the token-rate interpolation (NVIDIA's JetPack
 6.2 benchmark of Llama 3.2 3B). Illustrative:
 every per-component watt, the 25 W token rate (an interpolation on GPU
-clock), the memory uses, the thermal resistance and time constant, and the
+clock; :func:`token_ceiling` is the competing memory-ruled view), the memory uses, the thermal resistance and time constant, and the
 fan duty.
 """
 
 from __future__ import annotations
 
-from math import exp
+from math import exp, log
 
 from .anatomy import ANATOMY
 from .leveling import L
-from .models import ModeState, PowerMode
+from .models import ModeState, PowerMode, RateRoof, RateRow
 
 # ---- The power-mode table (sourced) ---------------------------------------
 
@@ -118,6 +118,15 @@ AMBIENT_C = 25.0
 SYSTEM_GB = 1.6
 WEIGHTS_GB = 2.0
 RUNTIME_GB = 0.6
+
+#: The weights figure the comment above gives, shown beside ``WEIGHTS_GB``
+#: because fewer bytes per token raise every ceiling.
+SMALL_WEIGHTS_GB = 1.6
+
+#: Width of the module's LPDDR5 interface in bytes (128 bit, NVIDIA's
+#: datasheet). Two transfers per memory clock: 2,133 MHz gives 68 GB/s and
+#: 3,199 MHz gives 102 GB/s, NVIDIA's two bandwidth figures.
+MEMORY_BUS_BYTES = 16
 
 #: The ledger's columns, in the order the UI lists them.
 LOAD_COLUMNS = ("cpu", "gpu", "memory", "soc")
@@ -224,26 +233,152 @@ def token_rate(mode: PowerMode) -> float:
     uses NVIDIA's original-configuration figure, whose clocks are within
     2% of the Super table's 15 W row. Anything between the ends is this
     twin's interpolation, not a measurement.
+
+    The competing model is a memory-ruled one (:func:`token_ceiling`):
+    decode reads the weights once per token, so it follows the memory
+    clock, which the 25 W and MAXN SUPER rows share. That model puts 25 W
+    near MAXN SUPER's 43.1; this line puts it at 39.2. NVIDIA publishes
+    neither, so the line stays until a 25 W figure for this model is found.
     """
     low, high = MODE["super-15w"], MODE["super-maxn"]
     span = (mode.gpu_max_mhz - low.gpu_max_mhz) / (high.gpu_max_mhz - low.gpu_max_mhz)
     return round(RATE_ORIGINAL_TOK_S + (RATE_SUPER_TOK_S - RATE_ORIGINAL_TOK_S) * span, 1)
 
 
-def steady_temp(module_watts: float, r_th: float = R_TH_FAN_C_PER_W) -> float:
+def memory_bandwidth_gb_s(mode: PowerMode) -> float:
+    """Peak bandwidth at the row's memory clock cap, in GB per second."""
+    return mode.memory_max_mhz * 2 * MEMORY_BUS_BYTES / 1000
+
+
+def token_ceiling(mode: PowerMode, weights_gb: float = WEIGHTS_GB) -> float:
+    """The most tokens per second the memory allows: bandwidth over the
+    bytes read per token, taken here as all the weights. An approximation
+    (the embedding table is not all read, and the KV cache adds to it). A
+    bound, not a prediction. The GPU clock is not an input."""
+    return round(memory_bandwidth_gb_s(mode) / weights_gb, 1)
+
+
+def mode_table() -> list[PowerMode]:
+    """:data:`MODES` with each row's memory ceiling filled in."""
+    return [m.model_copy(update={"ceiling_tok_s": token_ceiling(m)}) for m in MODES]
+
+
+def rate_roof() -> RateRoof:
+    """The Super rows with the memory ceiling and the GPU-clock line, and
+    NVIDIA's two published figures where they sit."""
+    measured = {"super-15w": RATE_ORIGINAL_TOK_S, "super-maxn": RATE_SUPER_TOK_S}
+    # What was read about 25 W (2026-12-12), both as raw page text. NVIDIA's
+    # post gives Llama 3.2 3B as 27.7 and 43.07 and no 25 W figure:
+    # https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/
+    # A third party's llama.cpp run of smaller models (not Llama 3.2 3B):
+    # https://yuvrajsingh.io/posts/jetson-nano-super-benchmark-non-reasoning/
+    by_memory_clock = {MODE[i].memory_max_mhz: v for i, v in measured.items()}
+    rows = [
+        RateRow(
+            mode_id=m.id, name=m.name,
+            gpu_max_mhz=m.gpu_max_mhz, memory_max_mhz=m.memory_max_mhz,
+            bandwidth_gb_s=round(memory_bandwidth_gb_s(m), 1),
+            ceiling_tok_s=token_ceiling(m),
+            ceiling_small_tok_s=token_ceiling(m, SMALL_WEIGHTS_GB),
+            gpu_line_tok_s=token_rate(m),
+            measured_tok_s=measured.get(m.id),
+            memory_ruled_tok_s=(
+                None if m.id in measured
+                else by_memory_clock.get(m.memory_max_mhz)
+            ),
+        )
+        for m in MODES if m.config == "super"
+    ]
+    return RateRoof(
+        weights_gb=WEIGHTS_GB,
+        smaller_weights_gb=SMALL_WEIGHTS_GB,
+        rows=rows,
+        title=L(
+            novice="Two ways to guess the 25 W speed",
+            standard="Memory ceiling against GPU-clock line",
+            expert="Decode roof: EMC against GPC",
+        ),
+        caption=L(
+            novice=(
+                "To write one token, a small piece of a word, the kit reads "
+                "through the model's weights in memory. So memory sets a "
+                "limit: its speed in gigabytes a second divided by the "
+                "model's 2 gigabytes. That limit is the flat bar in each "
+                "column: about 34 tokens a second in the 15-watt mode and 51 "
+                "in the other two. NVIDIA's two measured speeds, the solid "
+                "dots, sit under their bars. The 25-watt mode has no "
+                "published speed. Drawing a straight line by the graphics "
+                "processor's top speed gives about 39. Going by the memory, "
+                "which runs as fast as in the top mode, gives about 43. "
+                "These are two guesses, not measurements. The dashed bars "
+                "show the limit if the weights are 1.6 gigabytes instead. "
+                "Someone else's test of smaller models, about 1 billion "
+                "numbers, found the 25-watt mode about 9 percent slower "
+                "than the top mode, so memory is not the only thing that "
+                "counts."
+            ),
+            standard=(
+                "Each token reads the weights from memory, so bandwidth "
+                "divided by 2.0 GB bounds the rate: 34 tokens/s at 68 GB/s "
+                "(15 W) and 51 at 102 GB/s (25 W and MAXN SUPER, the same "
+                "memory clock). NVIDIA's 27.7 and 43.1 are 81% and 84% of "
+                "those ceilings. No 25 W figure is published. The line on "
+                "GPU clock gives 39.2; taking the memory clock as the ruler "
+                "gives about 43. The trace uses the line. A third-party run "
+                "of two 1B models put 25 W about 9% below MAXN SUPER, so the "
+                "ceiling is a bound and not a prediction. Reading all 2.0 GB "
+                "per token is an approximation; with 1.6 GB (dashed) the "
+                "ceilings are 43 and 64."
+            ),
+            expert=(
+                "Roof = BW / weights: 34.1 and 51.2 tok/s (2.0 GB), 42.7 and "
+                "64.0 (1.6 GB). NVIDIA's points at 81% and 84%. 25 W: 39.2 "
+                "(GPC line) or 43.1 (EMC-ruled), both unmeasured; 1B "
+                "third-party data show 25 W about 9% under MAXN."
+            ),
+        ),
+    )
+
+
+def steady_temp(module_watts: float, r_th: float = R_TH_FAN_C_PER_W,
+                ambient_c: float = AMBIENT_C) -> float:
     """The junction temperature a constant load settles at."""
-    return AMBIENT_C + r_th * module_watts
+    return ambient_c + r_th * module_watts
 
 
 def next_temp(previous: float, module_watts: float, minutes: float,
-              r_th: float = R_TH_FAN_C_PER_W) -> float:
+              r_th: float = R_TH_FAN_C_PER_W, ambient_c: float = AMBIENT_C) -> float:
     """First-order approach to the steady temperature over ``minutes``."""
-    target = steady_temp(module_watts, r_th)
+    target = steady_temp(module_watts, r_th, ambient_c)
     return target + (previous - target) * exp(-minutes / TAU_MINUTES)
 
 
 def is_throttled(temp_c: float) -> bool:
     return temp_c >= THROTTLE_TRIP_C
+
+
+def minutes_to_trip(start_c: float, module_watts: float, r_th: float,
+                    ambient_c: float = AMBIENT_C) -> float | None:
+    """Minutes for a constant load to carry the junction from ``start_c``
+    to the trip point, by the same first-order curve as :func:`next_temp`.
+    Zero if it starts there; ``None`` if the load settles below the trip."""
+    target = steady_temp(module_watts, r_th, ambient_c)
+    if start_c >= THROTTLE_TRIP_C:
+        return 0.0
+    if target <= THROTTLE_TRIP_C:
+        return None
+    return TAU_MINUTES * log((target - start_c) / (target - THROTTLE_TRIP_C))
+
+
+def hold_watts(r_th: float, ambient_c: float = AMBIENT_C) -> float:
+    """The module watts that settle exactly at the trip point: what a
+    heatsink of this resistance can carry in this room."""
+    return (THROTTLE_TRIP_C - ambient_c) / r_th
+
+
+def max_ambient_c(module_watts: float, r_th: float = R_TH_FAN_C_PER_W) -> float:
+    """The warmest room in which a constant load settles at the trip."""
+    return THROTTLE_TRIP_C - r_th * module_watts
 
 
 # ---- The session ----------------------------------------------------------

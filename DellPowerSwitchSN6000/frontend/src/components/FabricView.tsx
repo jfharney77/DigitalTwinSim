@@ -1,5 +1,22 @@
-import type { FabricAnatomy, FabricRegion, LinkStatus, RegionKind } from "../types";
+import type {
+  FabricAnatomy,
+  FabricRegion,
+  LinkStatus,
+  PausedLink,
+  RegionKind,
+} from "../types";
+import { useMemo } from "react";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
+import {
+  HOT_COLOUR,
+  colourFor,
+  demandSentence,
+  demandSplit,
+  pauseMarks,
+  pauseSentence,
+  splitBar,
+  strokeFor,
+} from "../linkLoads";
 
 // Data-driven topology renderer: draws whatever regions the backend sends,
 // so a bigger or different fabric is data (anatomy.py), not code — same
@@ -11,6 +28,15 @@ const MARGIN = 2.5; // outline padding, in the anatomy's own units
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
 const KINDS: readonly RegionKind[] = ["spine", "leaf", "endpoint", "optics", "telemetry", "cooling", "management"];
 const KIND_STYLE = kindStyles(KINDS);
+
+// "leaf-l2:spine-s1" is flow path "uplink-l2-s1"; a leaf-to-rack link is "rack-2".
+export function flowPathId(link: string): string {
+  const [leaf, other] = link.split(":");
+  const n = leaf.replace("leaf-l", "");
+  return other.startsWith("spine-s")
+    ? `uplink-l${n}-s${other.replace("spine-s", "")}`
+    : `rack-${n}`;
+}
 
 // Brighter fills for regions currently carrying activity in the trace.
 const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
@@ -25,8 +51,20 @@ export function FabricView({
   regionLook,
   sick,
   hot,
+  storm,
   overlay,
+  loads,
 }: {
+  // Per-link loads (DCI-291): each leaf-spine line drawn as thick as its
+  // load, the uplinks PFC is pausing, and the leaf whose two uplinks are
+  // drawn as one demand. Absent, the map draws exactly as it did before.
+  loads?: {
+    linkLoadPercent: Record<string, number>;
+    pfcPausedLinks: string[];
+    demandLeaf: string;
+  } | null;
+  // The pause storm: links held by pause, and the port the watchdog cut off.
+  storm?: { pausedLinks?: PausedLink[]; isolatedPort?: string | null } | null;
   // The saturated leaf-spine link ("<leaf id>:<spine id>") and its load, drawn
   // in amber so the busiest-link number has a place on the map.
   hot?: { hotLink: string | null; peakLinkPercent: number } | null;
@@ -64,9 +102,25 @@ export function FabricView({
     tourCamera,
   });
   const camera = tourCamera ?? panZoom.camera;
+  const hasLoads = !!loads && Object.keys(loads.linkLoadPercent).length > 0;
+  // The split bar and the pause marks are drawn marks with no element of
+  // their own to focus, so their text goes on the regions they belong to.
+  const describedRegions = useMemo(() => {
+    if (!loads || Object.keys(loads.linkLoadPercent).length === 0) return anatomy.regions;
+    const demand = demandSentence(loads.linkLoadPercent, loads.demandLeaf);
+    const pause = pauseSentence(loads.pfcPausedLinks);
+    const pausedSpine = loads.pfcPausedLinks[0]?.split(":")[1];
+    return anatomy.regions.map((r) =>
+      r.id === loads.demandLeaf && demand
+        ? { ...r, label: `${r.label}, ${demand}` }
+        : r.id === pausedSpine && pause
+          ? { ...r, label: `${r.label}, ${pause}` }
+          : r,
+    );
+  }, [anatomy.regions, loads]);
   const a11yMap = useAccessibleMap({
     name: anatomy.name,
-    regions: anatomy.regions,
+    regions: describedRegions,
     active,
     selected,
     onSelect,
@@ -110,6 +164,18 @@ export function FabricView({
   const hotId = hot?.hotLink ?? null;
   const hotLeaf = leaves.find((l) => hotId?.startsWith(`${l.id}:`));
   const hotSpine = spines.find((s) => hotId?.endsWith(`:${s.id}`));
+
+  // The pause storm draws each held link along the same line the flow markers
+  // travel (anatomy.flowPaths), so a held link and a moving one never disagree.
+  const linePoints = (id: string) => {
+    const path = anatomy.flowPaths?.find((p) => p.id === flowPathId(id));
+    if (!path) return null;
+    const [[x1, y1], [x2, y2]] = path.points;
+    return { x1: x1 + MARGIN, y1: y1 + MARGIN, x2: x2 + MARGIN, y2: y2 + MARGIN };
+  };
+  const paused = storm?.pausedLinks ?? [];
+  const newestHop = Math.max(-1, ...paused.map((p) => p.hop));
+  const cut = storm?.isolatedPort ? linePoints(storm.isolatedPort) : null;
 
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
@@ -242,6 +308,128 @@ export function FabricView({
           </g>
         );
       })}
+      {/* Per-link loads: every uplink as thick as its load, drawn over the
+          blocks like the saturated link below (the optics band lies across
+          the uplinks). The saturated link itself is left to that group. */}
+      {hasLoads && (
+        <g className="link-loads" pointerEvents="none" aria-hidden="true">
+          {/* The load lines pass behind the label row of any band they cross. */}
+          <defs>
+            <mask id="link-load-mask" maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
+              <rect x={0} y={0} width={W} height={H} fill="#fff" />
+              {anatomy.regions
+                .filter((r) => r.kind === "optics")
+                .map((r) => (
+                  <rect key={r.id} x={rx(r)} y={ry(r) + 0.9} width={r.w} height={2.5} fill="#000" />
+                ))}
+            </mask>
+          </defs>
+          <g mask="url(#link-load-mask)">
+          {leaves.map((l) =>
+            spines.map((s) => {
+              const id = `${l.id}:${s.id}`;
+              const pct = loads!.linkLoadPercent[id];
+              if (pct === undefined || id === hotId) return null;
+              // Never single a sick link out before telemetry has located it.
+              if (sick?.sickLink === id && !sick.sickLinkLocated && sick.linkState) return null;
+              return (
+                <line
+                  key={id}
+                  className="link-load"
+                  data-link={id}
+                  data-load={pct}
+                  x1={mid(l)}
+                  y1={ry(l)}
+                  x2={mid(s)}
+                  y2={ry(s) + s.h}
+                  stroke={colourFor(pct)}
+                  strokeWidth={strokeFor(pct).width}
+                  strokeOpacity={0.85}
+                />
+              );
+            }),
+          )}
+          </g>
+          {pauseMarks(loads!.pfcPausedLinks, (link) => {
+            const l = leaves.find((x) => link.startsWith(`${x.id}:`));
+            const sp = spines.find((x) => link.endsWith(`:${x.id}`));
+            return l && sp
+              ? { x1: mid(l), y1: ry(l), x2: mid(sp), y2: ry(sp) + sp.h }
+              : null;
+          }).map((m) => (
+            <g key={m.link} className="pfc-pause-mark" data-link={m.link}>
+              {m.bars.map((b, i) => (
+                <line key={i} {...b} stroke="#0d1420" strokeWidth={0.95} />
+              ))}
+              {m.bars.map((b, i) => (
+                <line key={`f${i}`} {...b} stroke={HOT_COLOUR} strokeWidth={0.42} />
+              ))}
+            </g>
+          ))}
+          {(() => {
+            const leaf = leaves.find((l) => l.id === loads!.demandLeaf);
+            if (!leaf) return null;
+            const { parts, total } = demandSplit(loads!.linkLoadPercent, leaf.id);
+            if (parts.length === 0) return null;
+            const frame = { x: rx(leaf), w: leaf.w };
+            const y = ry(leaf) + leaf.h + 0.75;
+            const segs = splitBar(parts, frame);
+            const rack = leaf.label.replace(/\D+/g, "");
+            return (
+              <g className="demand-bar" data-total={total}>
+                <rect
+                  x={frame.x}
+                  y={y}
+                  width={frame.w}
+                  height={1.15}
+                  fill="#0d1420"
+                  stroke="#3a4a66"
+                  strokeWidth={0.15}
+                />
+                {segs.map((seg, i) => (
+                  <rect
+                    key={seg.spine}
+                    className="demand-part"
+                    data-spine={seg.spine}
+                    x={seg.x}
+                    y={y}
+                    width={seg.w}
+                    height={1.15}
+                    fill={seg.pct >= 90 ? HOT_COLOUR : i === 0 ? "#a9c1e6" : "#5f7fb0"}
+                  />
+                ))}
+                {/* Two labels, either side of the leaf-to-rack line and its marker. */}
+                <text
+                  x={frame.x}
+                  y={y + 2.55}
+                  textAnchor="start"
+                  fill="#c8d4e6"
+                  fontSize={1.3}
+                  letterSpacing={0.12}
+                  stroke="#0d1420"
+                  strokeWidth={0.45}
+                  paintOrder="stroke"
+                >
+                  INTO RACK {rack}
+                </text>
+                <text
+                  x={frame.x + frame.w}
+                  y={y + 2.55}
+                  textAnchor="end"
+                  fill="#c8d4e6"
+                  fontSize={1.3}
+                  letterSpacing={0.12}
+                  stroke="#0d1420"
+                  strokeWidth={0.45}
+                  paintOrder="stroke"
+                >
+                  {parts.map((p) => p.pct).join(" / ")} · {total}%
+                </text>
+              </g>
+            );
+          })()}
+        </g>
+      )}
       {/* The saturated link, drawn over the blocks in amber with its load. */}
       {hotLeaf && hotSpine && (
         <g className="hot-link" pointerEvents="none">
@@ -251,7 +439,7 @@ export function FabricView({
             x2={mid(hotSpine)}
             y2={ry(hotSpine) + hotSpine.h}
             stroke="#e8a33d"
-            strokeWidth={0.7}
+            strokeWidth={hasLoads ? strokeFor(hot!.peakLinkPercent).width : 0.7}
           />
           <text
             x={(mid(hotLeaf) + mid(hotSpine)) / 2 + 1.2}
@@ -302,7 +490,57 @@ export function FabricView({
         </g>
       )}
 
+      {/* Paused links in the order they paused: the newest hop is drawn
+          heaviest and solid, earlier hops thinner and dashed. */}
+      {paused.length > 0 && (
+        <g className="paused-links" pointerEvents="none">
+          {paused.map((p) => {
+            const ends = linePoints(p.link);
+            const fresh = p.hop === newestHop;
+            return ends ? (
+              <line
+                key={p.link}
+                className="paused-link"
+                data-hop={p.hop}
+                {...ends}
+                stroke="#e8a33d"
+                strokeWidth={fresh ? 0.9 : 0.45}
+                strokeDasharray={fresh ? undefined : "1.2 0.7"}
+              />
+            ) : null;
+          })}
+          <text
+            x={MARGIN + 1}
+            y={MARGIN + 13.5}
+            fill="#e8a33d"
+            fontSize={1.7}
+            letterSpacing={0.2}
+            stroke="#0d1420"
+            strokeWidth={0.5}
+            paintOrder="stroke"
+          >
+            {paused.length} OF 12 LINKS PAUSED
+          </text>
+        </g>
+      )}
       {overlay}
+      {cut && (
+        <g className="isolated-port" pointerEvents="none">
+          <line {...cut} stroke="var(--core-hot)" strokeWidth={0.9} strokeDasharray="1 0.8" />
+          <text
+            x={cut.x1 + 1.2}
+            y={(cut.y1 + cut.y2) / 2 + 0.6}
+            fill="var(--core-hot)"
+            fontSize={1.6}
+            letterSpacing={0.2}
+            stroke="#0d1420"
+            strokeWidth={0.5}
+            paintOrder="stroke"
+          >
+            PORT CUT OFF
+          </text>
+        </g>
+      )}
       {/* Orientation: the two-hop path, top to bottom. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         SPINE ↑ — every leaf reaches every spine

@@ -416,7 +416,10 @@ def build_tour(anatomy: Anatomy) -> Tour:
                     "power, and it is deliberate. Windows shows the battery slowly "
                     "dropping even though it is plugged in. If the battery falls "
                     "below about 20%, the laptop stops doing this and slows the "
-                    "chips instead, to protect the battery."
+                    "chips instead, to protect the battery. How long that takes "
+                    "depends on the gap. With both chips flat out the gap is 27 "
+                    "watts, and the Hybrid endurance trace on the power path "
+                    "page times it: a little over two hours."
                 ),
                 standard=(
                     "The OS is up and a game is running in Full Speed mode (fans "
@@ -427,12 +430,16 @@ def build_tour(anatomy: Anatomy) -> Tour:
                     "This is hybrid power, by design: Windows shows the pack "
                     "draining while plugged in. The books still balance on every "
                     "step, AC plus battery equals system plus charge. Below about "
-                    "20% the EC disables hybrid and throttles instead."
+                    "20% the EC disables hybrid and throttles instead. The Hybrid "
+                    "endurance trace puts a clock on that for a 27 W gap: a "
+                    "little over two hours, on an estimated discharge efficiency."
                 ),
                 expert=(
                     "Hybrid: ~294 W demand vs 280 W adapter; pack supplies ~14 W "
                     "in parallel. acW + batteryW == systemW + chargeW holds every "
-                    "step. Disabled below ~20%; throttle instead."
+                    "step. Disabled below ~20%; throttle instead. Hybrid "
+                    "endurance trace: 27 W gap, ~133 min to the floor at an "
+                    "estimated 95%."
                 ),
             ),
             camera=frame("cpu", "gpu", "vram", "charger", "battery", pad=2.0),

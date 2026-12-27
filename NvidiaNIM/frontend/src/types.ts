@@ -76,7 +76,10 @@ export type StartupPhase =
   | "rehost"
   | "unchanged"
   // The no-profile-fits scenario adds one phase.
-  | "failed";
+  | "failed"
+  // The probe-too-short scenario adds three.
+  | "killed"
+  | "stuck";
 
 export type Fit = "compatible" | "low-memory" | "incompatible";
 
@@ -102,6 +105,10 @@ export interface StartupState {
   estimatedGbNeeded?: number;
   memoryShortfallGb?: number;
   backendFailures?: number;
+  // probe-too-short only: the attempt on screen.
+  attempt?: number;
+  attemptSeconds?: number;
+  budgetSeconds?: number;
   step: number;
   phase: StartupPhase;
   label: string;
@@ -203,7 +210,52 @@ export interface Ledger {
   bytesDownloadedOnRestartWithoutVolume: number;
 }
 
+export type CacheMode = "container" | "volume-resume" | "volume-restart";
+
+export interface ProbeAttempt {
+  number: number;
+  downloadedGb: number;
+  fromCacheGb: number;
+  seconds: number;
+  ready: boolean;
+}
+
+export interface ProbeHost {
+  host: string;
+  profile: string;
+  coldSeconds: number;
+  warmSeconds: number;
+  minimumThreshold: number;
+  minimumThresholdWarm: number;
+  // 0 when no attempt ever becomes ready.
+  readyOnAttempt: number;
+  attempts: ProbeAttempt[];
+}
+
+export interface ProbeDefault {
+  source: string;
+  initialDelaySeconds: number | null;
+  periodSeconds: number;
+  failureThreshold: number;
+  budgetSeconds: number;
+}
+
+// The probe-too-short scenario's calculator.
+export interface ProbeReadout {
+  failureThreshold: number;
+  periodSeconds: number;
+  budgetSeconds: number;
+  cache: CacheMode;
+  scenarioFailureThreshold: number;
+  maxFailureThreshold: number;
+  cacheOptions: { id: CacheMode; label: string }[];
+  hosts: ProbeHost[];
+  defaults: ProbeDefault[];
+}
+
 export interface StartupResponse {
+  // Present only on the probe-too-short response.
+  probe?: ProbeReadout;
   // Present only on a failure scenario's response.
   scenario?: ScenarioInfo;
   trace: StartupState[];
@@ -258,4 +310,36 @@ export interface ScenarioInfo {
   whatHolds: string;
   basis: string;
   sources: SourceLink[];
+}
+
+// Many hosts starting at once (GET /api/fleet, DCI-264).
+export interface FleetPath {
+  downloadS: number;
+  readyS: number;
+  registryGb: number;
+}
+
+export interface FleetRow {
+  hosts: number;
+  direct: FleetPath;
+  sharedCache: FleetPath;
+}
+
+export interface FleetResponse {
+  profile: string;
+  profileGb: number;
+  hostLinkGbps: number;
+  hostLinkChoices: number[];
+  uplinkGbps: number;
+  cacheGbps: number;
+  registryClientGbps: number | null;
+  fixedS: number;
+  loadS: number;
+  crossoverHosts: number | null;
+  selected: FleetRow;
+  rows: FleetRow[];
+  sweep: FleetRow[];
+  explanation: string;
+  caution: string;
+  basis: string;
 }

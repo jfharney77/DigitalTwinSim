@@ -25,6 +25,25 @@
       }
     },
     {
+      "hash": "#battery",
+      "name": "battery",
+      "visible": [
+        ".battery-panel",
+        ".battery-bar"
+      ],
+      "text": [
+        "One battery, two ratings",
+        "1 h of calls = 1.6 h of music",
+        "0.975 of one charge",
+        "twin's assumption"
+      ],
+      "play": {
+        "click": "button:text-is('Meeting-heavy')",
+        "watch": ".battery-total",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=switch",
       "name": "phase-switch",
       "svg": true,
@@ -73,7 +92,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell Pro 5 Earbuds · EB525",
+        "Dell Pro 5 Earbuds \u00b7 EB525",
         "Sources",
         "Not published"
       ]
@@ -89,11 +108,42 @@
       ]
     },
     {
+      "hash": "#radio",
+      "name": "radio",
+      "svg": true,
+      "visible": [
+        ".radio-strip",
+        ".radio-chart",
+        ".radio-table",
+        ".radio-result"
+      ],
+      "text": [
+        "Why a call cuts out when music does not",
+        "How far a call and music reach",
+        "estimate",
+        "8.3 m",
+        "4.2 m"
+      ],
+      "play": {
+        "click": "button:text-is('Walking')",
+        "watch": ".radio-result",
+        "times": 1
+      }
+    },
+    {
       "hash": "#usecases",
       "name": "usecases",
       "text": [
         "Build sheet",
         "What you get"
+      ]
+    },
+    {
+      "hash": "#usecases/call-breaks-up",
+      "name": "usecase-call-breaks-up",
+      "text": [
+        "The call breaks up when I turn to the whiteboard",
+        "Clean to 4.2 m"
       ]
     },
     {

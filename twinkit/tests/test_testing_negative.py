@@ -1380,7 +1380,10 @@ def _(kit):
 #: downstream, hottest, throttles first and is the one the fans follow.
 CL_MAP = SimpleNamespace(
     id="toy",
-    overview="Three seats share one airstream; the last seat is the hottest.",
+    overview=(
+        "Three seats share one airstream; the last seat is the hottest. "
+        "Seat A is closest to its limit when the air is hottest."
+    ),
     regions=[
         SimpleNamespace(id="a", label="Seat A", description="The first seat: coolest air, last to throttle."),
         SimpleNamespace(id="b", label="Seat B", description="The middle seat runs warmer than the first."),
@@ -1624,6 +1627,61 @@ def _(kit):
 @breaks("assert_claims", "the fans follow a region that is not the hottest", r"the fans follow Seat B \(b\) 40\.0 °C while Seat C \(c\) 51\.0 °C is hotter")
 def _(kit):
     claims_call(kit, claim(kit, "sets_fans", "b", scenario="cool-fan"))
+
+
+#: ``tightest_when_hottest``: the hottest of ``among`` is the weather, and
+#: ``headroom`` says how far each seat is from its limit. In the toy, seat C's
+#: temperature climbs one degree a tick, so the air is hottest at t=10; seat A's
+#: headroom shrinks with it, seat B's grows.
+def cl_headroom(state) -> dict[str, float]:
+    c = state.region_temps["c"]
+    return {"a": 100.0 - c, "b": c - 40.0}
+
+
+def tight(kit, subject="a", among=("c",), **kw):
+    kw.setdefault("text_ref", "overview")
+    kw.setdefault("quote", "closest to its limit when the air is hottest")
+    return claim(kit, "tightest_when_hottest", subject, among=among, **kw)
+
+
+@passes("assert_claims", "closest to its limit when the air is hottest")
+def _(kit):
+    claims_call(kit, tight(kit), headroom=cl_headroom)
+
+
+@passes("assert_claims", "tightest_when_hottest over a window from t=0, headroom for the subject alone")
+def _(kit):
+    claims_call(kit, tight(kit, window=(0, 10)), headroom=lambda s: {"a": 100.0 - s.region_temps["c"]})
+
+
+@breaks("assert_claims", "a tightest_when_hottest claim has a reader", "needs headroom=")
+def _(kit):
+    claims_call(kit, tight(kit), headroom=None)
+
+
+@breaks("assert_claims", "the subject carries a headroom", "a carries no headroom in the trace")
+def _(kit):
+    claims_call(kit, tight(kit), headroom=lambda s: {"b": 1.0})
+
+
+@breaks("assert_claims", "the weather region carries a temperature", r"\['z'\] carry no temperature")
+def _(kit):
+    claims_call(kit, tight(kit, among=("z",)), headroom=cl_headroom)
+
+
+@breaks("assert_claims", "tightest when it is coolest instead", r"\(tightest_when_hottest\): at t=1, with the weather at 51\.0 °C, Seat B \(b\) is 11\.0 K from its limit; at t=10, the hottest \(60\.0 °C\), it is 20\.0 K")
+def _(kit):
+    claims_call(kit, tight(kit, subject="b"), headroom=cl_headroom)
+
+
+@breaks("assert_claims", "a tie with a cooler tick is not closest", r"at t=1, with the weather at 51\.0 °C, Seat A \(a\) is 5\.0 K from its limit; at t=10, the hottest \(60\.0 °C\), it is 5\.0 K")
+def _(kit):
+    claims_call(kit, tight(kit), headroom=lambda s: {"a": 5.0})
+
+
+@breaks("assert_claims", "weather that never changes shows no order", "the weather is 30.0 °C on every tick of the window")
+def _(kit):
+    claims_call(kit, tight(kit, subject="b", among=("a",)), headroom=cl_headroom)
 
 
 # --- the test -------------------------------------------------------------------

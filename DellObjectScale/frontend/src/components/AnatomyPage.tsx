@@ -3,7 +3,7 @@ import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { ObjectPathView } from "./ObjectPathView";
 import type { Photo, ObjectAnatomy, RegionKind } from "../types";
-import { kindSwatches } from "@twinsim/twin-ui";
+import { kindSwatches, PhotoComparison } from "@twinsim/twin-ui";
 import { Legend } from "@twinsim/twin-ui";
 import { ChunkLegend } from "./ChunkOverlay";
 
@@ -165,6 +165,13 @@ export function AnatomyPage() {
             <ChunkLegend />
           </section>
         )}
+
+        {anatomy && (
+
+          <PhotoComparison regions={anatomy.regions} onSelect={setRegionId} />
+
+        )}
+
 
         {anatomy && anatomy.sources.length > 0 && (
           <section className="an-panel">

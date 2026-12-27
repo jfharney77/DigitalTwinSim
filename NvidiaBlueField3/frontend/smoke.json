@@ -164,6 +164,62 @@
       ]
     },
     {
+      "hash": "#step=10",
+      "name": "attempts",
+      "svg": true,
+      "text": [
+        "RShim image · refused",
+        "forbidden traffic · dropped",
+        "5 of 16",
+        "51 of 1,005,001 via Arm (one per new flow)"
+      ]
+    },
+    {
+      "hash": "#scenario=left-in-dpu-mode&step=13",
+      "name": "attempts-unrestricted",
+      "svg": true,
+      "text": [
+        "RShim image · allowed",
+        "port owner · allowed",
+        "forbidden traffic · dropped"
+      ]
+    },
+    {
+      "hash": "#phase=firstpacket",
+      "name": "slow-path-planner",
+      "svg": true,
+      "visible": [
+        ".slowpath",
+        ".slowpath-slider"
+      ],
+      "text": [
+        "How long must a connection be?",
+        "about 59 packets per flow",
+        "0.00065 of 11 free",
+        "400 of 400 Gb/s",
+        "Forbidden flows take the same first-packet path"
+      ]
+    },
+    {
+      "hash": "#phase=fastpath",
+      "name": "data-path-in-host-cores",
+      "svg": true,
+      "visible": [
+        ".datapath",
+        ".datapath-slider",
+        ".datapath-bar",
+        ".mode-what-if"
+      ],
+      "text": [
+        "What the pipeline is worth in host cores",
+        "31.7 of the host's 64 cores go to infrastructure",
+        "3 million per core (the twin's estimate)",
+        "39.02 Gb/s per core (Intel's measurement, encryption alone)",
+        "up to 300 CPU cores",
+        "the twin's what-if, not a mode"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

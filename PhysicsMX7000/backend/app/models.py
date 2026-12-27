@@ -56,6 +56,17 @@ class SledConfig(CamelModel):
     dimms: int = Field(16, ge=0, le=32)
     drives: int = Field(2, ge=0, le=6)   # compute sleds' local drives
     owner_slot: int | None = None   # storage sleds: owning compute slot (1–8)
+    # Read only when kind is "empty": is a sled blank fitted? False leaves the
+    # bay a hole the shared fans draw through (engine.slot_shares). Left out
+    # of serialization while true, so earlier bodies are byte-identical.
+    blank: bool = True
+
+    @model_serializer(mode="wrap")
+    def _omit_fitted_blank(self, handler):
+        data = handler(self)
+        if self.blank:
+            data.pop("blank", None)
+        return data
 
 
 # DCI-098: which fan law the engine runs (twinkit/fancontrol.py).
@@ -114,6 +125,10 @@ EventAction = Literal[
     "restore-feed",
     "set-inlet",         # value = °C
     "reassign-storage",  # index = storage slot 0–7, value = new owner slot 1–8
+    # index = slot 0–7; value 1 leaves a blank in the bay, anything else
+    # leaves it open. On an already empty bay it only fits or removes the blank.
+    "pull-sled",
+    "insert-sled",       # index = slot 0–7: the sled pulled from it goes back
 ]
 
 
@@ -184,6 +199,17 @@ class SimState(CamelModel):
     sled_fan_need_pct: list[float] = Field(default_factory=lambda: [0.0] * SLED_COUNT)
     sled_fan_bill_w: list[float] = Field(default_factory=lambda: [0.0] * SLED_COUNT)
     sled_fan_bill_by_power_w: list[float] = Field(default_factory=lambda: [0.0] * SLED_COUNT)
+    # Share of the fan wall's air leaving through open bays (no blank), in %.
+    # Emitted only when non-zero.
+    bypass_pct: float = 0.0
+
+    @model_serializer(mode="wrap")
+    def _omit_zero_bypass(self, handler):
+        data = handler(self)
+        if not self.bypass_pct:
+            data.pop("bypass_pct", None)
+            data.pop("bypassPct", None)
+        return data
 
 
 class LogEntry(CamelModel):

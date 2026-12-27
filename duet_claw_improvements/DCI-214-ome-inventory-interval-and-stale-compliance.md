@@ -1,8 +1,8 @@
 # DCI-214 How stale OpenManage Enterprise's compliance view is, in DellOpenManageEnterprise: with one out-of-band change per server every 90 days, a daily inventory leaves about 2.8 of 500 servers shown compliant while drifted (so the console is fully right only 6 % of the time), a weekly one leaves 19, and the best interval follows a square-root rule
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -124,3 +124,4 @@ M: closed forms, one Monte Carlo test, one endpoint and one panel. About
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

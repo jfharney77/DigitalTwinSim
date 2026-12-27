@@ -33,10 +33,12 @@ publishes none of them.
 
 from __future__ import annotations
 
-from typing import NamedTuple
+from typing import Mapping, NamedTuple
+
+from twinkit import air
 
 from .leveling import L
-from .models import AirflowState, LayoutRow
+from .models import AirflowState, ClogState, LayoutRow, Scenario, SymptomRow
 
 
 class FanBank(NamedTuple):
@@ -76,7 +78,7 @@ VENT_K = 120.0
 
 # Heat carried by air: watts per CFM per kelvin, from air's density
 # (1.2 kg/m3), specific heat (1005 J/kg.K) and 1 CFM = 0.000471947 m3/s.
-AIR_W_PER_CFM_K = 1.2 * 1005 * 0.000471947  # about 0.569
+AIR_W_PER_CFM_K = air.CONSTANT_DENSITY * air.CP_AIR * 0.000471947  # about 0.569
 
 # Published limits for the build the trace plays. AMD rates the Ryzen 7
 # 9850X3D at 120 W TDP; AM5 parts of that class may draw up to 162 W at the
@@ -138,9 +140,24 @@ def exhaust_rise(heat_w: int, cfm: int) -> float:
     return round(heat_w / (AIR_W_PER_CFM_K * cfm), 1)
 
 
-def bank_cfm(bank: FanBank, fan_percent: int) -> int:
-    """A bank's flow at a fan speed: flow scales with speed (fan affinity)."""
-    return round(bank.count * bank.cfm_each * fan_percent / 100)
+def bank_cfm(bank: FanBank, fan_percent: int, clog: float = 0.0) -> int:
+    """A bank's flow at a fan speed: flow scales with speed (fan affinity).
+
+    ``clog`` is the share of the bank's flow its filter takes away, taken to
+    be the same at every speed. It is a crude estimate: a real fan loses flow
+    along its pressure curve as the filter's resistance rises, and Dell
+    publishes neither."""
+    return round(bank.count * bank.cfm_each * fan_percent / 100 * (1 - clog))
+
+
+def recovery_percent(target_cfm: int, clog: Mapping[str, float]) -> int:
+    """The fan speed, in whole percent, at which the clogged case's total
+    intake comes closest to ``target_cfm``. ``clog`` is keyed by filter id."""
+    full = sum(
+        f.count * f.cfm_each * (1 - clog.get(f.filter_id, 0.0))
+        for f in FANS if f.direction == "in"
+    )
+    return min(100, round(100 * target_cfm / full))
 
 
 class Layout(NamedTuple):
@@ -224,8 +241,13 @@ def _state(
     rest_w: int,
     elapsed: int,
     cycle_cost: int = 1,
+    clog: Mapping[str, float] | None = None,
 ) -> AirflowState:
-    by_bank = {f.id: bank_cfm(f, fan_percent) for f in FANS if f.direction == "in"}
+    clog = clog or {}
+    by_bank = {
+        f.id: bank_cfm(f, fan_percent, clog.get(f.filter_id, 0.0))
+        for f in FANS if f.direction == "in"
+    }
     fan_in = sum(by_bank.values())
     fan_out = sum(bank_cfm(f, fan_percent) for f in FANS if f.direction == "out")
     bal = airflow(fan_in, fan_out)
@@ -752,4 +774,341 @@ def simulate() -> list[AirflowState]:
             list(_BASE) + ["radiator"], 40, 30, 30, 40, 2080,
             cycle_cost=3,
         ),
+    ]
+
+
+# --- Scenario: the clogged bottom filter ------------------------------------
+# The same load as the session's peak step, with one thing changed: the floor
+# filter's flow loss. The 25% and 50% losses are examples chosen for the
+# scenario, not measurements of any filter. How long a filter takes to lose
+# them is not published, so the steps are states, not a timed session; the
+# clock only keeps them in order. Not modelled: the other fans delivering a
+# little more as the case pressure falls.
+
+SESSION = "session"
+CLOGGED = "clogged-bottom-filter"
+CLOGGED_FILTER = "filter-bottom"
+QUARTER_LOST, HALF_LOST = 0.25, 0.5
+CLEAN_PEAK_PERCENT = 60  # the session's peak step
+RECOVERY_PERCENT = recovery_percent(
+    sum(bank_cfm(f, CLEAN_PEAK_PERCENT) for f in FANS), {CLOGGED_FILTER: HALF_LOST}
+)
+
+SCENARIOS: list[Scenario] = [
+    Scenario(
+        id=SESSION,
+        name=L(standard="A gaming session", novice="A normal gaming session"),
+        summary=L(
+            standard="Dark to a long session and back, with clean filters.",
+            novice=(
+                "The computer is switched on, plays a game for hours and "
+                "winds down, with all three dust filters clean."
+            ),
+            expert="Clean filters, off to run-on.",
+        ),
+    ),
+    Scenario(
+        id=CLOGGED,
+        name=L(standard="Clogged bottom filter", novice="The floor filter fills with dust"),
+        summary=L(
+            standard=(
+                "At peak load the floor filter loses a quarter, then half, of "
+                "its flow. The fans speed up, and then the filter is cleaned."
+            ),
+            novice=(
+                "The computer is working as hard as it can while the dust "
+                "filter underneath gets dirtier and dirtier. The fans try to "
+                "make up for it, and then someone cleans the filter."
+            ),
+            expert="Peak load; floor bank at -25%, -50%, run-up, cleaned.",
+        ),
+    ),
+]
+
+CLOG_INTRO_TITLE = L(
+    standard="A dirty filter costs air, and the case stays positive while it does",
+    novice="A dirty filter takes away air, and the warning counters stay at zero",
+    expert="Clogged floor filter: flow lost, sign unchanged",
+)
+CLOG_INTRO = L(
+    standard=(
+        "Every fan in this case blows in through a filter, so cleaning the "
+        "filters is the owner's one job. Here the floor filter is left to "
+        "load while the machine runs flat out. Exhaust fans stay at zero and "
+        "so does unfiltered intake: the two counters that exist to be zero "
+        "say nothing is wrong. Meanwhile the air coming up under the graphics "
+        "card halves. The share of flow a filter takes away is this twin's "
+        "estimate, and no card temperature is computed."
+    ),
+    novice=(
+        "All seven fans blow into this computer through dust filters, so the "
+        "one job its owner has is to keep the filters clean. Here the filter "
+        "underneath is left to fill with dust while a game runs. The two "
+        "warning numbers on this page, fans blowing out and air getting in "
+        "without a filter, both stay at zero, so they never tell you. But "
+        "only half as much air now comes up from the floor under the "
+        "graphics card, the part that makes the most heat. How much air the "
+        "dust takes away is a guess made for this model, and the model does "
+        "not work out how hot the card gets."
+    ),
+    expert=(
+        "Floor filter loaded at peak. exhaustFans = unfilteredIntakeCfm = 0 "
+        "throughout; floor-bank flow halves. Loss share is an estimate; no "
+        "GPU temperature model."
+    ),
+)
+
+
+def _clog_state(
+    step: int,
+    phase: str,
+    label: str,
+    description: str,
+    lost: float,
+    fan_percent: int,
+    elapsed: int,
+    cycle_cost: int = 2,
+) -> ClogState:
+    """A step at the session's peak load with the floor filter ``lost``."""
+    state = _state(
+        step, phase, label, description, list(_ALL), fan_percent,
+        CPU_TDP_W, GPU_PEAK_W, REST_PEAK_W, elapsed, cycle_cost,
+        clog={CLOGGED_FILTER: lost},
+    )
+    return ClogState(
+        **state.model_dump(),
+        filter_lost_percent={CLOGGED_FILTER: round(100 * lost)} if lost else {},
+    )
+
+
+def simulate_clog() -> list[ClogState]:
+    """Clean, a quarter lost, half lost, fans sped up, cleaned."""
+    return [
+        _clog_state(
+            0, "clean", "Clean filters at peak load",
+            L(
+                novice=(
+                    "The game is running and the graphics card is working as "
+                    "hard as it can. All three filters are clean. Seven fans "
+                    "push 288 cubic feet of air a minute into the case. Of "
+                    "that, 84 comes up through the floor, right under the "
+                    "graphics card, which is the hottest part. The same 288 "
+                    "leaves by the grilles at the back. Keep your eye on the "
+                    "floor number; it is the one that is about to change."
+                ),
+                plain=(
+                    "Peak load with clean filters, the same moment as the "
+                    "normal session's peak: 770 W of heat, fans at 60%. "
+                    "Intake is 288 cubic feet per minute (CFM): 132 front, 84 "
+                    "floor, 72 roof. The pressure inside is 5.8 pascals above "
+                    "the room and the exhaust is 4.7 degrees warmer than the "
+                    "intake. The flows are illustrative."
+                ),
+                standard=(
+                    "The baseline is the session's peak step: 770 W, fans at "
+                    "60%, 132 + 84 + 72 = 288 CFM through three clean "
+                    "filters, 5.8 Pa, 4.7 K exhaust rise. The floor bank's 84 "
+                    "CFM is 29% of the total and arrives directly under the "
+                    "graphics card."
+                ),
+                technical=(
+                    "Baseline = session peak: 770 W, 60%, 132/84/72 = 288 "
+                    "CFM, 5.8 Pa, dT 4.7 K. Floor bank 29% of intake."
+                ),
+                expert="Clean. 288 CFM, floor 84, 5.8 Pa, dT 4.7 K.",
+            ),
+            0.0, CLEAN_PEAK_PERCENT, 0,
+        ),
+        _clog_state(
+            1, "quarter", "A quarter of the floor filter's flow is lost",
+            L(
+                novice=(
+                    "Weeks of dust have gathered on the filter underneath, "
+                    "the one nearest the floor. It now lets through a "
+                    "quarter less air. The floor fans bring in 63 instead of "
+                    "84, and the total falls to 267. Nothing on the machine "
+                    "looks different. No fan is blowing out, and every bit "
+                    "of air still passes through a filter."
+                ),
+                plain=(
+                    "The floor filter has loaded and passes a quarter less "
+                    "(an estimate). Floor intake falls from 84 to 63 CFM and "
+                    "the total from 288 to 267. Pressure drops to 5 pascals "
+                    "and the exhaust rise goes up to 5.1 degrees. The fans "
+                    "are still at 60%."
+                ),
+                standard=(
+                    "A 25% loss on the floor bank alone (an estimate, not a "
+                    "measurement): 63 CFM from the floor, 267 in all. The "
+                    "rear openings pass less at a lower pressure, so the "
+                    "ledger still closes: 267 out, 5.0 Pa, 5.1 K. Exhaust "
+                    "fans 0, unfiltered intake 0."
+                ),
+                technical=(
+                    "Floor bank x0.75: 132/63/72 = 267 CFM, 5.0 Pa, dT 5.1 "
+                    "K, fans 60%. Both zero counters unchanged."
+                ),
+                expert="Floor -25%. 267 CFM, floor 63, 5.0 Pa, dT 5.1 K.",
+            ),
+            QUARTER_LOST, CLEAN_PEAK_PERCENT, 60,
+        ),
+        _clog_state(
+            2, "half", "Half of the floor filter's flow is lost",
+            L(
+                novice=(
+                    "The filter underneath is now half blocked. Only 42 "
+                    "cubic feet a minute come up from the floor, half of "
+                    "what the graphics card had at the start. The air "
+                    "leaving the back is warmer. Yet the case is still "
+                    "pushing air out through its gaps, not sucking it in, so "
+                    "the two warning numbers still read zero. A case like "
+                    "this can be half starved underneath and report that "
+                    "everything is in order."
+                ),
+                plain=(
+                    "Half the floor filter's flow is gone. The floor brings "
+                    "in 42 CFM instead of 84, the total is 246, the pressure "
+                    "is 4.2 pascals and the exhaust is 5.5 degrees warmer "
+                    "than the intake. The case is still above room pressure, "
+                    "so no unfiltered air gets in and no counter raises an "
+                    "alarm."
+                ),
+                standard=(
+                    "A 50% loss: floor 42 CFM against 84, total 246, 4.2 Pa, "
+                    "5.5 K. Positive pressure comes from the directions of "
+                    "the fans, so a clog lowers it without changing its "
+                    "sign. The case stays clean inside while the air under "
+                    "the card halves. The twin computes no card temperature, "
+                    "so it reports the air and stops there."
+                ),
+                technical=(
+                    "Floor bank x0.5: 132/42/72 = 246 CFM, 4.2 Pa, dT 5.5 K. "
+                    "dP stays > 0, so unfiltered = 0. Floor share 17% of "
+                    "intake. No GPU thermal model."
+                ),
+                expert="Floor -50%. 246 CFM, floor 42, 4.2 Pa, dT 5.5 K; sign unchanged.",
+            ),
+            HALF_LOST, CLEAN_PEAK_PERCENT, 120, cycle_cost=3,
+        ),
+        _clog_state(
+            3, "compensate", "The fans speed up and the total comes back",
+            L(
+                novice=(
+                    "Suppose all seven fans are now told to spin faster, at "
+                    "70 instead of 60 out of 100, with the dirty filter "
+                    "still in place. The total going in climbs back to 287, "
+                    "almost where it began, and the machine is louder. But "
+                    "look under the graphics card. Only 49 comes up from the "
+                    "floor, against 84 when the filter was clean. The extra "
+                    "air came in at the front and through the roof. The "
+                    "total recovered; the floor's share did not."
+                ),
+                plain=(
+                    "The fans are raised to 70% to win the total back: 154 "
+                    "front, 49 floor and 84 roof make 287 CFM, against 288 "
+                    "clean. The pressure and the exhaust rise are back to "
+                    "about normal. The floor still delivers only 49 CFM, not "
+                    "84. The machine is louder; the twin has no noise figure."
+                ),
+                standard=(
+                    "Take the fans to 70%, the speed at which the total "
+                    "matches again (the twin's what-if, since Dell publishes "
+                    "no fan curve): 154 + 49 + 84 = 287 CFM, 5.7 Pa, 4.7 K. "
+                    "Every figure that describes the whole case looks "
+                    "healthy. The floor bank gives 49 CFM against 84, 17% of "
+                    "the intake against 29%. Louder, and by how much the "
+                    "twin does not say."
+                ),
+                technical=(
+                    "Fans 70% (solved for total = 288 within 1): 154/49/84 = "
+                    "287 CFM, 5.7 Pa, dT 4.7 K. Floor 49 vs 84. No fan curve "
+                    "or acoustic model."
+                ),
+                expert="Fans 70%. 287 CFM, floor 49 (clean 84), 5.7 Pa, dT 4.7 K.",
+            ),
+            HALF_LOST, RECOVERY_PERCENT, 180, cycle_cost=3,
+        ),
+        _clog_state(
+            4, "cleaned", "The filter is cleaned",
+            L(
+                novice=(
+                    "Someone switches the computer off, pulls out the filter "
+                    "underneath, clears the dust and puts it back. Back under "
+                    "the same load, the fans return to 60 out of 100 and "
+                    "every number is what it was at the start, with 84 coming "
+                    "up under the graphics card again. Dell's maintenance "
+                    "video advises doing this every three months, and the "
+                    "computer can be set to remind you."
+                ),
+                plain=(
+                    "With the filter cleaned and the same load again, every "
+                    "figure returns to the clean peak: 60% fan, 288 CFM, 84 "
+                    "from the floor, 5.8 pascals, 4.7 degrees. Dell's video "
+                    "advises cleaning the filters every quarter, and the "
+                    "BIOS has a reminder that is off until you turn it on."
+                ),
+                standard=(
+                    "Cleaned, the step reads as the session's peak again: "
+                    "132 + 84 + 72 = 288 CFM, 5.8 Pa, 4.7 K. Dell's "
+                    "maintenance video advises cleaning the filters every "
+                    "quarter (compressed air, then a microfibre cloth, with "
+                    "the machine off and unplugged), and the BIOS offers a "
+                    "reminder of 15 to 180 days, disabled by default. The "
+                    "BIOS counts days; it does not measure air."
+                ),
+                technical=(
+                    "Cleaned = session peak. Dell: quarterly (maintenance "
+                    "video); BIOS Dust Filter Maintenance reminder 15-180 "
+                    "days, default disabled, time-based."
+                ),
+                expert="Cleaned = peak step. Dell: quarterly; BIOS timer, off by default.",
+            ),
+            0.0, CLEAN_PEAK_PERCENT, 240,
+        ),
+    ]
+
+
+def clog_symptoms() -> list[SymptomRow]:
+    """What an owner could notice: clean, half lost, and fans sped up."""
+    trace = simulate_clog()
+    picks = [next(s for s in trace if s.phase == p) for p in ("clean", "half", "compensate")]
+
+    # The short labels are plain on purpose: the leveling registry is keyed by
+    # text, so a levelled "Exhaust fans" would reword every other block saying it.
+    def row(id_: str, label: str, unit: str, field: str, note: str) -> SymptomRow:
+        clean, clogged, recovered = (getattr(s, field) for s in picks)
+        return SymptomRow(
+            id=id_, label=label, unit=unit, clean=clean, clogged=clogged,
+            recovered=recovered, note=note,
+        )
+
+    return [
+        row("floor-air", "Floor air to the card",
+            "CFM", "bottom_cfm",
+            L(standard="Does not come back with fan speed.",
+              novice="Faster fans do not bring this back.")),
+        row("intake", "Total intake",
+            "CFM", "intake_cfm",
+            L(standard="Recovers at the higher speed.",
+              novice="Faster fans bring the total back.")),
+        row("pressure", "Case pressure",
+            "Pa", "pressure_pa",
+            L(standard="Lower, never negative.",
+              novice="A little lower, and still pushing outward.")),
+        row("exhaust-rise", "Exhaust rise",
+            "°C", "exhaust_rise_c",
+            L(standard="Averaged over the whole case, not the card.",
+              novice="This is for the case as a whole, not the graphics card.")),
+        row("fan-speed", "Fan speed",
+            "%", "fan_percent",
+            L(standard="Louder when raised; no noise figure is modelled.",
+              novice="Faster means louder. The model does not say how loud.")),
+        row("unfiltered", "Unfiltered intake",
+            "CFM", "unfiltered_intake_cfm",
+            L(standard="Zero: it cannot warn of a clog.",
+              novice="Stays at zero, so it cannot warn you.")),
+        row("exhaust-fans", "Exhaust fans",
+            "", "exhaust_fans",
+            L(standard="Zero: the layout has none.",
+              novice="There are none, dirty filter or not.")),
     ]

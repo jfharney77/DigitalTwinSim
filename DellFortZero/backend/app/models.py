@@ -212,3 +212,80 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# The engine-down scenario (app/scenarios.py). Its states are their own model,
+# so the default trace's wire format does not change.
+OutagePhase = Literal[
+    "grant",      # engine up, the cohort holds leases
+    "outage",     # the engine stops answering
+    "expiring",   # leases run out and cannot be renewed
+    "lockedout",  # none left
+    "bypass",     # ending 2: a standing allow rule is enabled
+    "inherited",  # ending 2: the intruder matches it too
+    "recovery",   # the engine returns
+]
+
+
+class SessionEdge(CamelModel):
+    """One session's path to its resource."""
+
+    id: str
+    label: str
+    # What holds the path open: a lease the engine issued, a standing rule,
+    # or nothing.
+    via: Literal["lease", "rule", "closed"]
+    seconds_left: int = Field(ge=0)
+    intruder: bool = False
+
+
+class OutageState(CamelModel):
+    """One step of the engine-down scenario; pure data."""
+
+    step: int
+    phase: OutagePhase
+    label: str
+    description: str
+    active_regions: list[str]
+    engine_up: bool
+    # Sessions holding a live grant from the engine.
+    sessions_live: int = Field(ge=0)
+    # Paths held open by the bypass rule, staff and intruder alike.
+    sessions_on_rule: int = Field(ge=0)
+    implicit_trust_grants: int = Field(ge=0)
+    # Cumulative grants the engine has issued to the cohort.
+    engine_grants_issued: int = Field(ge=0)
+    # The longest time left on any live grant.
+    trust_ttl_seconds: int = Field(ge=0)
+    # Seconds since the engine stopped (0 at the last grant before it).
+    elapsed_seconds: int
+    edges: list[SessionEdge]
+    cycle_cost: int = 1
+
+
+class ReplicaAvailability(CamelModel):
+    single: float
+    replicas: int
+    # 1 - (1 - single)^replicas, computed in scenarios.py.
+    combined: float
+    single_downtime_minutes: float
+    combined_downtime_minutes: float
+    note: str
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    title: str
+    summary: str
+    hero: str  # the number to watch
+    is_failure: bool
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class OutageResponse(CamelModel):
+    scenario: str
+    bypass: bool
+    trace: list[OutageState]
+    viz: Viz | None = None
+    replicas: ReplicaAvailability
+    lifetime_note: str

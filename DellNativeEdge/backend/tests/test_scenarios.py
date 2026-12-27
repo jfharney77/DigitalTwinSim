@@ -243,7 +243,7 @@ def test_the_happy_path_is_byte_identical(level):
 def test_the_scenario_is_served_and_leveled():
     client = TestClient(app)
     ids = [s["id"] for s in client.get("/api/scenarios").json()]
-    assert ids == ["zero-touch", ATTESTATION_FAILS]
+    assert ids == ["zero-touch", ATTESTATION_FAILS, "voucher-missing"]
     texts = set()
     for level in (1, 3, 5):
         body = client.get(

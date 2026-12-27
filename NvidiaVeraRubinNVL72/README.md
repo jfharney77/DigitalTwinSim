@@ -325,7 +325,7 @@ Read second-hand (search extracts or summaries only):
   NVIDIA's own editor's note carry the claim.
 - Implicator ("six minutes"). Not used.
 
-## Invariants (backend/tests, 114 tests)
+## Invariants (backend/tests)
 
 Trace (`test_engine.py`), phase order
 `kit → midplane → compute → frontbays → test → insert → fabric → run → fault → service → returned`:
@@ -471,6 +471,80 @@ keeps equal to what the engine emits (`REGEN_FIXTURES=1` rewrites it).
 
 Template: `DellPowerRack/`.
 
+### The mates as a wear budget (DCI-254, 15 December 2026)
+
+The trace counts 12 mating actions for 10 joins. `app/wear.py` asks which
+connector each was spent on, sets that against a rated cycle count, and turns
+a service habit into years. The panel under the assembly trace shows it, with
+a picker for reseats per bay per year.
+
+| Habit, per bay | Cycles a year | Years to 200 cycles |
+|---|---|---|
+| Replacements only (5% a year) | 0.05 | 3,980 |
+| One reseat a year | 1.05 | 189.5 |
+| Reseat monthly to troubleshoot | 12.05 | 16.5 |
+| Reseat weekly to troubleshoot | 52.05 | 3.8 |
+
+The years start from one cycle used, the mate made when the tray was built, so
+199 remain. A rating is a tested minimum: the years are budget spent, not a
+failure date. Alignment and contamination are not modelled.
+
+- **Counted:** cycles per connection, from each step's `matedConnections`.
+  They sum to `matesMadeTotal` on every step of the default trace, and only
+  the swapped bay's two joins end at 2. `cyclesUsedMax` is the most-used
+  internal join; a new assembly (`swap-assembly`) starts again from zero.
+- **Published:** the rack busbar's 50 cycles (MGX 1.2, section 6.8). It is the
+  lowest figure, and only pulling the whole tray spends it, so it does not
+  set the bay table.
+- **Estimated:** 200 cycles for the IO connector, for which MGX 1.2 gives no
+  figure; 5,000 for the liquid coupling, borrowed from OCP's UQD 2.0
+  specification because the MQD specification is still a pending
+  contribution; and the 5% replacement rate. The lower internal rating, the
+  IO connector's, sets the years.
+
+Tests: `backend/tests/test_wear.py`.
+
+### Spare trays in the NVLink domain (DCI-263, 19 December 2026)
+
+The trace ends with the tray returned. `app/spares.py` asks what that time is
+worth at rack level: the NVLink domain is the rack, so a job on all 18 trays
+stops for the whole repair, and a job on 17 restarts on the idle one and gives
+up an eighteenth of the rack all the time. The panel under the trace
+(`GET /api/spares`) shows goodput for a job on 18, 17, 16 or 15 trays, with
+pickers for the failure rate, the time to return a tray and the crews.
+
+| Rate | Time to return a tray | 18 trays | 17 | 16 | 15 |
+|---|---|---|---|---|---|
+| baseline | 4 h | **97.87%** | 93.00% | 87.57% | 82.14% |
+| baseline | 24 h | **95.08%** | 92.90% | 87.57% | 82.14% |
+| baseline | 72 h | 88.42% | **92.09%** | 87.49% | 82.13% |
+| baseline | 168 h | 75.32% | **88.16%** | 86.62% | 81.96% |
+| three times | 72 h | 68.08% | 84.10% | **84.61%** | 80.77% |
+| three times | 168 h | 33.63% | 54.55% | 65.89% | **70.49%** |
+
+One spare starts to pay once a tray takes about 41 hours to come back (14 at
+three times the rate), a second only past about 205 hours (68). The crossovers
+move as one over the failure rate. The checkpoint interval (about 11 hours)
+and its cost (about 1.5%) barely change with the choice.
+
+- **Published:** 18 compute trays and 72 GPUs in the rack (NVIDIA). Meta's
+  counts for a different machine: 419 unexpected interruptions in 54 days on
+  up to 16K H100 GPUs (arXiv 2407.21783, read 19 December 2026).
+- **Estimated:** everything else. The tray failure rate (one in 528 days) is
+  arithmetic on Meta's counts, counts software interruptions and treats every
+  interruption as a repair, so it is on the high side. The repair times, the
+  5-minute checkpoint and the 15-minute restart are the twin's. NVIDIA
+  publishes no failure rate or repair time for this rack.
+- **Not modelled:** correlated failures, the NVLink switch trays' own faults,
+  and what the other 17 trays do while one is out.
+
+The derivation, the two approximations and how each was checked, and the
+differences from the catalog item are in [`spec_spares.md`](spec_spares.md).
+`tools/nvl72_spares_tables.py` rebuilds every number another way (a linear
+solve, the exact renewal formula, two seeded event simulations) and writes
+that document's tables. Tests: `backend/tests/test_spares.py`,
+`frontend/test/spares.test.ts`.
+
 ## Photos
 
 Each photograph is a local file under `frontend/public/photos/`, fetched from
@@ -522,3 +596,42 @@ modules that blind-mate for signals and liquid. It has not published how trays a
 tested, whether a missing module blocks power sequencing, or any time used
 here; no primary source for a blind-mate interlock was found. The UI copy says
 so on the scenario note and in the steps.
+
+## Failure scenario: `midplane-fault` (TI-082)
+
+`GET /api/assemble?scenario=midplane-fault` (UI: `#scenario=midplane-fault`)
+is the dear repair: the manifold and midplane assembly itself fails. The
+response also carries `comparison` (the bay fault and the assembly fault, each
+under both designs) and `comparisonNote`, drawn as a table under the map.
+
+| Step | Phase | Parts seated | Mates made so far | Unverified | Hands-on |
+|---|---|---|---|---|---|
+| 0 | drain | 6 | 10 | 0 | 0 s |
+| 1 | remove | 6 | 10 | 0 | 0 s |
+| 2 | strip | 1 | 10 | 0 | 100 s |
+| 3 | swap-assembly | 0 | 10 | 0 | 120 s |
+| 4 | repopulate | 6 | 20 | 10 | 240 s |
+| 5 | retest (max dwell) | 6 | 20 | 0 | 240 s |
+| 6 | return | 6 | 20 | 0 | 240 s |
+
+| Fault | Tray | Hands-on | Joins disturbed | Liquid joins | Spare |
+|---|---|---|---|---|---|
+| Front bay module | midplane | 40 s | 2 blind mates | 1 | the bay module |
+| Front bay module | cabled | 980 s | 2 cables, 2 hoses | 1 | the bay module |
+| Signal path between modules | midplane | 240 s | 10 blind mates | 5 | the whole assembly |
+| Signal path between modules | cabled | 280 s | 1 cable | 0 | one cable |
+
+The result is mixed: by these constants the assembly swap takes slightly fewer
+hands-on seconds than the one cable, but disturbs ten joins against one.
+
+**Assumptions, all the twin's.** The assembly is one field-replaceable unit
+(if the manifold and the midplane are replaced separately, the scenario
+overstates the cost); every module comes out first; lifting the assembly out
+is one move; the joins between it and the chassis are not in the ledger and
+are not counted; the cabled tray's version of the fault is one cable reachable
+without moving a module; every time is illustrative. MGX 1.2 section 5.5 lists
+"a manifold and midplane assembly" and gives no service procedure. NVIDIA's
+[DGX VR NVL72 Service Manual](https://docs.nvidia.com/dgx/dgxvr-service-manual/dgxvr-service-manual.pdf)
+(7 October 2026, read 12 December 2026) has no midplane or manifold procedure:
+the assembly is not among its customer-replaceable units, and it says an
+authorized NVIDIA representative replaces anything not listed.

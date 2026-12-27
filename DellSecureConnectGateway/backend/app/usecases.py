@@ -304,4 +304,298 @@ USE_CASES: list[UseCase] = [
             Stat(label="Where the time went", value="Agreeing the firewall change (Dell: days to potentially months)"),
         ],
     ),
+    UseCase(
+        id="who-can-approve",
+        title="A customer deciding who is on the approval list",
+        summary=(
+            "The policy says ask a person. The open question is which people, "
+            "and during which hours, because an engineer's request can arrive "
+            "on a Friday evening."
+        ),
+        narrative=[
+            L(
+                standard=(
+                    "The trace puts the request in working hours and the "
+                    "approver answers in 18 minutes. Spread requests evenly "
+                    "over the week and count only the hours when an approver "
+                    "is working, and the picture changes. With approvers on "
+                    "weekday office hours the mean wait is about 14 hours and "
+                    "one request in ten waits more than 45 hours. Adding early "
+                    "mornings, evenings and weekend days brings the mean to "
+                    "about 3 hours, and a 24-hour rota to 18 minutes. A second "
+                    "approver in the same office hours, halving the reply "
+                    "time, takes about 15 minutes off the 14 hours. Every "
+                    "figure here is an estimate built on the twin's "
+                    "illustrative 18 minutes."
+                ),
+                novice=(
+                    "In the story, the request comes during the working day and "
+                    "the person who can say yes answers in eighteen minutes. "
+                    "Now suppose a request can arrive at any time of the week, "
+                    "and can only be answered while that person is at work. If "
+                    "they work ordinary office hours, the average wait is about "
+                    "14 hours, and one request in ten waits more than 45 hours. "
+                    "If somebody also covers early mornings, evenings and part "
+                    "of the weekend, the average is about 3 hours. If somebody "
+                    "is on duty all day and all night, it is 18 minutes. Adding "
+                    "a second person who works the same office hours, so that "
+                    "answers come twice as fast, saves only about 15 minutes "
+                    "out of the 14 hours. These are estimates, worked out from "
+                    "the made-up 18 minutes used in this story."
+                ),
+                expert=(
+                    "Uniform arrivals, exponential reply, clock runs only in "
+                    "coverage (all estimates). Office hours: mean about 14 h, "
+                    "p90 about 45 h. Extended: about 3 h. Rota: 18 min. Halving "
+                    "the reply in office hours saves about 15 min."
+                ),
+            ),
+            L(
+                standard=(
+                    "Waiting has a second price. A Policy Manager policy has a "
+                    "pending timeout, and Dell's guide says an unanswered "
+                    "request is then denied and logged; no default was found. "
+                    "Set it to a day with office-hours approvers and about 23 "
+                    "in 100 requests would be refused. Set it to an hour and "
+                    "about 70 in 100 would be. If Dell's engineers in fact ask "
+                    "mostly during the customer's working day, office hours "
+                    "look far better, a mean of about an hour, so the customer "
+                    "should check when its requests really come. The hours are "
+                    "the customer's own arrangement among its people; nothing "
+                    "found in the guide sets rotas in Policy Manager."
+                ),
+                novice=(
+                    "Waiting can also mean losing the request. Policy Manager "
+                    "lets a rule set a time limit, and Dell's guide says a "
+                    "request nobody answers in time is refused and written "
+                    "down. We found no standard length for the limit. With a "
+                    "limit of one day and only office-hours approvers, about 23 "
+                    "requests in 100 would be refused. With a limit of one hour, "
+                    "about 70 in 100. If requests mostly arrive during the "
+                    "company's own working day, the picture is much better, an "
+                    "average wait of about an hour, so it is worth finding out "
+                    "when they really come. Who works when is something the "
+                    "company arranges itself; it is not a setting we found in "
+                    "the software."
+                ),
+                expert=(
+                    "Pending timeout auto-denies (Dell; no default found). "
+                    "Office hours: about 23% refused at 24 h, 70% at 1 h. With "
+                    "business-hours arrivals the office mean is about 1 h. "
+                    "Rotas are organisational, not a documented setting."
+                ),
+            ),
+        ],
+        config=[
+            UseCaseItem(category_id="edition", option_id="virtual-edition", qty=1,
+                        rationale="Policy Manager governs sessions on the Virtual and Container editions only."),
+            UseCaseItem(category_id="policy", option_id="ask-for-approval", qty=1,
+                        rationale="Keeps the decision with a person, so the hours that person keeps become the wait."),
+            UseCaseItem(category_id="audit", option_id="policy-manager-audit", qty=1,
+                        rationale="Read it to see when requests really arrive and how long each waited."),
+        ],
+        outcomes=[
+            Stat(label="Mean wait, weekday office hours", value="About 14 hours (estimate)"),
+            Stat(label="Mean wait, 24-hour rota", value="18 minutes (estimate)"),
+            Stat(label="Inbound firewall rules for Dell support", value="0"),
+            Stat(label="What it costs", value="People on duty outside office hours, or a long wait"),
+        ],
+    ),
+    UseCase(
+        id="behind-a-cloud-nat",
+        title="A gateway behind a cloud NAT that forgets quiet connections",
+        summary=(
+            "The gateway runs in a cloud network whose NAT drops a "
+            "connection after four minutes of silence. Dell's session "
+            "request arrives on a connection that is silent most of the day."
+        ),
+        narrative=[
+            L(
+                standard=(
+                    "The trace delivers a session request on a line the "
+                    "gateway holds: the MQTT connection it opened to Dell on "
+                    "port 8443. A firewall or NAT in the path remembers that "
+                    "connection only while packets cross it. Azure's load "
+                    "balancer and NAT gateway default to 4 minutes, AWS's NAT "
+                    "gateway is fixed at 350 seconds and Google Cloud NAT "
+                    "defaults to 1,200 seconds. What keeps the line held is "
+                    "the MQTT keep-alive, a small packet the gateway must "
+                    "send whenever it has been quiet for the agreed period. "
+                    "If that period is shorter than the firewall's timeout, "
+                    "the firewall never forgets and a request arrives at "
+                    "once. Dell does not publish the gateway's keep-alive, so "
+                    "the periods here are estimates."
+                ),
+                novice=(
+                    "In the story, Dell's request reaches the gateway down a "
+                    "line the gateway keeps open to Dell, on port 8443. "
+                    "Between the two sits a firewall, and a firewall only "
+                    "remembers a line while something is moving along it. "
+                    "After a quiet spell it forgets. How long a spell? "
+                    "Microsoft's cloud says 4 minutes unless you change it, "
+                    "Amazon's says 350 seconds and Google's says 20 minutes. "
+                    "To stop the firewall forgetting, the gateway sends a "
+                    "tiny message called a keep-alive every so often. If it "
+                    "sends one more often than the firewall's limit, the "
+                    "line stays open and Dell's request arrives straight "
+                    "away. Dell does not say how often the gateway sends "
+                    "one, so the timings on this card are our estimates."
+                ),
+                plain=(
+                    "Dell's request arrives on a line the gateway holds open "
+                    "on port 8443. A firewall or NAT forgets a line that "
+                    "stays quiet too long: 4 minutes by default on Azure, "
+                    "350 seconds on an AWS NAT gateway, 1,200 seconds by "
+                    "default on Google Cloud NAT. The gateway's keep-alive "
+                    "packet prevents that if it is sent more often than the "
+                    "limit. Dell does not publish how often the gateway "
+                    "sends it, so the periods here are estimates."
+                ),
+                technical=(
+                    "The request rides the gateway's standing MQTT "
+                    "connection on 8443. NAT idle timeouts: Azure load "
+                    "balancer and NAT gateway default 240 s, AWS NAT gateway "
+                    "350 s (fixed), Google Cloud NAT 1,200 s by default. "
+                    "With MQTT keep-alive K below the timeout T the flow "
+                    "never idles out. K for Secure Connect Gateway is "
+                    "unpublished; 60, 300 and 900 s are estimates."
+                ),
+                expert=(
+                    "Standing 8443 MQTT flow. Idle timeouts 240 s (Azure), "
+                    "350 s (AWS NAT), 1,200 s (Cloud NAT). Held iff K < T. K "
+                    "unpublished; estimates."
+                ),
+            ),
+            L(
+                standard=(
+                    "With a 60-second keep-alive none of these timeouts cuts "
+                    "the line. At 300 seconds behind a 4-minute NAT, the "
+                    "line dies at 240 seconds; the gateway finds out when "
+                    "its keep-alive at 300 seconds goes unanswered, gives up "
+                    "after an estimated 30 seconds and reconnects in about "
+                    "3. About 28% of requests land in that gap and wait up "
+                    "to 93 seconds. At 900 seconds about 74% wait, up to 693 "
+                    "seconds. If the NAT answers the keep-alive with a "
+                    "reset, as AWS and Azure document, the gateway does not "
+                    "wait the 30 seconds and the figures are about 21% and "
+                    "63 seconds, and 73% and 663 seconds."
+                ),
+                novice=(
+                    "If the gateway sends a keep-alive every minute, none of "
+                    "these firewalls ever forgets the line. Suppose it sends "
+                    "one every five minutes and the firewall's limit is four. "
+                    "After four quiet minutes the line is dead, though "
+                    "neither end knows. A minute later the gateway sends its "
+                    "keep-alive and gets no reply. We estimate it waits 30 "
+                    "seconds before giving up, and about 3 seconds to "
+                    "connect again. A request from Dell that arrives during "
+                    "that dead stretch has to wait: about 28 in 100 requests "
+                    "do, for up to 93 seconds. With a keep-alive every "
+                    "fifteen minutes, about 74 in 100 wait, for up to 693 "
+                    "seconds, which is eleven and a half minutes. Some cloud "
+                    "firewalls reply to the late keep-alive with a message "
+                    "saying the line is gone. Then the gateway skips the 30 "
+                    "seconds, and the first case becomes about 21 in 100 "
+                    "waiting up to 63 seconds."
+                ),
+                plain=(
+                    "A 60-second keep-alive holds the line against every "
+                    "limit here. At 300 seconds behind a 4-minute NAT the "
+                    "line is dead from 240 seconds until the gateway's "
+                    "keep-alive fails, it gives up (30 seconds, estimated) "
+                    "and reconnects (3 seconds, estimated): about 28% of "
+                    "requests wait, up to 93 seconds. At 900 seconds about "
+                    "74% wait, up to 693 seconds. If the NAT replies with a "
+                    "reset the gateway learns at once: about 21% and 63 "
+                    "seconds at a 300-second keep-alive."
+                ),
+                technical=(
+                    "K = 60 s: held against 240, 350, 1,200 and 3,600 s. "
+                    "K = 300 s, T = 240 s, D = 30 s, R = 3 s: cycle 333 s, "
+                    "dead 93 s, share 27.9%, mean wait 13 s. K = 900 s: "
+                    "share 74.3%, worst 693 s, mean 257 s; behind 350 s, "
+                    "62.5% and 583 s. With a reset (D = 0): 20.8% and 63 s "
+                    "at K = 300 s. D and R are estimates."
+                ),
+                expert=(
+                    "K 300 / T 240: q = 93/333 = 27.9%, worst 93 s. K 900 / "
+                    "T 240: 74.3%, 693 s. Reset (D = 0): 20.8%, 63 s. "
+                    "Estimates."
+                ),
+            ),
+            L(
+                standard=(
+                    "Two things do not rescue a short timeout. The gateway's "
+                    "alerts and heartbeats on port 443 are a different "
+                    "connection, and a firewall keeps one timer per "
+                    "connection, so busy 443 traffic does nothing for 8443. "
+                    "And whether a request sent to a dead line is kept for "
+                    "the reconnect or lost depends on how Dell's broker is "
+                    "set up, which is not public; the waits here assume it "
+                    "is kept. Dell's older security paper describes the "
+                    "alternative, a request queued for the gateway's next "
+                    "heartbeat: at an estimated 300 seconds between "
+                    "heartbeats, every request waits 150 seconds on average, "
+                    "whatever the firewall does."
+                ),
+                novice=(
+                    "Two things you might expect to help do not. First, the "
+                    "gateway is busy on another connection, on port 443, "
+                    "sending alerts and heartbeats. But the firewall keeps a "
+                    "separate timer for each connection, so that traffic "
+                    "does not keep the 8443 line open. Second, nobody "
+                    "outside Dell knows whether a request sent down a dead "
+                    "line is kept until the gateway comes back or is simply "
+                    "lost. This card assumes it is kept. There is an older "
+                    "way of working, described in a Dell security paper, "
+                    "where Dell holds each request until the gateway next "
+                    "checks in. If it checks in every five minutes, which is "
+                    "our estimate, every request waits two and a half "
+                    "minutes on average, and the firewall makes no "
+                    "difference."
+                ),
+                plain=(
+                    "Traffic on port 443 does not help: it is another "
+                    "connection, and the firewall times each connection "
+                    "separately. Whether a request sent to a dead line is "
+                    "kept or lost depends on Dell's broker, which is not "
+                    "public; these waits assume it is kept. The older "
+                    "design, a request held for the next heartbeat, waits "
+                    "150 seconds on average at an estimated 300-second "
+                    "heartbeat and does not depend on the firewall."
+                ),
+                technical=(
+                    "443 does not refresh 8443: state is per connection. "
+                    "Waits assume a persistent session and QoS 1 or 2 at "
+                    "Dell's broker (not public); otherwise the request is "
+                    "lost and the wait is Dell's resend interval. Polling "
+                    "at H = 300 s (estimate): mean 150 s, worst 300 s, "
+                    "independent of firewall state."
+                ),
+                expert=(
+                    "Per-connection state: 443 does not help. Waits assume "
+                    "a persistent session. Polling: mean H/2 = 150 s at an "
+                    "estimated H = 300 s."
+                ),
+            ),
+        ],
+        config=[
+            UseCaseItem(category_id="edition", option_id="virtual-edition", qty=1,
+                        rationale="The gateway as a virtual machine in the cloud network, behind its NAT."),
+            UseCaseItem(category_id="outbound", option_id="mqtt-8443", qty=1,
+                        rationale="The line the request arrives on, and the one that goes quiet."),
+            UseCaseItem(category_id="outbound", option_id="https-443", qty=1,
+                        rationale="Alerts and heartbeats; a separate connection that does not keep 8443 alive."),
+            UseCaseItem(category_id="availability", option_id="readiness-and-test", qty=1,
+                        rationale="A connectivity test passes on a fresh connection, so it does not show a line that dies when idle."),
+        ],
+        outcomes=[
+            Stat(label="Keep-alive 60 s, any timeout here", value="Held: 0 requests wait (estimate)"),
+            Stat(label="Keep-alive 300 s, 4-minute NAT", value="28% wait, up to 93 s, 13 s on average (estimate)"),
+            Stat(label="Keep-alive 900 s, 4-minute NAT", value="74% wait, up to 693 s, 257 s on average (estimate)"),
+            Stat(label="Keep-alive 900 s, 350-second NAT", value="62% wait, up to 583 s, 182 s on average (estimate)"),
+            Stat(label="Polling every 300 s instead", value="Every request waits 150 s on average, 300 s at worst (estimate)"),
+            Stat(label="Inbound firewall rules for Dell support", value="0"),
+        ],
+    ),
 ]

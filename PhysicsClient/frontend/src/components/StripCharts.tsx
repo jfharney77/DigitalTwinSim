@@ -114,6 +114,24 @@ export function StripCharts({
         yMin={0} yMax={100}
         current={cur ? cur.batteryPct.toFixed(0) : "—"}
       />
+      {cur?.airflowPct != null && (
+        <div className="strip-chart dust-chart">
+          <div className="mini strip-title">
+            <span>fan speed and airflow</span>
+            <span>
+              <i className="dust-key" style={{ background: "#e8c33d" }} aria-hidden="true" />
+              speed {cur.fanRpmPct.toFixed(0)}%{" · "}
+              <i className="dust-key" style={{ background: "#2596be" }} aria-hidden="true" />
+              air {cur.airflowPct.toFixed(0)}%
+            </span>
+          </div>
+          <svg viewBox="0 0 260 46" preserveAspectRatio="none">
+            <rect x={0} y={0} width={260} height={46} fill="#0d1420" stroke="#1f2935" strokeWidth={0.5} />
+            <Path points={win.map((s) => [s.t, s.fanRpmPct])} yMin={0} yMax={100} color="#e8c33d" w={260} h={46} />
+            <Path points={win.map((s) => [s.t, s.airflowPct ?? s.fanRpmPct])} yMin={0} yMax={100} color="#2596be" w={260} h={46} />
+          </svg>
+        </div>
+      )}
       <div className="mini">
         Last {Math.min(WINDOW_S, win.length)} sim-seconds. The
         burst-then-fade shape lives in the first two charts; the dashed

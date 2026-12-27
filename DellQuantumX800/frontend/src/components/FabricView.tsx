@@ -50,6 +50,7 @@ export function FabricView({
   regionLook,
   overlay,
   links,
+  failure,
 }: {
   anatomy: FabricAnatomy;
   active?: Set<string>;
@@ -69,6 +70,16 @@ export function FabricView({
   // it, or with an empty list, the mesh draws as the plain thin lines it
   // always was.
   links?: LinkState[];
+  // What a failure scenario's step has broken (TI-064). Optional: without it
+  // nothing extra is drawn.
+  failure?: {
+    // Region id of the subnet manager acting as master, or null for none.
+    master: string | null;
+    deadManagers: string[];
+    absent: string[];
+    deadLinks: string[];
+    inactivePorts: string[];
+  };
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -98,7 +109,10 @@ export function FabricView({
   const spines = anatomy.regions.filter((r) => r.kind === "spine");
   const leaves = anatomy.regions.filter((r) => r.kind === "leaf");
   const endpoints = anatomy.regions.filter((r) => r.kind === "endpoint");
-  const manager = anatomy.regions.find((r) => r.kind === "manager");
+  // The control spur starts at whichever manager is master; with none, no spur.
+  const manager = anatomy.regions.find((r) =>
+    failure ? r.id === failure.master : r.kind === "manager",
+  );
   const mid = (r: FabricRegion) => rx(r) + r.w / 2;
   // The full view is W x (H + 4): the outline plus the orientation labels.
   // A camera box maps to the same framing scaled down, so the whole-map box
@@ -253,6 +267,7 @@ export function FabricView({
           <g
             key={r.id}
             {...a11yMap.region(r.id)}
+            opacity={failure?.absent.includes(r.id) ? 0.25 : undefined}
             className={isActive ? "an-region region-active" : "an-region"}
             onClick={(e) => {
               e.stopPropagation();
@@ -405,6 +420,47 @@ export function FabricView({
                 )}
               </g>
             );
+          })}
+        </g>
+      )}
+
+      {/* A failure scenario's marks: dead links, dead managers, ports that
+          are up and not activated. */}
+      {failure && (
+        <g className="failure-marks" pointerEvents="none" fill="none" stroke="var(--dell-error)">
+          {failure.deadLinks.map((id) => {
+            const [a, b] = id.split(">").map((rid) => byId.get(rid));
+            if (!a || !b) return null;
+            const cx = (mid(a) + mid(b)) / 2;
+            const cy = (ry(a) + a.h + ry(b)) / 2;
+            return (
+              <g key={id} data-dead-link={id}>
+                <line x1={mid(a)} y1={ry(a) + a.h} x2={mid(b)} y2={ry(b)} strokeWidth={0.6} strokeDasharray="0.5 0.9" />
+                <path d={`M${cx - 1.1} ${cy - 1.1}l2.2 2.2m0 -2.2l-2.2 2.2`} strokeWidth={0.6} />
+              </g>
+            );
+          })}
+          {failure.deadManagers.map((id) => {
+            const r = byId.get(id);
+            return r ? (
+              <path
+                key={id}
+                data-dead-manager={id}
+                d={`M${rx(r)} ${ry(r)}l${r.w} ${r.h}m0 ${-r.h}l${-r.w} ${r.h}`}
+                strokeWidth={0.45}
+              />
+            ) : null;
+          })}
+          {failure.inactivePorts.map((id) => {
+            const r = byId.get(id);
+            return r ? (
+              <g key={id} data-inactive-port={id}>
+                <rect x={rx(r) - 0.6} y={ry(r) - 0.6} width={r.w + 1.2} height={r.h + 1.2} rx={1} strokeWidth={0.45} strokeDasharray="1.2 0.8" />
+                <text x={mid(r)} y={ry(r) + r.h - 2} textAnchor="middle" fontSize={1.6} fill="var(--txt-bright)" stroke="none">
+                  port not active
+                </text>
+              </g>
+            ) : null;
           })}
         </g>
       )}

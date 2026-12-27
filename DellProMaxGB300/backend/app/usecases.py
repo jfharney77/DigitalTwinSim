@@ -252,7 +252,7 @@ USE_CASES: list[UseCase] = [
                     "each reading the model again. That makes the sustained phase of "
                     "the trace the relevant one. With placement fixed at load and "
                     "nothing paged, the thousandth step runs as fast as the first, "
-                    "and the machine stays inside a 1.6 kW envelope on an office "
+                    "and the supply stays inside its 1.6 kW rating, on a 20 A "
                     "circuit."
                 ),
                 novice=(
@@ -263,14 +263,14 @@ USE_CASES: list[UseCase] = [
                     "each part of the model sits is settled when it is loaded, "
                     "and nothing is moved in or out of memory afterwards. The "
                     "thousandth step therefore runs as fast as the first. The "
-                    "machine stays within its 1.6 kW limit on an office "
-                    "electrical circuit throughout."
+                    "power supply stays within its 1.6 kW rating. The "
+                    "machine needs a 20 amp electrical circuit."
                 ),
                 expert=(
                     "An agent loop is sustained decode: many short generations, "
                     "each rereading the model. With placement fixed at load and "
                     "nothing paged, step one thousand runs like step one, inside "
-                    "1.6 kW on an office circuit."
+                    "the 1.6 kW supply rating, on a 20 A circuit."
                 ),
             ),
         ],

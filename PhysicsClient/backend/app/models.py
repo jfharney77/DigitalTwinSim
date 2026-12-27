@@ -34,8 +34,12 @@ class Constant(CamelModel):
 
 # --- Configuration --------------------------------------------------------
 
-Product = Literal["alienware", "promax"]
-FormFactor = Literal["laptop", "desktop"]
+Product = Literal["alienware", "promax", "pro"]     # "pro": Dell Pro (DCI-162)
+# "aio": an all-in-one (DCI-162): no battery, an internal supply, and the
+# panel is a load on that supply.
+FormFactor = Literal["laptop", "desktop", "aio"]
+# The 80 PLUS class of an internal supply; None keeps the tower's curve.
+PsuClass = Literal["bronze", "platinum"]
 PerfMode = Literal["quiet", "balanced", "performance"]
 InferenceEngine = Literal["cpu", "gpu", "npu"]
 
@@ -64,8 +68,23 @@ class Shell(CamelModel):
     underside: ShellMaterial = "not-stated"
 
 
+# How a machine is being used (DCI-317). None, the default, keeps the older
+# on_lap boolean and every earlier trace. "desk" and "lap" are a clamshell's;
+# the other four need a 360-degree hinge (DeviceConfig.convertible).
+Posture = Literal["desk", "lap", "tent", "stand", "tablet-held", "tablet-flat"]
+
+
 # DCI-098: which fan law the engine runs (twinkit/fancontrol.py).
 FanController = Literal["integral", "pi", "pi-fixed"]
+
+
+# DCI-305: the shared charge curves (twinkit.charge.MODES).
+ChargeCurve = Literal["standard", "express", "boost"]
+# DCI-282: where a power brick is lying. "free": all six faces in air;
+# "desk": on its base; "cushion": sunk into a soft surface.
+AdapterPlacement = Literal["free", "desk", "cushion"]
+# The bricks app/adapter.py knows.
+AdapterId = Literal["dell-gan-100w"]
 
 
 class DeviceConfig(CamelModel):
@@ -88,13 +107,69 @@ class DeviceConfig(CamelModel):
     # Left out of serialization while default, so earlier bodies and
     # digests are byte-identical.
     fan_controller: FanController = "integral"
+    # DCI-162 / DCI-212. All four are left out of serialization while unset,
+    # so every earlier body and digest is byte-identical.
+    panel_w: int = Field(0, ge=0, le=60)    # a built-in panel's draw (all-in-one)
+    psu_class: PsuClass | None = None       # internal supply's 80 PLUS class
+    cpu_pl2_w: int | None = Field(None, ge=10, le=400)  # None: PL1 x pl2_multiplier
+    fan_count: int | None = Field(None, ge=1, le=8)     # None: the form factor's
+    # Device-class rows (DCI-317, DCI-292, DCI-287). Each is left out of
+    # serialization while unset, and while unset the engine runs exactly as
+    # it did, so every earlier body, trace and digest is byte-identical.
+    # Everything but CPU, GPU, NPU and fans (display, memory, storage,
+    # board), W. None: the form factor's platform, RAM and NVMe constants.
+    rest_w: float | None = Field(None, ge=1, le=80)
+    # The sustained CPU+GPU+NPU heat this chassis sheds on a desk, W.
+    # None: the 16-inch estimate (budget_laptop_base_w and the GPU tier).
+    chassis_budget_w: float | None = Field(None, ge=5, le=400)
+    # A 360-degree hinge: the tent, stand and tablet postures exist.
+    convertible: bool = False
+    # Footprint of the shell, mm². Sets the skin resistance against the
+    # reference shell (skin_area_ref_mm2). None: the reference resistance.
+    shell_area_mm2: float | None = Field(None, ge=20_000, le=200_000)
+    # CUDA cores of the fitted GPU. Set, the trace carries the clock a
+    # power cap allows and the render rate that follows from it.
+    gpu_cores: int | None = Field(None, ge=256, le=32_768)
+    # The device side of a USB-C charging contract, W: below sink_min_w the
+    # laptop takes nothing from the charger, above sink_max_w it takes no
+    # more. None: the charger's rating is what the laptop takes.
+    sink_min_w: float | None = Field(None, ge=0, le=330)
+    sink_max_w: float | None = Field(None, ge=1, le=330)
+    # DCI-305: which shared charge curve the pack follows (twinkit/charge.py),
+    # in pack-relative rates. None keeps the fixed charge_rate_max_w and the
+    # linear taper every earlier trace used.
+    charge_curve: ChargeCurve | None = None
+    # DCI-282: a named power brick (app/adapter.py) and where it is lying.
+    # Set, its load-dependent loss replaces the flat charger_efficiency and
+    # the trace carries its loss, wall draw and surface temperature. None
+    # keeps the flat figure. All three are left out of the wire while unset.
+    adapter_id: AdapterId | None = None
+    adapter_placement: AdapterPlacement | None = None
 
     @model_serializer(mode="wrap")
-    def _omit_default_fan_controller(self, handler):
+    def _omit_defaults(self, handler):
         data = handler(self)
-        if self.fan_controller == "integral":
-            data.pop("fan_controller", None)
-            data.pop("fanController", None)
+        unset = [
+            ("rest_w", "restW", self.rest_w is None),
+            ("chassis_budget_w", "chassisBudgetW", self.chassis_budget_w is None),
+            ("convertible", "convertible", not self.convertible),
+            ("shell_area_mm2", "shellAreaMm2", self.shell_area_mm2 is None),
+            ("gpu_cores", "gpuCores", self.gpu_cores is None),
+            ("sink_min_w", "sinkMinW", self.sink_min_w is None),
+            ("sink_max_w", "sinkMaxW", self.sink_max_w is None),
+            ("charge_curve", "chargeCurve", self.charge_curve is None),
+            ("adapter_id", "adapterId", self.adapter_id is None),
+            ("adapter_placement", "adapterPlacement", self.adapter_placement is None),
+            ("fan_controller", "fanController", self.fan_controller == "integral"),
+            ("panel_w", "panelW", self.panel_w == 0),
+            ("psu_class", "psuClass", self.psu_class is None),
+            ("cpu_pl2_w", "cpuPl2W", self.cpu_pl2_w is None),
+            ("fan_count", "fanCount", self.fan_count is None),
+        ]
+        for name, alias, is_default in unset:
+            if is_default:
+                data.pop(name, None)
+                data.pop(alias, None)
         return data
 
 
@@ -120,6 +195,25 @@ class Environment(CamelModel):
     # Background level of the room, dB(A) (DCI-064). None takes the
     # constants file's room_dba (20, a quiet office at night).
     room_dba: float | None = Field(None, ge=0, le=70)
+    # Dust on the vents and fins (TI-031), as the share of airflow it takes
+    # away at any fan speed. An illustrative dial: nothing here says how long
+    # a machine takes to reach a given figure. Left out of serialization at
+    # 0, so earlier bodies and digests are byte-identical.
+    dust_pct: float = Field(0, ge=0, le=60)
+    # How the machine is being used (DCI-317). None keeps on_lap as the only
+    # posture rule; set, it replaces on_lap. Left out of serialization while
+    # None, so earlier bodies and digests are byte-identical.
+    posture: Posture | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_clean(self, handler):
+        data = handler(self)
+        if not self.dust_pct:
+            data.pop("dust_pct", None)
+            data.pop("dustPct", None)
+        if self.posture is None:
+            data.pop("posture", None)
+        return data
 
 
 EventAction = Literal[
@@ -130,6 +224,8 @@ EventAction = Literal[
     "set-on-lap",       # value: 1/0
     "set-mode",         # mode field
     "set-charger",      # value: watts
+    "clean-filter",     # vents and fins cleaned: dust goes to 0 (TI-031)
+    "set-posture",      # posture field (DCI-317); set-on-lap stays as an alias
 ]
 
 
@@ -139,6 +235,14 @@ class SimEvent(CamelModel):
     value: float | None = None
     mode: PerfMode | None = None
     workload: Workload | None = None
+    posture: Posture | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_posture(self, handler):
+        data = handler(self)
+        if self.posture is None:
+            data.pop("posture", None)
+        return data
 
 
 class Scenario(CamelModel):
@@ -163,7 +267,11 @@ class Validation(CamelModel):
 
 # --- Simulation output ----------------------------------------------------
 
-PlState = Literal["idle", "pl2-boost", "pl1", "skin-limited", "budget-limited"]
+# "adapter-limited" (DCI-212): plugged in, the pack at its reserve, and the
+# silicon cut to what the adapter can carry.
+PlState = Literal[
+    "idle", "pl2-boost", "pl1", "skin-limited", "budget-limited", "adapter-limited",
+]
 
 
 class SimState(CamelModel):
@@ -214,6 +322,65 @@ class SimState(CamelModel):
     system_tokens_per_joule: float  # per system watt — what the battery sees
     active_engine: InferenceEngine | None
     region_temps: dict[str, float]
+    # A built-in panel's watts (DCI-162); part of system_power_w. None, and
+    # absent from the wire, on a machine whose panel is not modeled apart.
+    panel_power_w: float | None = None
+    # Air moved, as a percentage of what the clean fans move at full speed
+    # (TI-031): fan speed times (1 - dust). Present only in a run that starts
+    # with dust, where it parts company with fan_rpm_pct.
+    airflow_pct: float | None = None
+    # Posture runs only (DCI-317): the posture, the silicon budget it leaves,
+    # the material under the person's skin (None when nothing is touched for
+    # long, or the material is not stated) and which limit holds the CPU.
+    posture: str | None = None
+    posture_budget_w: float | None = None
+    touched_material: str | None = None
+    governing_limit: str | None = None
+    # A GPU with a stated core count only (DCI-292): the clock its watts
+    # allow, as a percentage of the clock ceiling, and the render rate, where
+    # 100 is gpu_ref_cores at the ceiling.
+    gpu_clock_pct: float | None = None
+    render_rate_pct: float | None = None
+    # A device with a charging window only (DCI-287): what it takes from the
+    # charger that is plugged in, W. 0 when the charger is under the floor.
+    adapter_available_w: float | None = None
+    # A pack on a shared charge curve only (DCI-305): "cc" below the knee,
+    # "cv" in the taper, "done" at 100 %, "idle" when nothing is charging it.
+    charge_stage: str | None = None
+    # A named power brick only (DCI-282): what it loses as heat, what it
+    # draws at the wall, and its modeled surface temperature.
+    adapter_loss_w: float | None = None
+    adapter_wall_w: float | None = None
+    adapter_surface_c: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent(self, handler):
+        data = handler(self)
+        if self.panel_power_w is None:
+            data.pop("panel_power_w", None)
+            data.pop("panelPowerW", None)
+        if self.airflow_pct is None:
+            data.pop("airflow_pct", None)
+            data.pop("airflowPct", None)
+        if self.posture is None:
+            for k in ("posture", "posture_budget_w", "postureBudgetW",
+                      "touched_material", "touchedMaterial",
+                      "governing_limit", "governingLimit"):
+                data.pop(k, None)
+        if self.gpu_clock_pct is None:
+            for k in ("gpu_clock_pct", "gpuClockPct", "render_rate_pct", "renderRatePct"):
+                data.pop(k, None)
+        if self.adapter_available_w is None:
+            data.pop("adapter_available_w", None)
+            data.pop("adapterAvailableW", None)
+        if self.charge_stage is None:
+            data.pop("charge_stage", None)
+            data.pop("chargeStage", None)
+        if self.adapter_loss_w is None:
+            for k in ("adapter_loss_w", "adapterLossW", "adapter_wall_w", "adapterWallW",
+                      "adapter_surface_c", "adapterSurfaceC"):
+                data.pop(k, None)
+        return data
 
 
 class LogEntry(CamelModel):
@@ -231,6 +398,22 @@ class Summary(CamelModel):
     throttle_seconds: int
     shutdown: bool
     shutdown_reason: str = ""
+    # What the dust cost (TI-031), against the same scenario run with clean
+    # vents, averaged over the last minute before cleaning (or of the run):
+    # how much louder the meter reads, and how many fewer watts reach CPU,
+    # GPU and NPU. None, and absent from the wire, in a run with no dust.
+    extra_noise_db: float | None = None
+    sustained_lost_w: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_clean(self, handler):
+        data = handler(self)
+        for name, alias in (("extra_noise_db", "extraNoiseDb"),
+                            ("sustained_lost_w", "sustainedLostW")):
+            if getattr(self, name) is None:
+                data.pop(name, None)
+                data.pop(alias, None)
+        return data
 
 
 class SimResponse(CamelModel):
@@ -250,7 +433,7 @@ class SimResponse(CamelModel):
 
 RegionKind = Literal[
     "cpu", "gpu", "npu", "memory", "storage", "battery", "cooling",
-    "power", "board", "skin",
+    "power", "board", "skin", "display",
 ]
 
 

@@ -66,8 +66,12 @@ export function InferenceCounters({
         <span>{state ? state.tokensPerSecond : 0}</span>
       </div>
       <div className="stat">
-        <span>machine power</span>
+        <span>power from the supply</span>
         <span>{state ? fmtWatts(state.powerWatts) : "0 W"}</span>
+      </div>
+      <div className="stat">
+        <span>drawn from the wall</span>
+        <span>{state ? fmtWatts(state.wallWatts) : "0 W"}</span>
       </div>
       <div className="stat">
         <span>elapsed (typical)</span>

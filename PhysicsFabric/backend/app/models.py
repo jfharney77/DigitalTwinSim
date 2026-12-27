@@ -18,7 +18,7 @@ from typing import Any, Literal
 
 from pydantic import ConfigDict, Field, model_serializer
 
-from twinkit.models import CamelModel
+from twinkit.models import CamelModel, camel
 
 
 class Constant(CamelModel):
@@ -35,6 +35,10 @@ Product = Literal["e3200", "sn6000", "x800"]
 Pattern = Literal["uniform", "incast", "alltoall", "elephant"]
 
 BufferPolicy = Literal["static", "dynamic"]
+Placement = Literal["packed", "spread"]
+# DCI-393: how a LAG picks its member, against the hash ECMP picked the spine
+# with. See app/polarization.py.
+LagHash = Literal["same", "affine-seed", "other-polynomial", "bit-slice"]
 
 
 def _without(data: Any, absent: dict[str, Any]) -> Any:
@@ -87,6 +91,16 @@ class FabricConfig(CamelModel):
     # left off the wire at their defaults.
     buffer_policy: BufferPolicy = "static"
     buffer_alpha: float | None = Field(None, ge=0.25, le=8)
+    # DCI-393: each leaf reaches each spine over a port-channel of this many
+    # wires (1: a single link, what the twin always modelled). ``uplink_gbps``
+    # is the port-channel's rate, so one wire carries uplink_gbps /
+    # lag_members. ``lag_hash`` is how the leaf picks the wire and
+    # ``spine_lag_hash`` how the spine picks one on the way down, both
+    # against the hash ECMP chose the spine with. All three are left off the
+    # wire at their defaults.
+    lag_members: int = Field(1, ge=1, le=8)
+    lag_hash: LagHash = "other-polynomial"
+    spine_lag_hash: LagHash = "other-polynomial"
     # E3200 campus/PoE world (leaves = access switches).
     poe_aps: int = Field(0, ge=0, le=200)
     poe_cameras: int = Field(0, ge=0, le=200)
@@ -96,7 +110,11 @@ class FabricConfig(CamelModel):
 
     @model_serializer(mode="wrap")
     def _defaults_off_the_wire(self, handler: Any) -> Any:
-        return _without(handler(self), {"buffer_policy": "static", "buffer_alpha": None})
+        return _without(handler(self), {
+            "buffer_policy": "static", "buffer_alpha": None,
+            "lag_members": 1, "lag_hash": "other-polynomial",
+            "spine_lag_hash": "other-polynomial",
+        })
 
 
 class Workload(CamelModel):
@@ -112,6 +130,17 @@ class Workload(CamelModel):
     # remote endpoint). Hashing spreads many small flows evenly and a few
     # large ones badly, so this dial moves the worst link.
     flows_per_endpoint: int | None = Field(None, ge=1, le=1024)
+    # TI-068: one all-to-all job of this many endpoints, and where the
+    # scheduler put it. Read only for the all-to-all pattern on a leaf/spine
+    # fabric; the demand is then the job's endpoints at line rate and
+    # ``demand_gbps`` is ignored. ``placement`` None means packed. Both are
+    # left off the wire while unset.
+    job_endpoints: int | None = Field(None, ge=2, le=1024)
+    placement: Placement | None = None
+
+    @model_serializer(mode="wrap")
+    def _unset_off_the_wire(self, handler: Any) -> Any:
+        return _without(handler(self), {"job_endpoints": None, "placement": None})
 
 
 EventAction = Literal[
@@ -298,6 +327,34 @@ class EcmpState(CamelModel):
     imbalance: float              # what the worst link carries: adaptive or static
     adaptive: bool
     p_no_collision: float
+    # DCI-393: present only when each spine is reached over a LAG
+    # (``lag_members`` > 1). The links of a group are then single wires,
+    # ``links_per_group`` = live spines x members, and the fair count is
+    # taken over all of them, dark ones included.
+    lag_members: int | None = None
+    lag_hash: LagHash | None = None
+    spine_lag_hash: LagHash | None = None
+    polarization_gcd: int | None = None             # d on the uplinks, 1 if none
+    downlink_polarization_gcd: int | None = None
+    wires_used_fraction: float | None = None        # 1 / d: reachable, uplinks
+    downlink_wires_used_fraction: float | None = None
+    effective_links_per_group: int | None = None    # wires a leaf's flows can reach
+    downlink_effective_links_per_group: int | None = None
+    # A bound, not an identity: an XOR seed with an odd factor in gcd(S, m).
+    approximate: bool | None = None
+    # For each live spine, the members that can carry a flow up and down.
+    lit_members: list[list[int]] | None = None
+    downlink_lit_members: list[list[int]] | None = None
+
+    @model_serializer(mode="wrap")
+    def _no_lag_off_the_wire(self, handler: Any) -> Any:
+        return _without(handler(self), {name: None for name in (
+            "lag_members", "lag_hash", "spine_lag_hash", "polarization_gcd",
+            "downlink_polarization_gcd", "wires_used_fraction",
+            "downlink_wires_used_fraction", "effective_links_per_group",
+            "downlink_effective_links_per_group", "approximate", "lit_members",
+            "downlink_lit_members",
+        )})
 
 
 class LinkHealthState(CamelModel):
@@ -343,6 +400,20 @@ class DrainAdvice(CamelModel):
     # The margin at which draining starts to pay at this load, by bisection
     # (linkphy.drain_margin). None when no margin in the modelled range does.
     drain_margin_db: float | None
+
+
+class JobState(CamelModel):
+    """Where the all-to-all job sits and what that puts on the uplinks
+    (TI-068). Offered load, before SHARP, imbalance or any throttling."""
+
+    endpoints: int                  # the job's size, clamped to the fabric
+    placement: Placement
+    send_gbps: float                # each endpoint's send rate: its line rate
+    leaf_endpoints: list[int]       # the job's endpoints on each leaf
+    leaf_uplink_gbps: list[float]   # what each leaf sends up
+    crossing_gbps: float            # the sum: traffic that crosses the spine
+    remote_share_pct: float         # busiest leaf's endpoint: peers elsewhere
+    busiest_uplink_pct: float       # that leaf's load over its live uplinks, balanced
 
 
 class SimState(CamelModel):
@@ -398,6 +469,12 @@ class SimState(CamelModel):
     # past 100%; ``pfc`` on every tick.
     episode: CongestionEpisode | None = None
     pfc: PfcReadout | None = None
+    # TI-068: present while an all-to-all job is placed; off the wire otherwise.
+    job: JobState | None = None
+
+    @model_serializer(mode="wrap")
+    def _no_job_off_the_wire(self, handler: Any) -> Any:
+        return _without(handler(self), {"job": None})
 
 
 class CliffPoint(CamelModel):
@@ -532,3 +609,154 @@ class Explain(CamelModel):
     equation: str
     inputs: list[str]
     explanation: str
+
+
+# --- Lane health: the transmit laser's own readings (DCI-348) --------------
+
+LaneCause = Literal["healthy", "wearing", "rapid", "past_headroom",
+                    "path_loss", "receiver", "unexplained"]
+LaneAction = Literal["none", "watch", "swap_next_window", "clean", "drain_now"]
+BiasState = Literal["flat", "up", "curving", "pinned"]
+TrendState = Literal["flat", "down", "up"]
+
+
+class LaneReading(CamelModel):
+    """One diagnostic sample of one lane, as a module reports it."""
+
+    t_hours: float
+    module_temp_c: float
+    bias_ma: float
+    tx_dbm: float
+    rx_far_dbm: float | None        # the far end's receive power, same lane
+    margin_far_db: float | None     # DCI-033's margin estimate at the far end
+
+
+class LaneFit(CamelModel):
+    t0_eff_k: float = camel("t0EffK")     # fitted thermal coefficient
+    sigma_corr: float                     # scatter of the daily corrected bias, share of start
+    a_rate: float                         # wear law, per (equivalent hour)^m
+    m_exp: float
+    m_fitted: bool                        # False: held at the estimate
+    curvature_z: float                    # latest 28-day curvature statistic
+    headroom_used: float                  # D / h
+    p_ceiling_30d: float = camel("pCeiling30d")
+
+
+class LaneVerdict(CamelModel):
+    cause: LaneCause
+    action: LaneAction
+    evidence: list[str]                   # the numbers that decided it
+    explanation: str                      # leveled
+    days_to_fail: float | None            # to failure (rapid) or to the drain line
+    p_fail_before_window: float | None    # before the next planned window
+    p_fail_before_following: float | None  # before the window after it
+
+
+class LaneTrends(CamelModel):
+    bias: BiasState
+    tx: TrendState
+    rx: TrendState
+    margin: TrendState
+    bias_rise_pct: float                  # corrected bias over the record
+    tx_change_db: float
+    rx_change_db: float
+    margin_change_db: float
+
+
+class LaneHealth(CamelModel):
+    id: str
+    label: str
+    port_temp_c: float
+    age_days: float                       # at the last reading
+    last: LaneReading
+    trends: LaneTrends
+    fit: LaneFit
+    verdict: LaneVerdict
+    bias_trace_pct: list[float]           # daily corrected bias over start, percent
+
+
+class LaneRule(CamelModel):
+    """One row of the localization table. ``*`` matches anything."""
+
+    bias: str
+    tx: str
+    rx: str
+    margin: str
+    cause: LaneCause
+
+
+class WearLawRow(CamelModel):
+    exponent: float
+    basis: str
+    ceiling_multiple_for_1db: float = camel("ceilingMultipleFor1Db")
+    margin_slope_db_per_day: float        # just after a ceiling reached at five years
+    forecast_times_faster: float          # DCI-033's worked forecast against it
+
+
+class AccelerationPoint(CamelModel):
+    temp_c: float
+    factor: float
+
+
+class DetectorRow(CamelModel):
+    window_days: int
+    z: float
+    k: int
+    sigma_pct: float
+    lanes: int
+    caught: int
+    missed: int
+    warning_p10_days: float = camel("warningP10Days")
+    warning_p50_days: float = camel("warningP50Days")
+    warning_p90_days: float = camel("warningP90Days")
+    false_alarms: int
+    false_per_1000_lane_years: float = camel("falsePer1000LaneYears")
+    is_default: bool
+
+
+class FleetRow(CamelModel):
+    age_years: float
+    lanes: int
+    past_ceiling: int
+    reach_next_30d: int = camel("reachNext30d")
+    hot_of_past: int
+    sudden_next_30d: float = camel("suddenNext30d")
+
+
+class SwapRule(CamelModel):
+    job_gpus: int
+    job_minutes_lost: float
+    usd_per_gpu_hour: float
+    job_cost_usd: float
+    emergency_usd: float
+    labour_usd: float
+    module_usd: float
+    life_share: float
+    p_threshold: float
+    window_days: float
+
+
+class LaneHealthReport(CamelModel):
+    """GET /api/lanehealth: seven synthetic lanes, one per cause, read the way
+    an operator would read them; the table that decided each verdict; and the
+    seeded simulations behind the catch rates. Every lane is an exhibit, not a
+    link of the run on screen."""
+
+    module_type: str
+    record_days: int
+    readings_per_day: int
+    reference_temp_c: float
+    headroom: float
+    lanes: list[LaneHealth]
+    rules: list[LaneRule]
+    acceleration: list[AccelerationPoint]
+    wear_laws: list[WearLawRow]
+    detector: list[DetectorRow]
+    fleet: list[FleetRow]
+    swap: SwapRule
+    sudden_failure_per_year: float
+    sudden_note: str                      # leveled
+    forecast_note: str                    # leveled
+    detector_note: str                    # leveled
+    assumptions: list[str]
+    sources: list[str]

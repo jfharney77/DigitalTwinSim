@@ -295,6 +295,41 @@ class AgingSweepRow(CamelModel):
     warm_life_factor: float
 
 
+class AgingPowerStripStep(AgingZoneStep):
+    """One moment of the ``power-strip`` scenario (TI-008)."""
+
+    event: Literal["start", "month", "visible", "visible-shift", "restored"]
+    months: float
+    compensated: bool
+
+
+class AgingCurvePoint(CamelModel):
+    """The HUD zone's deficit at one time, both ways."""
+
+    years: float
+    deficit_compensated: float
+    deficit_uncompensated: float
+
+
+class AgingPowerStrip(CamelModel):
+    """The same picture with the power cut after each session, so that the
+    compensation cycle never runs (TI-008). An upper bound."""
+
+    id: str
+    title: str
+    months_to_visible: float
+    months_to_visible_with_shift: float
+    sooner_ratio: float
+    sooner_ratio_with_shift: float
+    # The smallest ratio over every swept estimate, one at a time.
+    sooner_ratio_min: float
+    visible_deficit: float
+    steps: list[AgingPowerStripStep]
+    curve: list[AgingCurvePoint]
+    summary: str
+    dell_behaviour: str
+
+
 class AgingResponse(CamelModel):
     """``GET /api/aging``: the ``years-of-hud`` scenario and the model's
     tables. Every constant is an estimate."""
@@ -323,3 +358,46 @@ class AgingResponse(CamelModel):
     params: list[AgingParamRow]
     left_out: list[str]
     summary: str
+    power_strip: AgingPowerStrip
+
+
+# --- DCI-259: an office day, light theme against dark -----------------------
+
+
+class OfficePatch(CamelModel):
+    label: str
+    fraction: float
+    nits: float
+
+
+class OfficeDay(CamelModel):
+    theme: str
+    asked_nits: float
+    peak_nits: float
+    limiter_ceiling_nits: float
+    limiter_active: bool
+    average_nits: float
+    emission_watts: float
+    panel_watts: float
+    kwh_per_year: float
+    nit_hours_per_day: float
+    years_to_budget: float
+    patches: list[OfficePatch]
+
+
+class OfficeResponse(CamelModel):
+    title: str
+    page_nits: float
+    page_percent: int
+    hours_per_day: float
+    days_per_year: int
+    electronics_watts: float
+    wear_budget_nit_hours: float
+    light: OfficeDay
+    dark: OfficeDay
+    limited_light: OfficeDay
+    watts_saved: float
+    kwh_saved_per_year: float
+    wear_ratio: float
+    aging_ratio: float
+    assumptions: list[str]

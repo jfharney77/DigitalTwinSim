@@ -163,6 +163,18 @@ export function BuildPanel({
               onChange={(e) => set({ firstOwnerYears: +e.target.value })}
             />
           </Row>
+          <Row label="Outcome drawn">
+            <select
+              value={config.secondLifeOutcome ?? "likely"}
+              onChange={(e) =>
+                set({ secondLifeOutcome: e.target.value as LifecycleConfig["secondLifeOutcome"] })
+              }
+            >
+              <option value="likely">The likelier one</option>
+              <option value="yes">Second life</option>
+              <option value="no">Recycled</option>
+            </select>
+          </Row>
         </>
       )}
 

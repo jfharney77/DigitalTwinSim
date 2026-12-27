@@ -1,0 +1,66 @@
+[
+ {
+  "phase": "off",
+  "itLoadWatts": 0,
+  "liquidWatts": 0,
+  "airWatts": 0,
+  "flowLpm": 0,
+  "riseK": 0.0
+ },
+ {
+  "phase": "fill",
+  "itLoadWatts": 0,
+  "liquidWatts": 0,
+  "airWatts": 0,
+  "flowLpm": 0,
+  "riseK": 0.0
+ },
+ {
+  "phase": "pump",
+  "itLoadWatts": 0,
+  "liquidWatts": 0,
+  "airWatts": 0,
+  "flowLpm": 80,
+  "riseK": 0.0
+ },
+ {
+  "phase": "verify",
+  "itLoadWatts": 0,
+  "liquidWatts": 0,
+  "airWatts": 0,
+  "flowLpm": 80,
+  "riseK": 0.0
+ },
+ {
+  "phase": "airdoor",
+  "itLoadWatts": 0,
+  "liquidWatts": 0,
+  "airWatts": 0,
+  "flowLpm": 80,
+  "riseK": 0.0
+ },
+ {
+  "phase": "load",
+  "itLoadWatts": 60000,
+  "liquidWatts": 55000,
+  "airWatts": 5000,
+  "flowLpm": 90,
+  "riseK": 10.051911387535995
+ },
+ {
+  "phase": "balance",
+  "itLoadWatts": 150000,
+  "liquidWatts": 137000,
+  "airWatts": 13000,
+  "flowLpm": 225,
+  "riseK": 10.051911387535993
+ },
+ {
+  "phase": "steady",
+  "itLoadWatts": 264000,
+  "liquidWatts": 240000,
+  "airWatts": 24000,
+  "flowLpm": 395,
+  "riseK": 10.077359264466464
+ }
+]

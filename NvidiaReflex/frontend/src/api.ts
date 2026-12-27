@@ -3,11 +3,13 @@ import type {
   ScenarioInfo,
   CatalogCategory,
   ClickResponse,
+  LedgerResponse,
   PipelineAnatomy,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
+import { ledgerQuery } from "./ledgerQuery";
 
 const BASE = "/api";
 
@@ -27,7 +29,7 @@ export async function fetchAnatomy(): Promise<PipelineAnatomy> {
 // The trace, or a failure scenario served from the same endpoint. The
 // default scenario sends no parameter, so that request is unchanged.
 export const DEFAULT_SCENARIO = "gpu-bound";
-export const SCENARIO_IDS = [DEFAULT_SCENARIO, "cpu-bound"];
+export const SCENARIO_IDS = [DEFAULT_SCENARIO, "cpu-bound", "jitter", "refresh-ceiling"];
 
 export async function fetchClick(
   scenario: string = DEFAULT_SCENARIO,
@@ -62,5 +64,16 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+// The click's ledger with a monitor's scanout and a mouse's report rate in
+// place of the trace's two constants. The defaults send no parameter.
+export async function fetchLedger(
+  monitor: string,
+  mouseRateHz: number,
+): Promise<LedgerResponse> {
+  const r = await apiFetch(url("/ledger") + ledgerQuery(monitor, mouseRateHz));
+  if (!r.ok) throw new Error(`ledger ${r.status}`);
   return r.json();
 }

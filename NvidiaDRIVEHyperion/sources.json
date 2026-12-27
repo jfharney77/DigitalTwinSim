@@ -1,5 +1,35 @@
 [
  {
+  "url": "https://arxiv.org/abs/1808.00869",
+  "label": "Huang, Zhang and Peng, 2018 (arXiv 1808.00869): mean lane change on a highway 4.3 s",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "'the mean duration of lane change in highway (4.3s) is longer than the duration of lane change in local road (2.0s)' (section III, Duration of Lane Change)",
+   "Used only to say that the hold-cost table's 4 s lane change is brisk; the 4 s itself is this twin's estimate"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/holdcost.py"
+  ]
+ },
+ {
+  "url": "https://arxiv.org/abs/2108.06640",
+  "label": "Li, Yang, Pan and Ma, 2022 (arXiv 2108.06640): passenger cars on German motorways, mean lane change to the left 7.568 s, shortest 3.56 s",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Table II, passenger cars, lane changes to the left: 1,355 samples, mean 7.568 s, median 7.400 s, minimum 3.560 s; to the right: mean 7.785 s",
+   "Used only to say that the hold-cost table's 4 s lane change is brisk; the 4 s itself is this twin's estimate"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/holdcost.py"
+  ]
+ },
+ {
   "url": "https://blogs.nvidia.com/blog/robotaxi-leaders-full-stack-open-platform/",
   "label": "NVIDIA blog, Ali Kani, September 10, 2026: Hyperion 10's redundant compute and sensing design supports fail-operational driving; gives three lidars (verbatim quotes through a summarising fetch)",
   "publisher": "blogs.nvidia.com",
@@ -42,12 +72,14 @@
    "'redundant and diverse functionality ... continue to operate safely when a fault is detected or reconfigure itself to compensate for a fault'",
    "'TÜV SÜD certified the NVIDIA DriveOS 6.0 operating system to be conformant with ISO 26262 ... (ASIL) D standards.'",
    "Orin SoC: ASIL D systematic requirements and ASIL B random fault-management requirements; no such statement for Thor",
-   "Orin up to 254 TOPS; Thor 1,000 INT8 TOPS"
+   "Orin up to 254 TOPS; Thor 1,000 INT8 TOPS",
+   "'NVIDIA's safety architecture guardrails the end-to-end driving model with checks supported by a diverse modular stack' (nothing on how two computers that disagree are arbitrated; re-read December 12, 2026)"
   ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py",
-   "backend/app/doublefault.py"
+   "backend/app/doublefault.py",
+   "backend/app/wrongoutput.py"
   ]
  },
  {
@@ -146,11 +178,13 @@
    "'NVIDIA Hyperion integrates NVIDIA DRIVE AGX compute and diverse sensors in a redundant safety architecture.'",
    "'22,000+' 'Platform safety monitors'",
    "Halos Classical Stack complements AI-based driving",
-   "'ANAB accredited the NVIDIA Halos AI Systems Inspection Lab as an ISO/IEC 17020 Inspection Body.'"
+   "'ANAB accredited the NVIDIA Halos AI Systems Inspection Lab as an ISO/IEC 17020 Inspection Body.'",
+   "Alpamayo 'policy evaluation and safety monitors assessing proposed actions'; 'Halos Classical Stack' complements AI-based driving; no arbitration, guardrail or plausibility check mentioned (summarising fetch, December 12, 2026)"
   ],
   "citedIn": [
    "README.md",
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/wrongoutput.py"
   ]
  },
  {

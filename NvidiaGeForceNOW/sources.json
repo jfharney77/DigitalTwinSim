@@ -106,6 +106,22 @@
   ]
  },
  {
+  "url": "https://www.ietf.org/archive/id/draft-ietf-rmcat-gcc-02.txt",
+  "label": "IETF draft-ietf-rmcat-gcc-02, A Google Congestion Control Algorithm for Real-Time Communication (back off to 0.85 of the measured incoming rate; at most 8% a second on the way up)",
+  "publisher": "ietf.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "initial delay-trend threshold 12.5 ms, adapted; over-use held 10 ms",
+   "back off to beta x measured incoming rate; beta 0.85 recommended, 0.8 to 0.95",
+   "multiplicative increase of at most 8% a second",
+   "says nothing about GeForce NOW; the twin's controller settings are its own choices"
+  ],
+  "citedIn": [
+   "backend/app/ratecontrol.py"
+  ]
+ },
+ {
   "url": "https://www.nvidia.com/en-us/geforce-now/faq/",
   "label": "NVIDIA — GeForce NOW FAQ (100 hours of monthly playtime, 15-hour rollover, tier resolutions, RTX 5080 rigs for most games based on availability, DLSS 5, storage add-on prices, 100 Mbit/s recommended for Cinematic Quality Streaming)",
   "publisher": "nvidia.com",
@@ -122,7 +138,8 @@
    "48 Mbps for 1080p at 360 FPS (differs from the system requirements page's 55)"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/datacap.py"
   ]
  },
  {
@@ -171,6 +188,7 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py",
+   "backend/app/datacap.py",
    "backend/app/scenarios.py"
   ]
  },

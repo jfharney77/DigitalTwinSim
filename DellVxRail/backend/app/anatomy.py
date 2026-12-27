@@ -506,7 +506,76 @@ SIX_HOST_ANATOMY = ANATOMY.model_copy(
     }
 )
 
+# --- The two-node map for the two-node scenarios (TI-072): the first two nodes
+# of the same map, named A and B, and the witness at another site below them.
+_WITNESS_SITE = [
+    ClusterRegion(
+        id="wan-link", kind="fabric", label="WAN link to the witness",
+        x=30, y=37, w=40, h=4.5,
+        description=L(
+            standard=(
+                "The routed connection from the site to wherever the witness "
+                "runs. It carries no virtual machine data, and in a two-node "
+                "cluster it can decide whether virtual machines run."
+            ),
+            novice=(
+                "The long network line from this small site to head office, "
+                "where the third voter lives. None of the data of the virtual "
+                "machines travels over it, yet on a bad day it can decide "
+                "whether they run at all."
+            ),
+            expert=(
+                "Witness traffic path: no VM data, but a quorum dependency."
+            ),
+        ),
+    ),
+    ClusterRegion(
+        id="witness", kind="management", label="Witness · another site",
+        x=26, y=43, w=48, h=8,
+        description=L(
+            standard=(
+                "The witness host: a small appliance, usually a virtual "
+                "machine at a central site, holding a witness component for "
+                "each object. It stores no copy of the data; it casts the "
+                "vote that breaks a tie between the two nodes."
+            ),
+            novice=(
+                "A small program, usually running as a virtual machine at "
+                "head office, that keeps no copy of the data. Its only job is "
+                "to vote, so that when the two servers cannot agree, one side "
+                "has a majority."
+            ),
+            expert=(
+                "Witness host holding witness components: votes, no data."
+            ),
+        ),
+    ),
+]
+
+TWO_NODE_ANATOMY = ANATOMY.model_copy(
+    update={
+        "id": "vxrail-two-node",
+        "name": "VxRail two-node cluster with a remote witness",
+        "form_factor": "2× HCI nodes + redundant switch pair + witness host",
+        "height": 52,
+        "regions": [
+            *[r for r in ANATOMY.regions if r.kind == "fabric"],
+            *[
+                r.model_copy(update={"label": r.label.replace("Node 1", "Node A")})
+                for r in _node(1, 9)
+            ],
+            *[
+                r.model_copy(update={"label": r.label.replace("Node 2", "Node B")})
+                for r in _node(2, 23)
+            ],
+            *_WITNESS_SITE,
+        ],
+    }
+)
+
 ANATOMIES = {
+    "two-node": TWO_NODE_ANATOMY,
+    "two-node-node-first": TWO_NODE_ANATOMY,
     "first-run": ANATOMY,
     "node-add-mismatch": NODE_ADD_ANATOMY,
     # The four-host maintenance traces happen on the first-run map.

@@ -51,8 +51,9 @@ export function DataControls({
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         The data path is a fixed trace computed by the backend; Run only
-        plays it back. Step walks one event at a time — the long real-world
-        stage (the checkpoint burst) dwells on screen longer.
+        plays it back. Step walks one event at a time. Run holds some steps
+        on screen longer, the checkpoint burst longest; that dwell is not
+        their length in seconds.
       </div>
     </div>
   );

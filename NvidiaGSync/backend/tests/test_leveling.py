@@ -33,6 +33,27 @@ def _day() -> FramesResponse:
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+# The blur strip's copy and the blur-cliff scenario (DCI-224).
+from app.blur import blur_model  # noqa: E402
+from app.scenarios import simulate_blur_cliff  # noqa: E402
+
+blur_model()
+simulate_blur_cliff()
+# The overdrive strip's copy (TI-028).
+from app.engine import ALL_FRAMES  # noqa: E402
+from app.overdrive import overdrive_model  # noqa: E402
+
+overdrive_model(ALL_FRAMES)
+# The director-model strip's copy (DCI-313).
+from app.lcresponse import lc_response_model  # noqa: E402
+
+lc_response_model()
+# The per-frame settle strip's copy (DCI-313, second pass).
+import app.lcsettle  # noqa: E402,F401
+# The measured-matrix check's copy (DCI-313).
+from app.lcfit import lc_fit_model  # noqa: E402
+
+lc_fit_model()
 
 
 def test_levels_are_one_to_five():

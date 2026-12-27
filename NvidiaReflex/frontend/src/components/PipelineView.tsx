@@ -109,8 +109,12 @@ export function PipelineView({
   onHover,
   camera: tourCamera,
   regionLook,
+  scanoutCaption,
 }: {
   anatomy: PipelineAnatomy;
+  // Two short lines under the scanout box when a monitor is chosen: its
+  // derived time to mid-screen (ledgerQuery.ts). Null draws the map as before.
+  scanoutCaption?: [string, string] | null;
   active?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
@@ -284,6 +288,27 @@ export function PipelineView({
           </g>
         );
       })}
+      {(() => {
+        const box = scanoutCaption ? anatomy.regions.find((r) => r.id === "scanout") : null;
+        if (!scanoutCaption || !box) return null;
+        const cx = rx(box) + box.w / 2;
+        const y = ry(box) + box.h;
+        return (
+          <g
+            className="scanout-caption"
+            role="img"
+            aria-label={`Scanout to mid-screen on the chosen monitor: ${scanoutCaption[0]}, an estimate.`}
+            opacity={regionLook?.(box.id).opacity ?? 1}
+          >
+            <text x={cx} y={y + 2.1} textAnchor="middle" fill="#c5d1e0" fontSize={1.35}>
+              {scanoutCaption[0]}
+            </text>
+            <text x={cx} y={y + 3.8} textAnchor="middle" fill="#8494aa" fontSize={1.1}>
+              {scanoutCaption[1]}
+            </text>
+          </g>
+        );
+      })()}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         CLICK — the switch closes
       </text>

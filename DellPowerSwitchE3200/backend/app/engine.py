@@ -22,14 +22,177 @@ handed to attached devices, not the switch's own consumption.
 from __future__ import annotations
 
 from .leveling import L
-from .models import BootState
+from .models import BootScenario, BootState, PoeBootState, WifiBootState
+from .poe import LAST_RUN_M, MIX, MIX_AMBIENT_C, mix_share
+from .reload import RELOAD, reload_trace
+from .wifi_edge import boot_share
 
 _FANS = [f"fan-{i}" for i in range(3)]
 
 
-def simulate() -> list[BootState]:
+POE_PLAN = "poe-plan"
+WIFI_EDGE = "wifi-edge"
+
+SCENARIOS = [
+    BootScenario(
+        id=POE_PLAN,
+        title="Where the PoE watts go",
+        summary=(
+            "The same boot, with a stated set of cable runs: how much of the PoE "
+            "power reaches the devices and how much warms the cable."
+        ),
+    ),
+    BootScenario(
+        id=RELOAD,
+        title="A reload on a PoE switch",
+        summary=(
+            "A software reload for an upgrade, assuming the ports lose power: how "
+            "long each phone, camera and access point is gone."
+        ),
+    ),
+    BootScenario(
+        id=WIFI_EDGE,
+        title="What a Wi-Fi 7 access point asks of a port",
+        summary=(
+            "The same boot, and once the switch forwards, an estimate of what one "
+            "dual-radio access point can send and which Multigig speed carries it."
+        ),
+    ),
+]
+
+
+def simulate(scenario: str | None = None) -> list[BootState]:
     """The E3200's journey from AC plug-in to line-rate forwarding, as pure
-    data."""
+    data. ``poe-plan`` keeps every step and adds, once PoE is up, where the
+    PoE watts go. ``reload`` is its own trace: a running switch restarting
+    for an upgrade."""
+    if scenario is None:
+        return _boot()
+    if scenario == RELOAD:
+        return reload_trace(_boot())
+    if scenario == WIFI_EDGE:
+        return _with_wifi(_boot())
+    if scenario != POE_PLAN:
+        raise KeyError(scenario)
+    return _with_cable(_boot())
+
+
+def _with_wifi(trace: list[BootState]) -> list[BootState]:
+    """Every step unchanged; the forwarding steps gain what one generic Wi-Fi 7
+    access point would ask of its port (``app/wifi_edge.py``, all estimates)."""
+    share = boot_share()
+    gbps = f"{share.ap_goodput_mbps / 1000:.1f}"
+    port = f"{share.port_gbe:g}"
+    spare = f"{share.port_headroom_pct:.0f}"
+    k = share.uplink_k_max
+    odds = f"{float(f'{1 / share.uplink_overflow_p:.2g}'):,.0f}"
+    q = f"{share.busy_q:.0%}"
+    note = L(
+        standard=(
+            f"A model estimate, not a Dell figure: one dual-radio Wi-Fi 7 access "
+            f"point with 15 clients a radio in a 12 m cell can send about {gbps} "
+            f"Gb/s. A 2.5 GbE port would cap it; 5 GbE carries it with {spare}% to "
+            f"spare. The four 25 GbE uplinks hold {k} such peaks at once, and with "
+            f"each access point busy {q} of the time the chance that more than {k} "
+            f"of 48 coincide is about 1 in {odds}."
+        ),
+        novice=(
+            f"The switch is now passing traffic, so here is a rough sum for the "
+            f"wireless access points it feeds. One modern access point in a "
+            f"medium-sized room can send about {gbps} gigabits a second when "
+            f"everyone is downloading. A socket set to 2.5 gigabits would hold it "
+            f"back. Set to {port} gigabits, the socket has room left over. The "
+            f"switch's links to the rest of the building can carry {k} access "
+            f"points going flat out together, and it is rare for more than that "
+            f"to be flat out at once. These are estimates from a model, not "
+            f"numbers from Dell."
+        ),
+        plain=(
+            f"An estimate from a model, not from Dell. One Wi-Fi 7 access point "
+            f"serving a 12 m room can send about {gbps} Gb/s. A 2.5 Gb/s port is "
+            f"too slow for that and a {port} Gb/s port has {spare}% spare. The "
+            f"uplinks carry {k} access points at full rate together. If each is "
+            f"busy {q} of the time, the chance that more than {k} of the 48 are "
+            f"busy together is about 1 in {odds}."
+        ),
+        technical=(
+            f"Model estimate, not a Dell figure: dual-radio Wi-Fi 7 AP (160 MHz at 5 GHz, 320 MHz at 6 GHz, "
+            f"2x2 clients, 256-frame A-MPDU, airtime-fair, 15 clients a radio, "
+            f"12 m cell) sustains about {gbps} Gb/s of downlink goodput. 2.5GBASE-T "
+            f"caps it; 5GBASE-T leaves {spare}% headroom. 4 x 25 GbE carry {k} "
+            f"concurrent peaks; at q = {q}, P(more than {k} of 48) is about 1 in "
+            f"{odds}."
+        ),
+        expert=(
+            f"AP goodput ~{gbps} Gb/s (estimate, not Dell's; 12 m, 15+15 clients, W_ba 256, "
+            f"airtime-fair). 2.5G caps, {port}G fits (+{spare}%). Uplink K = {k}; "
+            f"binomial tail at q = {q}: 1 in {odds}."
+        ),
+    )
+    out = []
+    for s in trace:
+        extra = {}
+        if s.phase == "forwarding":
+            extra = {
+                "ap_goodput_mbps": share.ap_goodput_mbps,
+                "ap_port_gbe": share.port_gbe,
+                "ap_port_headroom_pct": share.port_headroom_pct,
+                "uplink_k_max": share.uplink_k_max,
+                "uplink_overflow_p": share.uplink_overflow_p,
+                "wifi_note": note,
+            }
+        out.append(WifiBootState(**s.model_dump(), **extra))
+    return out
+
+
+def _with_cable(trace: list[BootState]) -> list[BootState]:
+    # What PoE adds to the draw at the step it comes up. The later steps move
+    # only the switch's own illustrative draw, so the PoE load is held.
+    up = next(s for s in trace if "poe-system" in s.active_regions and s.phase == "ports")
+    poe_w = up.power_watts - trace[up.step - 1].power_watts
+    share = mix_share(poe_w)
+    runs = len(MIX) + 1
+    longest = max(m for _, m in MIX)
+    pd, cable, core, amb = (
+        round(share.pd_total_w), poe_w - round(share.pd_total_w),
+        f"{share.bundle_core_c:.1f}", f"{MIX_AMBIENT_C:.0f}",
+    )
+    facts = (
+        f"Stated mix: {runs} powered runs of {LAST_RUN_M:.0f} to {longest} m in one "
+        f"bundle, {amb} C ceiling."
+    )
+    note = L(
+        standard=(
+            f"Of the {poe_w} W of PoE, about {pd} W reaches the devices and about "
+            f"{cable} W warms the cable. {facts} Once warm, the bundle's core sits "
+            f"near {core} C (a model estimate)."
+        ),
+        novice=(
+            f"Not all of the {poe_w} watts sent out arrives. About {pd} watts reaches "
+            f"the devices and about {cable} watts becomes heat in the cables on the "
+            f"way. {facts} After a while the middle of that bundle of cables settles "
+            f"near {core} C. That figure is an estimate from a simple model."
+        ),
+        expert=(
+            f"{poe_w} W PoE = {pd} W at PDs + {cable} W I2R. {facts} Core {core} C "
+            f"(steady state, estimate)."
+        ),
+    )
+    out = []
+    for s in trace:
+        extra = {}
+        if s.step >= up.step:
+            extra = {
+                "pd_total_w": share.pd_total_w,
+                "cable_total_w": share.cable_total_w,
+                "bundle_core_c": share.bundle_core_c,
+                "cable_note": note,
+            }
+        out.append(PoeBootState(**s.model_dump(), **extra))
+    return out
+
+
+def _boot() -> list[BootState]:
     return [
         BootState(
             step=0,

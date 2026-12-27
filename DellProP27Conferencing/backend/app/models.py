@@ -216,6 +216,57 @@ class DeskResponse(CamelModel):
     intro: str = ""
 
 
+# The ``?scenario=`` view of the same call: how the laptop reaches the network.
+# The default trace assumes ``wifi-fallback`` and carries none of these fields.
+LaptopNetwork = Literal["wifi-fallback", "wired-only"]
+# "monitor-ethernet": through the monitor's USB network adapter. "none": no
+# network, including an adapter that is back but has no address yet.
+NetworkPath = Literal["monitor-ethernet", "wifi", "none"]
+# "none": no call has started, or it has ended.
+CallState = Literal["active", "reconnecting", "dropped", "none"]
+
+
+class NetworkState(DeskState):
+    """A desk step that also says how the call reaches the network."""
+
+    laptop_network: LaptopNetwork = camel("laptopNetwork")
+    network_path: NetworkPath = camel("networkPath")
+    call_state: CallState = camel("callState")
+    # Why the call is not up, while it is dropped or reconnecting; else empty.
+    call_drop_reason: str = camel("callDropReason", default="")
+
+
+class NetworkRow(CamelModel):
+    """What one setting loses at the switch. Every value but the two sentences
+    is read from that setting's own run."""
+
+    laptop_network: LaptopNetwork = camel("laptopNetwork")
+    label: str
+    network_path_after_switch: NetworkPath = camel("networkPathAfterSwitch")
+    call_state_after_switch: CallState = camel("callStateAfterSwitch")
+    devices_lost: int = camel("devicesLost", ge=0, le=3)
+    call_lost: bool = camel("callLost")
+    what_happens: str = camel("whatHappens")
+
+
+class ScenarioInfo(CamelModel):
+    """One scenario of ``/api/desk``; the two facts come from its own run."""
+
+    id: str
+    title: str
+    summary: str
+    call_survives_switch: bool = camel("callSurvivesSwitch")
+    devices_lost: int = camel("devicesLost", ge=0, le=3)
+
+
+class NetworkDeskResponse(DeskResponse):
+    scenario: str
+    trace: list[NetworkState]
+    comparison: list[NetworkRow]
+    # What a reader can do about it.
+    fix: str = ""
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

@@ -23,6 +23,46 @@
       }
     },
     {
+      "hash": "#step=5",
+      "name": "circuits",
+      "svg": true,
+      "visible": [
+        ".circuit-panel .circuit-bar",
+        ".circuit-table"
+      ],
+      "text": [
+        "What the wall has to deliver",
+        "over by 136 W",
+        "1,576 W"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".circuit-panel",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=map",
+      "name": "load",
+      "svg": true,
+      "visible": [
+        ".load-panel .load-stages",
+        ".load-table tbody tr"
+      ],
+      "text": [
+        "Where the 240-second load comes from",
+        "240.2 s at 2 GB/s",
+        "the loader",
+        "276 of 496 GB, fits",
+        "Longest wait before the first token: the model load, 240 s. The boot is 90 s."
+      ],
+      "play": {
+        "click": "label:has-text('Parallel direct reads') input",
+        "watch": ".load-seconds",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=7",
       "name": "placement",
       "svg": true,

@@ -81,6 +81,8 @@ def test_api_surface_snapshot() -> None:
         # addition (the only snapshot change that spec is allowed to make).
         "/api/atlas",
         "/api/health",
+        # TI-001: which profiles have host link figures, 28 -> 29.
+        "/api/host-links",
         "/api/levels",
         "/api/live/config",
         "/api/live/import",
@@ -96,9 +98,18 @@ def test_api_surface_snapshot() -> None:
         "/api/live/sessions/{session_id}/trace",
         "/api/live/stream",
         "/api/measurements",
+        # DCI-208: the mixture-of-experts layer, its own route.
+        "/api/moe",
+        # DCI-388: the rounded replay and its seeded study, two routes.
+        "/api/numerics",
+        "/api/numerics/study",
         # DCI-118: the droop what-if and the ladder list, 26 -> 28.
         "/api/pdn",
         "/api/pdn/ladders",
+        # The photo comparison every twin carries (twinkit/photo_compare), three routes.
+        "/api/photo-compare",
+        "/api/photo-compare/photo",
+        "/api/photo-compare/run",
         "/api/profiles",
         "/api/profiles/default",
         "/api/simulate",

@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  CapResponse,
   CatalogCategory,
   PlacementResponse,
   NodeAnatomy,
@@ -44,5 +45,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchCap(): Promise<CapResponse> {
+  const r = await apiFetch(url("/cap"));
+  if (!r.ok) throw new Error(`cap ${r.status}`);
   return r.json();
 }

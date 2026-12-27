@@ -55,6 +55,35 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-cyber-recovery-reference-architecture",
+  "label": "Dell PowerProtect Cyber Recovery: Reference Architecture (H18661.4, April 2023): replication link 10 Gb/s preferred, supported up to 25 Gb/s; replication window enforcement",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "For the replication link, 'the fastest link speed possible, preferably 10 Gb/s Ethernet (GbE) is recommended and supported up to 25 Gb/s'",
+   "Feature list: 'Replication window enforcement that stops a sync operation if it runs longer than the replication window'",
+   "'After the initial synchronization is completed and all data is copied to the vault DD series, each subsequent synchronization operation copies only new and changed data segments'",
+   "The connection 'is only enabled when new data must be ingested by the DD series in the Cyber Recovery vault'; the vault DD is disconnected 'most of the time'"
+  ],
+  "citedIn": [
+   "backend/app/replication.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerprotect-data-manager-virtual-machine-backup-and-recovery-1",
+  "label": "Dell white paper: PowerProtect Data Manager virtual machine backup and recovery (Changed Block Tracking)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A non-L0 backup of a CBT-enabled virtual machine reads only the changes since the last backup"
+  ],
+  "citedIn": [
+   "backend/app/encrypted.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/shop/ipovw/power-protect-dd3410",
   "label": "Dell PowerProtect Data Domain DD3410 product page (8 TB to 40 TB usable)",
   "publisher": "dell.com",
@@ -124,11 +153,27 @@
   "url": "https://www.dell.com/support/kbdoc/en-us/000054303/data-domain-how-to-resolve-issues-with-high-space-utilisation-or-a-lack-of-available-capacity-on-data-domain-restorers-ddrs",
   "label": "Dell KB 000054303: how to solve high space consumption on Data Domain",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A full active tier takes no new data, backups may fail and the file system can go read-only"
+  ],
   "citedIn": [
-   "backend/app/cleaning.py"
+   "backend/app/cleaning.py",
+   "backend/app/encrypted.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000064270/",
+  "label": "Dell KB 000064270: poor deduplication and compression ratios, including encrypted data",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Encrypted data deduplicates poorly: a small change rewrites the whole encrypted file; low ratios for precompressed or encrypted data"
+  ],
+  "citedIn": [
+   "backend/app/encrypted.py"
   ]
  },
  {

@@ -4,8 +4,8 @@ Tick = one sim-hour; the timeline scrubber is the UI's centre.
 Scope boundary, restated where the code lives: the incident is an
 abstract corruption process — a start time and a GB/h rate. Nothing
 here models how such an event is caused; everything models whether the
-architecture survives it: which copies stay intact (the vault's
-operational air gap), how soon anyone knows (detection latency and its
+architecture survives it: which copies stay intact (what the vault's
+operational air gap already holds, and what its syncs carry in), how soon anyone knows (detection latency and its
 false-alarm price), how fast someone acts (business hours vs 24/7), and
 how long recovery takes (RTO = decision + data ÷ throughput, doubled by
 a corrupt first restore).
@@ -172,6 +172,11 @@ def simulate_with_plan(
     outage_h = 0.0
     peak_blast_gb = 0.0
     repo_loss_logged = False
+    # A detector that has fired stops the sync until recovery; after it,
+    # the sync takes only copies made since (a modelling choice).
+    sync_suspended = False
+    suspended_logged = False
+    resume_after_h = -1
     # Fort Zero.
     compromised = False
     compromise_start = -1
@@ -218,9 +223,18 @@ def simulate_with_plan(
                     # loud incident at least dates itself, so the operator
                     # picks a pre-incident copy. A quiet one leaves only
                     # the newest copy — which may be silently corrupt.
-                    newest = repo_copies[-1] if repo_copies else None
+                    # The newest copy a blind operator would pull: the
+                    # vault's, if it holds any, because the repository is
+                    # the side production could reach.
+                    held_copies = vault_copies or repo_copies
+                    newest = held_copies[-1] if held_copies else None
+                    newest_name = (
+                        "the newest vault copy" if vault_copies
+                        else "the newest backup"
+                    )
                     vault_ok = [c for c in vault_copies if c[1]]
                     any_ok = vault_ok or [c for c in repo_copies if c[1]]
+                    blind = False
                     if detection_on and detected:
                         restore_from_clean = True
                         source = "the identified last-clean point"
@@ -229,10 +243,12 @@ def simulate_with_plan(
                         source = "a pre-incident copy (the onset was obvious)"
                     elif newest is not None and not newest[1]:
                         restore_from_clean = False
-                        source = "the newest backup (unverified)"
+                        source = f"{newest_name} (unverified)"
+                        blind = True
                     else:
                         restore_from_clean = True
-                        source = "the newest backup"
+                        source = newest_name
+                        blind = True
                     if not any_ok:
                         restoring = False
                         restore_failed = True
@@ -240,8 +256,15 @@ def simulate_with_plan(
                             t_h=t, severity="critical",
                             message=(
                                 "No backup exists intact to restore from — "
-                                "every retained copy sat in the repository, "
-                                "and the repository was reachable"
+                                + (
+                                    "the repository was reachable, and the "
+                                    "vault's syncs carried corrupt copies in "
+                                    "until the clean ones aged out"
+                                    if cfg.vault and vault_copies else
+                                    "every retained copy sat in the "
+                                    "repository, and the repository was "
+                                    "reachable"
+                                )
                             ),
                         ))
                     else:
@@ -255,7 +278,8 @@ def simulate_with_plan(
                                 s.id: move_start_h + s.back_at_h
                                 for s in schedule(jobs, cfg.restore_gbps, cfg.restore_order)
                             }
-                        held = "the vault" if vault_ok else "the repository"
+                        in_vault = vault_copies if blind else vault_ok
+                        held = "the vault" if in_vault else "the repository"
                         clean_ts = [ts for ts, ok in repo_copies if ok] + \
                             [ts for ts, ok in vault_copies if ok]
                         rpo_realised = float(t - max(clean_ts))
@@ -310,26 +334,20 @@ def simulate_with_plan(
                         f"with it ({len(repo_copies)} backups taken so far, of "
                         f"the {cfg.retention_copies} the policy keeps). "
                         + (
-                            f"The vault is not reachable: {held_vault} copies "
-                            "stay intact behind the closed gap, one sync "
-                            "cycle behind the repository"
+                            f"Production cannot reach the vault: the "
+                            f"{held_vault} intact copies already in it stay "
+                            "intact. The gap does not inspect what it takes "
+                            "in, so each later sync carries the newest "
+                            "repository copy, clean or not, unless detection "
+                            "suspends it"
                             if cfg.vault else
                             "There is no vault, so no copy is out of reach"
                         )
                     ),
                 ))
             repo_copies = [(ts, False) for ts, _ in repo_copies]
-        # Vault sync: the gap opens briefly on schedule; copies inside are
-        # locked immutable and unreachable between windows.
-        if cfg.vault and t > 0 and t % cfg.vault_sync_every_h == 0:
-            candidates = [c for c in repo_copies if c[1]]
-            if candidates:
-                vault_copies.append(candidates[-1])
-                if len(vault_copies) > cfg.retention_copies:
-                    vault_copies.pop(0)
-            last_vault_sync = t
-
         # --- Detection ------------------------------------------------------
+        # Read before the sync, so the hour that fires is already suspended.
         score = min(100.0, 100.0 * corrupted_tb / max(cfg.estate_tb * 0.2, 0.01))
         if detection_on and incident_active and not detected:
             latency_needed = C("detect_threshold_base_h") / cfg.sensitivity
@@ -345,6 +363,34 @@ def simulate_with_plan(
                         "onset — last clean recovery point identified"
                     ),
                 ))
+
+        # --- Vault sync -----------------------------------------------------
+        # The gap opens briefly on schedule and takes the newest repository
+        # copy, clean or not: isolating a copy does not inspect it. Copies
+        # inside are locked and unreachable between windows. Suspending the
+        # sync once the detector fires is this model's assumption.
+        sync_suspended = cfg.vault and detection_on and detected and not recovered
+        if sync_suspended and not suspended_logged:
+            suspended_logged = True
+            log.append(LogEntry(
+                t_h=t, severity="warning",
+                message=(
+                    "Vault sync suspended: the detector has flagged the data, "
+                    "so nothing more is copied in until recovery (a modelling "
+                    "choice of this simulator)"
+                ),
+            ))
+        vault_copied = False
+        if cfg.vault and not sync_suspended and t > 0 \
+                and t % cfg.vault_sync_every_h == 0:
+            newest_vaulted = vault_copies[-1][0] if vault_copies else -1
+            if repo_copies and repo_copies[-1][0] > max(newest_vaulted, resume_after_h):
+                vault_copies.append(repo_copies[-1])
+                vault_copied = True
+                if len(vault_copies) > cfg.retention_copies:
+                    vault_copies.pop(0)
+            last_vault_sync = t
+
         # False alarms accrue with sensitivity (the ROC price).
         if detection_on and t > 0 and t % 720 == 0:
             month_alarms = int(
@@ -424,6 +470,8 @@ def simulate_with_plan(
                 if restore_from_clean:
                     recovered = True
                     restoring = False
+                    if detected:
+                        resume_after_h = t
                     rto_actual = t - restore_started
                     clean_tb = cfg.estate_tb
                     corrupted_tb = 0.0
@@ -528,6 +576,7 @@ def simulate_with_plan(
         vault_shelf = [CopyMark(age_h=t - ts, intact=ok) for ts, ok in vault_copies]
         # Hours until the gap next opens: 0 in the sync hour itself, which
         # is the hour the "gap" load below reads 100.
+        sync_suspended = cfg.vault and detection_on and detected and not recovered
         next_sync_in_h = (
             (cfg.vault_sync_every_h - t % cfg.vault_sync_every_h)
             % cfg.vault_sync_every_h
@@ -569,6 +618,8 @@ def simulate_with_plan(
             repo_shelf=repo_shelf,
             vault_shelf=vault_shelf,
             next_sync_in_h=next_sync_in_h,
+            sync_suspended=sync_suspended,
+            vault_copied=vault_copied,
             retention_copies=cfg.retention_copies,
             corruption_score=round(score, 1),
             detected=detected,

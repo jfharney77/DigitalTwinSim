@@ -635,3 +635,127 @@ select:hover {
   padding-left: 16px;
   margin: 4px 0 0;
 }
+
+/* TI-013: supply output against what a wall circuit carries */
+.circuit-ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.circuit-gauge {
+  margin-bottom: 8px;
+}
+.circuit-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.circuit-gauge.over .circuit-verdict,
+.circuit-table td.over {
+  font-weight: 700;
+}
+.circuit-bar {
+  position: relative;
+  height: 12px;
+  border: 1px solid var(--dell-border);
+  margin: 2px 0;
+}
+.circuit-bar span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.circuit-machine {
+  left: 0;
+  background: var(--dell-blue);
+}
+.circuit-gauge.over .circuit-machine {
+  background: var(--dell-error);
+}
+.circuit-other {
+  background: var(--dell-disabled);
+}
+.circuit-bar .circuit-limit {
+  width: 2px;
+  margin-left: -1px;
+  top: -3px;
+  bottom: -3px;
+  background: var(--txt);
+}
+.circuit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.circuit-table th,
+.circuit-table td {
+  text-align: left;
+  font-weight: 400;
+  padding: 3px 4px 3px 0;
+  vertical-align: top;
+}
+.circuit-table thead th {
+  color: var(--txt-dim);
+}
+
+/* DCI-279: where the 240-second load comes from */
+.load-ctl {
+  border: 0;
+  padding: 0;
+  margin: 0 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+}
+.load-ctl legend {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.load-drop {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.load-over,
+.load-table td.over {
+  font-weight: 700;
+  color: var(--dell-error);
+}
+.load-stages {
+  margin: 8px 0 4px;
+}
+.load-stage {
+  display: grid;
+  grid-template-columns: 9em 1fr 3.5em;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.load-stage.longest {
+  font-weight: 700;
+}
+.load-stage-track {
+  display: block;
+  height: 8px;
+  border: 1px solid var(--dell-border);
+}
+.load-stage-bar {
+  display: block;
+  height: 100%;
+  background: var(--dell-disabled);
+}
+.load-stage-bar.is-load {
+  background: var(--dell-blue);
+}
+.load-stage-s {
+  text-align: right;
+}
+.load-table td:first-of-type {
+  white-space: nowrap;
+}

@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchBringUp, fetchTour } from "./api";
+import { fetchAnatomy, fetchBringUp, fetchScenarios, fetchTour } from "./api";
+import { BranchBars, BranchPanel } from "./components/BranchPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { RackView } from "./components/RackView";
+import { dwellProgress as dwellProgressOf } from "./coolantPaint";
 import { BringUpControls } from "./components/BringUpControls";
 import { BringUpCounters } from "./components/BringUpCounters";
 import { LevelControl } from "./components/LevelControl";
+import { FlowLossContext, FlowLossHeadline, useFlowLoss } from "./components/FlowLossPanel";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -14,15 +17,18 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { Arithmetic, RackAnatomy, RackState, } from "./types";
+import type { Arithmetic, RackAnatomy, RackState, Scenario } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "bringup" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "bringup" | "branches" | "anatomy" | "components" | "usecases" | "tour";
+
+const HEALTHY = "healthy";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
+  if (h.startsWith("#branches")) return "branches";
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
@@ -32,6 +38,7 @@ function pageFromHash(): Page {
 
 const PAGE_HASH: Record<Page, string> = {
   bringup: "",
+  branches: "branches",
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
@@ -44,16 +51,24 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// #step=N and #phase=<name> start playback at a chosen step, and
+// #scenario=<id> picks the trace; they compose with "&". All of them fall
+// through pageFromHash() and land on the default page.
+function hashPart(key: "scenario" | "step" | "phase"): string | null {
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const [k, v] = part.split("=");
+    if (k === key && /^[a-z0-9_-]+$/i.test(v ?? "")) return v;
+  }
+  return null;
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const step = hashPart("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = hashPart("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -69,7 +84,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(branches|anatomy|components|usecases|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -89,15 +104,27 @@ export function App() {
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
+  // Which trace is playing. The hash is the source of truth; the picker only
+  // rewrites it.
+  const [scenario, setScenario] = useState(() => hashPart("scenario") ?? HEALTHY);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
   const level = useLevel();
+  const flowLoss = useFlowLoss(scenario === "flow-lost");
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
+  // How far through the current state's dwell playback is, 0..1. It is 1
+  // whenever nobody is dwelling (stepped by hand, paused, a tour's cursor), so
+  // the map then draws the step's end state.
+  const dwellTotal = useRef(0);
+  const [dwellProgress, setDwellProgress] = useState(1);
   // Apply the #step=/#phase= deep-link only on the first load — a
   // reading-level refetch must not yank the cursor back.
   const hashApplied = useRef(false);
   const speedRef = useRef(speed);
   speedRef.current = speed;
+  const cursorRef = useRef(0);
   const traceRef = useRef<RackState[]>([]);
   traceRef.current = trace;
 
@@ -106,14 +133,18 @@ export function App() {
       clearInterval(timer.current);
       timer.current = null;
     }
+    dwell.current = 0;
+    dwellTotal.current = 0;
+    setDwellProgress(1);
     setRunning(false);
   }, []);
 
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchBringUp()])
-      .then(([an, po]) => {
+    Promise.all([fetchAnatomy(), fetchBringUp(scenario), fetchScenarios()])
+      .then(([an, po, sc]) => {
+        setScenarios(sc);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -125,8 +156,16 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => {
+        // A scenario id the backend does not know (a mistyped deep link).
+        if (scenario !== HEALTHY && String(e).includes("404")) {
+          setNotice(`There is no scenario called "${scenario}". Showing the healthy bring-up.`);
+          setScenario(HEALTHY);
+          return;
+        }
+        setError(String(e));
+      });
+  }, [level, scenario]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -139,6 +178,7 @@ export function App() {
   }, [level, tourWanted]);
 
   const state = trace[cursor] ?? null;
+  cursorRef.current = cursor;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -146,11 +186,14 @@ export function App() {
     setCursor((c) => (c >= trace.length - 1 ? 0 : c));
     setRunning(true);
     dwell.current = 0;
+    dwellTotal.current = 0;
+    setDwellProgress(1);
     const tick = () => {
       // Linger on long stages (the flood and purge) so their real-world cost
       // is visible.
       if (dwell.current > 1) {
         dwell.current -= 1;
+        setDwellProgress(dwellProgressOf(dwellTotal.current, dwell.current));
         return;
       }
       setCursor((c) => {
@@ -160,8 +203,16 @@ export function App() {
           return trace.length - 1;
         }
         dwell.current = Math.min(trace[next]?.cycleCost ?? 1, MAX_DWELL);
+        dwellTotal.current = dwell.current;
         return next;
       });
+      // The state just arrived at: its first tick of the dwell. Read the
+      // total from the trace here, not from the updater above, which React
+      // may run later.
+      const arrived = Math.min(cursorRef.current + 1, trace.length - 1);
+      const total = Math.min(trace[arrived]?.cycleCost ?? 1, MAX_DWELL);
+      setDwellProgress(arrived >= trace.length - 1 ? 1 : dwellProgressOf(total, total));
+      cursorRef.current = arrived;
     };
     const ms = Math.max(40, 600 / speedRef.current);
     timer.current = window.setInterval(tick, ms);
@@ -183,6 +234,17 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const wanted = hashPart("scenario") ?? HEALTHY;
+      if (wanted !== scenario) {
+        // A new trace: start from the top (or the step the hash names) once
+        // it has been fetched.
+        stop();
+        setNotice(null);
+        setCursor(0);
+        hashApplied.current = false;
+        setScenario(wanted);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -191,7 +253,15 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [stop]);
+  }, [scenario, stop]);
+
+  // The tour is written against the healthy trace.
+  useEffect(() => {
+    if (page === "tour" && scenario !== HEALTHY) {
+      stop();
+      setScenario(HEALTHY);
+    }
+  }, [page, scenario, stop]);
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -214,6 +284,12 @@ export function App() {
             onClick={() => setPage("bringup")}
           >
             Bring-up
+          </button>
+          <button
+            className={page === "branches" ? "active" : ""}
+            onClick={() => setPage("branches")}
+          >
+            One starved switch
           </button>
           <button
             className={page === "anatomy" ? "active" : ""}
@@ -249,6 +325,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "branches" && <BranchPanel />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
@@ -328,9 +405,44 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
+              {notice && <div className="mini an-error">{notice}</div>}
+              {scenarios.length > 1 && (
+                <div className="scenario-picker">
+                  <div className="btnrow">
+                    {scenarios.map((s) => (
+                      <button
+                        key={s.id}
+                        className={s.id === scenario ? "primary" : ""}
+                        aria-pressed={s.id === scenario}
+                        onClick={() => {
+                          window.location.hash = s.id === HEALTHY ? "" : `scenario=${s.id}`;
+                        }}
+                      >
+                        {s.name}
+                      </button>
+                    ))}
+                  </div>
+                  <p>{scenarios.find((s) => s.id === scenario)?.summary}</p>
+                </div>
+              )}
+              {scenario === "flow-lost" && <FlowLossHeadline {...flowLoss} />}
               {anatomy && (
                 <RackView
                   anatomy={anatomy}
+                  stopped={state?.secondsSinceFlowLost != null}
+                  coolant={
+                    state
+                      ? {
+                          phase: state.phase,
+                          riseC: state.coolantRiseC,
+                          branchRiseC: state.branchRiseC,
+                          liquidWatts: state.liquidWatts,
+                          flowLpm: state.flowLpm,
+                          flooded: state.switchesFlooded,
+                          dwellProgress,
+                        }
+                      : undefined
+                  }
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
@@ -352,6 +464,15 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {state?.branchFlowLpm && state.branchRiseC && (
+                <BranchBars
+                  flows={state.branchFlowLpm}
+                  rises={state.branchRiseC}
+                  rackFlowLpm={state.flowLpm}
+                  mixedRiseC={state.coolantRiseC}
+                />
+              )}
+              {scenario === "flow-lost" && <FlowLossContext data={flowLoss.data} />}
               <TraceHeroCounters
                 specs={viz?.heroCounters}
                 trace={trace}
@@ -368,8 +489,17 @@ export function App() {
               />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step. The
-                first four steps are plumbing: the pipes turn blue and red
-                when coolant is moving, and the busbar stays dark. Only
+                first four steps are plumbing: the pipes turn blue when
+                coolant is moving, and the busbar stays dark. While the fill
+                step plays, the blue front climbs the supply manifold and
+                enters the switches from the bottom up; that order is this
+                page's illustration, since neither NVIDIA nor Dell publishes
+                a fill sequence. Once the switches draw power, the line
+                across each switch and the return manifold are coloured by
+                the step's coolant rise, and the bar on the right marks it
+                on a scale of 0 to 12 K. The rise is this page's estimate
+                from NVIDIA's flow and watts and a 30% propylene glycol
+                property table. Only
                 after flow is verified does the bar across the top go live,
                 and the cages at the bottom left, the links, light last.
                 Watch two rows of the telemetry: heat to air and fans in

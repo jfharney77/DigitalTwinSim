@@ -39,6 +39,64 @@
       }
     },
     {
+      "hash": "#pattern=ring",
+      "name": "pattern-ring",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pattern-caption",
+        ".arrowhead"
+      ],
+      "text": [
+        "8 of 28 links",
+        "76.8 of 537.6 GB/s each way"
+      ],
+      "play": {
+        "click": "button:text-is('Seven directed rings')",
+        "watch": ".pattern-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#pattern=split-4-4",
+      "name": "split-4-4",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".split-caption",
+        ".split-table"
+      ],
+      "text": [
+        "12 of 28 links carry a job, 16 idle",
+        "460.8 GB/s"
+      ],
+      "play": {
+        "click": "button:text-is('2+2+2+2')",
+        "watch": ".split-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#alltoall",
+      "name": "alltoall",
+      "svg": true,
+      "visible": [
+        ".a2a-grid",
+        ".a2a-result",
+        ".a2a-slowest"
+      ],
+      "text": [
+        "Mixture-of-experts traffic on the mesh",
+        "7.32 ms",
+        "hypothetical switch"
+      ],
+      "play": {
+        "click": "button:text-is('Hot expert')",
+        "watch": ".a2a-result",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=7",
       "name": "step-7",
       "svg": true,
@@ -55,7 +113,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "PowerEdge XE9785L · 8-GPU AMD Instinct node",
+        "PowerEdge XE9785L \u00b7 8-GPU AMD Instinct node",
         "Sources"
       ]
     },

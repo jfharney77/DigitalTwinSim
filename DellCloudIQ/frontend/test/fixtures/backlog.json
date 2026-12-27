@@ -1,0 +1,306 @@
+{
+ "pointsPerInterval": 5200,
+ "healthy": [
+  {
+   "step": 0,
+   "phase": "idle",
+   "dataPoints": 0,
+   "elapsedSeconds": 0,
+   "failedRegions": [],
+   "scoreState": "fresh",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  },
+  {
+   "step": 1,
+   "phase": "collect",
+   "dataPoints": 5200,
+   "elapsedSeconds": 5,
+   "failedRegions": [],
+   "scoreState": "fresh",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  },
+  {
+   "step": 2,
+   "phase": "transmit",
+   "dataPoints": 5200,
+   "elapsedSeconds": 8,
+   "failedRegions": [],
+   "scoreState": "fresh",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  },
+  {
+   "step": 3,
+   "phase": "ingest",
+   "dataPoints": 48000,
+   "elapsedSeconds": 20,
+   "failedRegions": [],
+   "scoreState": "fresh",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  },
+  {
+   "step": 4,
+   "phase": "analyze",
+   "dataPoints": 48000,
+   "elapsedSeconds": 80,
+   "failedRegions": [],
+   "scoreState": "fresh",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  },
+  {
+   "step": 5,
+   "phase": "detect",
+   "dataPoints": 48000,
+   "elapsedSeconds": 95,
+   "failedRegions": [],
+   "scoreState": "fresh",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  },
+  {
+   "step": 6,
+   "phase": "surface",
+   "dataPoints": 48000,
+   "elapsedSeconds": 105,
+   "failedRegions": [],
+   "scoreState": "fresh",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  },
+  {
+   "step": 7,
+   "phase": "assist",
+   "dataPoints": 48000,
+   "elapsedSeconds": 118,
+   "failedRegions": [],
+   "scoreState": "fresh",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  },
+  {
+   "step": 8,
+   "phase": "notify",
+   "dataPoints": 96000,
+   "elapsedSeconds": 3728,
+   "failedRegions": [],
+   "scoreState": "fresh",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  }
+ ],
+ "scenario": [
+  {
+   "step": 0,
+   "phase": "register",
+   "dataPoints": 0,
+   "elapsedSeconds": 0,
+   "failedRegions": [],
+   "scoreState": "no-data",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  },
+  {
+   "step": 1,
+   "phase": "handshake",
+   "dataPoints": 0,
+   "elapsedSeconds": 60,
+   "failedRegions": [],
+   "scoreState": "no-data",
+   "minutesWithoutData": 1,
+   "backlogPoints": 0
+  },
+  {
+   "step": 2,
+   "phase": "collect",
+   "dataPoints": 0,
+   "elapsedSeconds": 300,
+   "failedRegions": [],
+   "scoreState": "no-data",
+   "minutesWithoutData": 5,
+   "backlogPoints": 5200
+  },
+  {
+   "step": 3,
+   "phase": "blocked",
+   "dataPoints": 0,
+   "elapsedSeconds": 310,
+   "failedRegions": [
+    "gateway"
+   ],
+   "scoreState": "no-data",
+   "minutesWithoutData": 5,
+   "backlogPoints": 5200
+  },
+  {
+   "step": 4,
+   "phase": "starved",
+   "dataPoints": 0,
+   "elapsedSeconds": 900,
+   "failedRegions": [
+    "gateway",
+    "ingest"
+   ],
+   "scoreState": "no-data",
+   "minutesWithoutData": 15,
+   "backlogPoints": 15600
+  },
+  {
+   "step": 5,
+   "phase": "stale",
+   "dataPoints": 0,
+   "elapsedSeconds": 7200,
+   "failedRegions": [
+    "gateway",
+    "ingest"
+   ],
+   "scoreState": "no-data",
+   "minutesWithoutData": 120,
+   "backlogPoints": 124800
+  },
+  {
+   "step": 6,
+   "phase": "repair",
+   "dataPoints": 0,
+   "elapsedSeconds": 9000,
+   "failedRegions": [],
+   "scoreState": "no-data",
+   "minutesWithoutData": 150,
+   "backlogPoints": 156000
+  },
+  {
+   "step": 7,
+   "phase": "backfill",
+   "dataPoints": 161200,
+   "elapsedSeconds": 9300,
+   "failedRegions": [],
+   "scoreState": "no-data",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  },
+  {
+   "step": 8,
+   "phase": "analyze",
+   "dataPoints": 161200,
+   "elapsedSeconds": 9400,
+   "failedRegions": [],
+   "scoreState": "no-data",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  },
+  {
+   "step": 9,
+   "phase": "resume",
+   "dataPoints": 161200,
+   "elapsedSeconds": 9500,
+   "failedRegions": [],
+   "scoreState": "fresh",
+   "minutesWithoutData": 0,
+   "backlogPoints": 0
+  }
+ ],
+ "regions": [
+  {
+   "id": "src-storage",
+   "kind": "source",
+   "label": "Storage",
+   "x": 1.0,
+   "y": 2.0,
+   "w": 15.0,
+   "h": 12.0
+  },
+  {
+   "id": "src-compute",
+   "kind": "source",
+   "label": "Servers & HCI",
+   "x": 1.0,
+   "y": 15.0,
+   "w": 15.0,
+   "h": 12.0
+  },
+  {
+   "id": "src-network",
+   "kind": "source",
+   "label": "Networking",
+   "x": 1.0,
+   "y": 28.0,
+   "w": 15.0,
+   "h": 12.0
+  },
+  {
+   "id": "src-dataprot",
+   "kind": "source",
+   "label": "Data protection",
+   "x": 1.0,
+   "y": 41.0,
+   "w": 15.0,
+   "h": 15.0
+  },
+  {
+   "id": "gateway",
+   "kind": "gateway",
+   "label": "Secure Connect Gateway",
+   "x": 20.0,
+   "y": 16.0,
+   "w": 13.0,
+   "h": 26.0
+  },
+  {
+   "id": "ingest",
+   "kind": "ingest",
+   "label": "Cloud ingest & data lake",
+   "x": 37.0,
+   "y": 16.0,
+   "w": 13.0,
+   "h": 26.0
+  },
+  {
+   "id": "analytics",
+   "kind": "analytics",
+   "label": "ML analytics engine",
+   "x": 54.0,
+   "y": 2.0,
+   "w": 16.0,
+   "h": 30.0
+  },
+  {
+   "id": "security",
+   "kind": "security",
+   "label": "Cybersecurity engine",
+   "x": 54.0,
+   "y": 34.0,
+   "w": 16.0,
+   "h": 22.0
+  },
+  {
+   "id": "insight",
+   "kind": "insight",
+   "label": "Insights \u00b7 web & mobile app",
+   "x": 74.0,
+   "y": 2.0,
+   "w": 15.0,
+   "h": 30.0
+  },
+  {
+   "id": "assistant",
+   "kind": "assistant",
+   "label": "AIOps Assistant (GenAI)",
+   "x": 74.0,
+   "y": 34.0,
+   "w": 15.0,
+   "h": 22.0
+  },
+  {
+   "id": "action",
+   "kind": "action",
+   "label": "Notify & integrate",
+   "x": 92.0,
+   "y": 16.0,
+   "w": 7.0,
+   "h": 26.0
+  }
+ ]
+}

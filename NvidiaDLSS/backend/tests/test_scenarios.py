@@ -208,7 +208,8 @@ def test_the_multiplier_is_the_smallest_that_fills_the_panel():
 def test_the_scenario_is_listed_and_served():
     client = TestClient(api)
     listed = client.get("/api/scenarios").json()
-    assert [s["id"] for s in listed] == [DEFAULT_SCENARIO_ID, SCENARIO_ID]
+    # The third entry is the fixed-share what-if (tests/test_fixed_share.py).
+    assert [s["id"] for s in listed] == [DEFAULT_SCENARIO_ID, SCENARIO_ID, "fixed-share"]
     assert listed == [s.model_dump(by_alias=True) for s in SCENARIOS]
     body = client.get(f"/api/pixels?scenario={SCENARIO_ID}").json()
     assert [s["phase"] for s in body["trace"]] == PHASE_ORDER

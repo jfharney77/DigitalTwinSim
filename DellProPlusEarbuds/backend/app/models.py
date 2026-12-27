@@ -251,3 +251,156 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# The battery planner (``app/battery.py``). Separate from the trace: no field
+# above carries a charge.
+
+BlockKind = Literal["media", "call", "idle", "case"]
+
+
+class BatteryBlockResult(CamelModel):
+    kind: BlockKind
+    hours: float
+    charge_after: float = camel("chargeAfter", ge=0, le=1)
+
+
+class BatteryStop(CamelModel):
+    """The first block in which the earbuds stop."""
+
+    index: int
+    kind: BlockKind
+    hours_into_block: float = camel("hoursIntoBlock", ge=0)
+
+
+class BatteryPreset(CamelModel):
+    id: str
+    label: str
+    media_h: float = camel("mediaH", ge=0)
+    call_h: float = camel("callH", ge=0)
+    charge_used: float = camel("chargeUsed", ge=0)
+
+
+class BatteryResponse(CamelModel):
+    media_h: float = camel("mediaH", ge=0)
+    call_h: float = camel("callH", ge=0)
+    media_rated_h: float = camel("mediaRatedH")
+    call_rated_h: float = camel("callRatedH")
+    music_hours_per_call_hour: float = camel("musicHoursPerCallHour")
+    quick_charge_minutes: float = camel("quickChargeMinutes")
+    quick_charge_media_h: float = camel("quickChargeMediaH")
+    # Shares of one full earbud charge.
+    media_share: float = camel("mediaShare", ge=0)
+    call_share: float = camel("callShare", ge=0)
+    charge_used: float = camel("chargeUsed", ge=0)
+    charge_left: float = camel("chargeLeft", ge=0, le=1)
+    overflow: float = Field(ge=0)
+    fits: bool
+    blocks: list[BatteryBlockResult]
+    stop: BatteryStop | None = None
+    quick_charges_needed: int = camel("quickChargesNeeded", ge=0)
+    presets: list[BatteryPreset]
+    title: str
+    intro: str
+    assumption: str
+    anc_note: str = camel("ancNote")
+    case_note: str = camel("caseNote")
+    fits_text: str = camel("fitsText")
+    does_not_fit_text: str = camel("doesNotFitText")
+
+
+# Why the audio cuts out (``app/radio.py``). Separate from the trace: no field
+# above carries a distance or a signal level.
+
+MotionId = Literal["walking", "turning", "sitting"]
+
+
+class RadioFigure(CamelModel):
+    """One input to the link budget, with its source beside it."""
+
+    id: str
+    label: str
+    value: float
+    unit: str
+    source: str
+    basis: str
+    url: str | None = None
+
+
+class RadioMotion(CamelModel):
+    id: MotionId
+    label: str
+    speed: float  # m/s
+    doppler_hz: float = camel("dopplerHz", gt=0)
+    coherence_ms: float = camel("coherenceMs", gt=0)
+    source: str
+
+
+class RadioBuffer(CamelModel):
+    ms: int
+    label: str
+    basis: str
+    source: str
+    url: str | None = None
+
+
+class RadioCase(CamelModel):
+    """One motion, buffer and number of channels, over every margin."""
+
+    motion: MotionId
+    buffer_ms: int = camel("bufferMs")
+    looks: int
+    #: Dropouts per minute at each of ``marginsDb``.
+    per_min: list[float] = camel("perMin")
+    #: How many of those columns were counted; the rest are carried on.
+    counted: int
+    needed_db: float = camel("neededDb", ge=0)
+    #: True when dropouts are rare at every margin down to 0 dB.
+    at_floor: bool = camel("atFloor")
+    range_m: float = camel("rangeM", gt=0)
+
+
+class RadioNow(CamelModel):
+    """The link at the asked-for distance."""
+
+    motion: MotionId
+    buffer_ms: float = camel("bufferMs")
+    distance_m: float = camel("distanceM")
+    body_db: float = camel("bodyDb")
+    looks: int
+    margin_db: float = camel("marginDb")
+    share_faded: float = camel("shareFaded", ge=0, le=1)
+    fades_per_min: float = camel("fadesPerMin", ge=0)
+    mean_fade_ms: float = camel("meanFadeMs", ge=0)
+    #: None below 0 dB, where the mean signal itself is too weak.
+    dropouts_per_min: float | None = camel("dropoutsPerMin", default=None)
+    counted: bool
+    #: The same rate if fade lengths were exponential, for comparison only.
+    approx_per_min: float = camel("approxPerMin", ge=0)
+    needed_db: float = camel("neededDb", ge=0)
+    range_m: float = camel("rangeM", gt=0)
+
+
+class RadioResponse(CamelModel):
+    title: str
+    intro: str
+    how: list[str]
+    now: RadioNow
+    #: Margin at 1 m with no body loss; margin falls by 10n per tenfold distance.
+    margin_at_one_metre_db: float = camel("marginAtOneMetreDb")
+    frequency_hz: float = camel("frequencyHz")
+    target_per_min: float = camel("targetPerMin")
+    budget: list[RadioFigure]
+    motions: list[RadioMotion]
+    buffers: list[RadioBuffer]
+    looks: list[int]
+    margins_db: list[float] = camel("marginsDb")
+    cases: list[RadioCase]
+    strip_steps_per_cycle: int = camel("stripStepsPerCycle")
+    strip_one_look: list[float] = camel("stripOneLook")
+    strip_best_of_four: list[float] = camel("stripBestOfFour")
+    strip_note: str = camel("stripNote")
+    hopping_note: str = camel("hoppingNote")
+    multipoint_note: str = camel("multipointNote")
+    clear_view_note: str = camel("clearViewNote")
+    estimate_note: str = camel("estimateNote")

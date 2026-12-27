@@ -8,6 +8,7 @@ rolls a die.
 from __future__ import annotations
 
 import copy
+from dataclasses import replace
 from typing import Any, Callable
 
 from . import constants as K
@@ -185,10 +186,35 @@ def run_loop(chain: Chain) -> CoupledTrace:
 
 # --- C3 ----------------------------------------------------------------------------
 
+def _lose_a_node(chain: Chain, healthy: EngineRun, loss: dict) -> EngineRun:
+    """The storage run with one node gone from ``loss["at_h"]`` on (TI-033)."""
+    at_h = int(loss["at_h"])
+    scenario = c3.reduced_scenario(dump(healthy.scenario), loss)
+    reduced = run_engine("PhysicsStorage", scenario)
+    trace = c3.splice(healthy.trace, reduced.trace, at_h)
+    ratios = [s.iops_delivered_k / s.iops_demand_k for s in trace if s.iops_demand_k > 0]
+    summary = healthy.summary.model_copy(update={
+        "peak_latency_ms": max(s.latency_ms for s in trace),
+        "steady_latency_ms": trace[-1].latency_ms,
+        "min_delivered_ratio": round(min(ratios, default=1.0), 3),
+        "hours_saturated": sum(1 for s in trace if s.saturated),
+    })
+    entry = healthy.log[0].model_copy(update={
+        "t_h": at_h, "severity": "warning",
+        "message": f"One {loss.get('pool', 'lightning')} node out of the pool (set by the chain)",
+    }) if healthy.log else None
+    log = sorted(healthy.log + ([entry] if entry else []), key=lambda e: e.t_h)
+    return replace(healthy, trace=trace, summary=summary, log=log)
+
+
 def run_c3(chain: Chain) -> CoupledTrace:
     link = _link(chain, "c3")
     storage = run_engine("PhysicsStorage", chain.scenarios.get("PhysicsStorage"))
     base = chain.scenarios.get("PhysicsCompute") or {}
+    loss = link.params.get("node_loss")
+    healthy_trace, config_note = storage.trace, {}
+    if loss:
+        storage = _lose_a_node(chain, storage, loss)
     scn, injected, points, notes = c3.adapt(storage.trace, base, dict(link.params))
     compute = run_engine("PhysicsCompute", scn)
     from .loader import load_engine as _le
@@ -207,6 +233,27 @@ def run_c3(chain: Chain) -> CoupledTrace:
             note=f"at feed {starved['feedPct']}%: tokens ×{tok:.2f}, DC power ×{pwr:.2f} "
                  "(PhysicsCompute stall_power_fraction)",
         ))
+    pool_note = ("PhysicsStorage's exascale pool view reads the configured node count, so a node loss "
+                 "does not move its GPU-idle gauge; demand surges and checkpoint bursts do.")
+    if loss:
+        # Totalled over every operating point, including any past the 12 windows.
+        everywhere = c3.operating_points(storage.trace)
+        lossy = c3.weigh(everywhere, gpus, gpu_pct)
+        unbroken = c3.weigh(c3.operating_points(healthy_trace), gpus, gpu_pct)
+        c3.weigh(points, gpus, gpu_pct)
+        seams.append(c3.check_run_total(lossy, storage.trace, gpus, gpu_pct))
+        config_note = {"gpuHours": {
+            "withFailure": lossy, "withoutFailure": unbroken,
+            "lost": round(lossy - unbroken, 3), "storageHours": len(storage.trace),
+            "failedAtH": int(loss["at_h"]), "pool": loss.get("pool", "lightning"),
+        }}
+        pool_note = (
+            f"One {loss.get('pool', 'lightning')} node leaves the pool at hour {int(loss['at_h'])} "
+            "and does not come back. PhysicsStorage's own fail-node event does not move its "
+            "exascale pool view, so the adapter runs the same scenario with one node fewer and "
+            "takes those hours. No rebuild traffic is modelled. Which pool the node was in is a "
+            "modelling choice, and whether a real file system loses a node's whole share of read "
+            "bandwidth depends on its redundancy; this is not a statement about Dell's system.")
     by_feed = {p["feedPct"]: p for p in points}
     fed_store = c3.feed_series(storage.trace)
     fed_compute = [by_feed.get(int(round(f)), {}).get("computeFedPct") for f in fed_store]
@@ -235,13 +282,12 @@ def run_c3(chain: Chain) -> CoupledTrace:
         chain_id=chain.id, title=chain.title, time_unit="h",
         stages=[stage_of(storage, "PhysicsStorage", "Exascale rack"),
                 stage_of(compute, "PhysicsCompute", "GPU system, one window per operating point",
-                         injected, {"operatingPoints": points})],
+                         injected, {"operatingPoints": points, **config_note})],
         seams=seams, timeline=timeline, charts=charts,
         notes=notes + [
             f"{len(storage.trace)} storage hours reduce to {len(points)} distinct operating "
             "point(s); the compute run visits each once.",
-            "PhysicsStorage's exascale pool view reads the configured node count, so a node loss "
-            "does not move its GPU-idle gauge; demand surges and checkpoint bursts do.",
+            pool_note,
         ],
         estimated_constants=_estimated(("PhysicsCompute", "stall_power_fraction"),
                                        ("PhysicsStorage", "checkpoint_period_h")),

@@ -6,7 +6,9 @@ many data servers at once, saturating the GPUs, checkpointing, and tiering
 cold data to object. Same purity rule as every other twin in this repo: no
 FastAPI, no IO, no timers — the frontend owns the playback clock, and each
 ``DataState`` is plain data the renderer consumes. ``cycle_cost`` marks the
-long stages (the checkpoint burst) so the UI dwells on them.
+stages the UI dwells on; it is screen time, not seconds. Wall-clock time is
+``elapsed_seconds``, and the checkpoint's share of it is computed from the
+state's size and the write rate, never typed in.
 
 The one idea this twin exists to teach: **the metadata server is not in the
 data path.** Every block-storage twin in this repo (PowerStore, PowerMax)
@@ -27,6 +29,8 @@ mental model over measured numbers (project scope guardrail).
 
 from __future__ import annotations
 
+import math
+
 from .leveling import L
 from .models import DataState
 
@@ -40,12 +44,38 @@ MEDIA = [f"media-{d}" for d in DATA_SERVERS]
 BULK_PHASES = {"stripe", "feed", "checkpoint", "tier", "steady"}
 
 
+# The checkpoint, as data. 12 TB is an illustrative estimate: 10^12
+# parameters at 12 bytes each (a 4-byte weight plus two 4-byte optimizer
+# moments). Other precisions and optimizers give other sizes.
+CHECKPOINT_TB = 12.0
+# 4.5 TB/s. An estimate for a rack's write rate: Dell publishes a read figure
+# for the Lightning File System and no write figure that we found.
+CHECKPOINT_WRITE_GBPS = 36_000
+# 0.5 TB/s: the same state through a much narrower path, for comparison only.
+# A single-controller style figure, not any product.
+CHECKPOINT_COMPARE_GBPS = 4_000
+# Illustrative allowance to quiesce the job and commit the new files. Gathering
+# state from the GPUs is not modelled and often takes longer than the write.
+CHECKPOINT_COMMIT_SECONDS = 2
+# When the burst starts, and how long the tiering stage after it lasts.
+CHECKPOINT_START_SECONDS = 90
+TIER_SECONDS = 150
+
+
+def checkpoint_write_seconds() -> int:
+    """Terabytes over the write rate, rounded up to whole seconds."""
+    exact = CHECKPOINT_TB * 8 * 1000 / CHECKPOINT_WRITE_GBPS
+    return math.ceil(round(exact, 9))
+
+
 def _servers() -> list[str]:
     return [f"data-{d}" for d in DATA_SERVERS]
 
 
 def simulate() -> list[DataState]:
     """The job's data journey, from mount to steady-state training loop."""
+    checkpoint_seconds = checkpoint_write_seconds() + CHECKPOINT_COMMIT_SECONDS
+    tier_start = CHECKPOINT_START_SECONDS + checkpoint_seconds
     return [
         DataState(
             step=0,
@@ -343,7 +373,7 @@ def simulate() -> list[DataState]:
             label="Checkpoint burst — new files, written across the same servers",
             description=L(
                 novice=(
-                    "The long stage. Every so often the training job must save its "
+                    "Every so often the training job must save its "
                     "own state, and for a very large model that state is terabytes "
                     "— landing all at once, across the same spread-out arrangement, "
                     "from every compute rack at the same instant. Saving state is "
@@ -353,10 +383,15 @@ def simulate() -> list[DataState]:
                     "new files, so the job first asks the metadata server for "
                     "their maps. That is a few tiny messages, too brief to draw "
                     "here, and none of the saved data passes through it: the "
-                    "terabytes go straight to the storage servers, as the reads did."
+                    "terabytes go straight to the storage servers, as the reads did. "
+                    "The pause is short, seconds and not minutes, because all the "
+                    "servers take a share of the writing at the same time. That "
+                    "time is the writing alone, plus a little to stop and confirm. "
+                    "Collecting the state from the processors can take longer, "
+                    "and this model leaves it out."
                 ),
                 plain=(
-                    "The long stage. Every so often the training job must save "
+                    "Every so often the training job must save "
                     "itself: a trillion-parameter model's state is terabytes, and "
                     "it lands all at once across the same striped layout, in "
                     "parallel, from every GPU rack simultaneously. Checkpointing is "
@@ -366,10 +401,13 @@ def simulate() -> list[DataState]:
                     "writes new files, so the client first gets their layouts from "
                     "the metadata server: a few small messages, too brief to draw "
                     "here, carrying none of the checkpoint. The bulk write goes "
-                    "straight to the data servers, as the reads did."
+                    "straight to the data servers, as the reads did. The pause "
+                    "lasts only seconds because the write fans out across all of "
+                    "them. That counts the storage write and a short commit, not "
+                    "the time to collect state from the GPUs."
                 ),
                 standard=(
-                    "The long stage. Every so often the training job must save "
+                    "Every so often the training job must save "
                     "itself: a trillion-parameter model's state is terabytes, "
                     "and it lands all at once across the same striped layout, "
                     "in parallel, from every GPU rack at the same instant. "
@@ -382,10 +420,14 @@ def simulate() -> list[DataState]:
                     "gets their layouts from the metadata server and commits "
                     "them afterwards: a few small messages, too brief to draw "
                     "here, carrying none of the checkpoint's bytes. The bulk "
-                    "write bypasses the metadata server exactly as the reads do."
+                    "write bypasses the metadata server exactly as the reads do. "
+                    "The pause is seconds rather than minutes because the write "
+                    "fans out to every data server at once. It is the storage "
+                    "write alone, plus a short commit: gathering state from the "
+                    "GPUs often takes longer and is not modelled."
                 ),
                 technical=(
-                    "Max-dwell stage. Checkpoint writes a trillion-parameter "
+                    "Longest screen dwell, short in seconds. Checkpoint writes a trillion-parameter "
                     "model's state — terabytes — across the same striped layout, in "
                     "parallel, from every rack simultaneously. Pure overhead while "
                     "it runs and the bound on failure-recoverable work; checkpoint "
@@ -393,20 +435,27 @@ def simulate() -> list[DataState]:
                     "files mean real MDS traffic — CREATE/OPEN, a read-write "
                     "LAYOUTGET, then LAYOUTCOMMIT — but those are control messages "
                     "too small to draw at this scale; zero bulk bytes cross the "
-                    "MDS, which is the claim the dark metadata block makes."
+                    "MDS, which is the claim the dark metadata block makes. The "
+                    "clock counts the storage write plus a commit allowance; "
+                    "GPU-side state gathering is excluded."
                 ),
                 expert=(
-                    "Max dwell: checkpoint burst, terabytes across the striped "
-                    "layout from all racks at once. Pure overhead; bounds redo on "
+                    "Checkpoint burst, terabytes across the striped "
+                    "layout from all racks at once; seconds, by fan-out. Storage "
+                    "write and commit only. Pure overhead; bounds redo on "
                     "failure. CREATE, rw LAYOUTGET and LAYOUTCOMMIT hit the MDS "
                     "but are not drawn: control only, zero bulk bytes."
                 ),
             ),
             active_regions=["clients", "fabric"] + _servers() + MEDIA,
-            throughput_gbps=36000,
+            throughput_gbps=CHECKPOINT_WRITE_GBPS,
             data_servers_streaming=4,
             layout_held=True,
-            elapsed_seconds=90,
+            elapsed_seconds=CHECKPOINT_START_SECONDS,
+            checkpoint_tb=CHECKPOINT_TB,
+            checkpoint_seconds=checkpoint_seconds,
+            checkpoint_compare_gbps=CHECKPOINT_COMPARE_GBPS,
+            # Screen dwell only; the longest in the trace, not the most seconds.
             cycle_cost=5,
         ),
         DataState(
@@ -459,7 +508,7 @@ def simulate() -> list[DataState]:
             throughput_gbps=8000,
             data_servers_streaming=4,
             layout_held=True,
-            elapsed_seconds=150,
+            elapsed_seconds=tier_start,
             cycle_cost=2,
         ),
         DataState(
@@ -513,6 +562,6 @@ def simulate() -> list[DataState]:
             throughput_gbps=48000,
             data_servers_streaming=4,
             layout_held=True,
-            elapsed_seconds=300,
+            elapsed_seconds=tier_start + TIER_SECONDS,
         ),
     ]

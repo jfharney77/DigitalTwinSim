@@ -116,6 +116,70 @@ command hold, before its commands are accepted, channel B faults too.
   maker's brake controller, the deceleration and the distances are this
   twin's illustration, and the UI says so.
 
+## When it goes wrong: `silent-wrong-answer`
+
+`GET /api/drive?scenario=silent-wrong-answer[&rule=self-check|plausibility|third-voter]`
+(UI: `#scenario=silent-wrong-answer&rule=...`), a third pure trace in
+`backend/app/wrongoutput.py`. Channel A keeps sending well-formed wrong
+steering commands with its heartbeat good. Two voters can see that they
+disagree and cannot say which is wrong. `rule` omitted (or `none`) means no
+arbitration; an unknown rule, or a rule on another scenario, is a 404.
+
+| Rule | Decides at | Furthest from the path | Cannot catch |
+|---|---|---|---|
+| none | never; both dropped at 200 ms | 1,290 mm, out of the lane | never locates the fault |
+| self-check | 80 ms | 20 mm | a fault that takes the monitor with it |
+| third voter (a ghost, not a named part) | 150 ms | 57 mm | an error two of three share |
+| plausibility (250 mm envelope) | 500 ms | 540 mm | errors inside the envelope |
+
+- Drift while the wrong command is obeyed is a t^2 / 2 (2 m/s^2): it would use
+  the 800 mm beside a 1.9 m car in a 3.5 m lane at 894 ms.
+- The furthest point is more than the drift at the decision, because the car
+  still carries sideways speed: a t^2 if a computer steers back at the same
+  2 m/s^2, and much more for a brake controller that cannot see the road.
+- Both hero counters stay 0: a good computer is aboard on every step.
+- Every time, distance, width and acceleration is an estimate. NVIDIA's safety
+  report mentions "checks supported by a diverse modular stack" and publishes
+  no way of deciding between two computers. The twin compares designs; it does
+  not claim Hyperion cannot do this. A constant wrong acceleration is the
+  simplest error shape; a real fault may be intermittent.
+
+## What the command hold costs (DCI-354)
+
+`GET /api/holdcost` (pure, `backend/app/holdcost.py`; derivations in
+`spec_hold_cost.md`) prices the trace's 120 ms hold in four manoeuvres. The
+data-path page shows the table under the trace on the `fault` and `handover`
+steps of the default drive (`#phase=fault`). The trace does not change: its
+fault is on a straight road, which is the first row.
+
+| Doing at the fault | The hold keeps | After 120 ms | After 200 ms (the budget) |
+|---|---|---|---|
+| Cruising straight | straight-ahead steering | 0 mm sideways | 0 mm |
+| Entering a motorway bend (clothoid, A = 250 m) | straight-ahead steering while the road's curvature grows | 0.072 mm sideways | 0.333 mm |
+| Middle of a lane change (3.5 m in 4 s) | that instant's steering while the plan's jerk peaks at 2.16 m/s^3 | 0.622 mm sideways | 2.879 mm |
+| Car ahead starts to brake | the cruise request | 3.0 m of gap, 0.12 s of a 2 s headway (6%) | 5.0 m, 0.20 s (10%) |
+
+- Sideways error is j t^3 / 6, with j the lateral jerk the plan wanted
+  (v^3 / A^2 on a clothoid, (2 pi)^2 W / T^3 at a sine lane change's peak). It
+  grows with the cube of the hold, so the worst steering case at the full
+  budget is 0.36% of the 800 mm beside the car.
+- Lost gap is v t for any braking the car can match: it grows with the hold
+  itself, and it is the trace's own 3.0 m (`gap_millimetres(90, 120)`). The
+  hold is paid for in headway, not in lane position.
+- Tests (`tests/test_hold_cost.py`) check each formula against a calculation
+  that does not use it: the clothoid walked by its definition, the lane
+  change's planned path, and two cars stepped in time at 2, 4 and 8 m/s^2.
+- **All of it is estimated.** The speed, the hold and the budget are the
+  trace's illustrative figures. The clothoid parameter and the 2 s gap were
+  not read from any source. The 4 s lane change is brisk on purpose: measured
+  means are 4.3 s on a highway (Huang, Zhang and Peng, 2018,
+  https://arxiv.org/abs/1808.00869) and 7.568 s for passenger cars moving left
+  on German motorways (Li, Yang, Pan and Ma, 2022,
+  https://arxiv.org/abs/2108.06640), both read as PDF text on December 18,
+  2026. NVIDIA publishes no hold, no handover time and no arbitration. The
+  hold is ideal: real steering drifts, brakes may ramp to a safe state, and a
+  car that cannot match the lead's braking loses more than v t.
+
 ## Where research changed the brief
 
 - **"Fail-operational" is NVIDIA's word after all (corrected November 2026).** The first build said no NVIDIA page used it. The verification pass found it in NVIDIA's September 10, 2026 blog post, and found "minimal-risk condition" and "fallback strategy" in the NVIDIA Autonomous Vehicles Safety Report. The copy now says so. "Minimal-risk manoeuvre" (the stop itself) is still the regulators' term; NVIDIA's is "minimal risk condition".

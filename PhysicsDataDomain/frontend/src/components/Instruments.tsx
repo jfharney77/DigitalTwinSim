@@ -42,6 +42,10 @@ function substituted(id: string, s: SimState): string {
     }
     case "backup-window":
       return `${s.backupWindowHours.toFixed(2)} h = ${s.todaysLogicalTb.toFixed(0)} TB ÷ min(${ceiling(s.diskCeilingGbps)}, ${ceiling(s.writeCeilingGbps)}, ${s.cpuCeilingGbps.toFixed(1)}) GB/s`;
+    case "restore-time":
+      return s.restoreDiskGbps === null
+        ? "no backup to restore yet"
+        : `${s.restoreHours.toFixed(2)} h = ${s.todaysLogicalTb.toFixed(0)} TB ÷ min(disks ${s.restoreDiskGbps.toFixed(1)}, DD Boost ${s.cpuCeilingGbps.toFixed(1)}) GB/s; one container read returns ${s.restoreMbPerRead.toFixed(1)} MB of the backup`;
     default:
       return "";
   }
@@ -161,6 +165,15 @@ export function Instruments({
         <span>{s ? `${s.backupWindowHours.toFixed(2)} h` : "—"}</span>
       </div>
       <Info id="backup-window" />
+      <div className="stat restore-stat">
+        <span>restore all of tonight's backup (modelled)</span>
+        <span>
+          {s && s.restoreHours > 0
+            ? `${s.restoreHours.toFixed(2)} h at ${s.restoreGbps.toFixed(2)} GB/s`
+            : "—"}
+        </span>
+      </div>
+      <Info id="restore-time" />
       <div className="stat">
         <span>cleaning reclaimed today</span>
         <span>{s ? `${s.gcReclaimedTb.toFixed(2)} TB` : "—"}</span>

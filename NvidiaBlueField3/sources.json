@@ -15,6 +15,35 @@
   ]
  },
  {
+  "url": "https://docs.nvidia.com/doca/sdk/virtual-switch-on-bluefield.pdf",
+  "label": "Virtual Switch on BlueField (NVIDIA DOCA documentation, PDF)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "PDF text extracted locally. Connection tracking offload: 'only established connections can be offloaded. TCP should have already finished the handshake, UDP should have gotten the reply.'"
+  ],
+  "citedIn": [
+   "backend/app/slowpath.py"
+  ]
+ },
+ {
+  "url": "https://fast.dpdk.org/doc/perf/DPDK_25_11_Intel_crypto_performance_report.pdf",
+  "label": "DPDK v25.11 Intel Cryptodev Performance Report (Intel DPDK Validation team, test date March 2026)",
+  "publisher": "fast.dpdk.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "PDF text extracted locally. Test Case 3, Cryptodev AESNI-MB PMD, 1C1T, Intel IPsec-mb v2.0.1, Xeon Platinum 8468H (Sapphire Rapids)",
+   "AES-GCM-128, Gbps by buffer size: 64 B 13.65; 1500 B 73.26; IMIX 39.02 (command line: --buffer-sz 64,590,1514 --imix 28,16,4)",
+   "A crypto-perf throughput test: buffers are encrypted in memory, no packet I/O"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/datapath.py"
+  ]
+ },
+ {
   "url": "https://github.com/NVIDIA/product-security/tree/main/2026/5815",
   "label": "The same bulletin as NVIDIA publishes it on GitHub (NVIDIA/product-security, 2026/5815)",
   "publisher": "github.com",
@@ -28,6 +57,21 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://network.nvidia.com/files/doc-2020/sb-asap2.pdf",
+  "label": "ASAP2 solution brief, Rev 2.1 (Mellanox, 2019)",
+  "publisher": "network.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "PDF text extracted locally. Verbatim: 'Mellanox supports accelerated virtual switching in server NIC hardware through the ASAP2 feature in ConnectX-5 NICs along with BlueField SmartNICs'",
+   "Verbatim: 'about 18 mpps with 60,000 flows performing VXLAN encap/decap. These performance results are three to ten times higher than DPDK-accelerated OVS.' No core count is given for the software side"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/datapath.py"
   ]
  },
  {
@@ -118,10 +162,12 @@
   "dateAccessed": "2026-11-27",
   "supports": [
    "Raw HTML read. Dated April 12, 2021",
-   "Verbatim: 'One BlueField-3 DPU delivers the equivalent data center services of up to 300 CPU cores, freeing up valuable CPU cycles to run business-critical applications.'"
+   "Verbatim: 'One BlueField-3 DPU delivers the equivalent data center services of up to 300 CPU cores, freeing up valuable CPU cycles to run business-critical applications.'",
+   "Re-read 2026-12-17 (raw HTML): the sentence is unchanged; the release states no traffic, list of services or processor for the figure"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/datapath.py"
   ]
  },
  {
@@ -137,6 +183,22 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://people.redhat.com/~rjarry/posts/conntrack-benchmarking/",
+  "label": "OvS DPDK Conntrack Benchmarking (Robin Jarry, Red Hat, 28 September 2022)",
+  "publisher": "people.redhat.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Raw HTML read, tags stripped locally. Test bed: Intel Xeon Gold 5118 at 2.30 GHz, Intel X710, TRex traffic generator",
+   "1 CPU, 1 queue per port, OVS 3.0.0, long-lived connections: 1.8M pkt/s with the conntrack flows, 4.2M pkt/s with action=normal (2.17.2: 1.4M and 4.7M)",
+   "No overlay encapsulation in any run. Verbatim: 'The actual numbers that I measured should be taken with a grain of salt.'"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/datapath.py"
   ]
  },
  {

@@ -10,8 +10,8 @@ from twinkit.viz import HeroCounterSpec, TimelineSpec, Viz
 HERO_COUNTERS = [
     HeroCounterSpec(
         field="wattsDrawnAboveSensedLimit",
-        label="drawn above the sensed limit",
-        meaning="the card drew more than the cable's sense pins said it could carry",
+        label="sustained watts above the sensed limit",
+        meaning="averaged over a second, the card drew more than the cable's sense pins said it could carry",
         unit="W",
     ),
 ]
@@ -28,7 +28,7 @@ FAILURE_VIZ = Viz(
     hero_counters=[
         HeroCounterSpec(
             field="wattsDrawnAboveSensedLimit",
-            label="drawn above the sensed limit",
+            label="sustained watts above the sensed limit",
             meaning="the card drew through a plug whose sense pins said no power",
             unit="W",
             counterfactual_field="ignoredAboveLimitWatts",
@@ -36,4 +36,20 @@ FAILURE_VIZ = Viz(
         ),
     ],
     timeline=TimelineSpec(longest_reason="the boot that does not happen"),
+)
+
+# The supply scenarios: the sustained counter beside the same step read as an
+# instant, which is the number the supply has to deliver.
+PSU_VIZ = Viz(
+    hero_counters=[
+        HeroCounterSpec(
+            field="wattsDrawnAboveSensedLimit",
+            label="sustained watts above the sensed limit",
+            meaning="averaged over a second, the connector carried more than the limit",
+            unit="W",
+            counterfactual_field="instantWattsAboveLimit",
+            counterfactual_label="read at the instant of the peak",
+        ),
+    ],
+    timeline=TimelineSpec(longest_reason="one millisecond, held on screen so it can be read"),
 )

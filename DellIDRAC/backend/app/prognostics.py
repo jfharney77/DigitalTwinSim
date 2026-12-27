@@ -34,6 +34,8 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from twinkit import air, eightyplus
+
 
 class Constant(NamedTuple):
     value: float
@@ -49,7 +51,7 @@ CONSTANTS: dict[str, Constant] = {
     "fan_pmax_w": Constant(15, "W per fan at 100% duty", f"{_R760T} (fan_pmax_std_w, an estimate there)"),
     "fan_cfm": Constant(22, "CFM per fan at 100% duty", f"{_R760T} (fan_cfm_std, an estimate there)"),
     "air_cp": Constant(1005, "J/(kg K)", f"{_R760T} (air_cp, physical constant)"),
-    "air_density": Constant(1.2, "kg/m3", f"{_R760T} (air_density_sl, sea level, about 20 C)"),
+    "air_density": Constant(air.CONSTANT_DENSITY, "kg/m3", f"{_R760T} (air_density_sl, sea level, about 20 C)"),
     "cfm_to_m3s": Constant(0.000472, "(m3/s)/CFM", f"{_R760T} (cfm_to_m3s, unit conversion)"),
     "psu_trip_fraction": Constant(1.05, "x one supply's rating", f"{_R760T} (psu_overcurrent_trip_fraction, an estimate there)"),
     "psu_trip_seconds": Constant(30, "s", f"{_R760T} (psu_overcurrent_trip_seconds, an estimate there)"),
@@ -154,15 +156,17 @@ def C(name: str) -> float:
     return CONSTANTS[name].value
 
 
-#: Copied from DellPowerEdgeR760Thermal/backend/app/constants.py
-#: (``PSU_EFFICIENCY_CURVE``): 80 PLUS Titanium minimums, an estimate there.
-PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = [
-    (0.0, 0.85),
-    (0.10, 0.90),
-    (0.20, 0.94),
-    (0.50, 0.96),
-    (1.00, 0.91),
-]
+#: The same curve as DellPowerEdgeR760Thermal/backend/app/constants.py
+#: (``PSU_EFFICIENCY_CURVE``): 80 PLUS Titanium minimums for a 230 V redundant
+#: supply, read from twinkit's table (DCI-275), and that twin's estimate at
+#: zero load. The same five points as when they were copied by hand.
+PSU_SUPPLY = eightyplus.SupplyCurve(
+    grade="titanium", input="230v-redundant",
+    light_load=((0.0, 0.85),),
+    light_load_source="estimate, as DellPowerEdgeR760Thermal: nothing is certified below 10 % load",
+    light_load_estimated=True,
+)
+PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = eightyplus.points(PSU_SUPPLY)
 
 N_DAYS = 60
 DEFAULT_SEED = 2026

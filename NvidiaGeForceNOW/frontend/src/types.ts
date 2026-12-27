@@ -259,3 +259,146 @@ export interface JitterResponse {
   trace: StreamState[];
   arithmetic: Arithmetic;
 }
+
+// GET /api/datacap (TI-073): the month's data by stream rung against a cap.
+export interface DataCapRung {
+  id: string;
+  label: string;
+  width: number;
+  height: number;
+  fps: number;
+  bitrateMbps: number;
+  gbPerHour: number;
+  monthGb: number;
+  totalGb: number;
+  hoursToCap: number;
+  fitsCap: boolean;
+  requiredMbps: number | null;
+  requiredGbPerHour: number | null;
+  requiredMonthGb: number | null;
+}
+
+export interface DataCapResponse {
+  hours: number;
+  capGb: number;
+  otherGb: number;
+  allowanceHours: number;
+  rolloverHours: number;
+  rows: DataCapRung[];
+  binding: string | null;
+  note: string;
+  sources: { label: string; url: string }[];
+}
+
+// ---- The rate controller on a path that changes (DCI-308) ------------------
+
+export interface RateController {
+  thresholdUs: number;
+  backoffPct: number;
+  feedbackLagUs: number;
+  lagFrames: number;
+  dwellUs: number;
+  dwellFrames: number;
+  quietUs: number;
+  marginPct: number;
+  rateMaxBps: number;
+  rateFloorBps: number;
+  rateQuantumBps: number;
+  boundPpm: number;
+  stepPpm: number;
+}
+
+export interface ClimbPolicy {
+  id: string;
+  name: string;
+  kind: "none" | "bound" | "ratio" | "jump";
+  stepPct: number;
+  quiet: boolean;
+  dwellUs: number;
+}
+
+export interface RateControlResponse {
+  fps: number;
+  slackUs: number;
+  controller: RateController;
+  path: {
+    capacityGoodBps: number;
+    capacityBadBps: number;
+    meanGoodS: number;
+    meanBadS: number;
+    jitterSigmaUs: number;
+    feedbackLagUs: number;
+    seconds: number;
+  };
+  twinToday: {
+    reactionFrames: number;
+    lateBeforeReacting: number;
+    late: number;
+    peakUs: number;
+    equivalentLagFrames: number;
+    equivalentLagUs: number;
+    lateAtEquivalentLag: number;
+  };
+  onset: {
+    thresholdUs: number;
+    backoffPct: number;
+    feedbackLagUs: number;
+    lateRising: number;
+    lateDraining: number;
+    late: number;
+    peakUs: number;
+    newRateBps: number;
+  }[];
+  falseAlarms: {
+    thresholdUs: number;
+    gaussianPerSecond: number;
+    exponentialPerSecond: number;
+    exponentialThreeInARowPerSecond: number;
+  }[];
+  policies: ClimbPolicy[];
+  climb: { policy: string; feedbackLagUs: number; late: number; meanRateBps: number; peakUs: number }[];
+  recovery: { policy: string; late: number; meanRateBps: number; framesToTop: number | null }[];
+  margins: {
+    feedbackLagUs: number;
+    lagFrames: number;
+    dwellFrames: number;
+    boundPpm: number;
+    specBoundPpm: number;
+    safeMargin: number;
+  }[];
+  sweeps: { rule: string; marginPct: number; cases: number; late: number; worst: number }[];
+  frontier: {
+    thresholdUs: number;
+    backoffPct: number;
+    marginPct: number;
+    dwellUs: number;
+    latePerMinute: number;
+    meanRateBps: number;
+    backoffs: number;
+    pareto: boolean;
+  }[];
+  probe: {
+    badSpellS: number;
+    latePerProbe: number;
+    weight: number;
+    periodS: number;
+    costPerSpell: number;
+    climbCostPerSpell: number;
+  };
+  ladder: {
+    frames: number;
+    startRateBps: number;
+    capacity: { frame: number; capacityBps: number }[];
+    changes: { frame: number; rateBps: number; event: "start" | "backoff" | "step" }[];
+    lateFrames: number[];
+    late: number;
+    meanRateBps: number;
+    peakUs: number;
+  };
+  thresholdsUs: number[];
+  backoffsPct: number[];
+  lagsUs: number[];
+  note: string;
+  basis: string;
+  sources: { label: string; url: string }[];
+}

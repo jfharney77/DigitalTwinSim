@@ -44,7 +44,9 @@ from twinkit import fluids
 
 from . import hx
 from . import manifold as mf
+from . import npsh as ns
 from . import ridethrough as rt
+from . import strainer as st
 from .constants import COOLANT, MANIFOLD_CONSTANTS, value as C
 from .models import (
     LogEntry,
@@ -57,6 +59,7 @@ DT = 1.0  # sim timestep, seconds — fixed; playback pacing is the frontend's
 
 AMBIENT_C = 24.0
 MAX_BANKS = 6
+MIN_FACILITY_L = 1.0  # litres of stored water below which there is none
 SUPPLY_RUNAWAY_C = 95.0
 ZERO_C = 0.0  # the datum for heat held in the facility water
 #: One kelvin: turns a temperature into the plain number of degrees the
@@ -73,6 +76,7 @@ LPM = 1.0
 KPA = 1.0
 MM = 1.0
 METRE = 1.0
+LITRE = 1.0
 
 
 def _mc(name: str) -> float:
@@ -101,16 +105,19 @@ def twin_pump_curve(k: int) -> mf.PumpSet:
     return mf.pump_set(r, design, C("pump_single_flow_lpm") / LPM, k)
 
 
-def pump_flow_lpm(pumps_alive: int, setpoint_lpm: float) -> tuple[float, float]:
+def pump_flow_lpm(pumps_alive: int, setpoint_lpm: float,
+                  reach: float = 1.0) -> tuple[float, float]:
     """(delivered flow L/min, per-pump speed fraction).
 
     Parallel pumps on a shared system curve add flow sublinearly:
     Q_max(k) = Q_single · k^0.65. The controller runs the pumps at
-    whatever speed hits the flow setpoint, clamped at 100%.
+    whatever speed hits the flow setpoint, clamped at 100%. ``reach`` is what a
+    clogged strainer leaves of that maximum (``strainer.flow_factor``).
     """
     if pumps_alive <= 0:
         return 0.0, 0.0
     q_max = C("pump_single_flow_lpm") * pumps_alive ** C("pump_parallel_exponent")
+    q_max = q_max * reach
     flow = min(setpoint_lpm, q_max)
     speed = flow / q_max
     return flow, speed
@@ -235,6 +242,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     cdu_pumps_dark = False
     fac_pumps_dark = False
     c_fac = facility_heat_capacity(env.facility_volume_l)
+    # Under a litre is no stored water. Without this a vanishing volume
+    # divides to an infinite facility temperature.
+    if env.facility_volume_l < MIN_FACILITY_L:
+        c_fac = 0.0 * c_fac
     rho_c_w = rho_w * cp_w    # kJ/(L·K)
     fac_c = float(env.facility_supply_c)   # mixed volume's temperature
     layers: list[list[float]] = []         # stratified: [litres, °C], outlet first
@@ -272,6 +283,34 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             q_bank = cfg.flow_setpoint_lpm / LPM * mf.LPM / n0
             orifices, _ = mf.orifices_for_equal_split(clean, q_bank)
             orifices = orifices + [0.0] * (MAX_BANKS - n0)
+
+    # The strainer (TI-045). Off: no line below that reads it changes a
+    # number, and the trace carries no pressure fields.
+    strainer_on = (scenario.strainer is not None
+                   or any(e.action in ("set-strainer", "load-strainer",
+                                       "clean-strainer") for e in events))
+    clog = (float(scenario.strainer.multiplier)
+            if scenario.strainer is not None else 1.0)
+    due_logged = False
+    short_logged = False
+
+    # Loop pressure (DCI-318). Off: every line below that reads it is
+    # skipped, and the trace is the trace from before it existed.
+    lp = scenario.loop_pressure
+    charge_lost = bool(lp.charge_lost) if lp is not None else False
+    # Plain numbers for npsh.py, which works in kPa, L, m and °C.
+    lp_alt = lp.site_altitude_m / METRE if lp is not None else 0.0
+    lp_fill = lp.tank_fill_kpa_g / KPA if lp is not None else 0.0
+    lp_gas = lp.tank_gas_l / LITRE if lp is not None else 0.0
+    lp_loop = lp.loop_volume_l / LITRE if lp is not None else 0.0
+    lp_top = lp.high_point_m / METRE if lp is not None else 0.0
+    ret_prev = supply         # last tick's return: the vapour pressure's
+    np_cause = "the return temperature"
+    np_state: ns.State | None = None
+    np_limited: float | None = None
+    np_was_cavitating = False
+    np_was_warning = False
+    np_was_below_room = False
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
@@ -330,6 +369,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             elif ev.action == "fail-pump" and ev.index is not None:
                 if 0 <= ev.index < cfg.pumps and ev.index not in dead_pumps:
                     dead_pumps.add(ev.index)
+                    np_cause = f"pump {ev.index + 1} failing"
                     log.append(LogEntry(
                         t=t, severity="warning",
                         message=f"Pump {ev.index + 1} failed — survivors "
@@ -428,6 +468,40 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                                 f"{new:g}× its clean resistance",
                     ))
                     branch_factor[ev.index] = new
+            elif ev.action == "set-strainer" and ev.value is not None:
+                new = st.clamp(ev.value)
+                log.append(LogEntry(
+                    t=t, severity="warning" if new > clog else "info",
+                    message=f"Strainer now has {new:g}× its clean resistance",
+                ))
+                clog = new
+                np_cause = "the strainer loading"
+            elif ev.action in ("load-strainer", "clean-strainer"):
+                new = (st.clamp(ev.value if ev.value is not None else 4.0)
+                       if ev.action == "load-strainer" else 1.0)
+                log.append(LogEntry(
+                    t=t, severity="warning" if new > clog else "info",
+                    message=f"Strainer now has {new:g}× its clean resistance",
+                ))
+                clog = new
+                np_cause = "the strainer loading"
+            elif ev.action == "lose-tank-charge":
+                if lp is not None and not charge_lost:
+                    charge_lost = True
+                    np_cause = "the tank losing its charge"
+                    log.append(LogEntry(
+                        t=t, severity="warning",
+                        message="Expansion tank has lost its gas charge: "
+                                "the loop sits at room pressure where the "
+                                "tank joins",
+                    ))
+            elif ev.action == "restore-tank-charge":
+                if lp is not None and charge_lost:
+                    charge_lost = False
+                    log.append(LogEntry(
+                        t=t, severity="info",
+                        message="Expansion tank recharged",
+                    ))
             if outage:
                 # Any change during the outage re-sizes a flat cap.
                 solve_flat = True
@@ -442,14 +516,95 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                                  branch_factor, orifices)
         if (pump_curve is not None and man_net is not None and pumps_alive > 0
                 and man_net.k_branch):
+            curve = pump_curve._replace(k=pumps_alive)
+            if strainer_on:
+                curve = curve._replace(k_feed=curve.k_feed * st.feed_factor(clog))
             q_lpm, speed = mf.curve_flow(
-                man_net, pump_curve._replace(k=pumps_alive),
+                man_net, curve,
                 cfg.flow_setpoint_lpm / LPM, man_start)
             flow = q_lpm * LPM
         elif pump_curve is not None and pumps_alive <= 0:
             flow, speed = 0.0 * LPM, 0.0
         else:
-            flow, speed = pump_flow_lpm(pumps_alive, cfg.flow_setpoint_lpm)
+            flow, speed = pump_flow_lpm(
+                pumps_alive, cfg.flow_setpoint_lpm,
+                st.flow_factor(clog, pumps_alive, sum(present))
+                if strainer_on else 1.0)
+        np_state = None
+        np_limited = None
+        if lp is not None:
+            # Vapour pressure follows the return the pumps are drawing, last
+            # tick's; the tank follows the loop's mean temperature.
+            ret_n = (ret_prev - ZERO_C) / KELVIN
+            mean_n = 0.5 * ((supply - ZERO_C) / KELVIN + ret_n)
+            tank_g = (0.0 if charge_lost else ns.tank_gauge_kpa(
+                lp_fill, lp_gas, lp_loop, mean_n, lp_alt))
+            s_kpa, h_kpa, r_kpa = st.drops(flow / LPM, clog, sum(present))
+            np_state = ns.state(
+                flow_lpm=flow / LPM, speed=speed, pumps=pumps_alive,
+                return_c=ret_n, mean_c=mean_n,
+                altitude_m=lp_alt, tank_kpa_g=tank_g,
+                location=lp.tank_location, strainer_kpa=s_kpa,
+                pump_head_kpa=s_kpa + h_kpa + r_kpa,
+                high_point_m=lp_top)
+            if np_state.cavitating and np_state.choked_lpm < flow / LPM:
+                # A cavitating pump holds only the flow at which what it
+                # needs equals what is available (spec_npsh.md section 5).
+                np_limited = np_state.choked_lpm
+                flow = np_limited * LPM
+            if np_state.cavitating and not np_was_cavitating:
+                log.append(LogEntry(
+                    t=t, severity="critical",
+                    message="Pumps cavitating after "
+                            f"{np_cause}: {np_state.npsha_m:.1f} m of NPSH "
+                            f"available against {np_state.npshr_m:.1f} m "
+                            f"needed (ratio {np_state.ratio:.2f}). Flow "
+                            f"held to {flow / LPM:.0f} L/min",
+                ))
+            elif (np_state.warning and not np_state.cavitating
+                  and not np_was_warning):
+                log.append(LogEntry(
+                    t=t, severity="warning",
+                    message="Suction margin below "
+                            f"{ns.NPSH_CONSTANTS['npsh_margin_ratio'].value:g} "
+                            f"after {np_cause}: {np_state.npsha_m:.1f} m of "
+                            f"NPSH available against {np_state.npshr_m:.1f} m "
+                            f"needed (ratio {np_state.ratio:.2f})",
+                ))
+            elif np_was_cavitating and not np_state.cavitating:
+                log.append(LogEntry(
+                    t=t, severity="info",
+                    message="Pumps no longer cavitating"))
+            if np_state.high_point_below_room and not np_was_below_room:
+                log.append(LogEntry(
+                    t=t, severity="warning",
+                    message="Top of the rack is "
+                            f"{np_state.p_atm_kpa - np_state.high_point_kpa_abs:.0f}"
+                            " kPa below room pressure: vents and seals there "
+                            "draw air in",
+                ))
+            np_was_cavitating = np_state.cavitating
+            np_was_warning = np_state.warning or np_state.cavitating
+            np_was_below_room = np_state.high_point_below_room
+        if strainer_on:
+            due = clog >= st.service_ratio()
+            if due and not due_logged:
+                log.append(LogEntry(
+                    t=t, severity="warning",
+                    message="Strainer drop over flow squared has reached "
+                            f"{st.service_ratio():g} times its clean value: "
+                            "due for service",
+                ))
+            due_logged = due
+            short = (pumps_alive > 0 and speed >= 1.0
+                     and flow < cfg.flow_setpoint_lpm - 0.5 * LPM)
+            if short and not short_logged:
+                log.append(LogEntry(
+                    t=t, severity="warning",
+                    message="Pumps at 100% speed: the flow can no longer be "
+                            "held at its setpoint",
+                ))
+            short_logged = short
         pump_kw = pumps_alive * C("pump_max_kw") * speed ** 3
 
         # --- Heat in ---------------------------------------------------------
@@ -973,8 +1128,38 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                               if online else None),
                 flow_spread_pct=round(spread, 2),
             )
+        gauges: dict = {}
+        if strainer_on:
+            strainer_kpa, hx_kpa, rack_kpa = st.drops(
+                flow / LPM, clog, n_present)
+            if man_split is not None:
+                rack_kpa = man_split.dp_kpa
+            gauges = dict(
+                strainer_dp_kpa=round(strainer_kpa * KPA, 2),
+                hx_dp_kpa=round(hx_kpa * KPA, 2),
+                pump_head_kpa=round((strainer_kpa + hx_kpa + rack_kpa) * KPA, 2),
+            )
+        if np_state is not None:
+            running = pumps_alive > 0 and np_state.npshr_m > 0
+            gauges.update(
+                tank_kpa_g=round(np_state.tank_kpa_g * KPA, 2),
+                suction_kpa_abs=round(np_state.suction_kpa_abs * KPA, 2),
+                vapour_kpa=round(np_state.vapour_kpa * KPA, 2),
+                npsha_m=round(np_state.npsha_m * METRE, 2),
+                npshr_m=round(np_state.npshr_m * METRE, 2),
+                npshr_quadratic_m=round(np_state.npshr_quadratic_m * METRE, 2),
+                npsh_ratio=round(np_state.ratio, 3) if running else None,
+                cavitating=np_state.cavitating,
+                npsh_limited_lpm=(None if np_limited is None
+                                  else round(np_limited * LPM, 1)),
+                high_point_kpa_abs=round(
+                    np_state.high_point_kpa_abs * KPA, 2),
+                high_point_below_room=np_state.high_point_below_room,
+                room_kpa_abs=round(np_state.p_atm_kpa * KPA, 2),
+            )
         trace.append(SimState(
             **man_fields,
+            **gauges,
             t=t,
             it_load_kw=round(q_it, 2),
             heat_removed_kw=round(q_hx, 2),
@@ -1033,6 +1218,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         ))
         supply = next_supply
         fac_c = fac_next
+        ret_prev = sec_ret
 
     last = trace[-1]
     summary = Summary(

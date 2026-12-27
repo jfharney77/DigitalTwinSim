@@ -639,3 +639,105 @@ select:hover {
 .region-failed text {
   fill: color-mix(in srgb, var(--dell-error) 45%, #ffffff);
 }
+
+/* --- Registration cache (DCI-199) ----------------------------------------- */
+.regcache {
+  margin-top: 28px;
+}
+.regcache h2 {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+.regcache p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.regcache p.mini {
+  font-size: 11px;
+}
+.regcache-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 20px;
+}
+.regcache .regcache-switch {
+  flex-direction: row;
+  align-items: center;
+}
+.regcache-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.regcache-table caption {
+  text-align: left;
+  padding-bottom: 6px;
+}
+.regcache-table th,
+.regcache-table td {
+  text-align: right;
+  padding: 4px 8px 4px 0;
+  font-weight: 400;
+}
+.regcache-table thead th {
+  font-weight: 700;
+}
+.regcache-table th:first-child {
+  text-align: left;
+}
+
+/* The PCIe path panel; it shares the registration cache panel's layout. */
+.pcie-path ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.pcie-path li.limiting {
+  font-weight: 700;
+}
+.pcie-path .pcie-result {
+  font-size: 14px;
+}
+.pcie-path .regcache-controls {
+  margin: 8px 0;
+}
+
+/* The path as a pipe (DCI-359): outline is a hop's ceiling, fill is the flow. */
+.hop-pipe {
+  margin: 12px 0 4px;
+}
+.hop-pipe svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hop-pipe text {
+  font-size: 1.5px;
+  fill: var(--dell-text);
+}
+.hop-pipe .hp-role,
+.hop-pipe .hp-server {
+  fill: var(--dell-muted);
+}
+.hop-pipe .hp-ceiling {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 0.18;
+}
+.hop-pipe .hp-flow {
+  fill: var(--dell-blue);
+  fill-opacity: 0.55;
+}
+.hop-pipe .hp-limiting .hp-ceiling {
+  stroke: var(--dell-blue);
+  stroke-width: 0.4;
+}
+.hop-pipe .hp-limiting .hp-flow {
+  fill-opacity: 1;
+}
+.hop-pipe .hp-limiting .hp-rate {
+  font-weight: 700;
+}

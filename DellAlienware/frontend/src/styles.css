@@ -190,6 +190,24 @@ select:hover {
   font-size: 11px;
   color: var(--txt-dim);
 }
+.legend .gauge-swatch {
+  background: linear-gradient(90deg, var(--flow-ac) 70%, transparent 70%);
+  outline: 1px solid var(--dell-muted);
+  outline-offset: -1px;
+}
+.legend .withheld-swatch {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--dell-muted) 0 2px,
+    transparent 2px 4px
+  );
+  outline: 1px solid var(--dell-muted);
+  outline-offset: -1px;
+}
+.legend .ghost-swatch {
+  border: 2px solid var(--flow-charge);
+  background: transparent;
+}
 .legend i {
   display: inline-block;
   width: 11px;
@@ -388,6 +406,58 @@ select:hover {
 }
 .pp-flow-rev {
   animation-direction: reverse;
+}
+/* Watt-wide flows (the budget drawing): square dash ends, so a wide stroke
+   keeps its gaps. */
+/* An idle path is a hairline there, so it is never wider than a live flow. */
+.pp-flow-base-hair {
+  stroke-width: 0.25;
+}
+.pp-flow-watt {
+  stroke-linecap: butt;
+}
+/* What the charge flow would be with no budget limit: an outline of that
+   width behind the live flow. */
+.pp-flow-ghost {
+  fill: none;
+  opacity: 0.75;
+}
+.pp-flow-ghost-core {
+  fill: none;
+  stroke: var(--die);
+}
+/* The adapter's budget gauge, under the brick. */
+.pp-gauge-read {
+  fill: var(--txt);
+}
+.pp-gauge-well {
+  fill: var(--sm-idle);
+  stroke: var(--sm-edge);
+  stroke-width: 0.2;
+}
+.pp-gauge-fill {
+  fill: var(--flow-ac);
+}
+.pp-gauge-over {
+  fill: var(--flow-hybrid);
+}
+.pp-gauge-over-label {
+  fill: var(--flow-hybrid);
+}
+.pp-gauge-withheld {
+  stroke: var(--txt-dim);
+  stroke-width: 0.15;
+}
+.pp-hatch-line {
+  stroke: var(--txt-dim);
+  stroke-width: 0.5;
+}
+.pp-gauge-withheld-label .pp-watts {
+  fill: var(--txt);
+}
+.pp-gauge-tick {
+  stroke: var(--txt);
+  stroke-width: 0.25;
 }
 @keyframes flow-dash {
   to {
@@ -1061,4 +1131,39 @@ select:hover {
 }
 .app.dell .hero-stat span:last-child {
   font-weight: 500;
+}
+
+/* Hybrid clock per adapter: spacing only, no rules between rows. */
+.hybrid-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.hybrid-table th,
+.hybrid-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 3px 8px 3px 0;
+}
+.hybrid-table th {
+  color: var(--txt-dim);
+  font-weight: 600;
+}
+
+/* Which adapter covers the game (the 16 Aurora): two tables under the drawing. */
+.brick-coverage {
+  margin-top: 20px;
+  max-width: 860px;
+}
+.brick-coverage .hybrid-table {
+  font-size: 13px;
+  margin: 8px 0;
+}
+.brick-coverage .hybrid-table th,
+.brick-coverage .hybrid-table td {
+  padding: 4px 16px 4px 0;
+}
+.brick-coverage .mini {
+  margin-bottom: 6px;
 }

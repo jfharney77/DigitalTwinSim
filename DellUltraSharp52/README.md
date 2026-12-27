@@ -104,6 +104,62 @@ Key invariants (enforced in `backend/tests/`):
   four equal quarters tiling a rectangle in exactly 6144 : 2560, the largest
   thing drawn, over one full-width backlight; video runs up, USB runs down.
 
+## The second monitor: UltraSharp 32 (U3225QE)
+
+`?monitor=u3225qe` (or `#monitor=u3225qe`) switches the desk and the anatomy to
+the single-desk version of the same idea. `GET /api/desk?monitor=u3225qe` and
+`GET /api/anatomy?monitor=u3225qe` serve it, `GET /api/monitors` compares the
+two, and an unknown id is a 404. The default answers are unchanged. The guided
+tour, the ports catalog and the use cases stay about the 52-inch monitor.
+
+Nine steps: `standby, attach, display, hub, second, split, kvm, chain, steady`.
+Two computers (a Thunderbolt laptop, a desktop on HDMI plus USB-C) and a second
+screen chained off the 15 W Thunderbolt downstream port, so **extra monitors is
+1 on this desk**, not 0.
+
+| | U5226KW | U3225QE |
+|---|---|---|
+| W per megapixel | 4.04 | 3.68 |
+| Maximum / typical | 6.76 | 10.98 |
+| Maximum less Thunderbolt power passed on | 290 W | 180 W |
+
+The bar "What the maximum is made of" cuts each maximum into typical screen,
+Thunderbolt up, Thunderbolt down and the rest (149.5 W for the U3225QE; with the
+30.5 W screen that is the 180 W).
+
+- **Figures** (`backend/app/monitors.py`, one source line each): Dell's user's
+  guide, read through the ManualsLib copy on 2026-12-12 (dl.dell.com returned
+  403), and the dell.com product page as quoted in DCI-187 (not re-read).
+- **Left out:** a wattage limit for each USB-A or USB-C port. The guide's USB
+  table gives only a "common power consumption" of 4.5 W per port.
+- **Illustrative:** the laptop's and ports' watts, the 8% loss, the equal split
+  and the timings. No HDR-peak step: no figure for one was found, so the screen
+  never draws more than 30.5 W.
+
+## The panel from the seat (TI-026)
+
+Equal pixels are not equal size to the eye. `backend/app/viewing.py` takes the
+width along the surface, the curve radius and the viewing distance and gives,
+for any column, its azimuth, range, incidence and apparent character size
+relative to the centre. `GET /api/viewing?monitor=&distance_mm=` (500 to 1200)
+serves it; the desk page draws it from above, to scale, with a distance slider,
+a flat-panel toggle and a sample character per region. The response also carries
+every slider stop (50 mm apart), so the static copy moves the seat without a
+server; a `distance_mm` between stops works only against a running backend.
+
+From the 750 mm seat the outer edge is 40.5 degrees off the centre line, 929 mm
+away and 32 degrees from square: a character there looks 68% as wide and 81% as
+tall as at the centre. Flat at the same width it would be 61% x 78%.
+
+- Sourced: 4200R and 129 ppi (Dell, via TFTCentral); the U3225QE's 697.31 mm
+  active width (Dell's user's guide, ManualsLib copy, p. 15).
+- Derived: the U5226KW's 1,210 mm width along the arc (6144 px at 129 ppi).
+- Assumed: the 750 mm seat; the U3225QE being flat (no source read says either
+  way).
+- Not modelled: head turning, vertical position (figures are along the eye-level
+  row), IPS off-angle contrast. No legibility threshold, because no ergonomics
+  standard was read.
+
 ## Where research changed the brief
 
 - **"One cable" is true for one computer of four.** The monitor has a single

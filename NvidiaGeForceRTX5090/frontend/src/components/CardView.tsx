@@ -16,6 +16,16 @@ const KIND_STYLE = kindStyles(KINDS);
 // Brighter fills for regions currently carrying activity in the trace.
 const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
+// One 12 V pin's current, ready to draw (built in App from pinGlyphs.ts).
+export interface PinMark {
+  fraction: number; // amps over the bar scale, 0..1
+  ratingFraction: number;
+  over: boolean;
+  hot: number; // 0..1, towards the error colour
+  strength: number; // 0..1, opacity
+  label: string;
+}
+
 export function CardView({
   anatomy,
   active,
@@ -26,6 +36,7 @@ export function CardView({
   camera: tourCamera,
   regionLook,
   load,
+  pinMarks,
 }: {
   anatomy: CardAnatomy;
   active?: Set<string>;
@@ -42,6 +53,10 @@ export function CardView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // Connector draw over the limit in force, 0..1. Drawn as a bar in the cable.
   load?: number;
+  // Per-pin current at full load (PinCurrentPanel): a wire from each 12 V
+  // pin to the cable, coloured by its heating, and a bar along the foot of
+  // the pin with a tick at the rating. Absent, the map draws as before.
+  pinMarks?: PinMark[];
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -174,6 +189,7 @@ export function CardView({
         );
       })}
       {load !== undefined && budgetBar(anatomy, load)}
+      {pinMarks && pinMarks.length > 0 && pinCurrentMarks(anatomy, pinMarks)}
       {/* Orientation: consumers on top, the supply they stand on below. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         ABOVE — the card: where the power is spent
@@ -207,6 +223,57 @@ function budgetBar(anatomy: CardAnatomy, load: number) {
     <g className="budget-bar" pointerEvents="none">
       <rect x={x} y={y} width={w} height={0.7} rx={0.3} fill="#0a181c" stroke="#2e5666" strokeWidth={0.12} />
       <rect x={x} y={y} width={w * share} height={0.7} rx={0.3} fill="var(--accent)" />
+    </g>
+  );
+}
+
+// Each pin's current where the pin is: a wire down to the cable whose colour
+// is its heating, and a bar at the pin's foot with a tick at the rating. The
+// group has one accessible name; the per-pin figures are in the panel.
+function pinCurrentMarks(anatomy: CardAnatomy, marks: PinMark[]) {
+  const pins = anatomy.regions.filter((r) => r.kind === "powerpin");
+  const cable = anatomy.regions.find((r) => r.kind === "cable");
+  if (!cable || pins.length !== marks.length) return null;
+  return (
+    <g className="pin-marks" pointerEvents="none" role="img" aria-label={marks.map((m) => m.label).join("; ")}>
+      {pins.map((p, i) => {
+        const m = marks[i];
+        const cx = p.x + MARGIN + p.w / 2;
+        const bx = p.x + MARGIN + 0.7;
+        const bw = p.w - 1.4;
+        const by = p.y + MARGIN + p.h - 1.0;
+        const colour = `color-mix(in srgb, var(--dell-error) ${Math.round(m.hot * 100)}%, #8494aa)`;
+        return (
+          <g key={p.id}>
+            <line
+              x1={cx}
+              x2={cx}
+              y1={p.y + MARGIN + p.h}
+              y2={cable.y + MARGIN}
+              stroke={colour}
+              strokeWidth={1.1}
+              opacity={m.strength}
+            />
+            <rect x={bx} y={by} width={bw} height={0.55} rx={0.2} fill="#0a181c" stroke="#2e5666" strokeWidth={0.1} />
+            <rect
+              x={bx}
+              y={by}
+              width={bw * m.fraction}
+              height={0.55}
+              rx={0.2}
+              fill={m.over ? "var(--dell-error)" : "var(--accent)"}
+            />
+            <line
+              x1={bx + bw * m.ratingFraction}
+              x2={bx + bw * m.ratingFraction}
+              y1={by - 0.3}
+              y2={by + 0.85}
+              stroke="#ffffff"
+              strokeWidth={0.15}
+            />
+          </g>
+        );
+      })}
     </g>
   );
 }

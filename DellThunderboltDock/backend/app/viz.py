@@ -68,3 +68,32 @@ VIZ = Viz(
     charts=CHARTS,
     timeline=TimelineSpec(),
 )
+
+
+# --- DCI-202: the WD25, on two DisplayPort lanes beside USB ------------------
+
+CABLE = "One USB-C cable, laptop to dock"
+
+WD25_VIZ = Viz(
+    ledgers=[
+        LEDGERS[0],
+        LedgerFlowSpec(
+            id="bandwidth",
+            title="What the one cable carries from laptop to dock",
+            unit="Gb/s",
+            rows=[
+                LedgerRowSpec(source=CABLE, sink="Screens (DisplayPort lanes)", field="streamGbps"),
+                LedgerRowSpec(source=CABLE, sink="USB", field="usbGbps"),
+                LedgerRowSpec(source=CABLE, sink="Ethernet", field="ethernetGbps"),
+            ],
+            totals=[LedgerTotalSpec(node=CABLE, side="source", field="tunnelledGbps")],
+        ),
+    ],
+    charts=[
+        CHARTS[0],
+        CHARTS[1],
+        ChartSpec(fields=["streamBudgetGbps", "streamGbps"], unit="Gb/s", labels=["two lanes give", "screens reserve"]),
+        CHARTS[-1],
+    ],
+    timeline=TimelineSpec(),
+)

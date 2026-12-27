@@ -484,29 +484,27 @@ CATALOG: list[CatalogCategory] = [
                 summary="The SAN personality, one speed grade ahead of the estate.",
                 details=L(
                     standard=(
-                        "Fibre Channel remains the enterprise SAN's transport "
-                        "of record; Elite ships 64 Gb ports with the optics "
-                        "path ready for 128 Gb. Both nodes carry matching "
-                        "modules so either node can serve any host path — the "
-                        "multipathing that makes the trace's cutover invisible."
+                        "Fibre Channel remains the enterprise SAN's transport of record; "
+                        "Elite ships 64 Gb ports with the optics path ready for 128 Gb. "
+                        "Both nodes carry matching modules so either node can serve any "
+                        "host path — the multipathing that lets each volume's path switch "
+                        "in the trace pass unnoticed."
                     ),
                     novice=(
-                        "Fibre Channel is a kind of network made only for "
-                        "connecting computers to storage, and it is still what "
-                        "large organisations use for that. The Elite comes with "
-                        "ports that run at 64 gigabits, built so that they can be "
-                        "raised to 128 later. Both controller nodes have the same "
-                        "set of ports, so either node can serve any connected "
-                        "computer. Each computer therefore has more than one "
-                        "route to its data. That is what lets the switch from the "
-                        "old system to the new one, in this twin's trace, happen "
+                        "Fibre Channel is a kind of network made only for connecting "
+                        "computers to storage, and it is still what large organisations "
+                        "use for that. The Elite comes with ports that run at 64 gigabits, "
+                        "built so that they can be raised to 128 later. Both controller "
+                        "nodes have the same set of ports, so either node can serve any "
+                        "connected computer. Each computer therefore has more than one "
+                        "route to its data. That is what lets each volume's switch from "
+                        "the old system to the new one, in this twin's trace, happen "
                         "without the computers noticing."
                     ),
                     expert=(
-                        "64 Gb FC with the optics path ready for 128 Gb. Matching "
-                        "modules on both nodes so either serves any host path: "
-                        "the multipathing that makes the trace's cutover "
-                        "invisible."
+                        "64 Gb FC with the optics path ready for 128 Gb. Matching modules "
+                        "on both nodes so either serves any host path: the multipathing "
+                        "that lets each volume's path switch in the trace pass unnoticed."
                     ),
                 ),
             ),
@@ -703,14 +701,13 @@ CATALOG: list[CatalogCategory] = [
                 summary="The old array takes a second role instead of a skip.",
                 details=L(
                     standard=(
-                        "After cutover, the older appliance stays a cluster "
-                        "member and is reassigned — snapshot retention, test "
-                        "and development estate. Because it never left "
-                        "the cluster, the reassignment is a policy change, not "
-                        "a project. Making it a replication target is a different "
-                        "move: PowerStore replicates between clusters, so the "
-                        "appliance is removed and redeployed as a remote system. "
-                        "Either way, refresh stops producing e-waste on a "
+                        "Once its volumes have moved, the older appliance stays a cluster "
+                        "member and is reassigned — snapshot retention, test and "
+                        "development estate. Because it never left the cluster, the "
+                        "reassignment is a policy change, not a project. Making it a "
+                        "replication target is a different move: PowerStore replicates "
+                        "between clusters, so the appliance is removed and redeployed as a "
+                        "remote system. Either way, refresh stops producing e-waste on a "
                         "schedule."
                     ),
                     novice=(
@@ -727,12 +724,11 @@ CATALOG: list[CatalogCategory] = [
                         "no longer means throwing equipment away on a schedule."
                     ),
                     expert=(
-                        "After cutover the older appliance stays in the cluster "
-                        "for snapshot retention or test and development: a policy "
-                        "change. As a replication target it must be removed and "
-                        "redeployed as a remote system, since PowerStore "
-                        "replicates between clusters. Either way refresh stops "
-                        "producing e-waste."
+                        "Once its volumes have moved the older appliance stays in the "
+                        "cluster for snapshot retention or test and development: a policy "
+                        "change. As a replication target it must be removed and redeployed "
+                        "as a remote system, since PowerStore replicates between clusters. "
+                        "Either way refresh stops producing e-waste."
                     ),
                 ),
             ),

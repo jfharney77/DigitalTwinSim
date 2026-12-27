@@ -141,6 +141,18 @@ the monitor does with a frame slower than its minimum. That G-SYNC Compatible
 monitors repeat frames below 48 Hz is still the twin's reading of NVIDIA's
 2.4 to 1 rule.
 
+## Motion blur in pixels, and the 90 fps cliff: `blur-cliff`
+
+`backend/app/blur.py` (DCI-224): persistence blur = pan speed x time a frame
+stays lit, at an **illustrative** 960 px/s. Whether a frame is strobed is
+`engine.strobes()` and nothing else. The Pulsar step's frames smear 3.2 to
+9.6 px held (mean 5.55) and 0.8 to 2.4 px with Pulsar (mean 1.39); at the
+90 fps floor Pulsar gives 2.67 px, the same as holding at 360 Hz; just under
+it the frame is held and the same pan smears 10.7 to 10.9 px. Every state and
+frame carries `blurPx` and `heldBlurPx`; `GET /api/blur` serves the strip's
+copy; `?scenario=blur-cliff` alternates 92.3 and 87.8 fps. The formula ignores
+liquid-crystal response time and strobe crosstalk.
+
 ## Where research changed the brief
 
 - **The hero counters are scoped to in-range frames.** The brief asked for
@@ -271,7 +283,16 @@ Still unavailable:
 - https://www.anandtech.com/show/21528/nvidia-mediatek-gsync-scaler could not be opened (the site has closed and the address redirects to its forums). The module's internals are described only as far as PC Perspective measured them.
 - Firmware 1.1.10 (reported for 11 September 2026 by Guru3D, Club386 and TweakTown) was seen in search excerpts only; those pages returned HTTP 403 and NVIDIA's update page text lists 1.1.8 as the newest.
 
-Not modelled: scan-out blanking, overdrive, Pulsar's rolling sections and
+What "no separate blanking" leaves out (DCI-339): with a 1920 x 1080
+reduced-blanking timing at 360 Hz (an estimate, `twinkit/displaytiming.py`) a
+frame is 1,295 lines of which 1,080 are picture, so the picture is drawn in
+2.317 ms of the 2.778 ms period the engine calls one scan, 0.461 ms less.
+`tests/test_scan_blanking.py` pins the difference; the trace is unchanged.
+`NvidiaReflex`'s `GET /api/ledger?monitor=` uses the same module to derive its
+scanout from a monitor's timing.
+
+Not modelled in the trace: scan-out blanking, overdrive (see the strip
+below), Pulsar's rolling sections and
 brightness compensation, frame pacing in the game, NVIDIA Reflex, HDR.
 
 Cross-references: `DellAlienwareOLED39/` (a display twin whose panel has no
@@ -282,6 +303,120 @@ watts), `DellAlienwareArea51/` (the desktop on the GPU side of this cable).
 ## Photos
 
 No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "G-Sync", "G-Sync monitor", "G-Sync module board", "ROG Swift monitor", "PG278Q", "Acer Predator XB monitor" and "gaming monitor 360Hz". No photograph of a G-SYNC module, a G-SYNC monitor or a Pulsar display was found. One screenshot of the NVIDIA app was looked at and declined ([`images.json`](images.json), `declined`).
+
+## Overdrive against the hold time (TI-028)
+
+`GET /api/overdrive` (`backend/app/overdrive.py`, pure) takes a trace's own
+frames, reads each scan-to-scan gap from `present_variable`, and reports where
+one liquid-crystal pixel is when the next scan starts. The trace, its counters
+and the frame responses are unchanged. Parameters: `scenario`, `policy`
+(`off`, `fixed`, `variable`; all three when omitted), `tau_ms` (0.5 to 10),
+`transition` (`mid`, `full`). The page draws it under the map (not in labs).
+
+Tested: a fixed boost has no error at its tuned 2.78 ms; on the mid-grey step
+its overshoot grows with the hold and is 65.7% at 48 Hz; variable overdrive
+errs only where the gap changes; black to white clips and falls short at short
+holds. Over the default run the worst errors are -39.6% (off), +65.5% (fixed)
+and +40.1% (variable).
+
+- **Sourced:** variable overdrive is part of the G-SYNC tier (NVIDIA). The
+  module predicts the next frame time largely from the previous one
+  (Tom's Hardware, 31 May 2015, reporting NVIDIA) and is tuned to the panel
+  (PC Perspective, same day). No NVIDIA document describing the module's
+  method was found.
+- **Estimate:** the 3 ms time constant.
+- **Assumed:** a first-order LCD pixel; one time constant for every
+  transition; each frame one step taken from rest; the two transitions; the
+  predictor being exactly the previous gap. No percentage is a measurement,
+  and nothing is claimed about any monitor model.
+
+## Where the time constant comes from (DCI-313)
+
+`GET /api/lcresponse` (`backend/app/lcresponse.py`, pure) serves a vertically
+aligned (VA) liquid-crystal cell worked out from its director equation in
+`twinkit/lcresponse.py`. It is the physics behind the single time constant the
+strip above assumes. The cell is **not** the twin's panel and not any monitor;
+the trace, its counters and every other answer are unchanged. The solve takes
+about twelve seconds, so the answers are stored in `backend/app/lc_tables.py`,
+written by `python3 NvidiaGSync/scripts/gen_lc_tables.py` (`--check` fails if
+the file is stale). Derivation, deviations from the catalog spec and what was
+not built: [`spec_lc_response.md`](spec_lc_response.md).
+
+What the page shows under the overdrive strip, all **estimates**:
+
+- Grey 0 to 63 takes 118 ms with no overdrive and 0 to 255 takes 2.1 ms:
+  grey 63 sits 2.7% above the 1.975 V threshold, where the field's torque is
+  almost cancelled by elasticity.
+- One 120 Hz frame of overdrive lands every rise. A fall into black cannot be
+  driven below 0 V: 255 to 0 has 26% of its step left.
+- The 120 Hz voltage for 0 to 63 (4.07 V), held for one 48 Hz frame, takes a
+  4.6% target to 94.7% of white. The right voltage at 48 Hz is 2.89 V.
+- Over 48 to 120 Hz, with the frame length known, the best single table misses
+  by up to 43% of white, two tables by 37%, a straight line between the two
+  ends by 7.0%, and a line through three tuned rates by 2.1%.
+- At the twin's 360 Hz ceiling no rise from black lands inside one 2.78 ms
+  scan at the 6 V limit.
+- Two elastic constants, a redistributed field and a held charge move 0 to 63
+  between 80 and 126 ms and the 48 Hz level between 69% and 95%; the finding
+  survives each.
+
+**Per frame (second pass).** `GET /api/lcsettle?scenario=&step=&policy=`
+(`backend/app/lcsettle.py`, pure) takes every frame of a trace as one grey
+step on the same cell (`0-63`, `63-127`, `0-255` or `255-0`), driven for its
+own hold at the voltage each overdrive policy picks (off; fixed, for one 360
+Hz scan; variable, for the previous hold) and then at the target's own. Each
+frame gets `pixelSettleMs`, whether it settled inside the hold, its overshoot
+and `blurWithSettlePx` = 960 px/s x (persistence + settle), an upper estimate.
+The answers are stored in `backend/app/lc_settle_tables.py`, written by
+`python3 NvidiaGSync/scripts/gen_lc_settle.py` (`--check`). The trace and
+every earlier answer are unchanged. On the default trace grey 0 to 63 settles
+in 184 ms unaided (smear up to 215 px); 63 to 127 settles inside its hold on
+0, 16 and 28 of 67 frames off, fixed and variable; 255 to 0 takes 11.5 ms
+under every policy. The strip under the director-model strip draws it.
+
+**Checked against a measured cell.** `GET /api/lcfit` (`backend/app/lcfit.py`,
+pure; data in `backend/app/lc_fit.py`, written by
+`python3 NvidiaGSync/scripts/gen_lc_fit.py` in about 45 s, `--check`) runs the
+same `twinkit.lcresponse` solver on the constants Chen and others published
+for a VA laboratory cell (Optica 3, 1033, 2016;
+https://api.creol.ucf.edu/Publications/11161.pdf), then fits three
+combinations (gamma1/K, the threshold through the anisotropy, d dn through the
+birefringence) to their measured 8 x 8 matrix (56 transitions, 10 to 90%, with
+overdrive and undershoot). Fitted: **51 of 56 within 25%** (rms 14.3% in the
+log); with the published constants unchanged, 40 of 56 (21.2%). The fitted
+threshold is 2.19 V against the 2.1 V the paper measured, which the fit was
+not given. Misses: 1 to 2 (-28%), 1 to 3 (-31%), 1 to 5 (-31%), 2 to 3 (+33%),
+7 to 8 (+45%). It is a laboratory cell, not a monitor, and the strip's own
+constants are unchanged. The paper does not give its overdrive voltages: the
+model drives at its limit (assumed to be the paper's 6.7 V peak voltage) or at
+0 V until 90% of the step, reads the eight levels as equal steps of
+transmittance, and estimates K11 = K33, pretilt 1.5 degrees and n_o 1.485.
+
+A second, independent working is `tools/lc_response_tables.py` (shooting for
+steady states, a sine series for dynamics; it imports nothing from `twinkit`).
+`twinkit/tests/test_lcresponse.py` and `backend/tests/test_lcresponse.py`
+compare the two.
+
+- **Sourced:** only the ranges the estimated constants sit in. Rotational
+  viscosity 93 to 123 mPa s, dielectric anisotropy -3.1 to -4.4 and
+  birefringence 0.098 to 0.119 for four negative mixtures
+  (https://www.mdpi.com/2073-4352/3/3/483); K11 13.3 to 13.6 pN and K33 14.6
+  to 15.3 pN (https://sid.org/Portals/sid/Files/SID-Digest/docs/P-265.pdf).
+  The 48 to 120 Hz range is the vertical frequency Dell lists for the VA
+  S3425DW (https://www.dell.com/en-us/shop/p/APD/210-BRMV/), used as an
+  example; Dell does not call it a FreeSync range on that page.
+- **Estimate:** every constant of the cell (120 mPa s, 14 pN, anisotropy -4,
+  birefringence 0.10, gap 3.5 micrometres, pretilt 1.5 degrees, 6 V limit,
+  permittivity 7.6 across the director, storage capacitor equal to the cell's),
+  and so every figure above.
+- **Not done:** the strip's cell is not fitted to a measured monitor. No reviewer's
+  grey-to-grey matrix could be read as numbers on 19 December 2026 (RTINGS,
+  TFTCentral, DisplayNinja and others publish them as images or behind
+  scripts), nor on one retry on 26 December 2026
+  (https://www.rtings.com/monitor/reviews/dell/s3425dw served no response-time
+  figures in its text). Backflow, ions and in-plane
+  pixel structure are left out. The trace itself gained no settle field (it
+  stays byte-identical); the per-frame settle time is on `/api/lcsettle`.
 
 ## Failure scenario: `below-the-floor`
 

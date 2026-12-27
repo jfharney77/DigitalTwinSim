@@ -10,6 +10,7 @@ import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
+import app.swap  # noqa: F401  (the scenario's titles and intro)
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import (
@@ -28,6 +29,7 @@ from app.models import ReplaceResponse
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+simulate("test-by-swapping")
 
 
 def test_levels_are_one_to_five():

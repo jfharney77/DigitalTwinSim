@@ -12,7 +12,7 @@
       ],
       "text": [
         "Telemetry",
-        "Powered off — an operating system, a policy, nothing of yours",
+        "Powered off \u2014 an operating system, a policy, nothing of yours",
         "user data on device"
       ],
       "play": {
@@ -29,7 +29,7 @@
         ".phase"
       ],
       "text": [
-        "Link drop — the work pauses, nothing is lost",
+        "Link drop \u2014 the work pauses, nothing is lost",
         "work paused by the link"
       ],
       "play": {
@@ -46,8 +46,49 @@
         ".phase"
       ],
       "text": [
-        "Save — the file lands in the datacentre"
+        "Save \u2014 the file lands in the datacentre"
       ]
+    },
+    {
+      "hash": "#scenario=call-offloaded&phase=call",
+      "name": "call-offloaded",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".call-panel table",
+        ".scenario-panel select",
+        ".media-path"
+      ],
+      "text": [
+        "Call \u2014 the endpoint encodes and decodes it",
+        "What the call costs, each way",
+        "call media, direct"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=call-not-offloaded&phase=call",
+      "name": "call-not-offloaded",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".call-panel table",
+        ".scenario-panel select",
+        ".media-path"
+      ],
+      "text": [
+        "Call \u2014 processed in the datacentre, over the link twice",
+        "on to the meeting service"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#anatomy",
@@ -55,7 +96,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell Pro Micro Thin Client · ThinOS 10 · Wyse Management Suite",
+        "Dell Pro Micro Thin Client \u00b7 ThinOS 10 \u00b7 Wyse Management Suite",
         "Sources"
       ]
     },
@@ -102,7 +143,7 @@
         ".tour-step-current"
       ],
       "text": [
-        "Save — the file lands in the datacentre",
+        "Save \u2014 the file lands in the datacentre",
         "User data on device reads zero."
       ],
       "play": {
@@ -123,6 +164,95 @@
         "click": "button:text-is('Show the photo')",
         "watch": ".tour-stage",
         "times": 1
+      }
+    },
+    {
+      "hash": "#drops",
+      "name": "drops",
+      "svg": true,
+      "visible": [
+        ".drops-panel svg",
+        ".drops-table"
+      ],
+      "text": [
+        "How long was the link down?",
+        "the recorded drop, 40 s",
+        "Unsaved keystrokes are lost only past"
+      ]
+    },
+    {
+      "hash": "#anatomy/heat",
+      "name": "heat",
+      "svg": true,
+      "visible": [
+        ".heat-panel svg",
+        ".heat-table"
+      ],
+      "text": [
+        "Where the heat goes",
+        "How far the heat spreads",
+        "7.66 W"
+      ]
+    },
+    {
+      "hash": "#tour/touch-limit-sets-the-watts",
+      "name": "tour-heat",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "No fan, so the case decides"
+      ]
+    },
+    {
+      "hash": "#reach",
+      "name": "reach",
+      "svg": true,
+      "visible": [
+        ".reach-panel svg",
+        ".reach-budgets"
+      ],
+      "text": [
+        "Where can the desktop live?",
+        "Key press to changed pixel: 28 ms",
+        "28 ms: 510 km",
+        "Citrix HDX"
+      ],
+      "play": {
+        "click": ".reach-panel summary",
+        "watch": ".reach-panel details",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-controls",
+        ".lab-preview"
+      ],
+      "text": [
+        "1,200 km: distance or frame rate?",
+        "51.67 ms"
+      ]
+    },
+    {
+      "hash": "#lab=distance-or-frame-rate",
+      "name": "lab-distance-or-frame-rate",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-goal"
+      ],
+      "text": [
+        "1,200 km: distance or frame rate?"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results"
       }
     }
   ]

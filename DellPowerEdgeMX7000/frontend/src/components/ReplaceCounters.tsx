@@ -10,6 +10,13 @@ const PHASE_LABEL: Record<ReplacePhase, string> = {
   fabric: "logging in with the slot's addresses",
   boot: "booting the same volume",
   steady: "four running again",
+  borrowed: "slot 4 sled pulled",
+  moved: "sled 4 seated in bay 3",
+  tested: "bay 3 tested, volume 4 unserved",
+  returned: "sled pulled from bay 3",
+  redeploy: "slot 4 profile redeployed",
+  restored: "slot 4 served again",
+  replacing: "replacement being deployed",
 };
 
 const SLOT_LABEL: Record<SlotState, string> = {
@@ -32,6 +39,8 @@ export function ReplaceCounters({
   stepCount: number;
 }) {
   const ids = state?.slotIdentities[2] ?? [];
+  const ids4 = state?.slotIdentities[3] ?? [];
+  const swap = state?.workloadsRunning !== undefined;
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
@@ -43,6 +52,26 @@ export function ReplaceCounters({
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
       </div>
+      {swap && state && (
+        <>
+          <div className="stat hero-stat">
+            <span>workloads running</span>
+            <span className="swap-workloads">{state.workloadsRunning} / 4</span>
+          </div>
+          <div className="stat hero-stat">
+            <span>sleds wearing another identity</span>
+            <span>{state.sledsWearingAnotherIdentity}</span>
+          </div>
+          <div className="stat">
+            <span>volumes served</span>
+            <span>{state.volumesServed?.join(", ")}</span>
+          </div>
+          <div className="stat">
+            <span>sled in hand</span>
+            <span>{state.sledInHand ?? "none"}</span>
+          </div>
+        </>
+      )}
       <div className="stat hero-stat">
         <span>identities changed</span>
         <span>{state ? state.identitiesChanged : 0}</span>
@@ -69,6 +98,12 @@ export function ReplaceCounters({
         <span>slot 3 on the wire</span>
         <span>{ids.length > 0 ? `${ids[0]} +${ids.length - 1}` : "links down"}</span>
       </div>
+      {swap && (
+        <div className="stat">
+          <span>slot 4 on the wire</span>
+          <span>{ids4.length > 0 ? `${ids4[0]} +${ids4.length - 1}` : "links down"}</span>
+        </div>
+      )}
       <div className="stat">
         <span>profiles attached</span>
         <span>{state ? `${state.profilesAttached} / 4` : "—"}</span>
@@ -89,6 +124,18 @@ export function ReplaceCounters({
         <span>elapsed (illustrative)</span>
         <span>{state ? `t+${state.elapsedSeconds}s` : "t+0s"}</span>
       </div>
+      {swap ? (
+        <div className="mini" style={{ marginTop: 8 }}>
+          Workloads running counts the boot volumes with a booted sled on them.
+          Sleds wearing another identity counts sleds presenting the addresses
+          of a slot they did not start in. Identities changed compares each slot
+          with its own past, so a sled that moves does not register. That slot
+          profiles own the identities is Dell's documented behaviour; that the
+          moved sled is redeployed without anyone being asked, the service
+          tags, the addresses and the timings are this twin's assumptions or
+          illustrative.
+        </div>
+      ) : (
       <div className="mini" style={{ marginTop: 8 }}>
         The three counters at the top exist to be zero, and each is counted.
         Identities changed compares the addresses every slot presents with
@@ -101,6 +148,7 @@ export function ReplaceCounters({
         illustrative, and the build boots from a SAN volume so that no drive
         has to move.
       </div>
+      )}
     </div>
   );
 }

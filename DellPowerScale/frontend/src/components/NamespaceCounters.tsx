@@ -1,4 +1,5 @@
-import type { NamespacePhase, NamespaceState } from "../types";
+import { fecShare, fmtTb, staleNote, usableText } from "../overhead";
+import type { NamespacePhase, NamespaceState, OverheadLedgerRow } from "../types";
 
 const PHASE_LABEL: Record<NamespacePhase, string> = {
   off: "off — nodes unracked",
@@ -16,16 +17,21 @@ export function NamespaceCounters({
   stepIndex,
   stepCount,
   level,
+  cost,
 }: {
   state: NamespaceState | null;
   stepIndex: number;
   stepCount: number;
   level: number;
+  // DCI-394: this step priced (usable, files, protection); null until the
+  // answer arrives and before the cluster forms.
+  cost?: OverheadLedgerRow | null;
 }) {
   // Before the cluster forms there is no file system to count and no pooled
   // capacity to report: the nodes' drives are racked but belong to nothing.
   const unformed = state !== null && state.nodes === 0;
   const rebalancing = state !== null && state.rebalancing;
+  const stale = staleNote(cost ?? null);
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
@@ -59,7 +65,7 @@ export function NamespaceCounters({
         </span>
       </div>
       <div className="stat">
-        <span>capacity</span>
+        <span>raw capacity</span>
         <span>
           {!state
             ? "0 TB"
@@ -68,10 +74,36 @@ export function NamespaceCounters({
               : `${state.capacityTb} TB`}
         </span>
       </div>
+      {cost && (
+        <div className="stat" data-cost="usable">
+          <span>usable at this node count</span>
+          <span>{usableText(cost)}</span>
+        </div>
+      )}
       <div className="stat">
-        <span>used</span>
+        <span>used, of raw</span>
         <span>{state ? `${state.usedPercent}%` : "0%"}</span>
       </div>
+      {cost && (
+        <div className="stat" data-cost="split">
+          <span>on disk</span>
+          <span>
+            {fmtTb(cost.onDiskTb)} TB: {fmtTb(cost.fileTb)} files,{" "}
+            {fmtTb(cost.protectionTb)} protection
+          </span>
+        </div>
+      )}
+      {cost && (
+        <div className="stat" data-cost="share">
+          <span>protection share</span>
+          <span>{fmtTb(100 * fecShare(cost))}%</span>
+        </div>
+      )}
+      {stale && (
+        <div className="mini" data-cost="stale">
+          {stale}.
+        </div>
+      )}
       <div className="stat">
         <span>rebalancing</span>
         <span>{rebalancing ? "yes — clients still served" : "no"}</span>

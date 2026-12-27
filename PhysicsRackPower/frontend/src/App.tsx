@@ -23,6 +23,7 @@ import type {
   ConfigPreset,
   Environment,
   Explain,
+  Feed,
   GuidedScenario,
   Phase,
   RackConfig,
@@ -62,7 +63,8 @@ const SPEEDS = [1, 10, 60];
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: balance-the-phases, old-batteries,
-// self-test-truth, breaker-math, chemistry-choice, plan-the-moves). Returns null when
+// self-test-truth, breaker-math, chemistry-choice, plan-the-moves,
+// the-second-feed-is-not-spare). Returns null when
 // the hash names no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
@@ -194,6 +196,18 @@ export function App() {
     }
     return watts;
   }, [config, events, state]);
+
+  // TI-046: which PDUs an event has failed by the cursor.
+  const failedFeeds = useMemo(() => {
+    const failed = new Set<Feed>();
+    const t = state?.t ?? 0;
+    for (const e of [...events].sort((a, b) => a.atS - b.atS)) {
+      if (e.atS > t || !e.feed) continue;
+      if (e.action === "fail-feed") failed.add(e.feed);
+      if (e.action === "restore-feed") failed.delete(e.feed);
+    }
+    return [...failed];
+  }, [events, state]);
 
   const addEvent = (ev: Omit<SimEvent, "atS">) => {
     setEvents((evs) => [...evs, { atS: state?.t ?? 0, ...ev }]);
@@ -385,6 +399,7 @@ export function App() {
         {/* Left — build panel + guided scenarios */}
         <div className="thermal-col">
           <ConfigPanel
+            allowSecondFeed={!labsOpen}
             config={config}
             presets={configPresets}
             validations={result?.validations ?? []}
@@ -433,6 +448,9 @@ export function App() {
                 phases={livePhases}
                 labels={config.loads.map((ld) => ld.label)}
                 watts={liveWatts}
+                cords={config.secondFeed
+                  ? config.loads.map((ld) => (ld.cords ?? 2) === 2 ? "A+B" : ld.feed ?? "A")
+                  : undefined}
                 selected={regionId}
                 onSelect={setRegionId}
                 onCycleLoad={cycleLoad}
@@ -502,7 +520,9 @@ export function App() {
             add in the neutral), loads with different power factors, PDU
             metering electronics (~5 W),
             battery internal resistance under load, and depth-of-discharge
-            limits. Fade rates and trip curves are estimates — every
+            limits. On a short circuit: a UPS inverter's own fault limit, the
+            feed breaker's thermal release, let-through energy and any
+            maker's selectivity table. Fade rates and trip curves are estimates — every
             constant carries a source tag in the backend's constants table.
           </div>
         </div>
@@ -514,6 +534,14 @@ export function App() {
             explains={explains}
             explainOn={explainOn}
             breakerAmps={config.breakerAmps}
+            failedFeeds={failedFeeds}
+            onFeed={(feed, fail) =>
+              addEvent({ action: fail ? "fail-feed" : "restore-feed", feed })
+            }
+            coordination={result?.summary.coordination}
+            loads={config.loads}
+            onShort={(index) => addEvent({ action: "short", index })}
+            restart={result?.summary.restart}
           />
           {/* The planner would answer the phase-balance lab, so it is
               hidden while the labs are open (DCI-069). */}

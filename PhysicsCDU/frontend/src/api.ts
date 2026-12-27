@@ -8,6 +8,7 @@ import type {
   LeakRequest,
   LeakRun,
   LoopMap,
+  NpshTables,
   Scenario,
   SimResponse,
   WorkloadPreset,
@@ -79,5 +80,12 @@ export async function runLeak(req: LeakRequest | null): Promise<LeakRun> {
         body: JSON.stringify(req),
       });
   if (!r.ok) throw new Error(`leak ${r.status}`);
+  return r.json();
+}
+
+// Suction pressure and cavitation (DCI-318): constants and worked cases.
+export async function fetchNpsh(): Promise<NpshTables> {
+  const r = await apiFetch(`${BASE}/npsh`);
+  if (!r.ok) throw new Error(`npsh ${r.status}`);
   return r.json();
 }

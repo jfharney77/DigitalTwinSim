@@ -33,3 +33,10 @@ DOUBLE_FAULT_VIZ = Viz(
     hero_counters=HERO_COUNTERS,
     timeline=TimelineSpec(longest_reason="the in-lane stop by the vehicle's own brake controller"),
 )
+
+# The wrong-answer trace (app/wrongoutput.py): the same two counters, which
+# both stay at zero and cannot see this fault.
+WRONG_OUTPUT_VIZ = Viz(
+    hero_counters=HERO_COUNTERS,
+    timeline=TimelineSpec(longest_reason="the stop, whoever is making it"),
+)

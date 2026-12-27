@@ -21,6 +21,8 @@ const PHASE_LABEL: Record<StartupPhase, string> = {
   rehost: "started on another host",
   unchanged: "serving the same request",
   failed: "backend stopped, never ready",
+  killed: "killed by the startup probe",
+  stuck: "killed again, for ever",
 };
 
 const FIT_LABEL: Record<Fit, string> = {
@@ -61,6 +63,8 @@ export function StartupCounters({
           {state
             ? state.backendFailures !== undefined && state.phase === "load"
               ? "loading, then out of memory"
+              : state.budgetSeconds !== undefined && state.phase === "select"
+                ? "starting under the probe"
               : state.backendFailures !== undefined && state.phase === "restart"
                 ? "restarted, same failure"
                 : PHASE_LABEL[state.phase]
@@ -166,6 +170,16 @@ export function StartupCounters({
           </div>
         </>
       )}
+      {state?.budgetSeconds !== undefined && (
+        <div className="stat">
+          <span>attempt · seconds of the budget</span>
+          <span>
+            {state.attempt
+              ? `${state.attempt} · ${state.attemptSeconds} of ${state.budgetSeconds} s`
+              : "not started"}
+          </span>
+        </div>
+      )}
       <div className="stat">
         <span>/v1/health/live · /v1/health/ready</span>
         <span>
@@ -215,6 +229,14 @@ export function StartupCounters({
           {n(ledger.bytesDownloadedOnRestartWithoutVolume)} bytes.
         </div>
       )}
+      {state?.budgetSeconds !== undefined ? (
+        <div className="mini" style={{ marginTop: 8 }}>
+          Bytes downloaded on restart adds up what every attempt after the
+          first fetched. It moves here whenever a killed container leaves the
+          next one something to download. The budget is an operator's setting,
+          and the gigabytes and seconds are illustrative.
+        </div>
+      ) : (
       <div className="mini" style={{ marginTop: 8 }}>
         Application code changes and bytes downloaded on restart read zero
         on every step. Both are computed: the first is a field-by-field
@@ -228,6 +250,7 @@ export function StartupCounters({
         order wins are illustrative. The token figures in the table come
         from a model shape that is {contextFit?.shapeLabel ?? "illustrative"}.
       </div>
+      )}
     </div>
   );
 }

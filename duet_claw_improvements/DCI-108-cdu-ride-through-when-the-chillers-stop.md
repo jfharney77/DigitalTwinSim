@@ -1,8 +1,8 @@
 # DCI-108 Ride-through in PhysicsCDU when the chillers stop: two minutes of coolant, the facility water's volume as the real buffer, 23 seconds if the CDU pumps are not on the UPS, and why a flat cap from the first second beats holding 85 °C
 
 - **Category:** Intelligence
-- **Priority:** P1
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-08
 
@@ -357,3 +357,5 @@ reasoning and verification are the rest.
   simulation of the same equations.
 - 2026-12-08: Approved. John wrote "Approve DCI-106, 107 108 109 110" in
   the channel at 23:31 UTC; moved to P1 at the top of the build list.
+- 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing ridethrough.py and spec_ride_through.md. Next step: commit the missing files, then check what is left against the acceptance criteria.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -266,8 +266,9 @@ CATALOG: list[CatalogCategory] = [
         ),
         limits=(
             "Dell lists three removable filters. Their placement outside "
-            "the three fan banks is the twin's reading. Dell publishes no "
-            "cleaning interval."
+            "the three fan banks is the twin's reading. Dell's maintenance "
+            "video advises cleaning them every quarter, and the BIOS has a "
+            "reminder that is off until you set it."
         ),
         region_ids=["filter-front", "filter-bottom", "filter-top"],
         options=[

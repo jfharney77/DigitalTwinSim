@@ -228,3 +228,71 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class TraversalAttempt(CamelModel):
+    """A what-if beside the refused step (engine.traversal_attempt): a
+    planted instruction asks for a path that climbs out of an allowed
+    folder. Not part of the trace."""
+
+    title: str
+    explanation: str
+    tool: str
+    requested: str
+    resolved: str
+    rule: str
+    # What a match on the text alone would have decided.
+    text_prefix_would_allow: bool
+    decision: Decision
+    executed: bool
+    # The audit's count if the request were run anyway.
+    outside_policy_if_forced: int = Field(ge=0)
+    note: str
+    sources: list[SourceLink]
+
+
+# DCI-165: the queue as a function of the workgroup's load (app/capacity.py).
+class CapacityMode(CamelModel):
+    """One way of serving at one load. ``batch`` 1 is one task at a time."""
+
+    batch: int
+    c: float
+    # False when tasks arrive faster than the box can finish them.
+    keeps_up: bool
+    mean_wait_s: float | None = Field(alias="meanWaitS")
+    mean_response_s: float | None = Field(alias="meanResponseS")
+    p90_response_s: float | None = Field(alias="p90ResponseS")
+
+
+class CapacityRow(CamelModel):
+    tasks_per_hour: int
+    # Offered work over the one-at-a-time capacity; above 1 it cannot keep up.
+    utilisation: float
+    modes: list[CapacityMode]
+
+
+class CapacityLimit(CamelModel):
+    """The largest workgroup whose average time lost is at most one task."""
+
+    tasks_per_person_hour: int
+    batch: int
+    c: float
+    colleagues: int
+
+
+class CapacityResponse(CamelModel):
+    title: str
+    intro: str
+    notes: str
+    service_seconds: float
+    trace_tasks_ahead: int
+    trace_wait_seconds: float
+    batch_size: int
+    c_values: list[float] = Field(alias="cValues")
+    colleague_choices: list[int]
+    rate_choices: list[int]
+    default_colleagues: int
+    default_rate: int
+    rows: list[CapacityRow]
+    limits: list[CapacityLimit]
+    sources: list[SourceLink]

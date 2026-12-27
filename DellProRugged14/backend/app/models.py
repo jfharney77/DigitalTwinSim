@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
@@ -199,3 +199,228 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- Other builds (DCI-217) and the cold shift (DCI-218) -----------------------
+# The default shift response above is left as it was: these are separate
+# subclasses, served only when a build or the cold is asked for.
+
+
+class BuildFact(CamelModel):
+    """One per-build constant and where it came from."""
+
+    label: str
+    value: str
+    provenance: Literal["Dell", "reported", "estimate", "illustrative"]
+    url: str | None = None
+    read: str | None = None
+
+
+class BuildShiftState(ShiftState):
+    # False on a stretch the bus could not fully feed.
+    powered: bool = True
+
+
+class BuildShiftResponse(CamelModel):
+    trace: list[BuildShiftState]
+    viz: Viz | None = None
+    pack_wh_full: float
+    installed_wh_at_start: float
+    handover_wh: float
+    intro_title: str = ""
+    intro: str = ""
+    model: str
+    second_bay: str = camel("secondBay")
+    panel_label: str
+    # The second of the shift at which power was lost, or None.
+    power_lost_at_seconds: int | None = None
+    unserved_wh_total: float
+    facts: list[BuildFact]
+
+
+class ColdShiftState(ShiftState):
+    """A stretch of the shift in freezing air: the same ledger plus the packs'
+    temperatures and the most power each could give at the end of it."""
+
+    left_bay_temp_c: float | None = camel("leftBayTempC")
+    right_bay_temp_c: float | None = camel("rightBayTempC")
+    left_bay_avail_w: float | None = camel("leftBayAvailW")
+    right_bay_avail_w: float | None = camel("rightBayAvailW")
+    left_bay_soc: float | None
+    right_bay_soc: float | None
+    powered: bool
+    # Heat lost in each pack's own resistance during the stretch.
+    left_bay_loss_wh: float = camel("leftBayLossWh")
+    right_bay_loss_wh: float = camel("rightBayLossWh")
+    # Seconds of this stretch the machine had no power.
+    off_seconds: int
+    # What would happen if a pack pulled during this stretch were plugged in
+    # where it was pulled; empty when no pack was pulled.
+    charge_note: str = ""
+
+
+class ColdCase(CamelModel):
+    """The same scenario under one guess about where the laptop's heat goes."""
+
+    id: str
+    label: str
+    power_interruptions: int
+    power_lost_at_seconds: int | None
+    delivered_wh: float
+    unserved_wh: float
+    off_seconds: int
+
+
+class ColdShiftResponse(CamelModel):
+    trace: list[ColdShiftState]
+    viz: Viz | None = None
+    pack_wh_full: float
+    installed_wh_at_start: float
+    handover_wh: float
+    intro_title: str = ""
+    intro: str = ""
+    model: str
+    spare: str
+    ambient_c: float
+    spare_temp_c: float
+    boot_watts: float
+    boot_threshold_c: float
+    outdoor_watts: float
+    outdoor_threshold_c: float
+    cases: list[ColdCase]
+    caveats: list[str]
+    provenance: list[BuildFact]
+
+
+class ColdRuntime(CamelModel):
+    ambient_c: float
+    watts: float
+    heat_share: float
+    start_temp_c: float
+    hours: float
+    delivered_wh: float
+    # "cutoff" or "collapse"
+    limit: str
+
+
+class ColdResistanceRow(CamelModel):
+    temp_c: float
+    resistance_ohm: float
+    avail_full_w: float
+    avail_half_w: float
+    avail_fifth_w: float
+
+
+class ColdSensitivityRow(CamelModel):
+    ea_kj_per_mol: float
+    r25_cell_mohm: float
+    g_w_per_k: float
+    mass_kg: float
+    outdoor_threshold_c: float
+    boot_threshold_c: float
+    warm_spare_hours: float
+
+
+class ColdCooling(CamelModel):
+    watts: float
+    threshold_c: float
+    minutes: float
+
+
+class ColdWarming(CamelModel):
+    """A cold-soaked full pack warmed by carrying the cab load."""
+
+    heat_share: float
+    minutes_to_outdoor_watts: float | None
+    most_watts: float
+
+
+class ColdTables(CamelModel):
+    capacity_ah: float
+    time_constant_s: float
+    resistance: list[ColdResistanceRow]
+    cold_soak: list[ColdRuntime]
+    warm_spare: list[ColdRuntime]
+    cooling: list[ColdCooling]
+    warming: list[ColdWarming]
+    sensitivity: list[ColdSensitivityRow]
+
+
+# --- The spare pool (TI-023) ----------------------------------------------------
+
+
+class PoolRequest(CamelModel):
+    """A crew and its charging arrangement. ``packs`` counts every pack owned,
+    the two in each laptop included. A bay charges one pack at a time."""
+
+    laptops: int = Field(3, ge=1, le=12)
+    shifts: int = Field(3, ge=1, le=3)
+    bays: int = Field(1, ge=1, le=8)
+    packs: int = Field(10, ge=2, le=60)
+    # Empty to full, hours. Dell: express charge in about two.
+    charge_h: float = Field(2.0, ge=1.0, le=6.0)
+    outdoor_w: float = Field(17.0, ge=4.0, le=40.0)
+    cab_w: float = Field(8.5, ge=4.0, le=40.0)
+
+    @model_validator(mode="after")
+    def _every_laptop_is_filled(self) -> "PoolRequest":
+        if self.packs < 2 * self.laptops:
+            raise ValueError("packs must be at least two for every laptop")
+        return self
+
+
+class PoolPack(CamelModel):
+    id: int
+    where: Literal["laptop", "shelf", "queue", "bay"]
+    # Laptop number or bay number, where that applies.
+    holder: int | None = None
+    percent: int
+
+
+class PoolFrame(CamelModel):
+    hour: int
+    on_shift: bool
+    packs: list[PoolPack]
+    dark_laptops: list[int]
+
+
+class PoolTracePull(CamelModel):
+    """A pack the one-shift trace pulled, as the pool receives it."""
+
+    pack: str
+    at_seconds: int
+    wh_left: float
+    soc_percent: float
+
+
+class PoolResponse(CamelModel):
+    inputs: PoolRequest
+    intro_title: str
+    intro: str
+    outcome: Literal["steady", "on_stock", "short"]
+    verdict: str
+    assumptions: list[str]
+    days: int
+    shift_hours: float
+    shift_wh: float
+    daily_wh: float
+    full_packs_per_day: float
+    bay_wh_per_day: float
+    laptops_per_bay: float
+    bay_bound: float
+    bays_needed_at_least: int
+    min_bays: int | None
+    min_packs: int | None
+    first_no_full_seconds: int | None
+    first_dark_seconds: int | None
+    swaps: int
+    charge_sessions: int
+    peak_packs_charging_or_waiting: int
+    cycles_per_pack_per_year: float
+    stored_start_wh: float
+    stored_end_wh: float
+    charged_wh: float
+    drawn_wh: float
+    unserved_wh: float
+    trace_pulls: list[PoolTracePull]
+    frames: list[PoolFrame]

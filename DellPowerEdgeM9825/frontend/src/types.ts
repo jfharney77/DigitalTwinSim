@@ -138,3 +138,73 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// Which limit binds, and by how much (backend/app/margins.py).
+export interface MarginRow {
+  id: "slots" | "power" | "coolant" | "air";
+  label: string;
+  nodes: number;
+  capacityWatts: number | null;
+  demandWatts: number | null;
+  marginPercent: number | null;
+  bindsAboveSocketWatts: number | null;
+  bindsBelowFlowLpm: number | null;
+  binding: boolean;
+  counted: boolean;
+  source: SourceLink | null;
+}
+
+export interface MarginResponse {
+  socketWatts: number;
+  flowLpm: number;
+  shelvesOn: number;
+  rows: MarginRow[];
+  binding: "slots" | "power" | "coolant";
+  coresSupported: number;
+  coolantRiseC: number;
+  maxCoolantRiseC: number;
+}
+
+export interface ShelfLossRow {
+  shelvesOn: number;
+  nodesReserveHeld: number;
+  coresReserveHeld: number;
+  nodesReserveSpent: number;
+  coresReserveSpent: number;
+}
+
+export interface MarginsPage {
+  current: MarginResponse;
+  socketSweep: MarginResponse[];
+  shelfLoss: ShelfLossRow[];
+  notes: string[];
+}
+
+// What a partly used rack draws (backend/app/packing.py).
+export interface PackingRow {
+  id: "spread" | "packed-idle" | "packed-off";
+  label: string;
+  nodesOn: number;
+  nodesOff: number;
+  itWatts: number;
+  liquidWatts: number;
+  airWatts: number;
+  percentOfFull: number;
+  coolantRiseC: number;
+  coresReady: number;
+  restoreMinutes: number;
+}
+
+export interface PackingResponse {
+  busy: number;
+  rows: PackingRow[];
+  fullWatts: number;
+  idleWatts: number;
+  idlePercent: number;
+  savingWatts: number;
+}
+
+export interface PackingPage {
+  current: PackingResponse;
+  notes: string[];
+}

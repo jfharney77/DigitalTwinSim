@@ -38,11 +38,12 @@ def test_tour_is_deterministic():
 
 
 def test_six_to_nine_beats_exterior_first():
-    """The storyboard shape: 6-9 beats, beat one shows the whole map at
+    """The storyboard shape: 6-10 beats (ten since DCI-284's telemetry beat;
+    the shared 2-6 minute bound still holds), beat one shows the whole map at
     layer 0 with nothing powered, beat two peels to the warm corner, the last
     closes it back up."""
     steps = TOUR.steps
-    assert 6 <= len(steps) <= 9
+    assert 6 <= len(steps) <= 10
     first = steps[0]
     assert first.layer_reveal == 0
     assert (first.camera.w, first.camera.h) == (ANATOMY.width, ANATOMY.height)
@@ -212,3 +213,28 @@ def test_the_answer_is_the_steady_state_the_signature_step_shows():
     assert "never stops while the server is plugged in" in reg[state.description][3]
     assert "never stops while the server is plugged in" in q.explanation
     assert "plugged in" in right.text
+
+
+# --- The telemetry beat (DCI-284) ------------------------------------------
+
+
+def test_the_telemetry_beat_follows_the_watch_and_quotes_the_budget_model():
+    """After the signature step, before the map closes; every figure in the
+    script is the telemetry module's own."""
+    from app import telemetry as t
+
+    ids = list(STEPS)
+    step = STEPS["how-often-to-listen"]
+    assert ids.index(step.id) == ids.index(SIGNATURE_STEP_ID) + 1
+    assert ids[-1] == "reassemble"
+    assert step.trace_cursor == STEPS[SIGNATURE_STEP_ID].trace_cursor
+    assert (t.IDRAC_FLOOR_S, t.IDRAC_FLOOR_EARLIER_S, t.IDRAC_RECOMMENDED_S) == (10, 5, 60)
+    assert t.SECONDS_PER_DAY // t.IDRAC_FLOOR_S == 8640
+    assert t.SECONDS_PER_DAY // t.IDRAC_RECOMMENDED_S == 1440
+    assert round(t.per_server_mbps(10), 3) == 0.08
+    assert round(t.uplink_share(10) * 100, 3) == 0.384
+    assert round(t.json_mb_per_s(10, 1000) * t.SECONDS_PER_DAY / 1e6, 3) == 0.864
+    assert [x.id for x in t.limits(10, 1000)][-1] == "network"
+    for text in ("10 s", "5 s", "60 s", "8,640", "1,440", "0.08 Mb/s", "0.384 %",
+                 "0.864 TB", "Telemetry budget"):
+        assert text in step.script, text

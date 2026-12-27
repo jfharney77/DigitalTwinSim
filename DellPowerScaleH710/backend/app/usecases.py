@@ -8,12 +8,18 @@ are computed from the engine's own model so they cannot drift from the trace.
 
 from __future__ import annotations
 
+from .curve import policy_bet
 from .engine import chassis_raw_tb, pools
 from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 _P = {p.id: p for p in pools()}
 _H, _A = _P["h710"], _P["a310"]
+
+
+# The archive-threshold case (DCI-235): the same policy at 180 and at 90 days.
+_E180, _T180 = policy_bet(cold=180).curves
+_E90, _T90 = policy_bet(cold=90).curves
 
 
 def _n(v: float) -> str:
@@ -191,6 +197,89 @@ USE_CASES: list[UseCase] = [
             Stat(label="Memory per node", value=f"H710 {_H.memory_gb} GB, A310 {_A.memory_gb} GB"),
             Stat(label="Model read ceiling per chassis (illustrative)",
                  value=f"H710 {_n(_H.read_mbps)} MB/s, A310 {_n(_A.read_mbps)} MB/s"),
+        ],
+    ),
+    UseCase(
+        id="archive-threshold",
+        title="Should archive be 180 days or 90?",
+        summary=(
+            "The answer depends on how reads of a file die away, which the "
+            "threshold does not tell you. Two illustrative read curves give "
+            "opposite answers."
+        ),
+        narrative=[
+            L(
+                novice=(
+                    "An administrator has a rule that sends a file to the "
+                    "archive pool once nobody has opened it for 180 days, and "
+                    "wonders whether 90 would do. It looks like a simple "
+                    "setting. But the rule waits for a long silence, and "
+                    "whether that silence ever comes depends on how people "
+                    "use the file. This twin compares two made-up patterns. "
+                    "In both, the file is read 400 times on its first day and "
+                    "12 times on day 30. In one, interest then dies out. In "
+                    "the other, a trickle of reads goes on for years."
+                ),
+                standard=(
+                    "The archive rule fires after a stretch with no reads, so "
+                    "its threshold only means something against a read curve. "
+                    "The twin fits two through the trace's own first figures, "
+                    "400 reads a day on day 0 and 12 on day 30: an "
+                    "exponential that dies out and a long tail that does not."
+                ),
+                expert=(
+                    "An access-age threshold is a bet on the read curve. Two "
+                    "fits through (0, 400) and (30, 12): exponential and "
+                    "hyperbolic."
+                ),
+            ),
+            L(
+                novice=(
+                    "If interest dies out, the 180-day rule moves the file "
+                    f"around day {_E180.archive_day} and the 90-day rule "
+                    f"around day {_E90.archive_day}. Nobody is reading it by "
+                    "then, so moving it sooner costs nothing and frees the "
+                    "faster pool. If the trickle goes on, the file is never "
+                    "left alone for even 90 days, so neither rule ever moves "
+                    "it. It stays on the H710 pool, and its readers wait "
+                    f"about {_T180.wait_hours:.0f} hours longer over three "
+                    "years than they would have on flash. So look at how "
+                    "often old files are really opened before choosing the "
+                    "number. Both patterns are illustrations, not "
+                    "measurements."
+                ),
+                standard=(
+                    f"On the exponential, 180 days fires near day "
+                    f"{_E180.archive_day} and 90 near day {_E90.archive_day}, "
+                    "with almost no reads left to slow down, so 90 is the "
+                    "better setting. On the long tail neither fires within "
+                    "three years, and the cost sits in the first move: "
+                    f"{_T180.wait_hours:.0f} hours of extra waiting on the "
+                    f"H710 pool against {_E180.wait_hours:.1f}. Measure the "
+                    "curve before tuning the rule. Both curves are "
+                    "illustrative."
+                ),
+                expert=(
+                    f"Exponential: fires near day {_E180.archive_day} or "
+                    f"{_E90.archive_day}, so take 90. Long tail: neither "
+                    "fires in three years. Illustrative curves."
+                ),
+            ),
+        ],
+        config=[
+            UseCaseItem(category_id="node-platform", option_id="h710", qty=4,
+                        rationale="Where a file with a long tail stays, whichever threshold is set."),
+            UseCaseItem(category_id="node-platform", option_id="a310", qty=4,
+                        rationale="Where a file goes once its reads have really stopped."),
+            UseCaseItem(category_id="software", option_id="smartpools", qty=1,
+                        rationale="Holds the rule. An access-age rule also needs access time tracking, which is off by default."),
+        ],
+        outcomes=[
+            Stat(label="180-day rule fires, exponential", value=f"about day {_E180.archive_day}"),
+            Stat(label="90-day rule fires, exponential", value=f"about day {_E90.archive_day}"),
+            Stat(label="Either rule, long tail", value="not within three years"),
+            Stat(label="Extra waiting over three years (illustrative)",
+                 value=f"{_E180.wait_hours:.1f} h exponential, {_T180.wait_hours:.1f} h long tail"),
         ],
     ),
 ]

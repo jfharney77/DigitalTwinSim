@@ -35,6 +35,30 @@ def validate(scenario: Scenario) -> list[Validation]:
             source="spec 05",
         ))
 
+    # Vault coverage: the sync takes whatever is newest, so corrupt copies
+    # push the clean ones out after this long.
+    if cfg.vault:
+        every_h = max(cfg.vault_sync_every_h, cfg.backup_every_h)
+        days = cfg.retention_copies * every_h / 24.0
+        text = (
+            f"Vault retention covers about {days:g} days ({cfg.retention_copies} "
+            f"copies, a new one every {every_h} h); an incident unnoticed for "
+            "longer leaves no clean copy."
+        )
+        detecting = cfg.detection or p == "cyberdetect"
+        # The slow kind takes twice as long to notice; judge by that.
+        latency_h = 2.0 * C("detect_threshold_base_h") / cfg.sensitivity
+        caught = detecting and latency_h < cfg.retention_copies * every_h
+        if caught:
+            text += (
+                " Here the detector fires inside that time and suspends the sync."
+            )
+        out.append(Validation(
+            rule_id="vault-coverage", level="ok" if caught else "warning",
+            message=text,
+            source="retention × max(sync, backup) interval",
+        ))
+
     # Rule 2 — the RTO surprise, stated before the run.
     decide_h = C("decision_hours")
     move_h = cfg.estate_tb * 1000.0 / (cfg.restore_gbps * 3600.0)

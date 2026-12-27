@@ -11,6 +11,8 @@ import {
   fetchCounterfactual,
 } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
+import { CapacityPage } from "./components/CapacityPage";
+import { CapPlanPage } from "./components/CapPlanPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { NodeView } from "./components/NodeView";
@@ -27,7 +29,7 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour" | "compare";
+type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour" | "compare" | "capplan" | "capacity";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -36,6 +38,8 @@ function pageFromHash(): Page {
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
   if (h.startsWith("#compare")) return "compare";
+  if (h.startsWith("#capplan")) return "capplan";
+  if (h.startsWith("#capacity")) return "capacity";
   return "poweron";
 }
 
@@ -46,6 +50,8 @@ const PAGE_HASH: Record<Page, string> = {
   usecases: "usecases",
   tour: "tour",
   compare: "compare",
+  capplan: "capplan",
+  capacity: "capacity",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -107,7 +113,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = PAGE_HASH[page]
       ? h.startsWith(`#${PAGE_HASH[page]}`)
-      : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|compare|capplan|capacity)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -370,6 +376,18 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "capplan" ? "active" : ""}
+            onClick={() => setPage("capplan")}
+          >
+            Cap or count
+          </button>
+          <button
+            className={page === "capacity" ? "active" : ""}
+            onClick={() => setPage("capacity")}
+          >
+            Memory per core
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -388,6 +406,8 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "capplan" && <CapPlanPage />}
+      {page === "capacity" && <CapacityPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -483,6 +503,15 @@ export function App() {
             >
               {page === "compare" ? "Back to the single map" : "Compare side by side"}
             </button>
+            {/* The rack steps: the trace runs every node flat out. */}
+            {(state?.phase === "fill" || state?.phase === "budget") && (
+              <>
+                {" "}
+                <button className="poweron-tour-link" onClick={() => setPage("capplan")}>
+                  Cap the nodes instead?
+                </button>
+              </>
+            )}
           </div>
           <div className="stage">
             <div className="an-card">
@@ -544,6 +573,8 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   rack={rackFill}
+                  // The step's watts, drawn on the parts (DCI-316).
+                  ledger={state ?? undefined}
                 />
               )}
               {state && (
@@ -570,7 +601,17 @@ export function App() {
                 never light. The strip below is the
                 rack: each tick is a mounting position, filled when a node
                 is racked and bright when it is at load, beside a bar of the
-                power budget in use. The counters to watch are DIMM slots
+                power budget in use. Each memory bank shows its watts over a
+                dashed bar of the same bank as DIMMs, the band between a bank
+                and its processor is as tall as the bandwidth it carries, and
+                the strip on the module&apos;s top edge splits the node&apos;s
+                watts into cores, memory and the rest, with a dashed length
+                for the extra the memory would draw in DIMM slots. On the
+                rack, the solid mark is how many nodes fit the budget, the
+                dashed mark is how many would fit with DIMMs, and the hatched
+                positions are the difference. Every DIMM figure is this
+                twin&apos;s yardstick, computed from NVIDIA&apos;s one-fifth
+                claim. The counters to watch are DIMM slots
                 and upgradable memory, both computed and both zero, and
                 nodes within the budget for this design and for the same
                 node with DIMMs. The power ratio is NVIDIA&apos;s claim; the

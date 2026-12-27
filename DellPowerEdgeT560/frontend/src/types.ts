@@ -252,3 +252,100 @@ export interface ListenerResponse {
   notes: string[];
   sources: SourceLink[];
 }
+
+// TI-119: GET /api/room, the office with the air conditioning off.
+export interface HeatBuild {
+  id: string;
+  name: string;
+  basis: string;
+  watts: number;
+  steadyC: number;
+  riseK: number;
+  hoursToWarm: number | null;
+  hoursToLimit: number | null;
+  requiredUa: number | null;
+  overLimit: boolean;
+  timesQuiet: number;
+  tempsC: number[];
+}
+
+export interface HeatResponse {
+  watts: number;
+  ua: number;
+  startC: number;
+  limitC: number;
+  warmC: number;
+  airVolumeM3: number;
+  airCapacityKjK: number;
+  furnitureMultiplier: number;
+  capacityKjK: number;
+  timeConstantHours: number;
+  uaLow: number;
+  uaHigh: number;
+  hours: number[];
+  selected: string;
+  builds: HeatBuild[];
+  tracedRoomC: number;
+  tracedUa: number | null;
+  title: string;
+  intro: string;
+  notes: string[];
+  sources: { label: string; url: string }[];
+}
+
+// DCI-379: GET /api/evening.
+export interface EveningCase {
+  id: string;
+  name: string;
+  basis: string;
+  watts: number;
+  steadyRiseK: number;
+  steadyC: number;
+  hoursToCrossing: number | null;
+  hoursToWarm: number | null;
+  tempAtTraceC: number;
+  overLimit: boolean;
+  tempsC: number[];
+}
+
+export interface EveningBand {
+  capacityKjK: number;
+  central: boolean;
+  timeConstantHours: number;
+  idleHoursToCrossing: number | null;
+  idleHoursToWarm: number | null;
+  workingHoursToCrossing: number | null;
+  workingHoursToWarm: number | null;
+  heatForTraceW: number;
+  buildingShareW: number;
+  idleTempsC: number[];
+}
+
+export interface EveningResponse {
+  ua: number;
+  capacityKjK: number;
+  startC: number;
+  warmC: number;
+  limitC: number;
+  traceMinutes: number;
+  airVolumeM3: number;
+  airCapacityKjK: number;
+  timeConstantHours: number;
+  column: string;
+  coldPointC: number;
+  coldBels: number;
+  warmBels: number;
+  categoryLimitBels: number;
+  crossingC: number | null;
+  crossingFromStartC: number | null;
+  heatForTraceW: number;
+  buildingShareW: number;
+  serverRiseAtTraceK: number;
+  hours: number[];
+  cases: EveningCase[];
+  band: EveningBand[];
+  title: string;
+  intro: string;
+  notes: string[];
+  sources: { label: string; url: string }[];
+}

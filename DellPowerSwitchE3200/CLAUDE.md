@@ -12,10 +12,12 @@ DellPowerSwitchE3200/frontend/  src/{api,types}.ts, App.tsx, components/{Chassis
 DellPowerSwitchE3200/scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
-- Run: `./DellPowerSwitchE3200/scripts/start_all.sh` (backend :8005 background, frontend :5178 foreground — ports offset from GPU 8000/5173, R760 8001/5174, PowerStore 8002/5175, Alienware 8003/5176, iDRAC 8004/5177 so all twins run together). Stop: `./DellPowerSwitchE3200/scripts/stop_all.sh`.
+- Run: `./DellPowerSwitchE3200/scripts/start_all.sh` (backend :8159 background, frontend :5332 foreground — moved off 8005/5178 on 2026-12-19 (DCI-310), which it used to share with `DellPowerMax`; no twin shares a port now). Stop: `./DellPowerSwitchE3200/scripts/stop_all.sh`.
+- `?scenario=reload` (`app/reload.py`, TI-058) is its own 13-step trace with its own clock (t = 0 at the reload). **PoE dropping on reload is an assumption**, and so are the timings and device boot times; do not add a "PoE held" branch without a source. The tour always plays the cold boot.
+- `#wifi` and `?scenario=wifi-edge` (`app/wifi_edge.py` on `twinkit/wifi.py`, DCI-338): which Multigig speed a generic Wi-Fi 7 access point fills and how many the uplinks hold. **Every figure is an estimate and none is Dell's**; `spec_wifi.md` has the derivation, what was read, and the deviations from the catalog spec. `tools/wifi_tables.py` is the independent second working and must keep importing nothing from the repo. The scenario adds fields to the two forwarding steps only. `PoeRequest` and `WifiRequest` refuse unknown fields so neither planner reads the other's body.
 - Backend tests: `cd DellPowerSwitchE3200/backend && . .venv/bin/activate && python -m pytest -q`
 - Frontend typecheck/build: `cd DellPowerSwitchE3200/frontend && npm run build`
-- Vite proxies `/api` → `http://localhost:8005`. The trace endpoint is `GET /api/boot` (not `/api/poweron`), returning `BootResponse`.
+- Vite proxies `/api` → `http://localhost:8159`. The trace endpoint is `GET /api/boot` (not `/api/poweron`), returning `BootResponse`.
 
 Key points beyond the R760 pattern:
 

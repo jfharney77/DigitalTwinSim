@@ -1,6 +1,7 @@
 import { Gauge } from "./Gauge";
 import { ForecastTile } from "./ForecastTile";
 import { forecastReadout } from "../forecastRange";
+import { componentLine } from "../healthLine";
 import type { Explain, SimState } from "../types";
 
 function substituted(id: string, s: SimState): string {
@@ -13,6 +14,8 @@ function substituted(id: string, s: SimState): string {
       return `${s.sessionsActive}/${s.sessionsCapacity} sessions · +${s.tokenLatencyTaxPct.toFixed(0)}%/token`;
     case "scored-detection":
       return `P ${s.precisionPct.toFixed(0)}% · R ${s.recallPct.toFixed(0)}% · MTTD ${s.mttdH.toFixed(0)} h`;
+    case "health-score":
+      return `worst ${s.healthScoreWorst.toFixed(0)} · mean ${s.healthScoreMean.toFixed(0)}`;
     case "forecast-lag":
       return `${s.daysToFullForecast.toFixed(1)} days to full (± ${s.forecastErrorDays.toFixed(1)}d wrong) · ${forecastReadout(s).words}`;
     default:
@@ -106,13 +109,15 @@ export function Instruments({
         <>
           {s && (
             <div className={`mini ${s.deviceStatusAllGreen ? "rule-ok" : "rule-error"}`}>
-              {s.deviceStatusAllGreen ? "● DEVICE STATUS: ALL GREEN" : "■ DEVICE FAULT"}
+              {s.deviceStatusAllGreen ? "● DEVICE STATUS: ALL GREEN" : "■ DEVICE FAULT: array full"}
               {s.issuesActive > s.issuesDetected && (
                 <span> — with {s.issuesActive - s.issuesDetected} planted issue(s) unfound…</span>
               )}
             </div>
           )}
           <div className="stat"><span>health (worst · mean)</span><span>{s ? `${s.healthScoreWorst.toFixed(0)} · ${s.healthScoreMean.toFixed(0)}` : "—"}</span></div>
+          {s && <div className="mini health-components">{componentLine(s.healthComponents)}</div>}
+          <Info id="health-score" />
           <div className="stat"><span>issues found / planted</span><span>{s ? `${s.issuesDetected} / ${s.issuesActive}` : "—"}</span></div>
           <div className="stat"><span>precision · recall</span><span>{s ? `${s.precisionPct.toFixed(0)}% · ${s.recallPct.toFixed(0)}%` : "—"}</span></div>
           <div className="stat"><span>MTTD</span><span>{s ? `${s.mttdH.toFixed(0)} h` : "—"}</span></div>

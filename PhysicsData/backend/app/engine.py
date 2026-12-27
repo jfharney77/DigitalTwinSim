@@ -378,20 +378,30 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         ]
         mttd = sum(detect_delays) / len(detect_delays) if detect_delays else 0.0
 
-        # Health score: a composed opinion.
+        # Health: three component scores, then two ways to compose them.
+        # "worst" is the lowest component and ignores the weights; "mean"
+        # is the weighted one. The risk sizes are estimates.
         cap_risk = max(0.0, array_fill - 70.0) / 30.0 * 100.0
         perf_risk = 40.0 if ("gray" in issues and issues["gray"]["detected"] < 0) else (
             20.0 if "gray" in issues else 0.0
         )
         conf_risk = 30.0 if "fan" in issues else 0.0
+        health_components = {
+            "capacity": round(100.0 - cap_risk, 1),
+            "performance": round(100.0 - perf_risk, 1),
+            "config": round(100.0 - conf_risk, 1),
+        }
+        worst = min(health_components.values())
         wsum = max(cfg.weight_capacity + cfg.weight_performance + cfg.weight_config, 1)
-        worst = 100.0 - (
+        weighted_risk = (
             cap_risk * cfg.weight_capacity
             + perf_risk * cfg.weight_performance
             + conf_risk * cfg.weight_config
         ) / wsum
-        mean_score = (worst + 100.0) / 2.0
-        status_green = True  # the device lights never admit the injected issues
+        mean_score = 100.0 - weighted_risk
+        # A full array is a fault a device reports. The injected gray link
+        # and fan drift are not: the lights never admit them.
+        status_green = array_fill < 100.0
 
         region_load = {
             "sources": round(min(100.0, wl.raw_arrival_tbh / max(rates["ingest"], 0.1) * 100.0), 1),
@@ -402,10 +412,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             "gpus": round(gpu_idle, 1),
             "kvcache": round(100.0 * active / max(capacity_sessions, 1), 1),
             "analytics": round(min(100.0, scan_rate / max(wl.analytics_scan_tbh, 0.1) * 100.0), 1),
-            "fleet": round(100.0 - worst, 1),
+            "fleet": round(weighted_risk, 1),
             "detector": round(min(100.0, recall), 1),
             "forecast": round(min(100.0, forecast_error * 10.0), 1),
-            "console": round(100.0 - mean_score, 1),
+            "console": round(weighted_risk / 2.0, 1),
         }
 
         trace.append(SimState(
@@ -423,6 +433,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             analytics_scan_rate_tbh=round(scan_rate, 1),
             health_score_worst=round(worst, 1),
             health_score_mean=round(mean_score, 1),
+            health_components=health_components,
             anomalies_flagged_cum=anomalies,
             true_positives_cum=true_pos,
             false_positives_cum=false_pos,

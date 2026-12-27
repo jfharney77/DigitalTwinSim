@@ -213,9 +213,9 @@ USE_CASES: list[UseCase] = [
                     "The dust does not vanish. It collects on the filters, the "
                     "floor one first, and a loaded filter passes less air. The "
                     "owner trades opening the case to clean heat sinks for "
-                    "pulling three filters and rinsing them. Dell publishes no "
-                    "interval; a monthly look is the twin's suggestion, not "
-                    "Dell's."
+                    "pulling three filters and cleaning them. Dell's "
+                    "maintenance video advises doing it every quarter; in a "
+                    "dusty room, look sooner."
                 ),
                 novice=(
                     "The dust does not disappear. It ends up on the "
@@ -224,15 +224,14 @@ USE_CASES: list[UseCase] = [
                     "owner swaps one job for another. The old job was "
                     "opening the case and blowing dust off the heat "
                     "sinks. The new one is pulling out three filters and "
-                    "rinsing them. Dell does not say how often to do it. "
-                    "Checking once a month is the twin's suggestion, not "
-                    "Dell's."
+                    "cleaning them. Dell's maintenance video says to do it "
+                    "every three months. In a dusty room, look more often."
                 ),
                 expert=(
                     "The dust moves to the filters, the floor one first, "
                     "and a loaded filter passes less air. The chore "
-                    "becomes rinsing three filters. Dell publishes no "
-                    "interval; monthly is the twin's suggestion."
+                    "becomes cleaning three filters: quarterly by Dell's "
+                    "video, sooner in dust."
                 ),
             ),
         ],

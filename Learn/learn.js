@@ -58,6 +58,24 @@
     return (progress.modules && progress.modules[id]) || null;
   }
 
+  // ---- what the track skips (DCI-335) ---------------------------------------
+  // prereqs.js holds the pure part. A page that did not load it (an older
+  // shell) simply shows no gates.
+  var PRE = window.LearnPrereqs || null;
+
+  // One reader's answer to a skipped module's question, per track. A record
+  // from before this field existed has no `gates`: nothing was asked.
+  function gateRecord(track, id) {
+    var g = progress.gates;
+    return (g && g[track.id] && g[track.id][id]) || null;
+  }
+  function setGate(track, id, predicted, right) {
+    if (!progress.gates || typeof progress.gates !== "object") progress.gates = {};
+    if (!progress.gates[track.id]) progress.gates[track.id] = {};
+    progress.gates[track.id][id] = { predicted: predicted, right: right };
+    save();
+  }
+
   function currentTrack() {
     var t = hashParam("track") || progress.track || "full";
     return tracksById[t] ? tracksById[t] : tracksById.full;
@@ -301,6 +319,133 @@
     });
     sync();
     return box;
+  }
+
+  // One skipped prerequisite, asked as its own module asks it. Nothing is
+  // locked behind it: a right answer notes the idea as held, a wrong one
+  // offers the module, and the reader goes on either way.
+  function renderGate(m, p, track) {
+    var box = el("section", { "class": "gate predict", "data-gate": p.id });
+    box.appendChild(el("h3", { text: "From " + p.title }));
+    var answer = el("div", { "class": "answer" });
+    var offer = function () {
+      return el("p", { "class": "gate-route" }, [
+        "This idea comes from ",
+        el("a", { href: modulePath(p.id, track, false), text: p.title }),
+        ". Open it first, or carry on here: this module is open either way."
+      ]);
+    };
+    var own = peek(p.id);
+    if (!gateRecord(track, p.id) && own && own.predicted !== undefined) {
+      // The reader met this question in the module itself, on another track.
+      var ownRight = own.predicted === p.predict.answer;
+      box.appendChild(el("p", { "class": "gate-line" }, [
+        ownRight
+          ? "You answered this module's question right when you took it, so this track takes the idea as held."
+          : "You missed this module's question when you took it."
+      ]));
+      if (!ownRight) box.appendChild(offer());
+      return box;
+    }
+    box.appendChild(reg("p", p.predict.q, "question"));
+    var form = el("div", { "class": "options", role: "radiogroup" });
+    var name = "gate-" + m.id + "-" + p.id;
+    p.predict.options.forEach(function (opt, i) {
+      var input = el("input", { type: "radio", name: name, value: String(i), id: name + "-" + i });
+      form.appendChild(el("label", { "class": "option", "for": name + "-" + i }, [input, el("span", null, [regSpan(opt)])]));
+    });
+    box.appendChild(form);
+    var commit = el("button", { type: "button", "class": "primary", text: "Commit my answer" });
+    box.appendChild(el("div", { "class": "buttons" }, [commit]));
+    var hint = el("p", { "class": "hint", text: "Nothing is locked behind this question, and nothing is graded." });
+    box.appendChild(hint);
+    answer.hidden = true;
+    box.appendChild(answer);
+
+    function sync() {
+      var g = gateRecord(track, p.id);
+      if (!g) return;
+      commit.disabled = true;
+      commit.textContent = "Answer committed";
+      form.querySelectorAll("input").forEach(function (i) {
+        i.disabled = true;
+        if (Number(i.value) === g.predicted) i.checked = true;
+      });
+      hint.hidden = true;
+      answer.innerHTML = "";
+      if (g.right) answer.appendChild(el("p", { "class": "verdict right", text: "You have this idea." }));
+      else answer.appendChild(verdict(false, p.predict.options[p.predict.answer]));
+      answer.appendChild(reg("p", p.predict.reveal));
+      if (!g.right) answer.appendChild(offer());
+      answer.hidden = false;
+    }
+    commit.addEventListener("click", function () {
+      var picked = form.querySelector("input:checked");
+      if (!picked) { hint.classList.add("nudge"); hint.textContent = "Pick one of the options first."; return; }
+      var n = Number(picked.value);
+      setGate(track, p.id, n, n === p.predict.answer);
+      sync();
+    });
+    sync();
+    return box;
+  }
+
+  // The questions that open a module on a track that skips what it builds on.
+  function renderGates(m, track) {
+    if (!PRE) return;
+    var gates = PRE.gatesFor(COURSE, track, m.id);
+    if (!gates.ask.length) return;
+    mount.appendChild(el("h2", { text: "What this track skips" }));
+    mount.appendChild(reg("p", {
+      standard: "This track leaves out " + (gates.ask.length === 1 ? "a module" : "modules") +
+        " this one builds on. Each question below is that module's own prediction: answer it to see whether you already hold the idea.",
+      novice: "This track skips " + (gates.ask.length === 1 ? "a module" : "some modules") +
+        " that this one builds on. Each question below comes from a skipped module. Answer it to find out whether you already know its idea."
+    }, "prereqs"));
+    gates.ask.forEach(function (id) { mount.appendChild(renderGate(m, byId[id], track)); });
+  }
+
+  // A failures-only or labs-only stop asks no question of its own, so a
+  // skipped prerequisite gets a link there and no question.
+  function renderGateLinks(m, track) {
+    if (!PRE) return;
+    var ids = PRE.gatesFor(COURSE, track, m.id).link;
+    if (!ids.length) return;
+    var line = el("p", { "class": "prereqs gate-links" }, ["This track skips "]);
+    ids.forEach(function (id, i) {
+      if (i) line.appendChild(document.createTextNode(i === ids.length - 1 ? " and " : ", "));
+      line.appendChild(el("a", { href: modulePath(id, track, false), text: byId[id].title }));
+    });
+    line.appendChild(document.createTextNode(", which this stop builds on."));
+    mount.appendChild(line);
+  }
+
+  // The track page's read-out: one line per module the track takes for
+  // granted, and what this reader has shown about it so far.
+  function renderAssumed(track) {
+    if (!PRE) return;
+    var rows = PRE.assumed(COURSE, track);
+    if (!rows.length) return;
+    var asked = {};
+    track.steps.forEach(function (s) {
+      PRE.gatesFor(COURSE, track, s.module).ask.forEach(function (id) { asked[id] = true; });
+    });
+    var HELD = {
+      right: "you answered its question right",
+      wrong: "you missed its question",
+      unasked: "not yet asked"
+    };
+    var list = el("ul", { "class": "assumes" });
+    rows.forEach(function (row) {
+      var state = PRE.held(COURSE, progress, track.id, row.module);
+      var text = state === "unasked" && !asked[row.module] ? "its question is not asked on this track" : HELD[state];
+      list.appendChild(el("li", { "class": "assume " + state, "data-assumes": row.module }, [
+        "Assumes ",
+        el("a", { href: modulePath(row.module, track, true), text: byId[row.module].title }),
+        " · " + text
+      ]));
+    });
+    mount.appendChild(list);
   }
 
   function renderFailures(m, stops, state, onChange) {
@@ -551,6 +696,7 @@
         el("a", { href: wholePath(m.id), text: "Open the whole module" }),
         " for the idea the lab is built on."
       ]));
+      renderGateLinks(m, track);
       renderLabSection(m, state, refreshLab);
       renderNav(m, track);
       mount.appendChild(doneLab);
@@ -570,6 +716,7 @@
         el("a", { href: wholePath(m.id), text: "Open the whole module" }),
         " for the path where everything works."
       ]));
+      renderGateLinks(m, track);
       renderFailures(m, onlyStops, state, refreshOnly);
       renderNav(m, track);
       mount.appendChild(doneOnly);
@@ -590,6 +737,8 @@
       }
       mount.appendChild(pre);
     }
+
+    renderGates(m, track);
 
     if (m.objectives.length) {
       mount.appendChild(el("h2", { text: "What you will be able to do" }));
@@ -857,6 +1006,7 @@
     if (track.failuresOnly) {
       mount.appendChild(el("p", { "class": "prereqs", text: "This track visits only the failure in each module: one thing that breaks, what you would see, and the test that pins what the twin does about it. Each stop links back to its whole module." }));
     }
+    renderAssumed(track);
     var list = el("ul", { "class": "modules" });
     track.steps.forEach(function (s) {
       var m = byId[s.module];

@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchCluster, fetchTour } from "./api";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  HAPPY_SCENARIO,
+  fetchAnatomy,
+  fetchCluster,
+  fetchScenarios,
+  fetchTour,
+} from "./api";
+import { CapacityPanel } from "./components/CapacityPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -15,10 +22,24 @@ import type { Viz } from "@twinsim/twin-ui";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
-import type { ClusterAnatomy, ClusterState, } from "./types";
+import { CHUNK_COUNT, shelfFor, spareWords } from "./chunkShelf";
+import type { Capacity, ClusterAnatomy, ClusterState, Scenario } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
+
+const FILLS = ["70", "90"];
+const DEFAULT_FILL = "90";
+
+// #scenario=second-node&fill=70&step=N. Absent means the one-node trace.
+function scenarioFromHash(): string {
+  return new URLSearchParams(window.location.hash.slice(1)).get("scenario") ?? HAPPY_SCENARIO;
+}
+
+function fillFromHash(): string {
+  const fill = new URLSearchParams(window.location.hash.slice(1)).get("fill");
+  return fill && FILLS.includes(fill) ? fill : DEFAULT_FILL;
+}
 
 type Page = "pool" | "anatomy" | "components" | "usecases" | "tour";
 
@@ -41,9 +62,9 @@ function tourStepFromHash(): string | null {
 // matching state). Returns null when the hash names neither.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   const h = window.location.hash;
-  const step = h.match(/#step=(\d+)$/);
+  const step = h.match(/[#&]step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/#phase=([a-z0-9_-]+)$/i);
+  const phase = h.match(/[#&]phase=([a-z0-9_-]+)$/i);
   if (phase) {
     const i = states.findIndex((s) => s.phase === phase[1]);
     return i >= 0 ? i : null;
@@ -87,6 +108,10 @@ export function App() {
   // player remounts on that beat (it reads initialStepId once).
   const [tourMount, setTourMount] = useState(0);
   const level = useLevel();
+  const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const [fill, setFill] = useState<string>(fillFromHash);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [capacity, setCapacity] = useState<Capacity | null>(null);
 
   const timer = useRef<number | null>(null);
   // Apply a #step=/#phase= deep link only on the first successful load — a
@@ -97,6 +122,10 @@ export function App() {
   speedRef.current = speed;
   const traceRef = useRef<ClusterState[]>([]);
   traceRef.current = trace;
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const fillRef = useRef(fill);
+  fillRef.current = fill;
 
   const stop = useCallback(() => {
     if (timer.current !== null) {
@@ -106,22 +135,45 @@ export function App() {
     setRunning(false);
   }, []);
 
-  // The trace is pure data from the backend engine; fetch it once and play
-  // it back here — the clock lives in the frontend, never in the engine.
+  // The trace is pure data from the backend engine; fetch it once per
+  // scenario and play it back here — the clock lives in the frontend, never in
+  // the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchCluster()])
-      .then(([an, cl]) => {
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchCluster(scenario, fill), fetchScenarios()])
+      .then(([an, cl, sc]) => {
+        if (stale) return;
+        setError(null);
         setAnatomy(an);
         setTrace(cl.trace);
         setViz(cl.viz ?? null);
+        setCapacity(cl.capacity ?? null);
+        setScenarios(sc);
+        setCursor((c) => Math.min(c, cl.trace.length - 1));
         if (!hashApplied.current) {
           hashApplied.current = true;
           const start = initialStepFromHash(cl.trace);
           if (start !== null) setCursor(start);
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => {
+        if (stale) return;
+        // A mistyped #scenario= is not an outage: play the one-node trace.
+        if (scenario !== HAPPY_SCENARIO && /404/.test(String(e))) {
+          setScenario(HAPPY_SCENARIO);
+          return;
+        }
+        setError(String(e));
+      });
+    return () => {
+      stale = true;
+    };
+  }, [level, scenario, fill]);
+
+  // The tour narrates the one-node trace only.
+  useEffect(() => {
+    if (page === "tour") setScenario(HAPPY_SCENARIO);
+  }, [page]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -179,6 +231,38 @@ export function App() {
     setCursor(0);
   }, [stop]);
 
+  // A picked scenario starts at its first step; a changed fill keeps the step,
+  // so the two runs can be compared where the reader is.
+  const chooseScenario = (id: string, nextFill: string) => {
+    stop();
+    if (id !== scenario) setCursor(0);
+    hashApplied.current = true;
+    setScenario(id);
+    setFill(nextFill);
+    window.history.replaceState(
+      null,
+      "",
+      id === HAPPY_SCENARIO
+        ? window.location.pathname + window.location.search
+        : `#scenario=${id}&fill=${nextFill}`,
+    );
+  };
+
+  const isScenario = scenario !== HAPPY_SCENARIO;
+  // DCI-326: the chunk shelves are drawn for the one-node trace only.
+  const shelves = useMemo(
+    () => (!isScenario && state ? shelfFor(state) : null),
+    [isScenario, state],
+  );
+  const scenarioInfo = scenarios.find((s) => s.id === scenario) ?? null;
+  // The flow markers follow the nodes still up once a second one has gone.
+  const flowPaths =
+    isScenario && state && state.nodesOnline === 4
+      ? anatomy?.flowPaths
+          ?.filter((p) => state.activeRegions.some((id) => p.id === `io-${id}`))
+          .map((p) => ({ ...p, label: "Client I/O to the four nodes that stay up (one direction drawn)" }))
+      : anatomy?.flowPaths;
+
   // Follow the hash after load: in-page links (the use-case page's "Go
   // deeper" buttons), the back button, and a #step=/#phase= link typed into
   // an open tab all change the hash without remounting the app.
@@ -189,6 +273,23 @@ export function App() {
       if (beat !== null && beat !== tourStart.current) {
         tourStart.current = beat;
         setTourMount((n) => n + 1);
+      }
+      const wanted = scenarioFromHash();
+      const wantedFill = fillFromHash();
+      // The nav buttons clear the hash; that is not a request for another trace.
+      if (
+        pageFromHash() === "pool" &&
+        window.location.hash !== "" &&
+        (wanted !== scenarioRef.current ||
+          (wanted !== HAPPY_SCENARIO && wantedFill !== fillRef.current))
+      ) {
+        // Apply the link's step once the new trace arrives.
+        stop();
+        hashApplied.current = false;
+        setCursor(0);
+        setScenario(wanted);
+        setFill(wantedFill);
+        return;
       }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
@@ -329,49 +430,85 @@ export function App() {
       {page === "pool" && (
         <>
           <div className="an-hero">
-            <h2>There is no controller</h2>
-            {level <= 2 ? (
-              <p>
-                Most shared storage is built around controllers: special
-                computers that every piece of data has to pass through.
-                PowerStore and PowerMax, shown elsewhere in this collection,
-                work that way, and much of their engineering goes into
-                surviving a controller failure by switching work to a
-                partner, called a failover, which applications feel as a
-                pause. PowerFlex removes the centre instead. Ordinary
-                servers contribute their own drives, the data is cut into
-                small pieces called chunks and spread across all of them,
-                and the computers using the storage read straight from the
-                servers holding what they want. Play the trace to the
-                failure step and watch what a lost server costs: speed falls
-                by that server's share, one sixth, nothing switches over to
-                a partner, and <em>every</em> surviving server rebuilds a
-                small part of what was lost at the same time. Recovery gets
-                faster as the pool grows.
-              </p>
-            ) : level >= 4 ? (
-              <p>
-                No controller tier. Chunks are mirrored across every node
-                and clients address the nodes directly. A node loss costs
-                1/n of throughput with no controller failover, and the
-                rebuild is many-to-many across <em>every</em> survivor, so
-                rebuild time falls as the pool grows.
-              </p>
+            {isScenario ? (
+              <>
+                <h2>{scenarioInfo?.title ?? "A second node, a week later"}</h2>
+                <p>{scenarioInfo?.summary}</p>
+              </>
             ) : (
-              <p>
-                PowerStore and PowerMax, both twinned elsewhere here, are
-                built around controllers that every byte passes through,
-                and most of their engineering goes into making that
-                centrality survivable. PowerFlex removes the centre instead.
-                Servers contribute local drives, volumes are chopped into
-                chunks scattered across all of them, and clients read
-                straight from the nodes holding what they want. Play the
-                trace to the failure step and watch what a lost server
-                costs: a dip of one sixth, the missing node's share, no
-                controller failover, and a rebuild in which <em>every</em>
-                {" "}surviving node reconstructs a sliver at once. Recovery
-                gets faster as the pool grows.
-              </p>
+              <>
+                <h2>There is no controller</h2>
+                {level <= 2 ? (
+                  <p>
+                    Most shared storage is built around controllers: special
+                    computers that every piece of data has to pass through.
+                    PowerStore and PowerMax, shown elsewhere in this collection,
+                    work that way, and much of their engineering goes into
+                    surviving a controller failure by switching work to a
+                    partner, called a failover, which applications feel as a
+                    pause. PowerFlex removes the centre instead. Ordinary
+                    servers contribute their own drives, the data is cut into
+                    small pieces called chunks and spread across all of them,
+                    and the computers using the storage read straight from the
+                    servers holding what they want. Play the trace to the
+                    failure step and watch what a lost server costs: speed falls
+                    by that server's share, one sixth, nothing switches over to
+                    a partner, and <em>every</em> surviving server rebuilds a
+                    small part of what was lost at the same time. Recovery gets
+                    faster as the pool grows.
+                  </p>
+                ) : level >= 4 ? (
+                  <p>
+                    No controller tier. Chunks are mirrored across every node
+                    and clients address the nodes directly. A node loss costs
+                    1/n of throughput with no controller failover, and the
+                    rebuild is many-to-many across <em>every</em> survivor, so
+                    rebuild time falls as the pool grows.
+                  </p>
+                ) : (
+                  <p>
+                    PowerStore and PowerMax, both twinned elsewhere here, are
+                    built around controllers that every byte passes through,
+                    and most of their engineering goes into making that
+                    centrality survivable. PowerFlex removes the centre instead.
+                    Servers contribute local drives, volumes are chopped into
+                    chunks scattered across all of them, and clients read
+                    straight from the nodes holding what they want. Play the
+                    trace to the failure step and watch what a lost server
+                    costs: a dip of one sixth, the missing node's share, no
+                    controller failover, and a rebuild in which <em>every</em>
+                    {" "}surviving node reconstructs a sliver at once. Recovery
+                    gets faster as the pool grows.
+                  </p>
+                )}
+              </>
+            )}
+            <div className="scn-row" role="group" aria-label="Scenario">
+              {scenarios.map((sc) => (
+                <button
+                  key={sc.id}
+                  className={sc.id === scenario ? "primary" : ""}
+                  aria-pressed={sc.id === scenario}
+                  onClick={() => chooseScenario(sc.id, fill)}
+                >
+                  {sc.title}
+                </button>
+              ))}
+            </div>
+            {isScenario && (
+              <div className="scn-row" role="group" aria-label="How full the pool was">
+                <span>Pool filled to</span>
+                {FILLS.map((f) => (
+                  <button
+                    key={f}
+                    className={f === fill ? "primary" : ""}
+                    aria-pressed={f === fill}
+                    onClick={() => chooseScenario(scenario, f)}
+                  >
+                    {f}% of usable
+                  </button>
+                ))}
+              </div>
             )}
             <button
               className="primary pool-tour-link"
@@ -390,9 +527,10 @@ export function App() {
                   rebuilding={(state?.rebuildParticipants ?? 0) > 0}
                   selected={regionId}
                   onSelect={setRegionId}
+                  shelves={shelves}
                   overlay={
                     <FlowLayer
-                      paths={anatomy.flowPaths}
+                      paths={flowPaths}
                       state={state}
                       trace={trace}
                       offset={2.5}
@@ -401,14 +539,52 @@ export function App() {
                 />
               )}
               {anatomy && (
-                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
+                <FlowLegend paths={flowPaths} state={state} trace={trace} />
+              )}
+              {shelves && (
+                <div className="mini chunk-key">
+                  <p>
+                    <span
+                      className="chunk-chip chunk-chip-only"
+                      title="A teaching layout of 30 chunks, two for every pair of nodes. A real pool spreads far more chunks with a balanced, randomised placement."
+                    >
+                      only copy
+                    </span>
+                    <span className="chunk-chip chunk-chip-lost">lost</span>
+                    <span className="chunk-chip chunk-chip-rebuilt">rebuilt</span>
+                    <span className="chunk-chip chunk-chip-incoming">arriving</span>
+                    <span className="chunk-count">
+                      {shelves.single === 0
+                        ? `All ${CHUNK_COUNT} chunks have two copies.`
+                        : `${shelves.single} of ${CHUNK_COUNT} chunks have one copy.`}
+                      {shelves.rebuilding &&
+                        ` ${shelves.finished} of ${shelves.moves.length} copies have landed; each survivor sends two and receives two.`}
+                    </span>
+                  </p>
+                  <p>
+                    Each square is one copy of a chunk in a 30-chunk teaching
+                    layout, not PowerFlex's own placement. {spareWords()}
+                  </p>
+                </div>
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
-              {state && ["failure", "rebuild", "rebalanced"].includes(state.phase) && (
+              {!isScenario && state?.phase === "rebalanced" && (
+                <p className="mini scn-pointer">
+                  What a second loss does to a fuller pool is shown in{" "}
+                  <a href={`#scenario=second-node&fill=${fill}&step=7`}>
+                    A second node, a week later
+                  </a>
+                  .
+                </p>
+              )}
+              {isScenario && capacity && state && (
+                <CapacityPanel capacity={capacity} step={state.step} />
+              )}
+              {!isScenario && state && ["failure", "rebuild", "rebalanced"].includes(state.phase) && (
                 <ProtectionPanel />
               )}
               <TraceViz
@@ -420,45 +596,55 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              <div className="mini an-hint">
-                {level <= 2 ? (
-                  <>
-                    Highlighted blocks are the parts doing work at this
-                    step. Two moments repay a pause. At <em>steady I/O</em>
-                    {" "}(I/O is input/output: clients reading and writing),
-                    the metadata manager is dark. It gave each client the
-                    chunk map, the list of which server holds which piece,
-                    and stepped out of the way, so no request passes through
-                    it. At <em>rebuild</em>, a web of lines appears between
-                    the servers: every survivor linked to every other, each
-                    rebuilding a fifth of what was lost. In a controller
-                    array, storage built around one pair of controllers, all
-                    of that repair traffic would run through the one pair.
-                    Click a block to pin what it is; the full tour lives
-                    under Inside the pool.
-                  </>
-                ) : level >= 4 ? (
-                  <>
-                    Lit blocks are active at this step. The metadata manager
-                    is dark at <em>steady I/O</em>; the node-to-node mesh
-                    appears only during <em>rebuild</em>. Click a block to
-                    pin it.
-                  </>
-                ) : (
-                  <>
-                    Highlighted blocks are the parts doing work at this
-                    step. Two moments repay a pause. At <em>steady I/O</em>,
-                    notice the metadata manager is dark: it handed out the
-                    chunk map and stepped out of the way, so no request
-                    passes through it. At <em>rebuild</em>, a second mesh
-                    appears: every surviving node linked to every other,
-                    each reconstructing a fifth of what was lost. In a
-                    controller array all of that traffic would run through
-                    one controller pair. Click a block to pin what it is;
-                    the full tour lives under Inside the pool.
-                  </>
-                )}
-              </div>
+              {isScenario ? (
+                <div className="mini an-sources">
+                  {scenarioInfo?.sources.map((src) => (
+                    <a key={src.url} href={src.url} target="_blank" rel="noreferrer">
+                      {src.label}
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <div className="mini an-hint">
+                  {level <= 2 ? (
+                    <>
+                      Highlighted blocks are the parts doing work at this
+                      step. Two moments repay a pause. At <em>steady I/O</em>
+                      {" "}(I/O is input/output: clients reading and writing),
+                      the metadata manager is dark. It gave each client the
+                      chunk map, the list of which server holds which piece,
+                      and stepped out of the way, so no request passes through
+                      it. At <em>rebuild</em>, a web of lines appears between
+                      the servers: every survivor linked to every other, each
+                      rebuilding a fifth of what was lost. In a controller
+                      array, storage built around one pair of controllers, all
+                      of that repair traffic would run through the one pair.
+                      Click a block to pin what it is; the full tour lives
+                      under Inside the pool.
+                    </>
+                  ) : level >= 4 ? (
+                    <>
+                      Lit blocks are active at this step. The metadata manager
+                      is dark at <em>steady I/O</em>; the node-to-node mesh
+                      appears only during <em>rebuild</em>. Click a block to
+                      pin it.
+                    </>
+                  ) : (
+                    <>
+                      Highlighted blocks are the parts doing work at this
+                      step. Two moments repay a pause. At <em>steady I/O</em>,
+                      notice the metadata manager is dark: it handed out the
+                      chunk map and stepped out of the way, so no request
+                      passes through it. At <em>rebuild</em>, a second mesh
+                      appears: every surviving node linked to every other,
+                      each reconstructing a fifth of what was lost. In a
+                      controller array all of that traffic would run through
+                      one controller pair. Click a block to pin what it is;
+                      the full tour lives under Inside the pool.
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

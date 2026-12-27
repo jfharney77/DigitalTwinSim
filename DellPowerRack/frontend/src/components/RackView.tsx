@@ -36,7 +36,9 @@ const MEDIUM_STROKE: Record<Connection["medium"], string> = {
 
 const NOTE_TEXT = "#8494aa"; // the map's own caption colour
 const SEAL_TEXT = "#d7e0ea";
-const BROKEN_ZERO = "#ff8a80"; // the zero chip, if a schedule ever broke it
+const BROKEN_ZERO = "#ff8a80"; // the zero chip, if the zero is broken
+const FAULT = "#ff5a4f"; // a link that is down, and the rack held for it
+const REMADE = "#ffc857"; // a connection made a second time, on site
 const SEAL_W = 11.2;
 const SEAL_H = 1.5;
 
@@ -52,6 +54,9 @@ export function RackView({
   made,
   madeOnSite,
   validated,
+  failed,
+  held,
+  remade,
   selected,
   onSelect,
   onHover,
@@ -68,6 +73,11 @@ export function RackView({
   madeOnSite?: Set<string>;
   // The trace's racksValidated. Without it no seal is drawn.
   validated?: number;
+  // The failure scenario: connections down now, racks held back from
+  // production, and connections unmade and made again on site.
+  failed?: Set<string>;
+  held?: Set<RackId>;
+  remade?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   // Client (viewport) coords, for the photo tooltip; null on leave.
@@ -106,7 +116,7 @@ export function RackView({
         camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
       }`
     : `0 0 ${W} ${H + 4}`;
-  const ledger = made ? rackLedger(anatomy.connections, anatomy.regions, made, madeOnSite) : null;
+  const ledger = made ? rackLedger(anatomy.connections, anatomy.regions, made, madeOnSite, remade) : null;
   const inRackOnSite = ledger ? ledger.reduce((n, r) => n + r.inRackOnSite, 0) : 0;
   const rackCount = RACKS.filter((rack) => anatomy.regions.some((r) => r.rack === rack)).length;
 
@@ -272,6 +282,8 @@ export function RackView({
             const path = threadPath(c, anatomy.regions);
             if (!path) return null;
             const isMade = made?.has(c.id) ?? false;
+            const isFailed = failed?.has(c.id) ?? false;
+            const isRemade = remade?.has(c.id) ?? false;
             // In a tour, a thread fades with the dimmer of its two ends.
             const look = regionLook
               ? Math.min(regionLook(c.source).opacity, regionLook(c.target).opacity)
@@ -279,20 +291,91 @@ export function RackView({
             return (
               <polyline
                 key={c.id}
-                className={isMade ? "factory-thread factory-thread-made" : "factory-thread"}
+                className={
+                  isFailed
+                    ? "factory-thread factory-thread-failed"
+                    : isRemade
+                      ? "factory-thread factory-thread-made factory-thread-remade"
+                      : isMade
+                        ? "factory-thread factory-thread-made"
+                        : "factory-thread"
+                }
                 data-medium={c.medium}
                 points={path.points.map((p) => `${p.x + MARGIN},${p.y + MARGIN}`).join(" ")}
-                stroke={MEDIUM_STROKE[c.medium]}
-                strokeWidth={isMade ? 0.2 : 0.12}
+                stroke={isFailed ? FAULT : isRemade ? REMADE : MEDIUM_STROKE[c.medium]}
+                strokeWidth={isFailed || isRemade ? 0.55 : isMade ? 0.2 : 0.12}
                 strokeLinejoin="round"
                 strokeDasharray={
-                  isMade ? (c.medium === "management" ? "0.7 0.3" : undefined) : "0.25 0.55"
+                  isFailed
+                    ? "1 0.6"
+                    : isMade
+                      ? c.medium === "management" ? "0.7 0.3" : undefined
+                      : "0.25 0.55"
                 }
-                opacity={(isMade ? 0.9 : 0.55) * look}
+                opacity={(isFailed || isRemade ? 1 : isMade ? 0.9 : 0.55) * look}
               />
             );
           })}
       </g>
+      {/* The failure scenario: both ends of a link that is down, and the
+          outline of a rack held back from production. */}
+      {anatomy.connections
+        .filter((c) => failed?.has(c.id))
+        .flatMap((c) => [c.source, c.target])
+        .map((id) => {
+          const r = anatomy.regions.find((x) => x.id === id);
+          return r ? (
+            <rect
+              key={id}
+              className="failed-region"
+              data-region={id}
+              x={rx(r)}
+              y={ry(r)}
+              width={r.w}
+              height={r.h}
+              rx={0.8}
+              fill="none"
+              stroke={FAULT}
+              strokeWidth={0.6}
+              strokeDasharray="1.2 0.6" // the legend's "failed" mark
+              pointerEvents="none"
+            />
+          ) : null;
+        })}
+      {[...(held ?? [])].map((rack) => {
+        const rs = anatomy.regions.filter((r) => r.rack === rack);
+        if (rs.length === 0) return null;
+        const x0 = Math.min(...rs.map((r) => r.x)) + MARGIN;
+        const x1 = Math.max(...rs.map((r) => r.x + r.w)) + MARGIN;
+        const y0 = Math.min(...rs.map((r) => r.y)) + MARGIN;
+        const y1 = Math.max(...rs.map((r) => r.y + r.h)) + MARGIN;
+        return (
+          <g key={rack} pointerEvents="none">
+            <rect
+              className="held-rack"
+              x={x0 - 0.7}
+              y={y0 - 0.7}
+              width={x1 - x0 + 1.4}
+              height={y1 - y0 + 1.4}
+              rx={1}
+              fill="none"
+              stroke={FAULT}
+              strokeWidth={0.45}
+              strokeDasharray="1.4 0.8"
+            />
+            <text
+              x={x1}
+              y={y1 + 2.3}
+              textAnchor="end"
+              fill={BROKEN_ZERO}
+              fontSize={1.5}
+              letterSpacing={0.3}
+            >
+              HELD
+            </text>
+          </g>
+        );
+      })}
       {/* Seals: a tag on each rack's top edge, empty until the burn-in. */}
       {validated !== undefined &&
         RACKS.map((rack) => {

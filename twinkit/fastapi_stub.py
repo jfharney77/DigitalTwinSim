@@ -36,6 +36,7 @@ class Param:
 
     def __init__(self, default: Any = ..., **kwargs: Any) -> None:
         self.default = default
+        self.alias = kwargs.get("alias")
         self.ge = kwargs.get("ge")
         self.le = kwargs.get("le")
         self.gt = kwargs.get("gt")

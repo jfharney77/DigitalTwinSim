@@ -1,7 +1,13 @@
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAccess, fetchAnatomy, fetchTour } from "./api";
+import {
+  fetchAccess,
+  fetchAnatomy,
+  fetchOutage,
+  fetchScenarios,
+  fetchTour,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -9,11 +15,21 @@ import { PillarView } from "./components/PillarView";
 import { AccessControls } from "./components/AccessControls";
 import { AccessCounters } from "./components/AccessCounters";
 import { LevelControl } from "./components/LevelControl";
+import { TtlPanel } from "./components/TtlPanel";
+import { OutageCounters } from "./components/OutageCounters";
+import { ScenarioPanel } from "./components/ScenarioPanel";
+import { SessionEdges } from "./components/SessionEdges";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { AccessState, ZeroTrustMap } from "./types";
+import type {
+  AccessState,
+  OutageResponse,
+  OutageState,
+  ScenarioInfo,
+  ZeroTrustMap,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -45,20 +61,41 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// Deep-link a trace step: /#step=N (clamped) or /#phase=<name> (first step of
-// that phase). Unknown hashes and phases are a no-op; page hashes above are
-// unaffected since neither pattern matches a page prefix.
+// #step=N (clamped) · #phase=<name> (first step of that phase) ·
+// #scenario=<id> · #scenario=<id>&bypass=true&phase=<name>. Unknown hashes and
+// phases are a no-op; page hashes above are unaffected since none of them is a
+// key=value pair.
+function hashParams(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of window.location.hash.slice(1).split("&")) {
+    const m = part.match(/^(step|phase|scenario|bypass)=([a-z0-9_-]+)$/i);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
+function scenarioFromHash(): string | null {
+  return hashParams().scenario ?? null;
+}
+
+function bypassFromHash(): boolean {
+  return hashParams().bypass === "true";
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const { step, phase } = hashParams();
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
+}
+
+function scenarioHash(scenario: string | null, bypass: boolean): string {
+  if (!scenario) return "";
+  return `scenario=${scenario}${bypass ? "&bypass=true" : ""}`;
 }
 
 // The landing paragraph in three registers, picked by the reading level.
@@ -98,19 +135,37 @@ const HERO_INTRO = {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  // Which trace plays on the trace page; null is the single request.
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
+  const [bypass, setBypass] = useState(bypassFromHash);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const bypassRef = useRef(bypass);
+  bypassRef.current = bypass;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   useEffect(() => {
     // Compare pages rather than prefixes: the access page's hash is empty and
     // every hash starts with "#", so a prefix check never cleared a leftover
     // #anatomy and a reload landed back on the wrong page. Pages may append
     // their own segments (#anatomy/<id>, #usecases/<id>, #step=N).
     if (pageFromHash() !== page) {
-      window.location.hash = PAGE_HASH[page];
+      // Coming back to the trace page keeps the chosen scenario in the URL.
+      window.location.hash =
+        page === "access"
+          ? scenarioHash(scenarioRef.current, bypassRef.current)
+          : PAGE_HASH[page];
     }
     document.body.classList.add("dell-body");
   }, [page]);
 
   const [anatomy, setAnatomy] = useState<ZeroTrustMap | null>(null);
-  const [trace, setTrace] = useState<AccessState[]>([]);
+  // The fetched trace, tagged with what it is a trace of, so a stale one is
+  // never drawn under the other scenario's controls.
+  const [loaded, setLoaded] = useState<{
+    key: string;
+    trace: (AccessState | OutageState)[];
+    outage: OutageResponse | null;
+  }>({ key: "", trace: [], outage: null });
   const [viz, setViz] = useState<Viz | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
@@ -124,10 +179,17 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  const hashApplied = useRef(false); // deep-link applies once, not on level refetch
+  // The deep link applies once per trace, not again on a level refetch.
+  const hashApplied = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
-  const traceRef = useRef<AccessState[]>([]);
+  // The tour's cursor indexes the single request, so it never sees a scenario.
+  const liveScenario = page === "tour" ? null : scenario;
+  const liveKey = scenarioHash(liveScenario, bypass) || "request";
+  const fresh = loaded.key === liveKey;
+  const trace = fresh ? loaded.trace : [];
+  const outage = fresh ? loaded.outage : null;
+  const traceRef = useRef<(AccessState | OutageState)[]>([]);
   traceRef.current = trace;
 
   const stop = useCallback(() => {
@@ -141,17 +203,39 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchAccess()])
-      .then(([an, acc]) => {
+    let live = true;
+    const traceFetch = liveScenario
+      ? fetchOutage(liveScenario, bypass).then((o) => ({
+          trace: o.trace,
+          viz: o.viz ?? null,
+          outage: o,
+        }))
+      : fetchAccess().then((a) => ({
+          trace: a.trace,
+          viz: a.viz ?? null,
+          outage: null,
+        }));
+    Promise.all([fetchAnatomy(), traceFetch])
+      .then(([an, t]) => {
+        if (!live) return;
+        setError(null);
         setAnatomy(an);
-        setTrace(acc.trace);
-        setViz(acc.viz ?? null);
-        if (!hashApplied.current) {
-          hashApplied.current = true;
-          const s = initialStepFromHash(acc.trace);
-          if (s !== null) setCursor(s);
+        setLoaded({ key: liveKey, trace: t.trace, outage: t.outage });
+        setViz(t.viz);
+        if (hashApplied.current !== liveKey) {
+          hashApplied.current = liveKey;
+          setCursor(initialStepFromHash(t.trace) ?? 0);
         }
       })
+      .catch((e) => live && setError(String(e)));
+    return () => {
+      live = false;
+    };
+  }, [level, liveScenario, bypass, liveKey]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -165,7 +249,9 @@ export function App() {
       .catch((e) => setTourError(String(e)));
   }, [level, tourWanted]);
 
-  const state = trace[cursor] ?? null;
+  const current = trace[cursor] ?? null;
+  const down = current !== null && "edges" in current ? current : null;
+  const state = current !== null && !("edges" in current) ? current : null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -204,12 +290,37 @@ export function App() {
     setCursor(0);
   }, [stop]);
 
+  // A new scenario or ending is a new trace; the fetch places the cursor.
+  const pickScenario = (next: string | null, ending: boolean) => {
+    stop();
+    setScenario(next);
+    setBypass(next !== null && ending);
+    const hash = scenarioHash(next, ending);
+    window.history.replaceState(
+      null,
+      "",
+      hash ? `#${hash}` : window.location.pathname + window.location.search,
+    );
+  };
+
   // Follow the hash after load: in-page links (the use-case page's "Go
   // deeper" buttons), the back button, and a #step=/#phase= link typed into
   // an open tab all change the hash without remounting the app.
   useEffect(() => {
     const onHash = () => {
-      setPage(pageFromHash());
+      const nextPage = pageFromHash();
+      setPage(nextPage);
+      if (nextPage === "access") {
+        const next = scenarioFromHash();
+        const ending = bypassFromHash();
+        if (next !== scenarioRef.current || ending !== bypassRef.current) {
+          stop();
+          hashApplied.current = null;
+          setScenario(next);
+          setBypass(ending);
+          return;
+        }
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -272,7 +383,7 @@ export function App() {
         </nav>
         {page === "access" && (
           <span className="sub">
-            {state ? `${state.label} · t+${state.elapsedSeconds}s` : "—"}
+            {current ? `${current.label} · t+${current.elapsedSeconds}s` : "—"}
           </span>
         )}
         <LevelControl />
@@ -347,8 +458,12 @@ export function App() {
       {page === "access" && (
         <>
           <div className="an-hero">
-            <h2>There is no inside</h2>
-            <p>{HERO_INTRO[level <= 2 ? "novice" : level >= 5 ? "expert" : "standard"]}</p>
+            <h2>{liveScenario ? "The policy engine goes down" : "There is no inside"}</h2>
+            <p>
+              {liveScenario
+                ? scenarios.find((s) => s.id === liveScenario)?.summary
+                : HERO_INTRO[level <= 2 ? "novice" : level >= 5 ? "expert" : "standard"]}
+            </p>
             <button
               className="primary poweron-tour-link"
               onClick={() => setPage("tour")}
@@ -362,17 +477,35 @@ export function App() {
               {anatomy && (
                 <PillarView
                   anatomy={anatomy}
-                  active={new Set(state?.activeRegions ?? [])}
+                  active={new Set(current?.activeRegions ?? [])}
                   breached={breached}
+                  engineDown={down !== null && !down.engineUp}
+                  admitted={down?.edges.some((e) => e.intruder && e.via === "rule")}
                   selected={regionId}
                   onSelect={setRegionId}
+                  // The lease and the evidence, on the access trace only: the
+                  // outage scenario's states are another model.
+                  trace={state ? (trace as AccessState[]) : undefined}
+                  cursor={cursor}
                 />
               )}
-              {state && (
+              {down && <SessionEdges state={down} />}
+              {current && (
                 <div className="poweron-desc">
-                  <strong>{state.label}.</strong> {state.description}
+                  <strong>{current.label}.</strong> {current.description}
                 </div>
               )}
+              {outage && (
+                <div className="outage-notes">
+                  <h3>How long grants last</h3>
+                  <p>{outage.lifetimeNote}</p>
+                  <h3>Two engines</h3>
+                  <p>{outage.replicas.note}</p>
+                </div>
+              )}
+              {(state?.phase === "grant" ||
+                state?.phase === "breach" ||
+                down?.phase === "lockedout") && <TtlPanel />}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -382,18 +515,20 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {!liveScenario && (
               <div className="mini an-hint">
-                Highlighted pillars feed the decision at this step; lit
-                spokes show the policy engine drawing on them. Two moments
-                repay a pause. At <em>context</em>, network location is
-                gathered and grants nothing — resources reachable is still
-                zero, where a perimeter model would already have said yes.
-                At <em>decide</em>, every spoke lights at once: the
-                reference architecture is not a menu, and a gap in any
-                pillar is a route around all of them. Click a pillar to pin
-                what it is; the full tour lives under Inside the
-                architecture.
-              </div>
+                  Highlighted pillars feed the decision at this step; lit
+                  spokes show the policy engine drawing on them. Two moments
+                  repay a pause. At <em>context</em>, network location is
+                  gathered and grants nothing — resources reachable is still
+                  zero, where a perimeter model would already have said yes.
+                  At <em>decide</em>, every spoke lights at once: the
+                  reference architecture is not a menu, and a gap in any
+                  pillar is a route around all of them. Click a pillar to pin
+                  what it is; the full tour lives under Inside the
+                  architecture.
+                </div>
+              )}
             </div>
           </div>
 
@@ -402,18 +537,25 @@ export function App() {
               speed={speed}
               running={running}
               done={done}
-              phaseLabel={state?.label ?? "—"}
+              phaseLabel={current?.label ?? "—"}
+              scenario={liveScenario !== null}
               onSpeed={setSpeed}
               onRun={run}
               onPause={stop}
               onStep={step}
               onReset={reset}
             />
-            <AccessCounters
-              state={state}
-              stepIndex={cursor}
-              stepCount={trace.length}
+            <ScenarioPanel
+              scenarios={scenarios}
+              current={scenario}
+              bypass={bypass}
+              onPick={pickScenario}
             />
+            {liveScenario ? (
+              <OutageCounters state={down} stepIndex={cursor} stepCount={trace.length} />
+            ) : (
+              <AccessCounters state={state} stepIndex={cursor} stepCount={trace.length} />
+            )}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

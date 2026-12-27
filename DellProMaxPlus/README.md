@@ -57,6 +57,28 @@ it.
   cannot leave the building, an agent development loop with no metered API,
   and a field engineer where there is no connectivity at all.
 
+## Context that fits (`GET /api/context`)
+
+The panel beside the trace turns the 3 GB of headroom into tokens of context
+(`backend/app/context.py`, pure). At 196,608 bytes a token (48 layers, 8 KV
+heads of dimension 128, 16-bit keys and values) it holds 15,258 tokens, or
+12,715 with 0.5 GB kept back for the runtime. If the 36 chunked layers kept
+only 8,192 tokens of cache each, it would hold 36,459 (97,494 with an 8-bit
+cache). Qualcomm's public export code, as read on 12 December 2026, allocates
+one cache length for every layer, so the full cache is the default. Decode
+slows from 22 tokens/s as the cache is read with the active weights: 21.1 at
+2,048 tokens, and 17.0 at 32,768 under the chunked pattern. The trace itself
+is unchanged. All of this is estimated from the model's shape; nothing was
+measured on the card.
+
+## Does the model fit? (`GET /api/fit`)
+
+A table on the components page (`backend/app/fit.py`, pure): 4, 4.25, 4.5,
+6.25 (MXFP6) and 16 bits a weight, the size of a 109B and a 120B model at
+each, and the largest model that leaves 0.5 GB for the runtime and 1.61 GB of
+cache for 8,192 tokens (110B at 4.5 bits, 116.5B at 4.25). The cache uses the
+109B model's shape. The trace and `/api/context` are unchanged.
+
 ## Run
 
 ```
@@ -115,6 +137,12 @@ the other twins.
   Dell's FP16 claim is about the *arithmetic*, not the storage —
   the twin says so explicitly rather than blurring the two, because only the
   storage decision is what makes the model fit.
+- That arithmetic does not reach 120B. 61 GB for 109B is 4.48 bits a weight,
+  and at 4.5 bits 120B is 67.5 GB; at 4.25 bits it is 63.75 GB, inside the
+  0.5 GB runtime reserve. The twin says 120B is Dell's figure. 4.5 is an
+  assumption: MXINT4 is not one of the four OCP Microscaling formats and no
+  published layout for it was found (12 December 2026). See "Does the model
+  fit?" below.
 - Corrected in the September 2026 fact-check: the 64 GB is 2 × 32 GB (one bank
   per NPU, presented to the host as two devices), still drawn as one block
   because a large model is sharded across both; host memory is DDR5 on a
@@ -137,6 +165,11 @@ the other twins.
 - [Laptop Mag — Dell's new laptop ditches the GPU for a discrete NPU](https://www.laptopmag.com/laptops/dells-new-laptop-ditches-gpu-for-npu)
 - [Phoronix — shipping on Ubuntu 24.04 ahead of Windows 11](https://www.phoronix.com/news/Dell-Pro-Max-With-Qualcomm-NPU)
 - [Intel — Core Ultra 9 285HX specifications](https://www.intel.com/content/www/us/en/products/sku/242297/intel-core-ultra-9-processor-285hx-36m-cache-up-to-5-50-ghz/specifications.html)
+- [Hugging Face Transformers: Llama 4 text configuration](https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/llama4/configuration_llama4.py)
+- [Qualcomm efficient-transformers: export code](https://raw.githubusercontent.com/quic/efficient-transformers/main/QEfficient/transformers/models/modeling_auto.py)
+- [Qualcomm efficient-transformers: Llama 4 modeling](https://raw.githubusercontent.com/quic/efficient-transformers/main/QEfficient/transformers/models/llama4/modeling_llama4.py)
+- [Microscaling Data Formats for Deep Learning (arXiv 2310.10537)](https://arxiv.org/abs/2310.10537)
+- [Qualcomm: Cloud AI 100 and Microscaling formats](https://www.qualcomm.com/developer/blog/2024/01/qualcomm-cloud-ai-100-accelerates-large-language-model-inference-2x-using-microscaling-mx)
 - [Qualcomm Cloud AI SDK — architecture](https://quic.github.io/cloud-ai-sdk-pages/latest/Getting-Started/Architecture/)
 - [Serving LLMs on Cloud AI 100 Ultra vs NVIDIA GPUs (arXiv 2507.00418)](https://arxiv.org/abs/2507.00418)
 

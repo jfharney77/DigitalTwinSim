@@ -1,0 +1,6 @@
+{
+  "params": {
+    "room": ["15", "25", "35"],
+    "mount": ["flat", "vertical", "behind-monitor"]
+  }
+}

@@ -34,11 +34,26 @@
    "GPU specifications: H100, H200, L40S, RTX Pro 6000, Gaudi 3 double-wide (8x); L4 single-wide (16x)",
    "Thermal restriction matrix: H200 NVL 30 C, L4 35 C, Gaudi 3 35 C, memory 35 C; Xeon 6787P 86 cores 350 W",
    "Memory conflict: the spec sheet says 3 TB max and 'unregistered ECC DDR5 DIMMs only'; the product page says RDIMM 4 TB and the thermal table lists 128 GB RDIMM 6400. The twin uses 4 TB RDIMM.",
-   "The manual page metadata carries an 'AMD-9000series' keyword that contradicts every Intel text; ignored"
+   "The manual page metadata carries an 'AMD-9000series' keyword that contradicts every Intel text; ignored",
+   "Re-read 2026-12-12, expansion card specifications: rear slots 1 to 4 on processor 1, 6 to 9 on processor 0, OCP slot 5 and BOSS-N1 slot 41 on processor 0",
+   "Re-read 2026-12-12, expansion card installation guidelines: slot priority orders (double-wide 25, 27, 29, 31, 21, 23, 33, 35; two or six H200 NVL or RTX Pro 6000 without four-way bridge 27, 29, 25, 31, 23, 33; four on a four-way bridge 21, 23, 25, 27; L4 25 to 32 first); upstream port connectors for PCIe switches 1 to 4 on the HPM board"
   ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-poweredge-xe7740-inside-the-architecture-of-enterprise-ai-inference",
+  "label": "StorageReview: Dell PowerEdge XE7740, inside the architecture",
+  "publisher": "storagereview.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Reports four PCIe Gen5 switches and a slot-to-switch map. Third party, not confirmed from a Dell page, so the twin draws no switch"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

@@ -1,0 +1,390 @@
+{
+ "protection": "+2d:1n",
+ "intro": "The trace counts raw terabytes. OneFS spends part of every stripe on protection (forward error correction, FEC), and at +2d:1n, the level Dell recommends, the stripe gets wider as nodes join: 6 data units and 2 of protection at four nodes, 10 and 2 at six. So a quarter of the four-node cluster's raw space is protection, and a sixth of the six-node cluster's. Adding nodes adds capacity and also makes each terabyte cheaper to protect.",
+ "guideNote": "The layouts and percentages are Dell's table for large files. Dell calls the percentages a very rough guide that varies with the number of small files: a file of 128 KiB or less is mirrored, not striped, and costs more. The Protection odds page prices that.",
+ "restripeNote": "Dell's Job Engine paper says that after a node joins, the MultiScan job runs AutoBalance, which balances free space and brings the nodes within 5 percent of each other. It does not say whether a file already on disk is rewritten at the wider layout. A 2020 blog post by the Dell engineer who wrote the overhead article lists a restriper goal that changes protection \"if the current cluster state allows wider striping\", and says the rebalance goal covers it. The twin does not claim either outcome: the default trace keeps existing files at 6 + 2, which is what its 54% means, and the other trace rewrites them at 10 + 2.",
+ "hoursNote": "Estimates. The twin assumes background jobs write 2 GB/s while clients are served; Dell publishes no rate. AutoBalance is counted as the data that lands on the new nodes when everything is spread evenly, and the rewrite as every stripe written again in full, which is the most it could cost. Hours scale inversely with the assumed rate; the ratio between the two jobs does not depend on it.",
+ "table": [
+  {
+   "nodes": 3,
+   "dataUnits": 4,
+   "fecUnits": 2,
+   "dellOverhead": "33%",
+   "usableSharePct": 66.67
+  },
+  {
+   "nodes": 4,
+   "dataUnits": 6,
+   "fecUnits": 2,
+   "dellOverhead": "25%",
+   "usableSharePct": 75.0
+  },
+  {
+   "nodes": 5,
+   "dataUnits": 8,
+   "fecUnits": 2,
+   "dellOverhead": "20%",
+   "usableSharePct": 80.0
+  },
+  {
+   "nodes": 6,
+   "dataUnits": 10,
+   "fecUnits": 2,
+   "dellOverhead": "17%",
+   "usableSharePct": 83.33
+  },
+  {
+   "nodes": 7,
+   "dataUnits": 12,
+   "fecUnits": 2,
+   "dellOverhead": "14%",
+   "usableSharePct": 85.71
+  },
+  {
+   "nodes": 8,
+   "dataUnits": 14,
+   "fecUnits": 2,
+   "dellOverhead": "12.5%",
+   "usableSharePct": 87.5
+  },
+  {
+   "nodes": 9,
+   "dataUnits": 16,
+   "fecUnits": 2,
+   "dellOverhead": "11%",
+   "usableSharePct": 88.89
+  },
+  {
+   "nodes": 10,
+   "dataUnits": 16,
+   "fecUnits": 2,
+   "dellOverhead": "11%",
+   "usableSharePct": 88.89
+  },
+  {
+   "nodes": 12,
+   "dataUnits": 16,
+   "fecUnits": 2,
+   "dellOverhead": "11%",
+   "usableSharePct": 88.89
+  },
+  {
+   "nodes": 14,
+   "dataUnits": 16,
+   "fecUnits": 2,
+   "dellOverhead": "11%",
+   "usableSharePct": 88.89
+  },
+  {
+   "nodes": 16,
+   "dataUnits": 16,
+   "fecUnits": 2,
+   "dellOverhead": "11%",
+   "usableSharePct": 88.89
+  },
+  {
+   "nodes": 18,
+   "dataUnits": 16,
+   "fecUnits": 2,
+   "dellOverhead": "11%",
+   "usableSharePct": 88.89
+  },
+  {
+   "nodes": 20,
+   "dataUnits": 16,
+   "fecUnits": 2,
+   "dellOverhead": "11%",
+   "usableSharePct": 88.89
+  },
+  {
+   "nodes": 30,
+   "dataUnits": 16,
+   "fecUnits": 2,
+   "dellOverhead": "11%",
+   "usableSharePct": 88.89
+  }
+ ],
+ "ledgers": {
+  "expand": [
+   {
+    "step": 0,
+    "nodes": 0,
+    "rawTb": 0.0,
+    "layoutData": null,
+    "layoutFec": null,
+    "usableTb": 0.0,
+    "fileTb": 0.0,
+    "onDiskTb": 0.0,
+    "usedPercent": 0.0,
+    "protectionTb": 0.0,
+    "staleFileTb": 0.0,
+    "holdsAsLaidOutTb": 0.0,
+    "reprotected": false
+   },
+   {
+    "step": 1,
+    "nodes": 4,
+    "rawTb": 400.0,
+    "layoutData": 6,
+    "layoutFec": 2,
+    "usableTb": 300.0,
+    "fileTb": 0.0,
+    "onDiskTb": 0.0,
+    "usedPercent": 0.0,
+    "protectionTb": 0.0,
+    "staleFileTb": 0.0,
+    "holdsAsLaidOutTb": 300.0,
+    "reprotected": true
+   },
+   {
+    "step": 2,
+    "nodes": 4,
+    "rawTb": 400.0,
+    "layoutData": 6,
+    "layoutFec": 2,
+    "usableTb": 300.0,
+    "fileTb": 0.0,
+    "onDiskTb": 0.0,
+    "usedPercent": 0.0,
+    "protectionTb": 0.0,
+    "staleFileTb": 0.0,
+    "holdsAsLaidOutTb": 300.0,
+    "reprotected": true
+   },
+   {
+    "step": 3,
+    "nodes": 4,
+    "rawTb": 400.0,
+    "layoutData": 6,
+    "layoutFec": 2,
+    "usableTb": 300.0,
+    "fileTb": 54.0,
+    "onDiskTb": 72.0,
+    "usedPercent": 18.0,
+    "protectionTb": 18.0,
+    "staleFileTb": 0.0,
+    "holdsAsLaidOutTb": 300.0,
+    "reprotected": true
+   },
+   {
+    "step": 4,
+    "nodes": 4,
+    "rawTb": 400.0,
+    "layoutData": 6,
+    "layoutFec": 2,
+    "usableTb": 300.0,
+    "fileTb": 243.0,
+    "onDiskTb": 324.0,
+    "usedPercent": 81.0,
+    "protectionTb": 81.0,
+    "staleFileTb": 0.0,
+    "holdsAsLaidOutTb": 300.0,
+    "reprotected": true
+   },
+   {
+    "step": 5,
+    "nodes": 6,
+    "rawTb": 600.0,
+    "layoutData": 10,
+    "layoutFec": 2,
+    "usableTb": 500.0,
+    "fileTb": 243.0,
+    "onDiskTb": 324.0,
+    "usedPercent": 54.0,
+    "protectionTb": 81.0,
+    "staleFileTb": 243.0,
+    "holdsAsLaidOutTb": 473.0,
+    "reprotected": false
+   },
+   {
+    "step": 6,
+    "nodes": 6,
+    "rawTb": 600.0,
+    "layoutData": 10,
+    "layoutFec": 2,
+    "usableTb": 500.0,
+    "fileTb": 243.0,
+    "onDiskTb": 324.0,
+    "usedPercent": 54.0,
+    "protectionTb": 81.0,
+    "staleFileTb": 243.0,
+    "holdsAsLaidOutTb": 473.0,
+    "reprotected": false
+   },
+   {
+    "step": 7,
+    "nodes": 6,
+    "rawTb": 600.0,
+    "layoutData": 10,
+    "layoutFec": 2,
+    "usableTb": 500.0,
+    "fileTb": 258.0,
+    "onDiskTb": 342.0,
+    "usedPercent": 57.0,
+    "protectionTb": 84.0,
+    "staleFileTb": 243.0,
+    "holdsAsLaidOutTb": 473.0,
+    "reprotected": false
+   }
+  ],
+  "reprotect": [
+   {
+    "step": 0,
+    "nodes": 0,
+    "rawTb": 0.0,
+    "layoutData": null,
+    "layoutFec": null,
+    "usableTb": 0.0,
+    "fileTb": 0.0,
+    "onDiskTb": 0.0,
+    "usedPercent": 0.0,
+    "protectionTb": 0.0,
+    "staleFileTb": 0.0,
+    "holdsAsLaidOutTb": 0.0,
+    "reprotected": false
+   },
+   {
+    "step": 1,
+    "nodes": 4,
+    "rawTb": 400.0,
+    "layoutData": 6,
+    "layoutFec": 2,
+    "usableTb": 300.0,
+    "fileTb": 0.0,
+    "onDiskTb": 0.0,
+    "usedPercent": 0.0,
+    "protectionTb": 0.0,
+    "staleFileTb": 0.0,
+    "holdsAsLaidOutTb": 300.0,
+    "reprotected": true
+   },
+   {
+    "step": 2,
+    "nodes": 4,
+    "rawTb": 400.0,
+    "layoutData": 6,
+    "layoutFec": 2,
+    "usableTb": 300.0,
+    "fileTb": 0.0,
+    "onDiskTb": 0.0,
+    "usedPercent": 0.0,
+    "protectionTb": 0.0,
+    "staleFileTb": 0.0,
+    "holdsAsLaidOutTb": 300.0,
+    "reprotected": true
+   },
+   {
+    "step": 3,
+    "nodes": 4,
+    "rawTb": 400.0,
+    "layoutData": 6,
+    "layoutFec": 2,
+    "usableTb": 300.0,
+    "fileTb": 54.0,
+    "onDiskTb": 72.0,
+    "usedPercent": 18.0,
+    "protectionTb": 18.0,
+    "staleFileTb": 0.0,
+    "holdsAsLaidOutTb": 300.0,
+    "reprotected": true
+   },
+   {
+    "step": 4,
+    "nodes": 4,
+    "rawTb": 400.0,
+    "layoutData": 6,
+    "layoutFec": 2,
+    "usableTb": 300.0,
+    "fileTb": 243.0,
+    "onDiskTb": 324.0,
+    "usedPercent": 81.0,
+    "protectionTb": 81.0,
+    "staleFileTb": 0.0,
+    "holdsAsLaidOutTb": 300.0,
+    "reprotected": true
+   },
+   {
+    "step": 5,
+    "nodes": 6,
+    "rawTb": 600.0,
+    "layoutData": 10,
+    "layoutFec": 2,
+    "usableTb": 500.0,
+    "fileTb": 243.0,
+    "onDiskTb": 324.0,
+    "usedPercent": 54.0,
+    "protectionTb": 81.0,
+    "staleFileTb": 243.0,
+    "holdsAsLaidOutTb": 473.0,
+    "reprotected": false
+   },
+   {
+    "step": 6,
+    "nodes": 6,
+    "rawTb": 600.0,
+    "layoutData": 10,
+    "layoutFec": 2,
+    "usableTb": 500.0,
+    "fileTb": 243.0,
+    "onDiskTb": 307.8,
+    "usedPercent": 51.3,
+    "protectionTb": 64.8,
+    "staleFileTb": 121.5,
+    "holdsAsLaidOutTb": 486.5,
+    "reprotected": false
+   },
+   {
+    "step": 7,
+    "nodes": 6,
+    "rawTb": 600.0,
+    "layoutData": 10,
+    "layoutFec": 2,
+    "usableTb": 500.0,
+    "fileTb": 258.0,
+    "onDiskTb": 309.6,
+    "usedPercent": 51.6,
+    "protectionTb": 51.6,
+    "staleFileTb": 0.0,
+    "holdsAsLaidOutTb": 500.0,
+    "reprotected": true
+   }
+  ]
+ },
+ "expansion": {
+  "oldNodes": 4,
+  "newNodes": 6,
+  "oldLayout": "6 + 2",
+  "newLayout": "10 + 2",
+  "rawBeforeTb": 400.0,
+  "rawAfterTb": 600.0,
+  "usableBeforeTb": 300.0,
+  "usableAfterTb": 500.0,
+  "usableIfLayoutStayedTb": 450.0,
+  "fileTb": 243.0,
+  "keptOnDiskTb": 324.0,
+  "keptPercent": 54.0,
+  "reprotectedOnDiskTb": 291.6,
+  "reprotectedPercent": 48.6,
+  "freedTb": 32.4,
+  "movedTb": 108.0,
+  "rewrittenTb": 291.6,
+  "writeRatio": 2.7,
+  "movedHours": 15.0,
+  "rewrittenHours": 40.5,
+  "assumedGbPerS": 2.0
+ },
+ "sources": [
+  {
+   "label": "Dell Info Hub, Unstructured Data Quick Tips: OneFS Protection Overhead (the +2d:1n layouts and percentages; read 2026-12-18)",
+   "url": "https://www.dell.com/en-us/infohub/articles/unstructured-data-quick-tips-onefs-protection-overhead"
+  },
+  {
+   "label": "Dell Info Hub, PowerScale OneFS Job Engine (MultiScan and AutoBalance after a node joins; read 2026-12-18)",
+   "url": "https://www.dell.com/en-us/infohub/articles/powerscale-onefs-job-engine-1"
+  },
+  {
+   "label": "Nick Trimbee, OneFS Re-protection and Cluster Expansion, 2020 (a Dell engineer's own blog, not a Dell page; read 2026-12-18)",
+   "url": "http://www.unstructureddatatips.com/onefs-re-protection-and-cluster-expansion/"
+  }
+ ]
+}

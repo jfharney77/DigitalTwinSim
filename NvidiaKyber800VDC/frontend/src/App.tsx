@@ -31,10 +31,11 @@ import type {
 import { Legend } from "@twinsim/twin-ui";
 import type { CrossSectionBlock } from "./crossSection";
 import { SwingPage } from "./components/SwingPage";
+import { FaultPage } from "./components/FaultPage";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour" | "compare" | "swing";
+type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour" | "compare" | "swing" | "fault";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -44,6 +45,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#tour")) return "tour";
   if (h.startsWith("#compare")) return "compare";
   if (h.startsWith("#swing")) return "swing";
+  if (h.startsWith("#fault")) return "fault";
   return "poweron";
 }
 
@@ -55,6 +57,7 @@ const PAGE_HASH: Record<Page, string> = {
   tour: "tour",
   compare: "compare",
   swing: "swing",
+  fault: "fault",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -112,7 +115,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour|compare|swing)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|compare|swing|fault)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -436,6 +439,12 @@ export function App() {
             Power swing
           </button>
           <button
+            className={page === "fault" ? "active" : ""}
+            onClick={() => setPage("fault")}
+          >
+            DC fault
+          </button>
+          <button
             className={labsShown ? "active nav-labs" : "nav-labs"}
             onClick={() => {
               window.location.hash = labsShown ? "" : activeLabId ? `lab=${activeLabId}` : "labs";
@@ -457,6 +466,7 @@ export function App() {
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
       {page === "swing" && <SwingPage />}
+      {page === "fault" && <FaultPage />}
 
       {page === "tour" && (
         <div className="tour-page">

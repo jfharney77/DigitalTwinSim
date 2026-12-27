@@ -1,8 +1,8 @@
 # DCI-199 Pin once or pin per message, in NvidiaConnectX8: an 8 ms registration beside a 10 ms 1 GB write leaves 444 of 800 Gb/s when every message pins, an LRU registration cache whose hit rate Che's approximation gives (about 61 % for 64 of 192 buffers), and pipelining that hides the pin entirely while it is shorter than the transfer
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -120,3 +120,4 @@ an endpoint and a panel. About 4 to 5 hours.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -69,7 +69,11 @@ export type FramePhase =
   | "falling"
   | "crossing"
   | "held"
-  | "deep";
+  | "deep"
+  // the blur-cliff scenario
+  | "sharp"
+  | "straddle"
+  | "smeared";
 
 export type Band = "in" | "below" | "above";
 
@@ -102,9 +106,14 @@ export interface FrameRecord {
   variableRepeats: number;
   variableIntervalTicks: number;
   strobed: boolean;
+  // Persistence blur, pixels: as shown, and the same frame held.
+  blurPx: number;
+  heldBlurPx: number;
 }
 
 export interface FramesState {
+  blurPx: number;
+  heldBlurPx: number;
   step: number;
   phase: FramePhase;
   label: string;
@@ -256,4 +265,202 @@ export interface Explain {
   title: string;
   equation: string;
   explanation: string;
+}
+
+// GET /api/blur: what the smear strip is drawing.
+export interface BlurModel {
+  speedPxPerS: number;
+  formula: string;
+  title: string;
+  note: string;
+  limits: string;
+}
+
+// GET /api/overdrive: what the overdrive strip is drawing.
+export interface OverdriveFrame {
+  index: number;
+  holdMs: number;
+  expectedHoldMs: number | null;
+  drive: number;
+  clipped: boolean;
+  errorPercent: number;
+}
+
+export interface OverdrivePolicyRun {
+  policy: "off" | "fixed" | "variable";
+  label: string;
+  worstPercent: number;
+  worstFrame: number | null;
+  frames: OverdriveFrame[];
+}
+
+export interface OverdriveModel {
+  tauMs: number;
+  transition: "mid" | "full";
+  startLevel: number;
+  targetLevel: number;
+  tunedHoldMs: number;
+  policies: OverdrivePolicyRun[];
+  title: string;
+  note: string;
+  limits: string;
+  sources: { label: string; url: string }[];
+}
+
+// GET /api/lcresponse (DCI-313): a VA cell from its director equation.
+export interface LcTransition {
+  start: number;
+  end: number;
+  ms: number;
+}
+
+export interface LcOverdriven {
+  start: number;
+  end: number;
+  volts: number;
+  lands: boolean;
+  residualPercent: number;
+  ms: number | null;
+}
+
+export interface LcHeld {
+  start: number;
+  end: number;
+  target: number;
+  reached: number;
+  voltsShort: number;
+  voltsLong: number;
+}
+
+export interface LcVrr {
+  start: number;
+  end: number;
+  target: number;
+  shortTableMiss: number;
+  oneTableVolts: number;
+  oneTableMiss: number;
+  twoTableMiss: number;
+  lineMiss: number;
+  threePointMiss: number;
+}
+
+export interface LcCeiling {
+  start: number;
+  end: number;
+  lands: boolean;
+  volts: number;
+  residualPercent: number;
+}
+
+export interface LcRefinement {
+  key: string;
+  label: string;
+  thresholdVolts: number;
+  darkGreyVolts: number;
+  whiteVolts: number;
+  darkRiseMs: number;
+  fullRiseMs: number;
+  fullFallMs: number;
+  heldReached: number;
+}
+
+export interface LcResponseModel {
+  title: string;
+  note: string;
+  limits: string;
+  shortHz: number;
+  longHz: number;
+  ceilingHz: number;
+  thresholdVolts: number;
+  elasticTimeMs: number;
+  darkGreyTimeConstantMs: number;
+  levels: number[];
+  levelVolts: number[];
+  levelPercentOfWhite: number[];
+  constants: { name: string; value: string }[];
+  plain: LcTransition[];
+  overdriven: LcOverdriven[];
+  held: LcHeld[];
+  vrr: LcVrr[];
+  ceiling: LcCeiling[];
+  refinements: LcRefinement[];
+  curveShort: number[][];
+  curveLong: number[][];
+  sources: { label: string; url: string }[];
+}
+
+// GET /api/lcsettle (DCI-313): each frame as one grey step on the VA cell.
+export type LcSettleTransition = "0-63" | "63-127" | "0-255" | "255-0";
+export type LcSettlePolicy = "off" | "fixed" | "variable";
+
+export interface LcSettleFrame {
+  index: number;
+  holdMs: number;
+  expectedHoldMs: number | null;
+  volts: number;
+  clipped: boolean;
+  persistenceMs: number;
+  pixelSettleMs: number;
+  settledInHold: boolean;
+  overshootOfWhite: number;
+  atNextScanOfWhite: number;
+  blurPx: number;
+  blurWithSettlePx: number;
+}
+
+export interface LcSettlePolicyRun {
+  policy: LcSettlePolicy;
+  label: string;
+  framesSettledInHold: number;
+  worstSettleMs: number;
+  worstSettleFrame: number | null;
+  worstOvershootOfWhite: number;
+  worstOvershootFrame: number | null;
+  frames: LcSettleFrame[];
+}
+
+export interface LcSettleModel {
+  scenario: string;
+  transition: LcSettleTransition;
+  start: number;
+  end: number;
+  startOfWhite: number;
+  targetOfWhite: number;
+  speedPxPerS: number;
+  transitions: LcSettleTransition[];
+  policies: LcSettlePolicyRun[];
+  title: string;
+  note: string;
+  limits: string;
+  sources: { label: string; url: string }[];
+}
+
+// GET /api/lcfit (DCI-313): the director model against a measured matrix.
+export interface LcFitCell {
+  start: number;
+  end: number;
+  measuredMs: number;
+  fittedMs: number;
+  publishedMs: number;
+  fittedErrorPercent: number;
+}
+
+export interface LcFitModel {
+  title: string;
+  note: string;
+  limits: string;
+  levels: number;
+  transitions: number;
+  withinPercent: number;
+  fittedWithin: number;
+  publishedWithin: number;
+  fittedRmsPercent: number;
+  publishedRmsPercent: number;
+  measuredThresholdVolts: number;
+  fittedThresholdVolts: number;
+  publishedThresholdVolts: number;
+  params: { name: string; paper: string; fitted: string }[];
+  cells: LcFitCell[];
+  misses: LcFitCell[];
+  sources: SourceLink[];
 }

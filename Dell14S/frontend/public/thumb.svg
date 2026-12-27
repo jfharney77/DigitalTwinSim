@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>Dell14S anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="44.4" y="26" width="231.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="81.4" y="120.8" width="157.2" height="48.6" rx="2" fill="#f25751"/>
+<rect x="76.8" y="30.6" width="166.5" height="23.1" rx="2" fill="#59626e"/>
+<rect x="118.4" y="63" width="46.2" height="37" rx="2" fill="#70bbfb"/>
+<rect x="76.8" y="63" width="34.7" height="37" rx="2" fill="#a0e2fc"/>
+<rect x="49" y="123.1" width="25.4" height="41.6" rx="2" fill="#59626e"/>
+<rect x="245.6" y="123.1" width="25.4" height="41.6" rx="2" fill="#59626e"/>
+<rect x="171.6" y="63" width="27.8" height="37" rx="2" fill="#a76ff6"/>
+<rect x="49" y="63" width="20.8" height="46.2" rx="2" fill="#87e8a2"/>
+<rect x="250.2" y="63" width="20.8" height="46.2" rx="2" fill="#87e8a2"/>
+<rect x="206.2" y="63" width="32.4" height="16.2" rx="2" fill="#e3c24c"/>
+<rect x="206.2" y="83.8" width="32.4" height="16.2" rx="2" fill="#87e8a2"/>
+<rect x="123" y="104.6" width="37" height="11.6" rx="2" fill="#f25751"/>
+</g>
+</svg>

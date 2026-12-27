@@ -59,10 +59,17 @@
    "\"Data movement is parallelized, using the resources of multiple nodes for speedy job completion.\"",
    "\"These disk pools are protected by default at +2d:1n\"",
    "\"Each cluster operates within a single volume and namespace with the file system distributed across all nodes.\"",
-   "Example: data on a path moves to another node pool \"when the data is older than 30 days\""
+   "Example: data on a path moves to another node pool \"when the data is older than 30 days\"",
+   "Re-read 2026-12-19 (whole page) for the heal line and the move planner",
+   "Job Engine impact policies: \"Paused—Do nothing and wait.\" \"Low—Use 10 percent or less of Job Engine allocated resources.\" \"Medium—Use 30 percent or less of Job Engine allocated resources.\" \"High—Use maximum amount of Job Engine allocated resources.\"",
+   "\"The default schedule for the file pool policy engine process is every day at 10 p.m., and with a low impact policy.\"",
+   "\"The default for new clusters is for VHS to have both Reduce amount of available space and Deny new data writes enabled with one virtual drive.\"",
+   "\"VHS reservations are clusterwide and configurable as either a percentage of total storage (0 to 20 percent) or several virtual drives (one to four).\"",
+   "Not stated: what share of a node or pool the Job Engine is allocated, any job throughput, any number for the High policy"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/heal.py"
   ]
  },
  {
@@ -83,6 +90,46 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Hybrid protection: suited to dense all-flash nodes such as the F910, where \"the probability of multiple drives failing surpasses that of an entire node failure\"",
+   "\"the recommended protection level is generally '+2d:1n', '+3d:1n1d', or '+4n:2d' depending on the cluster size.\"",
+   "Read in part, through a summarising fetch tool; no stripe-width table by node count was found in the text read",
+   "Re-read 2026-12-19 for the heal line and the move planner",
+   "\"To better protect smaller clusters (containing 3 to 7 nodes) we recommend that you maintain 15 to 20% free space. A full smartfail of a node in smaller clusters may require more than one node's worth of space.\"",
+   "\"VHS is enabled by default.\" and \"The recommendation is to configure VHS with 'at least 10% of total storage'\"",
+   "\"Spillover is enabled by default on clusters that have more than one pool.\" Whether re-protection may spill to another pool is not stated",
+   "\"By default, FlexProtect is the only job allowed to run if a cluster is in degraded mode. Other jobs will automatically be paused and will not resume until FlexProtect has completed and the cluster is healthy again.\"",
+   "\"the recommendation is to schedule the SmartPools job to run during off-hours (nights and/or weekends) when the client activity is at its lowest.\"",
+   "\"Exclusion sets—These jobs cannot run together (FlexProtect and AutoBalance).\" The page does not list SmartPools' exclusion set or job priorities"
+  ],
+  "citedIn": [
+   "backend/app/engine.py",
+   "backend/app/heal.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/high-availability-and-data-protection-with-dell-powerscale-scale-out-nas",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "\"OneFS will not write files at less than the desired protection level. However, the BAM will attempt to use an equivalent mirrored layout if there is an insufficient stripe width to support a particular forward error correction (FEC) protection level.\"",
+   "\"+2d:1n\" = \"Tolerate failure of 2 drives OR 1 node\"",
+   "\"a minimum of four nodes (one chassis) is required per node pool for chassis-based platforms, such as the PowerScale H700, or three nodes per pool for self-contained nodes such as the PowerScale F910.\"",
+   "\"This functionality allows space to be reserved in a disk pool, equivalent to up to four full drives. This virtual hot spare pool can be immediately used for data reprotection in the event of a drive failure.\"",
+   "Not stated: a usable-capacity table by node count, or the capacity of a pool left with two nodes, so the heal line is this twin's derivation"
+  ],
+  "citedIn": [
+   "backend/app/heal.py"
   ]
  }
 ]

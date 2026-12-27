@@ -71,6 +71,9 @@ SPEC = TwinUnits(
         "cpu_ceiling_gbps": "GB/s",
         "ingest_gbps": "GB/s",
         "logical_ingest_gbps": "GB/s",
+        "restore_gbps": "GB/s",
+        "restore_disk_gbps": "GB/s",
+        "restore_mb_per_read": "MB",
         # Millions of chunks, not metres.
         "unique_chunks_m": "1e6",
     },

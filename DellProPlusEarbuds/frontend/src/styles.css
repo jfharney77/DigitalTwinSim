@@ -631,3 +631,152 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+/* The battery planner under the day map. */
+.battery-panel {
+  margin-top: 16px;
+  padding: 16px;
+}
+.battery-panel h2 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.battery-text,
+.battery-total {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.battery-slider {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.battery-bar {
+  position: relative;
+  height: 26px;
+  margin-top: 14px;
+}
+.battery-bar > div {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.battery-full {
+  left: 0;
+  border: 1px solid var(--txt-dim);
+}
+.battery-media,
+.battery-key-media::before {
+  background: var(--accent);
+}
+.battery-call,
+.battery-key-call::before {
+  background: var(--txt-dim);
+}
+.battery-over,
+.battery-key-over::before {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--bg) 0 3px,
+    var(--txt) 3px 6px
+  );
+}
+.battery-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+.battery-key span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+}
+
+/* Why it cuts out: fades against the buffer, and range. */
+.radio-card {
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.radio-text,
+.radio-result {
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 74ch;
+}
+.radio-choice {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.radio-strip,
+.radio-chart {
+  max-width: 900px;
+  margin-top: 12px;
+}
+.radio-drawing {
+  overflow-x: auto;
+}
+.app.dell .radio-figure {
+  margin: 12px 0 0;
+}
+.radio-frame {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 0.6;
+}
+.radio-signal {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 1.8;
+}
+.radio-limit {
+  stroke: var(--dell-text);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+.radio-dropout {
+  fill: var(--dell-muted);
+  opacity: 0.35;
+}
+.radio-buffer {
+  fill: var(--dell-text);
+}
+.radio-dot {
+  fill: var(--dell-text);
+}
+.radio-here {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 2.5;
+}
+.radio-label {
+  fill: var(--dell-text);
+  font-size: 12px;
+}
+.radio-table {
+  max-width: 900px;
+}
+@media (max-width: 880px) {
+  .radio-choice {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .radio-strip,
+  .radio-chart {
+    min-width: 620px;
+  }
+  .radio-table {
+    display: block;
+    overflow-x: auto;
+  }
+}

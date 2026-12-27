@@ -953,3 +953,165 @@ select:hover {
   margin-top: 8px;
   font-size: 13px;
 }
+
+/* Power cap page (TI-050) */
+.pc-head {
+  margin: 18px 0 6px;
+  color: var(--dell-text);
+}
+.pc-head:first-child {
+  margin-top: 0;
+}
+.pc-verdict {
+  color: var(--dell-text);
+}
+.pc-timeline {
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+}
+.pc-axis {
+  fill: var(--dell-muted);
+  font-size: 11px;
+}
+.pc-ref {
+  stroke-width: 1.5;
+}
+.pc-ref-cap {
+  stroke: var(--dell-blue);
+  stroke-dasharray: 6 4;
+}
+.pc-ref-floor {
+  stroke: var(--dell-muted);
+  stroke-dasharray: 2 3;
+}
+.pc-draw {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 2.5;
+}
+.pc-table {
+  border-collapse: collapse;
+  color: var(--dell-text);
+  font-size: 14px;
+}
+.pc-table th,
+.pc-table td {
+  text-align: left;
+  padding: 3px 18px 3px 0;
+}
+.pc-bar-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 1.1fr) 2fr minmax(90px, auto);
+  gap: 10px;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 13px;
+  color: var(--dell-text);
+}
+.pc-bar-track {
+  position: relative;
+  height: 14px;
+}
+.pc-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--dell-blue);
+}
+.pc-bar-over {
+  background: var(--dell-error);
+}
+.pc-circuit {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 3px;
+  background: var(--dell-text);
+}
+.pc-num {
+  text-align: right;
+  white-space: nowrap;
+}
+.pc-slider {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 13px;
+  color: var(--dell-text);
+}
+.pc-slider input {
+  width: 100%;
+}
+.pc-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pc-presets button[aria-pressed="true"] {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+}
+.pc-sources {
+  padding-left: 18px;
+}
+
+/* --- Boot ribbon (DCI-361): seconds across, watts up, under the block map --- */
+.boot-ribbon {
+  margin: 12px 0 0;
+}
+.boot-ribbon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.boot-ribbon .br-caption {
+  margin-top: 6px;
+}
+
+/* Telemetry budget panel on the capabilities page (DCI-284). The bars and
+   sliders reuse the power-cap page's classes. */
+.tm-panel {
+  color: var(--dell-text);
+}
+.tm-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 4px 28px;
+  margin: 6px 0 10px;
+}
+.tm-bar-row {
+  grid-template-columns: minmax(150px, 1fr) 2fr minmax(210px, auto);
+}
+.tm-table {
+  margin: 14px 0 6px;
+  font-size: 13px;
+}
+.tm-table caption {
+  text-align: left;
+  padding-bottom: 4px;
+}
+.tm-table th {
+  font-weight: 500;
+}
+.tm-table td,
+.tm-table th {
+  vertical-align: top;
+}
+.tm-row-current th,
+.tm-row-current td {
+  color: var(--dell-blue);
+}
+.tm-sub {
+  margin: 18px 0 2px;
+  font-size: 14px;
+}
+.tm-inputs-table td:last-child {
+  max-width: 420px;
+}
+@media (max-width: 880px) {
+  .tm-bar-row {
+    grid-template-columns: 1fr;
+  }
+}
+.tm-bad {
+  color: var(--dell-error);
+}

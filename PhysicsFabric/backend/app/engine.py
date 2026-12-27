@@ -24,7 +24,7 @@ import math
 
 from twinkit import linkphy
 
-from . import buffer, rocecc
+from . import buffer, polarization, rocecc
 from . import ecmp as ecmp_model
 from .constants import GRAY_LINK_LEAF, GRAY_LINK_SPINE
 from .constants import value as C
@@ -35,6 +35,7 @@ from .models import (
     EcmpState,
     EcnProfile,
     FabricConfig,
+    JobState,
     PfcParams,
     PfcReadout,
     LinkHealthState,
@@ -73,6 +74,9 @@ def switch_power_w(cfg: FabricConfig, spines_alive: int) -> tuple[float, float, 
         + cfg.leaves * spines_alive        # leaf uplinks
         + cfg.leaves * cfg.endpoints_per_leaf
     )
+    if cfg.lag_members > 1:
+        # DCI-393: a LAG is that many wires, each with an optic at both ends.
+        ports += 2 * spines_alive * cfg.leaves * (cfg.lag_members - 1)
     optic_w = C("optic_cpo_w") if cfg.cpo_optics else C("optic_pluggable_w")
     optics = ports * optic_w
     asic = switches * C("asic_base_w")
@@ -342,7 +346,7 @@ def pfc_readout(cfg: FabricConfig, spines_alive: int) -> PfcReadout:
 
 def congestion_episode(
     cfg: FabricConfig, wl: Workload, spines_alive: int, worst_util: float,
-    excess_fraction: float,
+    excess_fraction: float, hot_leaf_endpoints: int | None = None,
 ) -> CongestionEpisode:
     """The burst that opens an overloaded tick. Incast: the workload's
     senders on the receiver's port. Any other pattern: ceil(rho) senders' worth
@@ -357,13 +361,69 @@ def congestion_episode(
     else:
         n = max(2, min(rocecc.MAX_SENDERS, math.ceil(worst_util - 1e-9)))
         c = float(cfg.uplink_gbps)
-        ingress = min(n, cfg.endpoints_per_leaf)
+        # A placed job (TI-068) has only its own endpoints on the hot leaf.
+        ingress = min(n, hot_leaf_endpoints or cfg.endpoints_per_leaf)
         in_gbps = float(cfg.downlink_gbps)
     return rocecc.episode(
         n, c, ports, ecn, dq, pfc,
         ingress_ports=ingress, ingress_gbps=in_gbps,
         throttled_share=excess_fraction,
         policy=cfg.buffer_policy, alpha=buffer_alpha(cfg),
+    )
+
+
+# --- Job placement (TI-068) ------------------------------------------------
+
+
+def job_active(cfg: FabricConfig, wl: Workload) -> bool:
+    """A job size counts for all-to-all traffic on a leaf/spine fabric."""
+    return (
+        cfg.product != "e3200" and wl.pattern == "alltoall"
+        and wl.job_endpoints is not None
+    )
+
+
+def job_leaf_endpoints(cfg: FabricConfig, wl: Workload) -> list[int]:
+    """The job's endpoints on each leaf. Packed fills one leaf before the
+    next; spread deals them as evenly as the count allows. A job larger than
+    the fabric is clamped to it."""
+    size = min(wl.job_endpoints or 0, cfg.leaves * cfg.endpoints_per_leaf)
+    if wl.placement == "spread":
+        base, extra = divmod(size, cfg.leaves)
+        return [base + (1 if i < extra else 0) for i in range(cfg.leaves)]
+    return [
+        max(0, min(cfg.endpoints_per_leaf, size - i * cfg.endpoints_per_leaf))
+        for i in range(cfg.leaves)
+    ]
+
+
+def leaf_uplink_demand(cfg: FabricConfig, wl: Workload) -> list[float]:
+    """Gb/s each leaf sends up for one all-to-all job. Every endpoint sends at
+    its line rate, evenly to its J - 1 peers; the n - 1 on its own leaf are
+    reached without the spine, so its remote share is 1 - (n - 1)/(J - 1) =
+    (J - n)/(J - 1)."""
+    counts = job_leaf_endpoints(cfg, wl)
+    job = sum(counts)
+    return [
+        n * cfg.downlink_gbps * ((job - n) / max(job - 1, 1)) for n in counts
+    ]
+
+
+def job_state(cfg: FabricConfig, wl: Workload, spines_alive: int) -> JobState:
+    counts = job_leaf_endpoints(cfg, wl)
+    up = leaf_uplink_demand(cfg, wl)
+    job = sum(counts)
+    remote = (job - max(counts)) / max(job - 1, 1)
+    capacity = max(spines_alive, 1) * cfg.uplink_gbps
+    return JobState(
+        endpoints=job,
+        placement=wl.placement or "packed",
+        send_gbps=float(cfg.downlink_gbps),
+        leaf_endpoints=counts,
+        leaf_uplink_gbps=[round(v, 1) for v in up],
+        crossing_gbps=round(sum(up), 1),
+        remote_share_pct=round(100.0 * remote, 1),
+        busiest_uplink_pct=round(100.0 * max(up) / capacity, 1),
     )
 
 
@@ -381,10 +441,16 @@ def flows_per_endpoint(cfg: FabricConfig, wl: Workload) -> int:
     return int(C("flows_per_endpoint_mice"))
 
 
-def ecmp_state(cfg: FabricConfig, wl: Workload, spines_alive: int, adaptive: bool) -> EcmpState:
-    flows = cfg.endpoints_per_leaf * flows_per_endpoint(cfg, wl)
+def ecmp_state(
+    cfg: FabricConfig, wl: Workload, spines_alive: int, adaptive: bool,
+    flows: int | None = None,
+) -> EcmpState:
+    if flows is None:
+        flows = cfg.endpoints_per_leaf * flows_per_endpoint(cfg, wl)
     s = max(1, spines_alive)
     groups = 2 * cfg.leaves
+    if cfg.lag_members > 1:
+        return lag_ecmp_state(cfg, s, adaptive, flows)
     static = ecmp_model.imbalance(flows, s, groups)
     imb = (
         min(static, ecmp_model.adaptive_imbalance(flows, s, int(C("adaptive_chunks"))))
@@ -401,6 +467,86 @@ def ecmp_state(cfg: FabricConfig, wl: Workload, spines_alive: int, adaptive: boo
         imbalance=round(imb, 6),
         adaptive=adaptive,
         p_no_collision=float(f"{ecmp_model.p_no_collision(flows, s, groups):.4g}"),
+    )
+
+
+def lag_ecmp_state(cfg: FabricConfig, s: int, adaptive: bool, flows: int) -> EcmpState:
+    """DCI-393: every spine reached over a LAG of ``lag_members`` wires. A
+    group's links are single wires; the leaf's LAG hash decides how many of
+    them the L uplink groups can reach and the spine's how many the L
+    downlink groups can. Fair share and imbalance are over all S x m wires,
+    and since a wire carries uplink_gbps / m the imbalance feeds the same
+    utilisation formula a single link does."""
+    m = cfg.lag_members
+    wires = s * m
+    d_up = polarization.gcd_stage(s, m, cfg.lag_hash)
+    d_down = polarization.gcd_stage(s, m, cfg.spine_lag_hash)
+    n_up, n_down = wires // d_up, wires // d_down
+    fair = flows / wires
+    worst = polarization.expected_max(flows, n_up, n_down, cfg.leaves)
+    static = worst / fair - 1.0 if flows > 0 else 0.0
+    # Adaptive routing places chunks by measured load on every wire, so it
+    # does not see the hash at all: the DCI-048 bound over all S x m wires.
+    imb = (
+        min(static, ecmp_model.adaptive_imbalance(flows, wires, int(C("adaptive_chunks"))))
+        if adaptive else static
+    )
+    even = polarization.p_even(flows, wires, n_up, n_down, cfg.leaves)
+    # What carries traffic now. Adaptive routing reaches every wire whatever
+    # the hash is; ``polarization_gcd`` stays the hash's own figure.
+    up_hash = "other-polynomial" if adaptive else cfg.lag_hash
+    down_hash = "other-polynomial" if adaptive else cfg.spine_lag_hash
+    used_up = 1.0 if adaptive else 1.0 / d_up
+    used_down = 1.0 if adaptive else 1.0 / d_down
+    return EcmpState(
+        flows_per_group=flows,
+        groups=2 * cfg.leaves,
+        links_per_group=wires,
+        fair_flows=round(fair, 3),
+        worst_link_flows=round(worst, 3),
+        imbalance_static=round(static, 6),
+        imbalance=round(imb, 6),
+        adaptive=adaptive,
+        p_no_collision=float(f"{even:.4g}"),
+        lag_members=m,
+        lag_hash=cfg.lag_hash,
+        spine_lag_hash=cfg.spine_lag_hash,
+        polarization_gcd=d_up,
+        downlink_polarization_gcd=d_down,
+        wires_used_fraction=round(used_up, 6),
+        downlink_wires_used_fraction=round(used_down, 6),
+        effective_links_per_group=n_up,
+        downlink_effective_links_per_group=n_down,
+        approximate=(
+            polarization.is_approximate(s, m, cfg.lag_hash)
+            or polarization.is_approximate(s, m, cfg.spine_lag_hash)
+        ),
+        lit_members=[list(x) for x in polarization.lit_members(s, m, up_hash)],
+        downlink_lit_members=[
+            list(x) for x in polarization.lit_members(s, m, down_hash)],
+    )
+
+
+def lag_reach_note(cfg: FabricConfig, spines_alive: int) -> str:
+    """DCI-393: what the leaf's LAG hash reaches with this many spines up, for
+    the log. The count changes with the spine count because gcd(S, m) does."""
+    m = cfg.lag_members
+    wires = spines_alive * m
+    d = polarization.gcd_stage(spines_alive, m, cfg.lag_hash)
+    g = math.gcd(spines_alive, m)
+    if d > 1:
+        return (
+            f"{spines_alive} spines, {m} wires each: the LAG hash reaches "
+            f"{wires // d} of a leaf's {wires} wires, gcd({spines_alive}, {m}) = {g}"
+        )
+    if cfg.lag_hash in ("same", "affine-seed"):
+        return (
+            f"{spines_alive} spines, {m} wires each: gcd({spines_alive}, {m}) = {g}, "
+            f"so the LAG hash reaches all {wires} of a leaf's wires"
+        )
+    return (
+        f"{spines_alive} spines, {m} wires each: the LAG hash is independent "
+        f"of the spine choice and reaches all {wires} of a leaf's wires"
     )
 
 
@@ -485,11 +631,17 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         t=t, severity="warning",
                         message="Spine lost — flows rerouted over survivors",
                     ))
+                    if cfg.lag_members > 1 and p != "e3200":
+                        log.append(LogEntry(
+                            t=t, severity="info", message=lag_reach_note(cfg, spines_alive)))
             elif ev.action == "restore-spine":
                 if spines_alive < cfg.spines:
                     spines_alive += 1
                     log.append(LogEntry(t=t, severity="info",
                                         message="Spine restored"))
+                    if cfg.lag_members > 1 and p != "e3200":
+                        log.append(LogEntry(
+                            t=t, severity="info", message=lag_reach_note(cfg, spines_alive)))
             elif ev.action == "kill-uplink":
                 dead_uplinks = min(dead_uplinks + 1, 1)
                 uplink_dead_until = t + C("stp_failover_s")
@@ -565,6 +717,17 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     ))
 
         demand = float(wl.demand_gbps)
+        # TI-068: a placed job derives the demand, and only the part that
+        # leaves its leaf reaches the uplinks. ``crossing`` is that part as a
+        # share of demand: 1 for every workload without a job.
+        job: JobState | None = None
+        leaf_up: list[float] = []
+        crossing = 1.0
+        if job_active(cfg, wl):
+            job = job_state(cfg, wl, spines_alive)
+            leaf_up = leaf_uplink_demand(cfg, wl)
+            demand = float(job.endpoints * cfg.downlink_gbps)
+            crossing = sum(leaf_up) / demand
 
         # --- Link math ----------------------------------------------------
         if p == "e3200":
@@ -586,9 +749,24 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             drain_now = False
             drain_scale = 1.0
         else:
-            fair = demand / max(cfg.leaves, 1) / max(spines_alive, 1)
-            ecmp_now = ecmp_state(cfg, wl, spines_alive, adaptive)
-            imb = ecmp_now.imbalance
+            if job is None:
+                fair = demand / max(cfg.leaves, 1) / max(spines_alive, 1)
+                ecmp_now = ecmp_state(cfg, wl, spines_alive, adaptive)
+                imb = ecmp_now.imbalance
+            else:
+                # The busiest leaf feeds the link math. Under both
+                # placements that is leaf 0 (ties included), the leaf the
+                # worst link and the gray link are drawn on.
+                fair = max(leaf_up) / max(spines_alive, 1)
+                n = max(job.leaf_endpoints)
+                if fair > 0:
+                    per_endpoint = wl.flows_per_endpoint or max(1, job.endpoints - n)
+                    ecmp_now = ecmp_state(
+                        cfg, wl, spines_alive, adaptive, n * per_endpoint)
+                    imb = ecmp_now.imbalance
+                else:
+                    ecmp_now = None
+                    imb = 0.0
             # SHARP keeps a share of collective bytes off the links.
             link_demand_scale = 1.0
             if ib and sharp_on and wl.collective_pct:
@@ -611,6 +789,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     lossless, ib, drain_scale,
                 )
             mean_util = fair * link_demand_scale / cfg.uplink_gbps
+            if job is not None:
+                mean_util = (
+                    sum(leaf_up) / cfg.leaves / max(spines_alive, 1)
+                    * link_demand_scale / cfg.uplink_gbps
+                )
             in_stp_outage = False
 
         rho = min(worst_util, C("rho_clamp"))
@@ -629,25 +812,28 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             lost = 0.0
         else:
             excess_fraction = (worst_util - 1.0) / worst_util
+            # Only traffic that crosses the spine meets the hot uplink.
+            held = excess_fraction * crossing
             if ib:
                 # Credit-based: the violation is unexpressible. Senders
                 # stall; the excess waits at the source.
-                delivered = demand * (1.0 - excess_fraction)
+                delivered = demand * (1.0 - held)
                 lost = 0.0
-                stall_us = excess_fraction * 1e6
+                stall_us = held * 1e6
             elif lossless:
                 # DCI-038: DCQCN holds the excess at the senders; PFC fires
                 # only if the burst's queue share per ingress port passes
                 # XOFF, and the paused ports' time is not delivered either.
                 episode = congestion_episode(
-                    cfg, wl, spines_alive, worst_util, excess_fraction)
+                    cfg, wl, spines_alive, worst_util, held,
+                    None if job is None else max(job.leaf_endpoints))
                 bursts = C("incast_bursts_per_s")
                 paused_gbps = episode.paused_capacity_gbps * bursts
-                delivered = max(0.0, demand * (1.0 - excess_fraction) - paused_gbps)
+                delivered = max(0.0, demand * (1.0 - held) - paused_gbps)
                 lost = 0.0
                 pauses = episode.ports_paused * bursts
             else:
-                delivered = demand * (1.0 - excess_fraction)
+                delivered = demand * (1.0 - held)
                 lost = demand - delivered
                 drops_gbps = lost
 
@@ -658,15 +844,19 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         affected_penalty = 0.0
         gray_factor = 1.0
         health_state: LinkHealthState | None = None
+        # The share of all traffic that rides the gray link's leaf uplinks.
+        gray_share = 1.0 / max(cfg.leaves, 1)
+        if job is not None:
+            gray_share = leaf_up[GRAY_LINK_LEAF] / demand
         if gray_margin is not None and gray_health is not None:
             health_state = link_health_state(cfg, gray_margin, gray_health)
             # Drained, the sick link carries no flow, so nothing pays for it.
-            if not drain_now:
+            # Nor does anything if a placed job sends nothing up that leaf.
+            if not drain_now and gray_share > 0:
                 gray_factor = health_state.goodput_factor
-            if delivered > 0 and not drain_now:
+            if delivered > 0 and not drain_now and gray_share > 0:
                 affected_penalty = 100.0 * (1.0 - gray_factor)
-                affected_share = 1.0 / max(cfg.leaves, 1)
-                goodput_penalty = affected_share * affected_penalty
+                goodput_penalty = gray_share * affected_penalty
                 delivered *= 1.0 - goodput_penalty / 100.0
 
         # --- Latency & FCT -------------------------------------------------
@@ -676,10 +866,16 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         if episode is not None:
             # The burst's peak queue, drained at the hot link's rate.
             latency += episode.queue_delay_us
-        eff_rate_gbps = max(delivered / max(demand, 1e-9), 0.01) * cfg.uplink_gbps
+        flow_ratio = delivered / max(demand, 1e-9)
+        if job is not None:
+            # The proxy follows a flow that crosses the spine, if any does.
+            flow_ratio = (
+                1.0 - (demand - delivered) / sum(leaf_up) if sum(leaf_up) > 0 else 1.0
+            )
+        eff_rate_gbps = max(flow_ratio, 0.01) * cfg.uplink_gbps
         fct = (C("fct_flow_mb") * 8.0 / 1000.0) / max(eff_rate_gbps, 0.01) \
             * queue_mult * 1000.0
-        if gray_margin is not None:
+        if gray_margin is not None and gray_share > 0:
             # The proxy follows a flow on the sick link: the same bytes at
             # the goodput retransmission leaves it.
             fct /= max(gray_factor, C("gray_goodput_floor"))
@@ -741,6 +937,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                             min(wl_pct, ml_pct * 2), 1
                         )
         else:
+            # DCI-393: with a polarized LAG a drawn link is its lit wires,
+            # which carry d times the mean over all the wires bought.
+            lit_scale = 1.0
+            if ecmp_now is not None and ecmp_now.wires_used_fraction is not None:
+                lit_scale = 1.0 / ecmp_now.wires_used_fraction
             for l_i in range(cfg.leaves):
                 for s_i in range(cfg.spines):
                     if s_i >= spines_alive:
@@ -751,7 +952,18 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         link_load[f"l{l_i}-s{s_i}"] = round(wl_pct, 1)
                     else:
                         w = ((l_i * 7 + s_i * 3) % 10) / 12.0
-                        load = ml_pct + (base_pct - ml_pct) * w * 0.6
+                        low, high = ml_pct, base_pct
+                        if job is not None:
+                            # Each leaf carries its own share of the job: a
+                            # leaf with none of it has idle uplinks.
+                            low = min(200.0, 100.0 * (
+                                leaf_up[l_i] / max(spines_alive, 1)
+                                * link_demand_scale / cfg.uplink_gbps))
+                            high = min(200.0, low * (1.0 + imb))
+                        if lit_scale != 1.0:
+                            low = min(200.0, low * lit_scale)
+                            high = max(high, low)
+                        load = low + (high - low) * w * 0.6
                         if drain_now and l_i == GRAY_LINK_LEAF:
                             # Spread evenly: each survivor carries S/(S - 1)
                             # of what it did.
@@ -795,7 +1007,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
 
         # DCI-109: keep the gray link or drain it, at this load and margin.
         advice: DrainAdvice | None = None
-        if health_state is not None and gray_carries:
+        if health_state is not None and gray_carries and (gray_share > 0 or drain_now):
             slowest = uses_slowest_flow_rule(wl)
             line_key = (round(uplink_util, 9), spines_alive, slowest)
             if line_key not in drain_lines:
@@ -852,6 +1064,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             ecmp=ecmp_now,
             episode=episode,
             pfc=pfc_readout(cfg, spines_alive) if lossless and not ib else None,
+            job=job,
         )
         trace.append(state)
 

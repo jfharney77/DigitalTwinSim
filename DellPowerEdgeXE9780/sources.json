@@ -53,5 +53,47 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/communicators.html",
+  "label": "NVIDIA NCCL user guide: Creating a Communicator (fault tolerance)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "A network failure is fatal for a communicator: the application calls ncclCommAbort and creates it again.",
+   "Re-read 2026-12-19 for DCI-344: 'recover from fatal errors such as a network failure'; the application calls ncclCommAbort, 'then create a new communicator to continue'. So running on seven ports starts with a rebuild, which app/nicfault.py carries as the abort_h setting."
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html",
+  "label": "NVIDIA NCCL user guide: environment variables (NCCL_PXN_DISABLE)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "NCCL can communicate through a non-local NIC, using NVLink and an intermediate GPU. Nothing read says how the payload is split when one of eight NICs is missing.",
+   "Re-read 2026-12-19 for DCI-344: NCCL_PXN_DISABLE, 'Disable inter-node communication using a non-local NIC, using NVLink and an intermediate GPU', default 0 (PXN on). Still nothing on how the payload is split over seven NICs."
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-xe9780/xe9780_ism_pub/technical-specifications",
+  "label": "Dell PowerEdge XE9780 Installation and Service Manual (table of contents)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Table of contents only: it lists removing and installing the GPU sled and lists no SuperNIC procedure. No procedure text was read.",
+   "2026-12-19: HTTP 403, not re-read. The tray swap time in app/nicfault.py is a reader setting, not a figure from this manual."
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
  }
 ]

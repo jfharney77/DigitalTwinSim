@@ -1,0 +1,47 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r770ap",
+  "label": "Dell: PowerEdge R770AP product page (two Xeon 6 6900-series P-core up to 128 cores, 24 DDR5 slots, RDIMM 3 TB, up to 6400 MT/s, drives, PCIe, fans, PSUs, dimensions)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Two Intel Xeon 6 6900-series P-core processors with up to 128 cores",
+   "24 DDR5 DIMM slots; memory type RDIMM; up to 6400 MT/s; RDIMM 3 TB maximum; no MRDIMM listed",
+   "Up to 16 x 2.5-inch Gen5 NVMe (245.76 TB) or up to 32 x E3.S Gen5 NVMe (491.52 TB); BOSS-N1 DC-MHS; PERC H975i Front DC-MHS",
+   "Up to five x16 Gen5 PCIe slots (2, 3, 5, 7, 9); up to two OCP NIC 3.0",
+   "Up to 6 hot swappable fans",
+   "1500, 1800, 2400 and 3200 W Titanium hot-swap redundant supplies",
+   "2U; 86.80 mm high, 482.00 mm wide, 802.40 mm deep with bezel; max 29.30 kg"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-uk/products/servers/technical-support/poweredge-r770ap-spec-sheet.pdf",
+  "label": "Dell: PowerEdge R770AP spec sheet (not opened: the server returned 403; nothing in this twin rests on it)",
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/240777/intel-xeon-6980p-processor-504m-cache-2-00-ghz/specifications.html",
+  "label": "Intel: Xeon 6980P specifications (128 cores, 2.0 GHz base, 3.2 GHz all-core turbo, 500 W, 12 memory channels, DDR5 6400 and MRDIMM 8800, 96 PCIe lanes, two AVX-512 FMA units)",
+  "publisher": "intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "128 cores, 2.0 GHz base, 3.2 GHz all-core turbo, 3.9 GHz max turbo, 500 W TDP, 504 MB cache",
+   "12 memory channels; DDR5 6400 MT/s and MRDIMM 8800 MT/s",
+   "96 PCIe 5.0 lanes; two AVX-512 FMA units"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

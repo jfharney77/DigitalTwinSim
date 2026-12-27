@@ -88,6 +88,26 @@ each class and a table number on every cell, and `verdict()` reads its answer
 from that. `test_every_one_of_the_480_verdicts_is_what_it_was_before_the_shared_type`
 compares all 480 answers with the earlier rule, written out in the test.
 
+## Re-read for TI-102, 2026-12-12
+
+To see whether the 16 cells of item 2 had been resolved, three sources were
+read. dell.com's thermal restriction matrix page and its thermal air
+restrictions page (the latter in the XL R6725 copy of the manual) both opened,
+through a fetch tool that summarises, so this is a summarised read. Neither
+prints a revision number or date beyond a 2026 copyright line. The matrix rows
+asked for (9175F, 9355, 9375F, 9575F) read as transcribed, and the seven air
+tables' A2 processor lines read as transcribed, so the disagreement stands on
+dell.com. The mirror's Rev. A06 PDF was downloaded again and pages 42 to 46
+extracted; its title page and those tables are unchanged. The air page also
+ends with a loose note, "Maximum 30°C for CPU > 300 W", outside any table,
+which the twin does not use. No newer revision was found by web search.
+
+The twin keeps following Table 37 and now shows both readings: `conflict` on
+the order and on the alternative cells (`matrix.table_conflict`), on the
+verdict card and as a split corner in the 24-cell grid. In the ten group E
+cells Table 37 is the stricter table; in the 9175F and 9275F cells it is the
+looser one.
+
 ## Open questions
 
 - Whether a DLC build may run at A3 or A4 (the air tables are about air).

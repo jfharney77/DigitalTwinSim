@@ -1,0 +1,8 @@
+{
+ "params": {
+  "build": ["dw4", "dw4-bridge", "dw2", "dw2-bridge", "dw4-lowline", "sw12"],
+  "altitudeM": ["0", "1500", "3000"],
+  "cpuTdpW": ["185", "225", "330", "350"],
+  "dimm": ["std", "96-2dpc", "96-1dpc"]
+ }
+}

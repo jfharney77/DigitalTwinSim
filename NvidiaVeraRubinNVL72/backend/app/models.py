@@ -78,6 +78,14 @@ AssemblePhase = Literal[
     "held",         # the tray is held on the bench; nothing is cabled round it
     "reseat",       # the module is pulled and pushed home
     "retest",       # every mate verified, the long stage, this time passing
+    # The midplane-fault scenario's own steps (scenarios.py); it also ends
+    # its test on ``retest``.
+    "drain",          # work moved off the tray; it stops serving
+    "remove",         # the tray comes out of the rack
+    "strip",          # all five modules out of the assembly
+    "swap-assembly",  # the faulty manifold and midplane assembly lifted out
+    "repopulate",     # the spare assembly seated, then the five modules
+    "return",         # back in the rack and in service
 ]
 
 
@@ -217,12 +225,19 @@ class AssembleState(CamelModel):
     # ``cf_internal_hoses`` on every step, by construction.
     cf_ghosts: list[Ghost] = Field(default_factory=list)
     # The serviced module's entries while a service action is counted. They
-    # sum to ``cf_cables_disturbed`` and ``cf_hoses_disturbed``.
+    # sum to ``cf_cables_disturbed`` and ``cf_hoses_disturbed``, except on
+    # the midplane-fault trace: its cabled comparison is one faulty cable that
+    # is not any particular join of the ledger, so none is drawn.
     cf_ghosts_disturbed: list[Ghost] = Field(default_factory=list)
     # Internal connection ids mated since the last whole-tray test: every
     # mated one before the test, none after it, and the replacement's two
     # after the swap, because this trace has no re-test step.
     unverified_mates: list[str] = Field(default_factory=list)
+    # DCI-254: mating cycles spent on the most-used internal connector of the
+    # assembly, and the rated cycles it is set against (an estimate). Both are
+    # filled in by ``wear.with_wear`` from ``mated_connections``.
+    cycles_used_max: int = Field(default=0, ge=0)
+    cycles_rated: int = Field(default=0, ge=0)
     tray_tested: bool
     tray_in_rack: bool
     tray_serving: bool
@@ -268,6 +283,23 @@ class ScenarioInfo(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
 
 
+class FaultRow(CamelModel):
+    """One cell of the midplane-fault comparison: one fault, one design."""
+
+    fault: Literal["bay-module", "assembly"]
+    design: Design
+    fault_label: str
+    design_label: str
+    hands_on_seconds: int = Field(ge=0)
+    # Internal joins the repair breaks and remakes, in words and as a number
+    # (blind mates under the midplane design, cables plus hoses when cabled).
+    joins_disturbed: int = Field(ge=0)
+    joins_text: str
+    # Liquid connections of the ledger that the repair opens.
+    liquid_joins_opened: int = Field(ge=0)
+    spare: str
+
+
 class Arithmetic(CamelModel):
     """The constants the counters are computed from, served so the UI does
     not hard-code them."""
@@ -283,6 +315,44 @@ class Arithmetic(CamelModel):
     cf_assembly_seconds: int
 
 
+class Rating(CamelModel):
+    """Rated mating cycles of one kind of connector (DCI-254)."""
+
+    id: Literal["io", "liquid", "edge"]
+    label: str
+    cycles: int = Field(gt=0)
+    basis: Literal["source", "estimate"]
+    note: str
+    # What the figure was read from; None for a bare estimate.
+    source: SourceLink | None = None
+
+
+class WearRow(CamelModel):
+    """One service habit, per bay slot."""
+
+    id: str
+    label: str
+    reseats_per_year: float = Field(ge=0)
+    cycles_per_year: float = Field(gt=0)
+    years_to_budget: float = Field(ge=0)
+    # Shown in the table; the rest are only choices in the picker.
+    in_table: bool
+
+
+class WearBudget(CamelModel):
+    """The assembly's mates as a cycle budget (``app/wear.py``)."""
+
+    ratings: list[Rating]
+    # The lower of the two internal ratings: one reseat spends both connectors.
+    cycles_rated: int
+    # Cycles already used by the mate made when the tray was built.
+    factory_cycles: int
+    # An estimate.
+    replacements_per_year: float
+    rows: list[WearRow]
+    note: str
+
+
 class AssembleResponse(CamelModel):
     trace: list[AssembleState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -293,6 +363,8 @@ class AssembleResponse(CamelModel):
     # the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # DCI-254: rated cycles against service habits.
+    wear: WearBudget | None = None
 
 
 class SeatCheckResponse(CamelModel):
@@ -304,6 +376,20 @@ class SeatCheckResponse(CamelModel):
     arithmetic: Arithmetic | None = None
     intro_title: str = ""
     intro: str = ""
+
+
+class MidplaneFaultResponse(CamelModel):
+    """``GET /api/assemble?scenario=midplane-fault``."""
+
+    scenario: ScenarioInfo
+    trace: list[AssembleState]
+    viz: Viz | None = None
+    arithmetic: Arithmetic | None = None
+    intro_title: str = ""
+    intro: str = ""
+    # The two faults side by side for both designs.
+    comparison: list[FaultRow]
+    comparison_note: str
 
 
 class CatalogOption(CamelModel):
@@ -339,3 +425,101 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- Spare trays in the NVLink domain (DCI-263, app/spares.py) --------------
+
+
+class SpareInput(CamelModel):
+    """One input of the spares model, with what it rests on."""
+
+    id: str
+    label: str
+    value: float
+    unit: str
+    # "source": a figure read from the linked page. "derived": arithmetic on
+    # sourced figures, for a different machine. "estimate": this twin's.
+    basis: Literal["source", "derived", "estimate"]
+    note: str
+    source: SourceLink | None = None
+
+
+class SpareRate(CamelModel):
+    id: str
+    label: str
+    multiplier: float
+    fail_per_day: float
+    mtbf_days: float
+
+
+class SpareRepair(CamelModel):
+    hours: float
+    label: str
+
+
+class SpareRow(CamelModel):
+    """A job laid out on ``trays_used`` of the rack's trays."""
+
+    trays_used: int
+    spares: int
+    # A(m): share of time at least ``trays_used`` trays are up.
+    can_run: float
+    # Young's first-order checkpoint interval, hours.
+    tau_hours: float
+    # W(m): share of running time spent on checkpoints, lost work and restarts.
+    waste: float
+    # G(m) = (m/n) A(m) (1 - W(m)): useful work as a share of the whole rack.
+    goodput: float
+
+
+class SpareCase(CamelModel):
+    rate_id: str
+    fail_per_day: float
+    repair_hours: float
+    crews: int
+    rows: list[SpareRow]
+    # The trays_used with the highest goodput.
+    best_trays_used: int
+    # Share of time 0, 1, 2 and 3 trays are down.
+    down_shares: list[float]
+
+
+class SpareCrossover(CamelModel):
+    """The repair time at which holding one more tray back starts to pay."""
+
+    rate_id: str
+    crews: int
+    from_trays: int
+    to_trays: int
+    # None when goodput never crosses between 1 and 2,000 hours.
+    repair_hours: float | None
+    # The small-rho rule of thumb for the same crossover, for comparison.
+    rule_of_thumb_hours: float
+
+
+class SpareQuestion(CamelModel):
+    prompt: str
+    answer: str
+
+
+class SparesResponse(CamelModel):
+    """``GET /api/spares``: every figure is an estimate built on the inputs."""
+
+    trays: int
+    gpus_per_tray: int
+    title: str
+    intro: str
+    inputs: list[SpareInput]
+    rates: list[SpareRate]
+    repairs: list[SpareRepair]
+    crew_choices: list[int]
+    default_rate_id: str
+    default_repair_hours: float
+    default_crews: int
+    cases: list[SpareCase]
+    crossovers: list[SpareCrossover]
+    # The case for the caller's own query parameters, when any was sent.
+    custom: SpareCase | None = None
+    question: SpareQuestion
+    note: str
+    limits: list[str]

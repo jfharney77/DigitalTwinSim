@@ -1,0 +1,117 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-ultrasharp-32-6k-monitor-u3224kb/apd/210-bhbz/monitors-monitor-accessories",
+  "label": "Dell US product page, U3224KB (panel, pitch, ports, webcam, power, weight, price; read 2026-12-19)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "$2,499.99, Temporarily Out of Stock; Dell part 210-BHBZ",
+   "IPS Black, Diagonal Size 32 inches, Viewable Size 31.5 inches, Native Resolution 6K 6144 x 3456 at 60 Hz, Pixel Pitch 0.1134 mm, Pixel Per Inch 223",
+   "450 cd/m2, 2000:1, HDR600, 1.07 billion colors, 99% DCI-P3, 100% Rec 709, 100% sRGB",
+   "HDMI (up to 6144x3456@60Hz / HDCP 2.2); Mini DisplayPort 2.1 (up to 6144x3456@60Hz / HDCP 2.2); Thunderbolt 4/USB-C 3.2 Gen 2 upstream/DisplayPort 1.4 (Up to 140W EPR); Thunderbolt 4 downstream (for daisy chain, power up to 15W)",
+   "4 x USB 3.2 Gen 2, RJ45 2.5GbE, 2 x USB-C 3.2 Gen 2 downstream (15W); 8 Megapixel webcam, 3840 x 2160 at 30 fps; speakers 14 Watt a channel",
+   "Power Consumption (On mode) 56.73 W; Stand by 0.26 Watt; Off Mode 0.25 Watt; Power Consumption (Typical) 420 Watt (the guide calls 420 W the maximum)",
+   "Without stand 19 lbs, with stand 29.3 lbs (29.32 lbs in the General table); VESA 100 x 100 mm (twinkit/mount.py); 3 years, Advanced Exchange and Premium Panel Exchange",
+   "The page does not state the HDMI version, the Mini DisplayPort link rate or whether an input uses DSC; those are from the user's guide"
+  ],
+  "citedIn": [
+   "backend/app/catalog.py"
+  ]
+ },
+ {
+  "url": "https://www.zoro.com/static/cms/enhanced_pdf/D&H%20Distributing%20Company_manual16648925xxdellxxultrasharpxx32xx6kxxmonitorxxu3224kbxxuserxxsxxguidexxd817dc.pdf",
+  "label": "Dell UltraSharp 32 6K Monitor U3224KB User's Guide, Rev. A00, 2023-05, a distributor's copy (read 2026-12-19; dell.com/support returned 403)",
+  "publisher": "zoro.com (copy of a Dell document)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Preset display modes: CVT, 6144 x 3456, 213 kHz, 60 Hz, pixel clock 1378.75 MHz; and 105.14 kHz, 30 Hz, 662.75 MHz",
+   "Thunderbolt 4 upstream: USB 4 40Gbps, alternate mode with DP 1.4; Maximum resolution of 6144 x 3456 at 60 Hz (DSC)",
+   "Video output from mDP/HDMI port at 6144 x 3456 at 60Hz is 1.07 billion colors; from Thunderbolt 4 upstream it is 1.07 billion colors with DSC",
+   "1 x Mini DP 2.0 (HDCP 2.2)(Supports up to 6K 6144 x 3456 60Hz 10bit, HDR); the guide says Mini DP 2.0 where Dell's page says 2.1",
+   "Table: USB-C (Alt Mode DP1.4) 6144 x 3456 @ 30Hz; with DSC Enabled @ 60Hz; TBT3 (Alt Mode DP1.2) 3840 x 2160 @ 60Hz",
+   "Table: mDP 2.0 (DSC Disable), mDP to mDP (UHBR 13.5G): 6144 x 3456 @ 60 Hz; mDP to DP (HBR3, 8.1G): 6144 x 3456 @ 30 Hz; with DSC enabled both are 60 Hz",
+   "Power consumption: 0.25 W off, 0.26 W standby, 3.1 W networked standby, 56.73 W on mode, 420 W (Max): max brightness and contrast with maximum power loading on all USB ports; 54.86 W Pon; 185.85 kWh TEC",
+   "Pixel pitch 0.1134(H) mm x 0.1134(V) mm, 223 PPI; weight without stand assembly 8.61 kg (18.98 lb), with stand and cables 13.30 kg (29.32 lb)",
+   "Not in the guide: the power the webcam draws"
+  ],
+  "citedIn": [
+   "backend/app/catalog.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-32-4k-thunderbolt-hub-monitor-u3225qe/u3225qe_monitor/-",
+  "label": "Dell US product page, U3225QE (the 32-inch 4K panel of the comparison; read 2026-12-19)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Pixel Pitch 0.18159 mm x 0.18159 mm; Pixel Per Inch (PPI) 140; Maximum Resolution 3840 x 2160; Viewable Screen Size 31.5 inches",
+   "Operating Power Consumption 30.50 W"
+  ],
+  "citedIn": [
+   "backend/app/catalog.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-52-thunderbolt-hub-monitor-u5226kw/u5226kw/-",
+  "label": "Dell US product page, U5226KW (the 52-inch panel of the comparison; read 2026-12-19)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Pixel Pitch 0.19644 mm x 0.19644 mm; Pixel Per Inch (PPI) 129; Maximum Resolution 6144 x 2560; Viewable Screen Size 51.5 inches",
+   "Operating Power Consumption 63.60 W"
+  ],
+  "citedIn": [
+   "backend/app/catalog.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/DisplayPort",
+  "label": "Wikipedia, DisplayPort (link rates and payload after coding; read 2026-12-19)",
+  "publisher": "wikipedia.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "HBR3: 4 x 8.10 Gbit/s = 32.40 Gbit/s bandwidth (data rate of 25.92 Gbit/s)",
+   "UHBR 10: 4 x 10.0 Gbit/s = 40.00 Gbit/s bandwidth (data rate of 38.69 Gbit/s with 128b/132b encoding and FEC)",
+   "UHBR 13.5: 4 x 13.5 Gbit/s = 54.00 Gbit/s bandwidth (data rate of 52.22 Gbit/s)",
+   "VESA's DisplayPort 2.1 standard itself was not read"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Display_Stream_Compression",
+  "label": "Wikipedia, Display Stream Compression (read 2026-12-19)",
+  "publisher": "wikipedia.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "DSC is not mathematically lossless; it meets the ISO/IEC 29170 standard for visually lossless compression",
+   "The DSC standard supports up to a 3:1 compression ratio"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Visual_acuity",
+  "label": "Wikipedia, Visual acuity (the one-arc-minute convention; read 2026-12-19)",
+  "publisher": "wikipedia.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "6/6 or 20/20 vision is defined as the ability to resolve two points of light separated by a visual angle of one minute of arc, corresponding to 60 PPD",
+   "The definition of 6/6 is somewhat arbitrary, since human eyes typically have higher acuity; the article gives a minimum angular resolution of 0.47 arc minutes",
+   "No optometric standard was read; the twin treats 60 pixels per degree as a reference line"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

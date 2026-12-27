@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  AllToAllResponse,
   CatalogCategory,
   PowerOnResponse,
   NodeAnatomy,
@@ -44,5 +45,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchAllToAll(): Promise<AllToAllResponse> {
+  const r = await apiFetch(url("/alltoall"));
+  if (!r.ok) throw new Error(`alltoall ${r.status}`);
   return r.json();
 }

@@ -1,0 +1,4006 @@
+{
+ "DellPowerEdgeR760Thermal": {
+  "body": {
+   "config": {
+    "sockets": 2,
+    "cpuTdpW": 250,
+    "heatsink": "high-performance",
+    "fanKit": "standard",
+    "dimms": 16,
+    "chassis": "24x2.5",
+    "drives": 8,
+    "gpusDoubleWide": 0,
+    "accelsSingleWide": 0,
+    "ioCardW": 25,
+    "psuCount": 2,
+    "psuCapacityW": 1400,
+    "redundancy": "1+1"
+   },
+   "workload": {
+    "cpuPct": 0,
+    "memPct": 0,
+    "storagePct": 0,
+    "gpuPct": 0
+   },
+   "environment": {
+    "inletC": 22.0,
+    "altitudeM": 0,
+    "recirculationPct": 0,
+    "blockedIntakePct": 0
+   },
+   "durationS": 600,
+   "events": []
+  },
+  "ticks": 601,
+  "columns": [
+   {
+    "key": "t",
+    "snake": "t",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "poweredOn",
+    "snake": "powered_on",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "cpuPowerW",
+    "snake": "cpu_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "gpuPowerW",
+    "snake": "gpu_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "dimmPowerW",
+    "snake": "dimm_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "drivePowerW",
+    "snake": "drive_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "ioPowerW",
+    "snake": "io_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "platformPowerW",
+    "snake": "platform_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "fanPowerW",
+    "snake": "fan_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "dcPowerW",
+    "snake": "dc_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "acPowerW",
+    "snake": "ac_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "psuEfficiency",
+    "snake": "psu_efficiency",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "psuLoadPct",
+    "snake": "psu_load_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "alivePsus",
+    "snake": "alive_psus",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "fanRpmPct",
+    "snake": "fan_rpm_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "aliveFans",
+    "snake": "alive_fans",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "airflowCfm",
+    "snake": "airflow_cfm",
+    "kind": "scalar",
+    "unit": "CFM"
+   },
+   {
+    "key": "massFlowKgps",
+    "snake": "mass_flow_kgps",
+    "kind": "scalar",
+    "unit": "kg/s"
+   },
+   {
+    "key": "airHeatW",
+    "snake": "air_heat_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "cpuUtilPct",
+    "snake": "cpu_util_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "cpuBoosting",
+    "snake": "cpu_boosting",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "inletEffectiveC",
+    "snake": "inlet_effective_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "cpuTempC",
+    "snake": "cpu_temp_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "gpuTempC",
+    "snake": "gpu_temp_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "driveTempC",
+    "snake": "drive_temp_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "exhaustC",
+    "snake": "exhaust_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "deltaTC",
+    "snake": "delta_t_c",
+    "kind": "scalar",
+    "unit": "K"
+   },
+   {
+    "key": "cpuThrottling",
+    "snake": "cpu_throttling",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "gpuThrottling",
+    "snake": "gpu_throttling",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "perfLostPct",
+    "snake": "perf_lost_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "regionTemps",
+    "snake": "region_temps",
+    "kind": "object",
+    "unit": "°C"
+   }
+  ]
+ },
+ "PhysicsAIFactory": {
+  "body": {
+   "config": {
+    "compute": {
+     "racks": 8,
+     "gpusPerRack": 72,
+     "gpuPeakW": 1200
+    },
+    "fabric": {
+     "type": "quantum-ib",
+     "oversubscription": 1.0
+    },
+    "data": {
+     "storageGbps": 1200.0
+    },
+    "facility": {
+     "mwBudget": 1.5,
+     "cooling": "liquid",
+     "capMode": "clock"
+    },
+    "resilience": {
+     "checkpointIntervalMin": 60,
+     "restartMin": 15,
+     "gpuMtbfH": 50000.0
+    },
+    "costs": {
+     "usdPerKwh": 0.08,
+     "capexMusdPerRack": 3.0,
+     "amortizationYears": 4.0
+    }
+   },
+   "job": {
+    "tokensPerGpuS": 200.0,
+    "dataGbpsPerGpu": 1.5,
+    "stateGbPerGpu": 10.0,
+    "rampH": 24,
+    "memBoundFraction": 0.3
+   },
+   "durationH": 720,
+   "events": []
+  },
+  "ticks": 721,
+  "columns": [
+   {
+    "key": "tH",
+    "snake": "t_h",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "phase",
+    "snake": "phase",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "gpusInstalled",
+    "snake": "gpus_installed",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "gpusOnline",
+    "snake": "gpus_online",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "tokensPerS",
+    "snake": "tokens_per_s",
+    "kind": "scalar",
+    "unit": "(1)/(s)"
+   },
+   {
+    "key": "tokensTotalB",
+    "snake": "tokens_total_b",
+    "kind": "scalar",
+    "unit": "1e9"
+   },
+   {
+    "key": "gpuIdleDataPct",
+    "snake": "gpu_idle_data_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "usdPerMtok",
+    "snake": "usd_per_mtok",
+    "kind": "scalar",
+    "unit": "USD/1000000"
+   },
+   {
+    "key": "pue",
+    "snake": "pue",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "facilityMw",
+    "snake": "facility_mw",
+    "kind": "scalar",
+    "unit": "MW"
+   },
+   {
+    "key": "gpuUtilPct",
+    "snake": "gpu_util_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "dataUtilPct",
+    "snake": "data_util_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "fabricEffPct",
+    "snake": "fabric_eff_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "overheadPct",
+    "snake": "overhead_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "storageDemandGbps",
+    "snake": "storage_demand_gbps",
+    "kind": "scalar",
+    "unit": "GB/s"
+   },
+   {
+    "key": "storageSupplyGbps",
+    "snake": "storage_supply_gbps",
+    "kind": "scalar",
+    "unit": "GB/s"
+   },
+   {
+    "key": "gpuMw",
+    "snake": "gpu_mw",
+    "kind": "scalar",
+    "unit": "MW"
+   },
+   {
+    "key": "fabricMw",
+    "snake": "fabric_mw",
+    "kind": "scalar",
+    "unit": "MW"
+   },
+   {
+    "key": "storageMw",
+    "snake": "storage_mw",
+    "kind": "scalar",
+    "unit": "MW"
+   },
+   {
+    "key": "otherMw",
+    "snake": "other_mw",
+    "kind": "scalar",
+    "unit": "MW"
+   },
+   {
+    "key": "itMw",
+    "snake": "it_mw",
+    "kind": "scalar",
+    "unit": "MW"
+   },
+   {
+    "key": "mwBudget",
+    "snake": "mw_budget",
+    "kind": "scalar",
+    "unit": "MW"
+   },
+   {
+    "key": "powerCapped",
+    "snake": "power_capped",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "clockFraction",
+    "snake": "clock_fraction",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "failuresCum",
+    "snake": "failures_cum",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "costUsdM",
+    "snake": "cost_usd_m",
+    "kind": "scalar",
+    "unit": "1000000 USD"
+   },
+   {
+    "key": "regionStatus",
+    "snake": "region_status",
+    "kind": "object",
+    "unit": "%"
+   },
+   {
+    "key": "limitingRegions",
+    "snake": "limiting_regions",
+    "kind": "array",
+    "unit": null
+   }
+  ]
+ },
+ "PhysicsCDU": {
+  "body": {
+   "config": {
+    "trayGroups": 5,
+    "pumps": 3,
+    "flowSetpointLpm": 340,
+    "minSupplyC": 32.0,
+    "policy": "coordinated",
+    "outagePolicy": "hold-target"
+   },
+   "workload": {
+    "utilPct": 100
+   },
+   "environment": {
+    "facilitySupplyC": 17.0,
+    "dewPointC": 12.0,
+    "facilityFlowPct": 100.0,
+    "hxFoulingPct": 0.0,
+    "facilityVolumeL": 0.0,
+    "tank": "mixed",
+    "ups": [
+     "cdu_pumps",
+     "facility_pumps"
+    ]
+   },
+   "durationS": 900,
+   "events": []
+  },
+  "ticks": 901,
+  "columns": [
+   {
+    "key": "t",
+    "snake": "t",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "itLoadKw",
+    "snake": "it_load_kw",
+    "kind": "scalar",
+    "unit": "kW"
+   },
+   {
+    "key": "heatRemovedKw",
+    "snake": "heat_removed_kw",
+    "kind": "scalar",
+    "unit": "kW"
+   },
+   {
+    "key": "storageKw",
+    "snake": "storage_kw",
+    "kind": "scalar",
+    "unit": "kW"
+   },
+   {
+    "key": "itToFacilityKw",
+    "snake": "it_to_facility_kw",
+    "kind": "scalar",
+    "unit": "kW"
+   },
+   {
+    "key": "storageInKw",
+    "snake": "storage_in_kw",
+    "kind": "scalar",
+    "unit": "kW"
+   },
+   {
+    "key": "storageOutKw",
+    "snake": "storage_out_kw",
+    "kind": "scalar",
+    "unit": "kW"
+   },
+   {
+    "key": "hxLoadPct",
+    "snake": "hx_load_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "facSupplyC",
+    "snake": "fac_supply_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "facReturnC",
+    "snake": "fac_return_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "facFlowLpm",
+    "snake": "fac_flow_lpm",
+    "kind": "scalar",
+    "unit": "L/min"
+   },
+   {
+    "key": "secSupplyC",
+    "snake": "sec_supply_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "secReturnC",
+    "snake": "sec_return_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "secFlowLpm",
+    "snake": "sec_flow_lpm",
+    "kind": "scalar",
+    "unit": "L/min"
+   },
+   {
+    "key": "hxOutC",
+    "snake": "hx_out_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "approachC",
+    "snake": "approach_c",
+    "kind": "scalar",
+    "unit": "K"
+   },
+   {
+    "key": "hotEndGapC",
+    "snake": "hot_end_gap_c",
+    "kind": "scalar",
+    "unit": "K"
+   },
+   {
+    "key": "facDtC",
+    "snake": "fac_dt_c",
+    "kind": "scalar",
+    "unit": "K"
+   },
+   {
+    "key": "facValvePct",
+    "snake": "fac_valve_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "facValveSaturated",
+    "snake": "fac_valve_saturated",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "facFlowCapPct",
+    "snake": "fac_flow_cap_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "foulingPct",
+    "snake": "fouling_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "uaKwPerK",
+    "snake": "ua_kw_per_k",
+    "kind": "scalar",
+    "unit": "(kW)/(K)"
+   },
+   {
+    "key": "hxNtu",
+    "snake": "hx_ntu",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "hxEffectiveness",
+    "snake": "hx_effectiveness",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rChipKPerKw",
+    "snake": "r_chip_k_per_kw",
+    "kind": "scalar",
+    "unit": "(K)/(kW)"
+   },
+   {
+    "key": "secSupplySteadyC",
+    "snake": "sec_supply_steady_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "pumpSpeedPct",
+    "snake": "pump_speed_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "pumpsAlive",
+    "snake": "pumps_alive",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "pumpPowerKw",
+    "snake": "pump_power_kw",
+    "kind": "scalar",
+    "unit": "kW"
+   },
+   {
+    "key": "groupsPresent",
+    "snake": "groups_present",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "groupsOnline",
+    "snake": "groups_online",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "bankStatus",
+    "snake": "bank_status",
+    "kind": "array",
+    "unit": null
+   },
+   {
+    "key": "trips",
+    "snake": "trips",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "capPct",
+    "snake": "cap_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "capping",
+    "snake": "capping",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "chipTempC",
+    "snake": "chip_temp_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "chipSteadyC",
+    "snake": "chip_steady_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "deliveredKwh",
+    "snake": "delivered_kwh",
+    "kind": "scalar",
+    "unit": "kWh"
+   },
+   {
+    "key": "dewMarginC",
+    "snake": "dew_margin_c",
+    "kind": "scalar",
+    "unit": "K"
+   },
+   {
+    "key": "floorActive",
+    "snake": "floor_active",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "facilityCooling",
+    "snake": "facility_cooling",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "facilityPumpsOn",
+    "snake": "facility_pumps_on",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "facilityWaterC",
+    "snake": "facility_water_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "facilityStoredKj",
+    "snake": "facility_stored_kj",
+    "kind": "scalar",
+    "unit": "kJ"
+   },
+   {
+    "key": "rideThroughS",
+    "snake": "ride_through_s",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "ratedLeftS",
+    "snake": "rated_left_s",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "heatBudgetKj",
+    "snake": "heat_budget_kj",
+    "kind": "scalar",
+    "unit": "kJ"
+   },
+   {
+    "key": "workFullS",
+    "snake": "work_full_s",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "regionTemps",
+    "snake": "region_temps",
+    "kind": "object",
+    "unit": "°C"
+   }
+  ]
+ },
+ "PhysicsClient": {
+  "body": {
+   "config": {
+    "product": "alienware",
+    "formFactor": "laptop",
+    "cpuPl1W": 55,
+    "gpuTgpW": 140,
+    "npu": false,
+    "ramGb": 32,
+    "nvmeCount": 1,
+    "batteryWh": 90,
+    "batteryHealthPct": 100,
+    "chargerW": 240,
+    "psuCapacityW": 1000,
+    "shell": {
+     "palmRest": "not-stated",
+     "underside": "not-stated"
+    },
+    "skinCapMode": "surface"
+   },
+   "workload": {
+    "cpuPct": 0,
+    "gpuPct": 0,
+    "npuPct": 0,
+    "inference": false
+   },
+   "environment": {
+    "ambientC": 22.0,
+    "onLap": false,
+    "perfMode": "balanced",
+    "pluggedIn": true,
+    "startChargePct": 100,
+    "roomDba": null
+   },
+   "durationS": 900,
+   "events": []
+  },
+  "ticks": 901,
+  "columns": [
+   {
+    "key": "t",
+    "snake": "t",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "poweredOn",
+    "snake": "powered_on",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "cpuPowerW",
+    "snake": "cpu_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "gpuPowerW",
+    "snake": "gpu_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "npuPowerW",
+    "snake": "npu_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "basePowerW",
+    "snake": "base_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "fanPowerW",
+    "snake": "fan_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "systemPowerW",
+    "snake": "system_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "acInputW",
+    "snake": "ac_input_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "batteryDischargeW",
+    "snake": "battery_discharge_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "chargeW",
+    "snake": "charge_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "batteryPct",
+    "snake": "battery_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "runtimeMin",
+    "snake": "runtime_min",
+    "kind": "scalar",
+    "unit": "min"
+   },
+   {
+    "key": "psuEfficiency",
+    "snake": "psu_efficiency",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "plState",
+    "snake": "pl_state",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "boostLeftS",
+    "snake": "boost_left_s",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "cpuTempC",
+    "snake": "cpu_temp_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "gpuTempC",
+    "snake": "gpu_temp_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "skinTempC",
+    "snake": "skin_temp_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "skinContactC",
+    "snake": "skin_contact_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "skinContactLongC",
+    "snake": "skin_contact_long_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "onLap",
+    "snake": "on_lap",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "fanRpmPct",
+    "snake": "fan_rpm_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "noiseDba",
+    "snake": "noise_dba",
+    "kind": "scalar",
+    "unit": "dB"
+   },
+   {
+    "key": "cpuThrottling",
+    "snake": "cpu_throttling",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "gpuThrottling",
+    "snake": "gpu_throttling",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "fpsProxy",
+    "snake": "fps_proxy",
+    "kind": "scalar",
+    "unit": "1/s"
+   },
+   {
+    "key": "tokensPerS",
+    "snake": "tokens_per_s",
+    "kind": "scalar",
+    "unit": "(1)/(s)"
+   },
+   {
+    "key": "tokensPerJoule",
+    "snake": "tokens_per_joule",
+    "kind": "scalar",
+    "unit": "(1)/(J)"
+   },
+   {
+    "key": "systemTokensPerJoule",
+    "snake": "system_tokens_per_joule",
+    "kind": "scalar",
+    "unit": "(1)/(J)"
+   },
+   {
+    "key": "activeEngine",
+    "snake": "active_engine",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "regionTemps",
+    "snake": "region_temps",
+    "kind": "object",
+    "unit": "°C"
+   }
+  ]
+ },
+ "PhysicsCompute": {
+  "body": {
+   "config": {
+    "product": "xe9680",
+    "cpuTdpW": 350,
+    "pcieGpus": 8,
+    "pcieGpuTdpW": 450,
+    "psuCapacityW": 2800,
+    "sxmGpuTdpW": 1000,
+    "nics": 8,
+    "trays": 18,
+    "shelfCapacityKw": 132,
+    "manifoldCapacityLpm": 200,
+    "coolantSupplyC": 25.0,
+    "coolantFlowLpm": 120
+   },
+   "workload": {
+    "gpuPct": 0,
+    "cpuPct": 0,
+    "dataFeedPct": 100,
+    "parallelism": "independent",
+    "jitterPct": 0.0,
+    "memBoundFraction": 0.3,
+    "paceSteering": false
+   },
+   "environment": {
+    "inletC": 22.0
+   },
+   "durationS": 900,
+   "events": [],
+   "solder": "sac305"
+  },
+  "ticks": 901,
+  "columns": [
+   {
+    "key": "t",
+    "snake": "t",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "poweredOn",
+    "snake": "powered_on",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "cpuPowerW",
+    "snake": "cpu_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "gpuPowerW",
+    "snake": "gpu_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "nicPowerW",
+    "snake": "nic_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "basePowerW",
+    "snake": "base_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "fanPowerW",
+    "snake": "fan_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "pumpPowerW",
+    "snake": "pump_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "dcPowerW",
+    "snake": "dc_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "acPowerW",
+    "snake": "ac_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "psuEfficiency",
+    "snake": "psu_efficiency",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "alivePsus",
+    "snake": "alive_psus",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "gpuTempHotC",
+    "snake": "gpu_temp_hot_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "gpuTempCoolC",
+    "snake": "gpu_temp_cool_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "cpuTempC",
+    "snake": "cpu_temp_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "gpusThrottled",
+    "snake": "gpus_throttled",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "liquidWatts",
+    "snake": "liquid_watts",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "airWatts",
+    "snake": "air_watts",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "coolantSupplyC",
+    "snake": "coolant_supply_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "coolantReturnC",
+    "snake": "coolant_return_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "coolantDeltaTC",
+    "snake": "coolant_delta_t_c",
+    "kind": "scalar",
+    "unit": "K"
+   },
+   {
+    "key": "flowLpm",
+    "snake": "flow_lpm",
+    "kind": "scalar",
+    "unit": "L/min"
+   },
+   {
+    "key": "fanRpmPct",
+    "snake": "fan_rpm_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "effectiveGpuUtilPct",
+    "snake": "effective_gpu_util_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "tokensPerS",
+    "snake": "tokens_per_s",
+    "kind": "scalar",
+    "unit": "(1)/(s)"
+   },
+   {
+    "key": "gpuHoursWasted",
+    "snake": "gpu_hours_wasted",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "coolingOverheadPct",
+    "snake": "cooling_overhead_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "regionTemps",
+    "snake": "region_temps",
+    "kind": "object",
+    "unit": "°C"
+   },
+   {
+    "key": "paceSync",
+    "snake": "pace_sync",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "paceIndependent",
+    "snake": "pace_independent",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "paceSetterPosition",
+    "snake": "pace_setter_position",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "clockByPosition",
+    "snake": "clock_by_position",
+    "kind": "array",
+    "unit": null
+   },
+   {
+    "key": "paceByPosition",
+    "snake": "pace_by_position",
+    "kind": "array",
+    "unit": null
+   },
+   {
+    "key": "barrierWaitW",
+    "snake": "barrier_wait_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "joulesPerToken",
+    "snake": "joules_per_token",
+    "kind": "scalar",
+    "unit": "J"
+   },
+   {
+    "key": "seatInletC",
+    "snake": "seat_inlet_c",
+    "kind": "array",
+    "unit": "°C"
+   },
+   {
+    "key": "seatHeadroomC",
+    "snake": "seat_headroom_c",
+    "kind": "array",
+    "unit": "K"
+   },
+   {
+    "key": "fatigueClosedRef",
+    "snake": "fatigue_closed_ref",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "fatigueOpenRef",
+    "snake": "fatigue_open_ref",
+    "kind": "scalar",
+    "unit": null
+   }
+  ]
+ },
+ "PhysicsData": {
+  "body": {
+   "config": {
+    "product": "aidataplatform",
+    "ingestTbh": 20.0,
+    "processTbh": 6.0,
+    "indexTbh": 15.0,
+    "serveTbh": 30.0,
+    "gpuProcessing": false,
+    "gpuAnalytics": false,
+    "kvOffload": false,
+    "anomalyK": 3.0,
+    "weightCapacity": 40,
+    "weightPerformance": 40,
+    "weightConfig": 20
+   },
+   "workload": {
+    "rawArrivalTbh": 8.0,
+    "gpuReadDemandTbh": 10.0,
+    "inferenceSessionsDemand": 60,
+    "longContextPct": 30,
+    "analyticsScanTbh": 20.0
+   },
+   "durationH": 360,
+   "events": []
+  },
+  "ticks": 361,
+  "columns": [
+   {
+    "key": "tH",
+    "snake": "t_h",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "stageRatesTbh",
+    "snake": "stage_rates_tbh",
+    "kind": "object",
+    "unit": "TB/h"
+   },
+   {
+    "key": "stageBacklogsTb",
+    "snake": "stage_backlogs_tb",
+    "kind": "object",
+    "unit": "TB/h"
+   },
+   {
+    "key": "bottleneck",
+    "snake": "bottleneck",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "limiter",
+    "snake": "limiter",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "throughputTbh",
+    "snake": "throughput_tbh",
+    "kind": "scalar",
+    "unit": "TB/h"
+   },
+   {
+    "key": "freshnessLagH",
+    "snake": "freshness_lag_h",
+    "kind": "scalar",
+    "unit": "1"
+   },
+   {
+    "key": "gpuIdleDueToDataPct",
+    "snake": "gpu_idle_due_to_data_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "sessionsCapacity",
+    "snake": "sessions_capacity",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "sessionsActive",
+    "snake": "sessions_active",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "tokenLatencyTaxPct",
+    "snake": "token_latency_tax_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "analyticsScanRateTbh",
+    "snake": "analytics_scan_rate_tbh",
+    "kind": "scalar",
+    "unit": "TB/h"
+   },
+   {
+    "key": "healthScoreWorst",
+    "snake": "health_score_worst",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "healthScoreMean",
+    "snake": "health_score_mean",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "anomaliesFlaggedCum",
+    "snake": "anomalies_flagged_cum",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "truePositivesCum",
+    "snake": "true_positives_cum",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "falsePositivesCum",
+    "snake": "false_positives_cum",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "precisionPct",
+    "snake": "precision_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "recallPct",
+    "snake": "recall_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "issuesActive",
+    "snake": "issues_active",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "issuesDetected",
+    "snake": "issues_detected",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "mttdH",
+    "snake": "mttd_h",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "arrayFillPct",
+    "snake": "array_fill_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "daysToFullForecast",
+    "snake": "days_to_full_forecast",
+    "kind": "scalar",
+    "unit": "day"
+   },
+   {
+    "key": "daysToFullCheck",
+    "snake": "days_to_full_check",
+    "kind": "scalar",
+    "unit": "day"
+   },
+   {
+    "key": "daysToFullLow",
+    "snake": "days_to_full_low",
+    "kind": "scalar",
+    "unit": "day"
+   },
+   {
+    "key": "daysToFullHigh",
+    "snake": "days_to_full_high",
+    "kind": "scalar",
+    "unit": "day"
+   },
+   {
+    "key": "forecastStatus",
+    "snake": "forecast_status",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rateChangeDetectH",
+    "snake": "rate_change_detect_h",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "forecastErrorDays",
+    "snake": "forecast_error_days",
+    "kind": "scalar",
+    "unit": "day"
+   },
+   {
+    "key": "deviceStatusAllGreen",
+    "snake": "device_status_all_green",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "regionLoad",
+    "snake": "region_load",
+    "kind": "object",
+    "unit": "%"
+   }
+  ]
+ },
+ "PhysicsDataDomain": {
+  "body": {
+   "appliance": "dd9910",
+   "dataset": {
+    "fullTb": 50.0,
+    "dailyChangePct": 2.0,
+    "entropyPct": 30.0
+   },
+   "schedule": {
+    "retentionDays": 30
+   },
+   "durationDays": 90,
+   "events": [],
+   "licensedTbu": null,
+   "installedTier": null
+  },
+  "ticks": 91,
+  "columns": [
+   {
+    "key": "day",
+    "snake": "day",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "generationsRetained",
+    "snake": "generations_retained",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "logicalTb",
+    "snake": "logical_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "physicalTb",
+    "snake": "physical_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "dedupeRatio",
+    "snake": "dedupe_ratio",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "todaysLogicalTb",
+    "snake": "todays_logical_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "todaysNovelPhysicalTb",
+    "snake": "todays_novel_physical_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "gcReclaimedTb",
+    "snake": "gc_reclaimed_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "todaysUniqueLogicalTb",
+    "snake": "todays_unique_logical_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "todaysStrandedTb",
+    "snake": "todays_stranded_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "capacityUsedPct",
+    "snake": "capacity_used_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "licensedTbu",
+    "snake": "licensed_tbu",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "installedCeilingTbu",
+    "snake": "installed_ceiling_tbu",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "ceilingUsedPct",
+    "snake": "ceiling_used_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "capacityTrendTb",
+    "snake": "capacity_trend_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "capacityNoticed",
+    "snake": "capacity_noticed",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "streamEntropyPct",
+    "snake": "stream_entropy_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "entropyAlarm",
+    "snake": "entropy_alarm",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "hostEncrypted",
+    "snake": "host_encrypted",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "ransomwareActive",
+    "snake": "ransomware_active",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "encryptedFractionPct",
+    "snake": "encrypted_fraction_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "uniqueChunksM",
+    "snake": "unique_chunks_m",
+    "kind": "scalar",
+    "unit": "1e6"
+   },
+   {
+    "key": "indexGb",
+    "snake": "index_gb",
+    "kind": "scalar",
+    "unit": "GB"
+   },
+   {
+    "key": "chainDepth",
+    "snake": "chain_depth",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "lpcMissRate",
+    "snake": "lpc_miss_rate",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "filterBitsPerChunk",
+    "snake": "filter_bits_per_chunk",
+    "kind": "scalar",
+    "unit": "(1)/(1)"
+   },
+   {
+    "key": "filterFpr",
+    "snake": "filter_fpr",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "ioPerChunk",
+    "snake": "io_per_chunk",
+    "kind": "scalar",
+    "unit": "(1)/(1)"
+   },
+   {
+    "key": "diskCeilingGbps",
+    "snake": "disk_ceiling_gbps",
+    "kind": "scalar",
+    "unit": "GB/s"
+   },
+   {
+    "key": "writeCeilingGbps",
+    "snake": "write_ceiling_gbps",
+    "kind": "scalar",
+    "unit": "GB/s"
+   },
+   {
+    "key": "cpuCeilingGbps",
+    "snake": "cpu_ceiling_gbps",
+    "kind": "scalar",
+    "unit": "GB/s"
+   },
+   {
+    "key": "ingestLimit",
+    "snake": "ingest_limit",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "ingestGbps",
+    "snake": "ingest_gbps",
+    "kind": "scalar",
+    "unit": "GB/s"
+   },
+   {
+    "key": "logicalIngestGbps",
+    "snake": "logical_ingest_gbps",
+    "kind": "scalar",
+    "unit": "GB/s"
+   },
+   {
+    "key": "backupWindowHours",
+    "snake": "backup_window_hours",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "regionLoad",
+    "snake": "region_load",
+    "kind": "object",
+    "unit": null
+   }
+  ]
+ },
+ "PhysicsDisplay": {
+  "body": {
+   "config": {
+    "model": "edge-27",
+    "brightnessPct": 75,
+    "content": "mixed",
+    "localDimming": true,
+    "hubLaptopW": 0
+   },
+   "lifecycle": {
+    "hoursPerDay": 8.0,
+    "daysPerYear": 230,
+    "serviceYears": 6.0,
+    "gridKgco2PerKwh": 0.4
+   },
+   "durationS": 300,
+   "events": []
+  },
+  "ticks": 301,
+  "columns": [
+   {
+    "key": "t",
+    "snake": "t",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "on",
+    "snake": "on",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "brightnessPct",
+    "snake": "brightness_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "content",
+    "snake": "content",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "electronicsW",
+    "snake": "electronics_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "backlightW",
+    "snake": "backlight_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "hubOutW",
+    "snake": "hub_out_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "hubLossW",
+    "snake": "hub_loss_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "dcPowerW",
+    "snake": "dc_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "acPowerW",
+    "snake": "ac_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "heatW",
+    "snake": "heat_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "litFraction",
+    "snake": "lit_fraction",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "zonesLit",
+    "snake": "zones_lit",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "cumulativeWh",
+    "snake": "cumulative_wh",
+    "kind": "scalar",
+    "unit": "Wh"
+   }
+  ]
+ },
+ "PhysicsFabric": {
+  "body": {
+   "config": {
+    "product": "sn6000",
+    "spines": 2,
+    "leaves": 4,
+    "endpointsPerLeaf": 16,
+    "downlinkGbps": 400,
+    "uplinkGbps": 800,
+    "adaptiveRouting": false,
+    "losslessRoce": false,
+    "cpoOptics": false,
+    "sharp": false,
+    "selectiveRetransmit": false,
+    "cnpIntervalUs": 50,
+    "poeAps": 0,
+    "poeCameras": 0,
+    "poePhones": 0,
+    "poeBudgetW": 740,
+    "psuRedundant": true
+   },
+   "workload": {
+    "demandGbps": 1000,
+    "pattern": "uniform",
+    "collectivePct": 0,
+    "senders": 8,
+    "flowsPerEndpoint": null
+   },
+   "durationS": 600,
+   "events": []
+  },
+  "ticks": 601,
+  "columns": [
+   {
+    "key": "t",
+    "snake": "t",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "demandedGbps",
+    "snake": "demanded_gbps",
+    "kind": "scalar",
+    "unit": "Gb/s"
+   },
+   {
+    "key": "deliveredGbps",
+    "snake": "delivered_gbps",
+    "kind": "scalar",
+    "unit": "Gb/s"
+   },
+   {
+    "key": "lostGbps",
+    "snake": "lost_gbps",
+    "kind": "scalar",
+    "unit": "Gb/s"
+   },
+   {
+    "key": "droppedPps",
+    "snake": "dropped_pps",
+    "kind": "scalar",
+    "unit": "1/s"
+   },
+   {
+    "key": "pauseEventsS",
+    "snake": "pause_events_s",
+    "kind": "scalar",
+    "unit": "1/s"
+   },
+   {
+    "key": "stallUsPerS",
+    "snake": "stall_us_per_s",
+    "kind": "scalar",
+    "unit": "(µs)/(s)"
+   },
+   {
+    "key": "worstLinkPct",
+    "snake": "worst_link_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "meanLinkPct",
+    "snake": "mean_link_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "oversubRatio",
+    "snake": "oversub_ratio",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "latencyUs",
+    "snake": "latency_us",
+    "kind": "scalar",
+    "unit": "µs"
+   },
+   {
+    "key": "fctMs",
+    "snake": "fct_ms",
+    "kind": "scalar",
+    "unit": "ms"
+   },
+   {
+    "key": "allreduceGbps",
+    "snake": "allreduce_gbps",
+    "kind": "scalar",
+    "unit": "Gb/s"
+   },
+   {
+    "key": "spinesAlive",
+    "snake": "spines_alive",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "fabricPowerW",
+    "snake": "fabric_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "opticsPowerW",
+    "snake": "optics_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "asicPowerW",
+    "snake": "asic_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "statusAllGreen",
+    "snake": "status_all_green",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "goodputPenaltyPct",
+    "snake": "goodput_penalty_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "affectedFlowPenaltyPct",
+    "snake": "affected_flow_penalty_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "poeBudgetW",
+    "snake": "poe_budget_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "poeDemandW",
+    "snake": "poe_demand_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "devicesPowered",
+    "snake": "devices_powered",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "devicesTotal",
+    "snake": "devices_total",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "regionLoad",
+    "snake": "region_load",
+    "kind": "object",
+    "unit": "%"
+   },
+   {
+    "key": "linkLoad",
+    "snake": "link_load",
+    "kind": "object",
+    "unit": "%"
+   },
+   {
+    "key": "grayLink",
+    "snake": "gray_link",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "linkQueueMult",
+    "snake": "link_queue_mult",
+    "kind": "object",
+    "unit": null
+   },
+   {
+    "key": "drainAdvice",
+    "snake": "drain_advice",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "ecmp",
+    "snake": "ecmp",
+    "kind": "object",
+    "unit": null
+   },
+   {
+    "key": "linkHealth",
+    "snake": "link_health",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "episode",
+    "snake": "episode",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "pfc",
+    "snake": "pfc",
+    "kind": "scalar",
+    "unit": null
+   }
+  ]
+ },
+ "PhysicsFleet": {
+  "body": {
+   "config": {
+    "product": "vxrail",
+    "sites": 1,
+    "nodesPerSite": 4,
+    "opsMode": "automated",
+    "ftt": 1,
+    "stacks": 1,
+    "catalog": true,
+    "committedVms": 100,
+    "bufferPct": 20,
+    "demandCurve": "steady",
+    "siteClass": "store",
+    "twoNodeHa": true,
+    "wanReliable": true,
+    "testGate": true
+   },
+   "workload": {
+    "vmsPerSite": 20,
+    "growthPctMonth": 3,
+    "vmSizeCapacity": 10
+   },
+   "durationD": 180,
+   "events": []
+  },
+  "ticks": 181,
+  "columns": [
+   {
+    "key": "tD",
+    "snake": "t_d",
+    "kind": "scalar",
+    "unit": "day"
+   },
+   {
+    "key": "adminHoursToday",
+    "snake": "admin_hours_today",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "adminHoursCum",
+    "snake": "admin_hours_cum",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "adminHoursPerMonth",
+    "snake": "admin_hours_per_month",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "sitesDeployed",
+    "snake": "sites_deployed",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "nodesTotal",
+    "snake": "nodes_total",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "nodesHealthy",
+    "snake": "nodes_healthy",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "vmsRunning",
+    "snake": "vms_running",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "vmsDemand",
+    "snake": "vms_demand",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "capacityVms",
+    "snake": "capacity_vms",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "headroomPct",
+    "snake": "headroom_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "exposure",
+    "snake": "exposure",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "exposureDaysCum",
+    "snake": "exposure_days_cum",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "workloadsDeployed",
+    "snake": "workloads_deployed",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "deployHoursCum",
+    "snake": "deploy_hours_cum",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "versionCurrentPct",
+    "snake": "version_current_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "driftCount",
+    "snake": "drift_count",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "outageMinutesCum",
+    "snake": "outage_minutes_cum",
+    "kind": "scalar",
+    "unit": "min"
+   },
+   {
+    "key": "availabilityPct",
+    "snake": "availability_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "truckRolls",
+    "snake": "truck_rolls",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "faultsCum",
+    "snake": "faults_cum",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "updating",
+    "snake": "updating",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "monthlyBill",
+    "snake": "monthly_bill",
+    "kind": "scalar",
+    "unit": "USD/month"
+   },
+   {
+    "key": "commitmentUtilizationPct",
+    "snake": "commitment_utilization_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "costPerVmHourAsvc",
+    "snake": "cost_per_vm_hour_asvc",
+    "kind": "scalar",
+    "unit": "USD/h"
+   },
+   {
+    "key": "costPerVmHourCapex",
+    "snake": "cost_per_vm_hour_capex",
+    "kind": "scalar",
+    "unit": "USD/h"
+   },
+   {
+    "key": "regionLoad",
+    "snake": "region_load",
+    "kind": "object",
+    "unit": "%"
+   }
+  ]
+ },
+ "PhysicsLifecycle": {
+  "body": {
+   "config": {
+    "product": "telecomblocks",
+    "sites": 100,
+    "deployMode": "blocks",
+    "extendedTemp": true,
+    "spareCapacity": true,
+    "remoteRemediation": true,
+    "subscribersPerSiteK": 20,
+    "batteryReplaceable": true,
+    "ramSocketed": true,
+    "chassisRecycled": true,
+    "portsModular": true,
+    "grid": "average",
+    "firstOwnerYears": 4,
+    "annualKwh": 60
+   },
+   "durationD": 365,
+   "events": []
+  },
+  "ticks": 366,
+  "columns": [
+   {
+    "key": "tD",
+    "snake": "t_d",
+    "kind": "scalar",
+    "unit": "day"
+   },
+   {
+    "key": "sitesTotal",
+    "snake": "sites_total",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "sitesUp",
+    "snake": "sites_up",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "coveragePct",
+    "snake": "coverage_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "subscribersServedK",
+    "snake": "subscribers_served_k",
+    "kind": "scalar",
+    "unit": "1"
+   },
+   {
+    "key": "integrationHoursCum",
+    "snake": "integration_hours_cum",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "mismatchEventsCum",
+    "snake": "mismatch_events_cum",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "availabilityPct",
+    "snake": "availability_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "ambientC",
+    "snake": "ambient_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "updating",
+    "snake": "updating",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "embodiedKgCum",
+    "snake": "embodied_kg_cum",
+    "kind": "scalar",
+    "unit": "kgCO2e"
+   },
+   {
+    "key": "useKgCum",
+    "snake": "use_kg_cum",
+    "kind": "scalar",
+    "unit": "kgCO2e"
+   },
+   {
+    "key": "totalCarbonKg",
+    "snake": "total_carbon_kg",
+    "kind": "scalar",
+    "unit": "kgCO2e"
+   },
+   {
+    "key": "usefulYears",
+    "snake": "useful_years",
+    "kind": "scalar",
+    "unit": "year"
+   },
+   {
+    "key": "carbonPerUsefulYear",
+    "snake": "carbon_per_useful_year",
+    "kind": "scalar",
+    "unit": "kgCO2e/year"
+   },
+   {
+    "key": "devicesConsumed",
+    "snake": "devices_consumed",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "ewasteKg",
+    "snake": "ewaste_kg",
+    "kind": "scalar",
+    "unit": "kg"
+   },
+   {
+    "key": "tcoUsd",
+    "snake": "tco_usd",
+    "kind": "scalar",
+    "unit": "USD"
+   },
+   {
+    "key": "deviceAlive",
+    "snake": "device_alive",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "onSecondLife",
+    "snake": "on_second_life",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "disassemblyMinutes",
+    "snake": "disassembly_minutes",
+    "kind": "scalar",
+    "unit": "min"
+   },
+   {
+    "key": "regionLoad",
+    "snake": "region_load",
+    "kind": "object",
+    "unit": "%"
+   }
+  ]
+ },
+ "PhysicsME5": {
+  "body": {
+   "config": {
+    "model": "ME5024",
+    "driveType": "hdd-10k",
+    "driveCount": 24,
+    "driveTb": 2,
+    "raidLevel": "6",
+    "spares": 1,
+    "controllers": 2,
+    "hostInterface": "iSCSI",
+    "adaptWidth": 8,
+    "allocatedPct": 100,
+    "readCacheTb": 0.0,
+    "readCacheSsds": 1,
+    "readCacheGroups": 1,
+    "readSkewAlpha": 1.0,
+    "hotVolumeTb": 20.0
+   },
+   "workload": {
+    "offeredKiops": 2.0,
+    "readPct": 70,
+    "blockKb": 8
+   },
+   "durationMin": 720,
+   "tickMinutes": 1,
+   "events": []
+  },
+  "ticks": 721,
+  "columns": [
+   {
+    "key": "t",
+    "snake": "t",
+    "kind": "scalar",
+    "unit": "min"
+   },
+   {
+    "key": "online",
+    "snake": "online",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "offeredKiops",
+    "snake": "offered_kiops",
+    "kind": "scalar",
+    "unit": "kIOPS"
+   },
+   {
+    "key": "servedReadKiops",
+    "snake": "served_read_kiops",
+    "kind": "scalar",
+    "unit": "kIOPS"
+   },
+   {
+    "key": "servedWriteKiops",
+    "snake": "served_write_kiops",
+    "kind": "scalar",
+    "unit": "kIOPS"
+   },
+   {
+    "key": "servedKiops",
+    "snake": "served_kiops",
+    "kind": "scalar",
+    "unit": "kIOPS"
+   },
+   {
+    "key": "throughputMbps",
+    "snake": "throughput_mbps",
+    "kind": "scalar",
+    "unit": "MiB/s"
+   },
+   {
+    "key": "latencyMs",
+    "snake": "latency_ms",
+    "kind": "scalar",
+    "unit": "ms"
+   },
+   {
+    "key": "backendDiskKiops",
+    "snake": "backend_disk_kiops",
+    "kind": "scalar",
+    "unit": "kIOPS"
+   },
+   {
+    "key": "readCost",
+    "snake": "read_cost",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "writePenalty",
+    "snake": "write_penalty",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "diskUtilPct",
+    "snake": "disk_util_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "saturated",
+    "snake": "saturated",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "controllersAlive",
+    "snake": "controllers_alive",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "drivesServing",
+    "snake": "drives_serving",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "drivesFailed",
+    "snake": "drives_failed",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "sparesLeft",
+    "snake": "spares_left",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "degraded",
+    "snake": "degraded",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rebuilding",
+    "snake": "rebuilding",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rebuildPct",
+    "snake": "rebuild_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "rebuildHoursRemaining",
+    "snake": "rebuild_hours_remaining",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "riskIndex",
+    "snake": "risk_index",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rawTb",
+    "snake": "raw_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "usableTb",
+    "snake": "usable_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "overheadTb",
+    "snake": "overhead_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "spareTb",
+    "snake": "spare_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "regionStates",
+    "snake": "region_states",
+    "kind": "object",
+    "unit": null
+   },
+   {
+    "key": "rebuildTarget",
+    "snake": "rebuild_target",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rebuildReplaces",
+    "snake": "rebuild_replaces",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rebuildReads",
+    "snake": "rebuild_reads",
+    "kind": "array",
+    "unit": null
+   },
+   {
+    "key": "rebuildDistributed",
+    "snake": "rebuild_distributed",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "spareSpaceDrives",
+    "snake": "spare_space_drives",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "cacheHitRatio",
+    "snake": "cache_hit_ratio",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "cacheWarmPct",
+    "snake": "cache_warm_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "cachePromoteMbps",
+    "snake": "cache_promote_mbps",
+    "kind": "scalar",
+    "unit": "MB/s"
+   },
+   {
+    "key": "cacheReadKiops",
+    "snake": "cache_read_kiops",
+    "kind": "scalar",
+    "unit": "kIOPS"
+   },
+   {
+    "key": "readLatencyMs",
+    "snake": "read_latency_ms",
+    "kind": "scalar",
+    "unit": "ms"
+   }
+  ]
+ },
+ "PhysicsMX7000": {
+  "body": {
+   "config": {
+    "sleds": [
+     {
+      "kind": "empty",
+      "cpuTdpW": 205,
+      "dimms": 16,
+      "drives": 2,
+      "ownerSlot": null
+     },
+     {
+      "kind": "empty",
+      "cpuTdpW": 205,
+      "dimms": 16,
+      "drives": 2,
+      "ownerSlot": null
+     },
+     {
+      "kind": "empty",
+      "cpuTdpW": 205,
+      "dimms": 16,
+      "drives": 2,
+      "ownerSlot": null
+     },
+     {
+      "kind": "empty",
+      "cpuTdpW": 205,
+      "dimms": 16,
+      "drives": 2,
+      "ownerSlot": null
+     },
+     {
+      "kind": "empty",
+      "cpuTdpW": 205,
+      "dimms": 16,
+      "drives": 2,
+      "ownerSlot": null
+     },
+     {
+      "kind": "empty",
+      "cpuTdpW": 205,
+      "dimms": 16,
+      "drives": 2,
+      "ownerSlot": null
+     },
+     {
+      "kind": "empty",
+      "cpuTdpW": 205,
+      "dimms": 16,
+      "drives": 2,
+      "ownerSlot": null
+     },
+     {
+      "kind": "empty",
+      "cpuTdpW": 205,
+      "dimms": 16,
+      "drives": 2,
+      "ownerSlot": null
+     }
+    ],
+    "psuCount": 6,
+    "redundancy": "grid",
+    "powerCapW": 0
+   },
+   "workload": {
+    "loads": [
+     {
+      "cpuPct": 0,
+      "memPct": 0,
+      "storagePct": 0
+     },
+     {
+      "cpuPct": 0,
+      "memPct": 0,
+      "storagePct": 0
+     },
+     {
+      "cpuPct": 0,
+      "memPct": 0,
+      "storagePct": 0
+     },
+     {
+      "cpuPct": 0,
+      "memPct": 0,
+      "storagePct": 0
+     },
+     {
+      "cpuPct": 0,
+      "memPct": 0,
+      "storagePct": 0
+     },
+     {
+      "cpuPct": 0,
+      "memPct": 0,
+      "storagePct": 0
+     },
+     {
+      "cpuPct": 0,
+      "memPct": 0,
+      "storagePct": 0
+     },
+     {
+      "cpuPct": 0,
+      "memPct": 0,
+      "storagePct": 0
+     }
+    ]
+   },
+   "environment": {
+    "inletC": 22.0
+   },
+   "durationS": 600,
+   "events": []
+  },
+  "ticks": 601,
+  "columns": [
+   {
+    "key": "t",
+    "snake": "t",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "poweredOn",
+    "snake": "powered_on",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "sledPowerW",
+    "snake": "sled_power_w",
+    "kind": "array",
+    "unit": "W"
+   },
+   {
+    "key": "sledTempC",
+    "snake": "sled_temp_c",
+    "kind": "array",
+    "unit": "°C"
+   },
+   {
+    "key": "sledThrottling",
+    "snake": "sled_throttling",
+    "kind": "array",
+    "unit": null
+   },
+   {
+    "key": "hottestSlot",
+    "snake": "hottest_slot",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "fabricPowerW",
+    "snake": "fabric_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "mgmtPowerW",
+    "snake": "mgmt_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "fanPowerW",
+    "snake": "fan_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "dcPowerW",
+    "snake": "dc_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "acPowerW",
+    "snake": "ac_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "psuEfficiency",
+    "snake": "psu_efficiency",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "psuLoadPct",
+    "snake": "psu_load_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "alivePsus",
+    "snake": "alive_psus",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "feedAUp",
+    "snake": "feed_a_up",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "feedBUp",
+    "snake": "feed_b_up",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "fanRpmPct",
+    "snake": "fan_rpm_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "aliveFans",
+    "snake": "alive_fans",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "airflowCfm",
+    "snake": "airflow_cfm",
+    "kind": "scalar",
+    "unit": "CFM"
+   },
+   {
+    "key": "inletC",
+    "snake": "inlet_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "exhaustC",
+    "snake": "exhaust_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "deltaTC",
+    "snake": "delta_t_c",
+    "kind": "scalar",
+    "unit": "K"
+   },
+   {
+    "key": "chassisCapped",
+    "snake": "chassis_capped",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "regionTemps",
+    "snake": "region_temps",
+    "kind": "object",
+    "unit": "°C"
+   },
+   {
+    "key": "sledFanNeedPct",
+    "snake": "sled_fan_need_pct",
+    "kind": "array",
+    "unit": "%"
+   },
+   {
+    "key": "sledFanBillW",
+    "snake": "sled_fan_bill_w",
+    "kind": "array",
+    "unit": "W"
+   },
+   {
+    "key": "sledFanBillByPowerW",
+    "snake": "sled_fan_bill_by_power_w",
+    "kind": "array",
+    "unit": "W"
+   }
+  ]
+ },
+ "PhysicsRackPower": {
+  "body": {
+   "config": {
+    "loads": [
+     {
+      "label": "Server",
+      "powerW": 300.0,
+      "phase": "A"
+     },
+     {
+      "label": "Server",
+      "powerW": 300.0,
+      "phase": "A"
+     },
+     {
+      "label": "Server",
+      "powerW": 300.0,
+      "phase": "A"
+     },
+     {
+      "label": "Server",
+      "powerW": 300.0,
+      "phase": "A"
+     },
+     {
+      "label": "Server",
+      "powerW": 300.0,
+      "phase": "A"
+     },
+     {
+      "label": "Server",
+      "powerW": 300.0,
+      "phase": "A"
+     },
+     {
+      "label": "Server",
+      "powerW": 300.0,
+      "phase": "A"
+     },
+     {
+      "label": "Server",
+      "powerW": 300.0,
+      "phase": "A"
+     }
+    ],
+    "breakerAmps": 16,
+    "upsChemistry": "vrla",
+    "upsNameplateWh": 1000,
+    "upsAgeYears": 0.0,
+    "startChargePct": 100.0
+   },
+   "environment": {
+    "roomTempC": 25.0
+   },
+   "durationS": 600,
+   "events": []
+  },
+  "ticks": 601,
+  "columns": [
+   {
+    "key": "t",
+    "snake": "t",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "utilityOn",
+    "snake": "utility_on",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "onBattery",
+    "snake": "on_battery",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rackPowered",
+    "snake": "rack_powered",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "phaseAW",
+    "snake": "phase_a_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "phaseBW",
+    "snake": "phase_b_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "phaseCW",
+    "snake": "phase_c_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "phaseAAmps",
+    "snake": "phase_a_amps",
+    "kind": "scalar",
+    "unit": "A"
+   },
+   {
+    "key": "phaseBAmps",
+    "snake": "phase_b_amps",
+    "kind": "scalar",
+    "unit": "A"
+   },
+   {
+    "key": "phaseCAmps",
+    "snake": "phase_c_amps",
+    "kind": "scalar",
+    "unit": "A"
+   },
+   {
+    "key": "phaseAPct",
+    "snake": "phase_a_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "phaseBPct",
+    "snake": "phase_b_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "phaseCPct",
+    "snake": "phase_c_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "trippedPhases",
+    "snake": "tripped_phases",
+    "kind": "array",
+    "unit": null
+   },
+   {
+    "key": "imbalancePct",
+    "snake": "imbalance_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "neutralAmps",
+    "snake": "neutral_amps",
+    "kind": "scalar",
+    "unit": "A"
+   },
+   {
+    "key": "pduInputW",
+    "snake": "pdu_input_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "acInputW",
+    "snake": "ac_input_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "batteryOutputW",
+    "snake": "battery_output_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "inverterLossW",
+    "snake": "inverter_loss_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "chargeDrawW",
+    "snake": "charge_draw_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "chargePct",
+    "snake": "charge_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "batteryWhRemaining",
+    "snake": "battery_wh_remaining",
+    "kind": "scalar",
+    "unit": "Wh"
+   },
+   {
+    "key": "predictedRuntimeMin",
+    "snake": "predicted_runtime_min",
+    "kind": "scalar",
+    "unit": "min"
+   },
+   {
+    "key": "actualRuntimeMin",
+    "snake": "actual_runtime_min",
+    "kind": "scalar",
+    "unit": "min"
+   },
+   {
+    "key": "selfTested",
+    "snake": "self_tested",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "regionWatts",
+    "snake": "region_watts",
+    "kind": "object",
+    "unit": "W"
+   }
+  ]
+ },
+ "PhysicsResilience": {
+  "body": {
+   "config": {
+    "product": "powerprotect",
+    "estateTb": 200.0,
+    "changeGbDay": 500.0,
+    "backupEveryH": 24,
+    "retentionCopies": 14,
+    "dedupeRatio": 10.0,
+    "vault": true,
+    "vaultSyncEveryH": 24,
+    "restoreGbps": 1.0,
+    "detection": false,
+    "sensitivity": 5,
+    "response": "inhouse",
+    "noiseAlertsDay": 40,
+    "inhouseCapacityDay": 60,
+    "architecture": "perimeter",
+    "assets": 60,
+    "grantsPerUser": 3,
+    "microsegSegments": 1,
+    "reviewCadenceDays": 0
+   },
+   "durationH": 720,
+   "events": []
+  },
+  "ticks": 721,
+  "columns": [
+   {
+    "key": "tH",
+    "snake": "t_h",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "cleanTb",
+    "snake": "clean_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "corruptedTb",
+    "snake": "corrupted_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "incidentActive",
+    "snake": "incident_active",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "contained",
+    "snake": "contained",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "backupStorageTb",
+    "snake": "backup_storage_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "repoCopiesIntact",
+    "snake": "repo_copies_intact",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "vaultCopiesIntact",
+    "snake": "vault_copies_intact",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "lastCleanPointAgeH",
+    "snake": "last_clean_point_age_h",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "repoShelf",
+    "snake": "repo_shelf",
+    "kind": "array",
+    "unit": null
+   },
+   {
+    "key": "vaultShelf",
+    "snake": "vault_shelf",
+    "kind": "array",
+    "unit": null
+   },
+   {
+    "key": "nextSyncInH",
+    "snake": "next_sync_in_h",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "retentionCopies",
+    "snake": "retention_copies",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "corruptionScore",
+    "snake": "corruption_score",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "detected",
+    "snake": "detected",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "detectionLatencyH",
+    "snake": "detection_latency_h",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "falseAlarmsCum",
+    "snake": "false_alarms_cum",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "investigationHoursCum",
+    "snake": "investigation_hours_cum",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "alertsBacklog",
+    "snake": "alerts_backlog",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "timeToContainH",
+    "snake": "time_to_contain_h",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "blastRadiusGb",
+    "snake": "blast_radius_gb",
+    "kind": "scalar",
+    "unit": "GB"
+   },
+   {
+    "key": "restoring",
+    "snake": "restoring",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "restoreProgressPct",
+    "snake": "restore_progress_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "rtoHours",
+    "snake": "rto_hours",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "decisionHours",
+    "snake": "decision_hours",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "transferHours",
+    "snake": "transfer_hours",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "restoreStage",
+    "snake": "restore_stage",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "restoreFailed",
+    "snake": "restore_failed",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rpoRealisedH",
+    "snake": "rpo_realised_h",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "outageHours",
+    "snake": "outage_hours",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "peakBlastGb",
+    "snake": "peak_blast_gb",
+    "kind": "scalar",
+    "unit": "GB"
+   },
+   {
+    "key": "recovered",
+    "snake": "recovered",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "failedRestores",
+    "snake": "failed_restores",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "reachableAssets",
+    "snake": "reachable_assets",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "policyChecksPerSession",
+    "snake": "policy_checks_per_session",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "staleGrants",
+    "snake": "stale_grants",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "regionLoad",
+    "snake": "region_load",
+    "kind": "object",
+    "unit": "%"
+   }
+  ]
+ },
+ "PhysicsStorage": {
+  "body": {
+   "config": {
+    "product": "powerstore",
+    "units": 2,
+    "drivesPerUnit": 12,
+    "driveTb": 15.36,
+    "driveClass": "nvme",
+    "protection": "ec8+2",
+    "nicGbps": 25,
+    "srdf": "off",
+    "distanceKm": 0,
+    "smallObjects": false,
+    "immutable": false,
+    "lightningUnits": 0,
+    "fileUnits": 0,
+    "objectUnits": 0,
+    "blockUnits": 0
+   },
+   "workload": {
+    "iopsDemandK": 100,
+    "blockKb": 8,
+    "readPct": 70,
+    "sequentialPct": 20,
+    "workingSetFitPct": 60,
+    "ingestTbDay": 2.0,
+    "snapshotsPerDay": 0,
+    "reductionRatio": 3.0
+   },
+   "durationH": 168,
+   "events": [],
+   "flash": null,
+   "queueTail": "fixed",
+   "serviceScv": null
+  },
+  "ticks": 169,
+  "columns": [
+   {
+    "key": "tH",
+    "snake": "t_h",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "online",
+    "snake": "online",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rawTb",
+    "snake": "raw_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "usableTb",
+    "snake": "usable_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "effectiveTb",
+    "snake": "effective_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "usedTb",
+    "snake": "used_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "snapshotTb",
+    "snake": "snapshot_tb",
+    "kind": "scalar",
+    "unit": "TB"
+   },
+   {
+    "key": "usedPct",
+    "snake": "used_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "reductionRatio",
+    "snake": "reduction_ratio",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "capacityAlert",
+    "snake": "capacity_alert",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "iopsCapacityK",
+    "snake": "iops_capacity_k",
+    "kind": "scalar",
+    "unit": "kIOPS"
+   },
+   {
+    "key": "iopsDeliveredK",
+    "snake": "iops_delivered_k",
+    "kind": "scalar",
+    "unit": "kIOPS"
+   },
+   {
+    "key": "iopsDemandK",
+    "snake": "iops_demand_k",
+    "kind": "scalar",
+    "unit": "kIOPS"
+   },
+   {
+    "key": "throughputGbs",
+    "snake": "throughput_gbs",
+    "kind": "scalar",
+    "unit": "GB/s"
+   },
+   {
+    "key": "latencyMs",
+    "snake": "latency_ms",
+    "kind": "scalar",
+    "unit": "ms"
+   },
+   {
+    "key": "p99Ms",
+    "snake": "p99_ms",
+    "kind": "scalar",
+    "unit": "ms"
+   },
+   {
+    "key": "utilizationPct",
+    "snake": "utilization_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "cacheHitPct",
+    "snake": "cache_hit_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "saturated",
+    "snake": "saturated",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "unitsOnline",
+    "snake": "units_online",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rebuilding",
+    "snake": "rebuilding",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rebuildPct",
+    "snake": "rebuild_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "rebuildHoursLeft",
+    "snake": "rebuild_hours_left",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "exposure",
+    "snake": "exposure",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "lastRebuildH",
+    "snake": "last_rebuild_h",
+    "kind": "scalar",
+    "unit": "h"
+   },
+   {
+    "key": "srdfLatencyMs",
+    "snake": "srdf_latency_ms",
+    "kind": "scalar",
+    "unit": "ms"
+   },
+   {
+    "key": "rpoSeconds",
+    "snake": "rpo_seconds",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "poolUtilPct",
+    "snake": "pool_util_pct",
+    "kind": "object",
+    "unit": "%"
+   },
+   {
+    "key": "gpuIdleDueToDataPct",
+    "snake": "gpu_idle_due_to_data_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "regionLoad",
+    "snake": "region_load",
+    "kind": "object",
+    "unit": "%"
+   },
+   {
+    "key": "flashModel",
+    "snake": "flash_model",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "liveFraction",
+    "snake": "live_fraction",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "writeAmplification",
+    "snake": "write_amplification",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "writeCostFactor",
+    "snake": "write_cost_factor",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "ceilingFactor",
+    "snake": "ceiling_factor",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "hostTbDay",
+    "snake": "host_tb_day",
+    "kind": "scalar",
+    "unit": "TB/day"
+   },
+   {
+    "key": "flashTbDay",
+    "snake": "flash_tb_day",
+    "kind": "scalar",
+    "unit": "TB/day"
+   },
+   {
+    "key": "wearPctPerYear",
+    "snake": "wear_pct_per_year",
+    "kind": "scalar",
+    "unit": "(%)/(year)"
+   },
+   {
+    "key": "yearsToRatedWear",
+    "snake": "years_to_rated_wear",
+    "kind": "scalar",
+    "unit": "year"
+   },
+   {
+    "key": "wearPct",
+    "snake": "wear_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "serviceMs",
+    "snake": "service_ms",
+    "kind": "scalar",
+    "unit": "ms"
+   },
+   {
+    "key": "queueFactor",
+    "snake": "queue_factor",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "rebuildFactor",
+    "snake": "rebuild_factor",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "addedMs",
+    "snake": "added_ms",
+    "kind": "scalar",
+    "unit": "ms"
+   },
+   {
+    "key": "rhoClamp",
+    "snake": "rho_clamp",
+    "kind": "scalar",
+    "unit": null
+   }
+  ]
+ },
+ "PhysicsXR": {
+  "body": {
+   "config": {
+    "platform": "xr8000",
+    "cpuTdpW": 205,
+    "thermalConfig": "standard",
+    "dimms": 8,
+    "driveType": "ssd",
+    "drives": 2,
+    "accelsSingleWide": 0,
+    "ioCardW": 25,
+    "psuCount": 2,
+    "psuCapacityW": 1400,
+    "redundancy": "1+1",
+    "access": "front",
+    "accelsDoubleWide": 0,
+    "gpuModel": "a30",
+    "optics": "sfp",
+    "storageMedia": "e3s"
+   },
+   "workload": {
+    "cpuPct": 0,
+    "memPct": 0,
+    "storagePct": 0,
+    "accelPct": 0
+   },
+   "environment": {
+    "inletC": 25.0,
+    "altitudeM": 0,
+    "dust": "moderate",
+    "filterMonths": 0.0,
+    "vibration": "none"
+   },
+   "durationS": 600,
+   "events": [],
+   "warmStart": false
+  },
+  "ticks": 601,
+  "columns": [
+   {
+    "key": "t",
+    "snake": "t",
+    "kind": "scalar",
+    "unit": "s"
+   },
+   {
+    "key": "poweredOn",
+    "snake": "powered_on",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "cpuPowerW",
+    "snake": "cpu_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "accelPowerW",
+    "snake": "accel_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "dimmPowerW",
+    "snake": "dimm_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "drivePowerW",
+    "snake": "drive_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "ioPowerW",
+    "snake": "io_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "platformPowerW",
+    "snake": "platform_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "fanPowerW",
+    "snake": "fan_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "gpuPowerW",
+    "snake": "gpu_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "dcPowerW",
+    "snake": "dc_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "acPowerW",
+    "snake": "ac_power_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "psuEfficiency",
+    "snake": "psu_efficiency",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "psuLoadPct",
+    "snake": "psu_load_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "alivePsus",
+    "snake": "alive_psus",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "inputVPct",
+    "snake": "input_v_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "inputCurrentA",
+    "snake": "input_current_a",
+    "kind": "scalar",
+    "unit": "A"
+   },
+   {
+    "key": "fanRpmPct",
+    "snake": "fan_rpm_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "aliveFans",
+    "snake": "alive_fans",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "airflowCfm",
+    "snake": "airflow_cfm",
+    "kind": "scalar",
+    "unit": "CFM"
+   },
+   {
+    "key": "foulingPct",
+    "snake": "fouling_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "fanPowerCleanW",
+    "snake": "fan_power_clean_w",
+    "kind": "scalar",
+    "unit": "W"
+   },
+   {
+    "key": "fanCeiling",
+    "snake": "fan_ceiling",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "inletEffectiveC",
+    "snake": "inlet_effective_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "cpuTempC",
+    "snake": "cpu_temp_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "accelTempC",
+    "snake": "accel_temp_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "gpuTempC",
+    "snake": "gpu_temp_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "driveTempC",
+    "snake": "drive_temp_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "exhaustC",
+    "snake": "exhaust_c",
+    "kind": "scalar",
+    "unit": "°C"
+   },
+   {
+    "key": "deltaTC",
+    "snake": "delta_t_c",
+    "kind": "scalar",
+    "unit": "K"
+   },
+   {
+    "key": "cpuThrottling",
+    "snake": "cpu_throttling",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "accelThrottling",
+    "snake": "accel_throttling",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "perfLostPct",
+    "snake": "perf_lost_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "accelPerfLostPct",
+    "snake": "accel_perf_lost_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "gpuThrottling",
+    "snake": "gpu_throttling",
+    "kind": "scalar",
+    "unit": null
+   },
+   {
+    "key": "gpuPerfLostPct",
+    "snake": "gpu_perf_lost_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "storagePerfLostPct",
+    "snake": "storage_perf_lost_pct",
+    "kind": "scalar",
+    "unit": "%"
+   },
+   {
+    "key": "regionTemps",
+    "snake": "region_temps",
+    "kind": "object",
+    "unit": "°C"
+   }
+  ]
+ }
+}

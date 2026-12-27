@@ -121,3 +121,82 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// Context that fits beside the weights (backend/app/context.py).
+export type CacheMode = "full" | "chunked";
+
+export interface ContextBank {
+  regionId: string;
+  layers: number;
+  globalLayers: number;
+  weightsGb: number;
+  kvGb: number;
+  headroomGb: number;
+  fits: boolean;
+}
+
+export interface ContextCase {
+  contextTokens: number;
+  cacheMode: CacheMode;
+  kvBits: number;
+  npu1Layers: number;
+  kvGb: number;
+  headroomLeftGb: number;
+  fits: boolean;
+  tokensPerSecond: number | null;
+  banks: ContextBank[];
+  message: string;
+}
+
+export interface ContextMode {
+  cacheMode: CacheMode;
+  kvBits: number;
+  npu1Layers: number;
+  maxTokens: number;
+  maxTokensWithReserve: number;
+  firstBankToFill: string | null;
+  note: string;
+}
+
+export interface ContextResponse {
+  title: string;
+  intro: string;
+  notes: string;
+  contextLengths: number[];
+  defaultTokens: number;
+  defaultCacheMode: CacheMode;
+  defaultKvBits: number;
+  defaultNpu1Layers: number;
+  npu1LayerChoices: number[];
+  headroomGb: number;
+  reserveGb: number;
+  modes: ContextMode[];
+  cases: ContextCase[];
+  sources: SourceLink[];
+}
+
+// TI-015: size per weight against the card's memory.
+export interface FitRow {
+  bits: number;
+  label: string;
+  gb109: number;
+  fits109: boolean;
+  gb120: number;
+  fits120: boolean;
+  largestBillion: number;
+  used: boolean;
+}
+
+export interface FitResponse {
+  title: string;
+  intro: string;
+  verdict: string;
+  notes: string;
+  cardGb: number;
+  reserveGb: number;
+  cacheTokens: number;
+  cacheGb: number;
+  bitsUsed: number;
+  rows: FitRow[];
+  sources: { label: string; url: string }[];
+}

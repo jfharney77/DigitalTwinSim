@@ -1,5 +1,21 @@
 [
  {
+  "url": "https://americas.kioxia.com/en-ca/business/ssd/enterprise-ssd/cm7-r-e3s.html",
+  "label": "KIOXIA CM7-R E3.S product page (ready and active power, operating range)",
+  "publisher": "americas.kioxia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "5 W typical ready power",
+   "21 to 25 W typical active power",
+   "operating range topping out at 73 and 76 °C composite"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/thermal.py"
+  ]
+ },
+ {
   "url": "https://arxiv.org/abs/2206.02878",
   "label": "Maruf et al., TPP: Transparent Page Placement for CXL-Enabled Tiered-Memory (CPU-less NUMA node; ~100 ns DRAM, ~170-250 ns CXL)",
   "publisher": "arxiv.org",
@@ -21,6 +37,20 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html",
+  "label": "Linux kernel docs: NUMA memory policy, weighted interleave",
+  "publisher": "docs.kernel.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "MPOL_WEIGHTED_INTERLEAVE allocates pages across nodes by weights set in sysfs (page shows 7.4.0-rc6)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/bandwidth.py"
   ]
  },
  {
@@ -84,6 +114,20 @@
   ]
  },
  {
+  "url": "https://kernelnewbies.org/Linux_6.9",
+  "label": "KernelNewbies: Linux 6.9, which added weighted interleave",
+  "publisher": "kernelnewbies.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "weighted interleave arrived in Linux 6.9"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/bandwidth.py"
+  ]
+ },
+ {
   "url": "https://siliconangle.com/2024/10/10/dell-introduces-amd-based-ai-servers-tightens-hugging-face-ties/",
   "label": null,
   "publisher": "siliconangle.com",
@@ -92,6 +136,20 @@
   "supports": [],
   "citedIn": [
    "README.md"
+  ]
+ },
+ {
+  "url": "https://ubuntu.com/about/release-cycle",
+  "label": "Ubuntu release cycle (24.04 LTS kernel version)",
+  "publisher": "ubuntu.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Ubuntu 24.04 LTS kernel 6.8"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/bandwidth.py"
   ]
  },
  {
@@ -175,6 +233,19 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-kernel-mm-mempolicy-weighted-interleave",
+  "label": "Linux kernel ABI: weighted_interleave sysfs files",
+  "publisher": "www.kernel.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "weights 1 to 255, new allocations only"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

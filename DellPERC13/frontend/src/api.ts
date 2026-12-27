@@ -1,6 +1,8 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  PackLifeResponse,
+  ScenarioInfo,
   WriteResponse,
   ControllerAnatomy,
   UseCase,
@@ -23,9 +25,18 @@ export async function fetchAnatomy(): Promise<ControllerAnatomy> {
   return r.json();
 }
 
-export async function fetchWrite(): Promise<WriteResponse> {
-  const r = await apiFetch(url("/write"));
+// No scenario means the default trace; a scenario id is one GET /api/scenarios
+// listed.
+export async function fetchWrite(scenario: string | null = null): Promise<WriteResponse> {
+  const extra = scenario ? `&scenario=${encodeURIComponent(scenario)}` : "";
+  const r = await apiFetch(url("/write") + extra);
   if (!r.ok) throw new Error(`write ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 
@@ -38,6 +49,12 @@ export async function fetchCatalog(): Promise<CatalogCategory[]> {
 export async function fetchUseCases(): Promise<UseCase[]> {
   const r = await apiFetch(url("/usecases"));
   if (!r.ok) throw new Error(`usecases ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPackLife(): Promise<PackLifeResponse> {
+  const r = await apiFetch(url("/pack-life"));
+  if (!r.ok) throw new Error(`pack-life ${r.status}`);
   return r.json();
 }
 

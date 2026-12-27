@@ -10,6 +10,7 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY, POWERON_INTRO, POWERON_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import simulate
+from .fanmodel import FAN_MODEL
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, PowerOnResponse, ServerAnatomy, UseCase
 from .tour import TOUR_RESPONSE
@@ -35,6 +36,7 @@ def get_poweron(level: int = Level) -> PowerOnResponse:
             viz=VIZ,
             intro_title=POWERON_INTRO_TITLE,
             intro=POWERON_INTRO,
+            fan_model=FAN_MODEL,
         ),
         level,
     )

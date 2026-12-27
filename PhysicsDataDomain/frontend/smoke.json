@@ -11,12 +11,14 @@
         ".playback-row input[type=range]"
       ],
       "text": [
-        "Data Domain \u00b7 Dedupe Physics",
+        "Data Domain · Dedupe Physics",
         "Guided scenarios",
         "Instruments",
+        "restore all of tonight's backup (modelled)",
+        "hours per backup (modelled)",
         "dedupe ratio (emergent)",
         "Planning review",
-        "Why 30 backups fit in 2\u00d7"
+        "Why 30 backups fit in 2×"
       ],
       "play": {
         "click": ".scenario-list button >> nth=0",
@@ -190,6 +192,89 @@
         "times": 1
       }
     },
-    {"hash": "#run=1.TYyxCgIxEAX_5dUpcojFpdUPsLATizW7eoGQC8nmIBz5d1Eby2GG2UE5x0DJCxyY53myMGBSqqJwO5hC7KeF0ksuXuEmA0la1ty_eLAGzxbj9QF3tMOAWyENazpTrz8tmyStcLe7QfWLcIvyORdRSf_pGG8&t=30", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "day 30 · ratio 38.0× · store 2% full"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}}
+    {
+      "hash": "#cleaning=tuesdays-clean",
+      "name": "cleaning-tuesdays-clean",
+      "svg": true,
+      "visible": [
+        ".cleaning-panel",
+        ".clean-narration",
+        ".clean-ledger svg.clean-stack",
+        ".clean-ledger svg.clean-zoom",
+        ".clean-area.clean-reclaimable",
+        ".clean-interval",
+        ".next-clean"
+      ],
+      "text": [
+        "Tuesday's clean",
+        "Why is the disk fuller on Monday than on Wednesday?",
+        "Where the space is",
+        "deleted, waiting for the clean",
+        "next clean",
+        "daily clean, no lock"
+      ],
+      "play": {
+        "click": ".clean-off",
+        "watch": ".cleaning-panel",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#cleaning=lock-outlived-catalog",
+      "name": "cleaning-lock-outlived-catalog",
+      "svg": true,
+      "visible": [
+        ".clean-narration",
+        ".clean-area.clean-orphaned",
+        ".clean-area.clean-held",
+        ".catalog-vs-appliance",
+        ".clean-retry-now"
+      ],
+      "text": [
+        "The lock outlived the catalog",
+        "How many does the appliance hold?",
+        "space alert 90%, reached day 659",
+        "lock ended, never deleted",
+        "backups: catalog / appliance"
+      ]
+    },
+    {
+      "hash": "#",
+      "name": "cleaning-off-by-default",
+      "svg": true,
+      "visible": [
+        ".cleaning-panel",
+        ".clean-list button",
+        ".clean-on"
+      ],
+      "text": [
+        "Cleaning schedule and Retention Lock"
+      ],
+      "play": {
+        "click": ".clean-on",
+        "watch": ".cleaning-panel",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#run=1.TYyxCgIxEAX_5dUpcojFpdUPsLATizW7eoGQC8nmIBz5d1Eby2GG2UE5x0DJCxyY53myMGBSqqJwO5hC7KeF0ksuXuEmA0la1ty_eLAGzxbj9QF3tMOAWyENazpTrz8tmyStcLe7QfWLcIvyORdRSf_pGG8&t=30",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "day 30 · ratio 38.0× · store 2% full"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
+        "times": 1
+      }
+    }
   ]
 }

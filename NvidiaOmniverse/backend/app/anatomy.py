@@ -134,16 +134,18 @@ ANATOMY = StageAnatomy(
             "stage. The map shows a root layer with three sublayers in "
             "strength order, an asset layer reached by a reference arc, the "
             "composition step, and the stage. The engine implements local "
-            "(sublayer) and reference strength ordering and layer muting, a "
-            "correct subset of LIVERPS, and omits inherits, variant sets, "
-            "relocates, payloads and specializes. The trace follows one "
+            "(sublayer), inherit, variant-set, reference, payload and "
+            "specialize strength ordering and layer muting, every arc of "
+            "LIVERPS but relocates. The main trace uses only sublayers and "
+            "references; variants and payloads have a scenario of their "
+            "own, and so do inherits and specializes. The main trace follows one "
             "attribute through three opinions and a mute against a SHA-256 "
             "ledger of every layer file."
         ),
         expert=(
             "Omniverse libraries and Kit over OpenUSD. One stage: root "
             "layer, three sublayers, one referenced asset. Resolver models "
-            "L and R of LIVERPS plus muting. One attribute, three opinions, "
+            "L, I, V, R, P and S of LIVERPS (no relocates) plus muting. One attribute, three opinions, "
             "a mute; per-layer digest ledger shows zero foreign writes."
         ),
     ),
@@ -543,8 +545,8 @@ ANATOMY = StageAnatomy(
                     "in the OpenUSD glossary and the AOUSD Core Specification; "
                     "material written before relocates existed says LIVRPS. "
                     "This twin's engine implements "
-                    "the L and the R, which is all this stage uses, and names "
-                    "what it leaves out. Composition is where the cost of the "
+                    "the L, V, R and P, of which this stage uses the L and "
+                    "the R, and names what it leaves out. Composition is where the cost of the "
                     "idea is paid: no file holds the answer, so every read "
                     "goes through here."
                 ),
@@ -558,7 +560,8 @@ ANATOMY = StageAnatomy(
                     "Specializes. That is how the OpenUSD glossary and the "
                     "written AOUSD standard spell it. Material written before "
                     "relocates existed says LIVRPS. This twin's engine carries "
-                    "out the L and the R, which is all this scene uses, and it "
+                    "out the L, V, R and P. This scene uses the L and the R; "
+                    "the other two have a scenario of their own. The engine "
                     "names what it leaves out. This step is also where the price "
                     "of the whole idea is paid. No file holds the answer, so "
                     "every question about the scene has to go through here."
@@ -569,7 +572,7 @@ ANATOMY = StageAnatomy(
                     "Order is LIVERPS (Local, Inherits, Variant sets, rElocates, "
                     "References, Payloads, Specializes) per the OpenUSD glossary "
                     "and the AOUSD Core Specification; older material says "
-                    "LIVRPS. The engine implements L and R, all this stage uses. "
+                    "LIVRPS. The engine implements L, V, R and P; this stage uses L and R. "
                     "No file holds the answer, so every read goes through here."
                 ),
             ),
@@ -682,10 +685,10 @@ ANATOMY = StageAnatomy(
             label="Strength order",
             value="LIVERPS (LIVRPS in material older than relocates)",
         ),
-        Stat(label="Arcs this twin models", value="Local (sublayers), References; plus layer muting"),
+        Stat(label="Arcs this twin models", value="Local (sublayers), Inherits, Variant sets, References, Payloads, Specializes; plus layer muting"),
         Stat(
             label="Arcs omitted",
-            value="Inherits, Variant sets, Relocates, Payloads, Specializes",
+            value="Relocates",
         ),
         Stat(
             label="Omniverse libraries",

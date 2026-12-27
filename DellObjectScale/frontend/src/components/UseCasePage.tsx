@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchAnatomy, fetchCatalog, fetchUseCases } from "../api";
 import { useLevel } from "../level";
 import { ObjectPathView } from "./ObjectPathView";
+import { ReclaimPanel } from "./ReclaimPanel";
 import type {
   CatalogCategory,
   ObjectAnatomy,
@@ -94,14 +95,15 @@ export function UseCasePage() {
             ))}
           </div>
         )}
+        {uc?.id === "deleting-a-quarter" && <ReclaimPanel />}
         {uc && rows.length > 0 && (
           <div className="an-card uc-build">
             <h3>Build sheet</h3>
             <p className="mini">
               What goes into the deployment for this workload, and why.
               Quantities count the unit named: deployments, sites, buckets
-              or settings. All three deployments are representative, not
-              named customers, and sizes are examples.
+              or settings. All of these deployments are representative,
+              not named customers, and sizes are examples.
             </p>
             <table>
               <thead>

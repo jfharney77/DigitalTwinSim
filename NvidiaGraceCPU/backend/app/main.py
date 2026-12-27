@@ -3,7 +3,7 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -16,6 +16,22 @@ from .anatomy import (
     PREMISE_TITLE,
     WATTS_INTRO,
     WATTS_INTRO_TITLE,
+)
+from .capacity import (
+    DIMM_BASE_GB,
+    DIMM_FITTED_GB,
+    WATTS_PER_ADDED_GB,
+    CapacityResponse,
+    capacity,
+)
+from .capplan import (
+    ENERGY_PRICE,
+    MEMORY_BOUND_M,
+    NODE_COST,
+    SLOTS,
+    CapPlanResponse,
+    Overlap,
+    cap_plan,
 )
 from .catalog import CATALOG
 from .engine import simulate
@@ -111,3 +127,29 @@ from .counterfactual import COUNTERFACTUAL, CounterfactualResponse  # noqa: E402
 @app.get("/api/counterfactual", response_model=CounterfactualResponse)
 def get_counterfactual(level: int = Level) -> CounterfactualResponse:
     return leveled(COUNTERFACTUAL, level)
+
+
+@app.get("/api/capplan", response_model=CapPlanResponse)
+def get_capplan(
+    level: int = Level,
+    overlap: Overlap = "roofline",
+    m: float = Query(MEMORY_BOUND_M, ge=0.05, le=10),
+    nodeCost: float = Query(NODE_COST, ge=0, le=1_000_000),
+    energyPrice: float = Query(ENERGY_PRICE, ge=0, le=5),
+    slots: int = Query(SLOTS, ge=1, le=96),
+) -> CapPlanResponse:
+    """Cap or count (DCI-198): the best clock for each node count under the
+    rack budget, and whether more capped nodes beat fewer fast ones. The
+    trace is not touched."""
+    return leveled(cap_plan(overlap, m, nodeCost, energyPrice, slots), level)
+
+
+@app.get("/api/capacity", response_model=CapacityResponse)
+def get_capacity(
+    level: int = Level,
+    dimmGb: int = Query(DIMM_FITTED_GB, ge=DIMM_BASE_GB, le=5120),
+    wPerGb: float = Query(WATTS_PER_ADDED_GB, ge=0, le=1),
+) -> CapacityResponse:
+    """Usable rack cores against GB per core (TI-126): where Grace's fixed
+    capacity gives back its node advantage. The trace is not touched."""
+    return leveled(capacity(dimmGb, wPerGb), level)

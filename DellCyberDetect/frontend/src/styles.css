@@ -672,3 +672,75 @@ select:hover {
   margin: 8px 0;
   font-size: 13px;
 }
+
+/* DCI-223: the scan-policy panel (intermittent scenario). */
+.scan-panel {
+  margin-top: 12px;
+}
+.scan-panel h3 {
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+.scan-panel .sp-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.scan-panel .rp-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.scan-panel .sp-row {
+  display: grid;
+  grid-template-columns: 1.7fr 0.8fr 1.5fr 1.5fr;
+  gap: 8px;
+  padding: 3px 4px;
+  font-size: 13px;
+  align-items: center;
+}
+.scan-panel .sp-compare {
+  margin-top: 12px;
+}
+.scan-panel .sp-head {
+  font-weight: 600;
+  font-size: 12px;
+}
+.scan-panel .sp-first {
+  outline: 2px solid var(--accent);
+  border-radius: 3px;
+}
+.scan-panel .sp-pick {
+  outline: 2px dashed var(--txt-dim);
+  border-radius: 3px;
+}
+.scan-panel .rp-bar-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.scan-panel .rp-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--dell-track);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.scan-panel .rp-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.scan-panel .sp-p {
+  min-width: 5.5em;
+}
+
+/* snapshot-flood's second branch. */
+.lock-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}

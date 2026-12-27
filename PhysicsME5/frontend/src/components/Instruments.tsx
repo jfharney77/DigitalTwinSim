@@ -162,10 +162,6 @@ function CacheRows({ s, rc, info }: { s: SimState | null; rc: ReadCacheSummary; 
       <div className="margin-bar" title="read cache warmth: share of the cache refilled since it was last emptied">
         <div className="margin-fill" style={{ width: `${warm}%`, background: "#2596be" }} />
       </div>
-      <div className="stat">
-        <span>read latency</span>
-        <span>{s?.readLatencyMs != null ? `${s.readLatencyMs.toFixed(2)} ms` : "—"}</span>
-      </div>
       {info}
       <CacheCurve rc={rc} />
       <div className="mini">
@@ -203,7 +199,11 @@ function substituted(id: string, s: SimState, d?: Durability | null): string {
         ? `index ${s.riskIndex.toFixed(0)} with ${s.drivesFailed} member(s) out${s.rebuilding ? `, ${s.rebuildHoursRemaining.toFixed(1)} h left on the running rebuild` : ", no rebuild running"}`
         : s.online ? "0: no member out" : "array offline";
     case "latency-knee":
-      return `${s.latencyMs.toFixed(2)} ms at ${s.diskUtilPct.toFixed(0)}% busy`;
+      return `reads ${(s.readLatencyMs ?? 0).toFixed(2)} ms at ${s.diskUtilPct.toFixed(0)}% busy`;
+    case "write-cache":
+      return s.writeCacheMode
+        ? `${s.writeCacheMode}: writes ${(s.writeLatencyMs ?? 0).toFixed(2)} ms, reads ${(s.readLatencyMs ?? 0).toFixed(2)} ms, cache ${(s.cacheDirtyPct ?? 0).toFixed(0)}% full`
+        : "array offline";
     default:
       return "";
   }
@@ -314,10 +314,27 @@ export function Instruments({
       </div>
       <Info id="write-penalty" />
       <div className="stat">
-        <span>latency</span>
+        <span>latency, reads and writes mixed</span>
         <span>{s ? `${s.latencyMs.toFixed(2)} ms${s.saturated ? " · saturated" : ""}` : "—"}</span>
       </div>
       <Info id="latency-knee" />
+      <div className="stat">
+        <span>read latency</span>
+        <span>{s?.readLatencyMs != null ? `${s.readLatencyMs.toFixed(2)} ms` : "—"}</span>
+      </div>
+      <div className="stat">
+        <span>write latency</span>
+        <span>{s?.writeLatencyMs != null ? `${s.writeLatencyMs.toFixed(2)} ms` : "—"}</span>
+      </div>
+      <div className="stat write-cache-mode">
+        <span>write cache</span>
+        <span>
+          {s?.writeCacheMode === "write-back"
+            ? `write-back · ${(s.cacheDirtyPct ?? 0).toFixed(0)}% full`
+            : s?.writeCacheMode ?? "—"}
+        </span>
+      </div>
+      <Info id="write-cache" />
       {readCache && <CacheRows s={s} rc={readCache} info={<Info id="read-cache" />} />}
       <div className="stat"><span>throughput</span><span>{s ? `${s.throughputMbps.toFixed(0)} MB/s` : "—"}</span></div>
       <div className="stat"><span>disk busy</span><span>{s ? `${s.diskUtilPct.toFixed(0)}%` : "—"}</span></div>

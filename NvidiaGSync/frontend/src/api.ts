@@ -1,5 +1,11 @@
 import { getLevel } from "./level";
 import type {
+  BlurModel,
+  LcFitModel,
+  LcResponseModel,
+  LcSettleModel,
+  LcSettleTransition,
+  OverdriveModel,
   CatalogCategory,
   FramesResponse,
   RunResponse,
@@ -75,5 +81,55 @@ export async function runFrames(scenario: Scenario): Promise<RunResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`frames ${r.status}`);
+  return r.json();
+}
+
+export async function fetchBlur(): Promise<BlurModel> {
+  const r = await apiFetch(url("/blur"));
+  if (!r.ok) throw new Error(`blur ${r.status}`);
+  return r.json();
+}
+
+// The overdrive strip (TI-028). Default values are left out of the query, so
+// the hosted build finds its snapshot (frontend/static.json).
+export async function fetchOverdrive(
+  scenario: string,
+  tauMs: number,
+  full: boolean,
+): Promise<OverdriveModel> {
+  let q = url("/overdrive");
+  if (scenario !== DEFAULT_SCENARIO) q += `&scenario=${encodeURIComponent(scenario)}`;
+  if (tauMs !== 3) q += `&tau_ms=${tauMs}`;
+  if (full) q += "&transition=full";
+  const r = await apiFetch(q);
+  if (!r.ok) throw new Error(`overdrive ${r.status}`);
+  return r.json();
+}
+
+// The director-model strip (DCI-313).
+export async function fetchLcResponse(): Promise<LcResponseModel> {
+  const r = await apiFetch(url("/lcresponse"));
+  if (!r.ok) throw new Error(`lcresponse ${r.status}`);
+  return r.json();
+}
+
+// The per-frame settle strip (DCI-313). Defaults are left out of the query so
+// the hosted build finds its snapshot.
+export async function fetchLcSettle(
+  scenario: string,
+  transition: LcSettleTransition,
+): Promise<LcSettleModel> {
+  let q = url("/lcsettle");
+  if (scenario !== DEFAULT_SCENARIO) q += `&scenario=${encodeURIComponent(scenario)}`;
+  if (transition !== "0-63") q += `&step=${transition}`;
+  const r = await apiFetch(q);
+  if (!r.ok) throw new Error(`lcsettle ${r.status}`);
+  return r.json();
+}
+
+// The director model against a measured matrix (DCI-313).
+export async function fetchLcFit(): Promise<LcFitModel> {
+  const r = await apiFetch(url("/lcfit"));
+  if (!r.ok) throw new Error(`lcfit ${r.status}`);
   return r.json();
 }

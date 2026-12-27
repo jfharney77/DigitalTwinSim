@@ -15,6 +15,8 @@ export interface SledConfig {
   dimms: number;
   drives: number;
   ownerSlot?: number | null;
+  /** Read only when kind is "empty"; absent means a blank is fitted. */
+  blank?: boolean;
 }
 
 export interface ChassisConfig {
@@ -47,7 +49,9 @@ export type EventAction =
   | "lose-feed"
   | "restore-feed"
   | "set-inlet"
-  | "reassign-storage";
+  | "reassign-storage"
+  | "pull-sled"
+  | "insert-sled";
 
 export interface SimEvent {
   atS: number;
@@ -104,6 +108,8 @@ export interface SimState {
   sledFanNeedPct: number[];
   sledFanBillW: number[];
   sledFanBillByPowerW: number[];
+  /** Share of the fans' air leaving through open bays; absent when zero. */
+  bypassPct?: number;
 }
 
 export interface LogEntry {

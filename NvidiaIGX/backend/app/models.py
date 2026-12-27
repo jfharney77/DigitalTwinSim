@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -72,7 +72,7 @@ FramePhase = Literal[
     "hang",        # the next frame stalls: the AI stack stops answering
     "detect",      # the heartbeat window runs out (the long stage)
     "stop",        # the safety island decides, the safety MCU drives the output
-    "safe",        # the machine is in its safe state; the AI stack is still hung
+    "safe",        # the drive has removed torque; the AI stack is still hung
 ]
 
 LinkKind = Literal[
@@ -155,6 +155,60 @@ class BoardAnatomy(CamelModel):
     photo: Photo | None = None
 
 
+class MachineSpec(CamelModel):
+    """The machine behind the stop output, as data. Every figure is an
+    estimate (``app/motion.py``)."""
+
+    id: str
+    name: str
+    axis: Literal["horizontal", "vertical"]
+    stop_type: Literal["sto-coast", "sto-brake", "ss1"]
+    speed_mm_s: int = Field(ge=0)
+    # Net deceleration: friction (coast), the brake, or the drive's ramp.
+    decel_mm_s2: int = Field(gt=0)
+    # Time from torque off until the holding brake bites (``sto-brake``).
+    brake_delay_ms: int = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def _no_coasting_lift(self) -> "MachineSpec":
+        if self.axis == "vertical" and self.stop_type == "sto-coast":
+            raise ValueError(
+                "a vertical axis cannot coast to a stop: with torque off and "
+                "no brake, gravity keeps it moving"
+            )
+        return self
+
+
+class SpeedPoint(CamelModel):
+    ms: int
+    speed_mm_s: int
+
+
+class MachineMotion(CamelModel):
+    """A machine's mechanical stage. Times are milliseconds since the fault."""
+
+    machine: MachineSpec
+    # When the drive acts on the stop signal: the stop ledger's total.
+    signal_ms: int
+    torque_removed_ms: int
+    standstill_ms: int
+    # standstill_ms - signal_ms: what the stop ledger does not count.
+    stopping_ms: int
+    # Distance travelled during the mechanical stage.
+    coast_mm: int
+    # Speed against time, straight lines between the points.
+    curve: list[SpeedPoint]
+
+
+class MachinesResponse(CamelModel):
+    """``GET /api/machines``."""
+
+    default_id: str
+    machines: list[MachineMotion]
+    note: str
+    sources: list["SourceLink"] = Field(default_factory=list)
+
+
 class FrameState(CamelModel):
     """One step of the trace; pure data the renderer consumes."""
 
@@ -183,8 +237,14 @@ class FrameState(CamelModel):
     # True once the safety MCU is driving the safe-stop output. Computed from
     # the dependency graph and the set of hung regions, never typed in.
     safe_stop_asserted: bool
-    # True while the machine can still move.
+    # True while the machine is in motion. Removing torque does not end it.
     machine_moving: bool
+    # Set on the step where the drive acts on the stop, None before: when
+    # torque is removed and when the mass is at rest (both ms since the
+    # fault), and the distance travelled between the drive acting and rest.
+    torque_removed_ms: int | None = None
+    standstill_ms: int | None = None
+    coast_mm: int | None = None
     # Safety actions whose path needs a part of the AI stack to be healthy.
     # Exists to be zero; computed from the anatomy's graph on every step.
     safety_actions_depending_on_ai_stack: int = Field(ge=0)
@@ -212,6 +272,8 @@ class FrameResponse(CamelModel):
     # total the trace reports.
     frame_ledger: list[LedgerLine] = Field(default_factory=list)
     stop_ledger: list[LedgerLine] = Field(default_factory=list)
+    # The default machine's mechanical stage after the stop ledger.
+    motion: MachineMotion | None = None
     # The landing page's prose, leveled like every other block of text in the
     # app (authored in ``anatomy.py``).
     intro_title: str = ""
@@ -276,6 +338,7 @@ class SilentResponse(CamelModel):
     viz: Viz | None = None
     frame_ledger: list[LedgerLine] = Field(default_factory=list)
     stop_ledger: list[SilentLedgerLine] = Field(default_factory=list)
+    motion: MachineMotion | None = None
     intro_title: str = ""
     intro: str = ""
 
@@ -332,7 +395,10 @@ class HeartbeatEval(CamelModel):
     detect_best_ms: float
     detect_worst_ms: float
     # The stop ledger with this window: window + decide + output + actuate.
+    # It ends when torque is removed.
     stop_latency_ms: float
+    # stop_latency_ms plus the machine's stopping time: the T of the distance.
+    standstill_ms: float
     # K * T in the style of ISO 13855, K = 2,000 mm/s (estimate).
     distance_mm: float
     false_stops_per_year: float
@@ -358,6 +424,8 @@ class HeartbeatResponse(CamelModel):
     histogram: list[list[float]]
     histogram_hours: float
     k_mm_per_s: float
+    # The machine's stopping time added after torque removal (app/motion.py).
+    stopping_ms: float
     chosen: HeartbeatEval
     today: HeartbeatEval
     plan: list[HeartbeatEval]

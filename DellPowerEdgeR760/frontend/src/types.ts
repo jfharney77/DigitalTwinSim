@@ -67,6 +67,7 @@ export interface ChassisAnatomy {
 }
 
 export type PowerPhase =
+  | "shutdown"
   | "off"
   | "standby"
   | "bmc"
@@ -124,4 +125,31 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  basis: string;
+  sources: SourceLink[];
+}
+
+export interface StageTotal {
+  id: string;
+  label: string;
+  seconds: number;
+  share: number;
+}
+
+export interface RebootPath {
+  id: string;
+  name: string;
+  outOfServiceSeconds: number;
+  stages: StageTotal[];
+}
+
+export interface RebootComparison {
+  note: string;
+  paths: RebootPath[];
 }

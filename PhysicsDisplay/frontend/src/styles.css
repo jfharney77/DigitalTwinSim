@@ -389,95 +389,8 @@ select:hover {
   font-weight: 700;
 }
 
-/* --- Use-case page — appended by frontend-pages --- */
-.uc-tabs {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-.uc-para {
-  margin: 0 0 12px;
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--txt);
-}
-.uc-para:last-child {
-  margin-bottom: 0;
-}
-.uc-build {
-  margin-top: 20px;
-}
-.uc-build h3 {
-  margin: 0 0 4px;
-  font-size: 14px;
-  color: var(--txt);
-}
-.uc-build table {
-  width: 100%;
-  margin-top: 12px;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-.uc-build th {
-  text-align: left;
-  font-weight: 600;
-  color: var(--txt-dim);
-  padding: 6px 10px 6px 0;
-}
-.uc-build td {
-  vertical-align: top;
-  padding: 8px 10px 8px 0;
-  border-top: 1px solid var(--line);
-  color: var(--txt);
-  line-height: 1.5;
-}
-.uc-qty {
-  white-space: nowrap;
-  color: var(--accent);
-}
-.uc-part {
-  font-weight: 600;
-}
-.uc-cat {
-  color: var(--txt-dim);
-  white-space: nowrap;
-}
-.uc-why {
-  color: var(--txt-dim);
-}
-
-.app.dell .uc-para {
-  color: var(--dell-text);
-  font-size: 15px;
-}
-.app.dell .uc-build h3 {
-  color: var(--dell-text);
-  font-size: 20px;
-  font-weight: 500;
-}
-.app.dell .uc-build table {
-  font-size: 14px;
-}
-.app.dell .uc-build th {
-  color: var(--dell-muted);
-}
-.app.dell .uc-build td {
-  border-top: 1px solid var(--dell-border);
-  color: var(--dell-text);
-}
-.app.dell .uc-qty {
-  color: var(--dell-blue);
-  font-weight: 700;
-}
-.app.dell .uc-cat,
-.app.dell .uc-why {
-  color: var(--dell-muted);
-}
-.app.dell .uc-tabs button.active {
-  background: var(--dell-blue);
-  color: var(--dell-on-blue);
-}
+/* The use-case page's rules lived here; this app has no use-case page, and
+   DCI-313 removed them to make room for the response matrix. */
 
 /* ---- Reading-level control -------------------------------------------
    Shared verbatim across every twin in this repo. Sits in the header
@@ -700,3 +613,54 @@ select:hover {
 .inputs-silent { font-style: italic; }
 /* DCI-132: estimates badged where the sensor's numbers appear. */
 .badge-estimate { font-style: italic; }
+
+/* TI-032: the HDR window curve under the zone grid. */
+.hdr-window { margin: 0.5rem 0; max-width: 34rem; }
+.hdr-window figcaption { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+.hdr-window svg { display: block; width: 100%; height: auto; }
+.hdr-window text { font-size: 9px; fill: currentColor; }
+.hdr-window-curve { fill: none; stroke: #0076ce; stroke-width: 2; }
+.hdr-window-now { fill: currentColor; }
+
+/* DCI-397: contrast against room light. Text and the ordinary-IPS line use
+   currentColor so they hold in both themes. */
+.contrast-chart { margin: 0.5rem 0; max-width: 34rem; }
+.contrast-chart figcaption { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+.contrast-chart svg { display: block; width: 100%; height: auto; }
+.contrast-chart text { font-size: 9px; fill: currentColor; }
+.contrast-curve { fill: none; stroke: #0076ce; stroke-width: 2; }
+.contrast-ordinary { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.contrast-band { fill: #0076ce; fill-opacity: 0.16; stroke: none; }
+.contrast-now { fill: currentColor; }
+.contrast-key { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin: 0.2rem 0; }
+.contrast-key i { display: inline-block; width: 1.4rem; vertical-align: middle; margin-right: 0.3rem; }
+.contrast-key .key-solid { border-top: 2px solid var(--dell-blue); }
+.contrast-key .key-dashed { border-top: 2px dashed currentColor; }
+.contrast-key .key-band { height: 0.6rem; background: var(--dell-blue); opacity: 0.25; }
+.contrast-readout { margin: 0.3rem 0; }
+
+/* DCI-312: contrast across the width from the seat, and the plan view. Text
+   and thin lines use currentColor so they hold in both themes. */
+.viewing-strip { margin: 0.5rem 0; max-width: 40rem; }
+.viewing-strip figcaption { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+.viewing-strip svg { display: block; width: 100%; height: auto; }
+.viewing-strip text { font-size: 8.5px; fill: currentColor; }
+.viewing-cell { fill: var(--dell-blue); stroke: none; }
+.viewing-band-frame { fill: none; stroke: currentColor; stroke-width: 0.6; }
+.viewing-flat { opacity: 0.55; }
+.viewing-run { stroke: currentColor; stroke-width: 1.5; }
+.viewing-panel { fill: none; stroke: var(--dell-blue); stroke-width: 3; stroke-linecap: round; }
+.viewing-flat-panel { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 3 3; opacity: 0.6; }
+.viewing-ray { fill: none; stroke: currentColor; stroke-width: 0.8; }
+.viewing-normal { fill: none; stroke: currentColor; stroke-width: 0.8; stroke-dasharray: 2 2; }
+.viewing-axis { stroke: currentColor; stroke-width: 0.5; opacity: 0.4; }
+.viewing-tick, .viewing-centre line { stroke: currentColor; stroke-width: 0.8; }
+.viewing-seat { fill: currentColor; }
+.viewing-seat-label { font-weight: 600; }
+.viewing-readout { margin: 0.3rem 0; }
+
+/* DCI-313: the VA class's response matrix. */
+.response-table { border-collapse: collapse; font-size: 13px; }
+.response-table caption { caption-side: bottom; text-align: left; }
+.response-table th, .response-table td { padding: 3px 8px; text-align: right; vertical-align: top; }
+.response-table small { display: block; color: var(--dell-muted); }

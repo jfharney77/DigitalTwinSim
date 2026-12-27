@@ -59,6 +59,8 @@ export function ScenarioVariants({
 
   if (guided.variants.length === 0) return null;
   const showExposure = rows.some((r) => r.exposureDays > 0);
+  // Across several sites the engine reports the average site's exposure.
+  const perSite = guided.variants.some((v) => v.config.sites > 1);
   const showDeploys = rows.some((r) => r.deploys > 0);
   const showBlast = rows.some((r) => r.blast !== undefined);
   const same = (a: FleetConfig, b: FleetConfig) =>
@@ -74,7 +76,7 @@ export function ScenarioVariants({
             <th>admin-hours / month at the end</th>
             <th>admin-hours total</th>
             {showDeploys && <th>deploys · hours</th>}
-            {showExposure && <th>exposure days</th>}
+            {showExposure && <th>{perSite ? "exposure days per site" : "exposure days"}</th>}
             {showBlast && <th>nodes hit · expected (illustrative)</th>}
           </tr>
         </thead>

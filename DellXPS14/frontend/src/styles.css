@@ -600,3 +600,200 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* The claim ledger and the machine switch (DCI-182). */
+.claims-page {
+  grid-column: 1 / -1;
+  max-width: 920px;
+  padding: 0 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.claim-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.claim-draw {
+  font-size: 30px;
+  font-weight: 600;
+}
+.claim-source {
+  font-size: 12px;
+}
+.claim-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+.claim-track {
+  height: 10px;
+  margin-top: 4px;
+}
+.claim-bar {
+  height: 10px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.claim-bar.minus {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.claim-row.unexplained .claim-bar {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--accent) 0 4px,
+    transparent 4px 8px
+  );
+}
+.machine-switch {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.machine-switch button.active {
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+/* The hot-bag night (TI-027). */
+.night-chart {
+  margin-top: 16px;
+  line-height: 1.5;
+  font-size: 12px;
+}
+.night-chart h2 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+.night-chart > svg {
+  max-width: 760px;
+}
+.night-chart svg text {
+  fill: var(--dell-muted);
+  font-size: 11px;
+}
+.night-chart .axis {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+}
+.night-line {
+  fill: none;
+  stroke-width: 2;
+  stroke: var(--dell-muted);
+}
+.night-line.this {
+  stroke: var(--dell-blue);
+  stroke-width: 3.5;
+}
+.night-line.deep-100 {
+  stroke: var(--dell-text);
+}
+.night-line.guard {
+  stroke: var(--dell-text);
+}
+.night-chart table {
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+.night-chart th,
+.night-chart td {
+  text-align: left;
+  padding: 2px 14px 2px 0;
+}
+.night-chart tr.this {
+  font-weight: 600;
+}
+.night-chart svg.swatch {
+  width: 28px;
+  height: 8px;
+}
+.night-shares button {
+  flex: 1;
+  min-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  font-size: 12px;
+}
+
+/* Time remaining, two ways (DCI-375). */
+.estimate-panel {
+  margin-top: 16px;
+  line-height: 1.5;
+  font-size: 12px;
+}
+.estimate-panel h2 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+.estimate-panel p {
+  max-width: 760px;
+  margin: 0 0 8px;
+}
+.estimate-panel > svg {
+  max-width: 760px;
+}
+.estimate-panel svg text {
+  fill: var(--dell-muted);
+  font-size: 11px;
+}
+.estimate-panel .axis {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+}
+.estimate-tau {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+.estimate-tau span {
+  min-width: 190px;
+}
+.estimate-tau input {
+  width: 260px;
+}
+.estimate-line {
+  fill: none;
+  stroke-width: 2;
+  stroke: var(--dell-muted);
+}
+.estimate-line.typical {
+  stroke: var(--dell-blue);
+  stroke-width: 3.5;
+}
+.estimate-dot.now {
+  fill: var(--dell-muted);
+}
+.estimate-dot.typical {
+  fill: var(--dell-blue);
+}
+.estimate-cursor {
+  fill: none;
+  stroke: var(--dell-border);
+  stroke-width: 1;
+}
+.estimate-panel table {
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+.estimate-panel th,
+.estimate-panel td {
+  text-align: left;
+  padding: 2px 14px 2px 0;
+}
+.estimate-panel tr.this {
+  font-weight: 600;
+}
+.estimate-panel svg.swatch {
+  width: 28px;
+  height: 8px;
+}
+.runtime-now,
+.runtime-typical {
+  white-space: nowrap;
+}

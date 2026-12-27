@@ -1,4 +1,8 @@
-import type { DpuAnatomy, DpuRegion, InfraTask, RegionKind } from "../types";
+import type { DpuAnatomy, DpuRegion, InfraTask, RegionKind, TenantState } from "../types";
+import {
+  armCells, attemptArrows, attemptLabel, slowPathLabel, slowPathShare,
+  type AttemptArrow, type SeenAttempt,
+} from "../attemptGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map of a server and its DPU: draws whatever regions the backend
@@ -126,7 +130,21 @@ export function DpuView({
   tasks,
   hostile,
   overlay,
+  attempts,
+  armBusy,
+  armTotal = 16,
+  slowPath,
+  level = 3,
 }: {
+  // DCI-201: everything root on the host has tried so far, as arrows.
+  attempts?: SeenAttempt[];
+  // The card's own cores at this step, as a gauge inside the Arm block.
+  armBusy?: number;
+  armTotal?: number;
+  // The packet ledger at this step: how many ever touched those cores.
+  slowPath?: Pick<TenantState, "packetsViaArm" | "packetsFromHost">;
+  // Reading level, for the arrows' short names.
+  level?: number;
   // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
   overlay?: React.ReactNode;
   anatomy: DpuAnatomy;
@@ -365,8 +383,110 @@ export function DpuView({
       >
         DPU — the operator's own computer
       </text>
+      {armBusy !== undefined && armGauge(anatomy, armBusy, armTotal)}
+      {slowPath && slowTick(anatomy, slowPath)}
       {overlay}
+      {attempts && attempts.length > 0 && (
+        <g className="attempt-arrows">
+          {attemptArrows(attempts, anatomy.regions).map((a, i) => attemptArrow(a, attempts[i], level))}
+        </g>
+      )}
     </svg>
     </MapFrame>
+  );
+}
+
+const ATTEMPT_COLOR = "#d0607a"; // the hostile host's own outline colour
+
+// DCI-201: one thing root on the host tried. A stop bar where it ended, or an
+// arrowhead where it got through; dimmed once its step has passed.
+function attemptArrow(a: AttemptArrow, attempt: SeenAttempt, level: number) {
+  const pts = a.points.map(([x, y]) => [x + MARGIN, y + MARGIN]);
+  const [ex, ey] = pts[pts.length - 1];
+  const [px, py] = pts[pts.length - 2];
+  const len = Math.hypot(ex - px, ey - py) || 1;
+  const ux = (ex - px) / len;
+  const uy = (ey - py) / len;
+  return (
+    <g key={a.id} data-attempt={a.id} data-outcome={a.outcome}>
+      {/* the shaft and its end dim once the step has passed; the name does not */}
+      <g opacity={a.now ? 1 : 0.6}>
+      <polyline
+        points={pts.map((q) => q.join(",")).join(" ")}
+        fill="none"
+        stroke={ATTEMPT_COLOR}
+        strokeWidth={a.now ? 0.4 : 0.25}
+      />
+      {a.stopped ? (
+        <line x1={ex} y1={ey - 0.9} x2={ex} y2={ey + 0.9} stroke={ATTEMPT_COLOR} strokeWidth={0.7} />
+      ) : (
+        <polygon
+          points={`${ex},${ey} ${ex - ux * 1.4 - uy * 0.7},${ey - uy * 1.4 + ux * 0.7} ${ex - ux * 1.4 + uy * 0.7},${ey - uy * 1.4 - ux * 0.7}`}
+          fill={ATTEMPT_COLOR}
+        />
+      )}
+      </g>
+      <rect
+        x={a.label.x + MARGIN - attemptLabel(attempt, level).length * 0.6 - 0.3}
+        y={a.label.y + MARGIN - 1.1}
+        width={attemptLabel(attempt, level).length * 0.6 + 0.5}
+        height={1.35}
+        rx={0.2}
+        fill="#0d1420"
+      />
+      <text x={a.label.x + MARGIN} y={a.label.y + MARGIN} textAnchor="end" fill="#f0b0c0" fontSize={1.15}>
+        {attemptLabel(attempt, level)}
+      </text>
+    </g>
+  );
+}
+
+// Sixteen cells inside the Arm-cores block, the busy ones filled.
+function armGauge(anatomy: DpuAnatomy, busy: number, total: number) {
+  const r = anatomy.regions.find((g) => g.kind === "armcores");
+  if (!r) return null;
+  const cols = total / 2;
+  const cw = (r.w - 2) / cols;
+  return (
+    <g className="arm-gauge" pointerEvents="none">
+      {armCells(busy, total).map((on, i) => (
+        <rect
+          key={i}
+          data-busy={on || undefined}
+          x={r.x + MARGIN + 1 + (i % cols) * cw + 0.1}
+          y={r.y + MARGIN + 3.8 + Math.floor(i / cols) * 2}
+          width={cw - 0.2}
+          height={1.7}
+          rx={0.2}
+          fill={on ? TASK_STYLE.software.stroke : "#0d1420"}
+          stroke={TASK_STYLE.software.stroke}
+          strokeWidth={0.15}
+        />
+      ))}
+      <text x={r.x + MARGIN} y={r.y + r.h + MARGIN + 1.8} fill="#cdd6e3" fontSize={1.2}>
+        {`${busy} of ${total}`}
+      </text>
+    </g>
+  );
+}
+
+// A thin bar on the pipeline: all the host's packets, and the sliver of them
+// that the Arm cores ever saw (never drawn thinner than a visible mark).
+function slowTick(anatomy: DpuAnatomy, s: Pick<TenantState, "packetsViaArm" | "packetsFromHost">) {
+  const r = anatomy.regions.find((g) => g.kind === "pipeline");
+  if (!r) return null;
+  const w = r.w - 4;
+  const x = r.x + MARGIN + 2;
+  const y = r.y + MARGIN + 3.8;
+  return (
+    <g className="slow-path" pointerEvents="none">
+      <rect x={x} y={y} width={w} height={0.9} fill="#0d1420" stroke="#8494aa" strokeWidth={0.12} />
+      {s.packetsViaArm > 0 && (
+        <rect x={x} y={y - 0.3} width={Math.max(0.2, w * slowPathShare(s))} height={1.5} fill={TASK_STYLE.software.stroke} />
+      )}
+      <text x={r.x + MARGIN + r.w / 2} y={y + 2.2} textAnchor="middle" fill="#cdd6e3" fontSize={1.2}>
+        {slowPathLabel(s)}
+      </text>
+    </g>
   );
 }

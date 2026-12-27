@@ -114,11 +114,76 @@ export interface CleaningFields {
   alerts: string[];
 }
 
-// One playable step of either trace: the ledger fields are present only in
-// the cleaning scenario.
+// The encrypted-backups scenario; see backend/app/encrypted.py.
+export type EncryptedPhase = "attack" | "night" | "full" | "held";
+
+export interface EncryptedFields {
+  capacityTb: number;
+  freeTb: number;
+  night: number;
+  lockedTb: number;
+  encryptedTb: number;
+  newTb: number;
+  ratio: number;
+  fillsOnNight: number;
+  policyPaused: boolean;
+  failedRegions: string[];
+  alerts: string[];
+}
+
+export interface EncryptedKnobs {
+  encryptedShare: number;
+  usableTb: number;
+  nights: number;
+  reEncrypt: boolean;
+}
+
+// The replication-window scenarios (DCI-395); see backend/app/replication.py.
+export type WindowPhase =
+  | "ready"
+  | "seed"
+  | "sealed"
+  | "daily"
+  | "steady"
+  | "normal"
+  | "change"
+  | "sync"
+  | "catchup"
+  | "settled"
+  | "behind";
+
+export type OverrunPolicy = "extend" | "stop";
+
+export interface WindowFields {
+  linkGbps: number;
+  eta: number;
+  setupMin: number;
+  windowH: number;
+  onOverrun: OverrunPolicy;
+  gapOpenHours: number;
+  transferHours: number;
+  exposurePct: number;
+  uniqueTbSent: number;
+  syncStopped: boolean;
+  vaultTb: number;
+  waitingTb: number;
+  windowCarriesTb: number;
+  syncsStopped: number;
+}
+
+// The knobs the page offers; the rest of the request keeps its defaults.
+export interface WindowKnobs {
+  linkGbps: number;
+  onOverrun: OverrunPolicy;
+}
+
+// One playable step of any trace: the ledger fields are present only in the
+// failure scenarios.
 export type TraceState = Omit<LifecycleState, "phase"> & {
-  phase: LifecyclePhase | CleaningPhase;
-} & Partial<CleaningFields>;
+  phase: LifecyclePhase | CleaningPhase | EncryptedPhase | WindowPhase;
+} & Partial<CleaningFields> &
+  Partial<EncryptedFields> &
+  Partial<WindowFields>;
 
 export interface TraceResponse {
   scenario?: string;

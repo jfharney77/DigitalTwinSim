@@ -1,0 +1,149 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "service",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".svc-checks",
+        ".svc-build"
+      ],
+      "text": [
+        "Telemetry",
+        "Racked from the front",
+        "Rear-I/O build",
+        "Cold-aisle-service build",
+        "What Dell's rail article allows",
+        "no: refused",
+        "41.6"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=service",
+      "name": "phase-service",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Powered down from the front"
+      ]
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".svc-entries"
+      ],
+      "text": [
+        "Power back: blind-mated, or a third walk round the back",
+        "HOT AISLE"
+      ]
+    },
+    {
+      "hash": "#scenario=psu-fails",
+      "name": "psu-fails",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".svc-scenario",
+        ".svc-planner",
+        ".svc-build"
+      ],
+      "text": [
+        "A power supply fails at the back",
+        "Cold-aisle build, stay in front",
+        "downtime minutes so far",
+        "A year of 100 servers"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=psu-fails&step=6",
+      "name": "psu-fails-end",
+      "svg": true,
+      "visible": [
+        ".svc-downtime"
+      ],
+      "text": [
+        "Both supplies back",
+        "18"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell PowerEdge HS5610 \u00b7 1U cloud-scale server",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Which side you service it from",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One server between two aisles"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/serviced-from-the-cold-aisle",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Serviced from the cold aisle",
+        "Power back: blind-mated, or a third walk round the back"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

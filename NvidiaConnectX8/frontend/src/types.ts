@@ -177,3 +177,94 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The registration-cache panel (backend/app/regcache.py).
+export interface CacheInputs {
+  buffers: number;
+  alpha: number;
+  cache: number;
+  messageGb: number;
+  pipelined: boolean;
+}
+
+export interface CacheRow {
+  cacheBuffers: number;
+  hitRate: number;
+  perMessageMs: number;
+  linkShare: number;
+  linkGbps: number;
+  pipelinedMs: number;
+  pipelinedShare: number;
+}
+
+export interface CachePlan {
+  inputs: CacheInputs;
+  strategy: string;
+  strategyLabel: string;
+  hitRate: number;
+  perMessageMs: number;
+  linkShare: number;
+  linkGbps: number;
+  poolGb: number;
+  registerMs: number;
+  transferMs: number;
+  hiddenFromGb: number;
+  breakEvenGb: number;
+  table: CacheRow[];
+  title: string;
+  explanation: string;
+  basis: string;
+}
+
+// The PCIe path panel (backend/app/pcie.py).
+export type AdapterLink = "gen4" | "gen5" | "gen6" | "gen5-aux";
+export type GpuLink = "gen4" | "gen5" | "gen6";
+
+export interface PathInputs {
+  adapterA: AdapterLink;
+  gpuA: GpuLink;
+  adapterB: AdapterLink;
+  gpuB: GpuLink;
+  payloadBytes: number;
+}
+
+export interface PathHop {
+  id: string;
+  label: string;
+  gbps: number;
+  limiting: boolean;
+  // For the pipe drawing: what the hop is and the link it runs on.
+  role: string;
+  link: string;
+}
+
+export interface PathRow {
+  adapter: AdapterLink;
+  gpu: GpuLink;
+  adapterLabel: string;
+  gpuLabel: string;
+  pathGbps: number;
+  transferMs: number;
+}
+
+export interface PathPlan {
+  inputs: PathInputs;
+  hops: PathHop[];
+  pathGbps: number;
+  transferMs: number;
+  tensorGb: number;
+  portGbps: number;
+  portMs: number;
+  // The path's ceiling as a share of the port's rate, percent.
+  lineRateUsedPercent: number;
+  genFourGbps: number;
+  genFiveGbps: number;
+  genSixGbps: number;
+  bothLinksGbps: number | null;
+  table: PathRow[];
+  title: string;
+  explanation: string;
+  auxNote: string;
+  basis: string;
+  sources: { label: string; url: string }[];
+}

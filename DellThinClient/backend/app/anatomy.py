@@ -59,7 +59,9 @@ ANATOMY = StackAnatomy(
             "the broker that knows which desktop is yours, and the desktop "
             "itself with your files beside it. When you type, your key "
             "presses travel right. A picture of the screen travels left. "
-            "Nothing else crosses. So when you sign out, or someone pulls "
+            "Nothing else crosses (a video call is the one exception: "
+            "the box at the bottom, the meeting company, is only used then). "
+            "So when you sign out, or someone pulls "
             "the plug, the box on the desk has nothing of yours in it: no "
             "documents, no downloads, no saved passwords. Dell says ThinOS "
             "is designed without anywhere to keep local files or user data. "
@@ -79,7 +81,8 @@ ANATOMY = StackAnatomy(
             "knows which desktop belongs to whom; and the virtual desktop "
             "with the storage that holds the user's profile and files. "
             "Keystrokes go up the link and pixels come down, and nothing "
-            "else crosses. After sign-out or a power cut the device holds "
+            "else crosses, apart from a video call's media, which a plugin "
+            "can send straight to the meeting service. After sign-out or a power cut the device holds "
             "an operating system and a policy, and none of the user's data; "
             "Dell says the firmware is designed to exclude local files and "
             "user data. The cost is the link: no network, no desktop, until "
@@ -101,7 +104,9 @@ ANATOMY = StackAnatomy(
             "the work happens: a display-protocol gateway, the virtual "
             "desktop, its host servers, and the storage holding the profile "
             "and files. During a session, input goes up the link and "
-            "encoded pixels come down; nothing else crosses. Dell states "
+            "encoded pixels come down; nothing else crosses, except that "
+            "a video call with a plugin on the thin client also sends its "
+            "media straight to the meeting service. Dell states "
             "that ThinOS is designed to exclude local files and user data, "
             "so the only storage of the user's work on this map is on the "
             "right. The dependency is the link itself: when it drops, the "
@@ -118,13 +123,14 @@ ANATOMY = StackAnatomy(
             "over HDX, Blast or RDP. Dell states ThinOS excludes local "
             "files and user data; the only userdata region is "
             "datacentre-side. Availability depends on the link: a drop "
-            "leaves the session disconnected but alive."
+            "leaves the session disconnected but alive. A video call adds "
+            "a meeting service, reached directly when media is offloaded."
         ),
         expert=(
             "ThinOS 10 endpoint, one link, WMS + IdP + broker, gateway, VDI "
             "desktop, profile store. Input up, frames down. User data "
             "persists datacentre-side only (Dell's design claim). The link "
-            "is the dependency."
+            "is the dependency. Offloaded call media bypasses the datacentre."
         ),
     ),
     regions=[
@@ -288,7 +294,7 @@ ANATOMY = StackAnatomy(
         # ---- The link ---------------------------------------------------
         StackRegion(
             id="link", kind="link", label="Network link", zone="network",
-            x=36, y=4, w=6, h=52,
+            x=36, y=4, w=6, h=56,
             description=L(
                 standard=(
                     "The network between the desk and everything else: office "
@@ -420,7 +426,7 @@ ANATOMY = StackAnatomy(
         # ---- Where the desktop runs --------------------------------------
         StackRegion(
             id="gateway", kind="gateway", label="Protocol gateway", zone="datacentre",
-            x=48, y=19, w=10, h=37,
+            x=48, y=19, w=10, h=31,
             description=L(
                 standard=(
                     "The front door for the display protocol (Citrix HDX, "
@@ -477,7 +483,7 @@ ANATOMY = StackAnatomy(
         ),
         StackRegion(
             id="hosts", kind="host", label="Host servers", zone="datacentre",
-            x=61, y=37, w=16, h=19,
+            x=61, y=37, w=16, h=13,
             description=(
                 "The servers the desktops run on: a hyperconverged cluster "
                 "such as the one in this repo's DellVxRail twin, a "
@@ -488,7 +494,7 @@ ANATOMY = StackAnatomy(
         ),
         StackRegion(
             id="profile-store", kind="userdata", label="Profile and files", zone="datacentre",
-            x=79, y=37, w=17, h=19,
+            x=79, y=37, w=17, h=13,
             description=L(
                 standard=(
                     "Where the work is kept: the user's profile, documents and "
@@ -511,6 +517,30 @@ ANATOMY = StackAnatomy(
                     "cloud storage. The only region of its kind, on the far "
                     "side of the link: where saves land, backups run and "
                     "access is controlled."
+                ),
+            ),
+        ),
+        # ---- Outside both: only a call goes here ------------------------
+        StackRegion(
+            id="meeting-service", kind="cloud", label="Meeting service", zone="service",
+            x=48, y=55, w=48, h=4.5,
+            description=L(
+                standard=(
+                    "The service a video meeting runs on, outside both the desk and the "
+                    "desktop estate. It is lit only in the call scenarios. With a call "
+                    "plugin on the endpoint, camera and sound go to it directly from the "
+                    "desk, past the datacentre. Without one, they go to the virtual desktop "
+                    "first and reach it from there."
+                ),
+                novice=(
+                    "The computers of the company that runs the video meeting. They are used "
+                    "only during a call. With the right extra program the box on the desk "
+                    "talks to them directly. Without it, everything goes through the "
+                    "datacentre first."
+                ),
+                expert=(
+                    "Meeting service. Direct media from the endpoint when offloaded; reached "
+                    "via the VM when not."
                 ),
             ),
         ),

@@ -369,7 +369,7 @@ USE_CASES: list[UseCase] = [
         outcomes=[
             Stat(label="Adoption", value="Agility's Digit, as reported by All About Circuits (July 2026)"),
             Stat(label="Safety actions depending on the AI stack", value="0 in this twin's graph"),
-            Stat(label="Stop latency after a hang", value="42 ms in this illustrative ledger, 30 of it the heartbeat window"),
+            Stat(label="Torque removed after a hang", value="42 ms in this illustrative ledger, 30 of it the heartbeat window; braking to rest comes after"),
             Stat(label="Basis", value="Sourced adoption; the design shown is this twin's sketch"),
         ],
     ),

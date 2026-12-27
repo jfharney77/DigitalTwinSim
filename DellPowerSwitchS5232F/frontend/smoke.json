@@ -1,0 +1,182 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "row",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-charts",
+        ".tw-hero-counter",
+        ".spine-cages",
+        ".fabric-card",
+        ".designs-table",
+        ".forwarding-table",
+        ".power-band",
+        ".incast-ms"
+      ],
+      "text": [
+        "Telemetry",
+        "Two spines, 32 ports each, dark",
+        "How many leaves the spines hold",
+        "4.8 Bpps",
+        "2.4 Bpps",
+        "1.5 Bpps",
+        "The twin does not pick one",
+        "0.43 ms",
+        "(estimate)",
+        "quoted, not re-read"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=cable",
+      "name": "phase-cable",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cage-used",
+        ".spine-badge"
+      ],
+      "text": [
+        "16 leaves cabled: all 32 ports on each spine are used",
+        "32 of 32 ports used",
+        "not fitted"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=reload",
+      "name": "phase-reload",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".spine-badge-away",
+        ".pair-ratio"
+      ],
+      "text": [
+        "Spine B reloads: every leaf has 200 Gb/s up, 6:1",
+        "768 ports on 16 leaves · 0 cut off"
+      ]
+    },
+    {
+      "hash": "#phase=fail",
+      "name": "phase-fail",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".spine-badge-away",
+        ".pair-ratio"
+      ],
+      "text": [
+        "Spine C fails: every leaf has 300 Gb/s up, 4:1",
+        "1,536 ports on 32 leaves · 0 cut off"
+      ]
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-steady",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".row-links"
+      ],
+      "text": [
+        "Spine C replaced: 32 leaves at 3:1 on four spines"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".open-questions"
+      ],
+      "text": [
+        "Overview",
+        "PowerSwitch S5232F-ON · the spines of a row",
+        "Open question: three packet rates for one switch",
+        "Estimate: how much of the buffer one port may take",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "visible": [
+        ".builds-table"
+      ],
+      "text": [
+        "Categories",
+        "The spine layers side by side",
+        "Four spines",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The spine whose ports are the size of the row",
+        "A row of racks, seen as a network"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/the-ports-size-the-fabric",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "16 leaves cabled: all 32 ports on each spine are used",
+        "The ports are the size of the fabric"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/a-quarter-not-a-half",
+      "name": "tour-spine-failure",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Four spines: twice the racks, and a smaller loss"
+      ]
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { madeOnSiteIds } from "./threadLayout";
-import { fetchAnatomy, fetchDelivery, fetchTour } from "./api";
+import { fetchAnatomy, fetchDelivery, fetchScenario, fetchScenarios, fetchTour } from "./api";
+import { HAPPY, ScenarioClocks, ScenarioPanel } from "./components/ScenarioPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { RackView } from "./components/RackView";
+import { FactoryPanel } from "./components/FactoryPanel";
 import { DeliveryControls } from "./components/DeliveryControls";
 import { DeliveryCounters } from "./components/DeliveryCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -14,7 +16,13 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { DeliveryState, RackAnatomy, } from "./types";
+import type {
+  AnyState,
+  DeliveryState,
+  RackAnatomy,
+  ScenarioInfo,
+  ScenarioResponse,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -44,16 +52,25 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
+// The landing page's hash: #scenario=<id>&step=N (or &phase=<name>), every
+// part optional.
+function hashParts(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of window.location.hash.slice(1).split("&")) {
+    const m = part.match(/^(scenario|step|phase)=([a-z0-9_-]+)$/i);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const { step, phase } = hashParts();
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -89,16 +106,26 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  // Which trace is playing: the delivery as planned, or a failure scenario.
+  const [scenario, setScenario] = useState(() => hashParts().scenario ?? HAPPY);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [fault, setFault] = useState<ScenarioResponse | null>(null);
+  const failing = scenario !== HAPPY;
+  const run_ = failing && fault?.scenario === scenario ? fault : null;
+  // The tour narrates the planned delivery, whatever the trace page showed.
+  const playingFault = failing && page !== "tour";
+  const shown: AnyState[] = playingFault ? (run_?.trace ?? []) : trace;
+  // A #step=/#phase= link whose trace has not arrived yet.
+  const stepPending = useRef(true);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
   const speedRef = useRef(speed);
   speedRef.current = speed;
-  const traceRef = useRef<DeliveryState[]>([]);
-  traceRef.current = trace;
+  const traceRef = useRef<AnyState[]>([]);
+  traceRef.current = shown;
 
   const stop = useCallback(() => {
     if (timer.current !== null) {
@@ -117,14 +144,38 @@ export function App() {
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
-          const s = initialStepFromHash(po.trace);
-          if (s !== null) setCursor(s);
-        }
       })
       .catch((e) => setError(String(e)));
   }, [level]);
+
+  useEffect(() => {
+    fetchScenarios().then(setScenarios).catch((e) => setError(String(e)));
+  }, [level]);
+
+  useEffect(() => {
+    if (!failing) return;
+    let stale = false;
+    fetchScenario(scenario)
+      .then((r) => !stale && setFault(r))
+      .catch((e) => {
+        if (stale) return;
+        // A mistyped deep link: fall back to the planned delivery.
+        if (String(e).includes("404")) window.location.hash = "";
+        else setError(String(e));
+      });
+    return () => {
+      stale = true;
+    };
+  }, [level, scenario]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Apply a #step=/#phase= deep-link once, when its trace is here; a
+  // reading-level refetch must not yank the cursor back.
+  useEffect(() => {
+    if (!stepPending.current || shown.length === 0) return;
+    stepPending.current = false;
+    const s = initialStepFromHash(shown);
+    if (s !== null) setCursor(s);
+  }, [shown]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -136,12 +187,12 @@ export function App() {
       .catch((e) => setTourError(String(e)));
   }, [level, tourWanted]);
 
-  const state = trace[cursor] ?? null;
-  const done = cursor >= trace.length - 1 && trace.length > 0;
+  const state = shown[cursor] ?? null;
+  const done = cursor >= shown.length - 1 && shown.length > 0;
 
   const run = useCallback(() => {
-    if (timer.current !== null || trace.length === 0) return;
-    setCursor((c) => (c >= trace.length - 1 ? 0 : c));
+    if (timer.current !== null || shown.length === 0) return;
+    setCursor((c) => (c >= shown.length - 1 ? 0 : c));
     setRunning(true);
     dwell.current = 0;
     const tick = () => {
@@ -153,22 +204,22 @@ export function App() {
       }
       setCursor((c) => {
         const next = c + 1;
-        if (next >= trace.length - 1) {
+        if (next >= shown.length - 1) {
           stop();
-          return trace.length - 1;
+          return shown.length - 1;
         }
-        dwell.current = Math.min(trace[next]?.cycleCost ?? 1, MAX_DWELL);
+        dwell.current = Math.min(shown[next]?.cycleCost ?? 1, MAX_DWELL);
         return next;
       });
     };
     const ms = Math.max(40, 600 / speedRef.current);
     timer.current = window.setInterval(tick, ms);
-  }, [trace, stop]);
+  }, [shown, stop]);
 
   const step = useCallback(() => {
     stop();
-    setCursor((c) => Math.min(c + 1, trace.length - 1));
-  }, [trace, stop]);
+    setCursor((c) => Math.min(c + 1, shown.length - 1));
+  }, [shown, stop]);
 
   const reset = useCallback(() => {
     stop();
@@ -181,6 +232,16 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const next = hashParts().scenario ?? HAPPY;
+      if (next !== scenarioRef.current) {
+        // A different trace: start it again, at the link's step if it has one.
+        scenarioRef.current = next;
+        stop();
+        setScenario(next);
+        stepPending.current = true;
+        if (pageFromHash() !== "tour") setCursor(0);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -201,7 +262,7 @@ export function App() {
 
   // Connections that became made while the racks were on site, for the
   // map's ledger chips (DCI-151).
-  const madeOnSite = useMemo(() => madeOnSiteIds(trace, cursor), [trace, cursor]);
+  const madeOnSite = useMemo(() => madeOnSiteIds(shown, cursor), [shown, cursor]);
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -320,8 +381,8 @@ export function App() {
       {page === "poweron" && (
         <>
           <div className="an-hero">
-            <h2>{intro?.title ?? ""}</h2>
-            <p>{intro?.body ?? ""}</p>
+            <h2>{(failing ? run_?.introTitle : intro?.title) ?? ""}</h2>
+            <p>{(failing ? run_?.intro : intro?.body) ?? ""}</p>
             <button
               className="primary poweron-tour-link"
               onClick={() => setPage("tour")}
@@ -339,6 +400,9 @@ export function App() {
                   made={new Set(state?.madeConnections ?? [])}
                   madeOnSite={madeOnSite}
                   validated={state?.racksValidated}
+                  failed={new Set(state?.failedConnections ?? [])}
+                  held={new Set(state?.heldRacks ?? [])}
+                  remade={new Set(state?.remadeConnections ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
                 />
@@ -350,34 +414,39 @@ export function App() {
               )}
               <TraceHeroCounters
                 specs={viz?.heroCounters}
-                trace={trace}
+                trace={shown}
                 cursor={cursor}
               />
               <TraceViz
                 viz={viz}
-                trace={trace}
+                trace={shown}
                 cursor={cursor}
                 onCursor={(i) => {
                   stop();
                   setCursor(i);
                 }}
               />
+              {run_ && <ScenarioClocks run={run_} />}
               <div className="mini an-hint">
                 Highlighted blocks are the parts being worked on at this step.
                 The outlined racks are built and tested at the factory, and
                 the short lines at their edges are the only connections the
                 site makes: power and uplinks from above, coolant from
                 below. Watch the counters: connections made at the factory
-                goes to 70 in one step, connections made on site stops at
-                8, and in-rack connections made on site stays at zero. The
+                goes to 70 in one step,{" "}
+                {failing
+                  ? "and in-rack connections made on site stays at zero until the loose cable is reseated, then reads 1. The link that is down is drawn red and broken, the held rack has a red outline, and the reseated link turns amber. The"
+                  : "connections made on site stops at 8, and in-rack connections made on site stays at zero. The"}{" "}
                 counts are this drawing's; real racks carry far more cables
                 than Dell has published. Click a block to
                 pin what it is; the full map lives under Inside the racks.
               </div>
+              <FactoryPanel />
             </div>
           </div>
 
           <aside className="controls">
+            <ScenarioPanel scenarios={scenarios} scenario={scenario} />
             <DeliveryControls
               speed={speed}
               running={running}
@@ -392,7 +461,7 @@ export function App() {
             <DeliveryCounters
               state={state}
               stepIndex={cursor}
-              stepCount={trace.length}
+              stepCount={shown.length}
             />
             {selectedRegion && (
               <section className="an-panel">

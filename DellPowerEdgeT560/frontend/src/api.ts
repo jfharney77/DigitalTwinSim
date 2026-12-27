@@ -2,6 +2,8 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   DayResponse,
+  EveningResponse,
+  HeatResponse,
   ListenerResponse,
   RoomId,
   TowerAnatomy,
@@ -61,5 +63,21 @@ export async function fetchListener(
     `${BASE}/listener?distance_m=${distance}&room=${room}&towers=${towers}`,
   );
   if (!r.ok) throw new Error(`listener ${r.status}`);
+  return r.json();
+}
+
+// TI-119. ua comes from the slider's fixed list (src/heatPlot.ts), which
+// frontend/static.json repeats.
+export async function fetchRoomHeat(ua: number): Promise<HeatResponse> {
+  const r = await apiFetch(`${url("/room")}&ua=${ua}`);
+  if (!r.ok) throw new Error(`room ${r.status}`);
+  return r.json();
+}
+
+// DCI-379. The same fixed ua list as the card above; watts and c stay at the
+// backend's defaults, so every request has a snapshot on the hosted build.
+export async function fetchEvening(ua: number): Promise<EveningResponse> {
+  const r = await apiFetch(`${url("/evening")}&ua=${ua}`);
+  if (!r.ok) throw new Error(`evening ${r.status}`);
   return r.json();
 }

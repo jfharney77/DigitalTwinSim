@@ -10,16 +10,24 @@ const PHASE_LABEL: Record<AirflowPhase, string> = {
   peak: "peak — card at its limit",
   soak: "heat soak — the session",
   cooldown: "fans running on",
+  clean: "peak load, filters clean",
+  quarter: "floor filter a quarter down",
+  half: "floor filter half down",
+  compensate: "fans sped up",
+  cleaned: "filter cleaned",
 };
 
 export function AirflowCounters({
   state,
   stepIndex,
   stepCount,
+  scenario = false,
 }: {
   state: AirflowState | null;
   stepIndex: number;
   stepCount: number;
+  // The clogged-filter steps are states at one load, not a timed session.
+  scenario?: boolean;
 }) {
   const cfm = (n: number | undefined) => `${(n ?? 0).toLocaleString("en-US")} CFM`;
   const w = (n: number | undefined) => `${(n ?? 0).toLocaleString("en-US")} W`;
@@ -56,6 +64,12 @@ export function AirflowCounters({
         <span>bottom fans in</span>
         <span>{cfm(state?.bottomCfm)}</span>
       </div>
+      {scenario && (
+        <div className="stat">
+          <span>bottom filter flow lost (estimate)</span>
+          <span>{state?.filterLostPercent?.["filter-bottom"] ?? 0}%</span>
+        </div>
+      )}
       <div className="stat">
         <span>top fans in</span>
         <span>{cfm(state?.topCfm)}</span>
@@ -91,10 +105,12 @@ export function AirflowCounters({
         <span>exhaust warmer than intake by</span>
         <span>{state ? `${state.exhaustRiseC} °C` : "0 °C"}</span>
       </div>
-      <div className="stat">
-        <span>elapsed (typical)</span>
-        <span>{state ? `t+${state.elapsedSeconds}s` : "t+0s"}</span>
-      </div>
+      {!scenario && (
+        <div className="stat">
+          <span>elapsed (typical)</span>
+          <span>{state ? `t+${state.elapsedSeconds}s` : "t+0s"}</span>
+        </div>
+      )}
       <div className="mini" style={{ marginTop: 8 }}>
         Exhaust fans and unfiltered intake are the two numbers this case
         exists to keep at zero. Intake is always the sum of the three fan

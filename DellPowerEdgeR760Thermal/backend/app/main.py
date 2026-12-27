@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from twinkit.api import Level, make_app
 
-from . import airfield, fanloop
+from . import airfield, fanloop, ridethrough
 from .anatomy import ANATOMY
 from .constants import CONSTANTS, PSU_CURVE_SOURCE, PSU_EFFICIENCY_CURVE, value as C
 from .engine import simulate, simulate_air
@@ -23,6 +23,7 @@ from .models import (
     Explain,
     FanLoopResponse,
     GuidedScenario,
+    RideThroughResponse,
     Scenario,
     SimResponse,
     WorkloadPreset,
@@ -206,6 +207,17 @@ def post_fanloop(scenario: Scenario, level: int = Level) -> FanLoopResponse:
     runs, prediction = fanloop.compare(scenario)
     return leveled(FanLoopResponse(
         scenario=scenario, runs=runs, prediction=prediction, note=fanloop.NOTE,
+    ), level)
+
+
+@app.post("/api/ridethrough", response_model=RideThroughResponse)
+def post_ridethrough(scenario: Scenario, level: int = Level) -> RideThroughResponse:
+    """When the cooling stops (DCI-283): the room this row stands in under
+    each choice of what is on the UPS, the servers' own response, and the
+    range the room's estimates give. Reads ``environment.room`` (defaults if
+    absent). Kept off /api/simulate so that response is unchanged."""
+    return leveled(RideThroughResponse(
+        **ridethrough.compute(scenario), note=ridethrough.NOTE,
     ), level)
 
 

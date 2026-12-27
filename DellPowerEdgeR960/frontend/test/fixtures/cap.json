@@ -1,0 +1,6365 @@
+{
+ "introTitle": "Where the watts go when the four processors are power-capped",
+ "intro": "A cap is spent through the clock: a socket draws a fixed part plus a part that goes as the clock cubed, and a query's time has a part that scales with the clock and a memory part that does not. With even load the rate is a concave function of a socket's watts, so the equal split is optimal and a 29% cut (1,400 to 1,000 W) costs 7.7% NUMA-aware and 6.3% interleaved. With a hot shard on socket 4 the mix is paced by that socket; an even cap slows it, and a split by load keeps it at full clock with the other three at the floor, holding full service down to 698 W. Every constant is an estimate and is listed below. Per-socket targets are a policy question here, not a Dell feature.",
+ "assumptions": [
+  {
+   "symbol": "P_s",
+   "name": "static power per socket",
+   "value": 100.0,
+   "unit": "W",
+   "tag": "estimate",
+   "note": "Drawn at any clock. Not a Dell or Intel figure."
+  },
+  {
+   "symbol": "D",
+   "name": "dynamic power per socket at full clock",
+   "value": 250.0,
+   "unit": "W",
+   "tag": "estimate",
+   "note": "Goes as the clock fraction cubed, so a full socket draws 350 W."
+  },
+  {
+   "symbol": "x_min",
+   "name": "clock floor",
+   "value": 0.4,
+   "unit": "of full clock",
+   "tag": "estimate",
+   "note": "A socket is never held below this; it draws 116 W there."
+  },
+  {
+   "symbol": "a",
+   "name": "compute share of a NUMA-aware query",
+   "value": 0.45,
+   "unit": "of its time at full clock",
+   "tag": "estimate",
+   "note": "The part of a query's time that stretches as the clock slows."
+  },
+  {
+   "symbol": "m",
+   "name": "memory share of a NUMA-aware query",
+   "value": 0.55,
+   "unit": "of its time at full clock",
+   "tag": "estimate",
+   "note": "1 - a. Does not change with the clock."
+  },
+  {
+   "symbol": "m'",
+   "name": "memory share of an interleaved query",
+   "value": 0.784,
+   "unit": "of a NUMA-aware query's time",
+   "tag": "twin",
+   "note": "m times the trace's latency ratio, 1.525 / 1.07 (illustrative)."
+  },
+  {
+   "symbol": "L_4",
+   "name": "load on the hot socket",
+   "value": 2.0,
+   "unit": "x each other socket",
+   "tag": "estimate",
+   "note": "The hot shard sits on socket 4 and is served by it alone."
+  }
+ ],
+ "caveats": [
+  "Every watt and timing share here is the twin's estimate. Dell and Intel publish no per-socket power-versus-clock curve for this server.",
+  "The cap covers the four processors only. Memory, fans, drives and cards are outside it; counting them would shrink the share of the box a clock change can move.",
+  "A socket's watts follow its clock, not how busy it is: an over-served socket under an even cap is charged its full share.",
+  "Splitting a cap by load is a policy question. The twin does not claim that iDRAC or the processors' own power management accept a target per socket."
+ ],
+ "fullWatts": 1400,
+ "floorWatts": 464.0,
+ "holdWatts": 698.0,
+ "steps": [
+  {
+   "capWatts": 1400,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 1.0,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 1400.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "No cap: four sockets at full clock",
+   "description": "The processors' budget is 1,400 W, 350 W a socket at full clock (estimate: 100 W static and 250 W dynamic). Load is even and placement NUMA-aware, so each socket serves its own queries at rate 1. Everything below is measured against this."
+  },
+  {
+   "capWatts": 1000,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9229,
+   "serviceOfUncapped": 0.9229,
+   "wattsUsed": 1000.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "1,000 W shared evenly, even load",
+   "description": "A 29% cut, split evenly: 250 W a socket gives a clock fraction of 0.843 and a rate of 0.923, a loss of 7.7%. The memory part of a query (0.55 of its time at full clock, estimate) does not stretch with the clock, which is why the loss is smaller than the cut. The rate is concave in watts, so moving watts from one socket to another would lower the total."
+  },
+  {
+   "capWatts": 1000,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.4615,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4615,
+   "serviceOfUncapped": 0.9229,
+   "wattsUsed": 1000.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 8.4,
+   "label": "1,000 W shared evenly, hot shard on socket 4",
+   "description": "Loads are (1, 1, 1, 2) and placement is NUMA-aware, so socket 4 serves its shard alone and the mix moves at the smallest rate per unit of load. Uncapped that is 1 / 2 = 0.5. An even 1,000 W puts every socket at 0.843 clock; socket 4 gives 0.923 / 2 = 0.461 and the other three give 0.923 each, twice what the mix can use."
+  },
+  {
+   "capWatts": 1000,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 302.0,
+   "byLoadGainPercent": 8.4,
+   "label": "1,000 W shared by load, hot shard on socket 4",
+   "description": "Water-filling on the service level: socket 4 needs full clock (350 W) to give 0.5; the others need a rate of only 0.5, which a clock of 0.31 would give, so they sit at the 0.4 floor (116 W) and are still over-served. Total 698 W, service 0.5, 8.4% above the even cap. The remaining 302 W buy nothing: socket 4 is already at full clock."
+  },
+  {
+   "capWatts": 700,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.4091,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4091,
+   "serviceOfUncapped": 0.8182,
+   "wattsUsed": 700.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 22.2,
+   "label": "700 W shared evenly, hot shard on socket 4",
+   "description": "Half the budget, split evenly: 175 W a socket, clock 0.669, rate 0.818. Socket 4 gives 0.818 / 2 = 0.409, a loss of 18.2% on the uncapped 0.5. The other sockets again run faster than the mix can use."
+  },
+  {
+   "capWatts": 700,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 2.0,
+   "byLoadGainPercent": 22.2,
+   "label": "700 W shared by load, hot shard on socket 4",
+   "description": "The same plan as at 1,000 W still fits: (116, 116, 116, 350) W is 698 W, service 0.5, 22.2% above the even cap's 0.409. This is the edge. Below 698 W the three light sockets are already at the floor, so every watt removed comes off socket 4: at 600 W it gets 252 W and the service is 0.462. Per-socket targets are presented as a policy question, not as something iDRAC does."
+  }
+ ],
+ "grid": [
+  {
+   "capWatts": 500,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.6581,
+     "service": 0.6581,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.6581,
+     "service": 0.6581,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.6581,
+     "service": 0.6581,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.6581,
+     "service": 0.6581,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.6581,
+   "serviceOfUncapped": 0.6581,
+   "wattsUsed": 500.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 550,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.7159,
+     "service": 0.7159,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.7159,
+     "service": 0.7159,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.7159,
+     "service": 0.7159,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.7159,
+     "service": 0.7159,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7159,
+   "serviceOfUncapped": 0.7159,
+   "wattsUsed": 550.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 600,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.7579,
+     "service": 0.7579,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.7579,
+     "service": 0.7579,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.7579,
+     "service": 0.7579,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.7579,
+     "service": 0.7579,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7579,
+   "serviceOfUncapped": 0.7579,
+   "wattsUsed": 600.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 650,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.7909,
+     "service": 0.7909,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.7909,
+     "service": 0.7909,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.7909,
+     "service": 0.7909,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.7909,
+     "service": 0.7909,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7909,
+   "serviceOfUncapped": 0.7909,
+   "wattsUsed": 650.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 700,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8182,
+   "serviceOfUncapped": 0.8182,
+   "wattsUsed": 700.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 750,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.8414,
+     "service": 0.8414,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.8414,
+     "service": 0.8414,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.8414,
+     "service": 0.8414,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.8414,
+     "service": 0.8414,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8414,
+   "serviceOfUncapped": 0.8414,
+   "wattsUsed": 750.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 800,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.8615,
+     "service": 0.8615,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.8615,
+     "service": 0.8615,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.8615,
+     "service": 0.8615,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.8615,
+     "service": 0.8615,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8615,
+   "serviceOfUncapped": 0.8615,
+   "wattsUsed": 800.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 850,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.8793,
+     "service": 0.8793,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.8793,
+     "service": 0.8793,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.8793,
+     "service": 0.8793,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.8793,
+     "service": 0.8793,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8793,
+   "serviceOfUncapped": 0.8793,
+   "wattsUsed": 850.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 900,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.8953,
+     "service": 0.8953,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.8953,
+     "service": 0.8953,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.8953,
+     "service": 0.8953,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.8953,
+     "service": 0.8953,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8953,
+   "serviceOfUncapped": 0.8953,
+   "wattsUsed": 900.0,
+   "wattsUnused": -0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 950,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.9097,
+     "service": 0.9097,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.9097,
+     "service": 0.9097,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.9097,
+     "service": 0.9097,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.9097,
+     "service": 0.9097,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9097,
+   "serviceOfUncapped": 0.9097,
+   "wattsUsed": 950.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1000,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9229,
+   "serviceOfUncapped": 0.9229,
+   "wattsUsed": 1000.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1050,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.935,
+     "service": 0.935,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.935,
+     "service": 0.935,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.935,
+     "service": 0.935,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.935,
+     "service": 0.935,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.935,
+   "serviceOfUncapped": 0.935,
+   "wattsUsed": 1050.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1100,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.9462,
+     "service": 0.9462,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.9462,
+     "service": 0.9462,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.9462,
+     "service": 0.9462,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.9462,
+     "service": 0.9462,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9462,
+   "serviceOfUncapped": 0.9462,
+   "wattsUsed": 1100.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1150,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.9567,
+     "service": 0.9567,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.9567,
+     "service": 0.9567,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.9567,
+     "service": 0.9567,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.9567,
+     "service": 0.9567,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9567,
+   "serviceOfUncapped": 0.9567,
+   "wattsUsed": 1150.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1200,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.9664,
+     "service": 0.9664,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.9664,
+     "service": 0.9664,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.9664,
+     "service": 0.9664,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.9664,
+     "service": 0.9664,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9664,
+   "serviceOfUncapped": 0.9664,
+   "wattsUsed": 1200.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1250,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.9756,
+     "service": 0.9756,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.9756,
+     "service": 0.9756,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.9756,
+     "service": 0.9756,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.9756,
+     "service": 0.9756,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9756,
+   "serviceOfUncapped": 0.9756,
+   "wattsUsed": 1250.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1300,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.9842,
+     "service": 0.9842,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.9842,
+     "service": 0.9842,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.9842,
+     "service": 0.9842,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.9842,
+     "service": 0.9842,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9842,
+   "serviceOfUncapped": 0.9842,
+   "wattsUsed": 1300.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1350,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.9923,
+     "service": 0.9923,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.9923,
+     "service": 0.9923,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.9923,
+     "service": 0.9923,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.9923,
+     "service": 0.9923,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9923,
+   "serviceOfUncapped": 0.9923,
+   "wattsUsed": 1350.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1400,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 1.0,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 1400.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 500,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.6581,
+     "service": 0.6581,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.6581,
+     "service": 0.6581,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.6581,
+     "service": 0.6581,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.6581,
+     "service": 0.6581,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.6581,
+   "serviceOfUncapped": 0.6581,
+   "wattsUsed": 500.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 550,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.7159,
+     "service": 0.7159,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.7159,
+     "service": 0.7159,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.7159,
+     "service": 0.7159,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.7159,
+     "service": 0.7159,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7159,
+   "serviceOfUncapped": 0.7159,
+   "wattsUsed": 550.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 600,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.7579,
+     "service": 0.7579,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.7579,
+     "service": 0.7579,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.7579,
+     "service": 0.7579,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.7579,
+     "service": 0.7579,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7579,
+   "serviceOfUncapped": 0.7579,
+   "wattsUsed": 600.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 650,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.7909,
+     "service": 0.7909,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.7909,
+     "service": 0.7909,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.7909,
+     "service": 0.7909,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.7909,
+     "service": 0.7909,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7909,
+   "serviceOfUncapped": 0.7909,
+   "wattsUsed": 650.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 700,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8182,
+   "serviceOfUncapped": 0.8182,
+   "wattsUsed": 700.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 750,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.8414,
+     "service": 0.8414,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.8414,
+     "service": 0.8414,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.8414,
+     "service": 0.8414,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.8414,
+     "service": 0.8414,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8414,
+   "serviceOfUncapped": 0.8414,
+   "wattsUsed": 750.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 800,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.8615,
+     "service": 0.8615,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.8615,
+     "service": 0.8615,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.8615,
+     "service": 0.8615,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.8615,
+     "service": 0.8615,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8615,
+   "serviceOfUncapped": 0.8615,
+   "wattsUsed": 800.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 850,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.8793,
+     "service": 0.8793,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.8793,
+     "service": 0.8793,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.8793,
+     "service": 0.8793,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.8793,
+     "service": 0.8793,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8793,
+   "serviceOfUncapped": 0.8793,
+   "wattsUsed": 850.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 900,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.8953,
+     "service": 0.8953,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.8953,
+     "service": 0.8953,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.8953,
+     "service": 0.8953,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.8953,
+     "service": 0.8953,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8953,
+   "serviceOfUncapped": 0.8953,
+   "wattsUsed": 900.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 950,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.9097,
+     "service": 0.9097,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.9097,
+     "service": 0.9097,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.9097,
+     "service": 0.9097,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.9097,
+     "service": 0.9097,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9097,
+   "serviceOfUncapped": 0.9097,
+   "wattsUsed": 950.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1000,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9229,
+   "serviceOfUncapped": 0.9229,
+   "wattsUsed": 1000.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1050,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.935,
+     "service": 0.935,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.935,
+     "service": 0.935,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.935,
+     "service": 0.935,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.935,
+     "service": 0.935,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.935,
+   "serviceOfUncapped": 0.935,
+   "wattsUsed": 1050.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1100,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.9462,
+     "service": 0.9462,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.9462,
+     "service": 0.9462,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.9462,
+     "service": 0.9462,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.9462,
+     "service": 0.9462,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9462,
+   "serviceOfUncapped": 0.9462,
+   "wattsUsed": 1100.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1150,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.9567,
+     "service": 0.9567,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.9567,
+     "service": 0.9567,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.9567,
+     "service": 0.9567,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.9567,
+     "service": 0.9567,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9567,
+   "serviceOfUncapped": 0.9567,
+   "wattsUsed": 1150.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1200,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.9664,
+     "service": 0.9664,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.9664,
+     "service": 0.9664,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.9664,
+     "service": 0.9664,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.9664,
+     "service": 0.9664,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9664,
+   "serviceOfUncapped": 0.9664,
+   "wattsUsed": 1200.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1250,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.9756,
+     "service": 0.9756,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.9756,
+     "service": 0.9756,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.9756,
+     "service": 0.9756,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.9756,
+     "service": 0.9756,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9756,
+   "serviceOfUncapped": 0.9756,
+   "wattsUsed": 1250.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1300,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.9842,
+     "service": 0.9842,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.9842,
+     "service": 0.9842,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.9842,
+     "service": 0.9842,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.9842,
+     "service": 0.9842,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9842,
+   "serviceOfUncapped": 0.9842,
+   "wattsUsed": 1300.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1350,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.9923,
+     "service": 0.9923,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.9923,
+     "service": 0.9923,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.9923,
+     "service": 0.9923,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.9923,
+     "service": 0.9923,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.9923,
+   "serviceOfUncapped": 0.9923,
+   "wattsUsed": 1350.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1400,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 1.0,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 1400.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 500,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.5703,
+     "service": 0.5703,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.5703,
+     "service": 0.5703,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.5703,
+     "service": 0.5703,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.5703,
+     "service": 0.5703,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5703,
+   "serviceOfUncapped": 0.7037,
+   "wattsUsed": 500.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 550,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.6132,
+     "service": 0.6132,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.6132,
+     "service": 0.6132,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.6132,
+     "service": 0.6132,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.6132,
+     "service": 0.6132,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.6132,
+   "serviceOfUncapped": 0.7566,
+   "wattsUsed": 550.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 600,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.6438,
+     "service": 0.6438,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.6438,
+     "service": 0.6438,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.6438,
+     "service": 0.6438,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.6438,
+     "service": 0.6438,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.6438,
+   "serviceOfUncapped": 0.7943,
+   "wattsUsed": 600.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 650,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.6675,
+     "service": 0.6675,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.6675,
+     "service": 0.6675,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.6675,
+     "service": 0.6675,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.6675,
+     "service": 0.6675,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.6675,
+   "serviceOfUncapped": 0.8236,
+   "wattsUsed": 650.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 700,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.6868,
+     "service": 0.6868,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.6868,
+     "service": 0.6868,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.6868,
+     "service": 0.6868,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.6868,
+     "service": 0.6868,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.6868,
+   "serviceOfUncapped": 0.8474,
+   "wattsUsed": 700.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 750,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.703,
+     "service": 0.703,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.703,
+     "service": 0.703,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.703,
+     "service": 0.703,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.703,
+     "service": 0.703,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.703,
+   "serviceOfUncapped": 0.8674,
+   "wattsUsed": 750.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 800,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.717,
+     "service": 0.717,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.717,
+     "service": 0.717,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.717,
+     "service": 0.717,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.717,
+     "service": 0.717,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.717,
+   "serviceOfUncapped": 0.8847,
+   "wattsUsed": 800.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 850,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.7293,
+     "service": 0.7293,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.7293,
+     "service": 0.7293,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.7293,
+     "service": 0.7293,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.7293,
+     "service": 0.7293,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7293,
+   "serviceOfUncapped": 0.8999,
+   "wattsUsed": 850.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 900,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.7403,
+     "service": 0.7403,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.7403,
+     "service": 0.7403,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.7403,
+     "service": 0.7403,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.7403,
+     "service": 0.7403,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7403,
+   "serviceOfUncapped": 0.9134,
+   "wattsUsed": 900.0,
+   "wattsUnused": -0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 950,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.7501,
+     "service": 0.7501,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.7501,
+     "service": 0.7501,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.7501,
+     "service": 0.7501,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.7501,
+     "service": 0.7501,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7501,
+   "serviceOfUncapped": 0.9256,
+   "wattsUsed": 950.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1000,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.7591,
+     "service": 0.7591,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.7591,
+     "service": 0.7591,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.7591,
+     "service": 0.7591,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.7591,
+     "service": 0.7591,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7591,
+   "serviceOfUncapped": 0.9366,
+   "wattsUsed": 1000.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1050,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.7672,
+     "service": 0.7672,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.7672,
+     "service": 0.7672,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.7672,
+     "service": 0.7672,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.7672,
+     "service": 0.7672,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7672,
+   "serviceOfUncapped": 0.9467,
+   "wattsUsed": 1050.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1100,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.7748,
+     "service": 0.7748,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.7748,
+     "service": 0.7748,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.7748,
+     "service": 0.7748,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.7748,
+     "service": 0.7748,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7748,
+   "serviceOfUncapped": 0.956,
+   "wattsUsed": 1100.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1150,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.7818,
+     "service": 0.7818,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.7818,
+     "service": 0.7818,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.7818,
+     "service": 0.7818,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.7818,
+     "service": 0.7818,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7818,
+   "serviceOfUncapped": 0.9646,
+   "wattsUsed": 1150.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1200,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.7883,
+     "service": 0.7883,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.7883,
+     "service": 0.7883,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.7883,
+     "service": 0.7883,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.7883,
+     "service": 0.7883,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7883,
+   "serviceOfUncapped": 0.9726,
+   "wattsUsed": 1200.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1250,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.7943,
+     "service": 0.7943,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.7943,
+     "service": 0.7943,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.7943,
+     "service": 0.7943,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.7943,
+     "service": 0.7943,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7943,
+   "serviceOfUncapped": 0.9801,
+   "wattsUsed": 1250.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1300,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.8,
+     "service": 0.8,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.8,
+     "service": 0.8,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.8,
+     "service": 0.8,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.8,
+     "service": 0.8,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8,
+   "serviceOfUncapped": 0.9871,
+   "wattsUsed": 1300.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1350,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.8054,
+     "service": 0.8054,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.8054,
+     "service": 0.8054,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.8054,
+     "service": 0.8054,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.8054,
+     "service": 0.8054,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8054,
+   "serviceOfUncapped": 0.9938,
+   "wattsUsed": 1350.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1400,
+   "policy": "even",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 0.8105,
+     "service": 0.8105,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 0.8105,
+     "service": 0.8105,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 0.8105,
+     "service": 0.8105,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 0.8105,
+     "service": 0.8105,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8105,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 1400.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 500,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.5703,
+     "service": 0.5703,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.5703,
+     "service": 0.5703,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.5703,
+     "service": 0.5703,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.5703,
+     "service": 0.5703,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5703,
+   "serviceOfUncapped": 0.7037,
+   "wattsUsed": 500.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 550,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.6132,
+     "service": 0.6132,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.6132,
+     "service": 0.6132,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.6132,
+     "service": 0.6132,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.6132,
+     "service": 0.6132,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.6132,
+   "serviceOfUncapped": 0.7566,
+   "wattsUsed": 550.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 600,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.6438,
+     "service": 0.6438,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.6438,
+     "service": 0.6438,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.6438,
+     "service": 0.6438,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.6438,
+     "service": 0.6438,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.6438,
+   "serviceOfUncapped": 0.7943,
+   "wattsUsed": 600.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 650,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.6675,
+     "service": 0.6675,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.6675,
+     "service": 0.6675,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.6675,
+     "service": 0.6675,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.6675,
+     "service": 0.6675,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.6675,
+   "serviceOfUncapped": 0.8236,
+   "wattsUsed": 650.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 700,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.6868,
+     "service": 0.6868,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.6868,
+     "service": 0.6868,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.6868,
+     "service": 0.6868,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.6868,
+     "service": 0.6868,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.6868,
+   "serviceOfUncapped": 0.8474,
+   "wattsUsed": 700.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 750,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.703,
+     "service": 0.703,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.703,
+     "service": 0.703,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.703,
+     "service": 0.703,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.703,
+     "service": 0.703,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.703,
+   "serviceOfUncapped": 0.8674,
+   "wattsUsed": 750.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 800,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.717,
+     "service": 0.717,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.717,
+     "service": 0.717,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.717,
+     "service": 0.717,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.717,
+     "service": 0.717,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.717,
+   "serviceOfUncapped": 0.8847,
+   "wattsUsed": 800.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 850,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.7293,
+     "service": 0.7293,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.7293,
+     "service": 0.7293,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.7293,
+     "service": 0.7293,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.7293,
+     "service": 0.7293,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7293,
+   "serviceOfUncapped": 0.8999,
+   "wattsUsed": 850.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 900,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.7403,
+     "service": 0.7403,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.7403,
+     "service": 0.7403,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.7403,
+     "service": 0.7403,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.7403,
+     "service": 0.7403,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7403,
+   "serviceOfUncapped": 0.9134,
+   "wattsUsed": 900.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 950,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.7501,
+     "service": 0.7501,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.7501,
+     "service": 0.7501,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.7501,
+     "service": 0.7501,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.7501,
+     "service": 0.7501,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7501,
+   "serviceOfUncapped": 0.9256,
+   "wattsUsed": 950.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1000,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.7591,
+     "service": 0.7591,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.7591,
+     "service": 0.7591,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.7591,
+     "service": 0.7591,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.7591,
+     "service": 0.7591,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7591,
+   "serviceOfUncapped": 0.9366,
+   "wattsUsed": 1000.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1050,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.7672,
+     "service": 0.7672,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.7672,
+     "service": 0.7672,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.7672,
+     "service": 0.7672,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.7672,
+     "service": 0.7672,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7672,
+   "serviceOfUncapped": 0.9467,
+   "wattsUsed": 1050.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1100,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.7748,
+     "service": 0.7748,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.7748,
+     "service": 0.7748,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.7748,
+     "service": 0.7748,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.7748,
+     "service": 0.7748,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7748,
+   "serviceOfUncapped": 0.956,
+   "wattsUsed": 1100.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1150,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.7818,
+     "service": 0.7818,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.7818,
+     "service": 0.7818,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.7818,
+     "service": 0.7818,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.7818,
+     "service": 0.7818,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7818,
+   "serviceOfUncapped": 0.9646,
+   "wattsUsed": 1150.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1200,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.7883,
+     "service": 0.7883,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.7883,
+     "service": 0.7883,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.7883,
+     "service": 0.7883,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.7883,
+     "service": 0.7883,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7883,
+   "serviceOfUncapped": 0.9726,
+   "wattsUsed": 1200.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1250,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.7943,
+     "service": 0.7943,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.7943,
+     "service": 0.7943,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.7943,
+     "service": 0.7943,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.7943,
+     "service": 0.7943,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.7943,
+   "serviceOfUncapped": 0.9801,
+   "wattsUsed": 1250.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1300,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.8,
+     "service": 0.8,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.8,
+     "service": 0.8,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.8,
+     "service": 0.8,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.8,
+     "service": 0.8,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8,
+   "serviceOfUncapped": 0.9871,
+   "wattsUsed": 1300.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1350,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.8054,
+     "service": 0.8054,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.8054,
+     "service": 0.8054,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.8054,
+     "service": 0.8054,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.8054,
+     "service": 0.8054,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8054,
+   "serviceOfUncapped": 0.9938,
+   "wattsUsed": 1350.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1400,
+   "policy": "by-load",
+   "placement": "interleaved",
+   "load": "even",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 0.8105,
+     "service": 0.8105,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 0.8105,
+     "service": 0.8105,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 0.8105,
+     "service": 0.8105,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 0.8105,
+     "service": 0.8105,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.8105,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 1400.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 500,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.6581,
+     "service": 0.6581,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.6581,
+     "service": 0.6581,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.6581,
+     "service": 0.6581,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.4642,
+     "watts": 125.0,
+     "rate": 0.6581,
+     "service": 0.3291,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.3291,
+   "serviceOfUncapped": 0.6581,
+   "wattsUsed": 500.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 16.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 550,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.7159,
+     "service": 0.7159,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.7159,
+     "service": 0.7159,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.7159,
+     "service": 0.7159,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.5313,
+     "watts": 137.5,
+     "rate": 0.7159,
+     "service": 0.3579,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.3579,
+   "serviceOfUncapped": 0.7159,
+   "wattsUsed": 550.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 20.8,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 600,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.7579,
+     "service": 0.7579,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.7579,
+     "service": 0.7579,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.7579,
+     "service": 0.7579,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.5848,
+     "watts": 150.0,
+     "rate": 0.7579,
+     "service": 0.3789,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.3789,
+   "serviceOfUncapped": 0.7579,
+   "wattsUsed": 600.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 22.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 650,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.7909,
+     "service": 0.7909,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.7909,
+     "service": 0.7909,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.7909,
+     "service": 0.7909,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.63,
+     "watts": 162.5,
+     "rate": 0.7909,
+     "service": 0.3955,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.3955,
+   "serviceOfUncapped": 0.7909,
+   "wattsUsed": 650.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 22.4,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 700,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.8182,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.6694,
+     "watts": 175.0,
+     "rate": 0.8182,
+     "service": 0.4091,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4091,
+   "serviceOfUncapped": 0.8182,
+   "wattsUsed": 700.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 22.2,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 750,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.8414,
+     "service": 0.8414,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.8414,
+     "service": 0.8414,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.8414,
+     "service": 0.8414,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.7047,
+     "watts": 187.5,
+     "rate": 0.8414,
+     "service": 0.4207,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4207,
+   "serviceOfUncapped": 0.8414,
+   "wattsUsed": 750.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 18.9,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 800,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.8615,
+     "service": 0.8615,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.8615,
+     "service": 0.8615,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.8615,
+     "service": 0.8615,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.7368,
+     "watts": 200.0,
+     "rate": 0.8615,
+     "service": 0.4308,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4308,
+   "serviceOfUncapped": 0.8615,
+   "wattsUsed": 800.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 16.1,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 850,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.8793,
+     "service": 0.8793,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.8793,
+     "service": 0.8793,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.8793,
+     "service": 0.8793,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.7663,
+     "watts": 212.5,
+     "rate": 0.8793,
+     "service": 0.4397,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4397,
+   "serviceOfUncapped": 0.8793,
+   "wattsUsed": 850.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 13.7,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 900,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.8953,
+     "service": 0.8953,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.8953,
+     "service": 0.8953,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.8953,
+     "service": 0.8953,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.7937,
+     "watts": 225.0,
+     "rate": 0.8953,
+     "service": 0.4476,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4476,
+   "serviceOfUncapped": 0.8953,
+   "wattsUsed": 900.0,
+   "wattsUnused": -0.0,
+   "byLoadGainPercent": 11.7,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 950,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.9097,
+     "service": 0.9097,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.9097,
+     "service": 0.9097,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.9097,
+     "service": 0.9097,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.8193,
+     "watts": 237.5,
+     "rate": 0.9097,
+     "service": 0.4549,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4549,
+   "serviceOfUncapped": 0.9097,
+   "wattsUsed": 950.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 9.9,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1000,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.9229,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.8434,
+     "watts": 250.0,
+     "rate": 0.9229,
+     "service": 0.4615,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4615,
+   "serviceOfUncapped": 0.9229,
+   "wattsUsed": 1000.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 8.4,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1050,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.935,
+     "service": 0.935,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.935,
+     "service": 0.935,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.935,
+     "service": 0.935,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.8662,
+     "watts": 262.5,
+     "rate": 0.935,
+     "service": 0.4675,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4675,
+   "serviceOfUncapped": 0.935,
+   "wattsUsed": 1050.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 6.9,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1100,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.9462,
+     "service": 0.9462,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.9462,
+     "service": 0.9462,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.9462,
+     "service": 0.9462,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.8879,
+     "watts": 275.0,
+     "rate": 0.9462,
+     "service": 0.4731,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4731,
+   "serviceOfUncapped": 0.9462,
+   "wattsUsed": 1100.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 5.7,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1150,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.9567,
+     "service": 0.9567,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.9567,
+     "service": 0.9567,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.9567,
+     "service": 0.9567,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.9086,
+     "watts": 287.5,
+     "rate": 0.9567,
+     "service": 0.4783,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4783,
+   "serviceOfUncapped": 0.9567,
+   "wattsUsed": 1150.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 4.5,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1200,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.9664,
+     "service": 0.9664,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.9664,
+     "service": 0.9664,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.9664,
+     "service": 0.9664,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.9283,
+     "watts": 300.0,
+     "rate": 0.9664,
+     "service": 0.4832,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4832,
+   "serviceOfUncapped": 0.9664,
+   "wattsUsed": 1200.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 3.5,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1250,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.9756,
+     "service": 0.9756,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.9756,
+     "service": 0.9756,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.9756,
+     "service": 0.9756,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.9473,
+     "watts": 312.5,
+     "rate": 0.9756,
+     "service": 0.4878,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4878,
+   "serviceOfUncapped": 0.9756,
+   "wattsUsed": 1250.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 2.5,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1300,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.9842,
+     "service": 0.9842,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.9842,
+     "service": 0.9842,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.9842,
+     "service": 0.9842,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.9655,
+     "watts": 325.0,
+     "rate": 0.9842,
+     "service": 0.4921,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4921,
+   "serviceOfUncapped": 0.9842,
+   "wattsUsed": 1300.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 1.6,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1350,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.9923,
+     "service": 0.9923,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.9923,
+     "service": 0.9923,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.9923,
+     "service": 0.9923,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.983,
+     "watts": 337.5,
+     "rate": 0.9923,
+     "service": 0.4961,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4961,
+   "serviceOfUncapped": 0.9923,
+   "wattsUsed": 1350.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.8,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1400,
+   "policy": "even",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 1.0,
+     "atFloor": false
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 1400.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 500,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.5925,
+     "watts": 152.0,
+     "rate": 0.7637,
+     "service": 0.3818,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.3818,
+   "serviceOfUncapped": 0.7637,
+   "wattsUsed": 500.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 16.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 550,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.7417,
+     "watts": 202.0,
+     "rate": 0.8645,
+     "service": 0.4323,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4323,
+   "serviceOfUncapped": 0.8645,
+   "wattsUsed": 550.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 20.8,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 600,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.8472,
+     "watts": 252.0,
+     "rate": 0.9249,
+     "service": 0.4625,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.4625,
+   "serviceOfUncapped": 0.9249,
+   "wattsUsed": 600.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 22.0,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 650,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 0.9314,
+     "watts": 302.0,
+     "rate": 0.9679,
+     "service": 0.484,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.484,
+   "serviceOfUncapped": 0.9679,
+   "wattsUsed": 650.0,
+   "wattsUnused": 0.0,
+   "byLoadGainPercent": 22.4,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 700,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 2.0,
+   "byLoadGainPercent": 22.2,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 750,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 52.0,
+   "byLoadGainPercent": 18.9,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 800,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 102.0,
+   "byLoadGainPercent": 16.1,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 850,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 152.0,
+   "byLoadGainPercent": 13.7,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 900,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 202.0,
+   "byLoadGainPercent": 11.7,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 950,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 252.0,
+   "byLoadGainPercent": 9.9,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1000,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 302.0,
+   "byLoadGainPercent": 8.4,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1050,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 352.0,
+   "byLoadGainPercent": 6.9,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1100,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 402.0,
+   "byLoadGainPercent": 5.7,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1150,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 452.0,
+   "byLoadGainPercent": 4.5,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1200,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 502.0,
+   "byLoadGainPercent": 3.5,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1250,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 552.0,
+   "byLoadGainPercent": 2.5,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1300,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 602.0,
+   "byLoadGainPercent": 1.6,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1350,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 652.0,
+   "byLoadGainPercent": 0.8,
+   "label": "",
+   "description": ""
+  },
+  {
+   "capWatts": 1400,
+   "policy": "by-load",
+   "placement": "numa-aware",
+   "load": "hot-shard",
+   "sockets": [
+    {
+     "socket": 1,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 2,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 3,
+     "loadShare": 1.0,
+     "clockFraction": 0.4,
+     "watts": 116.0,
+     "rate": 0.597,
+     "service": 0.597,
+     "atFloor": true
+    },
+    {
+     "socket": 4,
+     "loadShare": 2.0,
+     "clockFraction": 1.0,
+     "watts": 350.0,
+     "rate": 1.0,
+     "service": 0.5,
+     "atFloor": false
+    }
+   ],
+   "serviceLevel": 0.5,
+   "serviceOfUncapped": 1.0,
+   "wattsUsed": 698.0,
+   "wattsUnused": 702.0,
+   "byLoadGainPercent": 0.0,
+   "label": "",
+   "description": ""
+  }
+ ],
+ "evenTable": [
+  {
+   "capWatts": 1400,
+   "clockFraction": 1.0,
+   "awareRate": 1.0,
+   "interleavedRate": 0.8105,
+   "interleavedOfOwnFull": 1.0
+  },
+  {
+   "capWatts": 1200,
+   "clockFraction": 0.9283,
+   "awareRate": 0.9664,
+   "interleavedRate": 0.7883,
+   "interleavedOfOwnFull": 0.9726
+  },
+  {
+   "capWatts": 1000,
+   "clockFraction": 0.8434,
+   "awareRate": 0.9229,
+   "interleavedRate": 0.7591,
+   "interleavedOfOwnFull": 0.9366
+  },
+  {
+   "capWatts": 800,
+   "clockFraction": 0.7368,
+   "awareRate": 0.8615,
+   "interleavedRate": 0.717,
+   "interleavedOfOwnFull": 0.8847
+  },
+  {
+   "capWatts": 700,
+   "clockFraction": 0.6694,
+   "awareRate": 0.8182,
+   "interleavedRate": 0.6868,
+   "interleavedOfOwnFull": 0.8474
+  }
+ ],
+ "hotTable": [
+  {
+   "capWatts": 1400,
+   "evenService": 0.5,
+   "byLoadService": 0.5,
+   "byLoadWatts": [
+    116.0,
+    116.0,
+    116.0,
+    350.0
+   ],
+   "byLoadWattsUsed": 698.0,
+   "gainPercent": 0.0
+  },
+  {
+   "capWatts": 1200,
+   "evenService": 0.4832,
+   "byLoadService": 0.5,
+   "byLoadWatts": [
+    116.0,
+    116.0,
+    116.0,
+    350.0
+   ],
+   "byLoadWattsUsed": 698.0,
+   "gainPercent": 3.5
+  },
+  {
+   "capWatts": 1000,
+   "evenService": 0.4615,
+   "byLoadService": 0.5,
+   "byLoadWatts": [
+    116.0,
+    116.0,
+    116.0,
+    350.0
+   ],
+   "byLoadWattsUsed": 698.0,
+   "gainPercent": 8.4
+  },
+  {
+   "capWatts": 800,
+   "evenService": 0.4308,
+   "byLoadService": 0.5,
+   "byLoadWatts": [
+    116.0,
+    116.0,
+    116.0,
+    350.0
+   ],
+   "byLoadWattsUsed": 698.0,
+   "gainPercent": 16.1
+  },
+  {
+   "capWatts": 700,
+   "evenService": 0.4091,
+   "byLoadService": 0.5,
+   "byLoadWatts": [
+    116.0,
+    116.0,
+    116.0,
+    350.0
+   ],
+   "byLoadWattsUsed": 698.0,
+   "gainPercent": 22.2
+  },
+  {
+   "capWatts": 600,
+   "evenService": 0.3789,
+   "byLoadService": 0.4625,
+   "byLoadWatts": [
+    116.0,
+    116.0,
+    116.0,
+    252.0
+   ],
+   "byLoadWattsUsed": 600.0,
+   "gainPercent": 22.0
+  }
+ ],
+ "sensitivity": {
+  "fromWatts": 1400,
+  "toWatts": 1000,
+  "cutPercent": 28.6,
+  "computeShareLow": 0.2,
+  "computeShareHigh": 0.7,
+  "costPercentLow": 3.6,
+  "costPercentHigh": 11.5,
+  "rows": [
+   {
+    "dynamicToStatic": 1.5,
+    "clockFraction": 0.8061,
+    "costPercent": 9.8,
+    "computeShareAtFivePercent": 0.219,
+    "computeShareAtFifteenPercent": null
+   },
+   {
+    "dynamicToStatic": 2.0,
+    "clockFraction": 0.8298,
+    "costPercent": 8.4,
+    "computeShareAtFivePercent": 0.257,
+    "computeShareAtFifteenPercent": null
+   },
+   {
+    "dynamicToStatic": 2.5,
+    "clockFraction": 0.8434,
+    "costPercent": 7.7,
+    "computeShareAtFivePercent": 0.284,
+    "computeShareAtFifteenPercent": null
+   },
+   {
+    "dynamicToStatic": 3.0,
+    "clockFraction": 0.8523,
+    "costPercent": 7.2,
+    "computeShareAtFivePercent": 0.304,
+    "computeShareAtFifteenPercent": null
+   },
+   {
+    "dynamicToStatic": 3.5,
+    "clockFraction": 0.8585,
+    "costPercent": 6.9,
+    "computeShareAtFivePercent": 0.319,
+    "computeShareAtFifteenPercent": null
+   },
+   {
+    "dynamicToStatic": 4.0,
+    "clockFraction": 0.8631,
+    "costPercent": 6.7,
+    "computeShareAtFivePercent": 0.332,
+    "computeShareAtFifteenPercent": null
+   }
+  ]
+ }
+}

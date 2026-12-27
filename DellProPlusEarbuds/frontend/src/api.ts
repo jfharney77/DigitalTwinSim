@@ -1,8 +1,10 @@
 import { getLevel } from "./level";
 import type {
+  BatteryResponse,
   CatalogCategory,
   DayResponse,
   EarbudAnatomy,
+  RadioResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -44,5 +46,17 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchBattery(): Promise<BatteryResponse> {
+  const r = await apiFetch(url("/battery"));
+  if (!r.ok) throw new Error(`battery ${r.status}`);
+  return r.json();
+}
+
+export async function fetchRadio(): Promise<RadioResponse> {
+  const r = await apiFetch(url("/radio"));
+  if (!r.ok) throw new Error(`radio ${r.status}`);
   return r.json();
 }

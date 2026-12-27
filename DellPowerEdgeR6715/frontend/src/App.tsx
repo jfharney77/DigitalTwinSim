@@ -5,7 +5,10 @@ import { fetchAnatomy, fetchPopulate, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { UpgradePage } from "./components/UpgradePage";
 import { ServerView } from "./components/ServerView";
+import { SweepBar } from "./components/SweepBar";
+import { channelLanes, fastestMts } from "./channelLanes";
 import { PopulateControls } from "./components/PopulateControls";
 import { PopulateCounters } from "./components/PopulateCounters";
 import { KitTable } from "./components/KitTable";
@@ -20,10 +23,11 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "populate" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "populate" | "upgrade" | "anatomy" | "components" | "usecases" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
+  if (h.startsWith("#upgrade")) return "upgrade";
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
@@ -33,6 +37,7 @@ function pageFromHash(): Page {
 
 const PAGE_HASH: Record<Page, string> = {
   populate: "",
+  upgrade: "upgrade",
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
@@ -70,7 +75,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(upgrade|anatomy|components|usecases|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -220,6 +225,12 @@ export function App() {
             Memory population
           </button>
           <button
+            className={page === "upgrade" ? "active" : ""}
+            onClick={() => setPage("upgrade")}
+          >
+            Upgrade planner
+          </button>
+          <button
             className={page === "anatomy" ? "active" : ""}
             onClick={() => setPage("anatomy")}
           >
@@ -255,6 +266,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "upgrade" && <UpgradePage />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
@@ -341,6 +353,20 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  lanes={state ? { step: state, referenceMts: fastestMts(trace) } : undefined}
+                />
+              )}
+              {anatomy && state && (
+                <SweepBar
+                  step={state}
+                  trace={trace}
+                  lanes={channelLanes(
+                    anatomy.channels ?? [],
+                    anatomy.regions,
+                    anatomy.processorRegionId,
+                    state,
+                    fastestMts(trace),
+                  )}
                 />
               )}
               {state && (

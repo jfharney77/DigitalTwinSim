@@ -159,6 +159,10 @@ class Seam(CamelModel):
     # What the job takes with two products, and what it takes here.
     separately: str
     here: str
+    # The two map regions the seam joins (ids from ``anatomy.py``), so the map
+    # can draw it as a stitch between them (DCI-371). The pairs are this twin's
+    # reading of each seam, like the seam list itself.
+    regions: tuple[str, str]
 
 
 class PolicyResponse(CamelModel):

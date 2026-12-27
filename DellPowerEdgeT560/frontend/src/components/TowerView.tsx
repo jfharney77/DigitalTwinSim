@@ -1,5 +1,15 @@
 import type { TowerAnatomy, TowerRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
+import {
+  SUPPLY_RATING_W,
+  cordWatts,
+  cordWidth,
+  ledgerText,
+  movedWatts,
+  socketGauge,
+  supplyShare,
+} from "../socketLedger";
+import type { LedgerState } from "../socketLedger";
 
 // Data-driven renderer for the tower and its surroundings: draws whatever
 // regions the backend sends, so a different server is data (anatomy.py), not
@@ -22,6 +32,9 @@ const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 // The kinds that are the building, not the server.
 const BUILDING_KINDS: RegionKind[] = ["room", "outlet"];
 const CHASSIS_PAD = 1.1;
+// The strip added at the right for the socket gauge, when a ledger is drawn.
+const GAUGE_STRIP = 13;
+const GAUGE_H = 30;
 
 export function TowerView({
   anatomy,
@@ -32,6 +45,7 @@ export function TowerView({
   camera: tourCamera,
   regionLook,
   overlay,
+  ledger,
 }: {
   anatomy: TowerAnatomy;
   active?: Set<string>;
@@ -46,6 +60,10 @@ export function TowerView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // Drawn over the cords and under the blocks (the FlowLayer's markers).
   overlay?: React.ReactNode;
+  // DCI-251: the step's AC ledger. Cords take the width of their watts, each
+  // supply gets a load bar and the socket a gauge. The nth supply is the nth
+  // cord of the ledger. Without it the map draws as before.
+  ledger?: { state: LedgerState; previous: LedgerState | null };
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -56,7 +74,7 @@ export function TowerView({
     tourCamera,
   });
   const camera = tourCamera ?? panZoom.camera;
-  const a11yMap = useAccessibleMap({
+  const baseMap = useAccessibleMap({
     name: anatomy.name,
     regions: anatomy.regions,
     active,
@@ -64,6 +82,15 @@ export function TowerView({
     onSelect,
     panZoom,
   });
+  const ledgerSays = ledger ? ledgerText(ledger.state, ledger.previous) : "";
+  const a11yMap = ledgerSays
+    ? {
+        ...baseMap,
+        description: `${baseMap.description} ${ledgerSays}`,
+        announcement: `${baseMap.announcement} ${ledgerSays}`.trim(),
+      }
+    : baseMap;
+  const strip = ledger ? GAUGE_STRIP : 0;
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: TowerRegion) => r.x + MARGIN;
@@ -97,10 +124,10 @@ export function TowerView({
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
   const viewBox = camera
-    ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
+    ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN + strip} ${
         camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : `0 0 ${W + strip} ${H + 4}`;
 
   return (
     <MapFrame map={a11yMap}>
@@ -113,7 +140,7 @@ export function TowerView({
       <rect
         x={0.5}
         y={0.5}
-        width={W - 1}
+        width={W - 1 + strip}
         height={H - 1}
         rx={1.5}
         fill="#0d1420"
@@ -159,7 +186,10 @@ export function TowerView({
         </g>
       )}
       {/* One cord from the wall socket to each supply; lit while it has AC. */}
-      {outlet && (
+      {outlet && ledger && (
+        <CordLedger outlet={outlet} supplies={supplies} ledger={ledger} />
+      )}
+      {outlet && !ledger && (
         <g className="power-cords" pointerEvents="none">
           {supplies.map((p) => {
             const live = isLit(p.id) && isLit(outlet.id);
@@ -255,6 +285,28 @@ export function TowerView({
           </g>
         );
       })}
+      {ledger &&
+        supplies.map((p, i) => {
+          const share = supplyShare(cordWatts(ledger.state)[i] ?? 0);
+          const x = rx(p) + 1;
+          const y = ry(p) + p.h - 1.3;
+          return (
+            <g key={p.id} className="supply-share" pointerEvents="none">
+              <text
+                x={rx(p) + p.w / 2}
+                y={y - 0.5}
+                textAnchor="middle"
+                fontSize={1.25}
+                fill={isLit(p.id) || p.id === selected ? "var(--accent)" : KIND_STYLE.power.text}
+              >
+                {(share * 100).toFixed(1)} %{i === 0 ? ` of ${SUPPLY_RATING_W} W rating` : ""}
+              </text>
+              <rect x={x} y={y} width={p.w - 2} height={0.7} rx={0.2} fill="#0d1420" />
+              <rect x={x} y={y} width={(p.w - 2) * share} height={0.7} rx={0.2} fill="#d6c860" />
+            </g>
+          );
+        })}
+      {outlet && ledger && <SocketGauge x={W + 0.5} y={ry(outlet)} outlet={outlet} state={ledger.state} />}
       {/* Orientation: side view, panel off, front at the left. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         FRONT — room air in, drive bay, fan wall
@@ -271,5 +323,113 @@ export function TowerView({
       </text>
     </svg>
     </MapFrame>
+  );
+}
+
+// Each cord as wide as its watts (square-root scale). A cord that has just
+// gone dead keeps the dashed outline of the width it had.
+function CordLedger({
+  outlet,
+  supplies,
+  ledger,
+}: {
+  outlet: TowerRegion;
+  supplies: TowerRegion[];
+  ledger: { state: LedgerState; previous: LedgerState | null };
+}) {
+  const now = cordWatts(ledger.state);
+  const moved = movedWatts(ledger.state, ledger.previous);
+  const x1 = outlet.x + MARGIN;
+  const y1 = outlet.y + outlet.h / 2 + MARGIN;
+  return (
+    <g className="power-cords cord-ledger" pointerEvents="none">
+      {supplies.map((p, i) => {
+        const watts = now[i] ?? 0;
+        const x2 = p.x + p.w + MARGIN;
+        const y2 = p.y + p.h / 2 + MARGIN;
+        const lost = moved?.from === i;
+        const half = lost ? cordWidth(moved.watts) / 2 : 0;
+        // Clear of the cord: above one that runs level, below the supply end
+        // of one that drops.
+        const drops = y2 - y1 > 2;
+        const mid = (x1 + x2) / 2;
+        const labelY = drops ? y2 + 1.9 : Math.min(y1, y2) - 0.9;
+        return (
+          <g key={p.id} data-cord-watts={watts}>
+            {watts > 0 ? (
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#d6c860" strokeWidth={cordWidth(watts)} />
+            ) : lost ? (
+              <polygon
+                points={`${x1},${y1 - half} ${x2},${y2 - half} ${x2},${y2 + half} ${x1},${y1 + half}`}
+                fill="none"
+                stroke="#d6c860"
+                strokeWidth={0.15}
+                strokeDasharray="0.5 0.35"
+              />
+            ) : (
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#4a4630" strokeWidth={0.3} strokeDasharray="0.8 0.8" />
+            )}
+            <text x={mid} y={labelY} textAnchor="middle" fontSize={1.15} fill="#d6c860">
+              {watts} W
+            </text>
+            {moved && !lost && (
+              <text
+                className="cord-moved"
+                x={mid}
+                y={labelY + (drops ? 1.5 : -1.5)}
+                textAnchor="middle"
+                fontSize={1.15}
+                fill="#d6c860"
+              >
+                (+{moved.watts})
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+// The socket's current on a bar from zero to the breaker.
+function SocketGauge({
+  x,
+  y,
+  outlet,
+  state,
+}: {
+  x: number;
+  y: number;
+  outlet: TowerRegion;
+  state: LedgerState;
+}) {
+  const g = socketGauge(state);
+  const yAt = (amps: number) => y + GAUGE_H * (1 - Math.min(1, amps / g.breaker));
+  const tx = x + 2.6;
+  const label = { fontSize: 1.35, fill: "#b4c2d6" };
+  return (
+    <g className="socket-gauge" pointerEvents="none" data-amps={g.amps}>
+      <line
+        x1={outlet.x + outlet.w + MARGIN}
+        y1={y + outlet.h / 2}
+        x2={x}
+        y2={y + outlet.h / 2}
+        stroke="#8494aa"
+        strokeWidth={0.2}
+      />
+      <rect x={x} y={y} width={2} height={GAUGE_H} fill="#101a2a" stroke="#8494aa" strokeWidth={0.2} />
+      <rect x={x} y={yAt(g.amps)} width={2} height={GAUGE_H * g.fill} fill="#d6c860" />
+      {[g.breaker, g.continuous].map((a) => (
+        <line key={a} x1={x - 0.4} y1={yAt(a)} x2={x + 2.4} y2={yAt(a)} stroke="#b4c2d6" strokeWidth={0.3} />
+      ))}
+      <text x={tx} y={yAt(g.breaker) + 1} {...label}>{g.breaker} A</text>
+      <text x={tx} y={yAt(g.breaker) + 2.6} {...label}>breaker</text>
+      <text x={tx} y={yAt(g.continuous) + 0.5} {...label}>{g.continuous} A</text>
+      <text x={tx} y={yAt(g.continuous) + 2.1} {...label}>continuous</text>
+      <text x={tx} y={y + GAUGE_H - 2} fontSize={1.6} fill="#d6c860">{g.amps.toFixed(2)} A</text>
+      <text x={tx} y={y + GAUGE_H - 0.3} {...label}>drawn now</text>
+      <text x={x} y={y + GAUGE_H + 2.4} {...label}>{g.headroom.toFixed(2)} A</text>
+      <text x={x} y={y + GAUGE_H + 4} {...label}>to spare</text>
+    </g>
   );
 }

@@ -634,6 +634,16 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .app.dell .leg-table td { text-align: right; padding: 3px 4px; font-variant-numeric: tabular-nums; }
 .app.dell .leg-table th:first-child, .app.dell .leg-table td:first-child { text-align: left; }
 .app.dell .leg-table tr.leg-live td { color: var(--dell-blue); }
+/* DCI-286: the two bars under each row and the beaten-by tag. */
+.app.dell .leg-table .leg-defs { position: absolute; }
+.app.dell .leg-table tr.leg-bars-row td { padding: 0 4px 6px; }
+.app.dell .leg-bars { display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: center; gap: 6px; }
+.app.dell .leg-bar-name { font-size: 10px; color: var(--dell-muted); }
+.app.dell .leg-bar { display: block; overflow: visible; }
+.app.dell .leg-bar-speed, .app.dell .leg-bar-system { fill: var(--dell-blue); }
+.app.dell .leg-bar-outline { fill: none; stroke: var(--dell-text); stroke-width: 1; }
+.app.dell .leg-hatch-line { stroke: var(--dell-text); stroke-width: 1.2; }
+.app.dell .leg-beaten { grid-column: 1 / -1; justify-self: start; padding: 0 5px; border: 1px solid var(--dell-border); border-radius: 8px; font-size: 11px; color: var(--dell-muted); white-space: nowrap; }
 .app.dell .workload-presets button.active { outline: 2px solid var(--dell-blue); }
 
 /* DCI-101: the supply bar's ribbons are a hair wide; below a phone's width
@@ -666,3 +676,35 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .age-panel .age-error {
   color: var(--dell-error);
 }
+
+/* TI-031: the keys of the fan-speed and airflow chart. */
+.dust-key { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+
+/* Device-class rows (DCI-317, DCI-292, DCI-287): one added product's sheet. */
+.app.dell .device-panel .device-lesson { margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--dell-text); }
+.app.dell .device-block { margin-bottom: 10px; }
+.app.dell .device-live { font-size: 12px; line-height: 1.5; color: var(--dell-blue); margin: 6px 0; }
+.app.dell .device-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+.app.dell .device-table th { text-align: left; font-weight: 500; color: var(--dell-muted); padding: 2px 6px 2px 0; vertical-align: bottom; }
+.app.dell .device-table td { padding: 3px 6px 3px 0; font-variant-numeric: tabular-nums; color: var(--dell-text); }
+.app.dell .device-table tr.device-row-live td { color: var(--dell-blue); font-weight: 600; }
+.app.dell .device-panel .btnrow button.active { outline: 2px solid var(--dell-blue); }
+.app.dell .device-facts summary { cursor: pointer; color: var(--dell-blue); font-size: 12px; }
+.app.dell .device-list { margin: 2px 0 8px; padding-left: 18px; }
+.app.dell .device-list-title { margin-top: 8px; font-weight: 600; color: var(--dell-text); }
+.app.dell .device-row-note { margin: 2px 0 6px; }
+.app.dell .window-bar { width: 100%; max-width: 520px; height: auto; display: block; margin: 4px 0; overflow: visible; }
+.app.dell .window-track { fill: var(--dell-track); }
+.app.dell .window-charger { fill: var(--dell-border); }
+.app.dell .window-taken { fill: var(--dell-blue); }
+.app.dell .window-band { fill: none; stroke: var(--dell-text); stroke-width: 1; stroke-dasharray: 3 2; }
+.app.dell .window-system { stroke: var(--dell-warning); stroke-width: 2; }
+.app.dell .window-label { font-size: 8px; fill: var(--dell-muted); }
+.app.dell .window-note { margin-bottom: 6px; }
+/* DCI-282: the adapter's delivered watts, its loss sliver and its surface temperature. */
+.app.dell .adapter-bar, .app.dell .adapter-temp { width: 100%; max-width: 520px; height: auto; display: block; margin: 4px 0; overflow: visible; }
+.app.dell .adapter-out { fill: var(--dell-blue); }
+.app.dell .adapter-loss, .app.dell .adapter-warm { fill: var(--dell-warning); }
+.app.dell .adapter-rated, .app.dell .adapter-steady { stroke: var(--dell-text); stroke-width: 1; stroke-dasharray: 3 2; }
+.app.dell .adapter-tick { stroke: var(--dell-text); stroke-width: 2; }
+.app.dell .adapter-ghost { stroke: var(--dell-muted); stroke-width: 2; stroke-dasharray: 2 2; }

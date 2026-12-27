@@ -11,6 +11,9 @@ const PHASE_LABEL: Record<SessionPhase, string> = {
   resume: "link back — session resumed",
   powerloss: "power cut",
   empty: "afterwards",
+  invite: "joining a meeting",
+  call: "on a call",
+  end: "call over",
 };
 
 const STATUS_LABEL: Record<SessionStatus, string> = {
@@ -85,6 +88,30 @@ export function SessionCounters({
         <span>input up</span>
         <span>{state ? `${state.inputUpKbps.toFixed(0)} kbit/s` : "—"}</span>
       </div>
+      {state?.linkMbps !== undefined && (
+        <>
+          <div className="stat">
+            <span>camera up, compressed</span>
+            <span>{state.cameraUplinkMbps?.toFixed(1)} Mbit/s</span>
+          </div>
+          <div className="stat">
+            <span>call video from the meeting service</span>
+            <span>{state.mediaDownMbps?.toFixed(1)} Mbit/s</span>
+          </div>
+          <div className="stat">
+            <span>whole link, both directions</span>
+            <span className="hero">{state.linkMbps.toFixed(1)} Mbit/s</span>
+          </div>
+          <div className="stat">
+            <span>desktop cores on the call</span>
+            <span>{state.desktopCpuCores?.toFixed(1)}</span>
+          </div>
+          <div className="stat">
+            <span>thin client processor</span>
+            <span>{state.endpointCpuPct?.toFixed(0)} %</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>round trip, key to pixel</span>
         <span>{state && state.roundTripMs > 0 ? `${state.roundTripMs} ms` : "—"}</span>

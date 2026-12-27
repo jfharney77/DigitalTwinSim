@@ -1,5 +1,21 @@
 [
  {
+  "url": "https://cdn2.hubspot.net/hubfs/1885982/dell-emc-powermax-reliability-availability-and-serviceability-technical-white-paper.pdf",
+  "label": "Dell EMC PowerMax Reliability, Availability, and Serviceability white paper H17064.2, October 2018 (PowerMax 2000/8000, a mirror copy)",
+  "publisher": "cdn2.hubspot.net",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "PowerMax 2000/8000 standby power supplies are lithium-ion, two per engine",
+   "They maintain power during vaulting for up to 5 minutes",
+   "The part of global memory that is saved is written to flash in multiple copies (dirty-only versus whole cache not stated)",
+   "The system resumes once the supplies are recharged enough for another vault"
+  ],
+  "citedIn": [
+   "backend/app/study.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/shop/dell-powermax-nvme-storage/sf/powermax",
   "label": "Dell PowerMax product page",
   "publisher": "dell.com",
@@ -30,6 +46,36 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://manuals.plus/m/30ad318db0862254fc2472db0908c6ee873a6024e9b448264a8a3d7122c746a5.pdf",
+  "label": "Dell EMC PowerMax and VMAX All Flash: SRDF/Metro Overview and Best Practices, H14556.7 (a mirror copy; the diagrams were not read)",
+  "publisher": "manuals.plus",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "With bias, the R1 (preferred) side stays host-accessible on link loss and the R2 side goes not ready",
+   "With bias, a failure of the R1 side leaves neither side accessible",
+   "With a witness, each side that loses its partner asks for a lock, the first request wins and the R1 side asks first",
+   "If no witness is available the session falls back to bias",
+   "Witnesses belong outside the protected sites' failure domains; two minimum"
+  ],
+  "citedIn": [
+   "backend/app/metro.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000209777/powermax",
+  "label": "Dell KB 000209777: setting SRDF/Metro preference for witness protected groups (read as a summary)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "With PowerMaxOS 5978 or later the witness may not honour the chosen preference"
+  ],
+  "citedIn": [
+   "backend/app/metro.py"
   ]
  }
 ]

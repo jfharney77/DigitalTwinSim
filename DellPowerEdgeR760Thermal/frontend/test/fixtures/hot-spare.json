@@ -1,0 +1,363 @@
+{
+ "breakEven": [
+  {
+   "capW": 800,
+   "dcW": 0.0,
+   "sleepW": 0
+  },
+  {
+   "capW": 800,
+   "dcW": 50.0,
+   "sleepW": 1
+  },
+  {
+   "capW": 800,
+   "dcW": 90.0,
+   "sleepW": 3
+  },
+  {
+   "capW": 800,
+   "dcW": 124.0,
+   "sleepW": 5
+  },
+  {
+   "capW": 800,
+   "dcW": 400.0,
+   "sleepW": 10
+  },
+  {
+   "capW": 800,
+   "dcW": 400.0,
+   "sleepW": 20
+  },
+  {
+   "capW": 1100,
+   "dcW": 0.0,
+   "sleepW": 0
+  },
+  {
+   "capW": 1100,
+   "dcW": 58.0,
+   "sleepW": 1
+  },
+  {
+   "capW": 1100,
+   "dcW": 102.0,
+   "sleepW": 3
+  },
+  {
+   "capW": 1100,
+   "dcW": 139.0,
+   "sleepW": 5
+  },
+  {
+   "capW": 1100,
+   "dcW": 215.0,
+   "sleepW": 10
+  },
+  {
+   "capW": 1100,
+   "dcW": 550.0,
+   "sleepW": 20
+  },
+  {
+   "capW": 1400,
+   "dcW": 0.0,
+   "sleepW": 0
+  },
+  {
+   "capW": 1400,
+   "dcW": 65.0,
+   "sleepW": 1
+  },
+  {
+   "capW": 1400,
+   "dcW": 115.0,
+   "sleepW": 3
+  },
+  {
+   "capW": 1400,
+   "dcW": 152.0,
+   "sleepW": 5
+  },
+  {
+   "capW": 1400,
+   "dcW": 236.0,
+   "sleepW": 10
+  },
+  {
+   "capW": 1400,
+   "dcW": 700.0,
+   "sleepW": 20
+  },
+  {
+   "capW": 2400,
+   "dcW": 0.0,
+   "sleepW": 0
+  },
+  {
+   "capW": 2400,
+   "dcW": 85.0,
+   "sleepW": 1
+  },
+  {
+   "capW": 2400,
+   "dcW": 149.0,
+   "sleepW": 3
+  },
+  {
+   "capW": 2400,
+   "dcW": 193.0,
+   "sleepW": 5
+  },
+  {
+   "capW": 2400,
+   "dcW": 287.0,
+   "sleepW": 10
+  },
+  {
+   "capW": 2400,
+   "dcW": 444.0,
+   "sleepW": 20
+  }
+ ],
+ "config": {
+  "accelsSingleWide": 0,
+  "chassis": "24x2.5",
+  "cpuTdpW": 250,
+  "dimms": 16,
+  "drives": 8,
+  "fanKit": "standard",
+  "gpusDoubleWide": 0,
+  "heatsink": "high-performance",
+  "ioCardW": 25,
+  "primaryPsu": "psu-a",
+  "psuCapacityW": 1400,
+  "psuCount": 2,
+  "psuMode": "hot-spare",
+  "psuSleepW": 0.0,
+  "redundancy": "1+1",
+  "sockets": 2
+ },
+ "curve": [
+  [
+   0.0,
+   0.85
+  ],
+  [
+   0.1,
+   0.9
+  ],
+  [
+   0.2,
+   0.94
+  ],
+  [
+   0.5,
+   0.96
+  ],
+  [
+   1.0,
+   0.91
+  ]
+ ],
+ "frames": {
+  "100": {
+   "acPowerW": 304.3,
+   "alivePsus": 2,
+   "dcPowerW": 286.2,
+   "poweredOn": true,
+   "psuEfficiency": 0.9403,
+   "psuLoadPct": 20.4,
+   "psuLoadsPct": [
+    20.4,
+    0.0
+   ],
+   "psuStatus": [
+    "active",
+    "asleep"
+   ],
+   "spareAwake": false,
+   "t": 100
+  },
+  "299": {
+   "acPowerW": 645.9,
+   "alivePsus": 2,
+   "dcPowerW": 617.6,
+   "poweredOn": true,
+   "psuEfficiency": 0.9561,
+   "psuLoadPct": 44.1,
+   "psuLoadsPct": [
+    44.1,
+    0.0
+   ],
+   "psuStatus": [
+    "active",
+    "asleep"
+   ],
+   "spareAwake": false,
+   "t": 299
+  },
+  "300": {
+   "acPowerW": 794.8,
+   "alivePsus": 2,
+   "dcPowerW": 750.7,
+   "poweredOn": true,
+   "psuEfficiency": 0.9445,
+   "psuLoadPct": 26.8,
+   "psuLoadsPct": [
+    26.8,
+    26.8
+   ],
+   "psuStatus": [
+    "active",
+    "active"
+   ],
+   "spareAwake": true,
+   "t": 300
+  },
+  "659": {
+   "acPowerW": 655.9,
+   "alivePsus": 2,
+   "dcPowerW": 617.5,
+   "poweredOn": true,
+   "psuEfficiency": 0.9414,
+   "psuLoadPct": 22.1,
+   "psuLoadsPct": [
+    22.1,
+    22.1
+   ],
+   "psuStatus": [
+    "active",
+    "active"
+   ],
+   "spareAwake": true,
+   "t": 659
+  },
+  "660": {
+   "acPowerW": 313.9,
+   "alivePsus": 2,
+   "dcPowerW": 295.3,
+   "poweredOn": true,
+   "psuEfficiency": 0.9407,
+   "psuLoadPct": 21.1,
+   "psuLoadsPct": [
+    21.1,
+    0.0
+   ],
+   "psuStatus": [
+    "active",
+    "asleep"
+   ],
+   "spareAwake": false,
+   "t": 660
+  }
+ },
+ "killed": {
+  "59": {
+   "acPowerW": 304.3,
+   "alivePsus": 2,
+   "dcPowerW": 286.2,
+   "poweredOn": true,
+   "psuEfficiency": 0.9403,
+   "psuLoadPct": 20.4,
+   "psuLoadsPct": [
+    20.4,
+    0.0
+   ],
+   "psuStatus": [
+    "active",
+    "asleep"
+   ],
+   "spareAwake": false,
+   "t": 59
+  },
+  "60": {
+   "acPowerW": 304.3,
+   "alivePsus": 1,
+   "dcPowerW": 286.2,
+   "poweredOn": true,
+   "psuEfficiency": 0.9403,
+   "psuLoadPct": 20.4,
+   "psuLoadsPct": [
+    0.0,
+    20.4
+   ],
+   "psuStatus": [
+    "failed",
+    "active"
+   ],
+   "spareAwake": true,
+   "t": 60
+  }
+ },
+ "shared": {
+  "59": {
+   "acPowerW": 487.7,
+   "alivePsus": 2,
+   "dcPowerW": 450.8,
+   "poweredOn": true,
+   "psuEfficiency": 0.9244,
+   "psuLoadPct": 16.1,
+   "t": 59
+  },
+  "60": {
+   "acPowerW": 476.0,
+   "alivePsus": 1,
+   "dcPowerW": 451.3,
+   "poweredOn": true,
+   "psuEfficiency": 0.9482,
+   "psuLoadPct": 32.2,
+   "t": 60
+  }
+ },
+ "sharedConfig": {
+  "accelsSingleWide": 0,
+  "chassis": "24x2.5",
+  "cpuTdpW": 250,
+  "dimms": 16,
+  "drives": 8,
+  "fanKit": "standard",
+  "gpusDoubleWide": 0,
+  "heatsink": "high-performance",
+  "ioCardW": 25,
+  "psuCapacityW": 1400,
+  "psuCount": 2,
+  "redundancy": "1+1",
+  "sockets": 2
+ },
+ "sleepFraction": 0.2,
+ "table": [
+  {
+   "dcW": 150,
+   "sharedW": 171.079,
+   "spareW": 166.139
+  },
+  {
+   "dcW": 250,
+   "sharedW": 279.441,
+   "spareW": 268.405
+  },
+  {
+   "dcW": 400,
+   "sharedW": 436.137,
+   "spareW": 422.961
+  },
+  {
+   "dcW": 560,
+   "sharedW": 595.745,
+   "spareW": 587.413
+  },
+  {
+   "dcW": 700,
+   "sharedW": 742.049,
+   "spareW": 729.167
+  },
+  {
+   "dcW": 900,
+   "sharedW": 949.272,
+   "spareW": 951.662
+  }
+ ],
+ "wakeFraction": 0.5
+}

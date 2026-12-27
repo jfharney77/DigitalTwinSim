@@ -44,6 +44,20 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-secure-snapshots",
+  "label": "Dell Info Hub — Dell PowerScale OneFS: Secure Snapshots (read through a fetch tool's summary of the page, 2026-12-12)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "With Multi-Party Authorization enabled and at least two approvers, deleting a snapshot before its expiry date needs approval from someone other than the requester; a snapshot with no expiry or past it does not.",
+   "In OneFS 9.12 secure snapshots are made only by a snapshot schedule with an expiry time; adding or removing a SnapshotIQ lock needs no approval."
+  ],
+  "citedIn": [
+   "backend/app/admin.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/manuals/en-us/isilon-onefs/ifs-pub-onefs-release-notes-91200/new-features?guid=guid-88a29c80-4d3e-448d-900d-7da75d0fa0d2&lang=en-us",
   "label": "Dell — PowerScale OneFS 9.12.0.0 release notes, new features (Multi-Party Authorization, Secure Snapshots, Root Lockdown Mode, S3 Data Protection Mode)",
   "publisher": "dell.com",

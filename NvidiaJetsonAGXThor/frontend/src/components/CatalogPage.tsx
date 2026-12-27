@@ -64,6 +64,11 @@ export function CatalogPage() {
                   <h4>{opt.name}</h4>
                   <div className="cat-summary">{opt.summary}</div>
                   <p className="cat-details">{opt.details}</p>
+                  {opt.id === "second-model" && (
+                    <a className="cat-panel-link" href="#sharing">
+                      See how much GPU time it may take
+                    </a>
+                  )}
                 </article>
               ))}
             </div>

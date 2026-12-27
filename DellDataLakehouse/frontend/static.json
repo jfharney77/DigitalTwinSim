@@ -1,0 +1,1 @@
+{"params": {"customers": ["partitioned", "broadcast"], "returns": ["partitioned", "broadcast"]}}

@@ -29,12 +29,14 @@ from __future__ import annotations
 
 from .leveling import L
 from .models import DeskState, LayoutRow, SourceState
+from .monitors import DEFAULT_MONITOR, MONITORS, U5226KW
+from .steps32 import PANEL_HALVES, SOURCES_32, steps_32
 
 #: The panel (Dell): 6144 x 2560 at 120 Hz, 129 pixels per inch.
-PANEL_WIDTH_PX = 6144
-PANEL_HEIGHT_PX = 2560
+PANEL_WIDTH_PX = U5226KW.width_px
+PANEL_HEIGHT_PX = U5226KW.height_px
 PANEL_PIXELS = PANEL_WIDTH_PX * PANEL_HEIGHT_PX  # 15,728,640
-REFRESH_HZ = 120
+REFRESH_HZ = U5226KW.refresh_hz
 PANEL_PPI = 129.0
 #: Dell quotes 1.07 billion colours (8-bit + FRC): 10 bits per colour on the
 #: wire, 30 per pixel.
@@ -54,14 +56,14 @@ LINK_GBPS = {
 
 #: Power delivery on the Thunderbolt port (Dell): up to 140 W, which is the
 #: 28 V x 5 A rung of USB Power Delivery 3.1 Extended Power Range.
-PD_WATTS = 140.0
+PD_WATTS = U5226KW.pd_up_w
 PD_VOLTS = 28.0
 PD_AMPS = 5.0
 
 #: Dell's power figures for the monitor.
-OPERATING_W = 63.6
-MAX_WALL_W = 430.0
-STANDBY_W = 0.5
+OPERATING_W = U5226KW.operating_w
+MAX_WALL_W = U5226KW.max_w
+STANDBY_W = U5226KW.standby_w
 
 #: The display's electronics awake but the panel not yet lit. Illustrative.
 WAKING_W = 12.0
@@ -87,15 +89,17 @@ PANEL_QUADS = [["panel-q1", "panel-q2"], ["panel-q3", "panel-q4"]]
 LAYOUTS = {"none": (0, 0), "1x1": (1, 1), "2x1": (2, 1), "2x2": (2, 2)}
 
 
-def split(cols: int, rows: int) -> list[tuple[int, int, int, int]]:
+def split(
+    cols: int, rows: int, width_px: int = PANEL_WIDTH_PX, height_px: int = PANEL_HEIGHT_PX
+) -> list[tuple[int, int, int, int]]:
     """Cut the panel into ``cols`` x ``rows`` equal rectangles, row by row,
     as (x, y, width, height) in pixels. Refuses a cut that would leave a
     pixel over, so the regions always tile the panel exactly."""
     if cols < 1 or rows < 1:
         raise ValueError("a layout needs at least one column and one row")
-    if PANEL_WIDTH_PX % cols or PANEL_HEIGHT_PX % rows:
+    if width_px % cols or height_px % rows:
         raise ValueError(f"{cols} x {rows} does not divide the panel evenly")
-    w, h = PANEL_WIDTH_PX // cols, PANEL_HEIGHT_PX // rows
+    w, h = width_px // cols, height_px // rows
     return [(c * w, r * h, w, h) for r in range(rows) for c in range(cols)]
 
 
@@ -130,15 +134,15 @@ def cables_for(source_id: str) -> int:
     raise ValueError(f"unknown source {source_id!r}")
 
 
-def quads_for(layout: str, index: int) -> list[str]:
-    """Which drawn panel quarters the ``index``-th shown computer owns."""
+def quads_for(layout: str, index: int, quads: list[list[str]] = PANEL_QUADS) -> list[str]:
+    """Which drawn panel pieces the ``index``-th shown computer owns."""
     cols, rows = LAYOUTS[layout]
     if (cols, rows) == (1, 1):
-        return [q for row in PANEL_QUADS for q in row]
+        return [q for row in quads for q in row]
     if (cols, rows) == (2, 1):
-        return [row[index] for row in PANEL_QUADS]
+        return [row[index] for row in quads]
     if (cols, rows) == (2, 2):
-        return [PANEL_QUADS[index // 2][index % 2]]
+        return [quads[index // 2][index % 2]]
     return []
 
 
@@ -154,12 +158,22 @@ _LAYOUT_ROWS = [
 ]
 
 
-def layout_table() -> list[LayoutRow]:
+_LAYOUT_ROWS_32 = [
+    (1, 1, "Whole panel, one computer",
+     "The panel's native mode (Dell's guide: 3840 x 2160 at 120 Hz)."),
+    (2, 1, "Two side by side",
+     "The twin's equal split; used in the trace."),
+]
+
+
+def layout_table(monitor: str = DEFAULT_MONITOR) -> list[LayoutRow]:
     """The honest contrast: the same panel cut four ways. Every row's pieces
     sum to the panel."""
     rows: list[LayoutRow] = []
-    for cols, nrows, label, basis in _LAYOUT_ROWS:
-        tiles = split(cols, nrows)
+    m = MONITORS[monitor]
+    cuts = _LAYOUT_ROWS if m is U5226KW else _LAYOUT_ROWS_32
+    for cols, nrows, label, basis in cuts:
+        tiles = split(cols, nrows, m.width_px, m.height_px)
         _x, _y, w, h = tiles[0]
         raw = raw_gbps(w, h)
         rows.append(
@@ -171,7 +185,10 @@ def layout_table() -> list[LayoutRow]:
                 region_height_px=h,
                 pixels_each=w * h,
                 pixels_total=sum(t[2] * t[3] for t in tiles),
-                diagonal_inches=diagonal_inches(w, h),
+                diagonal_inches=(
+                    diagonal_inches(w, h) if m is U5226KW
+                    else round(m.diagonal_inches * ((w * w + h * h) / (m.width_px**2 + m.height_px**2)) ** 0.5, 1)
+                ),
                 raw_gbps=raw,
                 dp14_compression=compression_needed(raw, DP14_HBR3_GBPS),
                 basis=basis,
@@ -791,10 +808,10 @@ def _steps() -> list[dict]:
     ]
 
 
-def _active_regions(s: dict, owners: dict[str, str]) -> list[str]:
+def _active_regions(s: dict, owners: dict[str, str], table: list[tuple] = SOURCES) -> list[str]:
     """What is lit, derived from the step's facts and never authored."""
     lit = ["psu"]
-    for sid, _label, _input, video, usb, vin, uup, _laptop in SOURCES:
+    for sid, _label, _input, video, usb, vin, uup, _laptop in table:
         if sid in s["connected"]:
             lit += [sid, video, vin]
             if usb is not None:
@@ -805,27 +822,37 @@ def _active_regions(s: dict, owners: dict[str, str]) -> list[str]:
         lit += ["kvm", "usb-hub", "peripherals"]
         if s["eth"]:
             lit.append("ethernet")
+    if s.get("chain"):
+        lit += ["tb-out", "cable-chain", "screen-2"]
+    if s.get("sensor"):
+        lit.append("light-sensor")
     return lit
 
 
-def simulate() -> list[DeskState]:
-    """The desk as pure data, with every ledger run over it."""
+def simulate(monitor: str = DEFAULT_MONITOR) -> list[DeskState]:
+    """The desk as pure data, with every ledger run over it. ``monitor`` picks
+    the desk (``monitors.MONITORS``); the default is the 52-inch one."""
+    m = MONITORS[monitor]  # KeyError for a monitor the twin does not draw
+    big = m is U5226KW
+    table = SOURCES if big else SOURCES_32
+    panel = PANEL_QUADS if big else PANEL_HALVES
     states: list[DeskState] = []
     elapsed = 0
-    for i, s in enumerate(_steps()):
+    for i, s in enumerate(_steps() if big else steps_32()):
         elapsed += s["duration"]
         cols, rows = LAYOUTS[s["layout"]]
-        tiles = split(cols, rows) if s["shown"] else []
+        tiles = split(cols, rows, m.width_px, m.height_px) if s["shown"] else []
+        chain = 1 if s.get("chain") else 0
         owners: dict[str, str] = {}
         sources: list[SourceState] = []
-        for sid, label, kind, *_rest in SOURCES:
+        for sid, label, kind, *_rest in table:
             connected = sid in s["connected"]
             shown = sid in s["shown"]
             w = h = 0
             if shown:
                 index = s["shown"].index(sid)
                 _x, _y, w, h = tiles[index]
-                for quad in quads_for(s["layout"], index):
+                for quad in quads_for(s["layout"], index, panel):
                     owners[quad] = sid
             raw = raw_gbps(w, h)
             link = LINK_GBPS[kind]
@@ -836,7 +863,8 @@ def simulate() -> list[DeskState]:
                     input=kind,
                     connected=connected,
                     shown=shown,
-                    cables=cables_for(sid) if connected else 0,
+                    # One cable on Thunderbolt, video plus USB otherwise.
+                    cables=(1 if kind == "thunderbolt" else 2) if connected else 0,
                     region_width_px=w,
                     region_height_px=h,
                     pixels=w * h,
@@ -847,7 +875,7 @@ def simulate() -> list[DeskState]:
                     charge_watts=s["host"] if kind == "thunderbolt" and connected else 0.0,
                 )
             )
-        laptops = {sid for sid, *_mid, laptop in SOURCES if laptop}
+        laptops = {sid for sid, *_mid, laptop in table if laptop}
         loss = round(LOSS_FRACTION * (s["host"] + s["down"]), 3)
         states.append(
             DeskState(
@@ -855,11 +883,11 @@ def simulate() -> list[DeskState]:
                 phase=s["phase"],
                 label=s["label"],
                 description=s["description"],
-                active_regions=_active_regions(s, owners),
+                active_regions=_active_regions(s, owners, table),
                 docks_on_desk=0,
-                extra_monitors=0,
+                extra_monitors=chain,
                 keyboards_on_desk=1,
-                cf_monitors=len(s["shown"]),
+                cf_monitors=len(s["shown"]) + chain,
                 cf_docks=len(laptops & set(s["connected"])),
                 cf_keyboards=len(s["connected"]),
                 sources_connected=len(s["connected"]),

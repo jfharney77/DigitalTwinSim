@@ -1,5 +1,20 @@
 [
  {
+  "url": "https://arxiv.org/abs/1806.08159",
+  "label": "Mittal et al. — Revisiting Network Support for RDMA (IRN, SIGCOMM 2018): go-back-N discards out-of-order packets; selective retransmission tracks them in a bitmap; in-flight packets bounded by the bandwidth-delay product",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "go-back-N: the receiver discards out-of-order packets and NACKs; the sender resends everything after the last acknowledged packet",
+   "selective retransmission keeps out-of-order packets and tracks them in a bitmap",
+   "in-flight packets bounded by the bandwidth-delay product (BDP-FC)"
+  ],
+  "citedIn": [
+   "backend/app/reorder.py"
+  ]
+ },
+ {
   "url": "https://arxiv.org/abs/2605.03702",
   "label": "Krebs, Amir, Landau Feibish, Silberstein — SprayCheck: finding gray failures in adaptive routing networks (arXiv 2605.03702)",
   "publisher": "arxiv.org",
@@ -67,11 +82,83 @@
  },
  {
   "url": "https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-514/Layer-3/Routing/Equal-Cost-Multipath-Load-Sharing/",
-  "label": "NVIDIA Cumulus Linux — Equal cost multipath and adaptive routing (paths chosen by queue occupancy and port utilization)",
+  "label": "NVIDIA Cumulus Linux 5.14 — Adaptive routing forwards to the less loaded path on a per packet basis",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "adaptive routing forwards packets to the less loaded path on a per packet basis",
+   "path chosen from queue occupancy and port utilization",
+   "the page says the Spectrum-4 switch does not support adaptive routing on 800G links"
+  ],
+  "citedIn": [
+   "backend/app/reorder.py",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Layer-1-and-Switch-Ports/Quality-of-Service/",
+  "label": "NVIDIA Cumulus Linux — Quality of Service, PFC watchdog (enabled per interface; 100 ms polls, 3 intervals)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "watchdog polled every 100 ms, mitigates after 3 intervals, restores after 2",
+   "enabled per interface"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Ethernet_flow_control",
+  "label": "Wikipedia — Ethernet flow control (pause time: 0 to 65,535 quanta of 512 bit times)",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "pause time is a 16-bit value, 0 to 65535, in quanta of 512 bit times"
+  ],
+  "citedIn": [
+   "backend/app/reorder.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/M/D/1_queue",
+  "label": "Wikipedia — M/D/1 queue (mean wait of a fixed-service queue)",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "mean wait in queue rho / (2 mu (1 - rho))"
+  ],
+  "citedIn": [
+   "backend/app/reorder.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Pollaczek%E2%80%93Khinchine_formula",
+  "label": "Wikipedia — Pollaczek–Khinchine formula (waiting-time transform)",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "waiting-time transform (1 - rho) s / (s - lambda (1 - g(s)))"
+  ],
+  "citedIn": [
+   "backend/app/reorder.py"
+  ]
+ },
+ {
+  "url": "https://github.com/sonic-net/SONiC/wiki/PFC-Watchdog-Design",
+  "label": "SONiC — PFC Watchdog design (drop and ignore pause; off by default)",
+  "publisher": "github.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "drop action discards queued and later packets and received pauses",
+   "detection disabled by default"
+  ],
   "citedIn": [
    "backend/app/scenarios.py"
   ]
@@ -121,6 +208,20 @@
   ]
  },
  {
+  "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/rdma_sigcomm2016.pdf",
+  "label": "Guo et al., RDMA over Commodity Ethernet at Scale, SIGCOMM 2016, section 4.3 (a NIC pause storm that stops a network, and the switch watchdog against it)",
+  "publisher": "microsoft.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "pause-storm spread order",
+   "switch watchdog discards the NIC's lossless packets"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://www.rfc-editor.org/rfc/rfc8326",
   "label": "IETF RFC 8326 — Graceful BGP session shutdown (move traffic off a link before taking it down)",
   "publisher": "rfc-editor.org",
@@ -129,6 +230,69 @@
   "supports": [],
   "citedIn": [
    "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn6000hw/specifications",
+  "label": "NVIDIA Spectrum-6 SN6000 Switch Systems Hardware User Manual — Specifications: 800Gb/s ports on 200G PAM4 lanes",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "SN6600-LD: 128 ports of 800Gb/s, 8x 200G PAM4 lanes per OSFP/MMC-16",
+   "SN6810-LD: 128 ports of 800Gb/s, 4x 200G PAM4 lanes per MMC-16",
+   "SN6800-LD: 2048 ports of 200Gb/s, 4x 200G PAM4",
+   "the page states no FEC or BER figure"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/linkforecast.py"
+  ]
+ },
+ {
+  "url": "https://www.ieee802.org/3/dj/public/23_03/patra_3dj_01b_2303.pdf",
+  "label": "Patra et al., IEEE P802.3dj Task Force, March 2023 — FEC baseline proposal for 200Gb/s per lane IM-DD optical PMDs",
+  "publisher": "ieee802.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "RS(544,514) + Hamming(128,120) inner code; pre-FEC BER threshold 4.85E-3 (AWGN model, convolutional interleaver)",
+   "inner code (128,120) at 113.3333 GBd without padding, 113.4375 GBd with padding (384 pad bits per 3,264 inner codewords)",
+   "226.875 Gb/s line data rate",
+   "a task-force proposal, not the approved standard; the 2.4e-4 RS-alone threshold is not stated in the text that could be extracted"
+  ],
+  "citedIn": [
+   "backend/app/linkforecast.py"
+  ]
+ },
+ {
+  "url": "https://www.ieee802.org/3/dj/projdoc/KeyMotions_3dj_240516.pdf",
+  "label": "IEEE P802.3dj Task Force — Key motions (as of 16 May 2024)",
+  "publisher": "ieee802.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "May 2023 #6: PAM4 and RS(544,514,10) as the only FEC for all 200 Gb/s-per-lane copper cable and backplane PMDs",
+   "July 2023 #4: option to support only RS544 FEC (Bypass Inner FEC) for the single-wavelength 500 m and 2 km optical PMDs",
+   "July 2023 #10: 4x RS codeword interleaving for 200GbE and 400GbE on 200G/lane AUIs or PMDs",
+   "March 2023 #5: patra_3dj_01b_2303 adopted as part of the FEC approach for 800GBASE-DR4/FR4, 400GBASE-DR2, 200GBASE-DR1/FR1"
+  ],
+  "citedIn": [
+   "backend/app/linkforecast.py"
+  ]
+ },
+ {
+  "url": "https://www.ieee802.org/3/dj/public/adhoc/optics/1023_OPTX/bernier_3dj_optx_01b_231019.pdf",
+  "label": "Bernier et al. — FEC modes for 200 Gb/s-per-lane optical PMDs (IEEE P802.3dj optics ad hoc, October 2023 proposal)",
+  "publisher": "ieee802.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "Mode_FECo: RS(544,514) only; Mode_FECi: RS(544,514) outer + Hamming(128,120) inner",
+   "signalling rate 113.4375 GBd per lane with the inner code, 106.25 GBd without, for 200GBASE-DR1 to 1.6TBASE-DR8"
+  ],
+  "citedIn": [
+   "backend/app/linkforecast.py"
   ]
  }
 ]

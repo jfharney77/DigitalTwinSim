@@ -27,6 +27,18 @@ U40 = DisplayConfig(model="ipsblack-40", brightness_pct=75, content="mixed",
 U27ALS = DisplayConfig(model="ipsblack-27als", brightness_pct=75,
                        content="mixed", local_dimming=False, hub_laptop_w=0,
                        ambient_lux=300, auto_brightness=True, als_range="mid")
+# DCI-397: the U2724D class in an office. Its traces always carry the room
+# and the contrast the viewer sees. Auto Brightness is left off so the
+# default reproduces Dell's operating figure at the fixed 75%.
+QHD27 = DisplayConfig(model="ipsblack-27qhd", brightness_pct=75,
+                      content="mixed", local_dimming=False, hub_laptop_w=0,
+                      ambient_lux=300)
+# DCI-312: the S3425DW class in a dark room, seen from 70 cm. The dark room
+# keeps the contrast readouts on the panel's own figures; the seat puts the
+# edge's viewing angle in the trace.
+VA34 = DisplayConfig(model="va-34c", brightness_pct=75, content="mixed",
+                     local_dimming=False, hub_laptop_w=0, ambient_lux=0,
+                     seat_cm=70)
 
 MODEL_PRESETS = [
     ModelPreset(
@@ -52,6 +64,19 @@ MODEL_PRESETS = [
         blurb="U2725QE-class: edge-lit, 140 W hub, and an ambient light "
               "sensor that sets the backlight from the room.",
         config=U27ALS,
+    ),
+    ModelPreset(
+        id="ipsblack-27qhd", name="27\" QHD IPS Black",
+        blurb="U2724D-class: edge-lit, 2560 × 1440 at 120 Hz, no power to a "
+              "laptop, and a 2,000:1 contrast the room's light cuts down.",
+        config=QHD27,
+    ),
+    ModelPreset(
+        id="va-34c", name="Curved 34\" VA, USB-C 65 W",
+        blurb="S3425DW-class: a VA panel, 3,000:1 square on and less from "
+              "the side, bent to 1800R so its edges face you; 65 W to a "
+              "laptop.",
+        config=VA34,
     ),
 ]
 
@@ -365,6 +390,152 @@ GUIDED_SCENARIOS = [
             ],
         ),
     ),
+    GuidedScenario(
+        id="office-vs-dark-room",
+        title="Dell's 2,000:1 is a dark-room number",
+        narration=[
+            L(
+                novice=(
+                    "Contrast is how much brighter a monitor's white is "
+                    "than its black. Dell lists 2,000 to 1 for this "
+                    "27-inch monitor, and that figure is measured with the "
+                    "room dark. This run shows the same picture at full "
+                    "brightness twice: first in a dark room, then, halfway "
+                    "through, with office lighting switched on. The screen "
+                    "itself does not change and neither do the watts. What "
+                    "changes is that the screen's surface scatters a little "
+                    "of the room's light back at you, and that light lands "
+                    "on the black parts of the picture as well as the "
+                    "white. The black stops being black, and the contrast "
+                    "you see falls from 2,000 to 1 to about 311 to 1. A "
+                    "cheaper panel with half the contrast would show about "
+                    "269 to 1 in the same office, so most of the difference "
+                    "you paid for is gone once the lights are on. How much "
+                    "light the screen scatters is not a Dell figure: the "
+                    "simulator assumes 1% and shows the range from 0.5% to "
+                    "2% beside every result."
+                ),
+                standard=(
+                    "Full brightness (350 nits) on the U2724D class, dark "
+                    "room, then 300 lux at t=150 s. The panel's black stays "
+                    "at 0.175 nits; the room adds R × E / π = 0.955 nits to "
+                    "black and white alike, so the contrast seen falls from "
+                    "2,000:1 to 310.6:1. An ordinary 1,000:1 IPS panel "
+                    "would show 268.9:1 in the same room: a 2.00× advantage "
+                    "in the dark is 1.16× in an office, and it is half gone "
+                    "by 55 lux. The wall power does not move. The 1% "
+                    "reflectance is an estimate (Dell lists none); at 0.5% "
+                    "and 2% the office figure is 537:1 and 169:1."
+                ),
+                expert=(
+                    "L_w 350, C 2000 → black 0.175 nit. E 0→300 lux @150 s, "
+                    "R_d 1% (est): L_r 0.955 nit, C_seen 2000→310.6; 1000:1 "
+                    "IPS → 268.9 (1.16×). Half-advantage at L_r = L_w/C: "
+                    "55 lux. R_d 0.5–2%: 537–169. Diffuse only."
+                ),
+            ),
+        ],
+        question="How much of IPS Black's twofold contrast advantage is left once the office lights are on?",
+        scenario=Scenario(
+            config=QHD27.model_copy(update={"brightness_pct": 100,
+                                            "ambient_lux": 0}),
+            duration_s=300,
+            events=[SimEvent(at_s=150, action="set-ambient", value=300)],
+        ),
+    ),
+    GuidedScenario(
+        id="lean-back",
+        title="Lean back: the curve keeps the edges facing you",
+        narration=[
+            L(
+                novice=(
+                    "This monitor's panel is a type called VA. Looked at "
+                    "straight on, its black is very dark: Dell lists a "
+                    "contrast of 3,000 to 1, three times an ordinary office "
+                    "monitor. Looked at from the side, a VA panel loses that "
+                    "quickly, and the black turns grey. On a screen this "
+                    "wide you are always looking at the left and right "
+                    "edges from the side. That is why the screen is bent. "
+                    "The bend turns each edge towards your eyes, so you see "
+                    "it more nearly straight on. This run starts with you "
+                    "50 cm from the screen and moves your chair back 10 cm "
+                    "at a time to 100 cm. Under the monitor, the top band "
+                    "shows the contrast across the curved screen and the "
+                    "faint band below shows a flat screen of the same "
+                    "width. At 50 cm the curved edge is 28 degrees off "
+                    "straight and the flat one would be 39. At 70 cm it is "
+                    "18 against 30, and the edge keeps about 1,950 to 1 "
+                    "where a flat panel would keep about 1,250. The angles "
+                    "are plain geometry. The contrast figures are the "
+                    "simulator's estimate, because Dell does not publish "
+                    "how its panel's contrast falls with angle."
+                ),
+                plain=(
+                    "A VA panel has high contrast seen square on (Dell "
+                    "lists 3,000:1 here) and loses it faster than other "
+                    "panel types as you move off to the side. On a 34-inch "
+                    "screen the edges are always seen at an angle, so the "
+                    "screen is curved to turn them towards you. The run "
+                    "moves the seat from 50 cm to 100 cm in 10 cm steps. "
+                    "The upper band is this curved screen and the ghosted "
+                    "band is a flat one of the same width. At 70 cm the "
+                    "edge is seen 18.4 degrees off its normal on the curve "
+                    "and 29.7 degrees on the flat panel, which by the "
+                    "simulator's estimate is about 1,947:1 against 1,246:1. "
+                    "Sit farther back and both improve; sit at 180 cm, the "
+                    "curve's own radius, and every point faces you. The "
+                    "angles are exact. The contrast at each angle is an "
+                    "estimate, since Dell gives no such curve."
+                ),
+                standard=(
+                    "S3425DW class, dark room, seat 50 cm stepping to "
+                    "100 cm. The screen is 797 mm wide along an 1800 mm "
+                    "arc, so its edge sits 12.7° round the arc and its "
+                    "normal points at the centre of curvature. From 70 cm "
+                    "the edge is 18.39° off its normal; a flat panel's "
+                    "edge would be 29.66°. With contrast modelled as "
+                    "3,000 ÷ (1 + (φ ÷ 25°)²), an estimate, that is "
+                    "1,947:1 against 1,246:1. At 50 cm it is 28.23° and "
+                    "1,318:1 against 38.56° and 888:1; at 100 cm, 9.78° "
+                    "and 2,602:1 against 21.73° and 1,709:1. The curved "
+                    "panel holds 1,500:1 across its whole width from "
+                    "60 cm back; a flat one needs 90 cm. Vertically the "
+                    "curve does nothing: the top edge is 13.4° off at "
+                    "70 cm either way. Dell lists 178° viewing angles and "
+                    "no contrast-against-angle curve, so the 25° is the "
+                    "twin's."
+                ),
+                technical=(
+                    "W = 797.22 mm (3440 × 0.23175 mm pitch), R = 1800 mm: "
+                    "half-angle 12.69°, sagitta 44 mm. On axis at distance "
+                    "d the edge angle is atan(k sin θ ÷ (1 − k cos θ)) with "
+                    "k = 1 − d/R, against atan(W/2d) flat. d = 50, 70, "
+                    "100 cm: 28.23°, 18.39°, 9.78° curved; 38.56°, 29.66°, "
+                    "21.73° flat. CR(φ) = 3000 ÷ (1 + (φ/25°)²), estimate: "
+                    "1,318, 1,947, 2,602 curved; 888, 1,246, 1,709 flat. "
+                    "Width at 1,500:1 or better from 70 cm: 100% curved, "
+                    "82% flat. Zero angle everywhere at d = R. One free "
+                    "parameter, isotropic; a real multi-domain VA panel is "
+                    "not."
+                ),
+                expert=(
+                    "1800R, W 797 mm, θ_edge 12.69°. φ_edge(d) = atan(k sin "
+                    "θ/(1 − k cos θ)), k = 1 − d/R. 50→100 cm: 28.2→9.8° "
+                    "(flat 38.6→21.7°). CR = 3000/(1 + (φ/25°)²), est.: "
+                    "1,318→2,602 (flat 888→1,709). ≥1,500:1 full width "
+                    "from 60 cm; flat from 90 cm. φh unsourced."
+                ),
+            ),
+        ],
+        question="How far back does a flat panel of this width have to be "
+                 "before its edge matches what the curve gives at 70 cm?",
+        scenario=Scenario(
+            config=VA34.model_copy(update={"seat_cm": 50}),
+            duration_s=300,
+            events=[SimEvent(at_s=50 * i, action="set-seat", value=50 + 10 * i)
+                    for i in range(1, 6)],
+        ),
+    ),
 ]
 
 EXPLAINS = [
@@ -389,6 +560,29 @@ EXPLAINS = [
                 "light half a field."
             ),
             expert="P_max·b·lit; FALD lit=f(content), edge lit≡1.0.",
+        ),
+    ),
+    Explain(
+        id="hdr-window",
+        title="HDR peak and window size",
+        equation="drive = min(HDR boost, ceiling ÷ (P_max × lit))",
+        inputs=["lit share of the screen", "backlight ceiling W", "HDR boost"],
+        explanation=L(
+            novice=(
+                "The backlight can only draw so much power. A small bright "
+                "patch can be driven very hard. A screen that is bright all "
+                "over cannot, so '1000 nits' is a promise about part of the "
+                "screen. The limit used here is this simulator's estimate, "
+                "not a figure from Dell."
+            ),
+            standard=(
+                "HDR drive is the class's boost until max watts × drive × lit "
+                "share reaches the backlight ceiling, then it falls as the "
+                "lit share grows. The ceiling is an estimate. With local "
+                "dimming off, HDR is held at the SDR level (the model's "
+                "choice)."
+            ),
+            expert="min(boost, P_ceil/(P_max·lit)); P_ceil est.; FALD off: boost≤1.",
         ),
     ),
     Explain(
@@ -516,6 +710,109 @@ EXPLAINS = [
             expert=(
                 "Piecewise-linear f(lux), Low/High = Mid ∓ 15 pt, clamp "
                 "0–100; backward-Euler lag τ = 2 s. All estimates."
+            ),
+        ),
+    ),
+    Explain(
+        id="ambient-contrast",
+        title="Contrast you see",
+        equation="C_seen = (L_w + L_r) / (L_w / C + L_r),  L_r = R × E / π",
+        inputs=["white luminance (nits)", "native contrast",
+                "room light (lux)", "screen reflectance (estimate)"],
+        explanation=L(
+            novice=(
+                "A monitor's contrast figure compares its white with its "
+                "black in a dark room. In a lit room the screen's surface "
+                "scatters some of the room's light back at you, and it "
+                "does so everywhere, over the black parts too. Add the "
+                "same small glow to white and to black and the white "
+                "barely changes, but the black can become several times "
+                "brighter, so the contrast you see drops. The brighter "
+                "the room, the less the monitor's own black matters. How "
+                "much light the screen scatters is the simulator's guess "
+                "(1%), because Dell does not list it."
+            ),
+            standard=(
+                "The room adds the same reflected luminance, L_r = R × E "
+                "/ π, to white and to black. Dell lists 350 nits and "
+                "2,000:1 for the U2724D, so the panel's own black is "
+                "0.175 nits; at 300 lux and R = 1% the room adds 0.955 "
+                "nits and the contrast seen is 310.6:1. The advantage "
+                "over a lower-contrast panel is half gone where L_r "
+                "equals the panel's own black (55 lux here). R is an "
+                "estimate, shown with a 0.5% to 2% band; white is taken "
+                "as proportional to the brightness setting, which is also "
+                "the model's assumption. The 1/π is the Lambertian "
+                "relation for scattered light. A lamp's mirror image on "
+                "the screen (specular glare) is not modelled."
+            ),
+            expert=(
+                "Lambertian diffuse term only: L_r = R_d·E/π added to "
+                "L_w and L_w/C. R_d = 1% est. (band 0.5–2%); L_w ∝ "
+                "brightness (assumed). Half-advantage at L_r = L_w/C. No "
+                "specular term."
+            ),
+        ),
+    ),
+    Explain(
+        id="viewing-angle",
+        title="Edge viewing angle and contrast",
+        equation="tan φ = k sin θ / (1 − k cos θ),  k = 1 − d/R,  θ = s/R;  "
+                 "CR(φ) = CR0 / (1 + (φ/φh)²)",
+        inputs=["screen width along the curve (mm)", "curve radius (mm)",
+                "seat distance (cm)", "native contrast",
+                "half-contrast angle φh (estimate)"],
+        explanation=L(
+            novice=(
+                "Hold a sheet of paper flat in front of you and look at "
+                "its edge: you see it at a slant. Bend the sheet towards "
+                "you and the edge turns to face you. A curved monitor does "
+                "the same. The first formula says how slanted the edge "
+                "looks, from the screen's width, how tightly it is bent "
+                "and how far away you sit. That part is exact. The second "
+                "says how much contrast is left at that slant. That part "
+                "is the simulator's guess: it starts at Dell's 3,000 to 1 "
+                "straight on and halves by 25 degrees. Dell does not "
+                "publish the real curve."
+            ),
+            plain=(
+                "The edge of a wide screen is seen at an angle. Curving "
+                "the screen turns the edge towards the viewer and makes "
+                "that angle smaller. The first formula gives the angle "
+                "from the width, the radius of the curve and the seat "
+                "distance; it is exact, and it gives zero when you sit at "
+                "the radius. The second turns the angle into a contrast. "
+                "It is an estimate with one chosen number, the angle at "
+                "which half the contrast is left (25 degrees for this VA "
+                "panel, 50 for the IPS comparison)."
+            ),
+            standard=(
+                "A point s along an arc of radius R sits at θ = s/R, and "
+                "its normal points at the centre of curvature. From d on "
+                "the axis the angle off that normal is atan(k sin θ ÷ "
+                "(1 − k cos θ)) with k = 1 − d/R; it is zero at d = R and "
+                "tends to the flat panel's atan(s/d) as R grows. For the "
+                "S3425DW (797 mm, 1800R) at 70 cm that is 18.39° at the "
+                "edge against 29.66° flat. Contrast is then modelled as "
+                "CR0 ÷ (1 + (φ/φh)²): 3,000:1 from Dell, φh = 25° an "
+                "estimate, giving 1,947:1 against 1,246:1. These are "
+                "dark-room figures; room light lowers them further, as "
+                "the 'Contrast you see' entry describes."
+            ),
+            technical=(
+                "Exact part: P = (R sin θ, R(1 − cos θ)), n = (−sin θ, "
+                "cos θ), eye (0, d); n × PE = (R − d) sin θ, n · PE = R − "
+                "(R − d) cos θ. Estimate part: a one-parameter Lorentzian "
+                "in φ, isotropic, with φh = 25° (VA) and 50° (IPS) "
+                "unsourced. It leaves about 219:1 at 89°, consistent with "
+                "a 178° viewing-angle claim under the 10:1 convention. "
+                "Not modelled: azimuth dependence, gamma shift, room "
+                "light at the edge."
+            ),
+            expert=(
+                "φ = atan(k sin θ/(1 − k cos θ)), k = 1 − d/R; φ ≡ 0 at "
+                "d = R. CR = CR0/(1 + (φ/φh)²), φh 25° VA / 50° IPS, both "
+                "est. Isotropic, dark room, no gamma shift."
             ),
         ),
     ),

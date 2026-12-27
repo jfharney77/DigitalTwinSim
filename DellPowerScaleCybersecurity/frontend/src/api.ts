@@ -4,6 +4,11 @@ import type {
   PlatformAnatomy,
   IncidentResponse,
   UseCase,
+  DetectorId,
+  OwnerProfile,
+  SlowReport,
+  AdminResponse,
+  MpaSetting,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -26,6 +31,41 @@ export async function fetchAnatomy(): Promise<PlatformAnatomy> {
 export async function fetchIncident(): Promise<IncidentResponse> {
   const r = await apiFetch(url("/incident"));
   if (!r.ok) throw new Error(`incident ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSlowIncident(
+  detector: DetectorId,
+): Promise<IncidentResponse> {
+  const r = await apiFetch(
+    `${BASE}/incident?attacker=slow&detector=${detector}&level=${getLevel()}`,
+  );
+  if (!r.ok) throw new Error(`slow incident ${r.status}`);
+  return r.json();
+}
+
+// The vault age is sent only when it is not the default, so the default run is
+// one of the answers the static build writes ahead of time.
+export async function fetchAdminIncident(
+  mpa: MpaSetting,
+  vaultAgeHours: number,
+): Promise<AdminResponse> {
+  const age = vaultAgeHours === 24 ? "" : `&vaultAgeHours=${vaultAgeHours}`;
+  const r = await apiFetch(
+    `${BASE}/incident?scenario=stolen-admin&mpa=${mpa}${age}&level=${getLevel()}`,
+  );
+  if (!r.ok) throw new Error(`stolen administrator ${r.status}`);
+  return r.json();
+}
+
+export async function postSlow(profile: OwnerProfile): Promise<SlowReport> {
+  const r = await apiFetch(url("/slow"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profile }),
+  });
+  if (r.status === 422) throw new Error("A figure is outside the range its box allows.");
+  if (!r.ok) throw new Error(`slow ${r.status}`);
   return r.json();
 }
 

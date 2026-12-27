@@ -62,7 +62,7 @@ test (`test_trace_decision.py`) holds the trace inside the bound.
 
 ```
 NvidiaConnectX8/backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
-NvidiaConnectX8/frontend/  src/{api,types,level}.ts, App.tsx, components/{PathView,AnatomyPage,CatalogPage,UseCasePage,TransferControls,TransferCounters,LevelControl}.tsx
+NvidiaConnectX8/frontend/  src/{api,types,level}.ts, App.tsx, components/{PathView,AnatomyPage,CatalogPage,UseCasePage,TransferControls,TransferCounters,LevelControl,CachePanel,PciePanel}.tsx
 NvidiaConnectX8/scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -144,6 +144,22 @@ beat that says whose figure the 8 ms is, the longest stage (reuse) given
 its beat, scripts at levels 1/3/5, and vendor figures labelled as NVIDIA's.
 
 `test_catalog.py`, `test_leveling.py`: as in every twin.
+
+## Pin once or pin per message: the registration cache
+
+`backend/app/regcache.py` (DCI-199), `GET /api/regcache` (the panel's sliders
+`POST` the same inputs) and the panel at `#regcache`. On the twin's own
+constants (800 Gb/s, 1 GB messages, an 8 ms pin): pinning on every message
+takes 18 ms instead of 10, 444 Gb/s of 800. An LRU registration cache of 64
+of 192 buffers (hit rate 0.609 by Che's approximation) gives 76.2% of the
+link; pipelining the pin hides it for messages of 0.8 GB or more; pinning the
+pool once beats both when it fits what the host can pin. A single buffer of
+1.2 GB is where setup plus RDMA matches the socket path.
+
+Illustrative: the buffer mix (equal buffers, Zipf popularity). The twin's
+choice: the 8 ms pin, inside NVIDIA's "up to milliseconds" and the same at
+every size, because the guide states no relation between pin time and region
+size. Not charged: unpinning on eviction.
 
 ## Where research changed the brief
 
@@ -354,6 +370,55 @@ the file was added. A photograph shows on the tour beat named (behind the
 | `connectx7-ports-dgx-spark` | `ready-to-send` | `wire` | Not a ConnectX-8: the back of an NVIDIA DGX Spark desktop. The two wide cages on the right are the QSFP ports of its built-in ConnectX-7, the generation before. A cable between two cages like these is the link this twin's transfer crosses. (Commons file "Nvidia DGX Spark rear ports dllu.jpg") | Daniel Lu (User:dllu) · CC BY-SA 4.0 · Wikimedia Commons |
 
 Searched on Commons, 2026-11-27 and 2026-11-30: "ConnectX-8", "ConnectX-7", "ConnectX-6", "ConnectX-5", "ConnectX-4", "ConnectX-3", "Mellanox ConnectX", "Mellanox MCX", "Mellanox network card", "OCP NIC 3.0" and the categories "Mellanox" and "NVIDIA ConnectX-7 SmartNIC". No photograph of a ConnectX-8 was found; the two photographs show earlier generations and are captioned as those.
+
+## The slot sets the rate (TI-066, DCI-359)
+
+The trace moves 64 GB at the port's 800 Gb/s. The bytes also cross PCIe on
+both servers, so `backend/app/pcie.py` computes a ceiling for each of five
+hops (GPU link, adapter link, port, adapter link, GPU link) and takes the
+slowest. `GET /api/path` (and `POST`) serves it; the panel is at `#path` on the
+trace page. The trace itself is unchanged: its 640 ms assumes Gen6 x16 at both
+the GPU and the adapter on both servers, and the panel says so.
+
+| Link | Ceiling, one direction | 64 GB when it is the slowest hop | Line rate used | With 256-byte payloads (estimate) |
+|---|---|---|---|---|
+| Gen4 x16 | 252 Gb/s | 2,031 ms | 32% | 230 Gb/s, 2,222 ms, 29% |
+| Gen5 x16 | 504 Gb/s | 1,016 ms | 63% | 461 Gb/s, 1,111 ms, 58% |
+| Gen6 x16 | 944 Gb/s (1,024 raw, 236 of 256 FLIT bytes) | 640 ms, the port's limit | 100% | 889 Gb/s, 640 ms, 100% |
+
+DCI-359 added the Gen4 row (NVIDIA gives the edge connector as "Gen6 (5.0 and
+4.0 compatible)"), the `lineRateUsedPercent` figure (the path's ceiling over
+the port's 800 Gb/s), and a drawing in the panel: the path as a pipe, each hop
+as thick as its ceiling and the flow as thick as the thinnest, so a PCIe hop
+that binds is drawn thinner than the wire (`frontend/src/hopPipe.ts`,
+`components/HopPipe.tsx`, `npm test`). It is drawn in the panel and not on the
+map, because the map plays the trace, which assumes Gen6 everywhere. The
+specification's `slot` and `gpuGen` inputs are this route's `adapterA`/`B` and
+`gpuA`/`B` (`gen4`, `gen5`, `gen6`, and `gen5-aux` for the adapter); the trace
+route takes no such input and is unchanged.
+
+The auxiliary card adds a second Gen5 x16 link (1,008 Gb/s together), which
+fills the port only for traffic that uses both.
+
+- **Read:** 16 and 32 GT/s with 128b/130b and 64 GT/s with 236 packet bytes
+  in a 256-byte FLIT (a PCI-SIG director's presentation, not the
+  specification); the auxiliary card's Gen5 x16 link, Socket Direct and the
+  Gen4 and Gen5 compatibility of the edge connector (NVIDIA's manual); the
+  PowerEdge XE9780's card slots as Gen5 x16 (Dell's product page), which is
+  why the Gen5 case is not hypothetical. All re-read on 2026-12-18.
+- **Where NVIDIA says more than the twin draws:** the manual says Socket
+  Direct "enables 800Gb/s or 400Gb/s connectivity for servers with PCIe Gen5
+  or Gen4 capability, respectively". The twin agrees for traffic that uses
+  both links (1,008 Gb/s together on Gen5) and keeps its own reading for one
+  GPU's one flow. A Gen4 server with the auxiliary card is not an option in
+  the panel.
+- **The twin's reading:** that one queue pair from one GPU uses one of the two
+  Socket Direct links.
+- **Estimated:** the header bytes behind the payload-size input (24 on Gen4
+  and Gen5, 16 on Gen6). Off by default.
+- **Not modelled:** flow control and acknowledgements, network headers, and the
+  processor root complex between GPU and adapter, or a PCIe switch a second
+  device shares. No GPU is named; the panel speaks of link generations only.
 
 ## Failure scenario: `registration-fails`
 

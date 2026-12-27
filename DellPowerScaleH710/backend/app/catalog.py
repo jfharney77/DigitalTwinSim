@@ -321,6 +321,39 @@ CATALOG: list[CatalogCategory] = [
                 ),
             ),
             CatalogOption(
+                id="access-time",
+                name="Access time tracking",
+                summary="A cluster setting, off by default, that records when each file was last read.",
+                details=L(
+                    novice=(
+                        "A setting that makes the cluster write down when each file "
+                        "was last read. A rule such as \"not opened for six "
+                        "months\" depends on it, and OneFS arrives with it off. "
+                        "An administrator turns it on and chooses how precise it "
+                        "is. The usual precision is one day, meaning the record is "
+                        "updated at most about once a day. It is not automatic "
+                        "because it has a cost: reading a file then also means "
+                        "writing to the file's records, and Dell warns that it may "
+                        "affect performance. It records only reads made after it "
+                        "is turned on."
+                    ),
+                    standard=(
+                        "OneFS access time tracking, off by default. Set in File "
+                        "System Settings, or with the efs.bam.atime_enabled and "
+                        "efs.bam.atime_grace_period system controls; the precision "
+                        "defaults to one day. The cost is extra metadata writes on "
+                        "reads, which is why it is not automatic, and Dell's "
+                        "guide notes it may affect cluster performance. It applies "
+                        "going forward only. The trace's access-time rule needs it."
+                    ),
+                    expert=(
+                        "atime tracking: off by default; efs.bam.atime_enabled, "
+                        "grace period 1 day by default; extra metadata writes; not "
+                        "retroactive."
+                    ),
+                ),
+            ),
+            CatalogOption(
                 id="cloudpools",
                 name="CloudPools",
                 summary="Policy-based tiering from the cluster to cloud object storage.",

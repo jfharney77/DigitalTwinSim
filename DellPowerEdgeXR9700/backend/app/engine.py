@@ -17,9 +17,11 @@ air. There is none, so ``vented_watts`` and the airflow computed from it
 are zero on every step.
 
 The honest cost is computed, not asserted: with ambient air as the only
-sink, silicon temperature is ambient plus solar rise plus two thermal
-resistances times the load, and the margin to the limit is smallest when
-the weather is hottest. Dell publishes the ratings (-40 to 46 °C, IP66, up
+sink, the margin to the limit is smallest when the weather is hottest. In
+shade the silicon sits at ambient plus two thermal resistances times the
+load. The sunlit afternoon solves an energy balance on the shell
+(``weather.py``: paint, orientation, wind, sky temperature, a design day)
+and reports its worst quarter-hour. Dell publishes the ratings (-40 to 46 °C, IP66, up
 to 15 sectors). The sequence, the wattages, the thermal resistances, the
 pump control and the cold-start threshold are this twin's illustrative
 model, calibrated so that the model's own limit lands near Dell's rating;
@@ -29,9 +31,16 @@ guardrail).
 
 from __future__ import annotations
 
+from twinkit import air
+
 from .anatomy import ANATOMY, MAX_SECTORS, RATED_MAX_C, RATED_MIN_C
 from .leveling import L
-from .models import HEAT_KINDS, PowerOnState
+from .models import (HEAT_KINDS, PowerOnState, WeatherHour, WeatherResponse,
+                     WeatherWind)
+from .ridethrough import bracket
+from .weather import (DesignDay, Peak, Shell, absorbed_sun_w, calibrate_a_conv,
+                      design_day, design_day_peak, pole_mounted_faces,
+                      shell_temperature, sky_temperature_c)
 
 # --- Illustrative thermal model (none of these are Dell figures) ----------
 #: Silicon temperature the model treats as the limit, °C.
@@ -40,18 +49,33 @@ SILICON_LIMIT_C = 95.0
 R_SHELL_K_PER_W = 0.05
 #: SoC-to-coolant resistance of the cold plate, K/W (applied to SoC watts).
 R_PLATE_K_PER_W = 0.08
-#: Extra rise of the exchanger's surroundings in direct sun, K.
+#: The flat "sun" the model used before the shell balance, K. Legacy: no
+#: trace step reads it. A regression test keeps the old 92.7 °C reproducible.
 SOLAR_RISE_C = 8.0
+#: Coolant-to-shell resistance inside the exchanger at full pump, K/W.
+R_IN_K_PER_W = 0.01
+#: The reference the finned area is calibrated to: no sun, this breeze, this
+#: air. There the balance gives R_SHELL_K_PER_W exactly.
+REF_WIND_MS = 1.0
+REF_AIR_C = 46.0
+#: The installer's levers: paint absorptance, where the broad faces point,
+#: and the wind the site can count on.
+PAINTS: dict[str, float] = {"white": 0.25, "gray": 0.5, "dark": 0.9}
+ORIENTATIONS: tuple[str, ...] = ("ew", "ns")
+WINDS_MS: dict[str, float] = {"calm": 0.0, "breeze": 1.0, "windy": 3.0}
+DEFAULT_PAINT, DEFAULT_ORIENTATION, DEFAULT_WIND = "gray", "ew", "breeze"
 #: Coolant temperature the pump control holds when the weather allows, °C.
 COOLANT_TARGET_C = 45.0
 #: The pump never runs slower than this fraction of full flow.
 MIN_PUMP_FRACTION = 0.10
 #: The model will not start the SoC below this temperature, °C.
 COLD_BOOT_MIN_C = 0.0
-#: Heat capacity of the board, plate and coolant the heater warms, J/K.
+#: Heat capacity of the board, plate and coolant the heater warms, J/K: an
+#: estimate, about 4 kg of aluminium, not the whole box. The trace warms it
+#: with no leak to the shell; ``coldstart.py`` adds one.
 WARMED_MASS_J_PER_K = 3600.0
 #: Air-side constants for turning vented heat into an airflow figure.
-AIR_J_PER_M3_K = 1.2 * 1005.0
+AIR_J_PER_M3_K = air.CONSTANT_DENSITY * air.CP_AIR  # 1206 J/(m3 K), twinkit.air
 AIR_RISE_K = 15.0
 M3S_TO_CFM = 2118.88
 
@@ -90,39 +114,66 @@ def airflow_cfm(vented_watts: int) -> float:
     return round(vented_watts / (AIR_J_PER_M3_K * AIR_RISE_K) * M3S_TO_CFM, 1)
 
 
-def loop_point(shell_watts: int, ambient_c: float, sun: bool) -> tuple[float, int]:
+def _throttle(base_c: float, full_rise: float) -> tuple[float, int]:
+    """(coolant °C, pump %): the pump as thermostat above ``base_c``, the
+    temperature the throttled resistance stands on."""
+    if base_c + full_rise >= COOLANT_TARGET_C:
+        return round(base_c + full_rise, 1), 100
+    fraction = max(MIN_PUMP_FRACTION, full_rise / (COOLANT_TARGET_C - base_c))
+    return round(base_c + full_rise / fraction, 1), round(fraction * 100)
+
+
+def loop_point(shell_watts: int, ambient_c: float, sun: bool,
+               paint: str = DEFAULT_PAINT, orientation: str = DEFAULT_ORIENTATION,
+               wind: str = DEFAULT_WIND) -> tuple[float, int]:
     """(coolant °C, pump %) for a heat load and a day.
 
-    At full flow the coolant sits ``shell_watts * R_SHELL`` above its
-    surroundings. When that is cooler than the target, the control slows the
-    pump (modeled as resistance rising in proportion) to hold the target,
-    down to a minimum speed. When it is hotter, the pump is already flat out
-    and there is nothing more to give."""
-    sink = ambient_c + (SOLAR_RISE_C if sun else 0.0)
-    full_rise = shell_watts * R_SHELL_K_PER_W
-    if sink + full_rise >= COOLANT_TARGET_C:
-        return round(sink + full_rise, 1), 100
-    fraction = max(MIN_PUMP_FRACTION, full_rise / (COOLANT_TARGET_C - sink))
-    return round(sink + full_rise / fraction, 1), round(fraction * 100)
+    At full flow the coolant sits above the air (in shade) or above the sunlit
+    shell. When that is cooler than the target, the control slows the pump
+    (modeled as resistance rising in proportion) to hold the target, down to
+    a minimum speed. When it is hotter, the pump is already flat out and
+    there is nothing more to give.
+
+    In shade the whole coolant-to-air resistance is ``R_SHELL_K_PER_W``. In
+    sun the shell balance gives the shell's temperature at the worst
+    quarter-hour, and the pump acts on the resistance inside the exchanger."""
+    if not sun:
+        return _throttle(ambient_c, shell_watts * R_SHELL_K_PER_W)
+    t_shell = sunlit_shell(shell_watts, ambient_c, paint, orientation, wind)[0]
+    return _throttle(t_shell, shell_watts * R_IN_K_PER_W)
 
 
-def silicon_c(budget: dict[str, int], ambient_c: float, sun: bool) -> float:
+def silicon_c(budget: dict[str, int], ambient_c: float, sun: bool,
+              paint: str = DEFAULT_PAINT, orientation: str = DEFAULT_ORIENTATION,
+              wind: str = DEFAULT_WIND) -> float:
     """SoC temperature with the pump running: coolant plus the plate's rise."""
     _, shell, _, _ = heat_ledger(budget, pump_on=True)
-    coolant, _ = loop_point(shell, ambient_c, sun)
+    coolant, _ = loop_point(shell, ambient_c, sun, paint, orientation, wind)
     return round(coolant + budget.get("soc", 0) * R_PLATE_K_PER_W, 1)
 
 
-def max_ambient_c(budget: dict[str, int], sun: bool) -> float:
-    """The hottest outside air at which ``budget`` stays within the limit."""
+def max_ambient_c(budget: dict[str, int], sun: bool,
+                  paint: str = DEFAULT_PAINT,
+                  orientation: str = DEFAULT_ORIENTATION,
+                  wind: str = DEFAULT_WIND) -> float:
+    """The hottest outside air at which ``budget`` stays within the limit. In
+    sun it is the hottest design-day maximum whose worst quarter-hour does."""
     _, shell, _, _ = heat_ledger(budget, pump_on=True)
-    return round(
-        SILICON_LIMIT_C
-        - budget.get("soc", 0) * R_PLATE_K_PER_W
-        - shell * R_SHELL_K_PER_W
-        - (SOLAR_RISE_C if sun else 0.0),
-        1,
-    )
+    soc = budget.get("soc", 0)
+    if not sun:
+        return round(SILICON_LIMIT_C - soc * R_PLATE_K_PER_W
+                     - shell * R_SHELL_K_PER_W, 1)
+    low, high = -40.0, 120.0
+    for _ in range(20):
+        mid = (low + high) / 2
+        day = _day(wind, t_max_c=mid)
+        peak = design_day_peak(shell, soc, R_PLATE_K_PER_W, day,
+                               _shell_for(paint, orientation))
+        if peak.silicon_c > SILICON_LIMIT_C:
+            high = mid
+        else:
+            low = mid
+    return round((low + high) / 2, 1)
 
 
 def preheat_seconds(budget: dict[str, int], start_c: float) -> int:
@@ -143,6 +194,54 @@ _LOAD = {"idrac": 10, "power-conv": 42, "soc": 240, "memory": 30,
          "fronthaul": 45, "storage": 8, "pump": 10}
 _HOT = {"idrac": 10, "power-conv": 42, "soc": 240, "memory": 30,
         "fronthaul": 45, "storage": 8, "pump": 15}
+
+# --- The shell in sun and wind --------------------------------------------
+#: The effective finned area, m², calibrated once from the constants above.
+A_CONV_M2 = calibrate_a_conv(
+    R_SHELL_K_PER_W, sum(_HOT.values()), REF_AIR_C, REF_WIND_MS,
+    Shell(pole_mounted_faces(DEFAULT_ORIENTATION), PAINTS[DEFAULT_PAINT],
+          r_in_k_per_w=R_IN_K_PER_W),
+)
+
+
+def _shell_for(paint: str, orientation: str) -> Shell:
+    return Shell(pole_mounted_faces(orientation), PAINTS[paint],
+                 a_conv_m2=A_CONV_M2, r_in_k_per_w=R_IN_K_PER_W)
+
+
+def _day(wind: str, t_max_c: float = RATED_MAX_C) -> DesignDay:
+    return DesignDay(t_max_c=t_max_c, wind_ms=WINDS_MS[wind])
+
+
+def hot_peak(paint: str = DEFAULT_PAINT, orientation: str = DEFAULT_ORIENTATION,
+             wind: str = DEFAULT_WIND) -> Peak:
+    """The worst quarter-hour of the 46 °C design day at full load."""
+    return design_day_peak(sum(_HOT.values()), _HOT["soc"], R_PLATE_K_PER_W,
+                           _day(wind), _shell_for(paint, orientation))
+
+
+def sunlit_shell(q_w: float, ambient_c: float, paint: str, orientation: str,
+                 wind: str) -> tuple[float, float]:
+    """(shell °C, absorbed sunlight W) at the design day's worst quarter-hour,
+    with the air there at ``ambient_c``."""
+    day, shell = _day(wind), _shell_for(paint, orientation)
+    q_sun = absorbed_sun_w(day, shell, hot_peak(paint, orientation, wind).solar_hour)
+    return shell_temperature(q_w + q_sun, ambient_c, day, shell), q_sun
+
+
+def sink_c(q_w: float, ambient_c: float, sun: bool, paint: str = DEFAULT_PAINT,
+           orientation: str = DEFAULT_ORIENTATION, wind: str = DEFAULT_WIND) -> float:
+    """What the loop rejects to, °C (DCI-236): the air, plus what the sun adds.
+
+    The sun's rise is the shell's temperature less what the same shell would
+    reach with the same load, air and wind and no sunlight on it. In shade it
+    is zero and the sink is the air."""
+    if not sun:
+        return round(ambient_c, 1)
+    sunlit, _ = sunlit_shell(q_w, ambient_c, paint, orientation, wind)
+    unlit = shell_temperature(q_w, ambient_c, _day(wind), _shell_for(paint, orientation))
+    return round(ambient_c + sunlit - unlit, 1)
+
 
 #: The loop, lit whenever the pump runs: plate, pump, exchanger, the air.
 LOOP = ["coldplate", "pump", "exchanger", "outside-air"]
@@ -166,15 +265,26 @@ def _state(
     soak_c: float | None = None,
     sectors: int = 0,
     cost: int = 1,
+    paint: str = DEFAULT_PAINT,
+    orientation: str = DEFAULT_ORIENTATION,
+    wind: str = DEFAULT_WIND,
 ) -> PowerOnState:
     inside, shell, warming, vented = heat_ledger(budget, pump_on)
+    weather: dict = {}
+    if pump_on and sun:
+        t_shell, q_sun = sunlit_shell(shell, ambient, paint, orientation, wind)
+        weather = dict(sun_watts=round(q_sun), sky_c=round(sky_temperature_c(ambient), 1),
+                       shell_c=round(t_shell, 1), wind_ms=WINDS_MS[wind],
+                       paint=paint, orientation=orientation)
     if pump_on:
-        coolant, pump_pct = loop_point(shell, ambient, sun)
-        silicon = silicon_c(budget, ambient, sun)
+        coolant, pump_pct = loop_point(shell, ambient, sun, paint, orientation, wind)
+        silicon = silicon_c(budget, ambient, sun, paint, orientation, wind)
+        sink = sink_c(shell, ambient, sun, paint, orientation, wind)
     else:
         # Pump off: board, plate and coolant are one lump at the soak value.
-        coolant = silicon = ambient if soak_c is None else soak_c
+        sink = coolant = silicon = ambient if soak_c is None else soak_c
         pump_pct = 0
+    headroom = round(SILICON_LIMIT_C - silicon, 1)
     return PowerOnState(
         step=step,
         phase=phase,
@@ -190,12 +300,61 @@ def _state(
         outside_air_through_enclosure_cfm=airflow_cfm(vented),
         heater_watts=budget.get("heater", 0),
         pump_percent=pump_pct,
+        sink_c=sink,
         coolant_c=coolant,
         silicon_c=silicon,
-        headroom_c=round(SILICON_LIMIT_C - silicon, 1),
+        limit_c=SILICON_LIMIT_C,
+        headroom_c=headroom,
+        pump_stop_seconds=bracket(headroom, inside, R_PLATE_K_PER_W,
+                                  WARMED_MASS_J_PER_K) if pump_on else None,
         sectors_on_air=sectors,
         elapsed_seconds=elapsed,
         cycle_cost=cost,
+        **weather,
+    )
+
+
+def weather_replay(paint: str = DEFAULT_PAINT,
+                   orientation: str = DEFAULT_ORIENTATION,
+                   wind: str = DEFAULT_WIND) -> WeatherResponse:
+    """The hot step again with the installer's three levers moved, the day
+    behind it, and what the wind and the sun each cost."""
+    peak = hot_peak(paint, orientation, wind)
+    state = _state(
+        step=6, phase="hotday", label="The hottest rated afternoon, replayed",
+        description="", active=list(simulate()[6].active_regions), budget=_HOT,
+        ambient=round(peak.air_c, 1), sun=True,
+        elapsed=_PREHEAT_END + 600 + 200 * 86_400, sectors=MAX_SECTORS, cost=6,
+        paint=paint, orientation=orientation, wind=wind,
+    )
+    q, soc = sum(_HOT.values()), _HOT["soc"]
+    shell = _shell_for(paint, orientation)
+    day = design_day(q, soc, R_PLATE_K_PER_W, _day(wind), shell)
+    winds = []
+    for wind_id, ms in WINDS_MS.items():
+        sunlit = hot_peak(paint, orientation, wind_id)
+        shaded = design_day_peak(q, soc, R_PLATE_K_PER_W, _day(wind_id), shell,
+                                 sun=False)
+        winds.append(WeatherWind(
+            wind=wind_id, wind_ms=ms,
+            silicon_c=round(sunlit.silicon_c, 1),
+            shade_silicon_c=round(shaded.silicon_c, 1),
+            sun_cost_k=round(sunlit.silicon_c - shaded.silicon_c, 1),
+            hottest_day_c=max_ambient_c(_HOT, True, paint, orientation, wind_id),
+        ))
+    still = next(w for w in winds if w.wind == "calm")
+    breeze = next(w for w in winds if w.wind == "breeze")
+    return WeatherResponse(
+        paint=paint, absorptance=PAINTS[paint], orientation=orientation,
+        wind=wind, wind_ms=WINDS_MS[wind], state=state,
+        peak_solar_hour=peak.solar_hour, rated_max_c=RATED_MAX_C,
+        limit_c=SILICON_LIMIT_C,
+        hottest_day_c=next(w.hottest_day_c for w in winds if w.wind == wind),
+        calm_cost_k=round(still.shade_silicon_c - breeze.shade_silicon_c, 1),
+        winds=winds,
+        day=[WeatherHour(solar_hour=p.solar_hour, air_c=round(p.air_c, 1),
+                         sun_w=round(p.sun_w), silicon_c=round(p.silicon_c, 1))
+             for p in day],
     )
 
 
@@ -348,7 +507,9 @@ def simulate() -> list[PowerOnState]:
                     "harder now helps, by keeping the heater's warmth in. "
                     "A trade report says the XR9700 has a heater module; "
                     "the timing and the wattage here are our own "
-                    "illustration."
+                    "illustration. The time is also the best case, with "
+                    "no warmth escaping into the cold case; the cold-start "
+                    "panel below shows what a leak does to it."
                 ),
                 plain=(
                     "The heater module switches on and the board warms "
@@ -358,7 +519,9 @@ def simulate() -> list[PowerOnState]:
                     "undo the heater's work. With the coolant still, the "
                     "sealed enclosure keeps the warmth in. A heater "
                     "module is reported for the XR9700; its wattage, the "
-                    "threshold and the timing here are illustrative."
+                    "threshold and the timing here are illustrative. The "
+                    "time is the lossless floor; the cold-start panel adds a "
+                    "leak to the shell."
                 ),
                 standard=(
                     "The heater module switches on. The Mobile Network "
@@ -376,18 +539,23 @@ def simulate() -> list[PowerOnState]:
                     "So the ledger still reads zero at the exchanger and "
                     "books every watt as warming. The seal that makes a "
                     "hot day hard makes this step easier: there is no "
-                    "draught through the box to steal the heat."
+                    "draught through the box to steal the heat. The eighteen "
+                    "minutes is the lossless floor: it ignores what leaks "
+                    "from the warmed parts to the frozen shell, which the "
+                    "cold-start panel below the trace adds."
                 ),
                 technical=(
                     "Heater on (~120 W, illustrative), pump off. Lumped "
                     "mass (3.6 kJ/K, illustrative) from -40 to 0 °C: t = "
                     "C·ΔT/P ≈ 18 min. shellWatts == 0, warmingWatts == "
                     "insideWatts. Heater module reported (The Mobile "
-                    "Network); sequence and values modeled."
+                    "Network); sequence and values modeled. Lossless floor; "
+                    "see the cold-start panel for a leak to the shell."
                 ),
                 expert=(
                     "Preheat: ~120 W into 3.6 kJ/K, -40 to 0 °C in ~18 "
-                    "min. Pump off, nothing to the shell. Modeled."
+                    "min. Pump off, nothing to the shell. Modeled; lossless "
+                    "floor (cold-start panel adds G)."
                 ),
             ),
             active=["cable-seals", "power-conv", "idrac", "heater", "coldplate"],
@@ -629,31 +797,31 @@ def simulate() -> list[PowerOnState]:
                     "price. A computer in a data centre gives its heat to "
                     "air or water that somebody keeps cool. This one can "
                     "only give its heat to the air around the pole, and "
-                    "heat only flows from hot things to cooler things. "
-                    "So for the heat to leave, the liquid has to be "
-                    "hotter than the hot air, and the chip has to be "
-                    "hotter than the liquid. The pump is now running "
-                    "flat out and has nothing more to give. Look at the "
-                    "margin counter: the chip is only a couple of degrees "
-                    "below its limit. It is still working, all 15 sectors "
-                    "are still on air, and still no outside air has "
-                    "entered the box. But there is no spare, and that is "
-                    "the honest cost of the seal. The temperatures "
-                    "inside are our model; the 46 °C rating is Dell's."
+                    "to the sky, and heat only flows from hot things to "
+                    "cooler things. So for the heat to leave, the case "
+                    "has to be hotter than the air, the liquid hotter "
+                    "than the case, and the chip hotter than the liquid. "
+                    "Sunshine warms the case a little more on top. The "
+                    "pump is now running flat out and has nothing more to "
+                    "give. Look at the margin counter: the chip is about "
+                    "7 degrees below its limit. That figure is for a grey "
+                    "box in a light breeze. In still air the same box "
+                    "would go over the limit, which you can try with the "
+                    "weather sliders. It is all an estimate by our model; "
+                    "the 46 °C rating is Dell's."
                 ),
                 plain=(
                     "The trace skips to the top of Dell's rated range: "
-                    "46 °C with the sun on the shell. Ambient air is the "
-                    "only heat sink, and heat only flows downhill, so "
-                    "the coolant must run hotter than the air and the "
-                    "silicon hotter than the coolant. The pump is at "
-                    "100%, the coolant is in the mid 70s, and the "
-                    "processor is about 2 °C under the model's limit. "
-                    "Everything still works and the seal still holds, "
-                    "but the margin is nearly gone, and past this point "
-                    "the only lever left would be shedding load. The "
-                    "internal temperatures are illustrative; the 46 °C "
-                    "figure is Dell's."
+                    "46 °C with the sun on the shell. Ambient air and the "
+                    "sky are the only places the heat can go, so the "
+                    "shell must run hotter than the air, the coolant "
+                    "hotter than the shell and the silicon hotter than "
+                    "the coolant. The pump is at 100%, the coolant is in "
+                    "the high 60s, and the processor is about 7 °C under "
+                    "the model's limit for a mid-gray box in a light "
+                    "breeze. Take the breeze away and the same box is "
+                    "over the limit. These are clear-sky estimates; the "
+                    "46 °C figure is Dell's."
                 ),
                 standard=(
                     "The trace skips to the top of the rated range: 46 "
@@ -662,39 +830,40 @@ def simulate() -> list[PowerOnState]:
                     "longest stage in the trace and the honest cost of "
                     "the idea. A data hall hands a server air or water "
                     "at a temperature somebody chose. A sealed box on a "
-                    "pole has only the weather, and heat flows only "
-                    "toward something cooler, so the stack of "
-                    "temperatures has to stand on top of the day: 46 °C "
-                    "of air, an illustrative 8 °C for the sun, about 20 "
-                    "°C across the exchanger to the coolant, about 19 °C "
-                    "across the cold plate to the silicon. That puts the "
-                    "processor near 93 °C against a modeled 95 °C limit. "
-                    "The pump is at 100% and has nothing more to give. "
-                    "All 15 sectors are still on air, the ledger still "
-                    "closes, and no outside air has entered the "
-                    "enclosure; what has run out is margin. The model's "
-                    "own ceiling for this load works out at about 48 °C, "
-                    "close to Dell's rating because its resistances were "
-                    "chosen to land there, not because Dell published "
-                    "them. Past the ceiling, the only lever a sealed box "
-                    "has is to shed load; that is the twin's reading, "
-                    "and Dell has not described its behaviour above 46 "
-                    "°C."
+                    "pole has only the weather, so the stack of "
+                    "temperatures has to stand on top of the day. The "
+                    "model balances the shell: sunlight it absorbs and "
+                    "heat from the coolant in, wind-driven convection and "
+                    "radiation to the sky out. For a mid-gray box with "
+                    "its broad faces east and west, in a 1 m/s breeze, on "
+                    "a clear summer design day, the shell sits near 65 "
+                    "°C, the coolant near 69 °C and the processor near 88 "
+                    "°C against a modeled 95 °C limit. The pump is at "
+                    "100% and has nothing more to give. All 15 sectors "
+                    "are still on air, the ledger still closes, and no "
+                    "outside air has entered the enclosure. About 3 °C of "
+                    "that temperature is the sun. Losing the breeze would "
+                    "cost about 8 °C, more than any paint's sunlight, and "
+                    "would put this box over the limit. Paint, "
+                    "orientation and wind are the installer's levers. "
+                    "These are clear-sky estimates from textbook "
+                    "formulas; the 46 °C rating is Dell's, and its "
+                    "behaviour above that is unpublished."
                 ),
                 technical=(
-                    "Max dwell. 46 °C ambient + 8 K solar (illustrative), "
-                    "~390 W: coolant ≈ 73.5 °C (R_shell 0.05 K/W), "
-                    "silicon ≈ 92.7 °C (R_plate 0.08 K/W on 240 W) vs a "
-                    "95 °C modeled limit; pump 100%. max_ambient_c() for "
-                    "this load ≈ 48 °C, calibrated to sit near Dell's "
-                    "rating. Ledger closed, zero outside air through the "
-                    "enclosure, 15 sectors up. Behaviour above rating "
-                    "unpublished."
+                    "Max dwell. 46 °C ambient, clear-sky design day, "
+                    "~390 W plus ~80 W absorbed sun (α 0.5, E-W, 1 m/s): "
+                    "shell ≈ 64.8 °C, coolant ≈ 68.7 °C (R_in 0.01 K/W), "
+                    "silicon ≈ 87.9 °C (R_plate 0.08 K/W on 240 W) vs a "
+                    "95 °C modeled limit; pump 100%. Hottest design-day "
+                    "maximum for this box ≈ 53 °C; in still air ≈ 43 °C, "
+                    "below the rating. Ledger closed, zero outside air "
+                    "through the enclosure, 15 sectors up. Illustrative."
                 ),
                 expert=(
-                    "46 °C + sun, ~390 W, pump 100%. Silicon ~93 °C, "
-                    "~2 °C headroom. Ledger closed, seal intact. Model "
-                    "ceiling ~48 °C."
+                    "46 °C + sun (α 0.5, E-W, 1 m/s): silicon ~88 °C, ~7 "
+                    "°C headroom, pump 100%. Still air: over the limit. "
+                    "Clear-sky estimate."
                 ),
             ),
             active=["enclosure", "cable-seals", "power-conv", "idrac", "soc",
@@ -716,8 +885,8 @@ def simulate() -> list[PowerOnState]:
                     "cooled to 30 °C. Nothing inside the box has changed: "
                     "the same work, the same 15 sectors, the same power, "
                     "the pump still running at full speed. But the chip "
-                    "is now more than 25 degrees below its limit instead "
-                    "of 2. That tells you what was squeezing it this "
+                    "is now about 26 degrees below its limit instead "
+                    "of 7. That tells you what was squeezing it this "
                     "afternoon. It was not the workload. It was the "
                     "weather. A sealed computer is tied to the day "
                     "outside in a way an indoor one never is. In "

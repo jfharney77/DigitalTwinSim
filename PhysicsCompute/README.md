@@ -62,9 +62,14 @@ the same sentence ("breathes 34.4 °C air, 1.6 °C below the throttle line").
 The XE9680 and the rack have no region per GPU position and draw as before.
 
 The engine sends two fields per position for this, on all three products:
-`seat_inlet_c` (room inlet plus preheat on the air servers, local coolant
-temperature on the rack) and `seat_headroom_c` (`gpu_throttle_c` minus the
-die temperature, negative above the line). No physics changed.
+`seat_inlet_c` (room inlet plus preheat on the air servers, the supply water
+temperature at every tray on the rack, whose trays are fed in parallel) and
+`seat_headroom_c` (`gpu_throttle_c` minus the die temperature, negative above
+the line). Adding the fields changed no physics. The rack's parallel coolant
+path is described in [`MODEL.md`](MODEL.md) section 2.8; that the trays are
+fed in parallel is an assumption from the manifold pair. The one page read
+about the manifold (summarised, and silent on parallel or series) is
+https://developer.nvidia.com/blog/nvidia-contributes-nvidia-gb200-nvl72-designs-to-open-compute-project .
 
 Both constants behind the picture are estimates, not Dell figures: 1.1 °C of
 preheat per slot (`positional_preheat_c`) and the 90 °C threshold

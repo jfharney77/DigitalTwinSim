@@ -1,0 +1,144 @@
+{
+ "about": "GET /api/path answers, kept equal to the backend by backend/tests/test_pcie.py.",
+ "default": {
+  "hops": [
+   {
+    "id": "gpu-a",
+    "label": "Server A: GPU link, Gen5 x16",
+    "gbps": 504.1,
+    "limiting": true,
+    "role": "GPU link",
+    "link": "Gen5 x16"
+   },
+   {
+    "id": "adapter-a",
+    "label": "Server A: adapter link, Gen6 x16 (one link)",
+    "gbps": 944.0,
+    "limiting": false,
+    "role": "Adapter link",
+    "link": "Gen6 x16"
+   },
+   {
+    "id": "port",
+    "label": "Network port and cable",
+    "gbps": 800.0,
+    "limiting": false,
+    "role": "Port and cable",
+    "link": "800 Gb/s"
+   },
+   {
+    "id": "adapter-b",
+    "label": "Server B: adapter link, Gen6 x16 (one link)",
+    "gbps": 944.0,
+    "limiting": false,
+    "role": "Adapter link",
+    "link": "Gen6 x16"
+   },
+   {
+    "id": "gpu-b",
+    "label": "Server B: GPU link, Gen5 x16",
+    "gbps": 504.1,
+    "limiting": true,
+    "role": "GPU link",
+    "link": "Gen5 x16"
+   }
+  ],
+  "pathGbps": 504.1,
+  "transferMs": 1016,
+  "lineRateUsedPercent": 63
+ },
+ "allGen6": {
+  "hops": [
+   {
+    "id": "gpu-a",
+    "label": "Server A: GPU link, Gen6 x16",
+    "gbps": 944.0,
+    "limiting": false,
+    "role": "GPU link",
+    "link": "Gen6 x16"
+   },
+   {
+    "id": "adapter-a",
+    "label": "Server A: adapter link, Gen6 x16 (one link)",
+    "gbps": 944.0,
+    "limiting": false,
+    "role": "Adapter link",
+    "link": "Gen6 x16"
+   },
+   {
+    "id": "port",
+    "label": "Network port and cable",
+    "gbps": 800.0,
+    "limiting": true,
+    "role": "Port and cable",
+    "link": "800 Gb/s"
+   },
+   {
+    "id": "adapter-b",
+    "label": "Server B: adapter link, Gen6 x16 (one link)",
+    "gbps": 944.0,
+    "limiting": false,
+    "role": "Adapter link",
+    "link": "Gen6 x16"
+   },
+   {
+    "id": "gpu-b",
+    "label": "Server B: GPU link, Gen6 x16",
+    "gbps": 944.0,
+    "limiting": false,
+    "role": "GPU link",
+    "link": "Gen6 x16"
+   }
+  ],
+  "pathGbps": 800.0,
+  "transferMs": 640,
+  "lineRateUsedPercent": 100
+ },
+ "gen4": {
+  "hops": [
+   {
+    "id": "gpu-a",
+    "label": "Server A: GPU link, Gen6 x16",
+    "gbps": 944.0,
+    "limiting": false,
+    "role": "GPU link",
+    "link": "Gen6 x16"
+   },
+   {
+    "id": "adapter-a",
+    "label": "Server A: adapter link, Gen4 x16 (one link)",
+    "gbps": 252.1,
+    "limiting": true,
+    "role": "Adapter link",
+    "link": "Gen4 x16"
+   },
+   {
+    "id": "port",
+    "label": "Network port and cable",
+    "gbps": 800.0,
+    "limiting": false,
+    "role": "Port and cable",
+    "link": "800 Gb/s"
+   },
+   {
+    "id": "adapter-b",
+    "label": "Server B: adapter link, Gen6 x16 (one link)",
+    "gbps": 944.0,
+    "limiting": false,
+    "role": "Adapter link",
+    "link": "Gen6 x16"
+   },
+   {
+    "id": "gpu-b",
+    "label": "Server B: GPU link, Gen6 x16",
+    "gbps": 944.0,
+    "limiting": false,
+    "role": "GPU link",
+    "link": "Gen6 x16"
+   }
+  ],
+  "pathGbps": 252.1,
+  "transferMs": 2031,
+  "lineRateUsedPercent": 32
+ }
+}

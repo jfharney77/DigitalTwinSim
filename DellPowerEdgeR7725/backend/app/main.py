@@ -4,14 +4,18 @@ engine — no state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, MEMORY_INTRO, MEMORY_INTRO_TITLE
+from .bandwidth import BANDWIDTH_CURVE
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, ServerAnatomy, MemoryResponse, UseCase
+from .models import CatalogCategory, ServerAnatomy, MemoryResponse, ScenarioInfo, UseCase
+from .thermal import AMBIENTS, DEFAULT_SCENARIO, SCENARIOS, simulate_thermal, thermal_summary
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -28,16 +32,31 @@ def get_anatomy(level: int = Level) -> ServerAnatomy:
 
 
 @app.get("/api/memory", response_model=MemoryResponse)
-def get_memory(level: int = Level) -> MemoryResponse:
+def get_memory(level: int = Level, scenario: str = DEFAULT_SCENARIO) -> MemoryResponse:
+    """The memory trace. ``?scenario=drives-heat-the-processors-25c`` (or
+    ``-35c``) adds a ``thermal`` block to each powered step (DCI-178)."""
+    if scenario != DEFAULT_SCENARIO and scenario not in AMBIENTS:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
+    ambient = AMBIENTS.get(scenario)
     return leveled(
         MemoryResponse(
-            trace=simulate(),
+            trace=simulate() if ambient is None else simulate_thermal(ambient),
             viz=VIZ,
             intro_title=MEMORY_INTRO_TITLE,
             intro=MEMORY_INTRO,
+            bandwidth_curve=BANDWIDTH_CURVE,
+            thermal_summary=None if ambient is None else thermal_summary(ambient),
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

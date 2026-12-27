@@ -57,4 +57,11 @@ MEDIA: dict[str, ProductMedia] = {
         shape="laptop",
         credit="Repo-drawn silhouette (physics suite V1)",
     ),
+    "pro": ProductMedia(
+        name="Dell Pro 24 All-in-One",
+        tagline="A desktop processor, a panel and one supply in one shell.",
+        kind="illustration",
+        shape="aio",
+        credit="Repo-drawn silhouette",
+    ),
 }

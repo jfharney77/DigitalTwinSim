@@ -337,3 +337,206 @@ export interface SwingResponse {
   provenance: { basis: "nvidia" | "twin" | "illustrative"; title: string; text: string }[];
   limits: string[];
 }
+
+// --- A short on the DC bus (TI-044) ----------------------------------------
+export interface FaultSample {
+  t: number;
+  currentAmps: number;
+  stiffBusAmps: number;
+  busVolts: number;
+  rowVolts: number;
+}
+
+export interface FaultDevice {
+  id: string;
+  label: string;
+  tripSeconds: number;
+  peakAmps: number;
+  ampsAtTrip: number;
+  letThrough: number;
+  busVolts: number;
+  rowVolts: number;
+  estimate: boolean;
+  note: string;
+}
+
+export interface FaultRowDevice {
+  id: string;
+  label: string;
+  tripSeconds: number;
+}
+
+export interface FaultSelectivity {
+  device: string;
+  row: string;
+  selective: boolean;
+}
+
+export interface FaultOutcome {
+  device: string;
+  row: string;
+  rideMs: number;
+  clearSeconds: number;
+  clearedBy: "branch" | "row";
+  selective: boolean;
+  peakAmps: number;
+  letThrough: number;
+  busVolts: number;
+  rowVolts: number;
+  belowMinimumMs: number;
+  racksDown: number;
+  summary: string;
+}
+
+export interface FaultConstant {
+  label: string;
+  value: number;
+  unit: string;
+  estimate: boolean;
+  source: string;
+}
+
+export interface FaultProvenance {
+  basis: "nvidia" | "computed" | "illustrative";
+  title: string;
+  text: string;
+}
+
+export interface FaultResponse {
+  device: string;
+  row: string;
+  rideMs: number;
+  inductanceUh: number;
+  inductanceChoicesUh: number[];
+  rideChoicesMs: number[];
+  busVolts: number;
+  minVolts: number;
+  slopeAmpsPerUs: number;
+  cfSlopeAmpsPerUs: number;
+  cfBusVolts: number;
+  prospectiveAmps: number;
+  peakAmps: number;
+  peakSeconds: number;
+  busEmptySeconds: number;
+  storedJoules: number;
+  neighbourRacks: number;
+  samples: FaultSample[];
+  devices: FaultDevice[];
+  rowDevices: FaultRowDevice[];
+  selectivity: FaultSelectivity[];
+  outcomes: FaultOutcome[];
+  selected: FaultOutcome;
+  constants: FaultConstant[];
+  introTitle: string;
+  intro: string;
+  captionCurrent: string;
+  captionVoltage: string;
+  selectivityNote: string;
+  provenance: FaultProvenance[];
+  limits: string[];
+}
+
+// The breaker's race (DCI-258, GET /api/faultrace).
+export interface RaceSample {
+  t: number;
+  amps: number;
+  capVolts: number;
+}
+
+export interface RaceOpening {
+  delayUs: number;
+  tripUs: number;
+  openUs: number;
+  openAmps: number;
+  linearAmps: number;
+  inductorJoules: number;
+  capReleasedJoules: number;
+  resistorJoules: number;
+  capVolts: number;
+  letThrough: number;
+}
+
+export interface RaceSlow {
+  openMs: number;
+  peakAmps: number;
+  capLetThrough: number;
+  rectifierLetThrough: number;
+  energyJoules: number;
+}
+
+export interface RaceCell {
+  capMf: number;
+  loopUh: number;
+  regime: "underdamped" | "critical" | "overdamped";
+  slopeAmpsPerUs: number;
+  zOhms: number;
+  damping: number;
+  peakAmps: number;
+  peakUs: number;
+  storedJoules: number;
+  samples: RaceSample[];
+  sscb: RaceOpening[];
+  mccb: RaceSlow;
+}
+
+export interface RaceSpread {
+  loopUh: number;
+  delayUs: number;
+  leastAmps: number;
+  mostAmps: number;
+  spreadPercent: number;
+  leastPeakAmps: number;
+  mostPeakAmps: number;
+}
+
+export interface RaceInput {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  tag: "source" | "derived" | "estimate";
+  note: string;
+}
+
+export interface BreakerRaceResponse {
+  title: string;
+  intro: string;
+  busVolts: number;
+  ratedAmps: number;
+  tripAmps: number;
+  capChoicesMf: number[];
+  loopChoicesUh: number[];
+  delayChoicesUs: number[];
+  defaultCapMf: number;
+  defaultLoopUh: number;
+  defaultDelayUs: number;
+  mccbOpenMs: number;
+  cells: RaceCell[];
+  spreads: RaceSpread[];
+  lowVoltage: {
+    volts: number;
+    ratedAmps: number;
+    tripAmps: number;
+    peakAmps: number;
+    peakUs: number;
+    storedJoules: number;
+    peakShareOfRated: number;
+    energyShare: number;
+    reachesTrip: boolean;
+  };
+  lowVoltageNote: string;
+  pageCircuit: {
+    capMf: number;
+    loopUh: number;
+    ohms: number;
+    peakAmps: number;
+    peakUs: number;
+    opening: RaceOpening;
+  };
+  pageCircuitNote: string;
+  inputs: RaceInput[];
+  caption: string;
+  lesson: string;
+  provenance: FaultProvenance[];
+  limits: string[];
+}

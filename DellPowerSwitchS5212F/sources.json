@@ -1,0 +1,64 @@
+[
+ {
+  "url": "https://www.dell.com/en-ie/shop/cty/sf/networking-data-center-switches",
+  "label": "Dell — data-centre switches comparison page, Ireland store (read 2026-12-10): 12 x 25 GbE SFP28 + 3 x 100 GbE QSFP28, Trident3-X5, 1.08 Tbps, \"440 Bpps\", 32 MB, 906 ns",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "12 x 25 GbE SFP28 and 3 x 100 GbE QSFP28",
+   "Broadcom Trident3-X5",
+   "switch capacity 1.08 Tbps",
+   "forwarding capacity printed as 440 Bpps",
+   "32 MB buffer",
+   "906 ns latency"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/networking-s5212f-on",
+  "label": "Dell — PowerSwitch S5212F-ON product page (read 2026-12-10): 1RU half-width fixed ports, 880 Mpps, 100-240 VAC, 0-45 °C, 5-90% RH, Open Networking",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "1RU, half-width fixed ports",
+   "880 Mpps",
+   "100-240 VAC 50/60 Hz",
+   "0 to 45 °C operating",
+   "5 to 90% RH non-condensing",
+   "Open Networking",
+   "no price listed (Contact Sales)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/povw/networking-s-series-25-100gbe",
+  "label": "Dell — PowerSwitch S Series 25/100GbE overview (read 2026-12-10): S5212F-ON 1RU half-width, 880 Mpps",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "S5212F-ON 1RU half-width fixed ports",
+   "880 Mpps"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-in/products/networking/technical-support/dell_emc_networking-s5200_on_spec_sheet.pdf",
+  "label": "Dell — PowerSwitch S5200-ON series spec sheet (refused 403 on 2026-12-10; its watts, fixed PSU and fans, airflow and tandem tray are quoted from DCI-142 and labelled unverified)",
+  "publisher": "Dell Technologies (delltechnologies.com)",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

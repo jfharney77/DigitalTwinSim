@@ -8,6 +8,7 @@ export function PowerOnControls({
   onPause,
   onStep,
   onReset,
+  note,
 }: {
   speed: number;
   running: boolean;
@@ -18,6 +19,7 @@ export function PowerOnControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  note?: string; // replaces the power-on note on a repair trace
 }) {
   return (
     <div className="an-panel">
@@ -50,10 +52,14 @@ export function PowerOnControls({
         {phaseLabel}
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        The power-on sequence is a fixed trace computed by the backend; Run
-        only plays it back. Step walks one event at a time — longer
-        real-world stages (training 32 slots of DDR5 memory) stay on
-        screen longer.
+        {note ?? (
+          <>
+            The power-on sequence is a fixed trace computed by the backend; Run
+            only plays it back. Step walks one event at a time — longer
+            real-world stages (training 32 slots of DDR5 memory) stay on
+            screen longer.
+          </>
+        )}
       </div>
     </div>
   );

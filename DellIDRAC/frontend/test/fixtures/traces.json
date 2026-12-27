@@ -1,0 +1,389 @@
+{
+ "about": "Read from the engine by backend/tests/test_boot_ribbon_fixture.py, which fails when this file and the engine disagree.",
+ "kinds": {
+  "sb-espi": "sideband",
+  "sb-i2c": "sideband",
+  "sb-ncsi": "sideband",
+  "dram": "memory",
+  "soc": "soc",
+  "flash": "memory",
+  "rot": "security",
+  "monitor": "sensor",
+  "pwr": "power",
+  "nic": "network",
+  "kvm": "io",
+  "vmedia": "io",
+  "direct": "io"
+ },
+ "bringUp": [
+  {
+   "step": 0,
+   "phase": "off",
+   "label": "No AC",
+   "activeRegions": [],
+   "powerWatts": 0,
+   "elapsedSeconds": 0
+  },
+  {
+   "step": 1,
+   "phase": "standby",
+   "label": "Standby rail energizes the BMC domain",
+   "activeRegions": [
+    "pwr"
+   ],
+   "powerWatts": 4,
+   "elapsedSeconds": 1
+  },
+  {
+   "step": 2,
+   "phase": "reset",
+   "label": "SoC out of reset · boot ROM",
+   "activeRegions": [
+    "pwr",
+    "soc"
+   ],
+   "powerWatts": 5,
+   "elapsedSeconds": 3
+  },
+  {
+   "step": 3,
+   "phase": "reset",
+   "label": "Root of Trust verifies firmware",
+   "activeRegions": [
+    "soc",
+    "rot",
+    "flash"
+   ],
+   "powerWatts": 5,
+   "elapsedSeconds": 6
+  },
+  {
+   "step": 4,
+   "phase": "bootldr",
+   "label": "Bootloader · DRAM init",
+   "activeRegions": [
+    "soc",
+    "flash",
+    "dram"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 10
+  },
+  {
+   "step": 5,
+   "phase": "kernel",
+   "label": "Embedded Linux boots",
+   "activeRegions": [
+    "soc",
+    "dram",
+    "flash"
+   ],
+   "powerWatts": 7,
+   "elapsedSeconds": 18
+  },
+  {
+   "step": 6,
+   "phase": "kernel",
+   "label": "Sideband buses come up",
+   "activeRegions": [
+    "soc",
+    "sb-i2c",
+    "sb-espi",
+    "sb-ncsi"
+   ],
+   "powerWatts": 7,
+   "elapsedSeconds": 24
+  },
+  {
+   "step": 7,
+   "phase": "services",
+   "label": "Management services start",
+   "activeRegions": [
+    "soc",
+    "dram"
+   ],
+   "powerWatts": 8,
+   "elapsedSeconds": 30
+  },
+  {
+   "step": 8,
+   "phase": "services",
+   "label": "Lifecycle Controller initializes",
+   "activeRegions": [
+    "soc",
+    "flash",
+    "dram"
+   ],
+   "powerWatts": 8,
+   "elapsedSeconds": 55
+  },
+  {
+   "step": 9,
+   "phase": "services",
+   "label": "Management NIC gets its address",
+   "activeRegions": [
+    "soc",
+    "nic",
+    "sb-ncsi"
+   ],
+   "powerWatts": 7,
+   "elapsedSeconds": 62
+  },
+  {
+   "step": 10,
+   "phase": "services",
+   "label": "Remote-presence engine ready",
+   "activeRegions": [
+    "soc",
+    "kvm",
+    "vmedia",
+    "direct"
+   ],
+   "powerWatts": 7,
+   "elapsedSeconds": 68
+  },
+  {
+   "step": 11,
+   "phase": "services",
+   "label": "Monitoring & thermal engine online",
+   "activeRegions": [
+    "soc",
+    "monitor",
+    "sb-i2c",
+    "sb-espi"
+   ],
+   "powerWatts": 7,
+   "elapsedSeconds": 74
+  },
+  {
+   "step": 12,
+   "phase": "ready",
+   "label": "iDRAC ready · console live",
+   "activeRegions": [
+    "soc",
+    "nic",
+    "kvm",
+    "monitor"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 80
+  },
+  {
+   "step": 13,
+   "phase": "ready",
+   "label": "Out-of-band watch (steady state)",
+   "activeRegions": [
+    "soc",
+    "monitor",
+    "sb-i2c",
+    "sb-espi",
+    "nic"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 86
+  }
+ ],
+ "rollback": [
+  {
+   "step": 0,
+   "phase": "ready",
+   "label": "Steady state, host running",
+   "activeRegions": [
+    "soc",
+    "monitor",
+    "sb-i2c",
+    "sb-espi",
+    "nic"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 0,
+   "managementReachable": true
+  },
+  {
+   "step": 1,
+   "phase": "upload",
+   "label": "Administrator uploads the update package",
+   "activeRegions": [
+    "nic",
+    "soc",
+    "dram"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 20,
+   "managementReachable": true
+  },
+  {
+   "step": 2,
+   "phase": "verify",
+   "label": "Signature checked against the Root of Trust",
+   "activeRegions": [
+    "rot",
+    "soc",
+    "dram"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 35,
+   "managementReachable": true
+  },
+  {
+   "step": 3,
+   "phase": "stage",
+   "label": "Image written to the inactive partition",
+   "activeRegions": [
+    "flash",
+    "soc",
+    "dram"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 200,
+   "managementReachable": true
+  },
+  {
+   "step": 4,
+   "phase": "stage",
+   "label": "New image marked for the next boot",
+   "activeRegions": [
+    "flash",
+    "soc"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 205,
+   "managementReachable": true
+  },
+  {
+   "step": 5,
+   "phase": "reboot",
+   "label": "iDRAC restarts and management goes dark",
+   "activeRegions": [
+    "pwr"
+   ],
+   "powerWatts": 4,
+   "elapsedSeconds": 210,
+   "managementReachable": false
+  },
+  {
+   "step": 6,
+   "phase": "bootcheck",
+   "label": "Root of Trust verifies the new image",
+   "activeRegions": [
+    "rot",
+    "soc",
+    "flash"
+   ],
+   "powerWatts": 5,
+   "elapsedSeconds": 218,
+   "managementReachable": false
+  },
+  {
+   "step": 7,
+   "phase": "bootcheck",
+   "label": "New image fails its boot check",
+   "activeRegions": [
+    "rot",
+    "soc"
+   ],
+   "powerWatts": 5,
+   "elapsedSeconds": 228,
+   "managementReachable": false
+  },
+  {
+   "step": 8,
+   "phase": "rollback",
+   "label": "Bootloader falls back to the previous partition",
+   "activeRegions": [
+    "rot",
+    "soc",
+    "flash"
+   ],
+   "powerWatts": 5,
+   "elapsedSeconds": 236,
+   "managementReachable": false
+  },
+  {
+   "step": 9,
+   "phase": "rollback",
+   "label": "Previous firmware boots: kernel and services",
+   "activeRegions": [
+    "soc",
+    "dram",
+    "flash",
+    "sb-i2c",
+    "sb-espi",
+    "monitor"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 320,
+   "managementReachable": false
+  },
+  {
+   "step": 10,
+   "phase": "restored",
+   "label": "iDRAC returns on the old version",
+   "activeRegions": [
+    "soc",
+    "nic",
+    "kvm",
+    "monitor"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 330,
+   "managementReachable": true
+  },
+  {
+   "step": 11,
+   "phase": "restored",
+   "label": "What is left for the administrator",
+   "activeRegions": [
+    "soc",
+    "nic",
+    "monitor",
+    "sb-i2c",
+    "sb-espi"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 340,
+   "managementReachable": true
+  }
+ ],
+ "predictive": [
+  {
+   "step": 0,
+   "phase": "baseline",
+   "label": "Day 0: readings in the noise",
+   "activeRegions": [
+    "soc",
+    "monitor",
+    "sb-i2c"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 43200,
+   "day": 0
+  },
+  {
+   "step": 1,
+   "phase": "baseline",
+   "label": "Day 1: readings in the noise",
+   "activeRegions": [
+    "soc",
+    "monitor",
+    "sb-i2c"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 129600,
+   "day": 1
+  },
+  {
+   "step": 2,
+   "phase": "baseline",
+   "label": "Day 2: readings in the noise",
+   "activeRegions": [
+    "soc",
+    "monitor",
+    "sb-i2c"
+   ],
+   "powerWatts": 6,
+   "elapsedSeconds": 216000,
+   "day": 2
+  }
+ ]
+}

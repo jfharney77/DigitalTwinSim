@@ -45,18 +45,21 @@ HAPPY_SHA256 = {
     3: "1ce52c48215da18ba737820275dea2c033e8098a3d6e2cb3b42fb0425be071ef",
     5: "ba9c0be1b9515d3842c3230176c9bfd3cea1b65eb36151f2336d575f5bc10ad5",
 }
-HAPPY_KEYS = ["arithmetic", "intro", "introTitle", "trace", "viz"]
+HAPPY_KEYS = ["arithmetic", "intro", "introTitle", "trace", "viz", "wear"]
 # DCI-111 (9 December 2026) added three keys to every step for the map to
 # draw. The digests above are taken with those keys removed, so they still
 # show that nothing that was served before has changed.
 ADDED_BY_DCI_111 = ("cfGhosts", "cfGhostsDisturbed", "unverifiedMates")
+# DCI-254 added two more keys to every step, and ``wear`` beside the trace.
+ADDED_BY_DCI_254 = ("cyclesUsedMax", "cyclesRated")
+ADDED = ADDED_BY_DCI_111 + ADDED_BY_DCI_254
 
 
 def _without_dci_111(trace):
     for step in trace:
-        for key in ADDED_BY_DCI_111:
+        for key in ADDED:
             assert key in step, f"step {step['step']} lacks {key}"
-    return [{k: v for k, v in step.items() if k not in ADDED_BY_DCI_111} for step in trace]
+    return [{k: v for k, v in step.items() if k not in ADDED} for step in trace]
 
 
 def _digest(trace) -> str:
@@ -206,7 +209,7 @@ def test_the_endpoint_serves_the_scenario_lists_it_and_404s_an_unknown_id():
     client = TestClient(app)
     assert [s["id"] for s in client.get("/api/scenarios").json()] == [
         s.id for s in SCENARIOS
-    ] == ["assemble", SCENARIO_ID]
+    ] == ["assemble", SCENARIO_ID, "midplane-fault"]
     body = client.get(f"/api/assemble?scenario={SCENARIO_ID}").json()
     assert body["scenario"]["id"] == SCENARIO_ID
     assert [s["phase"] for s in body["trace"]] == PHASE_ORDER

@@ -73,6 +73,8 @@ _SCENARIO_ONLY = {
     "in_holdover", "inHoldover",
     "oscillator",
     "scenario",
+    # DCI-239: set only once the fronthaul links are up.
+    "fronthaul_peak_gbps", "fronthaulPeakGbps",
 }
 
 
@@ -181,6 +183,25 @@ class CellSiteState(_DropUnsetScenarioFields, CamelModel):
     in_holdover: bool | None = None
     # The oscillator preset: "ocxo" (the optional module) or "tcxo".
     oscillator: str | None = None
+    # What the radio links up at this step carry between them with every
+    # symbol full, Gb/s (DCI-239, app/fronthaul.py; an estimate). Absent
+    # until the links are up.
+    fronthaul_peak_gbps: float | None = Field(default=None, ge=0)
+
+
+class FronthaulCell(CamelModel):
+    bfp_bits: int
+    gbps: float
+    port_share_percent: float
+    ports: int
+
+
+class FronthaulRow(CamelModel):
+    """One radio size at each compression width (DCI-239)."""
+
+    label: str
+    streams: int
+    cells: list[FronthaulCell]
 
 
 class SiteArithmetic(CamelModel):
@@ -204,6 +225,16 @@ class SiteArithmetic(CamelModel):
     hcc_cores: int
     hcc_servers_per_site: int
     note: str
+    # What one fronthaul port carries for one radio (DCI-239).
+    carrier_mhz: int
+    streams_per_radio: int
+    bfp_bits: int
+    radio_peak_gbps: float
+    port_gbps: float
+    busiest_port_percent: float
+    fronthaul_rows: list[FronthaulRow]
+    fronthaul_note: str
+    fronthaul_sources: list[SourceLink]
 
 
 class CellSiteResponse(_DropUnsetScenarioFields, CamelModel):
@@ -309,3 +340,79 @@ class HoldoverResponse(CamelModel):
     oscillators: list[OscillatorInfo]
     note: str
     sources: list[SourceLink] = Field(default_factory=list)
+
+
+class BudgetClass(CamelModel):
+    """One fronthaul delay class (TI-036, app/reach.py)."""
+
+    id: str
+    name: str
+    budget_us: int
+    use: str
+
+
+class ReachCell(CamelModel):
+    budget_id: str
+    hops: int
+    us_per_hop: float
+    max_km: float
+
+
+class ReachMast(CamelModel):
+    name: str
+    km: float
+
+
+class Placement(CamelModel):
+    """Masts one hub serves; ``served``/``unservable`` index the input."""
+
+    max_km: float
+    served: list[int]
+    unservable: list[int]
+    sleds: int
+
+
+class PoolRow(CamelModel):
+    sites: int
+    ports_needed: int
+    cores_needed: int
+    sleds: int
+    # "ports", "cores" or "both": which quotient sets the count.
+    set_by: str
+
+
+class ReachResponse(CamelModel):
+    title: str
+    intro: str
+    caveat: str
+    pooling_note: str
+    us_per_km: float
+    budgets: list[BudgetClass]
+    default_budget: str
+    us_per_hop: float
+    hop_choices: list[float]
+    max_hops: int
+    radios_per_link: int
+    # Every class x hop count x per-hop choice, so the page does no delay math.
+    reach: list[ReachCell]
+    masts: list[ReachMast]
+    hub_km: float
+    line_km: float
+    # The default hub, class High100, direct fibre.
+    placement: Placement
+    direct: list[PoolRow]
+    aggregated: list[PoolRow]
+    sources: list[SourceLink]
+
+
+class CagesResponse(CamelModel):
+    """Each SFP28 cage's job, and the transport links per step (DCI-311,
+    ``app/cages.py``). Served beside the trace, never inside it."""
+
+    # Region id to one job per cage: "fh-1".."fh-3", "transport" or "spare".
+    cage_jobs: dict[str, list[str]]
+    sectors: int
+    # Scenario id (including "baseline") to transport links up on each step.
+    transport_links_up: dict[str, list[int]]
+    # The positions are the twin's drawing choice; the counts are the engine's.
+    order_is_illustrative: bool = True

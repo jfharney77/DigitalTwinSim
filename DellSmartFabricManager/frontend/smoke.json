@@ -9,7 +9,9 @@
         ".poweron-desc",
         ".fabric-table",
         ".tw-traceviz .tw-tl",
-        ".tw-traceviz .tw-charts"
+        ".tw-traceviz .tw-charts",
+        ".blueprint-notch",
+        ".leaf-halo-unknown"
       ],
       "text": [
         "Telemetry",
@@ -27,7 +29,9 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".link-mismatch"
+        ".link-mismatch",
+        ".leaf-halo",
+        ".blueprint-notch"
       ],
       "text": [
         "Cabling validated against the blueprint: two links are crossed"
@@ -44,11 +48,16 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".recable-plan"
+        ".recable-plan",
+        ".link-ghost",
+        ".link-unverified",
+        ".reading-stale-tag",
+        ".reading-stale-note"
       ],
       "text": [
         "Recabling plan, from the manager's last reading",
-        "unplug and hold"
+        "unplug and hold",
+        "reading taken before the cables moved"
       ]
     },
     {
@@ -123,6 +132,39 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=hand-fix-at-night&policy=flag&step=6",
+      "name": "hand-fix-flag-push",
+      "svg": true,
+      "visible": [
+        ".drift-table",
+        ".drift-row",
+        ".link-shut",
+        ".policy-picker",
+        ".leaf-halo"
+      ],
+      "text": [
+        "Five switches are pushed; leaf 2 is held",
+        "held back by the flag"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=hand-fix-at-night&policy=overwrite&phase=push",
+      "name": "hand-fix-overwrite-push",
+      "svg": true,
+      "visible": [
+        ".drift-table"
+      ],
+      "text": [
+        "The push removes the typed line",
+        "removed by the push"
+      ]
     }
   ]
 }

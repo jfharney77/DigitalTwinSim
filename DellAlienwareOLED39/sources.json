@@ -86,5 +86,18 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://gzhls.at/blob/ldb/2/5/a/5/9115695deef7708dbc9bdfca820e83154d2a.pdf",
+  "label": "Alienware 39 5K OLED Gaming Monitor AW3926QW User's Guide (retailer's copy: pixel refresh triggers and duration; unplug when unused for an extended period)",
+  "publisher": "gzhls.at",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "pixel refresh runs after more than 4 hours of accumulated use, on standby or power-button off, about 7 to 9 minutes"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
  }
 ]

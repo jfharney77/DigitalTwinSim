@@ -1,5 +1,5 @@
 {
- "_comment": "Port registry for every built twin. Regenerate/verify: python3 CustomerSetup/tests/test_links.py (test_ports_registry). knownCollisions are historical (run those twins one at a time); adding a NEW collision fails the test.",
+ "_comment": "Port registry for every built twin. Regenerate/verify: python3 CustomerSetup/tests/test_links.py (test_ports_registry). No two twins share a port: knownCollisions is empty and must stay empty (the test fails on any entry and on any shared port).",
  "twins": {
   "DellAlienware": {
    "frontend": 5176,
@@ -107,9 +107,9 @@
    "backend": 8047
   },
   "DellPowerSwitchE3200": {
-   "frontend": 5178,
-   "proxyDefault": 8005,
-   "backend": 8005
+   "frontend": 5332,
+   "proxyDefault": 8159,
+   "backend": 8159
   },
   "DellPowerSwitchSN6000": {
    "frontend": 5185,
@@ -675,18 +675,244 @@
    "frontend": 5312,
    "proxyDefault": 8139,
    "backend": 8139
+  },
+  "DellPowerEdgeR760xa": {
+   "frontend": 5313,
+   "proxyDefault": 8140,
+   "backend": 8140
+  },
+  "DellPowerEdgeT360": {
+   "frontend": 5314,
+   "proxyDefault": 8141,
+   "backend": 8141
+  },
+  "DellPowerEdgeXE8640": {
+   "frontend": 5315,
+   "proxyDefault": 8142,
+   "backend": 8142
+  },
+  "Dell14S": {
+   "frontend": 5316,
+   "proxyDefault": 8143,
+   "backend": 8143
+  },
+  "DellProMaxSlim": {
+   "frontend": 5317,
+   "proxyDefault": 8144,
+   "backend": 8144
+  },
+  "Dell27Plus4K": {
+   "frontend": 5318,
+   "proxyDefault": 8145,
+   "backend": 8145
+  },
+  "DellPowerEdgeR7725xd": {
+   "frontend": 5319,
+   "proxyDefault": 8146,
+   "backend": 8146
+  },
+  "DellProMonitorArmMDA20": {
+   "frontend": 5320,
+   "proxyDefault": 8147,
+   "backend": 8147
+  },
+  "DellPowerSwitchS5224F": {
+   "frontend": 5321,
+   "proxyDefault": 8148,
+   "backend": 8148
+  },
+  "DellPowerSwitchZ9432F": {
+   "frontend": 5322,
+   "proxyDefault": 8149,
+   "backend": 8149
+  },
+  "DellPowerSwitchN2248PX": {
+   "frontend": 5323,
+   "proxyDefault": 8150,
+   "backend": 8150
+  },
+  "DellProPrecision9T2": {
+   "frontend": 5324,
+   "proxyDefault": 8151,
+   "backend": 8151
+  },
+  "DellPro5WirelessHeadset": {
+   "frontend": 5325,
+   "proxyDefault": 8152,
+   "backend": 8152
+  },
+  "DellProKM746": {
+   "frontend": 5326,
+   "proxyDefault": 8153,
+   "backend": 8153
+  },
+  "DellUltraSharp49": {
+   "frontend": 5327,
+   "proxyDefault": 8154,
+   "backend": 8154
+  },
+  "Dell15Laptop": {
+   "frontend": 5328,
+   "proxyDefault": 8155,
+   "backend": 8155
+  },
+  "DellAlienware27QDOLED": {
+   "frontend": 5329,
+   "proxyDefault": 8156,
+   "backend": 8156
+  },
+  "DellAlienwareProMouse": {
+   "frontend": 5330,
+   "proxyDefault": 8157,
+   "backend": 8157
+  },
+  "DellAlienware25": {
+   "frontend": 5331,
+   "proxyDefault": 8158,
+   "backend": 8158
+  },
+  "DellPro5WirelessSpeakerphone": {
+   "frontend": 5333,
+   "proxyDefault": 8160,
+   "backend": 8160
+  },
+  "DellPowerEdgeR7715": {
+   "frontend": 5334,
+   "proxyDefault": 8161,
+   "backend": 8161
+  },
+  "DellChromebook14": {
+   "frontend": 5335,
+   "proxyDefault": 8162,
+   "backend": 8162
+  },
+  "DellPowerEdgeR5715": {
+   "frontend": 5336,
+   "proxyDefault": 8163,
+   "backend": 8163
+  },
+  "DellAlienwareAurora": {
+   "frontend": 5337,
+   "proxyDefault": 8164,
+   "backend": 8164
+  },
+  "DellUltraSharp326K": {
+   "frontend": 5338,
+   "proxyDefault": 8165,
+   "backend": 8165
+  },
+  "DellProPremiumHeadset": {
+   "frontend": 5339,
+   "proxyDefault": 8166,
+   "backend": 8166
+  },
+  "DellProKM555": {
+   "frontend": 5340,
+   "proxyDefault": 8167,
+   "backend": 8167
+  },
+  "DellUltraSharp34": {
+   "frontend": 5341,
+   "proxyDefault": 8168,
+   "backend": 8168
+  },
+  "DellPowerSwitchS3248T": {
+   "frontend": 5342,
+   "proxyDefault": 8169,
+   "backend": 8169
+  },
+  "DellPowerSwitchS5232F": {
+   "frontend": 5343,
+   "proxyDefault": 8170,
+   "backend": 8170
+  },
+  "DellProTower": {
+   "frontend": 5344,
+   "proxyDefault": 8171,
+   "backend": 8171
+  },
+  "DellPowerEdgeR860": {
+   "frontend": 5345,
+   "proxyDefault": 8172,
+   "backend": 8172
+  },
+  "DellPowerEdgeR6615": {
+   "frontend": 5346,
+   "proxyDefault": 8173,
+   "backend": 8173
+  },
+  "DellPowerProtectDM5500": {
+   "frontend": 5347,
+   "proxyDefault": 8174,
+   "backend": 8174
+  },
+  "DDR5DIMM": {
+   "frontend": 5348,
+   "proxyDefault": 8175,
+   "backend": 8175
+  },
+  "DellPowerEdgeXE8545": {
+   "frontend": 5349,
+   "proxyDefault": 8176,
+   "backend": 8176
+  },
+  "NvidiaA100": {
+   "frontend": 5350,
+   "proxyDefault": 8177,
+   "backend": 8177
+  },
+  "DellPowerEdgeR750": {
+   "frontend": 5351,
+   "proxyDefault": 8178,
+   "backend": 8178
+  },
+  "DellPowerEdgeR740": {
+   "frontend": 5352,
+   "proxyDefault": 8179,
+   "backend": 8179
+  },
+  "DellPowerEdgeR740xd": {
+   "frontend": 5353,
+   "proxyDefault": 8180,
+   "backend": 8180
+  },
+  "DellPowerEdgeR640": {
+   "frontend": 5354,
+   "proxyDefault": 8181,
+   "backend": 8181
+  },
+  "DellPowerEdgeR650": {
+   "frontend": 5355,
+   "proxyDefault": 8182,
+   "backend": 8182
+  },
+  "DellPowerEdgeR660": {
+   "frontend": 5356,
+   "proxyDefault": 8183,
+   "backend": 8183
+  },
+  "DellPowerEdgeR7515": {
+   "frontend": 5357,
+   "proxyDefault": 8184,
+   "backend": 8184
+  },
+  "DellPowerEdgeR7525": {
+   "frontend": 5358,
+   "proxyDefault": 8185,
+   "backend": 8185
+  },
+  "DellPowerEdgeR6525": {
+   "frontend": 5359,
+   "proxyDefault": 8186,
+   "backend": 8186
+  },
+  "DellPowerEdgeR940": {
+   "frontend": 5360,
+   "proxyDefault": 8187,
+   "backend": 8187
   }
  },
- "knownCollisions": {
-  "frontend:5178": [
-   "DellPowerMax",
-   "DellPowerSwitchE3200"
-  ],
-  "backend:8005": [
-   "DellPowerMax",
-   "DellPowerSwitchE3200"
-  ]
- },
+ "knownCollisions": {},
  "reserved": {
   "customerSetupPages": 5170,
   "learnPages": 5172,

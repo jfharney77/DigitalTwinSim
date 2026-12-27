@@ -40,7 +40,9 @@ def test_tour_is_deterministic():
 
 def test_whole_map_first_and_last():
     steps = TOUR.steps
-    assert 6 <= len(steps) <= 9
+    # Ten since DCI-290 added the policy beat; the shared 2-6 minute bound
+    # still holds (assert_tour_invariants).
+    assert 6 <= len(steps) <= 10
     for s in (steps[0], steps[-1]):
         assert s.layer_reveal == 0
         assert (s.camera.w, s.camera.h) == (ANATOMY.width, ANATOMY.height)
@@ -224,3 +226,32 @@ def test_the_correct_choice_is_where_the_match_step_keeps_the_template():
     assert not step.crossings
     assert step.credential_bytes_on_host == 0
     assert "secure-store" in step.active_regions and "usb-link" not in step.active_regions
+
+
+# --- The policy beat (DCI-290) ---------------------------------------------
+
+
+def test_the_policy_beat_follows_the_answer_and_quotes_the_biometrics_model():
+    """After the chip's answer comes back, before the compromise; every figure
+    in the script is the biometrics module's own."""
+    from app.biometrics import (
+        DEFAULT_SENSOR, DEFAULT_TRIES, impostor_accept, one_in, pin_guess, sensor,
+    )
+
+    ids = list(STEPS)
+    step = STEPS["yes-to-the-wrong-finger"]
+    assert ids.index(step.id) == ids.index("only-an-answer-comes-back") + 1
+    assert ids.index(step.id) < ids.index("malware-reads-everything-it-can")
+    assert simulate()[step.trace_cursor].phase == "assert"
+    far = sensor(DEFAULT_SENSOR).far_limit
+    assert DEFAULT_SENSOR == "small" and DEFAULT_TRIES == 5
+    assert far == 0.00002
+    assert round(one_in(impostor_accept(far, 2, DEFAULT_TRIES)), -1) == 5000
+    assert round(one_in(impostor_accept(far, 10, DEFAULT_TRIES))) == 1000
+    assert one_in(pin_guess(4, DEFAULT_TRIES)) == 2000
+    for text in ("0.002 %", "1 in 5,000", "1 in 1,000", "1 in 2,000", "Fingers and tries"):
+        assert text in step.script, text
+    assert step.script.startswith(
+        "The chip keeps the template safe. How often it says yes to the wrong "
+        "finger is a policy choice."
+    )

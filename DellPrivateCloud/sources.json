@@ -60,6 +60,22 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-private-cloud-tech-book",
+  "label": "Dell Private Cloud: Tech Book (factory reset before joining a Nutanix AHV cluster; 3 to 32 Nutanix nodes; 3 to 96 vSphere nodes)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "a server returns to factory settings before it joins a Nutanix AHV cluster",
+   "Nutanix AHV cluster size 3 to 32 nodes",
+   "vSphere cluster size 3 to 96 nodes"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/waves.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/shop/private-cloud-and-hci-solutions/sc/private-cloud-solutions",
   "label": "Dell Private Cloud and HCI solutions",
   "publisher": "dell.com",

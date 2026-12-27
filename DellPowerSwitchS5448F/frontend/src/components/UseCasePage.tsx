@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { fetchAnatomy, fetchCatalog, fetchUseCases } from "../api";
+import { fetchAnatomy, fetchCatalog, fetchPlan, fetchUseCases } from "../api";
 import { useLevel } from "../level";
 import { FabricView } from "./FabricView";
+import { UpgradePlanPanel } from "./UpgradePlanPanel";
 import type {
   CatalogCategory,
   FabricAnatomy,
+  PlanResponse,
   UseCase,
   UseCaseItem,
 } from "../types";
@@ -25,6 +27,8 @@ export function UseCasePage() {
   const [useCases, setUseCases] = useState<UseCase[]>([]);
   const [catalog, setCatalog] = useState<CatalogCategory[]>([]);
   const [anatomy, setAnatomy] = useState<FabricAnatomy | null>(null);
+  // DCI-378: the upgrade window, its own request so the build sheet never waits on it.
+  const [plan, setPlan] = useState<PlanResponse | null>(null);
   // Honor a /#usecases/<id> deep link for the initial selection.
   const [caseId, setCaseId] = useState<string | null>(
     () => window.location.hash.split("/")[1] ?? null,
@@ -42,6 +46,9 @@ export function UseCasePage() {
           ucs.some((u) => u.id === cur) ? cur : ucs[0]?.id ?? null,
         );
       })
+      .catch((e) => setError(String(e)));
+    fetchPlan()
+      .then(setPlan)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -125,6 +132,7 @@ export function UseCasePage() {
             </table>
           </div>
         )}
+        {plan && <UpgradePlanPanel plan={plan} />}
       </div>
 
       <aside className="controls">

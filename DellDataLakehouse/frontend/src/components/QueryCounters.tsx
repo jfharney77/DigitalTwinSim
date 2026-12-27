@@ -1,4 +1,5 @@
-import type { QueryPhase, QueryState, SourceLedger } from "../types";
+import type { QueryPhase, QueryState, RewriteCost, SourceLedger } from "../types";
+import { paybackLine, rewriteLine, savingLine } from "../rewriteView";
 
 const PHASE_LABEL: Record<QueryPhase, string> = {
   idle: "idle: data at rest",
@@ -23,11 +24,18 @@ function fmtElapsed(ms: number): string {
 export function QueryCounters({
   state,
   ledger,
+  lakeNote,
+  betweenWorkersGb,
+  rewrite,
   stepIndex,
   stepCount,
 }: {
   state: QueryState | null;
   ledger: SourceLedger[];
+  lakeNote?: string;
+  betweenWorkersGb?: number;
+  // DCI-304: set while the rewritten trace is showing.
+  rewrite?: RewriteCost;
   stepIndex: number;
   stepCount: number;
 }) {
@@ -77,6 +85,12 @@ export function QueryCounters({
         <span>bytes moved to the engine</span>
         <span>{state ? `${gb(state.movedToEngineGb)} GB` : "0 GB"}</span>
       </div>
+      {betweenWorkersGb !== undefined && (
+        <div className="stat xc-stat">
+          <span>moved between workers</span>
+          <span>{gb(betweenWorkersGb)} GB</span>
+        </div>
+      )}
       <div className="stat">
         <span>sources that accepted the predicate</span>
         <span>{state ? `${state.sourcesWithPushdown} of 3` : "—"}</span>
@@ -107,6 +121,22 @@ export function QueryCounters({
         <span>elapsed (illustrative)</span>
         <span>{state ? fmtElapsed(state.elapsedMs) : "t+0 ms"}</span>
       </div>
+      {rewrite && (
+        <>
+          <div className="stat rw-stat">
+            <span>one-time rewrite (estimate)</span>
+            <span>{rewriteLine(rewrite)}</span>
+          </div>
+          <div className="stat rw-stat">
+            <span>saved by each later query</span>
+            <span>{savingLine(rewrite)}</span>
+          </div>
+          <div className="stat rw-stat">
+            <span>rewrite paid back after</span>
+            <span>{paybackLine(rewrite)}</span>
+          </div>
+        </>
+      )}
       {ledger.length > 0 && (
         <table className="cmp-table">
           <thead>
@@ -128,6 +158,9 @@ export function QueryCounters({
                 <td>
                   {row.id}
                   {row.pushdown ? "" : " (no pushdown)"}
+                  {rewrite && row.id === "returns"
+                    ? ` (rewritten: ${rewrite.writeGb} GB written once, estimate)`
+                    : ""}
                 </td>
                 <td>{n(row.rowsM)}</td>
                 <td>{n(row.rowsLeftM)}</td>
@@ -137,6 +170,11 @@ export function QueryCounters({
             ))}
           </tbody>
         </table>
+      )}
+      {lakeNote && (
+        <div className="mini sf-ledger-note">
+          {ledger[0]?.id}: {lakeNote}.
+        </div>
       )}
       <div className="mini formula">
         The ledger per source: rows left at the source + rows moved to the

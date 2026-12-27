@@ -12,8 +12,9 @@ The arithmetic is genuine even though the watts are illustrative. Each step
 is a stretch of time at a constant load. A pack ledger tracks what sits in
 each bay and how much charge it holds, a selector decides which bay feeds the
 bus, and every watt-hour the load takes is subtracted from a pack that is
-actually seated. ``power_interruptions`` is *computed*: it counts stretches
-in which no seated pack could cover the load. ``run_shift(with_spares=False)``
+actually seated. ``power_interruptions`` is *computed*: it counts the times
+no seated pack could cover the load (a dark spell spanning several stretches
+is one). ``run_shift(with_spares=False)``
 runs the same shift with no spares and nobody pulling a pack, and the
 interruption appears, which is how the tests show the swaps are doing the
 work.
@@ -339,6 +340,7 @@ def _steps() -> list[dict]:
                 ),
             ),
             active_regions=["selector", *_SUN_REGIONS],
+            move_off="left",
             load=_SUN, duration=10, cost=3,
         ),
         dict(
@@ -546,6 +548,7 @@ def _steps() -> list[dict]:
             phase="secondswap",
             label="Right pack low and pulled — the spare carries everything",
             remove="right",
+            move_off="right",
             description=L(
                 novice=(
                     "The same thing happens again, mirrored. The right pack "
@@ -701,15 +704,22 @@ def _steps() -> list[dict]:
     ]
 
 
-def run_shift(with_spares: bool = True) -> list[ShiftState]:
+def run_shift(with_spares: bool = True, *, sun: dict = _SUN, cab: dict = _CAB,
+              airbay: bool = False) -> list[ShiftState]:
     """Run the pack ledger over the shift.
 
     With ``with_spares=False`` nobody pulls a pack and no spare is seated:
     the same loads and durations, on the two packs the shift started with.
+
+    ``sun`` and ``cab`` replace the outdoor and in-vehicle loads (another
+    build's panel, DCI-217). ``airbay`` fits a blank cover in the right bay:
+    one pack, nothing to hand over to, and so no spares either.
     """
-    packs: dict[str, str | None] = {"left": "A", "right": "B"}
-    wh: dict[str, float] = {"left": PACK_WH_FULL, "right": PACK_WH_FULL}
+    with_spares = with_spares and not airbay
+    packs: dict[str, str | None] = {"left": "A", "right": None if airbay else "B"}
+    wh: dict[str, float] = {"left": PACK_WH_FULL, "right": 0.0 if airbay else PACK_WH_FULL}
     source = "left"
+    powered = True
     interruptions = 0
     swaps = 0
     delivered = 0.0
@@ -720,6 +730,12 @@ def run_shift(with_spares: bool = True) -> list[ShiftState]:
         return {b: (wh[b] if packs[b] is not None else None) for b in BAYS}
 
     for i, s in enumerate(_steps()):
+        # The swap is scheduled by the worker: before a pack comes out, the
+        # load moves off it, whether or not it has reached the threshold.
+        if with_spares and "move_off" in s:
+            other = "right" if s["move_off"] == "left" else "left"
+            if source == s["move_off"] and packs[other] is not None and wh[other] > 0:
+                source = other
         if with_spares and "remove" in s:
             bay = s["remove"]
             packs[bay] = None
@@ -731,6 +747,7 @@ def run_shift(with_spares: bool = True) -> list[ShiftState]:
             swaps += 1
 
         load = s["load"]
+        load = sun if load is _SUN else cab if load is _CAB else load
         system = load["compute"] + load["display"] + load["radio"]
         need = system * s["duration"] / 3600.0
         drawn = {b: 0.0 for b in BAYS}
@@ -748,8 +765,11 @@ def run_shift(with_spares: bool = True) -> list[ShiftState]:
             drawn[source] += take
             need -= take
         unserved = need if need > 1e-9 else 0.0
-        if unserved:
+        # One interruption is one loss of power, however many stretches the
+        # machine then stays dark.
+        if unserved and powered:
             interruptions += 1
+        powered = not unserved
         if source != "none" and wh[source] <= 0 and unserved:
             source = "none"
         delivered += drawn["left"] + drawn["right"]

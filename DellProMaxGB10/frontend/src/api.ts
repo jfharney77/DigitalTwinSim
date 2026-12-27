@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   PairResponse,
   PairAnatomy,
+  ScenarioInfo,
   SplitChoiceResponse,
   UseCase,
 } from "./types";
@@ -24,9 +25,16 @@ export async function fetchAnatomy(): Promise<PairAnatomy> {
   return r.json();
 }
 
-export async function fetchPair(): Promise<PairResponse> {
-  const r = await apiFetch(url("/pair"));
+export async function fetchPair(scenario = ""): Promise<PairResponse> {
+  const extra = scenario ? `&scenario=${scenario}` : "";
+  const r = await apiFetch(url("/pair") + extra);
   if (!r.ok) throw new Error(`pair ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

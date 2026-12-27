@@ -860,3 +860,65 @@ select:hover {
   padding-left: 18px;
   max-width: 760px;
 }
+
+/* --- A short on the DC bus (TI-044). Reuses the power-swing page's rules. --- */
+.fault-page .swing-presets {
+  align-items: center;
+  margin: 8px 0 0;
+}
+.fault-page .swing-presets button.active {
+  background: var(--dell-blue);
+  color: var(--dell-surface);
+}
+.fault-constants td:last-child,
+.fault-constants th:last-child {
+  text-align: left;
+  padding-left: 24px;
+}
+.fault-choice-label {
+  font-size: 13px;
+  color: var(--dell-muted);
+  min-width: 110px;
+}
+.fault-page .swing-stats {
+  margin-top: 16px;
+}
+.fault-selectivity,
+.fault-constants {
+  max-width: 900px;
+}
+.fault-cell-on {
+  font-weight: 700;
+  color: var(--dell-blue);
+}
+
+/* DCI-258: the breaker's race, a section of the DC fault page. It reuses the
+   swing and fault classes; these are spacing and weight only. */
+.race {
+  margin-top: 28px;
+}
+.race h4 {
+  margin: 18px 0 6px;
+}
+.race-lead {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dell-text);
+  margin: 4px 0;
+}
+.race-chart {
+  max-width: 760px;
+  margin-top: 16px;
+}
+.race-ledger {
+  max-width: 900px;
+}
+.race-inputs td:last-child {
+  max-width: 520px;
+}
+.race .swing-stats {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.race .stat span:last-child {
+  white-space: nowrap;
+}

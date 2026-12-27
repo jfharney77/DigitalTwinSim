@@ -1,0 +1,152 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "day",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".km-level",
+        ".desk-sliders",
+        ".desk-kb-months"
+      ],
+      "text": [
+        "Telemetry",
+        "Out of the box: two AAA cells and one AA",
+        "The model this trace runs on",
+        "Another desk",
+        "37.2 months, meets Dell's 36",
+        "34.8 months, 1.2 short of Dell's 36"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#claims",
+      "name": "claims",
+      "visible": [
+        ".claims-implied",
+        ".claims-keyboard",
+        ".claims-mouse",
+        ".claims-constants"
+      ],
+      "text": [
+        "One claim, two currents",
+        "The keyboard: hours awake",
+        "The mouse: time moving",
+        "Every number the model uses",
+        "What this page leaves out",
+        "41.8 µA",
+        "95.1 µA"
+      ]
+    },
+    {
+      "hash": "#phase=workday",
+      "name": "phase-workday",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".km-level"
+      ],
+      "text": [
+        "A working day: eight hours awake, 10,000 keystrokes"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Month 34.8: the mouse's AA is spent"
+      ]
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Month 37.2: the keyboard's AAA pair is spent"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Specs",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Features and limits",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Three cells, one claim",
+        "Awake hours, not keystrokes"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/awake-hours-not-keystrokes",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Awake hours, not keystrokes",
+        "A working day: eight hours awake, 10,000 keystrokes"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

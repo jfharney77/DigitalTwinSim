@@ -14,6 +14,7 @@ import collections
 import pytest
 
 import app.matrix as matrix
+from app.engine import build_order
 from app.matrix import (
     AIR,
     AIR_RESTRICTED,
@@ -30,6 +31,7 @@ from app.matrix import (
     NOT_SUPPORTED,
     STORE_HEATSINK_LINE_SOURCE,
     STORE_HEATSINK_LINE_WATTS,
+    air_table_reading,
     all_verdicts,
     cell,
     verdict,
@@ -193,6 +195,48 @@ def test_known_disagreements_between_dells_two_tables():
         ("10x25", "air table 30 C"): 2,                              # 9175F, 9275F, 320 W
         ("20xe3s", "air table 30 C"): 2,                             # 9175F, 9275F, 320 W
     }
+    pinned = {(model, box) for model, box, _ in differ}
+    assert len(pinned) == 16
+
+    # DCI/TI-102: the served field is exactly this list, at A2 and only at A2.
+    served = set()
+    for part in CPUS:
+        order = build_order(part.model, "10x25", "A2")
+        for alt in order.alternatives:
+            if alt.conflict is None:
+                assert "conflict" not in alt.model_dump(by_alias=True)
+                continue
+            assert alt.ashrae == "A2", (part.model, alt.chassis_id)
+            served.add((part.model, alt.chassis_id))
+    assert served == pinned
+
+    for part in CPUS:
+        for box in CHASSIS:
+            for ashrae in ASHRAE_IDS:
+                order = build_order(part.model, box.id, ashrae)
+                c = order.conflict
+                if (part.model, box.id) not in pinned or ashrae != "A2":
+                    assert c is None and verdict(part.model, box.id, ashrae).conflict is None
+                    assert "conflict" not in order.model_dump(by_alias=True)
+                    continue
+                assert (c.matrix_table, c.air_table) == ("Table 37", box.air_table)
+                assert "Table 37" in c.note and box.air_table in c.note
+                assert (c.matrix_kind, c.matrix_max_inlet_c) == (order.verdict.kind, order.verdict.max_inlet_c)
+                assert (c.matrix_kind, c.matrix_max_inlet_c) != (c.air_kind, c.air_max_inlet_c)
+
+
+def test_the_second_reading_of_one_order_is_the_printed_one():
+    """9555 in 4 x 3.5-inch: Table 37 reads Require DLC, Table 39 allows air
+    with the room at most 30 C. The verdict stays Table 37's."""
+    order = build_order("9555", "4x35", "A2")
+    assert order.dlc_required and order.verdict.kind == DLC_REQUIRED
+    assert order.conflict.note == (
+        "Dell's Table 37 says: Require DLC. Dell's Table 39 says: air, room at most 30 °C. "
+        "The twin follows Table 37. Ask Dell before ordering."
+    )
+    assert air_table_reading("9555", "4x35") == ("Table 39", AIR_RESTRICTED, 30)
+    assert air_table_reading("9755", "4x35") == ("Table 39", NOT_SUPPORTED, None)
+    assert air_table_reading("9015", "4x35") == ("Table 39", AIR, 35)
 
 
 # --- A3 and A4: the air tables ------------------------------------------------

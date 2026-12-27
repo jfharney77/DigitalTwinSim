@@ -1,9 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchOffice, fetchTour } from "./api";
+import {
+  fetchAnatomy,
+  fetchCut,
+  fetchLossCurve,
+  fetchOdds,
+  fetchOffice,
+  fetchScenarios,
+  fetchTour,
+} from "./api";
+import { CutTables, ScenarioPanel } from "./components/PowerCut";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { TowerView } from "./components/TowerView";
+import { DowntimeBand } from "./components/DowntimeBand";
+import { LossCurve } from "./components/LossCurve";
+import { OddsPanel } from "./components/OddsPanel";
+import { duration } from "./components/PowerCut";
+import { hoursPerCell } from "./exposedGlyphs";
 import { DayControls } from "./components/DayControls";
 import { YearCounters, hours } from "./components/YearCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -16,10 +30,19 @@ import type {
   AmbientRow,
   BuildRow,
   Constant,
+  CutChoice,
+  CutResponse,
+  CutRow,
+  CutSummary,
+  ScenarioInfo,
+  OfficeResponse,
   OfficeState,
   PsuRow,
   TowerAnatomy,
+  Restart,
 } from "./types";
+import { DEFAULT_CUT } from "./types";
+import type { LossCurveResponse, OddsResponse } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 function day(state: OfficeState): string {
@@ -53,16 +76,47 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
+// #step=N · #phase=<name> · #scenario=power-cut[&cut=2&ups=100&restart=on]
+function hashParams(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of window.location.hash.slice(1).split("&")) {
+    const m = part.match(/^(step|phase|scenario|cut|ups|restart)=([a-z0-9_-]+)$/i);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
+// null means the year. Values outside the offered choices fall back.
+function cutFromHash(): CutChoice | null {
+  const h = hashParams();
+  if (h.scenario !== "power-cut") return null;
+  const pick = (raw: string | undefined, offered: number[], fallback: number) =>
+    raw !== undefined && offered.includes(Number(raw)) ? Number(raw) : fallback;
+  return {
+    cut: pick(h.cut, [240, 2], DEFAULT_CUT.cut),
+    ups: pick(h.ups, [0, 100, 1000], DEFAULT_CUT.ups),
+    restart: (h.restart === "on" ? "on" : "last") as Restart,
+  };
+}
+
+function cutHash(c: CutChoice): string {
+  let h = "scenario=power-cut";
+  if (c.cut !== DEFAULT_CUT.cut) h += `&cut=${c.cut}`;
+  if (c.ups !== DEFAULT_CUT.ups) h += `&ups=${c.ups}`;
+  if (c.restart !== DEFAULT_CUT.restart) h += `&restart=${c.restart}`;
+  return h;
+}
+
+const cutKey = (c: CutChoice | null) => (c ? cutHash(c) : "");
+
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const { step, phase } = hashParams();
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -71,10 +125,24 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  // Which trace plays on the landing page; null is the year.
+  const [choice, setChoice] = useState<CutChoice | null>(cutFromHash);
+  const choiceRef = useRef(choice);
+  choiceRef.current = choice;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [cutData, setCutData] = useState<{
+    cut: CutSummary;
+    rows: CutRow[];
+    constants: Constant[];
+  } | null>(null);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
-    const want = PAGE_HASH[page];
+    // Coming back to the landing page keeps the chosen power cut in the URL.
+    const want =
+      page === "poweron" && choiceRef.current
+        ? cutHash(choiceRef.current)
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
@@ -95,6 +163,9 @@ export function App() {
     constants: Constant[];
   } | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
+  // DCI-368 and DCI-369: the odds and the fitted loss curve, beside the year.
+  const [odds, setOdds] = useState<OddsResponse | null>(null);
+  const [loss, setLoss] = useState<LossCurveResponse | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -109,7 +180,7 @@ export function App() {
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
   // Apply the #step=/#phase= deep-link only on the first load — a
   // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  const hashApplied = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<OfficeState[]>([]);
@@ -125,27 +196,78 @@ export function App() {
 
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
+  // The tour's cursor indexes the year, so it never sees the power cut.
+  const liveChoice = page === "tour" ? null : choice;
+  const liveKey = cutKey(liveChoice);
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchOffice()])
+    let stale = false;
+    const load: Promise<OfficeResponse | CutResponse> = liveChoice
+      ? fetchCut(liveChoice)
+      : fetchOffice();
+    Promise.all([fetchAnatomy(), load])
       .then(([an, po]) => {
+        if (stale) return;
+        setError(null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
-        setTables({
-          builds: po.builds,
-          supplies: po.supplies,
-          ambient: po.ambient,
-          constants: po.constants,
-        });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
-          const s = initialStepFromHash(po.trace);
-          if (s !== null) setCursor(s);
+        if ("cut" in po) {
+          setCutData({ cut: po.cut, rows: po.cutRows, constants: po.constants });
+        } else {
+          setCutData(null);
+          setTables({
+            builds: po.builds,
+            supplies: po.supplies,
+            ambient: po.ambient,
+            constants: po.constants,
+          });
+        }
+        // The tour holds its own cursor; leave it alone there.
+        if (hashApplied.current !== liveKey && page !== "tour") {
+          hashApplied.current = liveKey;
+          setCursor(initialStepFromHash(po.trace) ?? 0);
         }
       })
+      .catch((e) => !stale && setError(String(e)));
+    return () => {
+      stale = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, liveKey]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
       .catch((e) => setError(String(e)));
   }, [level]);
+
+  // The two panels under the builds and supplies tables. Their prose is
+  // leveled; their numbers are the same at every level.
+  useEffect(() => {
+    let stale = false;
+    Promise.all([fetchOdds(), fetchLossCurve()])
+      .then(([o, l]) => {
+        if (stale) return;
+        setOdds(o);
+        setLoss(l);
+      })
+      .catch((e) => !stale && setError(String(e)));
+    return () => {
+      stale = true;
+    };
+  }, [level]);
+
+  const pickCut = (next: CutChoice | null) => {
+    stop();
+    setChoice(next);
+    setCursor(0);
+    window.history.replaceState(
+      null,
+      "",
+      next ? `#${cutHash(next)}` : window.location.pathname + window.location.search,
+    );
+  };
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -202,6 +324,15 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "poweron") {
+        const next = cutFromHash();
+        if (cutKey(next) !== cutKey(choiceRef.current)) {
+          // A new trace; the fetch places the cursor.
+          stop();
+          setChoice(next);
+          return;
+        }
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -219,6 +350,11 @@ export function App() {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
+
+  // The map's downtime band (DCI-231) fills toward the end of this trace.
+  const yearDown = trace[trace.length - 1]?.downtimeHours ?? 0;
+  const clock = choice ? duration : hours;
+  const longestYear = Math.max(0, ...(tables?.builds ?? []).map((b) => b.downtimeHours));
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -306,6 +442,8 @@ export function App() {
                   }}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  exposed={state?.exposedRegions}
+                  failed={state?.failedRegions}
                 />
               )}
               aside={
@@ -353,6 +491,18 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  exposed={state?.exposedRegions}
+                  failed={state?.failedRegions}
+                  downtime={
+                    state && yearDown > 0
+                      ? {
+                          planned: state.plannedDowntimeHours,
+                          unplanned: state.unplannedDowntimeHours,
+                          total: yearDown,
+                          label: `Down so far: ${clock(state.unplannedDowntimeHours)} unplanned · ${clock(state.plannedDowntimeHours)} planned`,
+                        }
+                      : undefined
+                  }
                   overlay={
                     <FlowLayer
                       paths={anatomy.flowPaths}
@@ -386,14 +536,22 @@ export function App() {
                 slots, are things this build was bought without. The faint
                 outline is the chassis; outside it are the room&apos;s air and
                 one wall socket. The yellow line is the one power cord, drawn
-                solid while the supply has AC. The dashed green lines are the
+                solid while the supply has AC. A red ring marks each part
+                whose single failure stops the server, and the red number
+                counts them. A ring turns solid on the step where its part
+                fails. The band under the map fills as the server is down,
+                red for unplanned and grey for planned, with one cell for
+                each{" "}
+                {hoursPerCell(yearDown) === 1 ? "hour" : `${hoursPerCell(yearDown)} hours`}.
+                The dashed green lines are the
                 air, from the room and back to it, drawn while the fan turns.
                 Efficiency targets and ambient limits are Dell&apos;s; watts,
                 hours and days are illustrative. Click a block to pin what it
                 is; the full tour lives under Guided tour.
               </div>
             </div>
-            {tables && (
+            {cutData && <CutTables {...cutData} />}
+            {!choice && tables && (
               <div className="an-card uc-build office-tables" data-tables="builds">
                 <h3>The same year, six ways to buy and look after the box</h3>
                 <p className="mini">
@@ -401,7 +559,8 @@ export function App() {
                   supply fault on day 200, the same drive fault on day 290,
                   the same 38 °C closet. The first row is the trace. No row
                   stays up through the supply fault, and no row reads less
-                  than two. Hours and kWh are illustrative.
+                  than two. The bars share one scale, red for unplanned hours
+                  and grey for planned. Hours and kWh are illustrative.
                 </p>
                 <table>
                   <thead>
@@ -430,7 +589,14 @@ export function App() {
                           {r.psuFaultDown ? "down" : "up"}, {hours(r.psuFaultHours)}
                         </td>
                         <td>{hours(r.driveFaultHours)}</td>
-                        <td>{hours(r.downtimeHours)}</td>
+                        <td>
+                          {hours(r.downtimeHours)}
+                          <DowntimeBand
+                            planned={r.plannedDowntimeHours}
+                            unplanned={r.unplannedDowntimeHours}
+                            total={longestYear}
+                          />
+                        </td>
                         <td>{r.yearKwh}</td>
                         <td>
                           {r.closetInSpec
@@ -441,6 +607,7 @@ export function App() {
                     ))}
                   </tbody>
                 </table>
+                {odds && <OddsPanel odds={odds} />}
                 <h3>The two supplies, at the loads this server runs at</h3>
                 <p className="mini">
                   The efficiency targets are Dell&apos;s, at 115 V AC, and its
@@ -448,7 +615,9 @@ export function App() {
                   twin&apos;s arithmetic on them for an illustrative idle and
                   office-hours load. Where a load is below 20% of the rating
                   the 20% target is held and the result is marked as a best
-                  case.
+                  case. The last kWh column uses the fitted loss curve
+                  described under this table instead, which is this
+                  twin&apos;s estimate.
                 </p>
                 <table>
                   <thead>
@@ -458,6 +627,7 @@ export function App() {
                       <th>Idle</th>
                       <th>Office hours</th>
                       <th>kWh in the year</th>
+                      <th>kWh on the fitted curve</th>
                       <th>Max heat, max current</th>
                     </tr>
                   </thead>
@@ -483,6 +653,10 @@ export function App() {
                           {r.yearKwh}
                           {r.yearKwhIsBestCase ? ", a best case" : ""}
                         </td>
+                        <td data-fitted-kwh={r.id}>
+                          {loss?.supplies.find((x) => x.id === r.id)?.yearKwhFitted ?? ""}
+                          {r.yearKwhIsBestCase ? ", an estimate" : ", unchanged"}
+                        </td>
                         <td>
                           {r.heatBtuPerHour} BTU/hr, {r.maxAmpsLowLine} A at
                           100-120 V
@@ -491,6 +665,7 @@ export function App() {
                     ))}
                   </tbody>
                 </table>
+                {loss && <LossCurve loss={loss} />}
                 <h3>The same closet, by the ambient class ordered</h3>
                 <p className="mini">
                   The ranges and restrictions are Dell&apos;s, at or below
@@ -571,7 +746,9 @@ export function App() {
           </div>
 
           <aside className="controls">
+            <ScenarioPanel scenarios={scenarios} choice={choice} onPick={pickCut} />
             <DayControls
+              cut={choice !== null}
               speed={speed}
               running={running}
               done={done}
@@ -588,6 +765,7 @@ export function App() {
               stepCount={trace.length}
               viz={viz}
               trace={trace}
+              cut={choice !== null}
             />
             {selectedRegion && (
               <section className="an-panel">

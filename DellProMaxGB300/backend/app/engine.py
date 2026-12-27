@@ -26,6 +26,7 @@ and Dell's published figures (see anatomy.py sources).
 
 from __future__ import annotations
 
+from .circuits import wall_watts
 from .leveling import L
 from .models import InferenceState
 
@@ -79,6 +80,14 @@ PREFILL_C2C_GBPS = 120
 def simulate() -> list[InferenceState]:
     """Dark to streaming tokens from a model bigger than HBM, as pure data."""
     return [
+        s.model_copy(update={"wall_watts": wall_watts(s.power_watts)})
+        for s in _steps()
+    ]
+
+
+def _steps() -> list[InferenceState]:
+    """The trace as authored; ``power_watts`` is what the supply delivers."""
+    return [
         InferenceState(
             step=0,
             phase="off",
@@ -98,9 +107,8 @@ def simulate() -> list[InferenceState]:
                     "A deskside tower, dark. Dell reused the Alienware "
                     "Area-51 chassis, and inside it is the GB300 desktop "
                     "superchip: a Grace CPU with 496 GB of LPDDR5X and a "
-                    "Blackwell Ultra GPU with 252 GB of HBM3e. It runs from "
-                    "an ordinary wall circuit (NVIDIA asks for a 20 A one). "
-                    "Nothing is powered."
+                    "Blackwell Ultra GPU with 252 GB of HBM3e. NVIDIA asks "
+                    "for a 20 A wall circuit for it. Nothing is powered."
                 ),
                 standard=(
                     "A deskside tower, plugged in and dark. It is a data "
@@ -141,8 +149,8 @@ def simulate() -> list[InferenceState]:
             description=L(
                 novice=(
                     "Someone presses the power button. The power supply, "
-                    "which can deliver up to 1,600 watts (about what a "
-                    "household socket can give without tripping), comes "
+                    "which can hand up to 1,600 watts to the parts inside "
+                    "(and takes somewhat more than that from the wall), comes "
                     "alive, and the first thing it runs is the pump of the "
                     "liquid cooling loop. The chips will soon make a lot of "
                     "heat, so the liquid starts moving before they do. The "
@@ -151,27 +159,30 @@ def simulate() -> list[InferenceState]:
                 plain=(
                     "The power button energizes the 1,600 W supply, and the "
                     "pump of Dell's MaxCool liquid loop starts circulating "
-                    "coolant before the superchip draws real power. 1.6 kW "
-                    "is about the ceiling a North American 120 V outlet can "
-                    "sustain, which is why deskside machines stop there. The "
-                    "CPU and GPU are still in reset."
+                    "coolant before the superchip draws real power. 1,600 W "
+                    "is the supply's output; flat out it takes about 1,740 W "
+                    "from the wall, more than a 15 A, 120 V circuit carries "
+                    "continuously (1,440 W), so NVIDIA asks for a 20 A one. "
+                    "The CPU and GPU are still in reset."
                 ),
                 standard=(
                     "The 1,600 W supply energizes and the MaxCool liquid "
                     "loop's pump starts, so coolant is moving before any "
                     "silicon draws real power (Dell claims the loop removes "
                     "heat up to five times more efficiently; that is Dell's "
-                    "figure). 1.6 kW is roughly what a North American 120 V "
-                    "outlet can sustain, which is the practical ceiling for a "
-                    "deskside machine and the reason the trace's wattages "
-                    "never cross it. The superchip is still held in reset."
+                    "figure). 1,600 W is what the supply delivers; at that "
+                    "load it takes about 1,740 W from the wall (at an "
+                    "estimated 92% efficiency), over the 1,440 W a 15 A, 120 V "
+                    "circuit carries continuously, so NVIDIA asks for a 20 A "
+                    "circuit. The superchip is still held in reset."
                 ),
                 technical=(
-                    "PSU up (1,600 W, 20 A circuit), MaxCool pump running "
-                    "ahead of silicon load. Superchip in reset. Trace power "
-                    "is bounded by the PSU rating throughout."
+                    "PSU up (1,600 W output, about 1,739 W and 14.5 A at "
+                    "120 V from the wall at an estimated 92%; 20 A circuit), "
+                    "MaxCool pump running ahead of silicon load. Superchip in "
+                    "reset. Trace power is DC load, bounded by the PSU rating."
                 ),
-                expert="PSU up, pump first, superchip in reset. ≤1,600 W.",
+                expert="PSU up, pump first, superchip in reset. ≤1,600 W DC.",
             ),
             active_regions=["psu", "maxcool"],
             power_watts=45,

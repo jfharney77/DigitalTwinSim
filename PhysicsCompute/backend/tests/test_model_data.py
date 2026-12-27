@@ -229,3 +229,20 @@ def test_reader_copy_does_not_cite_the_internal_spec():
             assert "the spec" not in " ".join(g.narration), g.id
         for e in leveled_all(EXPLAINS, level):
             assert "the spec" not in e.explanation, e.id
+
+
+def test_efficiency_curve_reads_the_80_plus_table_and_keeps_its_points():
+    """DCI-275: the curve is built from twinkit's table; the served points are
+    the five typed before, and only full load sits above the certificate."""
+    from twinkit import eightyplus
+
+    from app.constants import PSU_CERTIFIED_CURVE, PSU_SUPPLY
+    from app.engine import psu_efficiency
+
+    assert PSU_EFFICIENCY_CURVE == [(0.0, 0.85), (0.10, 0.90), (0.20, 0.94), (0.50, 0.96), (1.00, 0.94)]
+    eightyplus.assert_supply_curve_certified(PSU_EFFICIENCY_CURVE, "titanium", "230v-redundant",
+                                             above_minimum=(1.00,))
+    assert PSU_SUPPLY.above_minimum_reason.startswith("OPEN")
+    eightyplus.assert_supply_curve_certified(PSU_CERTIFIED_CURVE, "titanium", "230v-redundant")
+    assert psu_efficiency(1.0) == 0.94 and psu_efficiency(1.0, PSU_CERTIFIED_CURVE) == 0.91
+    assert psu_efficiency(0.35) == psu_efficiency(0.35, PSU_CERTIFIED_CURVE)

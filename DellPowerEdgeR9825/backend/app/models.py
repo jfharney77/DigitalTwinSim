@@ -120,6 +120,10 @@ class ConsolidateState(CamelModel):
     workloads_total: int = Field(ge=0)
     workloads_on_old: int = Field(ge=0)
     workloads_on_new: int = Field(ge=0)
+    # The same plan server by server, for the map: the workloads each old
+    # server holds (13 entries, old-s01 first) and whether it has power.
+    old_per_server: list[int] = Field(default_factory=list)
+    old_powered_per_server: list[bool] = Field(default_factory=list)
     # Workloads sitting on a server that is powered off, or missing from the
     # ledger altogether. Exists to be zero; computed from the per-server plan.
     workloads_stranded: int = Field(ge=0)
@@ -210,3 +214,50 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- After the consolidation: one server fails (app/scenarios.py) ----------
+
+FaultPhase = Literal["running", "fault", "restart", "degraded", "repaired"]
+
+
+class FaultState(ConsolidateState):
+    """One step of a fault after the old row is gone. The ledger is the same
+    one: a workload nobody is running is counted in ``workloads_stranded``."""
+
+    phase: FaultPhase
+    # Workloads not running anywhere. Equals ``workloads_stranded``.
+    workloads_down: int = Field(ge=0)
+    # Started again after the fault, from shared storage. Never a live move.
+    unplanned_restarts: int = Field(ge=0)
+    # Per R9825, the drawn (opened-up) one first: power, and workloads running.
+    server_up: list[bool]
+    server_workloads: list[int]
+    # Memory, in GB. The survivor is the first server; with one R9825 there is
+    # no survivor and both survivor figures are 0.
+    memory_needed_gb: int = Field(ge=0)
+    memory_on_survivor_gb: int = Field(ge=0)
+    memory_used_on_survivor_gb: int = Field(ge=0)
+    # What keeps the down workloads down, or "" when none is down.
+    limited_by: Literal["", "no server", "memory"] = ""
+
+
+class Scenario(CamelModel):
+    """One selectable trace."""
+
+    id: str
+    name: str
+    summary: str
+    hero_field: str | None = None
+    hero_label: str | None = None
+
+
+class FaultResponse(CamelModel):
+    trace: list[FaultState]
+    scenario: str
+    viz: Viz | None = None
+    servers: int
+    dimm_gb: int
+    memory_per_workload_gb: int
+    intro_title: str = ""
+    intro: str = ""

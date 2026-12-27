@@ -1,18 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchPowerOn, fetchTour } from "./api";
+import { fetchAnatomy, fetchPowerOn, fetchScenarios, fetchTour, NOMINAL } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { RackView } from "./components/RackView";
+import { HeatOverlay } from "./components/HeatOverlay";
+import { boardWatts, boardsPerRack } from "./heatGlyphs";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
-import { FlowLayer, FlowLegend, ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
+import { FlowLayer, FlowLegend, hostedHref, ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { PowerOnState, RackAnatomy, } from "./types";
+import type {
+  PowerOnResponse,
+  PowerOnState,
+  RackAnatomy,
+  ScenarioInfo,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -42,22 +49,35 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
+// #step=N / #phase=<name> / #scenario=<id> deep-links, alone or joined with &,
 // fall through pageFromHash() and land on the default page.
+function hashParams(): URLSearchParams {
+  const h = window.location.hash.slice(1);
+  return new URLSearchParams(/^(step|phase|scenario)=/.test(h) ? h : "");
+}
+
+function scenarioFromHash(): string {
+  return hashParams().get("scenario") ?? NOMINAL;
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const params = hashParams();
+  const step = params.get("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = params.get("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
 }
 
 export function App() {
+  const [scenario, setScenario] = useState(scenarioFromHash);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
   useEffect(() => {
@@ -68,16 +88,17 @@ export function App() {
     const onPage = want
       ? h.startsWith(`#${want}`)
       : !/^#(anatomy|components|usecases|tour)/.test(h);
-    if (!onPage) window.location.hash = want;
+    const chosen = scenarioRef.current;
+    if (!onPage)
+      window.location.hash =
+        page === "poweron" && chosen !== NOMINAL ? `scenario=${chosen}` : want;
     document.body.classList.add("dell-body");
   }, [page]);
 
   const [anatomy, setAnatomy] = useState<RackAnatomy | null>(null);
   const [trace, setTrace] = useState<PowerOnState[]>([]);
   const [viz, setViz] = useState<Viz | null>(null);
-  const [intro, setIntro] = useState<{ title: string; body: string } | null>(
-    null,
-  );
+  const [response, setResponse] = useState<PowerOnResponse | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -90,9 +111,9 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply the #step=/#phase= deep-link once per scenario: a reading-level
+  // refetch must not yank the cursor back, but a new scenario is a new trace.
+  const hashApplied = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<PowerOnState[]>([]);
@@ -108,20 +129,35 @@ export function App() {
 
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
+  // The tour always plays the default bring-up.
+  const liveScenario = page === "tour" ? NOMINAL : scenario;
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchPowerOn()])
+    let current = true;
+    Promise.all([fetchAnatomy(), fetchPowerOn(liveScenario)])
       .then(([an, po]) => {
+        if (!current) return;
+        setError(null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
-        setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        setResponse(po);
+        if (hashApplied.current !== liveScenario) {
+          hashApplied.current = liveScenario;
           const s = initialStepFromHash(po.trace);
           if (s !== null) setCursor(s);
+          else setCursor((c) => Math.min(c, po.trace.length - 1));
         }
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => current && setError(String(e)));
+    return () => {
+      current = false;
+    };
+  }, [level, liveScenario]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch(() => setScenarios([])); // no picker; the default trace still plays
   }, [level]);
 
   // The tour is fetched the first time its page opens, and again when the
@@ -179,6 +215,14 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() !== "poweron") return;
+      const next = scenarioFromHash();
+      if (next !== scenarioRef.current) {
+        stop();
+        setCursor(0);
+        setScenario(next);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -196,6 +240,20 @@ export function App() {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
+
+  const chooseScenario = (id: string) => {
+    stop();
+    setCursor(0);
+    window.history.replaceState(null, "", id === NOMINAL ? "#" : `#scenario=${id}`);
+    setScenario(id);
+  };
+
+  const failed = new Set(state?.failedRegions ?? []);
+  // A branch closed by its couplings carries no coolant while the tray is out.
+  const flowPaths = anatomy?.flowPaths?.filter(
+    (p) => !(state?.phase === "service" && failed.has(p.id.replace(/^under-/, ""))),
+  );
+  const comparison = response?.comparison;
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -312,8 +370,8 @@ export function App() {
       {page === "poweron" && (
         <>
           <div className="an-hero">
-            <h2>{intro?.title ?? ""}</h2>
-            <p>{intro?.body ?? ""}</p>
+            <h2>{response?.introTitle ?? ""}</h2>
+            <p>{response?.intro ?? ""}</p>
             <button
               className="primary poweron-tour-link"
               onClick={() => setPage("tour")}
@@ -330,23 +388,55 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  failed={failed}
                   overlay={
-                    <FlowLayer
-                      paths={anatomy.flowPaths}
-                      state={state}
-                      trace={trace}
-                      offset={2.5}
-                    />
+                    <>
+                      <HeatOverlay regions={anatomy.regions} state={state} trace={trace} margin={2.5} />
+                      <FlowLayer
+                        paths={flowPaths}
+                        state={state}
+                        trace={trace}
+                        offset={2.5}
+                      />
+                    </>
                   }
                 />
               )}
               {anatomy && (
-                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
+                <FlowLegend paths={flowPaths} state={state} trace={trace} />
+              )}
+              {state && (
+                <p className="mini heat-legend">
+                  Branch colour: return minus supply, now {state.coolantRiseC.toFixed(1)} °C. Branch width: the
+                  board's watts, now {Math.round(boardWatts(state, boardsPerRack(trace))).toLocaleString("en-US")} W.
+                  Rings: one NVLink domain each.
+                </p>
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
+              )}
+              {comparison && (
+                <p className="mini scenario-comparison">
+                  {comparison.text}{" "}
+                  <a href={hostedHref(comparison.directory, comparison.port, comparison.hash)}>
+                    {comparison.linkLabel}
+                  </a>
+                </p>
+              )}
+              {response?.sources && (
+                <p className="mini scenario-sources">
+                  Read for this scenario:{" "}
+                  {response.sources.map((s, i) => (
+                    <span key={s.url}>
+                      {i > 0 && "; "}
+                      <a href={s.url} target="_blank" rel="noreferrer">
+                        {s.label}
+                      </a>
+                    </span>
+                  ))}
+                </p>
               )}
               <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
               <TraceViz
@@ -366,6 +456,8 @@ export function App() {
                 and each board's NVLink domain snaps from 0 to 4 GPUs and
                 stops there; the fabric joins the 36 domains. Click a block to
                 pin what it is; the full map lives under Inside the rack.
+                {scenario !== NOMINAL &&
+                  " In the leak run, the parts out of service are outlined in dashed red."}
               </div>
             </div>
           </div>
@@ -382,6 +474,24 @@ export function App() {
               onStep={step}
               onReset={reset}
             />
+            {scenarios.length > 1 && (
+              <section className="an-panel scenario-picker">
+                <h2>Scenario</h2>
+                <div className="btnrow">
+                  {scenarios.map((sc) => (
+                    <button
+                      key={sc.id}
+                      className={sc.id === scenario ? "active primary" : ""}
+                      aria-pressed={sc.id === scenario}
+                      onClick={() => chooseScenario(sc.id)}
+                    >
+                      {sc.name}
+                    </button>
+                  ))}
+                </div>
+                <p className="mini">{scenarios.find((sc) => sc.id === scenario)?.summary}</p>
+              </section>
+            )}
             <PowerOnCounters
               state={state}
               stepIndex={cursor}

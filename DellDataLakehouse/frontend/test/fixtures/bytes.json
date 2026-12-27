@@ -1,0 +1,161 @@
+{
+ "ledger": [
+  {
+   "id": "orders",
+   "name": "lakehouse.sales.orders",
+   "regionId": "src-lake",
+   "rowsM": 24000,
+   "atRestGb": 4800,
+   "movedGb": 48.0
+  },
+  {
+   "id": "customers",
+   "name": "crm.public.customers",
+   "regionId": "src-db",
+   "rowsM": 40,
+   "atRestGb": 20,
+   "movedGb": 0.32
+  },
+  {
+   "id": "returns",
+   "name": "exports.legacy.returns",
+   "regionId": "src-files",
+   "rowsM": 600,
+   "atRestGb": 90,
+   "movedGb": 90.0
+  }
+ ],
+ "trace": [
+  {
+   "step": 0,
+   "phase": "idle",
+   "rowsLeftAtSourceM": 0,
+   "rowsMovedToEngineM": 0,
+   "movedToEngineGb": 0.0,
+   "copiedToWarehouseGb": 0
+  },
+  {
+   "step": 1,
+   "phase": "parse",
+   "rowsLeftAtSourceM": 0,
+   "rowsMovedToEngineM": 0,
+   "movedToEngineGb": 0.0,
+   "copiedToWarehouseGb": 0
+  },
+  {
+   "step": 2,
+   "phase": "plan",
+   "rowsLeftAtSourceM": 0,
+   "rowsMovedToEngineM": 0,
+   "movedToEngineGb": 0.0,
+   "copiedToWarehouseGb": 0
+  },
+  {
+   "step": 3,
+   "phase": "pushdown",
+   "rowsLeftAtSourceM": 0,
+   "rowsMovedToEngineM": 0,
+   "movedToEngineGb": 0.0,
+   "copiedToWarehouseGb": 0
+  },
+  {
+   "step": 4,
+   "phase": "scan",
+   "rowsLeftAtSourceM": 22000,
+   "rowsMovedToEngineM": 2000,
+   "movedToEngineGb": 48.0,
+   "copiedToWarehouseGb": 0
+  },
+  {
+   "step": 5,
+   "phase": "scan",
+   "rowsLeftAtSourceM": 22032,
+   "rowsMovedToEngineM": 2008,
+   "movedToEngineGb": 48.32,
+   "copiedToWarehouseGb": 0
+  },
+  {
+   "step": 6,
+   "phase": "scan",
+   "rowsLeftAtSourceM": 22032,
+   "rowsMovedToEngineM": 2608,
+   "movedToEngineGb": 138.32,
+   "copiedToWarehouseGb": 0
+  },
+  {
+   "step": 7,
+   "phase": "join",
+   "rowsLeftAtSourceM": 22032,
+   "rowsMovedToEngineM": 2608,
+   "movedToEngineGb": 138.32,
+   "copiedToWarehouseGb": 0
+  },
+  {
+   "step": 8,
+   "phase": "result",
+   "rowsLeftAtSourceM": 22032,
+   "rowsMovedToEngineM": 2608,
+   "movedToEngineGb": 138.32,
+   "copiedToWarehouseGb": 0
+  },
+  {
+   "step": 9,
+   "phase": "done",
+   "rowsLeftAtSourceM": 22032,
+   "rowsMovedToEngineM": 2608,
+   "movedToEngineGb": 138.32,
+   "copiedToWarehouseGb": 0
+  }
+ ],
+ "plans": [
+  {
+   "id": "P1-partitioned-partitioned",
+   "shuffledGb": 46.2,
+   "peakGbPerWorker": 0.608,
+   "ran": true
+  },
+  {
+   "id": "P1-partitioned-broadcast",
+   "shuffledGb": 37.68,
+   "peakGbPerWorker": 2.048,
+   "ran": false
+  },
+  {
+   "id": "P1-broadcast-partitioned",
+   "shuffledGb": 10.92,
+   "peakGbPerWorker": 0.992,
+   "ran": false
+  },
+  {
+   "id": "P1-broadcast-broadcast",
+   "shuffledGb": 2.4,
+   "peakGbPerWorker": 2.432,
+   "ran": false
+  },
+  {
+   "id": "P2-partitioned-partitioned",
+   "shuffledGb": 36.72,
+   "peakGbPerWorker": 0.55,
+   "ran": false
+  },
+  {
+   "id": "P2-partitioned-broadcast",
+   "shuffledGb": 36.84,
+   "peakGbPerWorker": 0.76,
+   "ran": false
+  },
+  {
+   "id": "P2-broadcast-partitioned",
+   "shuffledGb": 1.8,
+   "peakGbPerWorker": 1.99,
+   "ran": false
+  },
+  {
+   "id": "P2-broadcast-broadcast",
+   "shuffledGb": 1.92,
+   "peakGbPerWorker": 2.2,
+   "ran": false
+  }
+ ],
+ "workers": 4
+}

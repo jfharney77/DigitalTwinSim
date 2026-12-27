@@ -49,6 +49,42 @@
       ]
     },
     {
+      "hash": "#phase=sustained",
+      "name": "pin-currents",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pin-current-full",
+        ".pin-bar",
+        ".pin-marks",
+        ".pin-meter"
+      ],
+      "text": [
+        "Current on each 12 V pin",
+        "46.92 A",
+        "7.82",
+        "rating 9.2 A",
+        "one sum, six pins"
+      ],
+      "play": {
+        "click": "button:text-is('Uneven contacts')",
+        "watch": ".pin-current",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=cabled",
+      "name": "pin-currents-before-any-current",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pin-current-empty"
+      ],
+      "text": [
+        "No current yet: the sense pins set the limit before any current flows."
+      ]
+    },
+    {
       "hash": "#scenario=half-seated-connector",
       "name": "scenario-half-seated",
       "svg": true,
@@ -61,7 +97,7 @@
       "text": [
         "Plug not fully seated",
         "Seated in the slot, no cable yet",
-        "drawn above the sensed limit",
+        "sustained watts above the sensed limit",
         "Documented"
       ],
       "play": {
@@ -83,6 +119,40 @@
       "text": [
         "The sense pins read open/open: the limit is 0 W",
         "a card that ignored the pins"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=psu-trip&phase=trip",
+      "name": "scenario-psu-trip",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".psu-table"
+      ],
+      "text": [
+        "The supply trips and the PC is off",
+        "0 W \u2014 sense code lost",
+        "Which supply rides out the peak",
+        "sustained watts above the sensed limit"
+      ]
+    },
+    {
+      "hash": "#scenario=psu-rides-through&phase=peak",
+      "name": "scenario-psu-peak",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".psu-table"
+      ],
+      "text": [
+        "One millisecond near 900 W",
+        "whole PC asks the supply for",
+        "read at the instant of the peak"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -115,6 +185,23 @@
       "text": [
         "Build sheet",
         "What you get"
+      ]
+    },
+    {
+      "hash": "#usecases/used-cable-uneven-share",
+      "name": "usecases-pins-over-time",
+      "svg": true,
+      "visible": [
+        ".pins-over-time",
+        ".pins-chart svg >> nth=0",
+        ".pins-assumptions"
+      ],
+      "text": [
+        "Pins over time",
+        "Four contacts barely touching",
+        "What holds when the estimates move",
+        "no steady temperature",
+        "not a forecast"
       ]
     },
     {

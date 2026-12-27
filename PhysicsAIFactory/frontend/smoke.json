@@ -26,6 +26,18 @@
       }
     },
     {
+      "hash": "",
+      "name": "spares",
+      "svg": true,
+      "visible": [".spare-mode button"],
+      "text": ["Spare GPUs", "Counted spares"],
+      "play": {
+        "click": "button:text-is('Counted spares')",
+        "watch": ".thermal-grid",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=stand-up",
       "name": "scenario-stand-up",
       "svg": true,
@@ -245,6 +257,21 @@
         "Verified checkpoints to keep",
         "Illustrative"
       ]
+    },
+    {
+      "hash": "#scenario=the-utility-calls",
+      "name": "scenario-the-utility-calls",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".curtail-panel .curtail-table", "tr.curtail-played[data-method='clock']", "tr[data-method='shrink'] .curtail-play", ".curtail-stat"],
+      "text": ["The utility calls", "Grid request met: yes (20% for 2 h", "clock 0.895 of full", "140 GPUs idle (24.3%), 2 restarts", "6.1 × clock", "grid request met"],
+      "play": { "click": "tr[data-method='shrink'] .curtail-play", "watch": ".curtail-table", "times": 1 }
+    },
+    {
+      "hash": "#scenario=the-utility-calls-deep",
+      "name": "scenario-the-utility-calls-deep",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".curtail-panel .curtail-table"],
+      "text": ["A cut past the clock's floor", "clock at its floor, 0.50, and work held back", "Grid request met: yes (80% for 2 h"]
     }
   ]
 }

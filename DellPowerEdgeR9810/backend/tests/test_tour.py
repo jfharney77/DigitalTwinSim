@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 import app.tour
 from app.anatomy import ANATOMY
-from app.engine import simulate
+from app.engine import simulate, snc
 from app.leveling import LEVELS, registry
 from app.main import app as api
 from app.tour import SIGNATURE_STEP_ID, TOUR_RESPONSE, build_tour, layer_map
@@ -159,10 +159,37 @@ def test_illustrative_figures_are_labelled():
 
 # --- the question before the signature beat (spec 29) -------------------------
 
+SNC_STEP_ID = "more-crossings-less-waiting"
+
+
 def _asking():
+    """The question the signature beat answers. A second one, on the
+    signature beat itself, asks about sub-NUMA clustering (DCI-219)."""
     asking = [s for s in TOUR.steps if s.question is not None]
-    assert len(asking) == 1, [s.id for s in asking]
+    assert [s.id for s in asking] == ["one-node", SIGNATURE_STEP_ID]
     return asking[0]
+
+
+def test_the_sub_numa_beat_asks_first_and_quotes_the_engine():
+    ids = [s.id for s in TOUR.steps]
+    assert ids.index(SNC_STEP_ID) == ids.index(SIGNATURE_STEP_ID) + 1
+    q = STEPS[SIGNATURE_STEP_ID].question
+    reg = registry()
+    for text in [q.prompt, q.explanation, *(c.text for c in q.choices),
+                 STEPS[SNC_STEP_ID].script]:
+        assert {1, 3, 5} <= set(reg.get(text, ())), text
+    (right,) = [c for c in q.choices if c.correct]
+    assert "falls" in right.text
+
+    snc4 = next(m for m in snc().modes if m.id == "snc4")
+    run = snc4.trace[STEPS[SNC_STEP_ID].trace_cursor]
+    assert run.phase == "run" and run.cross_socket_accesses_m == 0
+    assert run.mean_latency_multiple < run.snc_off_latency_multiple
+    script = STEPS[SNC_STEP_ID].script
+    for quoted in (f"{run.cross_domain_percent} percent",
+                   f"{run.mean_latency_multiple:.3f}",
+                   f"{run.snc_off_latency_multiple:.3f}", "illustrative", "to confirm"):
+        assert quoted in script, quoted
 
 
 def test_the_question_sits_on_the_beat_before_the_signature_step():
@@ -188,7 +215,7 @@ def test_the_endpoint_serves_the_question_at_every_level():
     for level in LEVELS:
         steps = client.get(f"/api/tour?level={level}").json()["tour"]["steps"]
         asking = [s for s in steps if s["question"] is not None]
-        assert [s["id"] for s in asking] == [step_id]
+        assert [s["id"] for s in asking] == [step_id, SIGNATURE_STEP_ID]
         q = asking[0]["question"]
         assert [c["correct"] for c in q["choices"]] == [c.correct for c in _asking().question.choices]
         assert q["prompt"].strip() and q["explanation"].strip()

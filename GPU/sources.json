@@ -111,11 +111,14 @@
   "url": "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/",
   "label": "NVIDIA blog: Hopper Architecture In-Depth (die diagram)",
   "publisher": "developer.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "PCIe Gen5 128 GB/s is 64 GB/s in each direction (TI-001)"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/profiles.py"
   ]
  },
  {
@@ -279,6 +282,19 @@
   ]
  },
  {
+  "url": "https://www.notebookcheck.net/NVIDIA-GeForce-RTX-4060-Laptop-GPU-Benchmarks-and-Specs.675692.0.html",
+  "label": "NotebookCheck: GeForce RTX 4060 Laptop GPU",
+  "publisher": "notebookcheck.net",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "RTX 4060 Laptop: 256 GB/s on a 128-bit bus (TI-001). The lane count is not stated there; x8 is an estimate"
+  ],
+  "citedIn": [
+   "backend/app/profiles.py"
+  ]
+ },
+ {
   "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/nvidia-ampere-architecture-whitepaper.pdf",
   "label": "NVIDIA A100 / Ampere Architecture Whitepaper",
   "publisher": "nvidia.com",
@@ -298,6 +314,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/data-center/h100/",
+  "label": "NVIDIA H100 Tensor Core GPU product page",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "H100 SXM: 67 TFLOPS FP32, 3.35 TB/s memory bandwidth, PCIe Gen5 128 GB/s (TI-001 host link)"
+  ],
+  "citedIn": [
+   "backend/app/profiles.py"
   ]
  },
  {

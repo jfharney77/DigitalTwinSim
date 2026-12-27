@@ -3,9 +3,11 @@ import type { DetectPhase, DetectState, ScenarioInfo } from "../types";
 
 const PHASE_LABEL: Record<DetectPhase, string> = {
   clean: "normal operations",
+  adminuse: "stolen storage credential",
   intrusion: "intruder inside, dwelling",
   encrypt: "corruption spreading",
   blind: "detectors silent",
+  flood: "new copies replacing old",
   inspect: "reading every byte",
   classify: "scoring each snapshot",
   verdict: "the answer, as a date",
@@ -67,6 +69,22 @@ export function DetectCounters({
         <span>snapshots taken</span>
         <span>{state ? state.snapshotsTaken : 0}</span>
       </div>
+      {state?.snapshotIntervalMinutes !== undefined && (
+        <div className="stat">
+          <span>snapshot interval</span>
+          <span>
+            {state.snapshotIntervalMinutes >= 60
+              ? `${state.snapshotIntervalMinutes / 60}h`
+              : `${state.snapshotIntervalMinutes} min`}
+          </span>
+        </div>
+      )}
+      {state?.lockedCopies !== undefined && (
+        <div className="stat">
+          <span>copies locked until a date</span>
+          <span>{state.lockedCopies}</span>
+        </div>
+      )}
       <div className="stat">
         <span>snapshots corrupted</span>
         <span>

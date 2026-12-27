@@ -45,3 +45,28 @@ CHARTS = [
 ]
 
 VIZ = Viz(ledgers=[WORKLOAD_LEDGER], charts=CHARTS, timeline=TimelineSpec())
+
+
+# --- The fault traces (app/scenarios.py) ----------------------------------
+
+FAULT_LEDGER = LedgerFlowSpec(
+    id="fault",
+    title="Every workload is running on an R9825 or is down",
+    unit="workloads",
+    rows=[
+        LedgerRowSpec(source=WORKLOADS, sink="Running", field="workloadsOnNew"),
+        LedgerRowSpec(source=WORKLOADS, sink="Down", field="workloadsDown"),
+    ],
+    totals=[LedgerTotalSpec(node=WORKLOADS, side="source", field="workloadsTotal")],
+)
+
+FAULT_VIZ = Viz(
+    ledgers=[FAULT_LEDGER],
+    charts=[
+        ChartSpec(fields=["workloadsDown"], unit="workloads", labels=["workloads down"]),
+        ChartSpec(fields=["unplannedRestarts"], unit="restarts", labels=["unplanned restarts"]),
+        ChartSpec(fields=["coresCommittedNew"], unit="cores", labels=["cores committed"]),
+        ChartSpec(fields=["totalWatts"], unit="W", labels=["power drawn"]),
+    ],
+    timeline=TimelineSpec(),
+)

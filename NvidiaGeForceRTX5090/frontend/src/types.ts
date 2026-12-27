@@ -71,7 +71,10 @@ export type PowerPhase =
   | "ramp"
   | "full"
   | "sustained"
-  | "done";
+  | "done"
+  | "peak"
+  | "trip"
+  | "ride";
 
 export interface PowerState {
   step: number;
@@ -81,6 +84,15 @@ export interface PowerState {
   cardPowersOn?: boolean;
   demandWatts?: number;
   ignoredAboveLimitWatts?: number;
+  // Supply scenarios only (psu-rides-through, psu-trip).
+  systemWatts?: number | null;
+  supplyAllowedWatts?: number | null;
+  peakDurationMicros?: number;
+  connectorSustainedWatts?: number;
+  connectorRmsAmps?: number;
+  instantWattsAboveLimit?: number;
+  supplyTripped?: boolean;
+  restartNeeded?: boolean;
   phase: PowerPhase;
   label: string;
   description: string;
@@ -141,6 +153,27 @@ export interface SharingRow {
   visibleToTheCard: boolean;
 }
 
+export interface PsuSupply {
+  id: string;
+  name: string;
+  ratedWatts: number;
+  allowedAtPeakWatts: number;
+  overCurrentWatts: number;
+  basis: string;
+}
+
+// One supply rating against the 1 ms peak (backend/app/psu.py).
+export interface PsuRow {
+  ratedWatts: number;
+  averageOverRating: boolean;
+  atxAllowedWatts: number;
+  atxTrips: boolean;
+  olderAllowedWatts: number;
+  olderTrips: boolean;
+  olderTripsOnLongPeak: boolean;
+  fitted: boolean;
+}
+
 // One trace the twin can play (GET /api/scenarios).
 export interface ScenarioInfo {
   id: string;
@@ -159,6 +192,10 @@ export interface PowerResponse {
   viz?: Viz | null;
   senseTable: SenseRow[];
   sharing: SharingRow[];
+  // Present only on a supply scenario's response.
+  supply?: PsuSupply;
+  psuTable?: PsuRow[];
+  psuNote?: string;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
@@ -194,4 +231,81 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// The six pins with wire, temperature and wear (backend/app/contact.py,
+// GET /api/connector).
+export interface PinPath {
+  pin: number;
+  cardContactMohm: number;
+  supplyContactMohm: number;
+  wireMohm: number;
+  amps: number;
+  contactWatts: number;
+  wireWattsPerM: number;
+  terminalC: number;
+  wireC: number;
+}
+
+export interface ConnectorState {
+  years: number;
+  paths: PinPath[];
+  maxPinAmps: number;
+  pinsOverRating: number;
+  runaway: boolean;
+}
+
+export interface AgingCase {
+  id: "even" | "one-worn" | "reseated-badly" | "uniform-hot";
+  eaEv: number;
+  ambientC: number;
+  startContactsMohm: number[];
+  stoppedAtYear: number | null;
+  samples: ConnectorState[];
+}
+
+export interface SweepResult {
+  id: string;
+  statement: string;
+  holdsAtEstimates: boolean;
+  pointsHolding: number;
+  points: number;
+  compliantHolding: number;
+  compliantPoints: number;
+  survives: boolean;
+}
+
+export interface ConnectorReport {
+  title: string;
+  intro: string;
+  specNote: string;
+  loadAmps: number;
+  pinRatingAmps: number;
+  llcrLimitMohm: number;
+  wireMohm: number;
+  unevenGoodAmps: number;
+  unevenPoorAmps: number;
+  peakContactMohm: number;
+  peakContactMilliwatts: number;
+  evenContactMilliwatts: number;
+  runAmps: number;
+  contractionBound: number;
+  gainWithoutRedistribution: number;
+  worsePinKelvinPerMohm: number;
+  otherPinKelvinPerMohm: number;
+  criticalContactMohm: number;
+  ceilingContactMohm: number;
+  riseAtRatingK: number;
+  riseLimitK: number;
+  crowding: { pathsOpen: number; ampsPerWire: number; wireRiseK: number | null }[];
+  unevenNeeds: { goodPathMohm: number; badPathMohm: number; badPinAmps: number }[];
+  blowup: {
+    eaEv: number;
+    linearisedYears: number;
+    linearisedRatio: number;
+    exactYearsToCeiling: number;
+  }[];
+  cases: AgingCase[];
+  results: SweepResult[];
+  assumptions: string[];
 }

@@ -177,7 +177,9 @@
       "text": [
         "Six months of dust, one hot afternoon",
         "Ride the sag on a 7 A breaker",
-        "The worst afternoon at the cell site"
+        "The worst afternoon at the cell site",
+        "One fan down at 46 °C",
+        "Cold spare or running spare?"
       ]
     },
     {
@@ -199,6 +201,168 @@
         "times": 1
       }
     },
-    {"hash": "#run=1.TVLBihsxDP2Xd60XnGRTprqm10AhCzmUHrS2JmvWYw-2PLsh5N_LTGZLb9KT3nvwpBtcTn24gG5g5yTWn7m9RjkHLyBrVvAU0uUL3D7AWkHoS04KAze2Fz-eQVu7N_BhGCqoM_AlTPJyHQWEWj1WpC4ql7Eds5cIAu8sDEI-cPFn0MZagzxqcLNJ7UcYjJG1z2UA4bN01s6EsbYDj-yCXs-gbmbNUG5JQRuDIr4lz8ldQdh8mylVc-GLHMUHBkF2FQb6JmXgeFijQFVOnovH3cC3whpyOoF-zAaSplByGmT2uIGjBm1ejktavlUFYcheCqvAoA9RpRxz0re6rIQURQ-gXWcwhdeHOAgpJ5n9ZJKkFfR7Psg6q6JPCw8GrCfQ9nlR8vIJSi1GgyouJ1-_2oljE9B-a_CRy3vM7B-j-x-DDy7DSbkoSEuT_1fWL_jlFPTdLodd6m5vMMiw1Hv7L8al39j7_S8&t=63", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "t+63s · running · 449 W wall · 38 °C outside"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}}
+    {
+      "hash": "#lab=one-fan-down",
+      "name": "lab-one-fan-down",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        "select.fan-zoning",
+        ".fan-wall .zone-flows"
+      ],
+      "text": [
+        "Run and grade",
+        "One fan down at 46 °C",
+        "Fan control"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#lab=cold-or-running-spare",
+      "name": "lab-cold-or-running-spare",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".site-air .five-year-loss"
+      ],
+      "text": [
+        "Run and grade",
+        "Cold spare or running spare?",
+        "Site air"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#run=1.TVLBihsxDP2Xd60XnGRTprqm10AhCzmUHrS2JmvWYw-2PLsh5N_LTGZLb9KT3nvwpBtcTn24gG5g5yTWn7m9RjkHLyBrVvAU0uUL3D7AWkHoS04KAze2Fz-eQVu7N_BhGCqoM_AlTPJyHQWEWj1WpC4ql7Eds5cIAu8sDEI-cPFn0MZagzxqcLNJ7UcYjJG1z2UA4bN01s6EsbYDj-yCXs-gbmbNUG5JQRuDIr4lz8ldQdh8mylVc-GLHMUHBkF2FQb6JmXgeFijQFVOnovH3cC3whpyOoF-zAaSplByGmT2uIGjBm1ejktavlUFYcheCqvAoA9RpRxz0re6rIQURQ-gXWcwhdeHOAgpJ5n9ZJKkFfR7Psg6q6JPCw8GrCfQ9nlR8vIJSi1GgyouJ1-_2oljE9B-a_CRy3vM7B-j-x-DDy7DSbkoSEuT_1fWL_jlFPTdLodd6m5vMMiw1Hv7L8al39j7_S8&t=63",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "t+63s · running · 449 W wall · 38 °C outside"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=long-cable",
+      "name": "scenario-long-cable",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('The long cable')",
+        ".battery-strip svg .battery-band",
+        ".dc-readout"
+      ],
+      "text": [
+        "supply stops 40 V",
+        "disconnect opens 42 V",
+        "Stranded at this load: 6.1% of the battery"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=leave-the-dead-fan-in",
+      "name": "scenario-leave-the-dead-fan-in",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('Leave the dead fan in')",
+        ".fan-wall .zone-flows",
+        ".fan-wall .fan-list button"
+      ],
+      "text": [
+        "Fan wall",
+        "air coming back through dead fans",
+        "processor lane"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=coastal-cell-site",
+      "name": "scenario-coastal-cell-site",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('The spare that rots on the shelf')",
+        ".site-air .air-class",
+        ".site-air .five-year-loss"
+      ],
+      "text": [
+        "Site air",
+        "Relative humidity outside 80%",
+        "boards lost in five years"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=factory-chem-filter",
+      "name": "scenario-factory-chem-filter",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('The factory and the chemical filter')",
+        ".site-air .air-class"
+      ],
+      "text": [
+        "Chemical filter removes 80% of the gases",
+        "Powered 70% of the time"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=cold-box-humid-day",
+      "name": "scenario-cold-box-humid-day",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('A cold box on a humid day')",
+        ".site-air .condensing-seconds"
+      ],
+      "text": [
+        "time with a part below the dew point"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    }
   ]
 }

@@ -629,3 +629,103 @@ select:hover {
 .app.dell .formula {
   margin-top: 6px;
 }
+
+/* One starved switch (DCI-205): the branch bars, the rack readings, and the
+   scenario picker over the bring-up map. */
+.app.dell .branch-page {
+  grid-column: 1 / -1;
+  overflow: auto;
+  padding: 20px;
+}
+.app.dell .branch-page .an-card {
+  max-width: 900px;
+}
+.app.dell .branch-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dell-text);
+}
+.app.dell .branch-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+.app.dell .branches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 16px 0;
+}
+.app.dell .branch-table {
+  flex: 1 1 340px;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dell-text);
+}
+.app.dell .branch-table caption,
+.app.dell .branch-table th,
+.app.dell .branch-table td {
+  text-align: left;
+  padding: 3px 8px 3px 0;
+}
+.app.dell .branch-table caption,
+.app.dell .branch-table thead th {
+  color: var(--dell-muted);
+  font-weight: 500;
+}
+.app.dell .branch-table tbody th {
+  font-weight: 400;
+}
+.app.dell .branch-bar {
+  display: inline-block;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--dell-blue);
+}
+.app.dell .branch-bar-rise {
+  background: var(--core-hot);
+}
+.app.dell .branch-odd th,
+.app.dell .branch-odd td {
+  font-weight: 700;
+}
+.app.dell .branch-rack {
+  flex: 0 1 220px;
+  font-size: 14px;
+  color: var(--dell-text);
+}
+.app.dell .branch-rack h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.app.dell .scenario-picker p {
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+
+/* Loss of flow (TI-062): the headline time and its two controls. */
+.app.dell .flow-loss {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dell-text);
+  margin-bottom: 16px;
+}
+.app.dell .flow-loss h2 {
+  font-size: 24px;
+  margin: 8px 0;
+}
+.app.dell .flow-loss h3 {
+  font-size: 15px;
+  margin: 12px 0 4px;
+}
+.app.dell .flow-loss-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.app.dell .flow-loss-source {
+  margin-right: 14px;
+}

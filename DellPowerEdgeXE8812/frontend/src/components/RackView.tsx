@@ -25,6 +25,7 @@ export function RackView({
   camera: tourCamera,
   regionLook,
   overlay,
+  failed,
 }: {
   anatomy: RackAnatomy;
   active?: Set<string>;
@@ -39,6 +40,8 @@ export function RackView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
   overlay?: React.ReactNode;
+  // Regions out of service (the failure scenario): dashed red.
+  failed?: Set<string>;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -91,6 +94,7 @@ export function RackView({
         const style = KIND_STYLE[r.kind];
         const isSel = r.id === selected;
         const isActive = active?.has(r.id) ?? false;
+        const isFailed = failed?.has(r.id) ?? false;
         const look = regionLook?.(r.id);
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
@@ -100,7 +104,9 @@ export function RackView({
         const showLabel = !!r.label && r.h > 3.4 && hSize >= 1.05;
         const showVLabel = !showLabel && !!r.label && r.w >= 3 && vSize >= 1.05;
         const fontSize = hSize;
-        const stroke = isSel
+        const stroke = isFailed
+          ? "#ff6b5e"
+          : isSel
           ? "var(--accent)"
           : isActive
             ? "var(--accent)"
@@ -109,7 +115,13 @@ export function RackView({
           <g
             key={r.id}
             {...a11yMap.region(r.id)}
-            className={isActive ? "an-region region-active" : "an-region"}
+            className={
+              isFailed
+                ? "an-region region-failed"
+                : isActive
+                  ? "an-region region-active"
+                  : "an-region"
+            }
             onClick={(e) => {
               e.stopPropagation();
               onSelect?.(isSel ? null : r.id);
@@ -133,7 +145,8 @@ export function RackView({
               rx={0.8}
               fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
               stroke={stroke}
-              strokeWidth={isSel || isActive ? 0.5 : 0.25}
+              strokeWidth={isSel || isActive || isFailed ? 0.5 : 0.25}
+              strokeDasharray={isFailed ? "1.2 0.8" : undefined}
             />
             {showVLabel && (
               <text

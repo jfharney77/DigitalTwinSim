@@ -135,3 +135,17 @@ So a 48 Hz minimum is the usual figure for a shipped G-SYNC Compatible monitor a
 No trace number moved. The happy-path digests in `tests/test_scenarios.py` hash the prose too, so they were re-pinned; `tests/test_trace_decision.py` asserts a numbers-only digest taken before the edit.
 
 Still unverified: the list states the accepted range only. Nothing read says what a given G-SYNC Compatible monitor does below 48 Hz, so frame repetition there remains the twin's reading. The signature step, `display-waits-for-the-gpu`, concerns frames inside the range and holds as before.
+
+## Addendum, 19 December 2026: the director-model strip (DCI-313)
+
+Three sources were read today, all by `curl` as raw text (the PDF page by page), for `GET /api/lcresponse`. None is an NVIDIA source and none changes a claim about G-SYNC.
+
+| Source | URL read | What it settled |
+|---|---|---|
+| Chen, Peng, Yamaguchi, Song, Wu, Crystals 2013, 3, 483 | https://www.mdpi.com/2073-4352/3/3/483 | Table 1: four negative mixtures with rotational viscosity 93.34 to 122.8 mPa s, dielectric anisotropy -3.1 to -4.36, birefringence 0.098 to 0.119 at 550 nm, and the ratio of viscosity to K33. No K11 and no separate permittivities. |
+| Liu and others (TCL CSOT), SID 2025 Digest P-265 | https://sid.org/Portals/sid/Files/SID-Digest/docs/P-265.pdf | K11 13.3 to 13.6 pN, K33 14.6 to 15.3 pN, viscosity 73.5 to 78.3 mPa s for three negative mixtures; cell gaps near 3 micrometres. No temperature stated. |
+| Dell, 34 Plus USB-C Monitor S3425DW | https://www.dell.com/en-us/shop/p/APD/210-BRMV/ | "Vertical Alignment (VA)", "Vertical Frequency 48 Hz to 120 Hz", response times "3ms GTG (Fast) 5ms GTG 1ms GTG (Extreme Mode)". The page does not call 48 to 120 Hz a FreeSync range. Dell's manual and datasheet returned HTTP 403. |
+
+The cell's constants are round estimates inside those ranges, not any one mixture, and every figure the strip shows is labelled an estimate. The strip says in its first sentence that the cell is not the twin's panel or any monitor, and in its limits that the Pulsar monitors are IPS. The 48 Hz long frame is the trace decision's 48 Hz minimum; nothing in `trace_decision.json` changed and no trace number moved.
+
+Still unverified: no measured grey-to-grey matrix for a VA monitor was found as numbers (RTINGS returned a script shell, TFTCentral and DisplayNinja publish images, TechSpot returned 403), so the model is unfitted. The permittivity across the director and the storage capacitor ratio rest on no source.

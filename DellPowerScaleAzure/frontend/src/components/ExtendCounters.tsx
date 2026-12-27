@@ -1,6 +1,6 @@
-import type { Arithmetic, ExtendPhase, ExtendState } from "../types";
+import type { Arithmetic, ExtendPhase, ExtendState, FailoverPhase, FailoverState } from "../types";
 
-const PHASE_LABEL: Record<ExtendPhase, string> = {
+const PHASE_LABEL: Record<ExtendPhase | FailoverPhase, string> = {
   onprem: "on-premises only",
   deploy: "cloud nodes deploying",
   form: "OneFS forming a cluster",
@@ -10,7 +10,17 @@ const PHASE_LABEL: Record<ExtendPhase, string> = {
   incremental: "incremental sync",
   attach: "cloud compute attached",
   steady: "steady, nightly sync",
+  fail: "site down",
+  allow_writes: "failing over",
+  azure_work: "working in Azure",
+  return: "preparing to go home",
+  reverse_sync: "copying home",
+  quiesce: "writes paused",
+  home: "writes back home",
 };
+
+const writers = (s: FailoverState) =>
+  s.sourceWritable ? "home cluster" : s.targetWritable ? "Azure" : "nobody";
 
 // Minutes as "t+1 d 7 h 15 min" — the trace spans three days.
 export function formatElapsed(min: number): string {
@@ -31,7 +41,7 @@ export function ExtendCounters({
   stepCount,
   level,
 }: {
-  state: ExtendState | null;
+  state: ExtendState | FailoverState | null;
   arithmetic: Arithmetic | null;
   stepIndex: number;
   stepCount: number;
@@ -39,6 +49,7 @@ export function ExtendCounters({
 }) {
   const hero = { color: "var(--accent)", fontWeight: 700 } as const;
   const formed = state !== null && state.namespaces > 0;
+  const failover = state !== null && "writableSides" in state ? state : null;
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
@@ -50,6 +61,22 @@ export function ExtendCounters({
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
       </div>
+      {failover && (
+        <>
+          <div className="stat">
+            <span>who can write</span>
+            <span style={hero}>{writers(failover)}</span>
+          </div>
+          <div className="stat">
+            <span>to send home</span>
+            <span>{failover.returnedTb.toFixed(2)} TB</span>
+          </div>
+          <div className="stat">
+            <span>egress charge</span>
+            <span>{failover.egressUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })} USD</span>
+          </div>
+        </>
+      )}
       {/* The numbers that exist to be zero, and the one that exists to be 1. */}
       <div className="stat">
         <span>format conversions</span>
@@ -111,11 +138,13 @@ export function ExtendCounters({
         </span>
       </div>
       <div className="stat">
-        <span>elapsed (illustrative)</span>
+        <span>{failover ? "since the failure" : "elapsed (illustrative)"}</span>
         <span>{state ? formatElapsed(state.elapsedMinutes) : "t+0 min"}</span>
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        {level <= 2 ? (
+        {failover ? (
+          "The clock counts only the work in Azure and the copy home. Deciding to fail over, redirecting people and buying new hardware take time that is not counted."
+        ) : level <= 2 ? (
           <>
             The three rows that read 0 are the point of this product. Moving
             data to a cloud usually means changing it into another form

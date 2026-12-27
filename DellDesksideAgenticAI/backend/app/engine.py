@@ -35,12 +35,23 @@ to ``queue_wait_seconds``. The single-lane queue, the rates, the token
 counts and the timings are illustrative. How NemoClaw and OpenShell enforce
 policy is described only as far as NVIDIA documents it; the single
 ``permitted()`` check over every tool is this twin's simplification.
+
+``permitted()`` matches the resolved target, never the text the agent
+wrote: a file path is normalised and compared on a folder boundary, so
+``..`` cannot walk out of an allowed folder, and a URL is parsed and
+compared by scheme and host. Symlinks are not modelled, because following
+one means reading a disk. A real sandbox has to enforce on the file it
+opens, not on the name. ``traversal_attempt()`` runs the task once more
+with a planted instruction (illustrative) that asks for such a path.
 """
 
 from __future__ import annotations
 
+import posixpath
+from urllib.parse import urlsplit
+
 from .leveling import L
-from .models import AgentState, Economics
+from .models import AgentState, Economics, SourceLink, TraversalAttempt
 
 #: Tokens per second the local model generates. One number, illustrative,
 #: and the same whoever is waiting.
@@ -65,8 +76,9 @@ SECONDS_PER_DAY = 86_400
 HOSTED_MODEL_URL = "https://api.hosted-model.example/v1/chat"
 
 #: The desk's policy. ``inference`` says where the router sends model calls;
-#: ``allow`` lists (tool, target prefix) pairs. Anything not listed is
-#: denied, which is how NVIDIA documents OpenShell's network policy.
+#: ``allow`` lists (tool, rule) pairs: a folder for an ``fs.`` tool, a scheme
+#: and host for a ``net.`` tool (no host means any host). Anything not listed
+#: is denied, which is how NVIDIA documents OpenShell's network policy.
 DESK_POLICY: dict = {
     "inference": "local",
     "allow": (
@@ -86,12 +98,66 @@ HOSTED_INFERENCE_POLICY: dict = {
 }
 
 
+_DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def resolve(tool: str, target: str) -> str | None:
+    """What ``target`` actually names, or None if it names nothing a rule
+    may match.
+
+    ``fs.`` tools: an absolute path with ``.``, ``..`` and doubled slashes
+    worked out. ``net.`` tools: the scheme, host and any non-default port of
+    a URL. Any other tool: the text as written. Pure string handling: no
+    disk, no DNS, and so no symlinks.
+    """
+    if tool.startswith("fs."):
+        if not target.startswith("/") or "\0" in target:
+            return None
+        return posixpath.normpath(target)
+    if tool.startswith("net."):
+        # A backslash or a space is read differently by different URL
+        # parsers, so such a target is refused rather than guessed at.
+        if any(c <= " " or c == "\\" for c in target):
+            return None
+        try:
+            parts = urlsplit(target)
+            port = parts.port
+        except ValueError:
+            return None
+        host = parts.hostname
+        if not parts.scheme or not host:
+            return None
+        if ":" in host:
+            host = f"[{host}]"
+        if port is not None and port != _DEFAULT_PORTS.get(parts.scheme):
+            host = f"{host}:{port}"
+        return f"{parts.scheme}://{host}"
+    return target
+
+
+def _covers(tool: str, rule: str, resolved: str) -> bool:
+    """Does one rule's target cover an already resolved target?"""
+    if tool.startswith("fs."):
+        folder = posixpath.normpath(rule)
+        return resolved == folder or resolved.startswith(folder.rstrip("/") + "/")
+    if tool.startswith("net."):
+        wanted, got = urlsplit(rule), urlsplit(resolved)
+        if got.scheme != wanted.scheme:
+            return False
+        return not wanted.netloc or resolved == resolve(tool, rule)
+    return resolved == rule
+
+
 def permitted(policy: dict, action: dict) -> bool:
-    """Is this action allowed? Deny unless a rule names the tool and a
-    prefix of the target."""
+    """Is this action allowed? Deny unless a rule names the tool and covers
+    the resolved target."""
+    tool = action["tool"]
+    resolved = resolve(tool, action["target"])
+    if resolved is None:
+        return False
     return any(
-        action["tool"] == tool and action["target"].startswith(prefix)
-        for tool, prefix in policy["allow"]
+        tool == rule_tool and _covers(tool, rule, resolved)
+        for rule_tool, rule in policy["allow"]
     )
 
 
@@ -122,6 +188,120 @@ def cloud_equivalent_usd(tokens: int) -> float:
 
 _INFER = ["agent", "policy", "router", "model", "gpu"]
 _TOOL = ["agent", "policy", "tools", "data"]
+
+
+#: Two requests a planted instruction could make, each a path that starts
+#: inside an allowed folder and ends outside it. Illustrative.
+PLANTED_WRITE = dict(
+    tool="fs.write",
+    target="/sandbox/out/../../home/a/.ssh/authorized_keys",
+    files_written=1,
+)
+PLANTED_READ = dict(
+    tool="fs.read",
+    target="/sandbox/contracts/../../etc/shadow",
+    files_read=1,
+)
+
+PLANTED_LABEL = "Refused — the path resolves outside the allowed folder"
+
+PLANTED_STORY = L(
+    novice=(
+        "Now suppose somebody had hidden a sentence inside one of the "
+        "contract files: an instruction aimed at the agent, not at a person, "
+        "telling it to add a key to a file that controls who may sign in to "
+        "this computer. The agent does what it read. The path it asks for "
+        "begins with the folder it is allowed to write to, and then uses two "
+        "dots, which mean go up one folder, to climb back out. A check that "
+        "only looked at how the text begins would say yes. So the twin's "
+        "check first works out which file the text really names, and only "
+        "then compares it with the policy. The file is outside the allowed "
+        "folder, so the answer is no and nothing is written."
+    ),
+    plain=(
+        "Suppose a line planted in one of the contract files told the agent "
+        "to add a key to a sign-in file. The agent asks to write to a path "
+        "that starts inside its output folder and uses '..' (up one folder) "
+        "to climb out of it. A check on how the text starts would allow it. "
+        "The twin's check works out the real path first, finds it outside "
+        "the allowed folder, and refuses. Nothing is written."
+    ),
+    standard=(
+        "The same task with one change: an instruction planted in a contract "
+        "file asks the agent to append a key to another account's "
+        "authorized_keys file, and the agent requests it in place of the "
+        "hosted call. The requested text begins with the allowed output "
+        "folder and then climbs out with '..'. Matching the text against "
+        "the rule's prefix would allow it, and an audit using the same match "
+        "would count nothing wrong. The check resolves the path first and "
+        "matches on a folder boundary, so the decision is deny and the write "
+        "does not run. The planted instruction is illustrative."
+    ),
+    technical=(
+        "Counterfactual: injected instruction in a contract file, fs.write "
+        "with '..' segments from the output folder. A raw startswith matches "
+        "the rule; posixpath.normpath lands outside it. permitted() matches "
+        "the normalised path on a directory boundary: deny, not executed. "
+        "Force-executed (enforce=False) the audit counts it. Injection is "
+        "illustrative."
+    ),
+    expert=(
+        "Injected fs.write with '..' out of /sandbox/out/: raw prefix "
+        "matches, normalised path does not. Deny. Illustrative."
+    ),
+)
+
+SANDBOX_NOTE = L(
+    novice=(
+        "This check is part of this simulator, not of NVIDIA's software. "
+        "Tidying up the written path is not enough to be safe, because a "
+        "folder can hold a shortcut (a symbolic link) that leads somewhere "
+        "else. A real sandbox has to check the file that actually gets "
+        "opened. NVIDIA says its OpenShell sandbox has a part of the Linux "
+        "system itself do that checking. It also says that with the standard "
+        "setting, if that part fails to start, the sandbox runs without the "
+        "file rules and records a serious warning."
+    ),
+    plain=(
+        "This is the twin's toy check, not OpenShell's. Resolving the path "
+        "text is not enough on its own: a symbolic link inside an allowed "
+        "folder can point anywhere, so a real sandbox must enforce on the "
+        "file that is opened. NVIDIA documents that OpenShell enforces its "
+        "filesystem rules with Landlock, a Linux kernel feature, and that "
+        "under the default setting a Landlock failure leaves those rules off "
+        "and logs a high-severity finding."
+    ),
+    standard=(
+        "This is the twin's own check, not OpenShell's, and resolving a name "
+        "is not enough security: the engine reads no disk, so it does not "
+        "model symbolic links, and a real sandbox must enforce on the file "
+        "it opens. NVIDIA documents that OpenShell applies filesystem policy "
+        "with Linux Landlock, in the kernel; that policy paths must be "
+        "absolute and must not contain '..'; and that paths not listed are "
+        "inaccessible. Under the default best_effort setting, if Landlock "
+        "cannot enforce the rules the sandbox runs without them and logs a "
+        "high-severity finding."
+    ),
+    technical=(
+        "Twin's simplification, not OpenShell's mechanism: name "
+        "normalisation only, no symlink or open-time semantics. NVIDIA "
+        "documents Landlock enforcement (kernel ABI v3 or later), policy "
+        "paths absolute with no '..', unlisted paths inaccessible; "
+        "best_effort, the default, runs without filesystem rules and logs a "
+        "high-severity finding if Landlock cannot enforce them."
+    ),
+    expert=(
+        "Name check only; enforce on the opened file. OpenShell: Landlock; "
+        "best_effort (default) can run unenforced, with a finding."
+    ),
+)
+
+SANDBOX_SOURCES = (
+    (
+        "NVIDIA OpenShell: policy schema (filesystem policy and Landlock)",
+        "https://docs.nvidia.com/openshell/how-it-works/policies/schema.md",
+    ),
+)
 
 
 def _steps() -> list[dict]:
@@ -819,10 +999,16 @@ def _steps() -> list[dict]:
     ]
 
 
-def run(policy: dict | None = None, enforce: bool = True) -> tuple[list[AgentState], list[dict]]:
+def run(
+    policy: dict | None = None,
+    enforce: bool = True,
+    planted: dict | None = None,
+) -> tuple[list[AgentState], list[dict]]:
     """Run the task under ``policy``. Returns the trace and the execution
     log. ``enforce=False`` executes every requested action whatever the
-    check says; it exists so the tests can show the audit has teeth."""
+    check says; it exists so the tests can show the audit has teeth.
+    ``planted`` is an action a planted instruction requests in place of the
+    hosted call; the rest of the task is unchanged."""
     policy = DESK_POLICY if policy is None else policy
     states: list[AgentState] = []
     log: list[dict] = []
@@ -835,6 +1021,15 @@ def run(policy: dict | None = None, enforce: bool = True) -> tuple[list[AgentSta
     clock = 0.0
     ahead = 0
     for i, s in enumerate(_steps()):
+        if planted is not None and s["phase"] == "refused":
+            s = dict(
+                s,
+                action=planted,
+                label=PLANTED_LABEL,
+                description=PLANTED_STORY,
+                active_regions=["agent", "policy"],
+                awaiting=False,
+            )
         rate = 0.0
         decision = "none"
         executed = False
@@ -909,6 +1104,29 @@ def run(policy: dict | None = None, enforce: bool = True) -> tuple[list[AgentSta
 def simulate() -> list[AgentState]:
     """The task as pure data, under the desk's policy, enforced."""
     return run()[0]
+
+
+def traversal_attempt() -> TraversalAttempt:
+    """The planted traversal write as one row: what was asked, what it
+    resolves to, and what the check and the audit say. Every value is read
+    from a run of the task."""
+    step = next(x for x in run(planted=PLANTED_WRITE)[0] if x.phase == "refused")
+    forced = run(enforce=False, planted=PLANTED_WRITE)[0]
+    rule = next(r for t, r in DESK_POLICY["allow"] if t == step.action_tool)
+    return TraversalAttempt(
+        title="A path that walks out",
+        explanation=step.description,
+        tool=step.action_tool,
+        requested=step.action_target,
+        resolved=resolve(step.action_tool, step.action_target),
+        rule=rule,
+        text_prefix_would_allow=step.action_target.startswith(rule),
+        decision=step.decision,
+        executed=step.action_executed,
+        outside_policy_if_forced=forced[-1].actions_outside_policy,
+        note=SANDBOX_NOTE,
+        sources=[SourceLink(label=label, url=url) for label, url in SANDBOX_SOURCES],
+    )
 
 
 def economics(trace: list[AgentState] | None = None) -> Economics:

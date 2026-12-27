@@ -58,7 +58,10 @@ bandwidth, latency rising with load, and sub-NUMA clustering.
 
 from __future__ import annotations
 
+from fractions import Fraction
 from typing import NamedTuple
+
+from twinkit import numa
 
 from .leveling import L
 from .models import Arithmetic, PlacementState
@@ -132,26 +135,38 @@ PERIPHERALS = ["drive-bay", "boss", *PCIE, "ocp-lom"]
 
 
 # --- The pure NUMA functions ----------------------------------------------
+# The arithmetic is ``twinkit.numa`` (DCI-220), shared with the R9810 and the
+# R7725. These wrappers keep this twin's units (per 10,000, thousandths,
+# MB/s) and its choice that every shared access is remote.
 
 
 def local_per_10k(policy: str, sockets: int, shared_per_10k: int = SHARED_PER_10K) -> int:
     """Of 10,000 accesses a thread makes, how many land on its own socket."""
     if sockets < 1 or policy == "none":
         return 0
-    if sockets == 1:
-        return 10_000
     if policy == "interleaved":
-        return 10_000 // sockets
-    if policy == "numa-aware":
-        return 10_000 - shared_per_10k
-    raise ValueError(f"unknown policy {policy!r}")
+        shares = numa.interleaved_shares(sockets)
+    elif policy == "numa-aware":
+        shares = numa.first_touch_shares(
+            sockets, Fraction(shared_per_10k, 10_000), shared_rule=numa.ALL_REMOTE
+        )
+    elif sockets == 1:
+        return 10_000
+    else:
+        raise ValueError(f"unknown policy {policy!r}")
+    return int(shares[numa.NEAR] * 10_000)
 
 
 def latency_milli(local: int, ratio_milli: int = REMOTE_RATIO_MILLI) -> int:
     """Average access latency in thousandths of a local access:
     ``p * 1 + (1 - p) * r``, with ``p = local / 10,000``."""
-    remote = 10_000 - local
-    return (local * 1000 + remote * ratio_milli) // 10_000
+    p = Fraction(local, 10_000)
+    return int(
+        numa.mean_cost(
+            {numa.NEAR: p, numa.FAR: 1 - p},
+            {numa.NEAR: numa.Tier("near", 1000), numa.FAR: numa.Tier("far-socket", ratio_milli)},
+        )
+    )
 
 
 def bandwidth_mbs(
@@ -162,13 +177,35 @@ def bandwidth_mbs(
 ) -> tuple[int, str]:
     """Memory traffic one socket's threads can sustain, and what stops it:
     ``min(B, C * (n - 1) / (1 - p))``."""
-    remote = 10_000 - local
-    if sockets < 2 or remote == 0:
-        return channel_peak_mbs, "channels"
-    by_links = link_capacity_mbs * (sockets - 1) * 10_000 // remote
-    if by_links < channel_peak_mbs:
-        return by_links, "interconnect"
-    return channel_peak_mbs, "channels"
+    mbs, limiter = numa.bandwidth(
+        channel_peak_mbs, link_capacity_mbs, sockets - 1, Fraction(10_000 - local, 10_000)
+    )
+    return int(mbs), limiter
+
+
+def link_util_permille(
+    local: int,
+    sockets: int,
+    traffic_mbs: int,
+    link_capacity_mbs: int = LINK_CAPACITY_MBS,
+) -> int:
+    """How full one socket-to-socket path is, per thousand, when a socket's
+    threads move ``traffic_mbs``: ``B * (1 - p) / ((n - 1) * C)``."""
+    used = numa.path_utilisation(
+        traffic_mbs, Fraction(10_000 - local, 10_000), sockets - 1, link_capacity_mbs
+    )
+    return round(used * 1000)
+
+
+def link_ceiling_mbs(
+    local: int, sockets: int, link_capacity_mbs: int = LINK_CAPACITY_MBS
+) -> int:
+    """The traffic per socket at which the paths are full; 0 if nothing
+    crosses one."""
+    ceiling = numa.link_ceiling(
+        link_capacity_mbs, sockets - 1, Fraction(10_000 - local, 10_000)
+    )
+    return 0 if ceiling is None else int(ceiling)
 
 
 def arithmetic() -> Arithmetic:
@@ -249,8 +286,11 @@ def _state(plan: Plan, *, booted: bool = True, **fields) -> PlacementState:
         local = local_per_10k(plan.policy, n)
         mbs, limiter = bandwidth_mbs(local, n)
         accesses, latency = 10_000, latency_milli(local)
+        link_util = link_util_permille(local, n, mbs)
+        ceiling = link_ceiling_mbs(local, n)
     else:
         local, mbs, limiter, accesses, latency = 0, 0, "none", 0, 0
+        link_util, ceiling = 0, 0
     return PlacementState(
         active_regions=lit(plan, booted),
         policy=plan.policy,
@@ -271,6 +311,8 @@ def _state(plan: Plan, *, booted: bool = True, **fields) -> PlacementState:
         latency_multiple=latency / 1000,
         bandwidth_per_socket_gbs=mbs / 1000,
         bandwidth_limiter=limiter,
+        link_util_permille=link_util,
+        link_ceiling_gbs=round(ceiling / 1000, 1),
         **fields,
     )
 

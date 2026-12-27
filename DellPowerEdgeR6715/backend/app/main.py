@@ -4,15 +4,25 @@ engine — no state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, POPULATE_INTRO, POPULATE_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import contrast, contrast_target_gb, kits, simulate
+from .engine import contrast, contrast_target_gb, kits, simulate, upgrade_plan
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PopulateResponse, ServerAnatomy, UseCase
+from .models import (
+    CatalogCategory,
+    PopulateResponse,
+    ServerAnatomy,
+    UpgradeNotes,
+    UpgradePlan,
+    UseCase,
+)
 from .tour import TOUR_RESPONSE
+from .upgrade_notes import UPGRADE_NOTES
 from .usecases import USE_CASES
 from .viz import VIZ
 
@@ -41,6 +51,27 @@ def get_populate(level: int = Level) -> PopulateResponse:
         ),
         level,
     )
+
+
+@app.get("/api/upgrades", response_model=UpgradePlan)
+def get_upgrades(
+    count: int = Query(...),
+    dimm: int = Query(...),
+    target: int | None = Query(None, ge=1),
+) -> UpgradePlan:
+    """Every Dell-allowed build reaching ``target`` GB from ``count`` modules
+    of ``dimm`` GB; every allowed build when ``target`` is left out. A starting
+    build Dell does not allow is a 404. Numbers only: the page's prose is at
+    ``/api/upgrade-notes``."""
+    try:
+        return upgrade_plan(count, dimm, target or 0)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from None
+
+
+@app.get("/api/upgrade-notes", response_model=UpgradeNotes)
+def get_upgrade_notes(level: int = Level) -> UpgradeNotes:
+    return leveled(UPGRADE_NOTES, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

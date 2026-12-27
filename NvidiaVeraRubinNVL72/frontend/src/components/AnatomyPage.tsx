@@ -3,7 +3,7 @@ import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { TrayView } from "./TrayView";
 import { IsoMap } from "./IsoMap";
-import { IsoSwitch, hasDepth, useIsoMode } from "@twinsim/twin-ui";
+import { IsoSwitch, hasDepth, useIsoMode, PhotoComparison } from "@twinsim/twin-ui";
 import type { Photo, TrayAnatomy, RegionKind } from "../types";
 import { kindSwatches } from "@twinsim/twin-ui";
 import { Legend } from "@twinsim/twin-ui";
@@ -191,6 +191,13 @@ export function AnatomyPage() {
             />
           </section>
         )}
+
+        {anatomy && (
+
+          <PhotoComparison regions={anatomy.regions} onSelect={setRegionId} />
+
+        )}
+
 
         {anatomy && anatomy.sources.length > 0 && (
           <section className="an-panel">

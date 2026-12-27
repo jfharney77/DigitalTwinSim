@@ -147,6 +147,79 @@ class IncidentState(CamelModel):
     cycle_cost: int = 1
 
 
+class Timing(CamelModel):
+    """The engine's own clock and rates, sent once so the page draws the file
+    strip and its lag bracket from them instead of copying constants."""
+
+    # Seconds since the start of the trace, by phase.
+    t: dict[str, int]
+    first_encrypted: int
+    encrypt_files_per_second: int
+    scheduled_snapshot_age_hours: int
+
+
+class OwnerProfile(CamelModel):
+    """One identity's own writes, as the reader may edit them. Estimates."""
+
+    singles_per_h_day: float = Field(default=120, ge=1, le=600)
+    bursts_per_h_day: float = Field(default=1, ge=0.1, le=4)
+    burst_mean: float = Field(default=200, ge=10, le=500)
+    singles_per_h_night: float = Field(default=2, ge=0, le=30)
+    day_hours: float = Field(default=8, ge=4, le=12)
+
+
+class SlowRequest(CamelModel):
+    profile: OwnerProfile = Field(default_factory=OwnerProfile)
+
+
+class WindowRow(CamelModel):
+    window_s: int
+    threshold: int
+    one_window_threshold: int
+    night_files: int
+    day_files: int
+    silent_night_files: int
+
+
+class DetectorOption(CamelModel):
+    id: Literal["rate", "by-period", "daily-total"]
+    name: str
+    summary: str
+    night_files: int
+    day_files: int
+    files_per_day: int
+    days_to_reach: int | None
+    false_lockouts_per_year_budget: int
+
+
+class TraceImplied(CamelModel):
+    threshold: int
+    window_s: int
+    false_day_share: float
+    false_lockouts_per_year: int
+    working_days: int
+
+
+class SlowReport(CamelModel):
+    """What a counts-only detector can and cannot see (``slow.py``)."""
+
+    profile: OwnerProfile
+    # True when the thresholds were corrected for a sliding window by the
+    # seeded simulation; an edited profile gets the one-window figures.
+    calibrated: bool
+    seed: int
+    days: int
+    reach_files: int
+    windows: list[WindowRow]
+    night_threshold: int
+    night_files: int
+    daily_threshold: int
+    daily_extra_files: int
+    detectors: list[DetectorOption]
+    trace_implied: TraceImplied
+    notes: list[str]
+
+
 class IncidentResponse(CamelModel):
     trace: list[IncidentState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -160,6 +233,52 @@ class IncidentResponse(CamelModel):
     # in the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # The fast incident's clock (DCI-226); absent on the slow variant.
+    timing: Timing | None = None
+    # What the slow variant was computed from (DCI-228); absent on the fast.
+    slow: SlowReport | None = None
+
+
+# The stolen-administrator variant (TI-088, ``admin.py``). Subclasses, so the
+# base and slow answers keep exactly the fields they had.
+AdminPhase = Literal[
+    "steady", "intrusion", "delete-snapshots", "encrypt", "signal", "lockout",
+    "triage", "restore",
+]
+
+
+class AdminState(IncidentState):
+    phase: AdminPhase
+    # Where a clean copy can still come from at this step.
+    restore_sources: list[Literal["scheduled-snapshot", "protective-snapshots", "vault"]]
+    # The attacker's request to delete the scheduled snapshot.
+    snapshot_delete: Literal["not-tried", "pending", "rejected", "done"]
+    # Administrator rights revoked (the share deny alone does not do this).
+    account_disabled: bool
+    files_restored_from_vault: int = Field(ge=0)
+    # Age of the oldest copy the restore used; 0 before the restore.
+    recovery_point_age_hours: int = Field(ge=0)
+
+
+class AdminSummary(CamelModel):
+    # Files the scheduled snapshot would supply if no protective one survived.
+    scheduled_holds_all: int
+    assumptions: list[str]
+    sources: list[SourceLink]
+
+
+class AdminIncidentResponse(IncidentResponse):
+    trace: list[AdminState]
+    scenario: str
+    mpa: Literal["off", "on"]
+    vault_age_hours: int
+    admin: AdminSummary
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str
 
 
 class CatalogOption(CamelModel):

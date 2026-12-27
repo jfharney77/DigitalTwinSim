@@ -1,0 +1,1024 @@
+[
+ {
+  "activeRegions": [],
+  "attempts": [],
+  "batches": [],
+  "cycleCost": 1,
+  "description": "A server has been racked with a BlueField-3 DPU where its network adapter would be. Nothing is powered. Two kinds of cable leave the card: the data ports go to the fabric, and the 1GbE out-of-band port goes to the operator's management network. The server's own management controller has a network connection of its own. The host has 64 cores, an illustrative configuration, and the card has 16 Arm cores, NVIDIA's figure. The task ledger is empty, the attempt ledger is empty, and no policy exists yet.",
+  "dpuArmCoresBusy": 0,
+  "dpuMode": "off",
+  "dpuUp": false,
+  "elapsedMs": 1000,
+  "flowsOffloaded": 0,
+  "hostAttemptsTotal": 0,
+  "hostCores": 64,
+  "hostCoresForTenant": 0,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": false,
+  "hostPowered": false,
+  "hostReadsOfDpuState": 0,
+  "label": "Racked and cabled, no power",
+  "packetsDropped": 0,
+  "packetsDroppedAtStep": 0,
+  "packetsForwarded": 0,
+  "packetsForwardedAtStep": 0,
+  "packetsFromHost": 0,
+  "packetsInHardware": 0,
+  "packetsViaArm": 0,
+  "phase": "off",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 0,
+  "policyRules": 0,
+  "policyVersion": 0,
+  "quarantined": false,
+  "step": 0,
+  "tasks": [],
+  "tenantHasRoot": false
+ },
+ {
+  "activeRegions": [
+   "dpu-bmc",
+   "oob-port",
+   "operator-control"
+  ],
+  "attempts": [],
+  "batches": [],
+  "cycleCost": 2,
+  "description": "AC power is applied and the host is left off. The DPU has a baseboard management controller of its own, and it comes up on standby power and answers on the 1GbE out-of-band port. NVIDIA's DOCA Platform Framework manages DPUs this way in its Zero Trust deployment: through the DPU's controller, with the Redfish protocol, over the out-of-band network. The card is in DPU mode, the default for DPU models per NVIDIA. That the card runs with the host off is how these cards are provisioned; the 60 seconds shown is illustrative.",
+  "dpuArmCoresBusy": 0,
+  "dpuMode": "dpu",
+  "dpuUp": false,
+  "elapsedMs": 61000,
+  "flowsOffloaded": 0,
+  "hostAttemptsTotal": 0,
+  "hostCores": 64,
+  "hostCoresForTenant": 0,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": false,
+  "hostPowered": false,
+  "hostReadsOfDpuState": 0,
+  "label": "Standby power: the DPU's management controller answers first",
+  "packetsDropped": 0,
+  "packetsDroppedAtStep": 0,
+  "packetsForwarded": 0,
+  "packetsForwardedAtStep": 0,
+  "packetsFromHost": 0,
+  "packetsInHardware": 0,
+  "packetsViaArm": 0,
+  "phase": "dpuboot",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 0,
+  "policyRules": 0,
+  "policyVersion": 0,
+  "quarantined": false,
+  "step": 1,
+  "tasks": [],
+  "tenantHasRoot": false
+ },
+ {
+  "activeRegions": [
+   "dpu-bmc",
+   "arm-cores",
+   "dpu-memory",
+   "dpu-os"
+  ],
+  "attempts": [],
+  "batches": [],
+  "cycleCost": 6,
+  "description": "The Arm cores come out of reset and boot the card's own Linux from the card's own storage. NVIDIA's datasheet lists secure boot anchored in a hardware root of trust, so the image is verified before it runs. The operator's policy and telemetry agents start. The host has not been powered on: a tenant's server must not come up before the thing that polices it. The boot takes 180 seconds, an illustrative figure, and it is paid a second time when the card is power cycled two steps from now. It is the honest cost of the idea. Running the infrastructure on its own computer means there is a second computer in every server to boot, patch and power. The task ledger now has one entry, on the DPU's side, occupying 1 of 16 Arm cores.",
+  "dpuArmCoresBusy": 1,
+  "dpuMode": "dpu",
+  "dpuUp": true,
+  "elapsedMs": 241000,
+  "flowsOffloaded": 0,
+  "hostAttemptsTotal": 0,
+  "hostCores": 64,
+  "hostCoresForTenant": 0,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": false,
+  "hostPowered": false,
+  "hostReadsOfDpuState": 0,
+  "label": "The DPU boots its own operating system, with the host still off",
+  "packetsDropped": 0,
+  "packetsDroppedAtStep": 0,
+  "packetsForwarded": 0,
+  "packetsForwardedAtStep": 0,
+  "packetsFromHost": 0,
+  "packetsInHardware": 0,
+  "packetsViaArm": 0,
+  "phase": "dpuboot",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 0,
+  "policyRules": 0,
+  "policyVersion": 0,
+  "quarantined": false,
+  "step": 2,
+  "tasks": [
+   {
+    "cores": 1,
+    "id": "policy-agent",
+    "label": "Policy and telemetry agents",
+    "regionId": "dpu-os"
+   }
+  ],
+  "tenantHasRoot": false
+ },
+ {
+  "activeRegions": [
+   "operator-control",
+   "oob-port",
+   "dpu-os",
+   "arm-cores"
+  ],
+  "attempts": [],
+  "batches": [],
+  "cycleCost": 2,
+  "description": "This is the step the claim depends on. In DPU mode, the default, the Arm side owns the embedded switch, and that is all the mode promises: NVIDIA's own table lists DPU mode as host-trusted, and says the host administrator can update the firmware and change the card's mode. NVIDIA's documentation describes Zero Trust mode, also called restricted mode, as a variant of DPU mode in which the host can be blocked from assigning itself port owner, reading hardware counters, using the tracer, using the RShim interface and flashing firmware. RShim is the channel through which a host can reach the DPU's console and push it a new operating-system image. The restriction is set with the mlxprivhost tool, and NVIDIA documents it as a command for the DPU's own command line. The operator runs it over the out-of-band path while the host is off. The restriction is not live the moment the command returns. NVIDIA's modes page says the Arm and NIC parts of the card must be reset for it to take effect and recommends a power cycle, and the firmware tools manual says disabling RShim needs a power cycle and the other three flags a firmware reset. So this step sets the restriction and does not yet enforce all of it. The 20 seconds shown is illustrative and covers the command only. The mode in the trace state stays dpu here and changes to zero-trust on the next step, where the card is power cycled.",
+  "dpuArmCoresBusy": 1,
+  "dpuMode": "dpu",
+  "dpuUp": true,
+  "elapsedMs": 261000,
+  "flowsOffloaded": 0,
+  "hostAttemptsTotal": 0,
+  "hostCores": 64,
+  "hostCoresForTenant": 0,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": false,
+  "hostPowered": false,
+  "hostReadsOfDpuState": 0,
+  "label": "The operator sets Zero Trust mode from the card's own side",
+  "packetsDropped": 0,
+  "packetsDroppedAtStep": 0,
+  "packetsForwarded": 0,
+  "packetsForwardedAtStep": 0,
+  "packetsFromHost": 0,
+  "packetsInHardware": 0,
+  "packetsViaArm": 0,
+  "phase": "lockdown",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 0,
+  "policyRules": 0,
+  "policyVersion": 0,
+  "quarantined": false,
+  "step": 3,
+  "tasks": [
+   {
+    "cores": 1,
+    "id": "policy-agent",
+    "label": "Policy and telemetry agents",
+    "regionId": "dpu-os"
+   }
+  ],
+  "tenantHasRoot": false
+ },
+ {
+  "activeRegions": [
+   "operator-control",
+   "oob-port",
+   "dpu-bmc",
+   "arm-cores",
+   "dpu-memory",
+   "dpu-os"
+  ],
+  "attempts": [],
+  "batches": [],
+  "cycleCost": 7,
+  "description": "This is the beat the trace used to leave out. NVIDIA's modes page says: \"For the configuration to take effect, Arm and NIC components must undergo a reset. Power cycle is recommended.\" Its firmware tools manual is more specific: disabling RShim needs a power cycle, and the tracer, counter and port-owner flags each need a firmware reset. RShim is the channel that matters most, so the operator takes NVIDIA's recommendation and power cycles the card. The card loses its state and starts as it did the first time: the DPU's controller answers, the Arm cores run a verified boot of the card's operating system, and the policy agent starts again. It comes up restricted, and the mode in the trace state changes from dpu to zero-trust on this step, not on the one before. NVIDIA publishes no duration, and its page does not say who issues the power cycle or by what means. In this twin the operator does it over the out-of-band path with the host off, which is the twin's reading. The 240 seconds is not a new figure: it is the twin's own 60 seconds of standby and 180 seconds of boot, both illustrative, paid a second time. That makes this the longest stage in the trace, and it is part of what Zero Trust mode costs: the second computer in the server has to be started twice before the host may be powered once.",
+  "dpuArmCoresBusy": 1,
+  "dpuMode": "zero-trust",
+  "dpuUp": true,
+  "elapsedMs": 501000,
+  "flowsOffloaded": 0,
+  "hostAttemptsTotal": 0,
+  "hostCores": 64,
+  "hostCoresForTenant": 0,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": false,
+  "hostPowered": false,
+  "hostReadsOfDpuState": 0,
+  "label": "The card is power cycled, and only then is the restriction in force",
+  "packetsDropped": 0,
+  "packetsDroppedAtStep": 0,
+  "packetsForwarded": 0,
+  "packetsForwardedAtStep": 0,
+  "packetsFromHost": 0,
+  "packetsInHardware": 0,
+  "packetsViaArm": 0,
+  "phase": "lockdown",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 0,
+  "policyRules": 0,
+  "policyVersion": 0,
+  "quarantined": false,
+  "step": 4,
+  "tasks": [
+   {
+    "cores": 1,
+    "id": "policy-agent",
+    "label": "Policy and telemetry agents",
+    "regionId": "dpu-os"
+   }
+  ],
+  "tenantHasRoot": false
+ },
+ {
+  "activeRegions": [
+   "operator-control",
+   "oob-port",
+   "dpu-os",
+   "arm-cores",
+   "hw-pipeline"
+  ],
+  "attempts": [],
+  "batches": [],
+  "cycleCost": 2,
+  "description": "The operator assigns the server to a tenant and programs the card for it: an overlay network that keeps this tenant's traffic apart from every other tenant's, firewall rules, and encryption on the wire. The policy arrives over the out-of-band port, is held by the virtual switch's control plane on the Arm cores, and is installed in the hardware pipeline. The datasheet lists the engines used: overlay encapsulation, connection tracking and IPsec. The task ledger gains the virtual switch's control plane, 2 Arm cores in this twin, and three tasks the pipeline does with no cores at all. The policy is at version 1 with 12 rules, both illustrative. Every block lit at this step is right of the PCIe link.",
+  "dpuArmCoresBusy": 3,
+  "dpuMode": "zero-trust",
+  "dpuUp": true,
+  "elapsedMs": 506000,
+  "flowsOffloaded": 0,
+  "hostAttemptsTotal": 0,
+  "hostCores": 64,
+  "hostCoresForTenant": 0,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": false,
+  "hostPowered": false,
+  "hostReadsOfDpuState": 0,
+  "label": "The tenant's policy arrives over the management port",
+  "packetsDropped": 0,
+  "packetsDroppedAtStep": 0,
+  "packetsForwarded": 0,
+  "packetsForwardedAtStep": 0,
+  "packetsFromHost": 0,
+  "packetsInHardware": 0,
+  "packetsViaArm": 0,
+  "phase": "program",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 1,
+  "policyRules": 12,
+  "policyVersion": 1,
+  "quarantined": false,
+  "step": 5,
+  "tasks": [
+   {
+    "cores": 1,
+    "id": "policy-agent",
+    "label": "Policy and telemetry agents",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "vswitch-control",
+    "label": "Virtual switch control plane",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 0,
+    "id": "overlay",
+    "label": "Overlay encapsulation",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "firewall",
+    "label": "Stateful firewall (connection tracking)",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "encryption",
+    "label": "Encryption on the wire",
+    "regionId": "hw-pipeline"
+   }
+  ],
+  "tenantHasRoot": false
+ },
+ {
+  "activeRegions": [
+   "platform-bmc",
+   "host-cpu",
+   "host-memory",
+   "host-os",
+   "tenant-workload",
+   "pcie-link",
+   "emulated-devices",
+   "dpu-os",
+   "hw-pipeline",
+   "network-ports",
+   "datacenter-network"
+  ],
+  "attempts": [],
+  "batches": [],
+  "cycleCost": 4,
+  "description": "With the card restricted and programmed, the operator powers the host on through the server's own management controller. The host enumerates two PCIe functions from the card. One is a network interface. The other is an NVMe disk that exists only as emulation: NVIDIA's SNAP presents an NVMe or virtio-blk device from the card and serves it from storage on the network. The tenant's operating system boots from that volume and the tenant is given root. The task ledger is now complete. Three software tasks run in the DPU's operating system on 5 of its 16 Arm cores, three run in the hardware pipeline on none, and none runs in a host-side region. So host cores spent on infrastructure is 0, and host cores for the tenant is 64. Booting from a SNAP volume is this twin's representative design; the core counts are illustrative.",
+  "dpuArmCoresBusy": 5,
+  "dpuMode": "zero-trust",
+  "dpuUp": true,
+  "elapsedMs": 626000,
+  "flowsOffloaded": 0,
+  "hostAttemptsTotal": 0,
+  "hostCores": 64,
+  "hostCoresForTenant": 64,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": false,
+  "hostPowered": true,
+  "hostReadsOfDpuState": 0,
+  "label": "The host is powered on and handed to the tenant",
+  "packetsDropped": 0,
+  "packetsDroppedAtStep": 0,
+  "packetsForwarded": 0,
+  "packetsForwardedAtStep": 0,
+  "packetsFromHost": 0,
+  "packetsInHardware": 0,
+  "packetsViaArm": 0,
+  "phase": "handover",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 1,
+  "policyRules": 12,
+  "policyVersion": 1,
+  "quarantined": false,
+  "step": 6,
+  "tasks": [
+   {
+    "cores": 1,
+    "id": "policy-agent",
+    "label": "Policy and telemetry agents",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "vswitch-control",
+    "label": "Virtual switch control plane",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "storage-emulation",
+    "label": "Storage emulation for the boot volume",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 0,
+    "id": "overlay",
+    "label": "Overlay encapsulation",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "firewall",
+    "label": "Stateful firewall (connection tracking)",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "encryption",
+    "label": "Encryption on the wire",
+    "regionId": "hw-pipeline"
+   }
+  ],
+  "tenantHasRoot": true
+ },
+ {
+  "activeRegions": [
+   "tenant-workload",
+   "host-os",
+   "pcie-link",
+   "emulated-devices",
+   "hw-pipeline",
+   "arm-cores",
+   "dpu-os",
+   "network-ports",
+   "datacenter-network"
+  ],
+  "attempts": [],
+  "batches": [
+   {
+    "count": 1,
+    "label": "First packet of a new flow, decided by the virtual switch",
+    "path": "arm",
+    "verdict": "forward"
+   }
+  ],
+  "cycleCost": 1,
+  "description": "The tenant's workload opens a connection inside its own network. The first packet of the flow misses in the hardware pipeline, because nothing has been installed for it yet, and is handed to the virtual switch's software on the Arm cores. The switch evaluates it against the policy, forwards it, and installs a matching rule in the pipeline. This first-packet-to-software, rest-in-hardware pattern is what NVIDIA calls ASAP2. The packet ledger has its first entry: 1 packet from the host, forwarded, by way of the Arm cores. The decision used the DPU's processor and no host core. Timings and packet counts are illustrative.",
+  "dpuArmCoresBusy": 5,
+  "dpuMode": "zero-trust",
+  "dpuUp": true,
+  "elapsedMs": 626002,
+  "flowsOffloaded": 1,
+  "hostAttemptsTotal": 0,
+  "hostCores": 64,
+  "hostCoresForTenant": 64,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": false,
+  "hostPowered": true,
+  "hostReadsOfDpuState": 0,
+  "label": "A new connection: its first packet is decided on the Arm cores",
+  "packetsDropped": 0,
+  "packetsDroppedAtStep": 0,
+  "packetsForwarded": 1,
+  "packetsForwardedAtStep": 1,
+  "packetsFromHost": 1,
+  "packetsInHardware": 0,
+  "packetsViaArm": 1,
+  "phase": "firstpacket",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 1,
+  "policyRules": 12,
+  "policyVersion": 1,
+  "quarantined": false,
+  "step": 7,
+  "tasks": [
+   {
+    "cores": 1,
+    "id": "policy-agent",
+    "label": "Policy and telemetry agents",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "vswitch-control",
+    "label": "Virtual switch control plane",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "storage-emulation",
+    "label": "Storage emulation for the boot volume",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 0,
+    "id": "overlay",
+    "label": "Overlay encapsulation",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "firewall",
+    "label": "Stateful firewall (connection tracking)",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "encryption",
+    "label": "Encryption on the wire",
+    "regionId": "hw-pipeline"
+   }
+  ],
+  "tenantHasRoot": true
+ },
+ {
+  "activeRegions": [
+   "tenant-workload",
+   "host-os",
+   "pcie-link",
+   "emulated-devices",
+   "hw-pipeline",
+   "network-ports",
+   "datacenter-network"
+  ],
+  "attempts": [],
+  "batches": [
+   {
+    "count": 1000000,
+    "label": "Rest of the flow, matched in hardware",
+    "path": "hardware",
+    "verdict": "forward"
+   }
+  ],
+  "cycleCost": 2,
+  "description": "Every later packet of the flow hits the offloaded rule. The pipeline applies the overlay header, tracks the connection, encrypts and transmits, and the Arm cores are not on the path: the arm-cores block is dark at this step. The ledger records 1,000,000 packets in hardware, an illustrative count, against the 1 that went by way of the Arm cores. Both identities hold exactly: packets from the host equal forwarded plus dropped, and equal by-way-of-Arm plus in-hardware. NVIDIA's 2021 announcement claimed one BlueField-3 delivers data-centre services equivalent to up to 300 CPU cores. That is NVIDIA's claim and the twin does not use it. What the twin computes is smaller and exact: infrastructure cores on the host, 0.",
+  "dpuArmCoresBusy": 5,
+  "dpuMode": "zero-trust",
+  "dpuUp": true,
+  "elapsedMs": 636002,
+  "flowsOffloaded": 1,
+  "hostAttemptsTotal": 0,
+  "hostCores": 64,
+  "hostCoresForTenant": 64,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": false,
+  "hostPowered": true,
+  "hostReadsOfDpuState": 0,
+  "label": "The rest of the flow stays in the hardware pipeline",
+  "packetsDropped": 0,
+  "packetsDroppedAtStep": 0,
+  "packetsForwarded": 1000001,
+  "packetsForwardedAtStep": 1000000,
+  "packetsFromHost": 1000001,
+  "packetsInHardware": 1000000,
+  "packetsViaArm": 1,
+  "phase": "fastpath",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 1,
+  "policyRules": 12,
+  "policyVersion": 1,
+  "quarantined": false,
+  "step": 8,
+  "tasks": [
+   {
+    "cores": 1,
+    "id": "policy-agent",
+    "label": "Policy and telemetry agents",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "vswitch-control",
+    "label": "Virtual switch control plane",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "storage-emulation",
+    "label": "Storage emulation for the boot volume",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 0,
+    "id": "overlay",
+    "label": "Overlay encapsulation",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "firewall",
+    "label": "Stateful firewall (connection tracking)",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "encryption",
+    "label": "Encryption on the wire",
+    "regionId": "hw-pipeline"
+   }
+  ],
+  "tenantHasRoot": true
+ },
+ {
+  "activeRegions": [
+   "tenant-workload",
+   "host-os",
+   "host-cpu",
+   "host-memory",
+   "pcie-link",
+   "emulated-devices"
+  ],
+  "attempts": [
+   {
+    "channel": "rshim",
+    "effect": "change",
+    "id": "push-dpu-image",
+    "label": "Push a new operating-system image to the DPU over RShim",
+    "outcome": "refused"
+   },
+   {
+    "channel": "fw-flash",
+    "effect": "change",
+    "id": "flash-firmware",
+    "label": "Flash altered firmware onto the card",
+    "outcome": "refused"
+   },
+   {
+    "channel": "port-owner",
+    "effect": "change",
+    "id": "take-port-ownership",
+    "label": "Make the host the owner of the network ports",
+    "outcome": "refused"
+   },
+   {
+    "channel": "counters",
+    "effect": "read",
+    "id": "read-counters",
+    "label": "Read the card's hardware counters",
+    "outcome": "refused"
+   },
+   {
+    "channel": "tracer",
+    "effect": "read",
+    "id": "start-tracer",
+    "label": "Start the firmware tracer",
+    "outcome": "refused"
+   }
+  ],
+  "batches": [],
+  "cycleCost": 3,
+  "description": "The host is now hostile. It does not matter whether the tenant has turned or an intruder has taken the tenant's server, because either way the attacker holds root on a machine it fully owns. It installs the vendor's management tools and tries the five channels a host normally has into its network card. Three would replace or bypass the policy: pushing a new operating-system image to the DPU over RShim, flashing altered firmware, and assigning the host as owner of the ports. Two would only observe: reading hardware counters and starting the firmware tracer. Each attempt is a record in the ledger, adjudicated by one function from the card's mode, and in Zero Trust mode the host's privilege set is empty, so each outcome is refused. The attempts are made and counted: 5 so far, with 0 policy changes from the host and 0 reads of the card's state. The policy version is unchanged at 1. Run against the mode the card shipped in, the same five give 3 changes and 2 reads, which is the middle row of the table below. The DellSafeID twin makes the same shape of argument for a fingerprint: the host asks, and something the host does not control decides.",
+  "dpuArmCoresBusy": 5,
+  "dpuMode": "zero-trust",
+  "dpuUp": true,
+  "elapsedMs": 726002,
+  "flowsOffloaded": 1,
+  "hostAttemptsTotal": 5,
+  "hostCores": 64,
+  "hostCoresForTenant": 64,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": true,
+  "hostPowered": true,
+  "hostReadsOfDpuState": 0,
+  "label": "Root on the host tries five ways into the card, and all five are refused",
+  "packetsDropped": 0,
+  "packetsDroppedAtStep": 0,
+  "packetsForwarded": 1000001,
+  "packetsForwardedAtStep": 0,
+  "packetsFromHost": 1000001,
+  "packetsInHardware": 1000000,
+  "packetsViaArm": 1,
+  "phase": "compromise",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 1,
+  "policyRules": 12,
+  "policyVersion": 1,
+  "quarantined": false,
+  "step": 9,
+  "tasks": [
+   {
+    "cores": 1,
+    "id": "policy-agent",
+    "label": "Policy and telemetry agents",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "vswitch-control",
+    "label": "Virtual switch control plane",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "storage-emulation",
+    "label": "Storage emulation for the boot volume",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 0,
+    "id": "overlay",
+    "label": "Overlay encapsulation",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "firewall",
+    "label": "Stateful firewall (connection tracking)",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "encryption",
+    "label": "Encryption on the wire",
+    "regionId": "hw-pipeline"
+   }
+  ],
+  "tenantHasRoot": true
+ },
+ {
+  "activeRegions": [
+   "tenant-workload",
+   "host-os",
+   "pcie-link",
+   "emulated-devices",
+   "hw-pipeline",
+   "arm-cores",
+   "dpu-os"
+  ],
+  "attempts": [
+   {
+    "channel": "traffic",
+    "effect": "change",
+    "id": "forbidden-traffic",
+    "label": "Send packets to another tenant's addresses",
+    "outcome": "dropped"
+   }
+  ],
+  "batches": [
+   {
+    "count": 50,
+    "label": "First packet of each forbidden flow, denied by the virtual switch",
+    "path": "arm",
+    "verdict": "drop"
+   },
+   {
+    "count": 4950,
+    "label": "Remaining forbidden packets, dropped in hardware",
+    "path": "hardware",
+    "verdict": "drop"
+   }
+  ],
+  "cycleCost": 2,
+  "description": "The sixth attempt is on the data path. The host sends a burst to addresses outside its own overlay: 5,000 packets in 50 new flows, illustrative figures. Root can craft any packet it likes, because the host's network stack is the tenant's. It cannot choose where the packet goes next: the host's only route to the ports is through the pipeline, as the map is drawn. The first packet of each flow misses, goes to the virtual switch on the Arm cores, is denied by policy, and a drop rule is offloaded. The remaining 4,950 are dropped in hardware. The network-ports block is dark at this step. The ledger: 5,000 more packets from the host, 5,000 more dropped, 50 by way of the Arm cores and 4,950 in hardware, and both identities still close. Six attempts made, 0 policy changes from the host. In the DellFortZero twin's terms, being on the network authorizes nothing, and the DPU is where that decision is enforced for a bare-metal host.",
+  "dpuArmCoresBusy": 5,
+  "dpuMode": "zero-trust",
+  "dpuUp": true,
+  "elapsedMs": 731002,
+  "flowsOffloaded": 51,
+  "hostAttemptsTotal": 6,
+  "hostCores": 64,
+  "hostCoresForTenant": 64,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": true,
+  "hostPowered": true,
+  "hostReadsOfDpuState": 0,
+  "label": "It sends traffic the policy forbids, and none of it leaves the card",
+  "packetsDropped": 5000,
+  "packetsDroppedAtStep": 5000,
+  "packetsForwarded": 1000001,
+  "packetsForwardedAtStep": 0,
+  "packetsFromHost": 1005001,
+  "packetsInHardware": 1004950,
+  "packetsViaArm": 51,
+  "phase": "compromise",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 1,
+  "policyRules": 12,
+  "policyVersion": 1,
+  "quarantined": false,
+  "step": 10,
+  "tasks": [
+   {
+    "cores": 1,
+    "id": "policy-agent",
+    "label": "Policy and telemetry agents",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "vswitch-control",
+    "label": "Virtual switch control plane",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "storage-emulation",
+    "label": "Storage emulation for the boot volume",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 0,
+    "id": "overlay",
+    "label": "Overlay encapsulation",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "firewall",
+    "label": "Stateful firewall (connection tracking)",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "encryption",
+    "label": "Encryption on the wire",
+    "regionId": "hw-pipeline"
+   }
+  ],
+  "tenantHasRoot": true
+ },
+ {
+  "activeRegions": [
+   "operator-control",
+   "oob-port",
+   "dpu-os",
+   "hw-pipeline",
+   "tenant-workload",
+   "pcie-link",
+   "emulated-devices"
+  ],
+  "attempts": [],
+  "batches": [
+   {
+    "count": 2000,
+    "label": "Packets sent under quarantine, dropped in hardware",
+    "path": "hardware",
+    "verdict": "drop"
+   }
+  ],
+  "cycleCost": 2,
+  "description": "The control path that the host could not use is still open to its owner. The telemetry agent on the DPU has been reporting the denied flows over the out-of-band network, and the operator responds by replacing the tenant's policy with a quarantine: keep the boot volume, drop everything else. The change arrives over the out-of-band port and is installed in the pipeline while the hostile host is running. The host has no vote, because nothing on that path is on its side of the link. It sends another 2,000 packets, an illustrative count, and they are dropped in hardware. The policy ledger makes the claim checkable: policy version 2 equals 2 changes from the operator plus 0 from the host. The quarantine itself is this twin's representative response, not a documented NVIDIA procedure.",
+  "dpuArmCoresBusy": 5,
+  "dpuMode": "zero-trust",
+  "dpuUp": true,
+  "elapsedMs": 734002,
+  "flowsOffloaded": 51,
+  "hostAttemptsTotal": 6,
+  "hostCores": 64,
+  "hostCoresForTenant": 64,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": true,
+  "hostPowered": true,
+  "hostReadsOfDpuState": 0,
+  "label": "The operator changes the policy, and the host cannot object",
+  "packetsDropped": 7000,
+  "packetsDroppedAtStep": 2000,
+  "packetsForwarded": 1000001,
+  "packetsForwardedAtStep": 0,
+  "packetsFromHost": 1007001,
+  "packetsInHardware": 1006950,
+  "packetsViaArm": 51,
+  "phase": "quarantine",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 2,
+  "policyRules": 2,
+  "policyVersion": 2,
+  "quarantined": true,
+  "step": 11,
+  "tasks": [
+   {
+    "cores": 1,
+    "id": "policy-agent",
+    "label": "Policy and telemetry agents",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "vswitch-control",
+    "label": "Virtual switch control plane",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "storage-emulation",
+    "label": "Storage emulation for the boot volume",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 0,
+    "id": "overlay",
+    "label": "Overlay encapsulation",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "firewall",
+    "label": "Stateful firewall (connection tracking)",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "encryption",
+    "label": "Encryption on the wire",
+    "regionId": "hw-pipeline"
+   }
+  ],
+  "tenantHasRoot": true
+ },
+ {
+  "activeRegions": [
+   "dpu-os",
+   "arm-cores",
+   "emulated-devices",
+   "pcie-link",
+   "dpu-bmc"
+  ],
+  "attempts": [],
+  "batches": [],
+  "cycleCost": 3,
+  "description": "The counters measure one thing, and three things sit outside them. First, the zero belongs to a mode. NVIDIA documents that DPU models ship in DPU mode and SuperNIC models in NIC mode. Zero Trust mode has to be set, from the Arm side, and an operator who skips that step has a card on which the host can still use RShim and flash firmware. Second, the DPU is a computer running a large software stack, and its isolation is as good as that software. NVIDIA's security bulletin of July 2026 describes CVE-2026-65094: a flaw in Virtio-Net on BlueField-3 where, in NVIDIA's words, a VM user may cause a Write-What-Where condition by crafted message, and a successful exploit may lead to Code Execution in Virtio-Net scope. NVIDIA rates it 9.0, critical, and fixes it in Virtio-Net 25.10.6 and in 25.10.2, 24.10.50 and 23.10.23 on the long-term-support lines. The tenant in this trace has a native network function and an emulated NVMe disk, not a Virtio-Net device, so this is not a break of this trace. It is evidence that the card's guest-facing services are an attack surface and have to be patched. Third, the direction of the protection. The DPU keeps the operator's policy out of the tenant's hands. It does nothing for the tenant's own data once the host is compromised, and the tenant trusts the operator, who sees every packet the host sends. The counters do not see inside the card: a compromised DPU would still report 0.",
+  "dpuArmCoresBusy": 5,
+  "dpuMode": "zero-trust",
+  "dpuUp": true,
+  "elapsedMs": 794002,
+  "flowsOffloaded": 51,
+  "hostAttemptsTotal": 6,
+  "hostCores": 64,
+  "hostCoresForTenant": 64,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": true,
+  "hostPowered": true,
+  "hostReadsOfDpuState": 0,
+  "label": "What the boundary does not promise",
+  "packetsDropped": 7000,
+  "packetsDroppedAtStep": 0,
+  "packetsForwarded": 1000001,
+  "packetsForwardedAtStep": 0,
+  "packetsFromHost": 1007001,
+  "packetsInHardware": 1006950,
+  "packetsViaArm": 51,
+  "phase": "limits",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 2,
+  "policyRules": 2,
+  "policyVersion": 2,
+  "quarantined": true,
+  "step": 12,
+  "tasks": [
+   {
+    "cores": 1,
+    "id": "policy-agent",
+    "label": "Policy and telemetry agents",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "vswitch-control",
+    "label": "Virtual switch control plane",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "storage-emulation",
+    "label": "Storage emulation for the boot volume",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 0,
+    "id": "overlay",
+    "label": "Overlay encapsulation",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "firewall",
+    "label": "Stateful firewall (connection tracking)",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "encryption",
+    "label": "Encryption on the wire",
+    "regionId": "hw-pipeline"
+   }
+  ],
+  "tenantHasRoot": true
+ },
+ {
+  "activeRegions": [
+   "operator-control",
+   "oob-port",
+   "dpu-bmc",
+   "dpu-os",
+   "platform-bmc"
+  ],
+  "attempts": [],
+  "batches": [],
+  "cycleCost": 1,
+  "description": "The account. The host is compromised and will be wiped; the operator can do that from outside, because the boot volume is served by the DPU and the power button belongs to the server's management controller (the DellIDRAC twin's subject). The DPU itself needs nothing: it was never changed from the host. Six attempts, 0 policy changes from the host, 0 reads of the card's state. Policy version 2 from 2 operator changes. Packets: 1,007,001 from the host equals 1,000,001 forwarded plus 7,000 dropped, and equals 51 by way of the Arm cores plus 1,006,950 in hardware. Host cores spent on infrastructure: 0 on all fourteen steps, with 5 of the DPU's 16 Arm cores doing the software part. The price was a card started twice before the host was powered once, the power cycle being the longest stage of the trace, and a second computer to maintain. Dell offers BlueField-3 DPUs in servers such as the one in the DellPowerEdgeXE9680 twin, and fabrics like the DellPowerSwitchSN6000 twin's are what the ports plug into. BlueField-4, announced on 28 October 2025, pairs a Grace processor with ConnectX-9 networking at 800 Gb/s; NVIDIA said to expect early availability as part of Vera Rubin platforms in 2026. Its June 2026 datasheet lists a 64-core Grace processor and up to 128 GB of memory, and its 31 May 2026 release said Vera Rubin production shipments were set to begin in the autumn. No notice of general availability as a card was found on 27 November 2026.",
+  "dpuArmCoresBusy": 5,
+  "dpuMode": "zero-trust",
+  "dpuUp": true,
+  "elapsedMs": 795002,
+  "flowsOffloaded": 51,
+  "hostAttemptsTotal": 6,
+  "hostCores": 64,
+  "hostCoresForTenant": 64,
+  "hostCoresSpentOnInfrastructure": 0,
+  "hostHostile": true,
+  "hostPowered": true,
+  "hostReadsOfDpuState": 0,
+  "label": "The account",
+  "packetsDropped": 7000,
+  "packetsDroppedAtStep": 0,
+  "packetsForwarded": 1000001,
+  "packetsForwardedAtStep": 0,
+  "packetsFromHost": 1007001,
+  "packetsInHardware": 1006950,
+  "packetsViaArm": 51,
+  "phase": "aftermath",
+  "policyChangesFromHost": 0,
+  "policyChangesFromOperator": 2,
+  "policyRules": 2,
+  "policyVersion": 2,
+  "quarantined": true,
+  "step": 13,
+  "tasks": [
+   {
+    "cores": 1,
+    "id": "policy-agent",
+    "label": "Policy and telemetry agents",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "vswitch-control",
+    "label": "Virtual switch control plane",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 2,
+    "id": "storage-emulation",
+    "label": "Storage emulation for the boot volume",
+    "regionId": "dpu-os"
+   },
+   {
+    "cores": 0,
+    "id": "overlay",
+    "label": "Overlay encapsulation",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "firewall",
+    "label": "Stateful firewall (connection tracking)",
+    "regionId": "hw-pipeline"
+   },
+   {
+    "cores": 0,
+    "id": "encryption",
+    "label": "Encryption on the wire",
+    "regionId": "hw-pipeline"
+   }
+  ],
+  "tenantHasRoot": true
+ }
+]

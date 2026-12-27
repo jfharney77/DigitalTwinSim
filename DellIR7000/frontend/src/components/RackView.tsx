@@ -1,4 +1,5 @@
 import type { RackAnatomy, RackRegion, RegionKind } from "../types";
+import { HEAT_STRIP_HEIGHT, HeatLedger, type LedgerStep } from "./HeatLedger";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven loop floorplan renderer: draws whatever regions the backend
@@ -24,6 +25,8 @@ export function RackView({
   camera: tourCamera,
   regionLook,
   overlay,
+  ledger,
+  leak,
 }: {
   anatomy: RackAnatomy;
   active?: Set<string>;
@@ -38,6 +41,11 @@ export function RackView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
   overlay?: React.ReactNode;
+  // The step whose heat balance is drawn in a strip under the plant row
+  // (DCI-246). Left out (the tour, the anatomy page), the map keeps its size.
+  ledger?: LedgerStep | null;
+  // Branch-leak trace only: the bay drawn red, and whether it is shut off.
+  leak?: { bay: string; isolated: boolean } | null;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -60,14 +68,16 @@ export function RackView({
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: RackRegion) => r.x + MARGIN;
   const ry = (r: RackRegion) => r.y + MARGIN;
-  // The full view is W x (H + 4): the outline plus the orientation labels.
+  // The full view is W x (H + 4): the outline plus the orientation labels,
+  // and the heat strip's height when there is one.
+  const foot = 4 + (ledger ? HEAT_STRIP_HEIGHT : 0);
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
   const viewBox = camera
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
-        camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
+        camera.h + (2 * MARGIN + foot) * (camera.h / anatomy.height)
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : `0 0 ${W} ${H + foot}`;
 
   return (
     <MapFrame map={a11yMap}>
@@ -94,11 +104,15 @@ export function RackView({
         const look = regionLook?.(r.id);
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
-        const len = r.label.length || 1;
+        const leaking = leak?.bay === r.id;
+        const label = leaking
+          ? `${r.label} · ${leak.isolated ? "isolated" : "leaking"}`
+          : r.label;
+        const len = label.length || 1;
         const hSize = Math.min(1.9, r.h * 0.45, (r.w - 1.6) / (len * 0.62));
         const vSize = Math.min(1.9, r.w * 0.42, (r.h - 1.6) / (len * 0.62));
-        const showLabel = !!r.label && r.h > 3.4 && hSize >= 1.05;
-        const showVLabel = !showLabel && !!r.label && r.w >= 3 && vSize >= 1.05;
+        const showLabel = !!label && r.h > 3.4 && hSize >= 1.05;
+        const showVLabel = !showLabel && !!label && r.w >= 3 && vSize >= 1.05;
         const fontSize = hSize;
         const stroke = isSel
           ? "var(--accent)"
@@ -131,9 +145,11 @@ export function RackView({
               width={r.w}
               height={r.h}
               rx={0.8}
-              fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
-              stroke={stroke}
-              strokeWidth={isSel || isActive ? 0.5 : 0.25}
+              fill={
+                leaking ? "#4a1418" : isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill
+              }
+              stroke={leaking ? "#ff5c5c" : stroke}
+              strokeWidth={leaking ? 0.7 : isSel || isActive ? 0.5 : 0.25}
             />
             {showVLabel && (
               <text
@@ -145,7 +161,7 @@ export function RackView({
                 letterSpacing={0.2}
                 transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + r.h / 2})`}
               >
-                {r.label}
+                {label}
               </text>
             )}
             {showLabel && (
@@ -153,11 +169,13 @@ export function RackView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + (r.h < 6 ? r.h / 2 + fontSize * 0.35 : 2.6)}
                 textAnchor="middle"
-                fill={isSel || isActive ? "var(--accent)" : style.text}
+                fill={
+                  leaking ? "#ffe3e3" : isSel || isActive ? "var(--accent)" : style.text
+                }
                 fontSize={fontSize}
                 letterSpacing={0.12}
               >
-                {r.label}
+                {label}
               </text>
             )}
           </g>
@@ -178,6 +196,9 @@ export function RackView({
       >
         HEAT EXITS VIA FACILITY WATER
       </text>
+      {ledger && (
+        <HeatLedger step={ledger} anatomy={anatomy} margin={MARGIN} top={H + 4} />
+      )}
     </svg>
     </MapFrame>
   );

@@ -3,6 +3,8 @@
 export type Product = "telecomblocks" | "circulardesign";
 export type DeployMode = "diy" | "blocks";
 export type Grid = "clean" | "average" | "coal";
+// Which hand-off branch the animation draws.
+export type SecondLifeOutcome = "likely" | "yes" | "no";
 
 export interface LifecycleConfig {
   product: Product;
@@ -19,6 +21,7 @@ export interface LifecycleConfig {
   grid: Grid;
   firstOwnerYears: number;
   annualKwh: number;
+  secondLifeOutcome?: SecondLifeOutcome;
 }
 
 export type EventAction = "deploy-sites" | "heatwave" | "bundle-update";
@@ -90,6 +93,26 @@ export interface Summary {
   breakevenSaving?: number | null;
   refreshCurve?: RefreshPoint[];
   replacement?: Replacement | null;
+  // TI-048: the expectation over the two hand-off branches.
+  expectedCarbonPerUsefulYear?: number | null;
+  expectedUsefulYears?: number | null;
+  secondLife?: SecondLife | null;
+}
+
+export interface LifeBranch {
+  totalCarbonKg: number;
+  usefulYears: number;
+  carbonPerUsefulYear: number;
+  aliveDays: number;
+}
+
+export interface SecondLife {
+  odds: number;
+  path: "yes" | "no";
+  handoffReached: boolean;
+  refurbished: LifeBranch;
+  recycled: LifeBranch;
+  expectedTotalCarbonKg: number;
 }
 
 export interface RefreshPoint {

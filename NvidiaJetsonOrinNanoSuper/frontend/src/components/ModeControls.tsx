@@ -88,6 +88,13 @@ export function ModeControls({
             steady state stays on screen longest, because that is where the
             higher mode costs something.
           </>
+        ) : scenario === "fan-stops" ? (
+          <>
+            The session is a fixed trace computed by the backend; Run only
+            plays it back. Step walks one stretch at a time. The trip step
+            stays on screen longest, because it is where the module is
+            inside its budget and throttled.
+          </>
         ) : (
           <>
             The session is a fixed trace computed by the backend; Run only

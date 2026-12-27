@@ -72,8 +72,9 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8078` (override with `API_TARGET`).
   Trace endpoint is `GET /api/session` returning `SessionResponse`; also
   `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
+  `/api/seats`, `/api/turbo`, `/api/rackfit`,
   `/api/health`. Pages: `/` (the session), `#anatomy`, `#components`,
-  `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep
+  `#usecases`, `#rack`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep
   links.
 
 Phase order:
@@ -147,6 +148,26 @@ Geometry (`backend/tests/test_anatomy.py`), a stylized 100 x 60 map:
 
 Tour: 8 beats, about 4 minutes, signature step `workstation-leaves-the-desk`,
 pinned to the `render` trace step.
+
+## How many one rack carries (`#rack`, `GET /api/rackfit`)
+
+The machine is 1U, and a rack's power runs out long before its units.
+`app/rackfit.py` reads watts per machine from `simulate()` (504 W on the long
+job, the interact step's draw for the rest of the office, 85 W signed out) and
+returns the machines that fit by space, by power and the smaller of the two,
+with heat in kW and BTU/h. At 42U: 15 machines on 8 kW, 34 on 17.3 kW, all 42
+on 25 kW. `?rack=&budget=&share=&redundancy=single|ab&watts=` adds `chosen`.
+
+- With one feed, the budget is what the rack may draw continuously. With A and
+  B feeds, it is one feed's rating, either feed carries everything, and it is
+  held to 80% (NEC 210.20(A)'s 125% rule, read through [an IAEI Magazine
+  article](https://iaeimagazine.org/magazine/2016/may2016/100-vs-80-choosing-the-right-ocpd-solution),
+  not the code text).
+- Estimates: the four rack budgets, 92% supply efficiency. The watts are
+  illustrative, so the page lets the reader put in their own.
+- Not counted in the headline: supply losses (at 92%, 14 fit on 8 kW, shown on
+  the page), processor turbo, switches and PDUs. Phase balance and breaker
+  curves belong to `PhysicsRackPower/`.
 
 ## Sourced, illustrative, unpublished
 

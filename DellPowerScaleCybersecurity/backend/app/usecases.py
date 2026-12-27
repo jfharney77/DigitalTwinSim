@@ -360,4 +360,98 @@ USE_CASES: list[UseCase] = [
             Stat(label="Quiet, slow encryption", value="Not seen by behaviour detection; no content analysis is announced for PowerScale"),
         ],
     ),
+    UseCase(
+        id="patient-attacker",
+        title="An accounting firm that asks what a patient attacker could do",
+        summary=(
+            "The lockout answers a loud attack. This firm sizes what a quiet "
+            "one could take before anything fires, using estimates it can "
+            "change on the Slow attack page."
+        ),
+        narrative=[
+            (
+                L(
+                    standard=(
+                        "The firm's security lead asks how slowly ransomware "
+                        "would have to run to stay unseen. A count threshold "
+                        "cannot sit below the owner's own rare copy bursts "
+                        "without locking the owner out, so the answer is "
+                        "large: on this twin's estimated owner, tens of "
+                        "thousands of files in one night under a single "
+                        "one-hour limit."
+                    ),
+                    novice=(
+                        "The person in charge of security at the firm asks a "
+                        "simple question. How slowly would ransomware have to "
+                        "work so that nothing notices? The software counts "
+                        "changes, and its limit must be high enough that a "
+                        "member of staff copying a large folder is not locked "
+                        "out. That leaves plenty of room underneath. On this "
+                        "twin's guess about how one member of staff works, "
+                        "tens of thousands of files could be scrambled in one "
+                        "night if there is only one limit, counted by the "
+                        "hour."
+                    ),
+                    expert=(
+                        "Sub-threshold exposure: a count limit is bounded "
+                        "below by the owner's burst tail, so one 1 h limit "
+                        "admits tens of thousands of files a night "
+                        "(estimate)."
+                    ),
+                )
+            ),
+            (
+                L(
+                    standard=(
+                        "A night threshold and a daily total narrow it to a "
+                        "little over a thousand files a day, at up to three "
+                        "false lockouts a year instead of one. The firm takes "
+                        "that where its product settings allow, keeps "
+                        "snapshots long enough to reach back past a slow "
+                        "attack, and treats the vault gate as a check on "
+                        "behaviour only. Every figure is an estimate from a "
+                        "counts-only model; Dell and Superna do not publish "
+                        "their detector's logic."
+                    ),
+                    novice=(
+                        "A second, lower limit for the night and a limit on "
+                        "the whole day's count narrow this to a little over a "
+                        "thousand files a day. The price is more false "
+                        "alarms: up to three a year instead of one. The firm "
+                        "uses such limits where the product lets it, keeps "
+                        "its snapshots for long enough to go back before a "
+                        "slow attack began, and remembers that the vault only "
+                        "asks whether an alarm is open. All these numbers are "
+                        "estimates. The makers of the real software do not "
+                        "publish how it decides."
+                    ),
+                    expert=(
+                        "Night plus daily limits: ~1.3k files/day at up to 3 "
+                        "false lockouts a year. Long snapshot retention; "
+                        "vault gate is behavioural. Estimates; real detector "
+                        "logic unpublished."
+                    ),
+                )
+            ),
+        ],
+        config=[
+            UseCaseItem(
+                category_id="suite", option_id="suite-full", qty=1,
+                rationale="Lockout for the loud case, and a vault whose limits the firm understands.",
+            ),
+            UseCaseItem(
+                category_id="tuning", option_id="tune-threshold", qty=1,
+                rationale="Where the trade between missed slow attacks and locked-out staff is made.",
+            ),
+            UseCaseItem(
+                category_id="snapshots", option_id="snap-scheduled", qty=1,
+                rationale="A quiet attack takes no protective snapshot, so the schedule and its retention are the way back.",
+            ),
+        ],
+        outcomes=[
+            Stat(label="One one-hour limit (estimate)", value="About 39,000 files a night and 6,300 more a day go unseen"),
+            Stat(label="With a night limit and a daily total (estimate)", value="About 1,260 files a day, up to 3 false lockouts a year"),
+            Stat(label="Snapshots from detection", value="None: no event, no protective snapshot"),
+        ],
+    ),
 ]

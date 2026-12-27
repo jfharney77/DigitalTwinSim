@@ -1,0 +1,34 @@
+[
+  {
+    "url": "https://www.dell.com/en-us/shop/mice/apd/alienware-pro-wireless-gaming-mouse/584rn/-",
+    "label": "Alienware Pro Wireless Gaming Mouse, US product page (Dell part 584rn)",
+    "publisher": "dell.com",
+    "howRead": "opened",
+    "dateAccessed": "2026-12-19",
+    "supports": [
+      "page title: \"Alienware Gaming Mouse - 4KHz Wireless & 8KHz Wired\"",
+      "\"4KHz wireless - 0.25ms response times\" and \"8KHz wired - 0.125ms response times\"",
+      "\"Up to 32hrs at 4KHz or 120hrs at 1KHz. 5-minute charge for 6hrs of 1KHz gameplay\"",
+      "spec table: Polling Rate 1 kHz, 4 kHz, 8 kHz",
+      "spec table: Battery Chemistry Lithium Ion (Li-Ion) Polymer; no capacity given",
+      "spec table: Minimum Charging Power 1.50 W, Maximum Charging Power 1.50 W; Charger Included No",
+      "spec table: Movement Resolution (dpi) 26000; Mouse Tracking Speed 650 in/s; Maximum Acceleration 50 Gs",
+      "\"Innovative Magnetic-Force Keyplates with optical switches\"; \"faster button debounce times\" with no figure",
+      "\"click durability of up to 70 million clicks\"",
+      "Wireless Operating Frequency 2.40 GHz; Wireless Receiver Interface USB Type C; dongle storage recess; Bluetooth not mentioned",
+      "Cable Type 2m Light Ultra-flexible Braided Cable, 6.56 ft, detachable",
+      "Number of Programmable Buttons 6; dedicated profile switch button",
+      "Weight (Approximate) 2.08 oz; \"0.13 lb (<60 g)\"; 1.60 x 2.50 x 4.90 in",
+      "82% post-consumer recycled plastic; Limited Warranty 2 Year",
+      "Alienware Command Center version 6.1 or later for polling rate and DPI; Operating System Compatibility Windows 10",
+      "Dell Price $109.99 with Add to Cart",
+      "Not on the page: battery capacity, the conditions of the two run times (the asterisked footnotes are not in the page text), a reason for 8 kHz being wired only, a report format, a debounce time, a radio latency",
+      "How it was read: fetched with curl on 2026-12-19 (HTTP 200) and read as text. The catalog item DCI-347 had recorded $129.99 (estimated value $149.99) from a copy stored on 2026-11-27; the live page read $109.99 and showed no estimated value. The user's guide was not read: the Dell support documents page returned 403."
+    ],
+    "citedIn": [
+      "backend/app/mouse.py"
+    ],
+    "lastStatus": 200,
+    "lastChecked": "2026-12-19"
+  }
+]

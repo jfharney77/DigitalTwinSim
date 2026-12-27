@@ -22,6 +22,36 @@
   ]
  },
  {
+  "url": "https://vcdx200.uw.cz/2015/05/dell-force10-vtl-and-vsphere-networking.html",
+  "label": "VCDX #200 blog, 2015, quoting an older Dell Networking VLT reference guide (both links down: both nodes take the primary role and keep forwarding; read through a summary)",
+  "publisher": "vcdx200.uw.cz",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-emc-smartfabric-os10-virtual-link-trunking-reference-architecture-guide-1",
+  "label": "Dell InfoHub — SmartFabric OS10 VLT reference architecture article (the backup link tells a VLTi failure from a peer failure; read through a summary)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "The delay-restore timer command has a default value of 90 seconds",
+   "After a VLTi flap or node reboot the VLT port-channel is held down in the secondary node until the timer has passed, so MAC and ARP table synchronization can complete and the control protocols converge",
+   "In a highly scaled setup Dell recommends increasing the timer; its own example sets delay-restore 150",
+   "With IGMP snooping on the peers, delay-restore should not be less than the query interval",
+   "Heartbeat interval: 1 to 30 seconds, default 30",
+   "The page gives no permitted range for delay-restore and no figure for how long synchronization takes"
+  ],
+  "citedIn": [
+   "backend/app/plan.py",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/contents/en-cy/videos/videoplayer/upgrade-smartfabric-os10-in-vlt-using-scp/6394778993112",
   "label": "Dell support video — Upgrade SmartFabric OS10 in VLT using SCP (one switch at a time, secondary first; read through search excerpts only)",
   "publisher": "dell.com",
@@ -47,8 +77,8 @@
   "url": "https://www.dell.com/support/kbdoc/en-ca/000317732/smartfabric-os10-virtual-link-trunking-layer-2-reference-architecture",
   "label": "Dell KB 000317732 — SmartFabric OS10 Virtual Link Trunking Layer 2 Reference Architecture (VLTi, 30 s heartbeat, vlt-mac, non-preemptive election)",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
@@ -63,6 +93,28 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-emc-smartfabric-os10/smartfabric-os-user-guide-10-5-0/configure-the-delay-restore-timer?guid=guid-c60fa2c6-4ede-44e5-b7a4-a17a1ba17b91&lang=en-us",
+  "label": "Dell — SmartFabric OS10 User Guide 10.5.0, Configure the delay restore timer (VLT port channel held down on the secondary after a VLTi flap; read through search excerpts only)",
+  "publisher": "dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-emc-smartfabric-os10/smartfabric-os-user-guide-10-5-0/configure-the-vlt-peer-liveliness-check?guid=guid-d140525e-19a1-4d53-8334-e7ec196a9da1&lang=en-us",
+  "label": "Dell — SmartFabric OS10 User Guide 10.5.0, Configure the VLT peer liveliness check (secondary shuts its VLT ports when only the VLTi fails; read through search excerpts only)",
+  "publisher": "dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
   ]
  },
  {

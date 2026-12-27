@@ -6,7 +6,9 @@ import {
   fetchScenarios,
   fetchTour,
 } from "./api";
+import { AlarmsPage } from "./components/AlarmsPage";
 import { ArchitecturePage } from "./components/ArchitecturePage";
+import { CapacityPage } from "./components/CapacityPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { PlatformView } from "./components/PlatformView";
@@ -29,10 +31,19 @@ import { kindSwatches } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "pipeline" | "architecture" | "capabilities" | "usecases" | "tour";
+type Page =
+  | "pipeline"
+  | "capacity"
+  | "alarms"
+  | "architecture"
+  | "capabilities"
+  | "usecases"
+  | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
+  if (h.startsWith("#capacity")) return "capacity";
+  if (h.startsWith("#alarms")) return "alarms";
   if (h.startsWith("#architecture")) return "architecture";
   if (h.startsWith("#capabilities")) return "capabilities";
   if (h.startsWith("#usecases")) return "usecases";
@@ -42,6 +53,8 @@ function pageFromHash(): Page {
 
 const PAGE_HASH: Record<Page, string> = {
   pipeline: "",
+  capacity: "capacity",
+  alarms: "alarms",
   architecture: "architecture",
   capabilities: "capabilities",
   usecases: "usecases",
@@ -124,7 +137,7 @@ export function App() {
         ? `scenario=${scenarioRef.current}`
         : PAGE_HASH[page];
     const h = window.location.hash;
-    const elsewhere = /^#(architecture|capabilities|usecases|tour)/.test(h);
+    const elsewhere = /^#(capacity|alarms|architecture|capabilities|usecases|tour)/.test(h);
     // A scenario deep link may put its parameters in either order
     // (#phase=stale&scenario=...), so match the parameter, not a prefix.
     const onPage =
@@ -139,6 +152,7 @@ export function App() {
   const [trace, setTrace] = useState<PipelineState[]>([]);
   const [cursor, setCursor] = useState(0);
   const [viz, setViz] = useState<Viz | null>(null);
+  const [pointsPerInterval, setPointsPerInterval] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -175,6 +189,7 @@ export function App() {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setPointsPerInterval(po.pointsPerInterval ?? 0);
         setScenarios(sc);
         if (!hashApplied.current) {
           // First load, or a scenario change: the cursor starts where the hash
@@ -312,6 +327,18 @@ export function App() {
             Pipeline
           </button>
           <button
+            className={page === "capacity" ? "active" : ""}
+            onClick={() => setPage("capacity")}
+          >
+            Days to full
+          </button>
+          <button
+            className={page === "alarms" ? "active" : ""}
+            onClick={() => setPage("alarms")}
+          >
+            Alarms
+          </button>
+          <button
             className={page === "architecture" ? "active" : ""}
             onClick={() => setPage("architecture")}
           >
@@ -345,6 +372,8 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "capacity" && <CapacityPage />}
+      {page === "alarms" && <AlarmsPage />}
       {page === "architecture" && <ArchitecturePage />}
       {page === "capabilities" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
@@ -435,11 +464,23 @@ export function App() {
                   failed={new Set(state?.failedRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  state={state}
+                  prevState={cursor > 0 ? (trace[cursor - 1] ?? null) : null}
+                  pointsPerInterval={pointsPerInterval}
+                  level={level}
                 />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
+                  {state.phase === "detect" && !failing && (
+                    <>
+                      {" "}
+                      <a className="al-link" href="#alarms">
+                        What would a plain threshold flag across a fleet?
+                      </a>
+                    </>
+                  )}
                 </div>
               )}
               <TraceViz

@@ -218,23 +218,31 @@ USE_CASES: list[UseCase] = [
             ),
             L(
                 standard=(
-                    "The canary costs a day. It buys the right to say, "
-                    "before the fleet is touched, that the update does what "
-                    "the report says it will. The console makes the pattern "
-                    "cheap, because the same baseline and the same report "
-                    "serve the canary and the fleet."
+                    "The canary costs a day. It buys a chance to see the "
+                    "update misbehave before the fleet is touched. That chance "
+                    "is good for a fault every server shows at once and poor "
+                    "for one that hits a few servers or takes weeks to show, "
+                    "and the inventory confirms versions, not behaviour. The "
+                    "console makes the pattern cheap, because the same "
+                    "baseline and the same report serve the canary and the "
+                    "fleet."
                 ),
                 novice=(
                     "Going through a canary group first costs about a day. In "
-                    "return the team can say, before the rest of the fleet is "
-                    "touched, that the update does what the report said it "
-                    "would. The console makes this cheap to do, because the "
-                    "canary and the fleet use the same baseline and the same "
-                    "report."
+                    "return the team gets a chance to see the update go wrong "
+                    "before the rest of the fleet is touched. The chance is "
+                    "good when every server would show the problem straight "
+                    "away. It is poor when only a few servers have the problem, "
+                    "or when it takes weeks to appear. The inventory only "
+                    "checks which versions are installed, not whether a server "
+                    "still works. The console makes this cheap to do, because "
+                    "the canary and the fleet use the same baseline and the "
+                    "same report."
                 ),
                 expert=(
-                    "The canary costs a day and proves the update before the "
-                    "fleet is touched. One baseline and one report serve both."
+                    "A day's cost. It catches only what the canary holds and "
+                    "shows within the soak; inventory verifies versions, not "
+                    "behaviour. One baseline and one report serve both."
                 ),
             ),
         ],
@@ -270,7 +278,7 @@ USE_CASES: list[UseCase] = [
         ],
         outcomes=[
             Stat(label="First servers updated", value="A canary group, verified by inventory before the rest"),
-            Stat(label="Fleet exposure to a bad package", value="Limited to the canary"),
+            Stat(label="Fleet exposure to a bad package", value="Limited to the canary for faults the canary shows"),
             Stat(label="Extra time", value="About a day, illustrative"),
             Stat(label="Known issues this guards against", value="Dell KB 000412381 and KB 000270340, both since fixed"),
         ],

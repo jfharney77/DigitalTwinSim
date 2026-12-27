@@ -206,3 +206,96 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# Where a model's weights run: the card's memory, system memory, or neither.
+FitVerdict = Literal["gpu", "system", "pages"]
+
+
+class FitCell(CamelModel):
+    """One model size on one module size (TI-020)."""
+
+    memory_gb: int
+    where: FitVerdict
+    #: A ceiling. ``None`` on the card, whose bandwidth is not computed.
+    tokens_per_second: float | None
+    #: True where the figure leans on the SSD estimate.
+    estimate: bool
+
+
+class FitRow(CamelModel):
+    model_gb: float
+    same_size_as_working_set: bool
+    cells: list[FitCell]
+
+
+class FitResponse(CamelModel):
+    title: str
+    intro: str
+    note: str
+    memory_speed_mtps: int = camel("memorySpeedMtps")
+    bus_width_bits: int
+    peak_gbps: float
+    soldered_peer_gbps: float
+    os_reserved_gb: int
+    ssd_read_gbps: float
+    gpu_gb: int
+    rows: list[FitRow]
+
+
+class SpeedPeer(CamelModel):
+    """One memory design's transfer rate beside this module's (DCI-330)."""
+
+    label: str
+    capacity: str
+    mtps: int
+    peak_gb_per_s: float
+    is_this_module: bool
+    #: Share of this peer's rate the module gives up; negative where the
+    #: module is the faster one.
+    module_penalty_percent: float
+
+
+class WorkloadRow(CamelModel):
+    label: str
+    #: Share of the job's time spent waiting on memory.
+    memory_share: float
+    share_is_estimate: bool
+    #: Run time on the module over run time on soldered 9600 (a bound).
+    times_longer: float
+    rate_loss_percent: float
+
+
+class PassRow(CamelModel):
+    """One read of the whole working set on one memory configuration."""
+
+    label: str
+    memory_gb: int
+    mtps: int
+    soldered: bool
+    paged_gb: int
+    seconds_best: float
+    seconds_lru: float
+    #: Against this module at 64 GB.
+    times_slower_best: float
+    times_slower_lru: float
+    #: Every page faulted singly at the drive's queue-depth-1 rate; ``None``
+    #: where nothing is paged.
+    seconds_one_fault_at_a_time: int | None
+    estimate: bool
+
+
+class MemSpeedResponse(CamelModel):
+    title: str
+    intro: str
+    note: str
+    module_mtps: int
+    bus_bits: int
+    working_set_gb: int
+    ssd_fault_gb_per_s: float
+    ssd_fault_rate_is_default: bool
+    ssd_one_fault_gb_per_s: float
+    reference_pass_seconds: float
+    peers: list[SpeedPeer]
+    workloads: list[WorkloadRow]
+    passes: list[PassRow]

@@ -680,3 +680,162 @@ select:hover {
     animation: none;
   }
 }
+
+/* --- Battery panel (power-on page, battery-aging scenario) --- */
+.sps-scenarios {
+  margin-top: 14px;
+}
+.sps-panel {
+  margin-top: 16px;
+}
+.sps-panel h2 {
+  margin: 0 0 8px;
+}
+.sps-panel h3 {
+  margin: 24px 0 8px;
+}
+.sps-panel p,
+.sps-panel li {
+  max-width: 860px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.sps-panel .uc-tabs {
+  margin-top: 10px;
+}
+.sps-readout {
+  max-width: 460px;
+  margin-top: 12px;
+}
+.sps-plot {
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+}
+.sps-plot text {
+  font-size: 13px;
+  fill: var(--dell-muted, var(--txt-dim));
+}
+.sps-table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.sps-table th,
+.sps-table td {
+  text-align: left;
+  padding: 4px 14px 4px 0;
+  border: none;
+  vertical-align: top;
+}
+.sps-table th {
+  font-weight: 500;
+}
+
+/* SRDF/Metro failure panel (MetroPanel.tsx) */
+.metro-panel h3 { margin: 18px 0 8px; }
+.metro-panel > h3:first-child { margin-top: 0; }
+.metro-panel .uc-tabs { margin-bottom: 8px; }
+.metro-drawing { display: block; width: 100%; max-width: 640px; height: auto; margin: 8px auto; }
+.metro-drawing text { font-size: 15px; fill: var(--dell-text); }
+.metro-drawing .metro-strong { font-weight: 600; }
+.metro-site { fill: var(--dell-surface); stroke: var(--dell-border); }
+.metro-witness-site { stroke-dasharray: 6 4; }
+.metro-array { stroke-width: 2.5; fill-opacity: 0.14; }
+.metro-serving { fill: #2e9e52; stroke: #2e9e52; }
+.metro-stopped { fill: #d18a00; stroke: #d18a00; }
+.metro-destroyed { fill: var(--dell-muted); stroke: var(--dell-muted); }
+.metro-wire { stroke: var(--dell-blue); stroke-width: 3; fill: none; }
+.metro-wire-down { stroke: var(--dell-muted); stroke-dasharray: 5 6; }
+.metro-cross { stroke: var(--dell-error); stroke-width: 4; stroke-linecap: round; fill: none; opacity: 0.45; }
+.metro-hero { display: flex; align-items: baseline; gap: 10px; margin: 8px 0; }
+.metro-hero-value { font-size: 2rem; font-weight: 600; }
+.metro-service-stopped { color: var(--dell-error); font-weight: 600; }
+.metro-chosen { outline: 2px solid var(--dell-blue); outline-offset: -2px; }
+.metro-outcomes, .metro-counterfactual { width: 100%; }
+
+/* --- The pair, drawn over the floorplan (DCI-384). Diagram colours only:
+   the map is dark in both page themes. Nothing here moves. --- */
+.pm-pair {
+  pointer-events: none;
+}
+.pm-seam {
+  stroke: var(--txt-dim);
+  stroke-width: 0.22;
+  stroke-dasharray: 0.9 0.7;
+}
+.pm-tick {
+  fill: var(--txt);
+  stroke: var(--die);
+  stroke-width: 0.12;
+}
+.pm-tick-alone {
+  fill: var(--die);
+  stroke: var(--core-hot);
+  stroke-width: 0.25;
+}
+.pm-vault-path line {
+  stroke: var(--txt);
+  stroke-width: 0.35;
+}
+.pm-vault-path.pm-dashed line {
+  stroke-dasharray: 0.9 0.6;
+}
+.pm-vault-path path {
+  fill: var(--txt);
+}
+.pm-mirror polyline {
+  fill: none;
+  stroke: var(--mem-active);
+  stroke-width: 0.3;
+}
+.pm-mirror circle {
+  fill: var(--mem-active);
+}
+.pm-pip {
+  fill: none;
+  stroke: var(--txt-dim);
+  stroke-width: 0.15;
+}
+.pm-pip.pm-lit {
+  fill: var(--txt);
+  stroke: var(--die);
+}
+.pm-drive-link {
+  stroke: var(--txt-dim);
+  stroke-width: 0.3;
+}
+.pm-drive-link.pm-lit {
+  stroke: var(--txt);
+}
+.pair-legend {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.pair-legend li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+.pair-legend svg {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 18px;
+  margin-top: 1px;
+  background: var(--die);
+  border-radius: 2px;
+}
+.pair-legend .pm-seam,
+.pair-legend .pm-tick,
+.pair-legend .pm-vault-path line,
+.pair-legend .pm-mirror polyline,
+.pair-legend .pm-drive-link {
+  stroke-width: 1;
+}
+.pair-legend .pm-seam,
+.pair-legend .pm-vault-path.pm-dashed line {
+  stroke-dasharray: 3 2;
+}

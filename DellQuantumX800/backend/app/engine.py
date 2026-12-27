@@ -30,6 +30,7 @@ numbers (project scope guardrail).
 from __future__ import annotations
 
 from .anatomy import ANATOMY
+from .creditloop import free_share
 from .leveling import L
 from .models import FabricState, LinkState
 
@@ -71,9 +72,10 @@ def _endpoints() -> list[str]:
 # - A rack's own link carries the step's ``peak_link_percent``. So when SHARP
 #   reduces in the leaves, the spine links thin out while the racks' links
 #   stay the busiest on the map.
-# - A receiver's free credits fall with its link's load, to half its buffer
-#   at full load (CREDIT_HELD_AT_FULL_LOAD), and never to zero in normal
-#   running.
+# - A receiver's free credits fall with its link's load and with the length of
+#   its cable (DCI-250, app/creditloop.py): at full load a 30 m spine link
+#   holds about half its buffer and a 3 m rack link under a quarter. Neither
+#   reaches zero in normal running. Lengths and buffer are estimates.
 # - Under the burst one rack is the incast receiver. Its link runs at the
 #   peak and its buffer has no free credit; its leaf cannot drain faster than
 #   that link, so the leaf's buffers fill, it grants the spines no credit,
@@ -84,16 +86,16 @@ def _endpoints() -> list[str]:
 LEDGER_PHASES = ("credits", "ready", "collective", "sharp", "burst", "steady")
 # Percent of one spine link per Tb/s of fabric traffic, as a ratio (16/9).
 SPINE_PERCENT_PER_TBPS = (16, 9)
-# Share of a receive buffer in use when its link runs at 100%.
-CREDIT_HELD_AT_FULL_LOAD = 0.5
+# Cable length by the kind of region at the receiving end, metres.
+LENGTH_M = {c.b: c.length_m for c in ANATOMY.link_classes}
 
 
 def _ids(kind: str) -> list[str]:
     return [r.id for r in ANATOMY.regions if r.kind == kind]
 
 
-def _credit_fill(load_percent: int) -> float:
-    return round(1 - CREDIT_HELD_AT_FULL_LOAD * load_percent / 100, 2)
+def _credit_fill(load_percent: int, receiver_kind: str) -> float:
+    return free_share(load_percent, LENGTH_M[receiver_kind])
 
 
 def _link_states(state: FabricState) -> list[LinkState]:
@@ -128,7 +130,7 @@ def _link_states(state: FabricState) -> list[LinkState]:
             load = held_load if held else spine_load
             links.append(LinkState(
                 a=spine, b=leaf, load_percent=load,
-                credit_fill=0.0 if held else _credit_fill(load),
+                credit_fill=0.0 if held else _credit_fill(load, "leaf"),
                 waiting=held,
             ))
     for leaf, rack in racks:
@@ -136,7 +138,7 @@ def _link_states(state: FabricState) -> list[LinkState]:
         load = state.peak_link_percent if hot else rack_load
         links.append(LinkState(
             a=leaf, b=rack, load_percent=load,
-            credit_fill=0.0 if hot else _credit_fill(load),
+            credit_fill=0.0 if hot else _credit_fill(load, "endpoint"),
         ))
     return links
 

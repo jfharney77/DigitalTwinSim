@@ -22,6 +22,19 @@
   ]
  },
  {
+  "url": "https://cloudsecurityalliance.org/blog/2022/10/03/crimeware-trends-ransomware-developers-turn-to-intermittent-encryption-to-evade-detection/",
+  "label": "SentinelLabs, 'Ransomware developers turn to intermittent encryption' (2022, Cloud Security Alliance copy): LockFile, BlackCat, PLAY, Black Basta and the patterns they use",
+  "publisher": "cloudsecurityalliance.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "LockFile encrypts every other 16 bytes; Black Basta 64 bytes then skips 128 or 192; BlackCat has head-only and patterned modes; PLAY alternates 1 MiB chunks (DCI-223)"
+  ],
+  "citedIn": [
+   "backend/app/scenario_intermittent.py"
+  ]
+ },
+ {
   "url": "https://indexengines.com/cybersense-frequently-asked-questions/",
   "label": "Index Engines CyberSense FAQ: last known clean copy, forensic reports, impacted-file lists, slow-acting variants",
   "publisher": "indexengines.com",
@@ -36,12 +49,15 @@
   "url": "https://indexengines.com/products/dell-cyber-detect/",
   "label": "Index Engines — Dell Cyber Detect, powered by CyberSense (7,500+ variants, 99.99% claim)",
   "publisher": "indexengines.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "Content-level analysis; partial encryption listed among the corruption identified, method not described; sampling and scan scope not stated (DCI-223)"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py",
+   "backend/app/scenario_intermittent.py",
    "backend/app/scenarios.py"
   ]
  },
@@ -95,6 +111,34 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-emc-powermax-and-vmax-all-flash-snapshot-policies-2",
+  "label": "Dell PowerMax and VMAX All Flash: Snapshot Policies (maximum snapshot count, parameters changeable on active policies, StorageAdmin rights, Secure Snaps end only at expiry or through Dell Support)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A policy keeps a maximum snapshot count; active policies can be modified except Policy Type and Secure Snaps; 10 minute minimum interval; StorageAdmin rights with RBAC; Secure Snaps end only at expiry or through Dell Support; persistent snapshots can take a policy past its count (TI-084)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/scenario_flood.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerstore-snapshots-and-thin-clones",
+  "label": "Dell PowerStore: Snapshots and Thin Clones (each snapshot expires on its own date; secure snapshots cannot be deleted by any role)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Snapshots expire on their own Retain Until date; manual snapshots default to seven days; secure snapshots cannot be deleted by any role; at the per-resource maximum with several rules the oldest expiring snapshot is deleted (TI-084; first 100,000 of 158,109 characters read)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/scenario_flood.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/shop/storage-servers-and-networking-for-business/sf/cyber-detect",
   "label": "Dell Cyber Detect — product page",
   "publisher": "dell.com",
@@ -126,6 +170,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powerstore-1000/pwrstr-protect-data/secure-snapshots?guid=guid-7f8ea14d-ddcd-402b-95a1-9410475e775b&lang=en-us",
+  "label": "Dell PowerStore Protecting Your Data: secure snapshots (expiry can be extended, not reduced)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Secure snapshot expiry can be extended, not reduced; no manual deletion (TI-084)"
+  ],
+  "citedIn": [
+   "backend/app/scenario_flood.py"
   ]
  },
  {

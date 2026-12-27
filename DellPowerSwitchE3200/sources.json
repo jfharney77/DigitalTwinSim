@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://grouper.ieee.org/groups/802/3/bt/public/nov17/Annex_145C_markup.docx",
+  "label": "IEEE P802.3bt draft Annex 145C (Nov 2017): where the 12.5 ohm loop figure comes from",
+  "publisher": "grouper.ieee.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "12.5 ohm pairset limit: 90 m horizontal at 65 C, 10 m patch cord, four connectors",
+   "71.3 W at the device, 18.7 W in the cable at 52 V"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
   "url": "https://infohub.delltechnologies.com/static/media/client/7phukh/57ae5efd-8700-40e4-a268-37a88b6763fc.pdf",
   "label": "Dell EMC Networking ONIE Technology Guide (PDF, Sept 2019)",
   "publisher": "infohub.delltechnologies.com",
@@ -25,9 +39,12 @@
   "url": "https://www.dell.com/en-us/shop/ipovw/networking-e3200-series",
   "label": "Dell PowerSwitch E3200 Series product page",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Lists the E3248PXE-ON among three 1RU models and 2167 Mpps for it",
+   "Does not state the port mix (48 Multigig, 4 x 25 GbE, 2 x 100 GbE), which the Wi-Fi planner takes from this twin's catalog"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -52,6 +69,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000218146/dell-networking-sonic-power-over-ethernet",
+  "label": "Dell Networking SONiC: Power Over Ethernet (Dell KB, E3200-ON and N3200-ON)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "PoE supported on the E3248P-ON and E3248PXE-ON in SONiC; enabled on all ports by default",
+   "says nothing about power through a reload or warm reboot"
+  ],
+  "citedIn": [
+   "backend/app/reload.py"
   ]
  },
  {
@@ -107,6 +138,89 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.sklep-dell.pl/media/products/4ba7a49348b56bc1d1f5c95d2c96c2fc/attachments/pl_PL/n3200-e3200-specyfikajca-eng.pdf",
+  "label": "N3200-ON/E3200-ON Series Warnings and Specifications: total PoE budget (reseller copy of Dell's PDF)",
+  "publisher": "sklep-dell.pl",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "total PoE budget 4320 W (E3248PXE) and 1440 W (E3248P)",
+   "325.72 W maximum without PoE (E3248PXE)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Wi-Fi_6",
+  "label": "Wi-Fi 6 (Wikipedia): rate table for MCS 0 to 11, 12.8 us symbol, 0.8 us guard interval",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "160 MHz, 0.8 us guard interval, one stream: 72, 144, 216, 288, 432, 576, 649, 721, 865, 961, 1081, 1201 Mb/s for MCS 0 to 11",
+   "12.8 us symbol, 0.8 us default guard interval"
+  ],
+  "citedIn": [
+   "backend/app/wifi_edge.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Wi-Fi_7",
+  "label": "Wi-Fi 7 (Wikipedia): 4096-QAM rates for MCS 12 and 13 at 160 and 320 MHz",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "MCS 12 and 13, 0.8 us guard interval, one stream: 1297 and 1441 Mb/s at 160 MHz, 2594 and 2882 Mb/s at 320 MHz",
+   "Block Ack window and A-MPDU sizes are not stated on the page"
+  ],
+  "citedIn": [
+   "backend/app/wifi_edge.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/IEEE_802.11e-2005",
+  "label": "IEEE 802.11e-2005 (Wikipedia): best-effort CWmin 15, CWmax 1023, AIFSN 3",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "AC_BE defaults with aCWmin 15 and aCWmax 1023: CWmin 15, CWmax 1023, AIFSN 3, TXOP 0",
+   "The page marks this table's accuracy as disputed"
+  ],
+  "citedIn": [
+   "backend/app/wifi_edge.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Short_Interframe_Space",
+  "label": "Short Interframe Space (Wikipedia): SIFS 16 us for 802.11ax and 802.11be",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "SIFS 16 us for 802.11a, n, ac (5 GHz), ax and be"
+  ],
+  "citedIn": [
+   "backend/app/wifi_edge.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/DCF_Interframe_Space",
+  "label": "DCF Interframe Space (Wikipedia): 9 us slot at 5 GHz",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Slot time 9 us and DIFS 34 us for 802.11a, n and ac at 5 GHz; DIFS = SIFS + 2 x slot",
+   "No 802.11ax or 802.11be row and no AIFS formula on the page"
+  ],
+  "citedIn": [
+   "backend/app/wifi_edge.py"
   ]
  }
 ]

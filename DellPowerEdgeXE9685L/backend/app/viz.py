@@ -47,3 +47,19 @@ CHARTS = [
 HERO_COUNTERS: list[HeroCounterSpec] = []
 
 VIZ = Viz(ledgers=[HEAT_LEDGER], charts=CHARTS, timeline=TimelineSpec())
+
+#: The feed-lost scenario draws the same ledger and two charts of its own first.
+FEED_VIZ = Viz(
+    ledgers=[HEAT_LEDGER],
+    charts=[
+        ChartSpec(
+            fields=["supplyOutputWatts", "supplyCapacityWatts"],
+            unit="W",
+            title="What the parts ask for, against what the supplies can give",
+            labels=["asked of the supplies", "live supply capacity"],
+        ),
+        ChartSpec(fields=["gpuWattsEach"], unit="W", labels=["watts per GPU"]),
+        *CHARTS[:3],
+    ],
+    timeline=TimelineSpec(),
+)

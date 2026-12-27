@@ -1,0 +1,1485 @@
+{
+ "anatomy": {
+  "connections": [
+   {
+    "carrier": "electrical",
+    "id": "mate-superchip-a",
+    "scope": "internal",
+    "source": "superchip-a",
+    "target": "midplane"
+   },
+   {
+    "carrier": "electrical",
+    "id": "mate-superchip-b",
+    "scope": "internal",
+    "source": "superchip-b",
+    "target": "midplane"
+   },
+   {
+    "carrier": "electrical",
+    "id": "mate-bay-left",
+    "scope": "internal",
+    "source": "bay-left",
+    "target": "midplane"
+   },
+   {
+    "carrier": "electrical",
+    "id": "mate-bay-center",
+    "scope": "internal",
+    "source": "bay-center",
+    "target": "midplane"
+   },
+   {
+    "carrier": "electrical",
+    "id": "mate-bay-right",
+    "scope": "internal",
+    "source": "bay-right",
+    "target": "midplane"
+   },
+   {
+    "carrier": "fluid",
+    "id": "fluid-superchip-a",
+    "scope": "internal",
+    "source": "superchip-a",
+    "target": "midplane"
+   },
+   {
+    "carrier": "fluid",
+    "id": "fluid-superchip-b",
+    "scope": "internal",
+    "source": "superchip-b",
+    "target": "midplane"
+   },
+   {
+    "carrier": "fluid",
+    "id": "fluid-bay-left",
+    "scope": "internal",
+    "source": "bay-left",
+    "target": "midplane"
+   },
+   {
+    "carrier": "fluid",
+    "id": "fluid-bay-center",
+    "scope": "internal",
+    "source": "bay-center",
+    "target": "midplane"
+   },
+   {
+    "carrier": "fluid",
+    "id": "fluid-bay-right",
+    "scope": "internal",
+    "source": "bay-right",
+    "target": "midplane"
+   },
+   {
+    "carrier": "electrical",
+    "id": "edge-busbar",
+    "scope": "edge",
+    "source": "busbar-clip",
+    "target": "rack-busbar"
+   },
+   {
+    "carrier": "electrical",
+    "id": "edge-nvlink-a",
+    "scope": "edge",
+    "source": "superchip-a",
+    "target": "rack-spine"
+   },
+   {
+    "carrier": "electrical",
+    "id": "edge-nvlink-b",
+    "scope": "edge",
+    "source": "superchip-b",
+    "target": "rack-spine"
+   },
+   {
+    "carrier": "fluid",
+    "id": "edge-coolant",
+    "scope": "edge",
+    "source": "manifold",
+    "target": "rack-coolant"
+   },
+   {
+    "carrier": "electrical",
+    "id": "cable-nic-1",
+    "scope": "edge",
+    "source": "bay-left",
+    "target": "fabric"
+   },
+   {
+    "carrier": "electrical",
+    "id": "cable-nic-2",
+    "scope": "edge",
+    "source": "bay-left",
+    "target": "fabric"
+   },
+   {
+    "carrier": "electrical",
+    "id": "cable-nic-3",
+    "scope": "edge",
+    "source": "bay-left",
+    "target": "fabric"
+   },
+   {
+    "carrier": "electrical",
+    "id": "cable-nic-4",
+    "scope": "edge",
+    "source": "bay-left",
+    "target": "fabric"
+   },
+   {
+    "carrier": "electrical",
+    "id": "cable-dpu",
+    "scope": "edge",
+    "source": "bay-center",
+    "target": "fabric"
+   },
+   {
+    "carrier": "electrical",
+    "id": "cable-nic-5",
+    "scope": "edge",
+    "source": "bay-right",
+    "target": "fabric"
+   },
+   {
+    "carrier": "electrical",
+    "id": "cable-nic-6",
+    "scope": "edge",
+    "source": "bay-right",
+    "target": "fabric"
+   },
+   {
+    "carrier": "electrical",
+    "id": "cable-nic-7",
+    "scope": "edge",
+    "source": "bay-right",
+    "target": "fabric"
+   },
+   {
+    "carrier": "electrical",
+    "id": "cable-nic-8",
+    "scope": "edge",
+    "source": "bay-right",
+    "target": "fabric"
+   }
+  ],
+  "height": 60.0,
+  "regions": [
+   {
+    "h": 36.0,
+    "id": "fabric",
+    "inTray": false,
+    "label": "Scale-out network cables",
+    "w": 8.0,
+    "x": 2.0,
+    "y": 8.0
+   },
+   {
+    "h": 11.0,
+    "id": "bay-left",
+    "inTray": true,
+    "label": "Bay B \u00b7 4 ConnectX-9",
+    "w": 24.0,
+    "x": 16.0,
+    "y": 8.0
+   },
+   {
+    "h": 14.0,
+    "id": "bay-center",
+    "inTray": true,
+    "label": "Bay C \u00b7 BlueField-4 DPU",
+    "w": 24.0,
+    "x": 16.0,
+    "y": 19.0
+   },
+   {
+    "h": 11.0,
+    "id": "bay-right",
+    "inTray": true,
+    "label": "Bay B \u00b7 4 ConnectX-9",
+    "w": 24.0,
+    "x": 16.0,
+    "y": 33.0
+   },
+   {
+    "h": 45.0,
+    "id": "midplane",
+    "inTray": true,
+    "label": "Manifold and midplane assembly",
+    "w": 6.0,
+    "x": 40.0,
+    "y": 4.0
+   },
+   {
+    "h": 3.0,
+    "id": "manifold",
+    "inTray": true,
+    "label": "Manifold run to the rear couplings",
+    "w": 36.0,
+    "x": 46.0,
+    "y": 4.0
+   },
+   {
+    "h": 18.0,
+    "id": "superchip-a",
+    "inTray": true,
+    "label": "Vera Rubin superchip A",
+    "w": 36.0,
+    "x": 46.0,
+    "y": 8.0
+   },
+   {
+    "h": 18.0,
+    "id": "superchip-b",
+    "inTray": true,
+    "label": "Vera Rubin superchip B",
+    "w": 36.0,
+    "x": 46.0,
+    "y": 26.0
+   },
+   {
+    "h": 4.0,
+    "id": "busbar-clip",
+    "inTray": true,
+    "label": "Busbar clip",
+    "w": 12.0,
+    "x": 70.0,
+    "y": 45.0
+   },
+   {
+    "h": 32.0,
+    "id": "rack-spine",
+    "inTray": false,
+    "label": "NVLink spine",
+    "w": 5.0,
+    "x": 86.0,
+    "y": 10.0
+   },
+   {
+    "h": 6.0,
+    "id": "rack-coolant",
+    "inTray": false,
+    "label": "Rack manifold",
+    "w": 12.0,
+    "x": 86.0,
+    "y": 2.0
+   },
+   {
+    "h": 7.0,
+    "id": "rack-busbar",
+    "inTray": false,
+    "label": "Rack busbar",
+    "w": 12.0,
+    "x": 86.0,
+    "y": 44.0
+   }
+  ],
+  "width": 100.0
+ },
+ "assemble": [
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 0,
+   "cfInternalHoses": 0,
+   "matedConnections": [],
+   "matesDisturbed": 0,
+   "phase": "kit",
+   "step": 0,
+   "unverifiedMates": []
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 0,
+   "cfInternalHoses": 0,
+   "matedConnections": [],
+   "matesDisturbed": 0,
+   "phase": "midplane",
+   "step": 1,
+   "unverifiedMates": []
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 4,
+   "cfInternalHoses": 4,
+   "matedConnections": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b"
+   ],
+   "matesDisturbed": 0,
+   "phase": "compute",
+   "step": 2,
+   "unverifiedMates": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b"
+   ]
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-right",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-right",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 10,
+   "cfInternalHoses": 10,
+   "matedConnections": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b",
+    "mate-bay-left",
+    "fluid-bay-left",
+    "mate-bay-center",
+    "fluid-bay-center",
+    "mate-bay-right",
+    "fluid-bay-right"
+   ],
+   "matesDisturbed": 0,
+   "phase": "frontbays",
+   "step": 3,
+   "unverifiedMates": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b",
+    "mate-bay-left",
+    "fluid-bay-left",
+    "mate-bay-center",
+    "fluid-bay-center",
+    "mate-bay-right",
+    "fluid-bay-right"
+   ]
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-right",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-right",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 10,
+   "cfInternalHoses": 10,
+   "matedConnections": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b",
+    "mate-bay-left",
+    "fluid-bay-left",
+    "mate-bay-center",
+    "fluid-bay-center",
+    "mate-bay-right",
+    "fluid-bay-right"
+   ],
+   "matesDisturbed": 0,
+   "phase": "test",
+   "step": 4,
+   "unverifiedMates": []
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-right",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-right",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 10,
+   "cfInternalHoses": 10,
+   "matedConnections": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b",
+    "mate-bay-left",
+    "fluid-bay-left",
+    "mate-bay-center",
+    "fluid-bay-center",
+    "mate-bay-right",
+    "fluid-bay-right",
+    "edge-busbar",
+    "edge-nvlink-a",
+    "edge-nvlink-b",
+    "edge-coolant"
+   ],
+   "matesDisturbed": 0,
+   "phase": "insert",
+   "step": 5,
+   "unverifiedMates": []
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-right",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-right",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 10,
+   "cfInternalHoses": 10,
+   "matedConnections": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b",
+    "mate-bay-left",
+    "fluid-bay-left",
+    "mate-bay-center",
+    "fluid-bay-center",
+    "mate-bay-right",
+    "fluid-bay-right",
+    "edge-busbar",
+    "edge-nvlink-a",
+    "edge-nvlink-b",
+    "edge-coolant",
+    "cable-nic-1",
+    "cable-nic-2",
+    "cable-nic-3",
+    "cable-nic-4",
+    "cable-dpu",
+    "cable-nic-5",
+    "cable-nic-6",
+    "cable-nic-7",
+    "cable-nic-8"
+   ],
+   "matesDisturbed": 0,
+   "phase": "fabric",
+   "step": 6,
+   "unverifiedMates": []
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-right",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-right",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 10,
+   "cfInternalHoses": 10,
+   "matedConnections": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b",
+    "mate-bay-left",
+    "fluid-bay-left",
+    "mate-bay-center",
+    "fluid-bay-center",
+    "mate-bay-right",
+    "fluid-bay-right",
+    "edge-busbar",
+    "edge-nvlink-a",
+    "edge-nvlink-b",
+    "edge-coolant",
+    "cable-nic-1",
+    "cable-nic-2",
+    "cable-nic-3",
+    "cable-nic-4",
+    "cable-dpu",
+    "cable-nic-5",
+    "cable-nic-6",
+    "cable-nic-7",
+    "cable-nic-8"
+   ],
+   "matesDisturbed": 0,
+   "phase": "run",
+   "step": 7,
+   "unverifiedMates": []
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-right",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-right",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 10,
+   "cfInternalHoses": 10,
+   "matedConnections": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b",
+    "mate-bay-left",
+    "fluid-bay-left",
+    "mate-bay-center",
+    "fluid-bay-center",
+    "mate-bay-right",
+    "fluid-bay-right",
+    "edge-busbar",
+    "edge-nvlink-a",
+    "edge-nvlink-b",
+    "edge-coolant",
+    "cable-nic-1",
+    "cable-nic-2",
+    "cable-nic-3",
+    "cable-nic-4",
+    "cable-dpu",
+    "cable-nic-5",
+    "cable-nic-6",
+    "cable-nic-7",
+    "cable-nic-8"
+   ],
+   "matesDisturbed": 0,
+   "phase": "fault",
+   "step": 8,
+   "unverifiedMates": []
+  },
+  {
+   "cfCablesDisturbed": 2,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-right",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-right",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfHosesDisturbed": 2,
+   "cfInternalCables": 8,
+   "cfInternalHoses": 8,
+   "matedConnections": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b",
+    "mate-bay-center",
+    "fluid-bay-center",
+    "mate-bay-right",
+    "fluid-bay-right",
+    "edge-busbar",
+    "edge-nvlink-a",
+    "edge-nvlink-b",
+    "edge-coolant",
+    "cable-dpu",
+    "cable-nic-5",
+    "cable-nic-6",
+    "cable-nic-7",
+    "cable-nic-8"
+   ],
+   "matesDisturbed": 2,
+   "phase": "service",
+   "step": 9,
+   "unverifiedMates": []
+  },
+  {
+   "cfCablesDisturbed": 2,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-right",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-right",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfHosesDisturbed": 2,
+   "cfInternalCables": 10,
+   "cfInternalHoses": 10,
+   "matedConnections": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b",
+    "mate-bay-center",
+    "fluid-bay-center",
+    "mate-bay-right",
+    "fluid-bay-right",
+    "edge-busbar",
+    "edge-nvlink-a",
+    "edge-nvlink-b",
+    "edge-coolant",
+    "cable-dpu",
+    "cable-nic-5",
+    "cable-nic-6",
+    "cable-nic-7",
+    "cable-nic-8",
+    "mate-bay-left",
+    "fluid-bay-left",
+    "cable-nic-1",
+    "cable-nic-2",
+    "cable-nic-3",
+    "cable-nic-4"
+   ],
+   "matesDisturbed": 2,
+   "phase": "returned",
+   "step": 10,
+   "unverifiedMates": [
+    "mate-bay-left",
+    "fluid-bay-left"
+   ]
+  }
+ ],
+ "moduleNotSeated": [
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 0,
+   "cfInternalHoses": 0,
+   "matedConnections": [],
+   "matesDisturbed": 0,
+   "phase": "kit",
+   "step": 0,
+   "unverifiedMates": []
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 0,
+   "cfInternalHoses": 0,
+   "matedConnections": [],
+   "matesDisturbed": 0,
+   "phase": "midplane",
+   "step": 1,
+   "unverifiedMates": []
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 4,
+   "cfInternalHoses": 4,
+   "matedConnections": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b"
+   ],
+   "matesDisturbed": 0,
+   "phase": "compute",
+   "step": 2,
+   "unverifiedMates": [
+    "mate-superchip-a",
+    "fluid-superchip-a",
+    "mate-superchip-b",
+    "fluid-superchip-b"
+   ]
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 8,
+   "cfInternalHoses": 8,
+   "matedConnections": [
+    "mate-superchip-a",
+    "mate-superchip-b",
+    "mate-bay-left",
+    "mate-bay-center",
+    "fluid-superchip-a",
+    "fluid-superchip-b",
+    "fluid-bay-left",
+    "fluid-bay-center"
+   ],
+   "matesDisturbed": 0,
+   "phase": "frontbays",
+   "step": 3,
+   "unverifiedMates": [
+    "mate-superchip-a",
+    "mate-superchip-b",
+    "mate-bay-left",
+    "mate-bay-center",
+    "fluid-superchip-a",
+    "fluid-superchip-b",
+    "fluid-bay-left",
+    "fluid-bay-center"
+   ]
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 8,
+   "cfInternalHoses": 8,
+   "matedConnections": [
+    "mate-superchip-a",
+    "mate-superchip-b",
+    "mate-bay-left",
+    "mate-bay-center",
+    "fluid-superchip-a",
+    "fluid-superchip-b",
+    "fluid-bay-left",
+    "fluid-bay-center"
+   ],
+   "matesDisturbed": 0,
+   "phase": "check-fails",
+   "step": 4,
+   "unverifiedMates": []
+  },
+  {
+   "cfCablesDisturbed": 0,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [],
+   "cfHosesDisturbed": 0,
+   "cfInternalCables": 8,
+   "cfInternalHoses": 8,
+   "matedConnections": [
+    "mate-superchip-a",
+    "mate-superchip-b",
+    "mate-bay-left",
+    "mate-bay-center",
+    "fluid-superchip-a",
+    "fluid-superchip-b",
+    "fluid-bay-left",
+    "fluid-bay-center"
+   ],
+   "matesDisturbed": 0,
+   "phase": "held",
+   "step": 5,
+   "unverifiedMates": []
+  },
+  {
+   "cfCablesDisturbed": 2,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-bay-right",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-bay-right",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [
+    {
+     "connection": "mate-bay-right",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-right",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfHosesDisturbed": 2,
+   "cfInternalCables": 10,
+   "cfInternalHoses": 10,
+   "matedConnections": [
+    "mate-superchip-a",
+    "mate-superchip-b",
+    "mate-bay-left",
+    "mate-bay-center",
+    "mate-bay-right",
+    "fluid-superchip-a",
+    "fluid-superchip-b",
+    "fluid-bay-left",
+    "fluid-bay-center",
+    "fluid-bay-right"
+   ],
+   "matesDisturbed": 2,
+   "phase": "reseat",
+   "step": 6,
+   "unverifiedMates": [
+    "mate-bay-right",
+    "fluid-bay-right"
+   ]
+  },
+  {
+   "cfCablesDisturbed": 2,
+   "cfGhosts": [
+    {
+     "connection": "mate-superchip-a",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-superchip-b",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-bay-left",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-bay-center",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "mate-bay-right",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-superchip-a",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-superchip-b",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-bay-left",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-bay-center",
+     "count": 2,
+     "kind": "hose"
+    },
+    {
+     "connection": "fluid-bay-right",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfGhostsDisturbed": [
+    {
+     "connection": "mate-bay-right",
+     "count": 2,
+     "kind": "cable"
+    },
+    {
+     "connection": "fluid-bay-right",
+     "count": 2,
+     "kind": "hose"
+    }
+   ],
+   "cfHosesDisturbed": 2,
+   "cfInternalCables": 10,
+   "cfInternalHoses": 10,
+   "matedConnections": [
+    "mate-superchip-a",
+    "mate-superchip-b",
+    "mate-bay-left",
+    "mate-bay-center",
+    "mate-bay-right",
+    "fluid-superchip-a",
+    "fluid-superchip-b",
+    "fluid-bay-left",
+    "fluid-bay-center",
+    "fluid-bay-right"
+   ],
+   "matesDisturbed": 2,
+   "phase": "retest",
+   "step": 7,
+   "unverifiedMates": []
+  }
+ ]
+}

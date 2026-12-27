@@ -1,0 +1,144 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "feed",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".supply-overlay",
+        ".feed-gauge",
+        ".feed-tables",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-charts"
+      ],
+      "text": [
+        "Counters",
+        "AC applied; two supplies, two feeds",
+        "Does one supply carry the build?",
+        "no, 888 W short",
+        "not rated",
+        "What the twin assumes"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#step=3",
+      "name": "light-pull",
+      "svg": true,
+      "visible": [
+        ".supply-overlay",
+        ".feed-gauge"
+      ],
+      "text": [
+        "One supply pulled: the other carries the light build",
+        "1,226 W",
+        "174 W spare",
+        "pulled"
+      ]
+    },
+    {
+      "hash": "#phase=low-line",
+      "name": "phase-low-line",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".feed-gauge"
+      ],
+      "text": [
+        "redundancy is lost",
+        "one supply is 888 W short",
+        "both 2,800 W",
+        "1,400 W"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=full-pull-low",
+      "name": "phase-full-pull-low",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "the other cannot carry it",
+        "888 W",
+        "pulled"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Specs",
+        "Sources",
+        "feed 1"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Power supplies",
+        "The feed",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get",
+        "A full four-socket build in a data hall"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Two supplies, one box"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/redundancy-lost-at-the-wall",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current",
+        ".supply-overlay"
+      ],
+      "text": [
+        "The same build, on a lower voltage",
+        "not redundant"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

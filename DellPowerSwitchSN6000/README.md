@@ -102,9 +102,14 @@ SNR margin over the FEC's design threshold (pre-FEC BER 2.4e-4), and
 `twinkit.linkphy` (the model PhysicsFabric's gray link runs on; derivation
 and sources in `PhysicsFabric/MODEL.md`) turns it into the corrected-symbol
 count, the per-codeword correction histogram, the uncorrectable codewords,
-the frame loss ratio, and the go-back-N goodput. The port is modelled as
-eight 100 Gb/s PAM4 lanes under RS(544,514) at one margin, 4,158-byte frames
-and 122 frames in flight.
+the frame loss ratio, and the go-back-N goodput. The port is modelled as four 200 Gb/s PAM4 lanes (NVIDIA's SN6000 hardware
+manual, <https://networking-docs.nvidia.com/sn6000hw/specifications>, read
+2026-12-26) under RS(544,514) alone (assumed: the manual names no FEC mode) at
+one margin, 4,158-byte frames and 122 frames in flight. Until 2026-12-26 it
+was eight 100 Gb/s lanes; the switch changed no served number, because under
+independent errors the cliff sits at the same margin whatever the lane rate,
+and half the lanes at twice the codewords each count the same for the port
+(`tests/test_gray_link.py` checks every step).
 
 | Step | Margin | Corrected symbols/s (port) | Uncorrectable codewords/s | Policy | Frame loss | Fabric | All-reduce |
 |---|---|---|---|---|---|---|---|
@@ -118,17 +123,49 @@ That coupling charges the whole fabric the goodput of the gray member, on
 the grounds that per-packet spraying puts every leaf-2 flow across it and
 the all-reduce waits for its slowest flow; it is an approximation, and the
 margins themselves are chosen (illustrative). Under selective repeat the
-same loss would cost about 0.6%, not 40%. Retransmits are the frame loss
+same loss would cost about 0.6%, not 40%. Both figures are the limit of no
+reorder wait: a receiver that is told of a loss at once. With per-packet
+spraying it cannot be, and the wait it needs changes both (see "The reorder
+wait" below). The trace keeps the no-wait figures. Retransmits are the frame loss
 ratio times the frames the link carries at its drawn load (about 55,000 a
 second on the blind steps; it was a typed 1,400). The old counts (40 and
 9,000 symbol errors a second) sat deep inside the region where RS(544,514)
 corrects everything; a healthy port corrects millions a second, so the
 early warning is the histogram's tail and the margin's trend, not a counter
-leaving zero. Labelled limits: Spectrum-6 runs 200 Gb/s lanes (IEEE
-802.3dj), which the model does not cover; errors are independent (no DFE
-bursts); the spec's extra "prediction" step (a margin trend and a drain date
-while every light is green) is not in the trace, because adding a step
-would renumber the `#step=` links, the tour and the course stops.
+leaving zero. Labelled limits: errors are independent (no DFE bursts, and
+the 4-way codeword interleave 802.3dj adopted for 200 Gb/s lanes is not
+modelled); the 200 Gb/s lane classes come from IEEE P802.3dj task force
+motions and contributions read 2026-12-26, not the published standard.
+
+### The margin forecast (DCI-033's prediction)
+
+The spec asked for an extra trace step before the failure: the margin
+trending down and a drain date while every light is green. A step at the
+front would renumber every `#step=` link, tour stop and course stop, so the
+prediction is served beside the trace instead: `GET /api/linkforecast`
+(`app/linkforecast.py`), drawn by `ForecastPanel` on the gray-link scenario.
+It is the 20 days before the trace's first step: a steady week at +1.5 dB,
+then a straight drift of 0.05 dB a day to the degrade step's +0.5 dB, with
+a ±0.03 dB daily temperature swing (all illustrative). Each hour the margin
+is estimated from that hour's FEC histogram on one lane
+(`linkphy.estimate_margin`), a one-week Theil–Sen line gives the slope, and
+`linkphy.lane_state` turns margin and days-to-drain into a state.
+
+| Day | Margin | Slope | Days to drain (0 dB) | State |
+|---|---|---|---|---|
+| 0 | +1.50 dB | 0 | not falling | healthy |
+| 6 | +1.20 dB | −0.049 dB/day | 24.5 | watch |
+| 20 | +0.50 dB | −0.050 dB/day | 10.0 | watch |
+
+The lane goes to watch on day 6, two weeks before the trace starts and with
+the margin 0.7 dB above the watch line, while uncorrectable codewords and
+retransmits are zero on every day. The trace's own fall from +0.5 dB to
+−1.25 dB is a step no trend can foretell; the forecast's job is to have the
+link drained before that. The panel also compares the three lane classes in
+`twinkit.linkphy` (8×100G, 4×200G RS-only, 4×200G with the Hamming(128,120)
+inner code): same port counts and the same cliff in margin; the inner code
+moves the line threshold to 4.85e-3, about 2.76 dB lower SNR. Derivation,
+sources and deviations: `spec_lane_200g.md`.
 
 What the tests hold, because the failure happened:
 
@@ -179,6 +216,81 @@ dip from `steer` on a worst case. Step 0's text says so. The URLs ride on the sc
 illustrative. `PhysicsFabric/` has the same fault as a toggle with a dial.
 The guided tour stays on the healthy trace.
 
+## Per-link loads (DCI-291)
+
+`GET /api/linkloads` gives every drawn leaf-spine line a load on the four
+traffic steps of the healthy trace, and the map draws them: each line as
+thick as its load, the two lines into leaf 2 as one bar beside rack 2 (142 %
+of a link, split 98 / 44 under congestion and 71 / 71 after the reroute, the
+same length both times), and PFC pause marks on the uplinks from leaves 1, 3
+and 4 into spine 1. The loads are beside the trace, not in it, so
+`/api/fabric` is byte-identical.
+
+The shares are chosen, and `tests/test_linkloads.py` holds them to the trace:
+the largest is `peak_link_percent`; the loads times 6.4 Tb/s a line sum to
+`fabric_tbps` within 0.5 (281, 375, 484 and 453 % give 18.0, 24.0, 31.0 and
+29.0 Tb/s); leaf 2's pair sums to 142 on both steps; pauses are on the three
+other uplinks into spine 1 on the congestion step only. One line standing for
+eight 800 Gb/s ports is an estimate: Dell states the port speed, not how many
+ports a leaf bonds to a spine.
+
+## The reorder wait (DCI-293)
+
+`GET /api/spray` (and the Reorder wait panel) models what spraying costs the
+receiver. Frames of one flow take both spines and arrive out of order, so a
+gap is usually a late frame and the NIC waits a reorder timeout before it
+calls it a loss. `twinkit/spray.py` computes that timeout from the two paths'
+loads (M/D/1 queues) and what it then costs a real loss;
+`spec_spray_reorder.md` has the derivation, the second implementation's
+results (`tools/spray_check.py`) and the differences from the catalog spec.
+
+| Step | Loads into rack 2 | Wait that leaves 1 frame in 100,000 late |
+|---|---|---|
+| collective | 62 / 34 | 0.52 µs |
+| congestion | 98 / 44 | 11.86 µs (41.7 µs if a PFC pause runs its full 41.9 µs) |
+| reroute | 71 / 71 | 0.69 µs |
+| steady | 68 / 64 | 0.62 µs |
+| gray link, blind | 41 / 41 | 0.28 µs |
+
+On the gray link's blind steps the same 0.56 % frame loss keeps 59 % of the
+link under go-back-N with no wait (the trace's 17 Tb/s), 30 % with the 11.86 µs
+wait the congestion step needs (9 Tb/s, 387 ms), and under selective repeat
+60 %, 97 % or 99.4 % at that wait with a window of 244, 512 or 1,024 frames.
+Selective repeat with no wait keeps 99.4 % of the rate and still takes 36 %
+longer over a 256-frame message.
+
+Sourced: go-back-N and selective retransmission as the IRN paper describes
+them, per-packet adaptive routing (NVIDIA's Cumulus Linux page), the pause
+quantum. Options, never product claims: the timeout, the window cap, the
+recovery policy; no public page read states them for a named NIC. Estimates:
+pause length, the 256-frame message, the per-link loads, and the queue model.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## Failure scenario: the pause storm
+
+`GET /api/fabric?scenario=pause-storm` (`#scenario=pause-storm`). One NIC in
+rack 2 hangs and sends PFC pause without end. Pause spreads endpoint to leaf,
+leaf to spine, spine to leaf, then leaf to rack, until all 12 drawn links are
+held: 0 Tb/s, every link up, `droppedPackets` 0. The PFC watchdog (300 ms:
+100 ms polls, 3 intervals) discards the hung port's packets, ignores its
+pauses and cuts off that one port. `&watchdog=off` ends the trace stopped.
+
+Invariants (`tests/test_pause_storm.py`): the spread is computed from the map's
+adjacency and the traffic matrix `FLOWS`, never typed per step; racks 3 and 4
+never send to the hung NIC and are stopped anyway; drops appear only when the
+watchdog fires; the job that owns the hung NIC stays stalled until it is reset,
+so throughput after the watchdog is job B's alone (15 of 29 Tb/s). The new
+state fields are left off the wire at their defaults, so the healthy and
+gray-link answers are unchanged.
+
+- Sourced: the spread order and the watchdog's action (Guo et al., SIGCOMM
+  2016, section 4.3, on a 2016 network of other switches); Cumulus Linux's
+  watchdog timers and per-interface enable; SONiC's drop behaviour and
+  off-by-default design.
+- Illustrative: the two jobs and their rates, spread times, the 8 MB queue,
+  late discards, the 840 s restart.
+- Unpublished or not read: the watchdog's default and timers on Spectrum-6 as
+  Dell ships it.

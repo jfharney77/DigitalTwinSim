@@ -1,4 +1,16 @@
-import type { ClusterAnatomy, ClusterRegion, RegionKind } from "../types";
+import type { Arithmetic, ClusterAnatomy, ClusterRegion, ExtendState, RegionKind } from "../types";
+import {
+  arcPath,
+  gaugeShown,
+  glyphSummary,
+  hoursLabel,
+  lockShown,
+  nightlyTb,
+  pipeFill,
+  ringArcs,
+  ringShown,
+  seedFill,
+} from "../replicationGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so a
@@ -14,6 +26,13 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 //   - while `replicating`, a dashed flow line runs from the left namespace,
 //     through the `replication` block, to the right namespace, and a wire
 //     runs through the `link` block between the machine rows.
+//
+// DCI-280: with `glyphs` (the trace step and the arithmetic block) four marks
+// are drawn from the numbers the counters print (src/replicationGlyphs.ts):
+// the link as a pipe filled to the share replication gets, a gauge beside the
+// Azure namespace that fills with the first copy, a 24-hour ring holding the
+// nightly sync and the first copy at one scale, and a lock on the Azure copy
+// while it is read-only. Nothing animates.
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
@@ -37,6 +56,7 @@ export function HybridView({
   camera: tourCamera,
   regionLook,
   overlay,
+  glyphs,
 }: {
   anatomy: ClusterAnatomy;
   active?: Set<string>;
@@ -52,6 +72,17 @@ export function HybridView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };  // Drawn over the regions' wires (the FlowLayer's markers).
   overlay?: React.ReactNode;
+  // DCI-280: the step and the arithmetic the replication marks are drawn
+  // from. `seed: false` (a failover trace) keeps the pipe and the lock and
+  // leaves out the gauge and the ring, which describe the first copy out.
+  glyphs?: {
+    state: Pick<
+      ExtendState,
+      "linkGbps" | "transferredTb" | "replicatedPercent" | "targetWritable" | "namespaces"
+    > & { phase: string };
+    arithmetic: Arithmetic;
+    seed: boolean;
+  };
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -105,12 +136,36 @@ export function HybridView({
   const namespaceActive = namespaces.every((r) => active?.has(r.id) ?? false);
   const cy = (r: ClusterRegion) => ry(r) + r.h / 2;
 
+  // DCI-280 marks. Sizes are in the anatomy's own units.
+  const g = glyphs;
+  const nsAzure = namespaces.length === 2 ? namespaces[1] : undefined;
+  const pipe = g ? pipeFill(g.state, g.arithmetic) : null;
+  const seed = g && g.seed && gaugeShown(g.state) ? seedFill(g.state, g.arithmetic) : null;
+  const ring = g && g.seed && ringShown(g.state) ? ringArcs(g.arithmetic) : null;
+  const locked = !!g && lockShown(g.state);
+  const linkLit = !!link && (link.id === selected || (active?.has(link.id) ?? false));
+  const nsLit = !!nsAzure && (nsAzure.id === selected || (active?.has(nsAzure.id) ?? false));
+  const DIM = "#8494aa";
+  const VALUE = "#c5d0de";
+  const PIPE_T = 5; // the pipe's thickness: the whole circuit
+  const pipeDrawn = !!link && link.w >= 6 && link.h >= 10;
+  const pipeX = link ? rx(link) + 1 : 0;
+  const pipeY = link ? ry(link) + 3.7 : 0;
+  const pipeW = link ? link.w - 2 : 0;
+  const linkCx = link ? rx(link) + link.w / 2 : 0;
+  const linkBottom = link ? ry(link) + link.h : 0;
+  const ringCy = linkBottom + 8.4;
+  const GAUGE_H = 16;
+  const gaugeX = nsAzure ? rx(nsAzure) + nsAzure.w + 0.7 : 0;
+  const gaugeBottom = nsAzure ? ry(nsAzure) + nsAzure.h : 0;
+  const gaugeTop = gaugeBottom - GAUGE_H;
+
   return (
     <MapFrame map={a11yMap}>
     <svg
       {...a11yMap.svgProps}
       viewBox={viewBox}
-      aria-label={`${anatomy.name}: an on-premises cluster on the left, the Azure cluster on the right, SyncIQ and the WAN link between`}
+      aria-label={`${anatomy.name}: an on-premises cluster on the left, the Azure cluster on the right, SyncIQ and the WAN link between${g ? `. ${glyphSummary(g.state, g.arithmetic)}` : ""}`}
       onClick={() => onSelect?.(null)}
     >
       <defs>
@@ -122,6 +177,10 @@ export function HybridView({
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
+        {/* The share of the circuit replication does not take. */}
+        <pattern id="pipe-spare" width={0.8} height={0.8} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1={0} y1={0} x2={0} y2={0.8} stroke="#8494aa" strokeWidth={0.35} />
+        </pattern>
       </defs>
       <rect
         x={0.5}
@@ -254,6 +313,131 @@ export function HybridView({
             x2={Math.min(...vms.map((v) => rx(v)))}
             y2={cy(link)}
           />
+        </g>
+      )}
+      {/* DCI-280: the pipe. Its thickness is the circuit; the fill is what
+          replication carries and the hatched band is what it leaves. */}
+      {g && pipe && link && pipeDrawn && (
+        <g data-glyph="pipe" data-used={pipe.usedFrac} pointerEvents="none">
+          {pipe.usedFrac > 0 && (
+            <rect x={pipeX} y={pipeY} width={pipeW} height={PIPE_T * pipe.usedFrac} fill="#d69a4f" opacity={0.9} />
+          )}
+          {pipe.spareFrac > 0 && (
+            <rect
+              x={pipeX}
+              y={pipeY + PIPE_T * pipe.usedFrac}
+              width={pipeW}
+              height={PIPE_T * pipe.spareFrac}
+              fill="url(#pipe-spare)"
+            />
+          )}
+          <line x1={pipeX} y1={pipeY} x2={pipeX + pipeW} y2={pipeY} stroke="#d69a4f" strokeWidth={0.3} />
+          <line x1={pipeX} y1={pipeY + PIPE_T} x2={pipeX + pipeW} y2={pipeY + PIPE_T} stroke="#d69a4f" strokeWidth={0.3} />
+          <text
+            x={linkCx}
+            y={linkBottom - 1.1}
+            textAnchor="middle"
+            fontSize={1.3}
+            fill={linkLit ? "var(--accent)" : KIND_STYLE.link.text}
+          >
+            {pipe.usedGbps > 0
+              ? `${pipe.usedGbps} of ${g.arithmetic.linkGbps} Gb/s`
+              : `idle, ${g.arithmetic.linkGbps} Gb/s`}
+          </text>
+        </g>
+      )}
+      {g && pipe && link && pipe.usedGbps > 0 && (
+        <text data-glyph="pipe-spare" textAnchor="middle" fontSize={1.2} fill={DIM} pointerEvents="none">
+          <tspan x={linkCx} y={linkBottom + 1.6}>
+            {pipeDrawn ? "" : `${pipe.usedGbps} of ${g.arithmetic.linkGbps} Gb/s used, `}
+            {pipe.spareGbps} Gb/s left for
+          </tspan>
+          <tspan x={linkCx} y={linkBottom + 3.1}>
+            everything else
+          </tspan>
+        </text>
+      )}
+      {/* The 24-hour ring: the outer circle is one day, the solid arc on it
+          the night's sync, and the hatched lap and a quarter inside it the
+          first copy at the same scale. */}
+      {g && ring && link && (
+        <g data-glyph="ring" data-slug={ring.slugFrac} data-seed-turns={ring.seedTurns} fill="none">
+          <circle cx={linkCx} cy={ringCy} r={3.6} stroke="#3a4658" strokeWidth={0.5} />
+          <g stroke="#c9a94f" strokeWidth={0.7} strokeDasharray="0.3 0.3">
+            <title>{`First copy: ${hoursLabel(g.arithmetic.fullSyncHours)} at ${g.arithmetic.effectiveGbps} Gb/s, ${ring.seedTurns} laps of the day`}</title>
+            <path d={arcPath(linkCx, ringCy, 2.55, 0, Math.min(ring.seedTurns, 1))} />
+            {ring.seedTurns > 1 && (
+              <path d={arcPath(linkCx, ringCy, 1.5, 0, ring.seedTurns - 1)} />
+            )}
+          </g>
+          <path
+            d={arcPath(linkCx, ringCy, 3.6, 0, ring.slugFrac)}
+            stroke="#8fe3f0"
+            strokeWidth={1.1}
+          >
+            <title>{`Nightly sync: ${ring.slugMinutes} min, ${nightlyTb(g.arithmetic)} TB`}</title>
+          </path>
+          <text textAnchor="middle" fontSize={1.15} stroke="none" pointerEvents="none">
+            <tspan x={linkCx} y={ringCy + 5.6} fill={VALUE}>
+              night {ring.slugMinutes} min, {nightlyTb(g.arithmetic)} TB
+            </tspan>
+            <tspan x={linkCx} y={ringCy + 7.2} fill={DIM}>
+              first copy {hoursLabel(g.arithmetic.fullSyncHours)}, {ring.seedTurns} days
+            </tspan>
+          </text>
+        </g>
+      )}
+      {/* The seed gauge: the first copy arriving in the Azure namespace. */}
+      {g && seed && nsAzure && (
+        <g data-glyph="gauge" data-frac={seed.frac} pointerEvents="none">
+          <rect x={gaugeX} y={gaugeTop} width={2} height={GAUGE_H} fill="#111a28" stroke="#3a4658" strokeWidth={0.25} />
+          <rect
+            x={gaugeX}
+            y={gaugeBottom - GAUGE_H * seed.frac}
+            width={2}
+            height={GAUGE_H * seed.frac}
+            fill="#5fc4d4"
+          />
+          {/* Half the dataset, and the dataset. */}
+          <line x1={gaugeX - 0.5} y1={gaugeTop + GAUGE_H / 2} x2={gaugeX + 2} y2={gaugeTop + GAUGE_H / 2} stroke={VALUE} strokeWidth={0.2} />
+          <line x1={gaugeX - 0.5} y1={gaugeTop} x2={gaugeX + 2} y2={gaugeTop} stroke={VALUE} strokeWidth={0.3} />
+          <text x={gaugeX + 2} y={gaugeBottom + 1.9} textAnchor="end" fontSize={1.3} fill={VALUE}>
+            {seed.shownTb} of {g.arithmetic.datasetTb} TB
+            {seed.frac > 0 ? `, ${hoursLabel(seed.hours)}` : ""}
+          </text>
+          {seed.overflowTb > 0 && (
+            <text x={gaugeX + 2} y={gaugeTop - 0.8} textAnchor="end" fontSize={1.2} fill={DIM}>
+              +{nightlyTb(g.arithmetic)} TB a night
+            </text>
+          )}
+        </g>
+      )}
+      {/* The lock: the Azure copy can be read and not written. */}
+      {locked && nsAzure && (
+        <g data-glyph="lock" pointerEvents="none">
+          <path
+            d={`M ${rx(nsAzure) + nsAzure.w - 1.75} ${ry(nsAzure) + 1.5} v -0.35 a 0.4 0.4 0 0 1 0.8 0 v 0.35`}
+            fill="none"
+            stroke={nsLit ? "#8fe3f0" : KIND_STYLE.namespace.text}
+            strokeWidth={0.22}
+          />
+          <rect
+            x={rx(nsAzure) + nsAzure.w - 1.95}
+            y={ry(nsAzure) + 1.5}
+            width={1.2}
+            height={0.9}
+            rx={0.15}
+            fill={nsLit ? "#8fe3f0" : KIND_STYLE.namespace.text}
+          />
+          <text
+            x={rx(nsAzure) + nsAzure.w - 2.4}
+            y={ry(nsAzure) - 0.8}
+            textAnchor="end"
+            fontSize={1.3}
+            fill={VALUE}
+          >
+            read-only copy
+          </text>
         </g>
       )}
       {overlay}

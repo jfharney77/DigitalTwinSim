@@ -4,6 +4,8 @@ export function DetectControls({
   scenarios,
   scenario,
   onScenario,
+  locked,
+  onLocked,
   speed,
   running,
   done,
@@ -17,6 +19,9 @@ export function DetectControls({
   scenarios: ScenarioInfo[];
   scenario: string;
   onScenario: (id: string) => void;
+  // snapshot-flood's second branch.
+  locked: boolean;
+  onLocked: (locked: boolean) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -44,6 +49,16 @@ export function DetectControls({
               </option>
             ))}
           </select>
+        </label>
+      )}
+      {scenario === "snapshot-flood" && (
+        <label className="lock-toggle">
+          <input
+            type="checkbox"
+            checked={locked}
+            onChange={(e) => onLocked(e.target.checked)}
+          />
+          Lock the clean copies
         </label>
       )}
       <div className="btnrow tw-controls-bar">
@@ -81,7 +96,7 @@ export function DetectControls({
             illustrative figure.
           </div>
         ))}
-      <div className="mini" style={{ marginTop: 8 }}>
+      <div className="mini" style={{ marginTop: 8 }} hidden={scenario === "snapshot-flood"}>
         The incident is a fixed trace computed by the backend; Run only
         plays it back. Stepping is worthwhile here — pause on the blind
         step and look at the timeline before the analysis runs. Every

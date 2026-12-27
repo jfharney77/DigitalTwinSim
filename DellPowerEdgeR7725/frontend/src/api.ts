@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   MemoryResponse,
+  ScenarioInfo,
   ServerAnatomy,
   UseCase,
 } from "./types";
@@ -23,9 +24,17 @@ export async function fetchAnatomy(): Promise<ServerAnatomy> {
   return r.json();
 }
 
-export async function fetchMemory(): Promise<MemoryResponse> {
-  const r = await apiFetch(url("/memory"));
+export async function fetchMemory(scenario?: string | null): Promise<MemoryResponse> {
+  const r = await apiFetch(
+    scenario ? `${url("/memory")}&scenario=${scenario}` : url("/memory"),
+  );
   if (!r.ok) throw new Error(`memory ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

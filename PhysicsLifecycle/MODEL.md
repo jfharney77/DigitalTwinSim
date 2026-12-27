@@ -174,3 +174,42 @@ used 36 % less, and four years of progress at 4.5 % a year delivers about
 - Whole years only, and no discounting of later emissions.
 - Every input is an estimate already labelled as one in the constants table.
   The break-even inherits them.
+
+# The second life is a chance (TI-048)
+
+Code: `expected_ratio()` and `second_life()` in `backend/app/engine.py`; the
+summary's `expectedCarbonPerUsefulYear`, `expectedUsefulYears` and
+`secondLife`. Tests: `backend/tests/test_second_life.py`.
+
+At hand-off a design has refurbishment odds `p` (0.35, plus 0.15 per
+serviceable choice; both estimates). The run is computed twice, once with a
+second owner and once recycled, and the headline is
+
+```
+(p · C_second + (1 − p) · C_recycled) / (p · Y_second + (1 − p) · Y_recycled)
+```
+
+a **ratio of expectations**: the carbon of 100 such laptops over their years
+of service. The expectation of each device's own ratio was not chosen; it
+would give a short-lived device the same weight as a long-lived one. With a
+4-year first owner in the 8-year run, expected useful years are `4 + 4p`.
+
+The trace draws one branch, set by `secondLifeOutcome`: `likely` (a second
+life when `p ≥ 0.5`), `yes` or `no`. `carbonPerUsefulYear` in the states and
+the summary is that branch's figure, one possible outcome.
+
+## Which way better odds move it
+
+With the part events held fixed, raising `p` lowers the headline only if a
+second-life year costs less carbon than a first-owner year. That holds for
+every design with a 4 or 5 year first owner. It fails for one design: modular
+ports only, handed on after 3 years, where the battery and the RAM both fail
+in the second owner's hands and each costs a whole device. There a second
+life is worse per year than recycling, and the headline rises with `p`. The
+function is continuous in `p` in both cases.
+
+## Graded labs
+
+Labs read the expectation for carbon per useful-year and for delivered use,
+whatever the drawn outcome. The crossover year is a date on one ledger, so it
+is read off the likelier branch.

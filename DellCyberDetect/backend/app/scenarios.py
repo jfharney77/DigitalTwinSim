@@ -50,6 +50,8 @@ from .engine import (
 )
 from .leveling import L
 from . import restore as _restore
+from .scenario_flood import FLOOD_INFO, SNAPSHOT_FLOOD, simulate_snapshot_flood
+from .scenario_intermittent import INTERMITTENT, INTERMITTENT_INFO, simulate_intermittent
 from .models import (
     AdviceRow,
     DetectState,
@@ -782,6 +784,10 @@ def simulate_scenario(scenario: str) -> list[DetectState]:
         return simulate_dwell_exceeds_retention()
     if scenario == SLOW_START:
         return simulate_slow_start()
+    if scenario == INTERMITTENT:
+        return simulate_intermittent()
+    if scenario == SNAPSHOT_FLOOD:
+        return simulate_snapshot_flood()
     raise KeyError(scenario)
 
 
@@ -1132,4 +1138,7 @@ SCENARIOS.append(
         ),
     )
 )
+SCENARIO_IDS = [s.id for s in SCENARIOS]
+SCENARIOS.append(INTERMITTENT_INFO)
+SCENARIOS.append(FLOOD_INFO)
 SCENARIO_IDS = [s.id for s in SCENARIOS]

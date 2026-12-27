@@ -12,6 +12,13 @@ const PHASE_LABEL: Record<FilePhase, string> = {
   steady: "moved back, same path",
 };
 
+// The same phases, where the atime-off run tells a different story.
+const TRACKING_OFF_LABEL: Partial<Record<FilePhase, string>> = {
+  "age-hybrid": "read daily on the H710 pool",
+  recall: "still read daily on the A310 pool",
+  steady: "left on the A310 pool",
+};
+
 const LIMITER: Record<Limiter, string> = {
   disk: "the disks",
   cpu: "the processors",
@@ -38,13 +45,20 @@ export function NamespaceCounters({
   level: number;
 }) {
   const pool = pools.find((p) => p.id === state?.filePool) ?? null;
+  const recorded = state?.recordedDaysSinceAccess;
+  const trackingOff = recorded !== undefined;
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
       <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={stepIndex} />
       <div className="stat">
         <span>phase</span>
-        <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+        <span>
+          {state
+            ? ((trackingOff ? TRACKING_OFF_LABEL[state.phase] : undefined) ??
+              PHASE_LABEL[state.phase])
+            : "—"}
+        </span>
       </div>
       <div className="stat">
         <span>step</span>
@@ -70,10 +84,23 @@ export function NamespaceCounters({
         <span>reads per day</span>
         <span>{state ? state.readsPerDay : "—"}</span>
       </div>
-      <div className="stat">
-        <span>days since last read</span>
-        <span>{state ? state.daysSinceAccess : "—"}</span>
-      </div>
+      {trackingOff ? (
+        <>
+          <div className="stat">
+            <span>days since last read, true</span>
+            <span>{state?.trueDaysSinceAccess}</span>
+          </div>
+          <div className="stat">
+            <span>days since last read, recorded</span>
+            <span className="recorded-days">{recorded}</span>
+          </div>
+        </>
+      ) : (
+        <div className="stat">
+          <span>days since last read</span>
+          <span>{state ? state.daysSinceAccess : "—"}</span>
+        </div>
+      )}
       <div className="stat">
         <span>read ceiling (illustrative)</span>
         <span style={{ color: "var(--accent)", fontWeight: 700 }}>
@@ -99,7 +126,15 @@ export function NamespaceCounters({
         <span>{state ? `${state.readSeconds} s` : "—"}</span>
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        {level <= 2 ? (
+        {trackingOff ? (
+          <>
+            Compare the two "days since last read" rows. The policy is given
+            the recorded one. At the move to the A310 pool the file has been
+            read today, and the cluster's record says it has not been read
+            since it was written. That the record stays at creation is an
+            assumption of this twin. Speeds are illustrative.
+          </>
+        ) : level <= 2 ? (
           <>
             Two rows carry the lesson. The path row never changes, however
             often the node pool row does: a path says where a file is in the

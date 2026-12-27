@@ -14,6 +14,7 @@ from twinkit.glossary import term
 
 from .leveling import L
 from .models import CatalogCategory, CatalogOption
+from .pcie import pcie_gbps
 
 CATALOG: list[CatalogCategory] = [
     CatalogCategory(
@@ -255,7 +256,13 @@ CATALOG: list[CatalogCategory] = [
                     "off the adapter with no separate switch chip. An "
                     "earlier version of this twin attributed the "
                     "integrated-switch wording to resellers; it is "
-                    "NVIDIA's. The twin draws one x16 link per server."
+                    "NVIDIA's. The twin draws one x16 link per server. What "
+                    "it does for speed, as ceilings before packet headers: "
+                    f"one Gen5 x16 link carries about {pcie_gbps(5):,.0f} Gb/s "
+                    f"and two about {2 * pcie_gbps(5):,.0f}, so in a Gen5 server "
+                    "only traffic that uses both links can fill the 800 Gb/s "
+                    "port. A single GPU on one Gen5 x16 link stays at about "
+                    f"{pcie_gbps(5):,.0f} Gb/s, however many links the adapter has."
                 ),
             ),
         ],

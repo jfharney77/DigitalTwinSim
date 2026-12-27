@@ -4,6 +4,9 @@ simulate() trace, no HTTP layer)."""
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from app.anatomy import ANATOMY
@@ -30,6 +33,7 @@ from app.engine import (
     switch_fabric_gbps,
     uplink_gbps,
 )
+from app.models import FabricState
 from twinkit.testing import (
     TraceProfile,
     assert_deterministic,
@@ -114,6 +118,32 @@ def test_no_bond_is_ever_down():
     """The hero counter: on every step, zero bonds down."""
     for s in simulate():
         assert s.bonds_down == 0, f"step {s.step}"
+
+
+def test_leaf_versions_are_the_versions_the_domain_counts():
+    for s in simulate():
+        running = {s.leaf_versions[leaf] for leaf in s.leaves_up}
+        assert len(running) == s.versions_in_domain, f"step {s.step}"
+    trace = simulate()
+    assert [s.leaf_versions[LEAF_A] for s in trace] == [1] * 13
+    assert [s.leaf_versions[LEAF_B] for s in trace] == [1] * 9 + [2] * 4
+
+
+def test_the_map_fixture_is_the_engines_trace():
+    """frontend/test/fabricGlyphs.test.ts draws from this file."""
+    fixture = Path(__file__).parents[2] / "frontend" / "test" / "fixtures" / "trace.json"
+    assert json.loads(fixture.read_text()) == _map_fixture()
+
+
+def _map_fixture() -> dict:
+    keys = ("leaves_up", "leaves_forwarding", "leaf_versions", "versions_in_domain",
+            "bond_members_up", "server_facing_gbps", "elapsed_seconds")
+    states = [s.model_dump(by_alias=True) for s in simulate()]
+    camel = [FabricState.model_fields[k].alias or k for k in keys]
+    return {
+        "arithmetic": ARITHMETIC.model_dump(by_alias=True),
+        "trace": [{k: s[k] for k in camel} for s in states],
+    }
 
 
 def test_the_claim_is_tested_under_a_real_outage():

@@ -65,6 +65,22 @@ export function PowerOnCounters({
         <span>heater</span>
         <span>{state ? `${state.heaterWatts} W` : "0 W"}</span>
       </div>
+      {state?.sunWatts !== undefined && (
+        <>
+          <div className="stat">
+            <span>sunlight absorbed by the shell</span>
+            <span>{state.sunWatts} W</span>
+          </div>
+          <div className="stat">
+            <span>shell</span>
+            <span>{temp(state.shellC ?? 0)}</span>
+          </div>
+          <div className="stat">
+            <span>sky</span>
+            <span>{temp(state.skyC ?? 0)}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>pump</span>
         <span>{state ? `${state.pumpPercent}%` : "0%"}</span>
@@ -81,6 +97,15 @@ export function PowerOnCounters({
         <span>margin to the limit</span>
         <span>{state ? temp(state.headroomC) : "—"}</span>
       </div>
+      {state?.pumpStopSeconds && (
+        <div className="stat pump-stop-stat">
+          <span>if the pump stopped now, time to the limit (assumed heat capacities)</span>
+          <span>
+            {Math.round(state.pumpStopSeconds[0])} to{" "}
+            {Math.round(state.pumpStopSeconds[1])} s
+          </span>
+        </div>
+      )}
       <div className="stat">
         <span>5G sectors on air</span>
         <span>{state ? `${state.sectorsOnAir} / 15` : "0 / 15"}</span>

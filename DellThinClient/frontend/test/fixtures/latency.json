@@ -1,0 +1,151 @@
+{
+ "budgets": [
+  {
+   "basis": "the trace's own figure, illustrative; an average, so no jitter allowance",
+   "id": "trace",
+   "jitterMs": 0.0,
+   "label": "28 ms, the recorded session",
+   "ms": 28.0,
+   "url": null
+  },
+  {
+   "basis": "a rule of thumb, no source read",
+   "id": "typing",
+   "jitterMs": 5.0,
+   "label": "50 ms, a typing budget",
+   "ms": 50.0,
+   "url": null
+  },
+  {
+   "basis": "a usability heuristic: about the limit for a response to feel instantaneous",
+   "id": "instant",
+   "jitterMs": 5.0,
+   "label": "100 ms, Nielsen's 0.1 second",
+   "ms": 100.0,
+   "url": "https://www.nngroup.com/articles/response-times-3-important-limits/"
+  }
+ ],
+ "caveat": "Every part of the budget is an estimate, and so is the route factor. The distances are what the arithmetic gives for fibre at that factor. They are not measurements of any route and not a recommendation of a region. One frame-wait term stands in for how each protocol paces its frames.",
+ "defaultDistanceKm": 511.111,
+ "defaultFps": 60,
+ "defaultsNote": "Citrix's default frame-rate ceiling is 30 frames a second, and RDP is limited to 30 unless a registry value on the session host raises it. The session's 28 ms assumes a host set to 60. At 30 the fixed work alone is 28.67 ms, so on these estimates an untuned host cannot give 28 ms at any distance.",
+ "fibreMsPerKm": 0.005,
+ "finding": "Most of a key press's delay is work that happens at any distance: reading the key, drawing, encoding, decoding and waiting for the next frame. The fibre adds about 1 ms of round trip for every 100 km of cable, and cable runs longer than the map distance. So moving the desktop closer buys less than people expect, and the host's frame rate is worth hundreds of kilometres.",
+ "frameRateCostKm": 555.556,
+ "frameRates": [
+  60,
+  30
+ ],
+ "jitterMs": 5.0,
+ "microsoftNetworkRttMs": 150.0,
+ "microsoftReachKm": 10000.0,
+ "microsoftUrl": "https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites",
+ "parts": [
+  {
+   "id": "input",
+   "label": "Input sampling",
+   "ms": 1.0,
+   "why": "a USB keyboard polled about every millisecond"
+  },
+  {
+   "id": "render",
+   "label": "Host application and render",
+   "ms": 3.0,
+   "why": "an editor redrawing one line"
+  },
+  {
+   "id": "encode",
+   "label": "Capture and encode",
+   "ms": 5.0,
+   "why": "the remote-display codec on the host"
+  },
+  {
+   "id": "decode",
+   "label": "Decode",
+   "ms": 3.0,
+   "why": "the thin client's hardware decoder"
+  }
+ ],
+ "reach": [
+  {
+   "budget": "trace",
+   "fibreKm": 766.667,
+   "fixedMs": 20.333,
+   "fps": 60,
+   "networkMs": 7.667,
+   "reachKm": 511.111
+  },
+  {
+   "budget": "trace",
+   "fibreKm": 0.0,
+   "fixedMs": 28.667,
+   "fps": 30,
+   "networkMs": 0.0,
+   "reachKm": 0.0
+  },
+  {
+   "budget": "typing",
+   "fibreKm": 2466.667,
+   "fixedMs": 20.333,
+   "fps": 60,
+   "networkMs": 24.667,
+   "reachKm": 1644.444
+  },
+  {
+   "budget": "typing",
+   "fibreKm": 1633.333,
+   "fixedMs": 28.667,
+   "fps": 30,
+   "networkMs": 16.333,
+   "reachKm": 1088.889
+  },
+  {
+   "budget": "instant",
+   "fibreKm": 7466.667,
+   "fixedMs": 20.333,
+   "fps": 60,
+   "networkMs": 74.667,
+   "reachKm": 4977.778
+  },
+  {
+   "budget": "instant",
+   "fibreKm": 6633.333,
+   "fixedMs": 28.667,
+   "fps": 30,
+   "networkMs": 66.333,
+   "reachKm": 4422.222
+  }
+ ],
+ "routeFactor": 1.5,
+ "traceRttMs": 28.0,
+ "vendorFrameRates": [
+  {
+   "fps": 30,
+   "says": "Target frame rate: by default, the maximum is 30 frames per second",
+   "url": "https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/policies/reference/ica-policy-settings/visual-display-policy-settings.html",
+   "vendor": "Citrix HDX"
+  },
+  {
+   "fps": 30,
+   "says": "Limited to 30 frames per second unless a registry value on the session host raises it to 60",
+   "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/frame-rate-limited-to-30-fps",
+   "vendor": "Microsoft RDP"
+  },
+  {
+   "fps": null,
+   "says": "Not read: the policy page did not give its text to a plain fetch",
+   "url": null,
+   "vendor": "Omnissa Blast"
+  }
+ ],
+ "worked": {
+  "answer": "Raising the host from 30 to 60 frames a second saves 8.33 ms, the same as moving the desktop about 556 km closer. At 1,200 km that is 46.7 ms down to 38.3 ms, and it is a setting, not a new site.",
+  "distanceKm": 1200.0,
+  "fastFps": 60,
+  "rttFastMs": 38.333,
+  "rttSlowMs": 46.667,
+  "sameAsKm": 555.556,
+  "savedMs": 8.333,
+  "slowFps": 30
+ }
+}

@@ -633,3 +633,217 @@ select:hover {
   margin: 4px 0 0;
   padding-left: 18px;
 }
+
+/* DCI-179: the update-window panel. */
+.uw-panel {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.uw-panel h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.uw-lead {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.uw-table {
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+.uw-table th,
+.uw-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 3px 14px 3px 0;
+}
+.uw-table tr.uw-own td,
+.uw-table tr.uw-over td {
+  color: var(--accent);
+  font-weight: 700;
+}
+.uw-overlap {
+  display: block;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+.uw-overlap input {
+  width: 140px;
+  vertical-align: middle;
+}
+.app.dell .uw-panel a {
+  display: block;
+  color: var(--dell-blue);
+}
+
+/* TI-087: the retention strip under the change step. */
+.rs-panel {
+  margin-top: 16px;
+}
+.rs-panel h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.rs-panel p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.rs-panel .mini {
+  font-size: 11px;
+}
+.rs-plans {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.rs-plans button[aria-pressed="true"] {
+  border-color: var(--dell-blue);
+  font-weight: 700;
+}
+.rs-day {
+  display: block;
+  font-size: 12px;
+}
+.rs-day input {
+  width: min(320px, 60%);
+  vertical-align: middle;
+}
+.rs-strip {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  margin: 8px 0;
+}
+.rs-strip text {
+  fill: var(--dell-text);
+  font-size: 11px;
+}
+.rs-tile {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 0.8;
+}
+.rs-empty {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 0.6;
+  stroke-dasharray: 2 2;
+}
+.rs-ink {
+  stroke: var(--dell-text);
+  stroke-width: 1.4;
+}
+.rs-bar {
+  fill: var(--dell-text);
+}
+.rs-need {
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+.app.dell .rs-panel a {
+  display: block;
+  font-size: 11px;
+  color: var(--dell-blue);
+}
+.app.dell .rs-plans button[aria-pressed="true"] {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+
+/* DCI-371: the seam stitches' legend and key. On a narrow screen the map
+   keeps the knots and marks and drops the lines. */
+.app.dell .seam-legend {
+  margin-top: 8px;
+}
+.app.dell .seam-key {
+  margin: 10px 0 0;
+  padding-left: 18px;
+}
+.app.dell .seam-key li {
+  margin-bottom: 4px;
+}
+@media (max-width: 420px) {
+  .seam-line {
+    display: none;
+  }
+}
+
+/* DCI-373: the week panel under the first full and the steady state. */
+.wk-panel {
+  margin-top: 16px;
+}
+.wk-panel h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.wk-lead,
+.wk-reading {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.wk-panel .mini {
+  font-size: 11px;
+}
+.wk-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.app.dell .wk-pick button[aria-pressed="true"] {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+  font-weight: 700;
+}
+.wk-bars {
+  display: block;
+  width: 100%;
+  max-width: 860px;
+  height: auto;
+  margin: 8px 0;
+}
+.wk-bars text {
+  fill: var(--dell-text);
+  font-size: 11px;
+}
+.wk-bars .wk-tick {
+  fill: var(--dell-muted);
+}
+.wk-span {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 1.2;
+}
+.wk-work {
+  fill: var(--dell-muted);
+  stroke: none;
+}
+.wk-job {
+  stroke: var(--dell-text);
+  stroke-width: 3;
+}
+.wk-over .wk-span {
+  stroke-dasharray: 5 3;
+}
+.wk-floor {
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+.wk-window {
+  stroke: var(--dell-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.app.dell .wk-panel a {
+  display: block;
+  font-size: 11px;
+  color: var(--dell-blue);
+}
+.wk-table {
+  margin-top: 6px;
+}

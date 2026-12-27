@@ -35,7 +35,7 @@ a second T160 standing by), on both supplies, and on all three ambient
 classes at the same closet temperature.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,viz,main}.py + tests/
+backend/   app/{models,anatomy,engine,powercut,losscurve,odds,catalog,usecases,leveling,tour,viz,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{TowerView,AnatomyPage,
            CatalogPage,UseCasePage,DayControls,YearCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
@@ -86,6 +86,115 @@ driveswap → rebuild → yearend`.
 Tour: nine beats, 256 s, signature step `no-second-anything`, pinned to the
 trace step labelled "The power supply fails: there is no second one, and the
 server is down". The question sits on the closet beat before it.
+
+## The rings and the downtime band (DCI-231)
+
+`exposedRegions` is `exposed` as region ids, one per part, mapped in
+`engine.exposed_region_ids`; the frontend never reads the names.
+`failedRegions` is the part that fails on the step and is empty on every
+other step. `TowerView` rings each exposed region in red, with the count at
+the chassis' corner, and draws a band of hours below the map. The geometry is
+in `frontend/src/exposedGlyphs.ts` (pure, `npm test`), checked against a
+fixture that `backend/tests/test_exposed_regions.py` keeps equal to the
+engine.
+
+- The number of rings equals `exposedSinglePoints` on every step of every
+  build and of the power cut.
+- The trace fails drive 2, so the third ring is on drive 1, the mirror member
+  still working, from the fault to the end of the rebuild. The failed drive
+  has no ring, because it can no longer stop the server.
+- A ring is solid only on the step where its part fails, so in the traced
+  year that is the supply on `psufail`.
+- The band is one cell an hour up to a 60 h year and one per two hours above
+  that. A half hour is half a cell. Planned cells come first.
+- The bars in the builds table share one scale, the longest of the six years
+  (53.5 h for one drive with no RAID).
+
+The parts with no spare follow Dell's one-supply, one-processor design. The
+hours in the band are the illustrative repair times listed below.
+
+## The power cut (TI-117)
+
+`GET /api/office?scenario=power-cut` (`#scenario=power-cut` on the landing
+page) fails the mains under the traced build. `backend/app/powercut.py` is
+pure. Query parameters: `cut` (minutes, default 240), `ups` (usable Wh,
+default 0, which is no UPS) and `restart` (`last` or `on`, the BIOS AC Power
+Recovery setting). `GET /api/scenarios` lists the choices the page offers;
+`frontend/static.json` prebakes them for the hosted build.
+
+Phases: `working -> cut -> (onbattery -> cleanshutdown | dead) ->
+powerreturns -> recovered`. The outcome is `rode-through`,
+`shut-down-cleanly` or `stopped-hard`. Every build is also run through a
+2 minute and a 4 hour cut, with one more row for the traced build behind a
+100 Wh UPS. The hero counter does not change: it counts parts of the server,
+and the page says the socket is outside the chassis.
+
+- A UPS rides through a cut that ends before the shutdown has to start
+  (runtime less shutdown time), not merely before the battery is empty.
+- With AC Power Recovery at Last, a server that was shut down cleanly stays
+  off when the mains returns until somebody starts it.
+- **Read from Dell:** the host does not power on for at least 90 s after AC
+  is applied (T160 manual, System Security). Last as the default is from
+  Dell's iDRAC9 guide read for the R650xs; the T160 page lists no default, so
+  it is marked as an assumption.
+- **Assumed:** UPS efficiency and energy, shutdown and boot times, the wait
+  for someone to press the button, and that the UPS drops its outlet after a
+  shutdown. No UPS model or price is named. A battery ages and no runtime
+  curve is modelled.
+- **Unknown:** what S160 does to the mirror after a hard stop. No Dell
+  document read describes it (the S160 guide PDF returned 403), so the array
+  reads "mirror state unknown".
+
+## Below 20% load: the fitted loss curve (DCI-369)
+
+`GET /api/losscurve` puts a second answer beside the held 20% figure.
+`twinkit/psuloss.py` fits L(P) = a + bP + cP² (fixed, proportional, I²R; no
+coefficient negative) to Dell's three targets, and
+`engine.efficiency(psu, watts, loss_model="fitted")` uses it below 20% load
+only. `loss_model="hold"` is the default and is what the trace and every table
+of `/api/office` use, so nothing there moved.
+
+- 300 W Bronze: a = 8.61 W, b = 4.73%, c = 0.000478 /W, through all three
+  targets. 500 W Platinum: the curve through all three has b = −0.0074, so b
+  is held at zero and a = 8.78 W, c = 0.000212 /W by least squares; the gaps
+  at 20 / 50 / 100% are +0.18, −0.09 and +0.01 point.
+- 500 W at the 60 W idle: 86.3% and 69.5 W at the wall (held: 90%, 66.7 W).
+  Standby, 6 W: about 15 W at the wall on either supply (held: about 7 W),
+  likely too high because the curve has no burst mode.
+- The year on whole watts: 737 and 698 kWh, so the larger supply saves 39 kWh
+  (held: 737 and 678, 59 kWh). From unrounded watts: 738.4 and 695.6, 42.8 kWh
+  (held: 61.9).
+- The 300 W figures do not move: its idle is exactly 20% of its rating.
+- Dell's targets are the 80 PLUS Bronze and Platinum minimums at 115 V
+  (<https://www.clearesult.com/80plus/80plus-psu-ratings-explained>, read
+  2026-12-18), so the curve is a fit to minimums. It is the twin's estimate
+  and the page says so.
+
+## The odds behind the scripted year (DCI-368)
+
+`GET /api/odds` (`backend/app/odds.py`, pure) keeps the scripted year as the
+story and puts the distribution beside it: a fault at any moment of the week,
+estimated failure rates, expected hours, the chance of an outage over 24 hours
+in one and five years for seven builds, and what the mirror is exposed to.
+[`spec_odds.md`](spec_odds.md) has the derivation, the results and the
+differences from the catalog spec; `tools/t160_odds_tables.py` recomputes
+every figure without the backend.
+
+- The wait is integrated over the week exactly, in fractions: a
+  next-business-day part takes 344/7 = 49.14 h on average, 13 faults in 14
+  wait longer than the trace's 23 h, and the longest wait is 92 h.
+- Expected outage is under two hours a year for every build. The builds are
+  ranked by the five-year chance of an outage over 24 h: none on four-hour
+  service, 2.0% with a second server, 4.0% with a spare supply, 7.5% as
+  traced, 14.2% with one drive.
+- The system board is a single point in the odds. The trace's counter and the
+  map still leave it out.
+- Every rate, repair time and calendar rule is an estimate. The one figure
+  read from a source, Backblaze's 1.41% drive failure rate
+  (<https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data>,
+  read 2026-12-18), is shown beside the 1.5% estimate and not used.
+- Left out: public holidays, wear-out, overlapping faults (bounded on the
+  page) and a standby server that is itself broken.
 
 ## What is sourced, what is illustrative, what is unpublished
 

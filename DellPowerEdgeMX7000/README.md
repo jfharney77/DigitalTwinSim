@@ -105,10 +105,41 @@ Tour (`test_tour.py`): `assert_tour_invariants`, plus the signature step
 with the new service tag, the slot's addresses and all three counters at
 zero.
 
+## Test by swapping (`?scenario=test-by-swapping`)
+
+The same rule in its unhelpful direction (`backend/app/swap.py`, thirteen
+steps, `#scenario=test-by-swapping`). The sled in slot 3 faults; the operator
+pulls it and moves healthy sled 4 (MXA1004) into bay 3 to test the bay. Slot
+3's profile is deployed to it, so it presents slot 3's four addresses and boots
+volume 3, and volume 4 has no server. It is moved back, slot 4's profile is
+applied again, and the replacement is then seated. The test that costs nothing:
+put the replacement, or a spare sled, in bay 3 instead.
+
+Two counters are computed for it. `workloadsRunning` is the number of boot
+volumes with a booted sled: 4, 3, 2 while the sled is between bays, 3 again
+once it runs in bay 3, and 4 only with the replacement.
+`sledsWearingAnotherIdentity` counts sleds presenting the addresses of a slot
+they did not start in. `identitiesChanged` stays 0 on every step, because it
+compares each slot with its own past. A volume left unserved is intact; nothing
+is lost.
+
+Read through search-result excerpts only, not the text: that a sled moved to
+another slot needs its storage (MX5016s drive mapping) remapped; that
+deployment to a slot fails if the profiles' partition counts differ
+([OME-Modular 2.20 guide, replacing compute sleds](https://www.dell.com/support/manuals/en-us/poweredge-mx7000/omem_2.20.00_ug/replace-compute-sleds?guid=guid-03fd2fa9-4d22-4f17-8dae-dbb2a5a4d6d4&lang=en-us);
+the page answered 404 and the PDF mirrors 403). Nothing read says the chassis
+asks before deploying to a moved sled, or says that it does not ask.
+
+Assumptions: the deployment starts without a confirmation; the host stays off
+until the profile is written, then restarts; a sled that goes back to bay 4
+gets slot 4's profile again (read from the guide's rule that only a server
+already holding the slot's profile is skipped); both profiles come from one
+template; tags and timings are illustrative.
+
 ## Layout
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,swap,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{ChassisView,AnatomyPage,
            CatalogPage,UseCasePage,ReplaceControls,ReplaceCounters,LevelControl}.tsx
            public/mx7000-slot-identity.svg (self-made schematic, credited)
@@ -122,10 +153,11 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Backend tests: `cd DellPowerEdgeMX7000/backend && . .venv/bin/activate && python -m pytest -q`
 - Frontend build: `cd DellPowerEdgeMX7000/frontend && npm run build`
 - Vite proxies `/api` → `http://localhost:8079`. Endpoints: `/api/replace`
-  (the trace), `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
+  (the trace; `?scenario=test-by-swapping`), `/api/scenarios`, `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
   `/api/levels`, `/api/health`; all prose endpoints take `?level=1..5`.
 - Pages: `/` (the replacement), `#anatomy`, `#components`, `#usecases`,
-  `#tour`, `#tour/<stepId>`; deep links `#phase=<name>` and `#step=N`.
+  `#tour`, `#tour/<stepId>`; deep links `#phase=<name>`, `#step=N` and
+  `#scenario=test-by-swapping` (combine with `&phase=` or `&step=`).
 
 The map draws four of the eight bays as lanes (profile, sled, mezzanine
 cards), the I/O modules as strips crossing all lanes, management and the
@@ -205,3 +237,28 @@ August 2018 first look.
 The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
 
 - `m1000e-blades`: A Dell PowerEdge M1000e full of blade servers in 2008: the chassis generation the MX7000 replaced, not the MX7000 itself. The idea carried over: servers slide into numbered slots of a shared chassis and can be pulled out and replaced. Credit: ChrisDag · CC BY 2.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Dell_M1000e_Blade_Servers.jpg).
+
+## Address cards on the chassis map (DCI-306)
+
+Each slot's profile block on the map lists the four addresses the slot keeps
+(two virtual MACs, two virtual WWPNs), shortened to fit; the "Addresses each
+slot keeps" panel has them in full. Nothing in the trace changed:
+`GET /api/addresses` (`backend/app/addresses.py`, pure) serves what each slot
+reserved, each sled's own factory addresses, and per step whether a slot's
+sled carries the profile; `frontend/src/addressCard.ts` (pure, `npm test`)
+turns a trace step into cards.
+
+- The four strings on a slot's card are the same on every step of both
+  scenarios. Only the look changes: a filled mark while the fabrics see the
+  address, a hollow mark while the slot holds it with its links down. Slot 3 is
+  hollow from the fault to the end of the deployment (steps 1 to 5) and filled
+  again from the login.
+- A presented address is tied by a thin line to the module that sees it: MAC
+  port n on Fabric A module n, WWPN port n on Fabric C module n. That port to
+  module pairing is this twin's drawing choice.
+- While a sled is seated without the slot's profile (steps 3 to 5 for
+  `MXB2077`), its own factory addresses are drawn struck through on its
+  mezzanine cards: what the fabrics would have seen without the profile.
+- `profileOnSled` is checked against each script's own `deployed` column and
+  by feeding it back through `presented_identities`.
+- Every address is illustrative, from the twin's pool and tag arithmetic.

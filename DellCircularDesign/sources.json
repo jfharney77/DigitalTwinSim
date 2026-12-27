@@ -64,5 +64,21 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.oeko.de/oekodoc/1375/2012-010-en.pdf",
+  "label": "Oeko-Institut (2012): Recycling critical raw materials from waste electronic equipment",
+  "publisher": "oeko.de",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "65 g cobalt per notebook battery pack (Hagelueken & Buchert 2008)",
+   "100 mg gold per notebook",
+   "80% of notebook batteries removed and 96% final cobalt recovery (Germany)",
+   "about 70% of precious metals lost in pre-treatment, 5% in final treatment"
+  ],
+  "citedIn": [
+   "backend/app/materials.py"
+  ]
  }
 ]

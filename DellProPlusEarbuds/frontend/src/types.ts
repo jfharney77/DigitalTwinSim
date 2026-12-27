@@ -175,3 +175,110 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+export interface BatteryPreset {
+  id: string;
+  label: string;
+  mediaH: number;
+  callH: number;
+  chargeUsed: number;
+}
+
+// GET /api/battery: only the fields the panel reads.
+export interface BatteryResponse {
+  mediaH: number;
+  callH: number;
+  mediaRatedH: number;
+  callRatedH: number;
+  musicHoursPerCallHour: number;
+  quickChargeMinutes: number;
+  quickChargeMediaH: number;
+  presets: BatteryPreset[];
+  title: string;
+  intro: string;
+  assumption: string;
+  ancNote: string;
+  caseNote: string;
+  fitsText: string;
+  doesNotFitText: string;
+}
+
+export interface RadioFigure {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  source: string;
+  basis: string;
+  url: string | null;
+}
+
+export interface RadioMotion {
+  id: string;
+  label: string;
+  speed: number;
+  dopplerHz: number;
+  coherenceMs: number;
+  source: string;
+}
+
+export interface RadioBuffer {
+  ms: number;
+  label: string;
+  basis: string;
+  source: string;
+  url: string | null;
+}
+
+export interface RadioCase {
+  motion: string;
+  bufferMs: number;
+  looks: number;
+  perMin: number[];
+  counted: number;
+  neededDb: number;
+  atFloor: boolean;
+  rangeM: number;
+}
+
+export interface RadioNow {
+  motion: string;
+  bufferMs: number;
+  distanceM: number;
+  bodyDb: number;
+  looks: number;
+  marginDb: number;
+  shareFaded: number;
+  fadesPerMin: number;
+  meanFadeMs: number;
+  dropoutsPerMin: number | null;
+  counted: boolean;
+  approxPerMin: number;
+  neededDb: number;
+  rangeM: number;
+}
+
+// GET /api/radio
+export interface RadioResponse {
+  title: string;
+  intro: string;
+  how: string[];
+  now: RadioNow;
+  marginAtOneMetreDb: number;
+  frequencyHz: number;
+  targetPerMin: number;
+  budget: RadioFigure[];
+  motions: RadioMotion[];
+  buffers: RadioBuffer[];
+  looks: number[];
+  marginsDb: number[];
+  cases: RadioCase[];
+  stripStepsPerCycle: number;
+  stripOneLook: number[];
+  stripBestOfFour: number[];
+  stripNote: string;
+  hoppingNote: string;
+  multipointNote: string;
+  clearViewNote: string;
+  estimateNote: string;
+}

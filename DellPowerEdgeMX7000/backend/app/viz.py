@@ -23,3 +23,15 @@ CHARTS = [
 ]
 
 VIZ = Viz(ledgers=[], charts=CHARTS, timeline=TimelineSpec())
+
+#: The test-by-swapping scenario: the old counter beside the two new ones.
+SWAP_CHARTS = [
+    ChartSpec(fields=["workloadsRunning"], unit="workloads", labels=["workloads running"]),
+    ChartSpec(fields=["sledsWearingAnotherIdentity"], unit="sleds",
+              labels=["sleds wearing another identity"]),
+    ChartSpec(fields=["identitiesChanged"], unit="", labels=["identities changed"]),
+    ChartSpec(fields=["neighboursDisturbed"], unit="", labels=["neighbours disturbed"]),
+    ChartSpec(fields=["handsOnActions"], unit="actions", labels=["hands-on actions"]),
+]
+
+SWAP_VIZ = Viz(ledgers=[], charts=SWAP_CHARTS, timeline=TimelineSpec())

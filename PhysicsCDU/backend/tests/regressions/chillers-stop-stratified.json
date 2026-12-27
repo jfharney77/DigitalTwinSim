@@ -1,0 +1,20 @@
+{
+ "property": "every-tick",
+ "reason": "A layered tank: the inlet steps from 17 \u00b0C to the first pass's return in one tick, and the tank's stored heat must still rise by exactly the exchanger heat.",
+ "found": "2026-12-09, written with DCI-108",
+ "xfail": false,
+ "scenario": {
+  "environment": {
+   "facilityVolumeL": 250,
+   "tank": "stratified"
+  },
+  "durationS": 400,
+  "events": [
+   {
+    "atS": 60,
+    "action": "chiller-trip",
+    "value": 300
+   }
+  ]
+ }
+}

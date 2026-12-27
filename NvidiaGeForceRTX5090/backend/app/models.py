@@ -13,7 +13,8 @@ GB202 die). The one idea is **one connector carries the whole card**: a
 single 16-pin 12V-2x6 connector delivers almost all of the card's 575 W,
 and two of its small sideband pins, SENSE0 and SENSE1, tell the card how
 much the cable and supply are good for before the card draws it. The hero
-counter ``wattsDrawnAboveSensedLimit`` exists to be zero. The honest half
+counter ``wattsDrawnAboveSensedLimit``, a sustained (1 s average) figure,
+exists to be zero. The honest half
 is the second counter, ``pinsMonitoredIndividually``, which is also zero
 on the Founders Edition, and there zero is a limitation: the sense pins
 bound the total, and nothing on this card measures how the total is shared
@@ -61,6 +62,9 @@ PowerPhase = Literal[
     "full",       # 575 W: the card's whole rated power, under the limit
     "sustained",  # hours at full power: the six pins carry it all the while
     "done",       # the load ends; the limit is what it was
+    "peak",
+    "trip",
+    "ride",
 ]
 
 
@@ -143,7 +147,9 @@ class PowerState(CamelModel):
     rest_watts: int
     # The limit in force minus what the connector carries.
     headroom_watts: int
-    # Connector draw above the limit in force. Exists to be zero.
+    # Sustained (1 s average) connector draw above the limit in force. Exists
+    # to be zero. Outside the supply scenarios the draw is steady, so the
+    # instant and the average are the same number.
     watts_drawn_above_sensed_limit: int = Field(ge=0, le=0)
     # The connector's current, and what each of the six 12 V pins carries IF
     # the current divides evenly. The card cannot confirm that it does.
@@ -261,6 +267,58 @@ class ScenarioPowerResponse(PowerResponse):
     trace: list[HalfSeatedState]  # type: ignore[assignment]
 
 
+class PsuState(PowerState):
+    """One step of a supply scenario (``psu.py``). On the peak step
+    ``connector_watts`` is instantaneous and the limit, the headroom and the
+    hero counter are read against ``connector_sustained_watts``."""
+
+    supply_id: str
+    # What the supply is asked for, and what it may give for this long. None
+    # before full load, where the rest of the PC is not estimated.
+    system_watts: int | None
+    supply_allowed_watts: int | None
+    peak_duration_micros: int = Field(ge=0)
+    # Average over any 1 s window holding this step, and RMS current likewise.
+    connector_sustained_watts: int = Field(ge=0)
+    connector_rms_amps: float
+    instant_watts_above_limit: int = Field(ge=0)
+    supply_tripped: bool
+    restart_needed: bool
+    failed_regions: list[str] = Field(default_factory=list)
+
+
+class PsuSupply(CamelModel):
+    id: str
+    name: str
+    rated_watts: int
+    allowed_at_peak_watts: int
+    over_current_watts: int
+    basis: str
+
+
+class PsuRow(CamelModel):
+    """One supply rating against the 1 ms peak, for both kinds."""
+
+    rated_watts: int
+    average_over_rating: bool
+    atx_allowed_watts: int
+    atx_trips: bool
+    older_allowed_watts: int
+    older_trips: bool
+    older_trips_on_long_peak: bool
+    fitted: bool
+
+
+class PsuPowerResponse(PowerResponse):
+    """``GET /api/power?scenario=psu-trip|psu-rides-through``."""
+
+    scenario: ScenarioInfo
+    trace: list[PsuState]  # type: ignore[assignment]
+    supply: PsuSupply
+    psu_table: list[PsuRow]
+    psu_note: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str
@@ -294,3 +352,105 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the pins over time (DCI-168, ``contact.py``; GET /api/connector) --------
+
+
+class PinPath(CamelModel):
+    """One 12 V path at one moment."""
+
+    pin: int
+    card_contact_mohm: float
+    supply_contact_mohm: float
+    wire_mohm: float
+    amps: float
+    contact_watts: float
+    wire_watts_per_m: float
+    terminal_c: float
+    wire_c: float
+
+
+class ConnectorState(CamelModel):
+    """One aging sample. ``years`` are model years at an assumed rate."""
+
+    years: float
+    paths: list[PinPath]
+    max_pin_amps: float
+    pins_over_rating: int
+    # No steady temperature, or a terminal at the model's ceiling.
+    runaway: bool
+
+
+class AgingCase(CamelModel):
+    id: Literal["even", "one-worn", "reseated-badly", "uniform-hot"]
+    ea_ev: float
+    ambient_c: float
+    start_contacts_mohm: list[float]
+    stopped_at_year: float | None
+    samples: list[ConnectorState]
+
+
+class CrowdingRow(CamelModel):
+    paths_open: int
+    amps_per_wire: float
+    wire_rise_k: int | None  # None: no steady state
+
+
+class UnevenRow(CamelModel):
+    """Path resistance four pins need for the other two to carry 22 A each."""
+
+    good_path_mohm: float
+    bad_path_mohm: int
+    bad_pin_amps: float
+
+
+class BlowupRow(CamelModel):
+    ea_ev: float
+    linearised_years: float
+    linearised_ratio: float
+    exact_years_to_ceiling: float
+
+
+class SweepResult(CamelModel):
+    """One conclusion and how much of the swept box it survives."""
+
+    id: str
+    statement: str
+    holds_at_estimates: bool
+    points_holding: int
+    points: int
+    # The part of the box whose 9.2 A temperature rise is within 30 K.
+    compliant_holding: int
+    compliant_points: int
+    survives: bool
+
+
+class ConnectorReport(CamelModel):
+    title: str
+    intro: str
+    spec_note: str
+    load_amps: float
+    pin_rating_amps: float
+    llcr_limit_mohm: float
+    wire_mohm: float
+    uneven_good_amps: float
+    uneven_poor_amps: float
+    peak_contact_mohm: float
+    peak_contact_milliwatts: int
+    even_contact_milliwatts: int
+    run_amps: float
+    contraction_bound: float
+    gain_without_redistribution: float
+    worse_pin_kelvin_per_mohm: float
+    other_pin_kelvin_per_mohm: float
+    critical_contact_mohm: int
+    ceiling_contact_mohm: int
+    rise_at_rating_k: float
+    rise_limit_k: float
+    crowding: list[CrowdingRow]
+    uneven_needs: list[UnevenRow]
+    blowup: list[BlowupRow]
+    cases: list[AgingCase]
+    results: list[SweepResult]
+    assumptions: list[str]

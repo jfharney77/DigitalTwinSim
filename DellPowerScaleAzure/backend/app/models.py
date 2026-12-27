@@ -34,8 +34,9 @@ volumes.
 
 The honest costs are modelled too, not just stated: ``link_gbps`` is bounded
 by the WAN circuit and the first sync is the trace's longest stage;
-``target_writable`` is false throughout, because a SyncIQ target is read-only
-while its policy is in force; and the cloud cluster's size limits (4 to 18
+``target_writable`` is false throughout the extension trace, because a SyncIQ
+target is read-only while its policy is in force (the failover traces in
+``failback.py`` are where it changes); and the cloud cluster's size limits (4 to 18
 nodes, 5,760 TiB raw for the customer-managed edition) are a small fraction of
 an on-premises cluster's 252 nodes.
 """
@@ -185,6 +186,54 @@ class ExtendState(CamelModel):
     dell_hardware_in_azure: int = Field(ge=0, le=0)
 
 
+# Failing over to Azure and getting home again (app/failback.py, TI-135).
+FailoverPhase = Literal[
+    "fail", "allow_writes", "azure_work", "return", "reverse_sync", "quiesce", "home",
+]
+
+
+class FailoverState(ExtendState):
+    """One step of a failover and failback. The extra fields exist only on
+    these traces, so the default ``/api/extend`` answer is unchanged.
+
+    ``target_writable`` is the Azure copy. ``writable_sides`` can be 0 (nobody
+    can write) but never 2 (two copies taking different writes)."""
+
+    phase: FailoverPhase
+    source_writable: bool
+    writable_sides: int = Field(ge=0, le=1)
+    # Terabytes that have to travel from Azure to the home cluster.
+    returned_tb: float = Field(ge=0)
+    # Charge for that data leaving Azure, at an editable list price.
+    egress_usd: float = Field(ge=0)
+    # Regions that are unreachable or destroyed, drawn dimmed.
+    down_regions: list[str] = Field(default_factory=list)
+
+
+class FailbackRow(CamelModel):
+    scenario: str
+    title: str
+    to_read_write: str
+    return_minutes: int
+    returned_tb: float
+    egress_usd: float
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    title: str
+    blurb: str
+
+
+class ScheduleRow(CamelModel):
+    """One SyncIQ schedule (``app/schedule.py``): job time and worst-case loss."""
+
+    interval_minutes: float
+    label: str
+    job_minutes: float
+    worst_loss_minutes: float
+
+
 class Arithmetic(CamelModel):
     """The numbers the trace is computed from, served beside it so the UI and
     the tests read the same constants. All illustrative unless a ``sources``
@@ -207,6 +256,8 @@ class Arithmetic(CamelModel):
     max_cloud_nodes: int
     max_raw_tib: int
     on_prem_max_nodes: int
+    #: How current the copy is at each schedule, attached by ``main.py``.
+    schedule_rows: list[ScheduleRow] = Field(default_factory=list)
 
 
 class ExtendResponse(CamelModel):
@@ -214,6 +265,16 @@ class ExtendResponse(CamelModel):
     arithmetic: Arithmetic | None = None
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Names fields; holds no numbers.
+    viz: Viz | None = None
+
+
+class FailoverResponse(CamelModel):
+    scenario: str
+    days: int
+    egress_usd_per_gb: float
+    intro: str
+    trace: list[FailoverState]
+    arithmetic: Arithmetic | None = None
     viz: Viz | None = None
 
 
@@ -251,3 +312,6 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+    # The recovery use case only: what each kind of failure costs to undo.
+    failback: list[FailbackRow] = Field(default_factory=list)
+    failback_note: str = ""

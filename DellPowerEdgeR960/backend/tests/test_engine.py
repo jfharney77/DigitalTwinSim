@@ -199,6 +199,7 @@ PLACEMENT_FIELDS = {
     "step", "phase", "label", "description", "cycle_cost", "policy",
     "local_per_10k", "remote_per_10k", "latency_multiple",
     "bandwidth_per_socket_gbs", "bandwidth_limiter",
+    "link_util_permille", "link_ceiling_gbs",
 }
 
 
@@ -349,3 +350,26 @@ def test_no_step_states_a_wattage_or_a_duration():
 
     for s in simulate():
         assert not re.search(r"\d\s?(W|kW|watts|seconds|minutes|hours)\b", s.description), s.step
+
+
+@pytest.mark.parametrize(
+    "step, limiter, util, ceiling",
+    [
+        (5, "interconnect", 1000, 160.0),
+        (7, "channels", 235, 1200.0),
+        (8, "channels", 352, 800.0),
+        (9, "channels", 235, 1200.0),
+    ],
+)
+def test_the_links_on_each_query_step(step, limiter, util, ceiling):
+    """DCI-216: what NodeView fills each socket-pair link to."""
+    state = simulate()[step]
+    assert (state.bandwidth_limiter, state.link_util_permille, state.link_ceiling_gbs) == (
+        limiter, util, ceiling,
+    )
+
+
+def test_the_links_are_empty_while_no_query_runs():
+    for state in simulate():
+        if not state.querying:
+            assert (state.link_util_permille, state.link_ceiling_gbs) == (0, 0)

@@ -177,9 +177,9 @@ def test_the_scenario_says_what_is_documented_and_what_is_not():
 
 def test_the_endpoint_serves_the_scenario_lists_it_and_404s_an_unknown_id():
     client = TestClient(app)
-    assert [s["id"] for s in client.get("/api/scenarios").json()] == [
-        s.id for s in SCENARIOS
-    ] == ["compose", SCENARIO_ID]
+    ids = [s["id"] for s in client.get("/api/scenarios").json()]
+    # The variants-and-payloads scenario (tests/test_variants.py) follows.
+    assert ids[:2] == [s.id for s in SCENARIOS] == ["compose", SCENARIO_ID]
     body = client.get(f"/api/compose?scenario={SCENARIO_ID}").json()
     assert body["scenario"]["id"] == SCENARIO_ID
     assert [s["phase"] for s in body["trace"]] == PHASE_ORDER

@@ -600,3 +600,101 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Repair traces: the picker above the map and the table under it. */
+.scenario-picker {
+  margin-bottom: 12px;
+}
+.scenario-picker button.active {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.scenario-picker .mini {
+  margin: 6px 0 0;
+}
+.carried {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.carried h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.carried table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.carried th,
+.carried td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 12px 6px 0;
+}
+.carried a {
+  color: var(--dell-blue);
+}
+.carried .stays-unknown {
+  color: var(--dell-warning);
+}
+
+/* The trust-gate strip under the floorplan (DCI-256). */
+.trust-strip {
+  margin-top: 16px;
+}
+.trust-strip h2 {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+.trust-strip-scroll {
+  overflow-x: auto;
+}
+.trust-strip-scroll svg {
+  min-width: 640px;
+}
+.tour-page .trust-strip {
+  max-width: 1116px;
+  margin: 0;
+  padding: 0 32px 32px;
+}
+@media (max-width: 880px) {
+  .tour-page .trust-strip {
+    padding: 0 16px 24px;
+  }
+}
+
+/* Memory population and training time (DCI-260). */
+.training-panel table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0 12px;
+  font-size: 12px;
+}
+.training-panel th,
+.training-panel td {
+  text-align: left;
+  vertical-align: bottom;
+  font-weight: 400;
+  padding: 4px 8px 4px 0;
+}
+.training-panel tr.fitted > * {
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.training-panel .training-saved {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.training-panel .training-now,
+.training-panel .training-year {
+  margin: 8px 0;
+  font-size: 13px;
+}
+.training-panel td {
+  white-space: nowrap;
+}

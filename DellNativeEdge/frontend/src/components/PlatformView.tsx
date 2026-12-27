@@ -21,10 +21,15 @@ const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 const FAILED_FILL = "#3a1014";
 const FAILED_TEXT = "#ff8a96";
 
+// A device waiting for an owner: not a failure, so amber rather than red.
+const WAITING_STROKE = "#e8b04b";
+const WAITING_TEXT = "#f4cd85";
+
 export function PlatformView({
   anatomy,
   active,
   failed,
+  waiting,
   selected,
   onSelect,
   onHover,
@@ -36,6 +41,8 @@ export function PlatformView({
   // Regions that failed (a quarantined endpoint). Drawn in the error colour
   // whether or not the step lights them, because a quarantine persists.
   failed?: Set<string>;
+  // Regions powered and connected with no owner yet (the missing voucher).
+  waiting?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   // Client (viewport) coords, for the photo tooltip; null on leave.
@@ -99,6 +106,7 @@ export function PlatformView({
         const isSel = r.id === selected;
         const isActive = active?.has(r.id) ?? false;
         const isFailed = failed?.has(r.id) ?? false;
+        const isWaiting = waiting?.has(r.id) ?? false;
         const look = regionLook?.(r.id);
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
@@ -110,7 +118,9 @@ export function PlatformView({
         const fontSize = hSize;
         const stroke = isFailed
           ? "var(--dell-error)"
-          : isSel || isActive
+          : isWaiting
+            ? WAITING_STROKE
+            : isSel || isActive
             ? "var(--accent)"
             : style.stroke;
         const textFill = isFailed
@@ -126,6 +136,7 @@ export function PlatformView({
               "an-region",
               isActive ? "region-active" : "",
               isFailed ? "region-failed" : "",
+              isWaiting ? "region-waiting" : "",
             ]
               .filter(Boolean)
               .join(" ")}
@@ -158,9 +169,24 @@ export function PlatformView({
                     : style.fill
               }
               stroke={stroke}
-              strokeWidth={isSel || isActive || isFailed ? 0.5 : 0.25}
-              strokeDasharray={isFailed ? "1.2 0.7" : undefined}
+              strokeWidth={
+                isSel || isActive || isFailed || isWaiting ? 0.5 : 0.25
+              }
+              strokeDasharray={isFailed || isWaiting ? "1.2 0.7" : undefined}
             />
+            {isWaiting && r.h > 6 && (
+              <text
+                className="region-waiting-tag"
+                x={rx(r) + r.w / 2}
+                y={ry(r) + r.h - 1.2}
+                textAnchor="middle"
+                fill={WAITING_TEXT}
+                fontSize={Math.min(1.3, (r.w - 1) / 9)}
+                letterSpacing={0.15}
+              >
+                NO OWNER YET
+              </text>
+            )}
             {isFailed && r.h > 6 && (
               <text
                 className="region-failed-tag"

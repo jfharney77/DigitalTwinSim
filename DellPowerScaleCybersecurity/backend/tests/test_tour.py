@@ -154,6 +154,18 @@ def test_every_lit_region_is_on_camera():
             assert _overlap(step.camera, r) >= (r.w * r.h) / 5 - 1e-6, (step.id, rid)
 
 
+def test_the_slow_beat_quotes_the_slow_model():
+    """DCI-228: the beat's figures are the model's, and it says they are
+    estimates."""
+    from app.slow import DEFAULT_PROFILE, files_per_day
+
+    step = STEPS["slow-enough-to-pass"]
+    assert simulate()[step.trace_cursor].phase == "vaultsync"
+    assert f"{files_per_day(DEFAULT_PROFILE, 'rate')[0]:,}" in step.script
+    assert f"{sum(files_per_day(DEFAULT_PROFILE, 'daily-total')):,}" in step.script
+    assert "Estimates" in step.script and "not Dell's detector" in step.script
+
+
 def test_the_tour_says_what_the_product_does_not_do():
     last = TOUR.steps[-1].script
     assert "Multi-Party Authorization" in last and "illustrative" in last

@@ -141,6 +141,8 @@ def _state(plan: Plan, **fields) -> ConsolidateState:
         workloads_total=WORKLOADS_TOTAL,
         workloads_on_old=running_on_old,
         workloads_on_new=plan.on_new,
+        old_per_server=list(plan.on_old),
+        old_powered_per_server=list(plan.powered),
         workloads_stranded=stranded(plan),
         planned_restarts=plan.on_new,
         old_servers_powered=sum(plan.powered),

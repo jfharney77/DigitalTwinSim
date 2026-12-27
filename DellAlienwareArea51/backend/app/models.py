@@ -54,6 +54,12 @@ AirflowPhase = Literal[
     "peak",      # processor and card together, fans still catching up
     "soak",      # the session: everything reaches its steady temperature
     "cooldown",  # the game ends; the fans run on and the case stays pressurised
+    # The clogged-bottom-filter scenario, all at the peak load.
+    "clean",       # filters clean, the session's peak step
+    "quarter",     # the bottom filter passes a quarter less
+    "half",        # the bottom filter passes half
+    "compensate",  # every fan sped up until the total is back
+    "cleaned",     # the filter washed; the peak step again
 ]
 
 
@@ -184,6 +190,41 @@ class AirflowResponse(CamelModel):
     # (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+
+
+class ClogState(AirflowState):
+    """A step of the clogged-filter scenario: an ``AirflowState`` plus the
+    share of its bank's flow each dirty filter takes away. A subclass, so the
+    default trace's wire format does not change."""
+
+    # Filter region id -> percent of that bank's flow lost (an estimate).
+    filter_lost_percent: dict[str, int] = Field(default_factory=dict)
+
+
+class SymptomRow(CamelModel):
+    """One thing an owner could look at, on three steps of the scenario. Every
+    figure is copied from the trace, at the same load."""
+
+    id: str
+    label: str
+    unit: str
+    clean: float
+    clogged: float    # half the bottom filter's flow lost, same fan speed
+    recovered: float  # still half lost, fans sped up
+    note: str
+
+
+class ClogResponse(AirflowResponse):
+    """``GET /api/airflow?scenario=clogged-bottom-filter``."""
+
+    trace: list[ClogState]
+    symptoms: list[SymptomRow] = Field(default_factory=list)
+
+
+class Scenario(CamelModel):
+    id: str
+    name: str
+    summary: str
 
 
 class CatalogOption(CamelModel):

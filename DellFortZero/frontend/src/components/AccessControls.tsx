@@ -11,6 +11,7 @@ export function AccessControls({
   running,
   done,
   phaseLabel,
+  scenario = false,
   onSpeed,
   onRun,
   onPause,
@@ -21,6 +22,8 @@ export function AccessControls({
   running: boolean;
   done: boolean;
   phaseLabel: string;
+  // True on the engine-down trace, whose steps to watch are different.
+  scenario?: boolean;
   onSpeed: (s: number) => void;
   onRun: () => void;
   onPause: () => void;
@@ -39,14 +42,22 @@ export function AccessControls({
       onReset={onReset}
       onSpeed={onSpeed}
       note={
-        <>
-          The sequence is a fixed trace computed by the backend; Run only
-          plays it back. Two steps repay stepping through slowly. At{" "}
-          <em>context</em>, network location is gathered and grants nothing —
-          in a perimeter model that step would have been the authorization.
-          At <em>breach</em>, an attacker is genuinely inside and the map does
-          not open up around them.
-        </>
+        scenario ? (
+          <>
+            The sequence is a fixed trace computed by the backend; Run only
+            plays it back. Watch the session lines close one at a time after
+            the engine stops, then try both endings.
+          </>
+        ) : (
+          <>
+            The sequence is a fixed trace computed by the backend; Run only
+            plays it back. Two steps repay stepping through slowly. At{" "}
+            <em>context</em>, network location is gathered and grants nothing —
+            in a perimeter model that step would have been the authorization.
+            At <em>breach</em>, an attacker is genuinely inside and the map does
+            not open up around them.
+          </>
+        )
       }
     />
   );

@@ -5,6 +5,7 @@ to the public reporting cited in anatomy.py."""
 
 from __future__ import annotations
 
+from .engine import NIC_GBITS, NVLINK_GBPS_BIDIR
 from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
@@ -81,9 +82,9 @@ USE_CASES: list[UseCase] = [
                 L(
                     standard=(
                         "The architecture accepts a trade to get there. Inside each "
-                        "box, NVSwitch fuses eight GPUs into one 900 GB/s domain; "
+                        f"box, NVSwitch fuses eight GPUs into one {NVLINK_GBPS_BIDIR} GB/s domain; "
                         "past the sheet metal, every GPU's traffic rides its own "
-                        "400 GbE NIC onto a Spectrum-X Ethernet fabric — 3.2 Tb/s "
+                        f"{NIC_GBITS} GbE NIC onto a Spectrum-X Ethernet fabric — 3.2 Tb/s "
                         "of GPU networking per server, about 3.6 Tb/s as reported "
                         "with the host's own link. Model parallelism spanning boxes "
                         "therefore lives at fabric speed, not NVLink speed, and "
@@ -96,9 +97,9 @@ USE_CASES: list[UseCase] = [
                     novice=(
                         "This design gives something up to get that speed of building. "
                         "Inside each server, the NVSwitch chips join eight GPUs into "
-                        "one group that shares memory at 900 gigabytes per second. "
+                        f"one group that shares memory at {NVLINK_GBPS_BIDIR} gigabytes per second. "
                         "Outside the metal case, each GPU's data travels through its "
-                        "own 400-gigabit network card onto an Ethernet network called "
+                        f"own {NIC_GBITS}-gigabit network card onto an Ethernet network called "
                         "Spectrum-X. That is 3.2 terabits per second of GPU networking "
                         "for each server, or about 3.6 as reported once the host's own "
                         "link is counted. So when a model is spread across several "
@@ -112,8 +113,8 @@ USE_CASES: list[UseCase] = [
                         "and IR7000 covers the cooling."
                     ),
                     expert=(
-                        "The trade: NVSwitch gives one 900 GB/s domain of eight; past "
-                        "the chassis each GPU rides its own 400 GbE NIC onto "
+                        f"The trade: NVSwitch gives one {NVLINK_GBPS_BIDIR} GB/s domain of eight; past "
+                        f"the chassis each GPU rides its own {NIC_GBITS} GbE NIC onto "
                         "Spectrum-X, 3.2 Tb/s per server (about 3.6 with the host link "
                         "as reported). Cross-box parallelism runs at fabric speed, and "
                         "frameworks follow the hierarchy: tensor-parallel in the "
@@ -141,7 +142,7 @@ USE_CASES: list[UseCase] = [
             UseCaseItem(
                 category_id="scale-out", option_id="connectx-400", qty=12500,
                 rationale=(
-                    "One 400 GbE NIC per GPU is the reported Colossus "
+                    f"One {NIC_GBITS} GbE NIC per GPU is the reported Colossus "
                     "design (BlueField-3 SuperNICs there) — the cluster "
                     "exists in these ports."
                 ),
@@ -158,7 +159,7 @@ USE_CASES: list[UseCase] = [
         outcomes=[
             Stat(label="GPUs (reported)", value="100,000 in 122 days, then doubling to 200,000"),
             Stat(label="Per rack", value="64 GPUs · 8 servers · one coolant loop"),
-            Stat(label="Network", value="8× 400 GbE = 3.2 Tb/s per server, one port per GPU"),
+            Stat(label="Network", value=f"8× {NIC_GBITS} GbE = 3.2 Tb/s per server, one port per GPU"),
         ],
     ),
     UseCase(
@@ -317,7 +318,7 @@ USE_CASES: list[UseCase] = [
                         "InfiniBand years before AI reshaped their workloads, and "
                         "their schedulers, MPI stacks, and operations assume it. "
                         "The XE9680 meets them where they are: the same ConnectX "
-                        "adapters that speak 400 GbE at Colossus speak NDR "
+                        f"adapters that speak {NIC_GBITS} GbE at Colossus speak NDR "
                         "InfiniBand here, one per GPU, so the machine drops into "
                         "an existing fabric without an architectural argument."
                     ),
@@ -329,7 +330,7 @@ USE_CASES: list[UseCase] = [
                         "software their programs use to talk between servers (MPI), and "
                         "their daily routines all assume it. This server fits in with "
                         "what they already have. The same ConnectX network cards that "
-                        "carry 400-gigabit Ethernet at Colossus carry NDR InfiniBand "
+                        f"carry {NIC_GBITS}-gigabit Ethernet at Colossus carry NDR InfiniBand "
                         "here, still with one card for each GPU. So the machine can be "
                         "added to a network that already exists, and nobody has to "
                         "argue about redesigning it."

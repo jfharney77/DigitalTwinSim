@@ -8,7 +8,14 @@ workloads themselves are illustrative.
 
 from __future__ import annotations
 
-from .engine import CHANNEL_COUNT, SLOTS_TOTAL, evaluate, peak_bandwidth_gbps, slots_for
+from .engine import (
+    CHANNEL_COUNT,
+    SLOTS_TOTAL,
+    evaluate,
+    peak_bandwidth_gbps,
+    slots_for,
+    upgrades,
+)
 from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
@@ -18,6 +25,10 @@ _ONE_128 = evaluate(slots_for(CHANNEL_COUNT), 128)
 _SIX_64 = evaluate(slots_for(6), 64)
 _PEAK = peak_bandwidth_gbps()
 _LOSS = round(100 * (1 - _TWO_64.bandwidth_gbps / _PEAK))
+# The host that has 12 x 64 GB and needs 256 GB more.
+_UPGRADE = {o.id: o for o in upgrades(12, 64, 768 + 256)}
+_ADD_FOUR = _UPGRADE["16x64"]
+_SWAP_96 = _UPGRADE["12x96"]
 
 
 def _gb(n: int) -> str:
@@ -218,6 +229,73 @@ USE_CASES: list[UseCase] = [
             Stat(label="Bus speed", value=f"{_ONE_128.bus_mts:,} MT/s"),
             Stat(label="Bandwidth ceiling", value=f"{_ONE_128.bandwidth_gbps} GB/s"),
             Stat(label="The same capacity at 24 x 64 GB", value=f"{_TWO_64.bandwidth_gbps} GB/s"),
+        ],
+    ),
+    UseCase(
+        id="vm-host-256-more",
+        title="The VM host that needed 256 GB more",
+        summary=(
+            "A host with 768 GB has run out. Four more modules solve it and "
+            "cost bandwidth; twelve new ones keep the speed."
+        ),
+        narrative=[
+            L(
+                novice=(
+                    "This server has twelve memory sticks of 64 gigabytes, "
+                    "768 gigabytes in all, and every bit of it is handed out "
+                    "to virtual machines. The team needs 256 gigabytes more. "
+                    "The cheapest looking move is to add four sticks of the "
+                    "same kind into empty slots."
+                ),
+                standard=(
+                    "A virtualization host with 12 x 64 GB, 768 GB, has no "
+                    "memory left to allocate and needs 256 GB more. Twelve "
+                    "slots are free."
+                ),
+                expert="12 x 64 GB host, needs +256 GB.",
+            ),
+            L(
+                novice=(
+                    f"Adding four sticks gives {_gb(_ADD_FOUR.capacity_gb)}. "
+                    f"All twelve old sticks stay, though {_ADD_FOUR.moved} of "
+                    f"them may have to move to another slot. The cost is "
+                    f"speed: the most that can move falls from {_PEAK} to "
+                    f"{_ADD_FOUR.bandwidth_gbps} gigabytes a second. Twelve "
+                    f"new sticks of 96 gigabytes would keep the speed and "
+                    f"give {_gb(_SWAP_96.capacity_gb)}, but all twelve old "
+                    f"sticks come out. These machines were waiting for "
+                    f"memory to hold things, not to move them, so the team "
+                    f"adds four."
+                ),
+                standard=(
+                    f"Adding 4 x 64 GB keeps all twelve, moves "
+                    f"{_ADD_FOUR.moved} of them in this twin's layout, and "
+                    f"gives {_gb(_ADD_FOUR.capacity_gb)} at "
+                    f"{_ADD_FOUR.bandwidth_gbps} GB/s, down from {_PEAK}. "
+                    f"Replacing with 12 x 96 GB holds "
+                    f"{_gb(_SWAP_96.capacity_gb)} at "
+                    f"{_SWAP_96.bandwidth_gbps} GB/s, pulls all twelve and "
+                    f"needs the high-performance silver fans. The host is "
+                    f"short of capacity, not bandwidth, so it adds four."
+                ),
+                expert=(
+                    f"+4 x 64: {_gb(_ADD_FOUR.capacity_gb)}, "
+                    f"{_ADD_FOUR.bandwidth_gbps} GB/s, {_ADD_FOUR.moved} moved. "
+                    f"12 x 96: {_SWAP_96.bandwidth_gbps} GB/s, 12 pulled, HPR fans."
+                ),
+            ),
+        ],
+        config=[
+            UseCaseItem(category_id="memory-modules", option_id="rdimm-64", qty=16,
+                        rationale="Twelve already fitted and four bought of the same module, since Dell supports no mixing."),
+            UseCaseItem(category_id="population", option_id="dimms-16", qty=1,
+                        rationale="The smallest allowed count of this module that reaches 1,024 GB."),
+        ],
+        outcomes=[
+            Stat(label="Memory", value=_gb(_ADD_FOUR.capacity_gb)),
+            Stat(label="Modules bought", value=str(_ADD_FOUR.bought)),
+            Stat(label="Bandwidth ceiling", value=f"{_ADD_FOUR.bandwidth_gbps} GB/s, from {_PEAK}"),
+            Stat(label="Instead, 12 x 96 GB", value=f"{_SWAP_96.bandwidth_gbps} GB/s, 12 pulled"),
         ],
     ),
 ]

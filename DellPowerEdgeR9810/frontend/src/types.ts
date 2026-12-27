@@ -139,3 +139,131 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- sub-NUMA clustering (GET /api/snc, DCI-219) ---------------------------
+
+export type SncModeId = "off" | "snc2" | "snc4";
+
+export interface SncState {
+  step: number;
+  phase: PlacementPhase;
+  numaNodes: number;
+  domainUsedGb: number[];
+  memoryAccessesM: number;
+  crossSocketAccessesM: number;
+  // Null with SNC off: there is only one domain to be in.
+  crossDomainAccessesM: number | null;
+  crossDomainPercent: number | null;
+  meanLatencyMultiple: number | null;
+  sncOffLatencyMultiple: number | null;
+}
+
+export interface SncWhatIf {
+  farRatioPercents: number[];
+  migratedPercents: number[];
+  meanLatency: number[][];
+  sncOffLatency: number[];
+  crossDomainPercent: number[];
+}
+
+export interface SncMode {
+  id: SncModeId;
+  label: string;
+  domains: number;
+  coresPerDomain: number;
+  channelsPerDomain: number;
+  memoryPerDomainGb: number;
+  threadsPerDomain: number;
+  bandwidthPerDomainGbs: number;
+  totalBandwidthGbs: number;
+  breakEvenPercent: number | null;
+  capacityWarning: string;
+  trace: SncState[];
+  whatIf: SncWhatIf | null;
+}
+
+export interface SncResponse {
+  modes: SncMode[];
+  farRatioPercent: number;
+  migratedPercent: number;
+  note: string;
+}
+
+// --- what the zero is worth (GET /api/yardstick, TI-115) -------------------
+
+export interface YardstickPreset {
+  id: string;
+  label: string;
+  sharedPercent: number;
+  summary: string;
+}
+
+export interface YardstickResponse {
+  sharedPercents: number[];
+  migratedPercents: number[];
+  // Both grids are [migrated share][shared share].
+  oneSocketPercent: number[][];
+  twoSocketPercent: number[][];
+  defaultSharedPercent: number;
+  defaultMigratedPercent: number;
+  presets: YardstickPreset[];
+  pinning: string;
+  note: string;
+}
+
+// --- bandwidth per core and loaded latency (GET /api/bandwidth, DCI-385) ----
+
+export interface BandwidthMachine {
+  id: "r9810" | "r770";
+  label: string;
+  status: "announced" | "shipping";
+  sockets: number;
+  channels: number;
+  mts: number;
+  cores: number;
+  peakGbs: number;
+  perCoreGbs: number;
+  sustainedGbs: number;
+  utilisation: number;
+  loadedLatencyNs: number;
+  allCoresDemandGbs: number;
+  allCoresUtilisation: number;
+  allCoresLatencyNs: number;
+}
+
+export interface BandwidthPoint {
+  utilisationPercent: number;
+  latencyNs: number;
+}
+
+export interface BandwidthSaturation {
+  targetPercent: number;
+  demandGbs: number;
+  threadsNeeded: number;
+  cores: number;
+  reachable: boolean;
+  accessesPerCoreMToTarget: number;
+  accessesPerCoreMToCeiling: number;
+  rateMultiple: number;
+}
+
+export interface BandwidthResponse {
+  machines: BandwidthMachine[];
+  threads: number;
+  accessesPerThreadM: number;
+  lineBytes: number;
+  demandGbs: number;
+  etaPercent: number;
+  idleLatencyNs: number;
+  serviceNs: number;
+  curve: BandwidthPoint[];
+  saturation: BandwidthSaturation;
+  steps: { step: number; memoryDemandGbs: number; memoryUtilisation: number }[];
+  familyCores: number;
+  familyPerCoreGbs: number;
+  sums: { label: string; expression: string; value: string }[];
+  verdict: string;
+  note: string;
+  demandNote: string;
+  moduleNote: string;
+}

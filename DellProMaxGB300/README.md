@@ -61,7 +61,7 @@ Key invariants (enforced in `backend/tests/`):
 - **Placement matters for speed, not fit** — the LPDDR5X share is ~20% of each
   token's bytes and ~82% of its time; an all-LPDDR5X placement still runs,
   about four times slower (`decode_rate()` in `engine.py`).
-- **Power stays under the 1,600 W supply** and peaks at prefill; coolant moves
+- **DC power stays under the supply's 1,600 W output** and peaks at prefill; coolant moves
   before silicon draws power.
 - **Geometry carries the lesson** — one address-space band is the only shape
   spanning both memories; the memories are drawn in proportion to capacity;
@@ -78,6 +78,30 @@ announcement quoted 784 GB (up to 288 GB HBM3e); the shipping specification is
 LTS with NVIDIA AI Developer Tools; hands-on coverage called it DGX OS. Dell's
 MaxCool "five times more efficient" and "up to 1 trillion parameters" are
 Dell's claims.
+
+## What the wall has to deliver (TI-013, `GET /api/circuits`)
+
+The supply's 1,600 W is what it delivers; the wall delivers more. The trace's
+`powerWatts` is declared DC load, and `wallWatts` is that over an estimated 92%
+efficiency (`backend/app/circuits.py`). The trace page draws a gauge per
+circuit, with a slider for other equipment on the same breaker.
+
+| Load | DC | Wall | at 120 V | 15 A (1,440 W) | 20 A (1,920 W) | 230 V 16 A (2,944 W) |
+|---|---|---|---|---|---|---|
+| Supply at its rating | 1,600 W | 1,739 W | 14.5 A | over | fits | fits |
+| Prefill, the peak | 1,450 W | 1,576 W | 13.1 A | over | fits | fits |
+| Decode, sustained | 1,150 W | 1,250 W | 10.4 A | fits, 190 W spare | fits | fits |
+
+The 15 A verdicts hold for any efficiency from 88% to 96%. Estimates: the
+efficiency, a power factor of 1, and every trace wattage. The 80% continuous
+limit is the US code's rule, applied to 230 V only as a cautious assumption.
+Dell's Canadian store page lists a US power cord rated 125 V, 20 A; no
+published maximum input current for the machine was found. These are ratings
+and arithmetic, not electrical advice.
+
+- NVIDIA, DGX Station ("1,600 W | 20A circuit required") — listed below.
+- Dell, Pro Max with GB300 store page, Canada — https://www.dell.com/en-ca/shop/cty/pdp/spd/dell-pro-max-fct6263-desktop
+- EEPower, the 125% continuous-load rule — https://eepower.com/technical-articles/national-electrical-code-basics-sizing-and-protecting-branch-circuit-conductors/
 
 ## Fill the HBM by bytes read per token (DCI-154, `GET /api/placement`)
 
@@ -133,6 +157,47 @@ Cross-references: `DellProMaxPlus/` (the discrete-card counterpoint),
 architecture matches), `GPU/` (decode is its memory-bound roofline regime),
 `DellPowerSwitchSN6000/` and `DellQuantumX800/` (where ConnectX-8 usually
 lives), `DellIR7000/` (liquid cooling at facility scale).
+
+## Where the 240-second load comes from (DCI-279, `GET /api/load`)
+
+The trace's map stage reads 480 GB in 240 s, which is 2.0 GB/s. That is the
+pace of a loader that maps the file and faults it in a page at a time. It is
+not the pace of the drives. `backend/app/load.py` (pure) makes the load a small
+model:
+
+    load seconds = model size / min(drive layout rate, loader rate) + 220 GB / 900 GB/s
+
+| Loader and layout | Rate | 480 GB takes | Set by | Longest wait before the first token |
+|---|---|---|---|---|
+| Memory-mapped, page faults (the trace) | 2.0 GB/s | 240.2 s | the loader | the load, 240 s |
+| Parallel reads, one drive | 11.4 GB/s | 42.3 s | one drive | the boot, 90 s |
+| Parallel reads, four drives striped | 45.6 GB/s | 10.8 s | four drives | the boot, 90 s |
+
+Peak LPDDR5X is the system's 16 GB, plus the weights placed there, plus the
+page cache the loader still holds: 276 GB for every loader that drops pages
+once they are copied, 496 GB (the whole pool, nothing to spare) for the
+page-fault loader that keeps them, and 756 GB, which does not fit, for a
+buffered parallel reader that keeps them. A direct reader holds no cache.
+
+- **Sourced (Dell's product page, read 2026-12-19):** four 4 TB M.2 2280 PCIe
+  **Gen5** x4 TLC self-encrypting drives, configured RAID 1 on SSD1 and SSD2
+  and no RAID on SSD3 and SSD4. NVIDIA's DGX Station page says "4x M.2 Gen 5
+  Slots". The catalog and the map said Gen4 until this pass.
+- **Arithmetic:** a Gen5 x4 link carries 32 GT/s x 4 x 128/130 = 15.75 GB/s.
+- **Estimates:** one drive's sequential read (12 GB/s; Dell names no drive
+  model), the page-fault pace (2.0 GB/s, chosen to reproduce the trace), 95 %
+  efficiency for parallel readers, 16 GB kept by the system. The four-drive
+  stripe is a what-if, not Dell's configuration.
+- **The spec's figures** assumed Gen4 x4 drives at 7.0 GB/s: about 72 s from
+  one drive and 18 s from four. `tests/test_load.py` pins those beside the
+  Gen5 ones; the lesson holds on either.
+
+The default row is the trace, so `/api/inference` and its golden digest do not
+move; the route serves all twelve rows and the panel under the circuit check
+picks one. The trace's own map-step text still says the read is the longest
+stage "off even very fast drives" at level 1: it is left as it was to keep the
+default trace byte-identical, and the panel and the storage catalog entry
+carry the correction. Frontend tests: `cd frontend && npm test`.
 
 ## Photos
 

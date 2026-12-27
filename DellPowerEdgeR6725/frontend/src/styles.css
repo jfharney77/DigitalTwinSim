@@ -694,8 +694,63 @@ select:hover {
 .app.dell .vcell-mine {
   border: 2px solid var(--dell-text);
 }
+/* Where Dell's two tables disagree: the corner takes a second colour. */
+.app.dell .vcell-split {
+  background: linear-gradient(
+    225deg,
+    var(--dell-warning) 0 9px,
+    var(--dell-surface) 9px
+  );
+}
+.verdict-conflict {
+  color: var(--dell-text);
+  margin: 6px 0 8px;
+}
 @media (max-width: 480px) {
   .verdict-grid th[scope="row"] {
     max-width: 120px;
   }
+}
+
+/* --- The nearest air orders, under a refusal (DCI-299) --- */
+.nearest-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.app.dell .nearest-move {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.4;
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+}
+.nearest-what {
+  color: var(--dell-muted);
+}
+.nearest-order {
+  color: var(--dell-text);
+  font-weight: 500;
+}
+.nearest-cost {
+  color: var(--dell-text);
+  font-weight: 400;
+}
+.nearest-ranking {
+  margin: 4px 0;
+}
+.nearest-explain {
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+.nearest-explain summary {
+  cursor: pointer;
+  color: var(--dell-text);
 }

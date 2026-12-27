@@ -11,6 +11,8 @@ import {
 import type { ScenarioInfo } from "./types";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
+import { ChunkingPanel } from "./components/ChunkingPanel";
+import { SharingPanel } from "./components/SharingPanel";
 import { UseCasePage } from "./components/UseCasePage";
 import { BoardView } from "./components/BoardView";
 import { LoopControls } from "./components/LoopControls";
@@ -452,6 +454,8 @@ export function App() {
                 what it is.
               </div>
             </div>
+            {scenario === DEFAULT_SCENARIO && <ChunkingPanel />}
+            {scenario === DEFAULT_SCENARIO && <SharingPanel />}
           </div>
 
           <aside className="controls">

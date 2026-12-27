@@ -54,6 +54,55 @@
       ]
     },
     {
+      "hash": "#phase=peak",
+      "name": "layout-flipped",
+      "svg": true,
+      "text": [
+        "At full speed:",
+        "= 288 in",
+        "5.8 Pa"
+      ],
+      "play": {
+        "click": "button:text-is('Top and bottom flipped')",
+        "watch": ".an-card"
+      }
+    },
+    {
+      "hash": "#scenario=clogged-bottom-filter&phase=half",
+      "name": "clogged-half",
+      "svg": true,
+      "visible": [
+        ".filter-hatch",
+        ".symptoms",
+        ".scenario-chips"
+      ],
+      "text": [
+        "Half of the floor filter's flow is lost",
+        "50% lost",
+        "= 246 in",
+        "4.2 Pa",
+        "What you would notice"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "",
+      "name": "scenario-picker",
+      "svg": true,
+      "text": [
+        "A gaming session",
+        "Clogged bottom filter"
+      ],
+      "play": {
+        "click": "button:text-is('Clogged bottom filter')",
+        "watch": ".poweron-desc"
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -79,6 +128,46 @@
         "Build sheet",
         "What you get"
       ]
+    },
+    {
+      "hash": "#fancurves",
+      "name": "fan-curves",
+      "svg": true,
+      "visible": [
+        ".fan-curves .chart",
+        ".fan-table",
+        "[data-loading='10']"
+      ],
+      "text": [
+        "What the fans can push",
+        "Where the fans and the vents meet",
+        "Clean filter, 274 CFM",
+        "What was assumed"
+      ],
+      "play": {
+        "click": "button:text-is('30%')",
+        "watch": ".fan-table"
+      }
+    },
+    {
+      "hash": "#supply",
+      "name": "supply",
+      "svg": true,
+      "visible": [
+        ".margin-map",
+        ".supply-facts",
+        ".chart-tolerance"
+      ],
+      "text": [
+        "Will the supply trip on a spike",
+        "Trips an hour, by trip point and filter",
+        "2.1 an hour to 27 an hour",
+        "What one spike may reach"
+      ],
+      "play": {
+        "click": "button:text-is('1,500 W 80 PLUS Platinum')",
+        "watch": "[data-fact='trips']"
+      }
     },
     {
       "hash": "#tour",

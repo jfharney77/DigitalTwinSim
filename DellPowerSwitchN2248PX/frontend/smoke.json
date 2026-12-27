@@ -1,0 +1,203 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "outlet",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-charts",
+        ".tw-hero-counter",
+        ".budget-bar",
+        ".budget-card",
+        ".dell-budget-table",
+        ".buys-table",
+        ".devices-table",
+        ".poe-budget",
+        ".line-voltage"
+      ],
+      "text": [
+        "Telemetry",
+        "A closet with a 120 V outlet, and one supply in the switch",
+        "Other runs",
+        "The budget table and what it buys",
+        "What each feed covers",
+        "Devices in the trace (estimates)",
+        "quoted, not re-read",
+        "19x30W or 9x60W ports"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=plug",
+      "name": "phase-plug",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".port-powered",
+        ".port-denied"
+      ],
+      "text": [
+        "32 devices ask for 1,380 W: 10 power, 22 wait"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=high-line",
+      "name": "phase-high-line",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".port-powered"
+      ],
+      "text": [
+        "Moved to 240 V: the same two supplies give 2,160 W, not 1,479 W"
+      ]
+    },
+    {
+      "hash": "#phase=supply-lost",
+      "name": "phase-supply-lost",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".port-shed",
+        ".shed-order"
+      ],
+      "text": [
+        "One supply pulled: 1,274 W left, 27 ports turned off"
+      ]
+    },
+    {
+      "hash": "#scenario=lldp-negotiated",
+      "name": "scenario-lldp",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-panel"
+      ],
+      "text": [
+        "Reserve what each device asks for (LLDP)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=lldp-negotiated&phase=plug",
+      "name": "scenario-lldp-plug",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "32 devices ask for 920 W: 17 power, 15 wait"
+      ]
+    },
+    {
+      "hash": "#scenario=stays-on-120v&phase=fill",
+      "name": "scenario-120v-fill",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".port-shed"
+      ],
+      "text": [
+        "Every port in use on 120 V: 681 W short, 23 ports dark"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".open-questions"
+      ],
+      "text": [
+        "Overview",
+        "Open question: Dell's port counts are one fewer than the round sum",
+        "Open question: the two-supply sharing factor",
+        "To confirm: allocation mode and shed order in OS6",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "visible": [
+        ".dell-budget-table"
+      ],
+      "text": [
+        "Categories",
+        "Dell's PoE budget table",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The wall outlet sets the PoE budget",
+        "One switch in a wiring closet"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/outlet-sets-the-budget",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Moved to 240 V: the same two supplies give 2,160 W, not 1,479 W",
+        "The outlet sets the budget"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/which-ports-go-dark",
+      "name": "tour-shed",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A supply is pulled, and the switch chooses"
+      ]
+    }
+  ]
+}

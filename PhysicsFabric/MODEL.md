@@ -658,3 +658,99 @@ left as it was.
 - The gray link's key, the 4/3 spread and the three-way advice rule are
   modelling choices of this twin. No measured drain is behind them.
 
+
+## 5. Job placement: how much of a job crosses the spine (TI-068)
+
+Before: every gigabit of demand was carried on the leaf uplinks,
+`fair = demand / leaves / spines`. Oversubscription only bites on traffic
+that leaves its leaf, so an all-to-all workload can now name one job:
+`jobEndpoints` and `placement` (`packed`, the default, fills one leaf before
+the next; `spread` deals the endpoints as evenly as the count allows). Both
+are off the wire while unset, and nothing changes without them.
+
+With n of the job's J endpoints on a leaf, each sending at its line rate r to
+the J − 1 others,
+
+    remote share = 1 − (n − 1)/(J − 1) = (J − n)/(J − 1)
+    leaf uplink demand = n · r · (J − n)/(J − 1)
+
+The demand is J · r and the demand slider is ignored. A job larger than the
+fabric is clamped to it. On 4 leaves of 16 at 400 Gb/s with two 800 Gb/s
+uplinks a leaf:
+
+| Job | Packed, busiest leaf | Spread over 4 leaves |
+|---|---|---|
+| 16 endpoints | 0 Gb/s (0%) | 1,280 Gb/s a leaf (80%) |
+| 64 endpoints (the fabric) | 4,876 Gb/s (305%) | the same |
+
+The map's worst-link figure is capped at 200%, as before; the job readout
+gives the uncapped 305%.
+
+**Spreading and the busiest leaf.** The total that crosses the spine is
+(J² − Σn²)/(J − 1) · r, so the even spread is its maximum: spreading never
+lowers it. The busiest leaf is different. A 32-endpoint job packed on two full
+leaves sends 3,303 Gb/s up each; spread 8 to a leaf it sends 2,477.
+
+**Into the engine.** The busiest leaf's demand feeds the link math (under both
+placements leaf 0 is a busiest leaf, and it is where the worst link and the
+gray link are drawn). The mean link uses every leaf's demand. The hash model
+takes n · (J − n) flows per group unless `flowsPerEndpoint` is set, which for
+a job filling the fabric is the all-to-all default. Only crossing traffic is
+dropped, stalled or throttled when the hot link is past 100%, and a gray
+uplink taxes only its leaf's part of it.
+
+**Left out, or simplified.**
+
+- The figures are for uniform all-to-all. Ring and tree collectives have a
+  different remote share.
+- Rail-optimised wiring, which changes which peers count as local, is not
+  modelled.
+- The sender rate (the downlink's line rate) and the job sizes are
+  illustrative.
+- As elsewhere in this engine, the worst link's excess is applied to all the
+  traffic at risk, so an uneven job is throttled a little more than its
+  lighter leaves would be.
+- The latency and flow-completion proxies still describe a path over the
+  spine, also for a job that sits on one leaf.
+
+## 6. ECMP over LAGs: hash polarization (DCI-393)
+
+Opt-in: `lagMembers` > 1 makes every spine link a port-channel of that many
+wires, with `uplinkGbps` the port-channel's rate. `lagHash` is how the leaf
+picks the wire and `spineLagHash` how the spine picks one on the way down,
+both against the hash ECMP picked the spine with. With `lagMembers` = 1, the
+default, every trace is what it was (`tests/test_trace_digests.py`).
+
+If the LAG takes the same hash value modulo m that ECMP took modulo S, the
+member is fixed by the spine modulo d = gcd(S, m), and a leaf can reach only
+S·m/d of its S·m wires. A seed that XORs the hash with a constant relabels the
+members and leaves the power of two in d in place. A second hash function, or
+disjoint bits of one hash, reaches every wire. Section 3's multinomial then
+runs on the wires each group can reach, L uplink groups on the leaf's count
+and L downlink groups on the spine's, against the fair share over all S·m:
+
+| 16 elephants a leaf, 4 spines, 2 wires each, 16 groups | wires reached | fullest wire | at 6,000 Gb/s |
+|---|---|---|---|
+| independent LAG hash | 8 of 8 | 5.997 flows | 70.3% |
+| same hash, or an XOR seed | 4 of 8 | 8.344 flows | 97.8% |
+| leaf the same hash, spine independent | 4 up, 8 down | 7.845 flows | 91.9% |
+| one spine down (3 alive), any hash | 6 of 6 | 6.841 flows | 80.2% |
+| no LAG, four single 400 Gb/s links | 4 of 4 | 8.344 flows | 97.8% |
+
+The proofs, the enumeration of every S and m up to 8, the reference CRCs and
+the seeded Monte Carlo are in `spec_polarization.md`; the exact tables come
+from `tools/fabric_polarization_tables.py`, a second implementation in
+rational arithmetic that `tests/test_polarization.py` compares with this one.
+
+**Estimated and left out.** The flow hash is taken as uniform. Selection is by
+modulo: bucket tables and resilient hashing are not modelled. PFC, the gray
+link and the drain decision treat a port-channel as one link. Each wire is
+given an optic at both ends at the per-port estimate. Adaptive routing is
+taken to place by load on any wire. No vendor's seeding is said to be of one
+kind or the other: the pages read say that seeds exist, not how they enter the
+hash.
+
+**Numbers that moved (DCI-393).** None. The served answers that changed are
+the lists that gained an entry: two config presets (`lag-polarized`,
+`lag-fixed`), one guided scenario (`lag-polarized`) and one Explain entry
+(`polarization`).

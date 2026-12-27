@@ -10,6 +10,10 @@ import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
+import app.drops_panel  # noqa: F401
+import app.thermal  # noqa: F401
+import app.call_panel  # noqa: F401
+import app.labs  # noqa: F401  (lab prose and the Explain entries)
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import (
@@ -32,6 +36,8 @@ def _day() -> SessionResponse:
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+simulate("call-offloaded")
+simulate("call-not-offloaded")
 
 
 def test_levels_are_one_to_five():

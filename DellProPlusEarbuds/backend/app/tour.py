@@ -391,7 +391,7 @@ def build_tour(anatomy: EarbudAnatomy) -> Tour:
                     "never passed Dell's eight, the links never passed "
                     "Dell's two, and the number heard never passed one. "
                     "Times in this tour were made up for the example, and "
-                    "the twin does not model the battery at all."
+                    "this day's steps leave the battery out."
                 ),
                 standard=(
                     "The call ended and the phone's music resumed, by the "
@@ -400,7 +400,7 @@ def build_tour(anatomy: EarbudAnatomy) -> Tour:
                     "heard, five still paired. Over the day the list "
                     "stayed within Dell's eight, the links within Dell's "
                     "two, and no state rendered two hosts. Times are "
-                    "illustrative and no battery is modelled."
+                    "illustrative and the trace models no battery."
                 ),
                 expert=(
                     "Docked: paired 5, connected 0, heard 0. Maxima 8, 2 "

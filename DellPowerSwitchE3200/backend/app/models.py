@@ -118,6 +118,74 @@ class BootState(CamelModel):
     cycle_cost: int = 1
 
 
+class PoeBootState(BootState):
+    """A boot step of the ``poe-plan`` scenario: where the PoE watts go. All
+    None on steps before PoE is delivered."""
+
+    pd_total_w: float | None = None      # reaching the devices
+    cable_total_w: float | None = None   # turned to heat in the cable
+    bundle_core_c: float | None = None   # steady-state core of the stated bundle
+    cable_note: str | None = None
+
+
+class WifiBootState(BootState):
+    """A boot step of the ``wifi-edge`` scenario (DCI-338): what one generic
+    Wi-Fi 7 access point asks of its port once the switch forwards. All None
+    before the forwarding phase. Every figure is a model estimate."""
+
+    ap_goodput_mbps: float | None = None
+    ap_port_gbe: float | None = None
+    ap_port_headroom_pct: float | None = None
+    uplink_k_max: int | None = None
+    uplink_overflow_p: float | None = None
+    wifi_note: str | None = None
+
+
+class ReloadBootState(BootState):
+    """A step of the ``reload`` scenario (TI-058). ``elapsed_seconds`` counts
+    from the reload command."""
+
+    devices_powered: int | None = None
+    devices_up: int | None = None
+    #: How long the longest-waiting device has been dark so far.
+    device_dark_seconds: int | None = None
+
+
+class DeviceGroup(CamelModel):
+    """One kind of powered device on the switch, in the reload scenario."""
+
+    kind: Literal["ap", "camera", "phone", "small"]
+    label: str
+    count: int
+    boot_seconds: int
+    #: Time to PoE restored plus this device's own boot.
+    dark_seconds: int
+
+
+class BootScenario(CamelModel):
+    id: str
+    title: str
+    summary: str
+
+
+class PoeBootResponse(CamelModel):
+    trace: list[PoeBootState]
+    viz: Viz | None = None
+
+
+class WifiBootResponse(CamelModel):
+    trace: list[WifiBootState]
+    viz: Viz | None = None
+
+
+class ReloadBootResponse(CamelModel):
+    trace: list[ReloadBootState]
+    viz: Viz | None = None
+    devices: list[DeviceGroup]
+    assumption: str
+    planner: str
+
+
 class BootResponse(CamelModel):
     trace: list[BootState]
     # Optional drawing declarations (twinkit.viz): which trace fields the

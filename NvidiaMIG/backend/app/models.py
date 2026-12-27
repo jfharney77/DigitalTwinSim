@@ -55,6 +55,11 @@ SlicePhase = Literal[
     "uncontained",  # an uncontained memory error is logged in instance 2
     "reset",        # the neighbours are drained and the whole GPU is reset
     "restored",     # four tenants serving again
+    # The shared-power-cap scenario only (``app/scenarios.py``):
+    "full",         # all four instances busy at their sizes, at the cap
+    "capped",       # instance 2's kernel gets heavier: every clock drops
+    "moved",        # remedy: the operator moves the hot job to another GPU
+    "derated",      # remedy: a lower guaranteed rate, planned under the cap
 ]
 
 #: What one GPU instance is doing. Each has its own value on every step.
@@ -170,6 +175,31 @@ class SliceState(CamelModel):
     cycle_cost: int = 1
 
 
+class PowerState(SliceState):
+    """A step of the shared-power-cap scenario: a ``SliceState`` plus what the
+    power cap did to it. A separate class so the other traces' payloads carry
+    exactly the fields they always did. Work figures may be fractional here
+    (87.5 units is seven eighths of one SM slice)."""
+
+    demand_units: list[int | float] = Field(min_length=4, max_length=4)
+    delivered_units: list[int | float] = Field(min_length=4, max_length=4)
+    delivered_total: int | float
+    cf_delivered_units: list[int | float] = Field(min_length=4, max_length=4)
+    cf_delivered_total: int | float
+    # Each tenant's watts per unit of work, relative to the default kernel.
+    intensities: list[float] = Field(min_length=4, max_length=4)
+    # The share of full clock the GPU runs at: 1 unless the cap binds.
+    clock_factor: float = Field(gt=0, le=1)
+    # What the work would draw above idle at full clock, and the room there is.
+    dynamic_watts_demanded: float = Field(ge=0)
+    dynamic_watts_available: int = Field(ge=0)
+    power_cap_watts: int = Field(ge=0)
+    # Work each instance would have delivered at full clock and did not.
+    lost_units: list[int | float] = Field(min_length=4, max_length=4)
+    # The channel a neighbour was reached through, if any.
+    disturbed_by: Literal["power", "reset"] | None = None
+
+
 class ScenarioInfo(CamelModel):
     """One trace this twin can play: the happy path or a failure."""
 
@@ -194,6 +224,10 @@ class SliceResponse(CamelModel):
     # the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+
+
+class PowerResponse(SliceResponse):
+    trace: list[PowerState]
 
 
 # --- the lab inputs (future_enhancements/27) ---------------------------------

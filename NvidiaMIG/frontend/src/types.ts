@@ -73,7 +73,12 @@ export type SlicePhase =
   | "serving"
   | "uncontained"
   | "reset"
-  | "restored";
+  | "restored"
+  // the shared-power-cap scenario
+  | "full"
+  | "capped"
+  | "moved"
+  | "derated";
 
 // What one GPU instance is doing; each has its own value on every step.
 export type InstancePhase =
@@ -116,6 +121,14 @@ export interface SliceState {
   gpuWatts: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Only on the shared-power-cap scenario's steps (backend PowerState).
+  intensities?: number[];
+  clockFactor?: number;
+  dynamicWattsDemanded?: number;
+  dynamicWattsAvailable?: number;
+  powerCapWatts?: number;
+  lostUnits?: number[];
+  disturbedBy?: "power" | "reset" | null;
 }
 
 export interface SliceResponse {

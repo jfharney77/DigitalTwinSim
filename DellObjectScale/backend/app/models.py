@@ -195,6 +195,45 @@ class ReadTailResponse(CamelModel):
     note: str
 
 
+class ReclaimThreshold(CamelModel):
+    value: float
+    label: str
+    merge_at_dead: int
+
+
+class ReclaimRow(CamelModel):
+    fraction: float
+    pattern: str
+    threshold: float
+    merge_at_dead: int
+    empty_share: float
+    eligible_share: float
+    empty_chunks: int
+    merged_chunks: int
+    deleted_raw_tb: float
+    raw_freed_tb: float
+    stuck_raw_tb: float
+    raw_held_tb: float
+    copied_tb: float
+    copy_hours: float
+    typical_dead: int
+
+
+class ReclaimResponse(CamelModel):
+    """``GET /api/reclaim`` (TI-130): what each modelled deletion gives back."""
+
+    objects_per_chunk: int
+    chunks: int
+    raw_tb: float
+    nodes: int
+    mb_s_per_node: int
+    rate_note: str
+    default_threshold: float
+    thresholds: list[ReclaimThreshold]
+    rows: list[ReclaimRow]
+    note: str
+
+
 class ObjectState(CamelModel):
     """One step of the trace; pure data the renderer consumes."""
 

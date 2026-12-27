@@ -35,3 +35,27 @@ Ports are offset from the GPU app (8000/5173) so both can run at once.
   database server, each with a resolvable build sheet.
 
 See `initial_spec.md` for architecture, data models, and invariants.
+
+## Restart paths
+
+The power-on page plays three traces (`?scenario=`, `#scenario=<id>`, listed
+by `GET /api/scenarios`): `cold-boot` (the default, unchanged), `warm-reboot`
+and `reboot-after-dimm-swap`. `GET /api/reboots` returns seconds out of
+service and the share spent in each stage, computed from the trace stamps,
+for the comparison bars and the "hosts one at a time" line.
+
+Invariants (`backend/tests/test_reboots.py`): the warm trace has no `standby`
+or `bmc` phase, keeps iDRAC lit on every step and never trains memory; the
+DIMM-swap trace trains memory and is no shorter than the cold boot; stage
+totals add to the last stamp.
+
+- **Sourced** (Dell R760 Installation and Service Manual, Memory Settings):
+  Fast reuses saved training while the memory configuration is unchanged; a
+  configuration change enables Retrain at Next boot for one full pass.
+  **Sourced** (Dell article 000053203, written about DDR4 Xeon servers):
+  logged memory errors schedule retraining and force a cold reboot.
+- **Assumed, not confirmed:** that a firmware update can bring retraining
+  back; that fans stay under iDRAC control on a warm reset; that drives stay
+  spinning. The iDRAC user guide was not read.
+- **Illustrative:** every second and watt. Hands-on time for the DIMM swap is
+  not on the clock.

@@ -1,0 +1,6 @@
+{
+  "params": {
+    "cooler": ["125", "65"],
+    "rail": ["one-rail", "two-rail"]
+  }
+}

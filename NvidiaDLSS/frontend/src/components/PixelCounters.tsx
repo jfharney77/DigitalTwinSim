@@ -16,6 +16,10 @@ const PHASE_LABEL: Record<PixelPhase, string> = {
   heavier: "heavier, panel still full",
   ceiling: "last multiplier, panel short",
   starved: "panel far short",
+  "share-0": "nothing fixed (illustrative)",
+  "share-20": "20% fixed (illustrative)",
+  "share-40": "40% fixed (illustrative)",
+  "share-60": "60% fixed (illustrative)",
 };
 
 function n(v: number): string {
@@ -123,7 +127,7 @@ export function PixelCounters({
         </div>
         <div className="stat">
           <span>same renderer, every pixel rendered</span>
-          <span>{state ? `${state.cfNativeFps} frames a second` : "—"}</span>
+          <span>{state ? `${Number(state.cfNativeFps.toFixed(3))} frames a second` : "—"}</span>
         </div>
         <div className="stat">
           <span>multiple of that: frames / pixels</span>

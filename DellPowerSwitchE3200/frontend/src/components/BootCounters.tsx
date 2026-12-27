@@ -37,6 +37,38 @@ export function BootCounters({
         <span>total draw (incl. PoE)</span>
         <span>{state ? `${state.powerWatts} W` : "0 W"}</span>
       </div>
+      {state?.pdTotalW != null && state.cableTotalW != null && (
+        <>
+          <div className="stat">
+            <span>PoE at the devices</span>
+            <span>{Math.round(state.pdTotalW)} W</span>
+          </div>
+          <div className="stat">
+            <span>PoE lost in cable</span>
+            <span>{Math.round(state.cableTotalW)} W</span>
+          </div>
+          <div className="stat">
+            <span>bundle core (estimate)</span>
+            <span>{state.bundleCoreC?.toFixed(1)} C</span>
+          </div>
+        </>
+      )}
+      {state?.devicesUp != null && (
+        <>
+          <div className="stat">
+            <span>devices powered</span>
+            <span>{state.devicesPowered}</span>
+          </div>
+          <div className="stat">
+            <span>devices working</span>
+            <span>{state.devicesUp}</span>
+          </div>
+          <div className="stat">
+            <span>longest dark so far</span>
+            <span>{state.deviceDarkSeconds} s</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>fan speed</span>
         <span>{state ? `${state.fanPercent}%` : "0%"}</span>
@@ -46,7 +78,7 @@ export function BootCounters({
         <span>{state ? `${state.dataRateGbps} Gbps` : "0 Gbps"}</span>
       </div>
       <div className="stat">
-        <span>elapsed (typical)</span>
+        <span>{state?.devicesUp != null ? "since the reload" : "elapsed (typical)"}</span>
         <span>{state ? `t+${state.elapsedSeconds}s` : "t+0s"}</span>
       </div>
       <div className="mini" style={{ marginTop: 8 }}>

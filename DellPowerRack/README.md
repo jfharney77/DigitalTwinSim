@@ -107,6 +107,49 @@ on site.
 - Dell's IRC support documentation is linked but was not read.
 - No Dell press release or `dell.com/PowerRack` product page was opened.
 
+## The factory queue (DCI-215)
+
+`GET` and `POST /api/factory` (`backend/app/factory.py`, pure; panel
+`frontend/src/components/FactoryPanel.tsx` under the delivery trace). The
+trace, its ledger and its golden digest are unchanged. Stage times are read
+from the engine: integration 40 h, test 72 h, transit 168 h, site 6.5 h.
+
+One integration bay feeds the test bays, so a line needs 1.8 test bays per
+integration bay, and one test bay takes at most 2.33 racks a week. With random
+orders and no retests, one test bay makes a rack wait 27 h at 1 order a week,
+65 h at 1.5, 216 h at 2 and 594 h at 2.2 (of which 18 h at 2 a week is in
+front of integration: in a two-station line with fixed times the two waits add
+to the slower station's alone). A 10% retest rate makes the 216 h into 327 h
+and 20% into 563 h; over 90% of the rise is extra load, not extra variability.
+
+**A second test bay removes the test queue altogether**: racks leave
+integration at least 40 h apart and two bays free one every 36 h. The wait is
+then the integration bay's, 18 h at 2 a week and 400 h at 4 a week. The
+textbook two-server figure for the test alone (8 h and 100 h) assumes racks
+reach it at random; the panel shows it in its own column. Scheduled orders
+with no retests never wait below capacity.
+
+Dell's blog (opened 2026-12-12) gives no factory capacity, test duration or
+lead time, so all of these remain illustrative.
+
+## A link loose in transit (TI-081)
+
+`GET /api/delivery?scenario=loose-in-transit` (`backend/app/scenarios.py`,
+pure; `#scenario=loose-in-transit` in the UI, `GET /api/scenarios` lists the
+two ids, an unknown one is a 404). The default trace follows the engine as
+far as `uplinks`; then `verify-fails` (compute tray 3's data link is down and
+the compute rack is held), `two-online` (networking and storage live at 6.5 h),
+`reseat`, `reverify`, `online`. Counts come from `engine.connection_ledger`
+with its `remade` argument: 70 made at the factory, 9 pieces of work on site,
+78 connections, and in-rack work on site reads 1 from `reseat` on. The held
+rack is live at 9 h; a what-if with no factory record, testing all 20 of its
+links with the bad one last, reaches 14 h.
+
+No failure rate is known and none is implied. Dell has published no on-site
+acceptance procedure (a web search on 2026-12-12 found none), so the record
+comparison is the twin's reading. The 1 h reseat, the 1.5 h recheck and the
+0.25 h per tested link are estimates.
+
 ## Invariants (backend/tests)
 
 Trace (`test_engine.py`), phase order
@@ -160,7 +203,8 @@ Vite proxies `/api` to `http://localhost:8080`. Endpoints: `GET /api/delivery`
 (the trace), `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
 `/api/levels`, `/api/health`; all prose endpoints take `?level=1..5`.
 
-Pages: delivery trace (landing; `#phase=<name>`, `#step=N`), `#anatomy`,
+Pages: delivery trace (landing; `#phase=<name>`, `#step=N`,
+`#scenario=loose-in-transit`, combined with `&phase=`), `#anatomy`,
 `#components`, `#usecases`, `#tour` and `#tour/<stepId>`.
 
 ```

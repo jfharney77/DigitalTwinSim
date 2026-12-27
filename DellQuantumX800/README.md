@@ -93,6 +93,89 @@ the leaf's own buffers fill and it grants the spines no credit. The rack's
 link still runs at the peak, spending each credit as it returns, so it is not
 drawn as waiting.
 
+## When SHARP pays, and who gets a tree (DCI-358)
+
+`backend/app/collective.py` (pure) costs one all-reduce three ways: a ring,
+recursive halving-doubling, and SHARP's streaming aggregation in the switches.
+`GET /api/collective` serves it and the When SHARP pays page (`#collective`)
+draws it. For large messages SHARP is about 2 times faster than the best the
+endpoints can do (the limit is 2.03); on 64 KiB messages it is 12 times
+faster at 512 endpoints and 16 times at 4,096. The page also gives the
+switches' aggregation trees to jobs by trying every choice, beside two greedy
+rules that each lose in one example (by 47.6% and 55.9%).
+
+The fabric trace is not changed. Its typed 1,600 and 2,900 Gb/s are read
+against the model: the ratio fits only 3 to 9 endpoints, and the rates need
+about four ports in parallel, so the page reads them as a sum over a node's
+ports.
+
+Sourced (NVIDIA, read 2026-12-18): 144 ports of 800 Gb/s; the largest
+streaming message, 1,073,741,792 bytes; the 16,384-byte default threshold; one
+streaming flow per HCA rail. Estimates: every latency, the 95% payload share,
+the GPU's 3 TB/s add, the four ports per node. Not published: trees per
+switch for the Q3400, so the capacities are teaching values.
+
+`tools/collective_tables.py` is a second implementation that shares no code
+with the backend and adds a discrete-event simulation;
+`tests/test_collective.py` compares the two. The model, its assumptions, what
+would falsify it and where the catalog spec's numbers did not hold are in
+[`spec_collective.md`](spec_collective.md).
+
+## Credits from cable length (DCI-250)
+
+`backend/app/creditloop.py` (pure) works out how much credit a busy link keeps
+on loan: rate × round trip, where the round trip is 2 × length × 4.9 ns/m plus
+200 ns. `GET /api/creditloop` serves it for 1 m to 2 km, the Cable length page
+(`#cable`) shows it, and the tour has a beat on it (`credits-cross-the-cable`).
+The ledger's `creditFill` now comes from the same sum and the `linkClasses`
+lengths on the anatomy, in place of a typed "half at full load". Spine meters
+keep about the values they had and rack meters read fuller. No verdict changed:
+nothing is sent without a credit, and only the burst makes senders wait.
+
+Invariants (`tests/test_creditloop.py`): the seven-row table; the ceiling is
+the line rate exactly while the buffer covers the round trip (to just under
+80 m here); held share rises with length; a spine link holds more than a rack
+link at equal load; every non-empty meter equals the formula.
+
+- **Published**: the 800 Gb/s port rate. **Physics, approximate**: 4.9 ns/m.
+- **Estimates**: the 200 ns of processing, the 96 KiB buffer (chosen so a 30 m
+  link holds about half), and the lengths, 30 m spine to leaf and 3 m leaf to
+  rack. A web search on 2026-12-15 found no NVIDIA figure for Q3400 buffer size,
+  port latency or maximum reach; the manual itself was not opened.
+- **Left out**: virtual lanes, the 64-byte credit unit and packet size.
+
+## When the subnet manager dies
+
+`GET /api/fabric?scenario=manager-lost` (and `manager-lost-no-standby`), ids
+from `GET /api/scenarios`; `#scenario=<id>` on the fabric page, `&step=N` to
+link a step. `backend/app/scenarios.py` is pure like the engine. The healthy
+trace is unchanged; the map gained an idle standby manager block.
+
+The order: the manager dies and no traffic counter moves; a spine link fails
+(3 of 12 rack flows wait); the switches steer around it without a manager
+(0 stranded, but one spine into rack 2 saturates); a rack-3 port resets and
+cannot be activated (6 of 12 stranded); then the standby takes over, sweeps and
+repairs the tables, or, with no standby, the job stays hung.
+
+Two departures from the obvious story. A single dead link does not strand
+traffic until a manager returns, because NVIDIA's switches can repair it
+themselves; what waits for a manager is the returned port and the tables. And a
+standby notices within about 40 seconds (UFM's polling defaults), so both
+faults land inside that window.
+
+- **Read**: UFM's subnet manager defaults (10 s poll, 4 failures) and the UFM
+  appliance HA page. The SHIELD / fast link fault recovery behaviour is from
+  search excerpts of NVIDIA's bring-up procedure; the page did not open.
+- **Assumed**: that fast link fault recovery is enabled on this fabric (UFM's
+  default leaves it to the routing engine) and applies to Quantum-X800 as to
+  earlier generations; that a port which comes back waits for the manager to
+  activate it (the InfiniBand port-state model this trace already states).
+- **Illustrative**: every time and rate, and the twelve flows.
+- **Not established**: that Dell delivers this platform with a UFM appliance
+  standby pair; how long a UFM HA cluster failover takes; sweep time.
+- The twin shows the fabric, not the collective library, which would likely
+  time out and abort.
+
 ## Sourced, illustrative, unpublished
 
 - **Sourced**: the product facts the twin already cited before the ledger
@@ -107,8 +190,8 @@ drawn as waiting.
   in `engine.py` from the topology and each step's totals: a spine link's
   load is the step's `fabricTbps` times 16/9 percent per Tb/s (so the
   `collective` step's 36 Tb/s puts every spine link at its 64% peak), a
-  rack's link carries `peakLinkPercent`, free credits fall linearly to half a
-  buffer at full load, and under the burst the two held spine links share
+  rack's link carries `peakLinkPercent`, free credits fall
+  linearly with load and with cable length (see DCI-250 above), and under the burst the two held spine links share
   what the hot link drains while the rest share the remaining traffic. Which
   rack receives the incast (the third) is a choice, not a fact. The legend
   under the map says the per-link loads and credit levels are illustrative.

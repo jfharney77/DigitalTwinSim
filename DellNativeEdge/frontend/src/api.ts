@@ -2,11 +2,15 @@ import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
+  Availability,
+  AvailabilityRequest,
   CatalogCategory,
   OnboardResponse,
   ScenarioInfo,
   PlatformMap,
   UseCase,
+  WanProvision,
+  WanRequest,
 } from "./types";
 
 const BASE = "/api";
@@ -61,5 +65,30 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// Site and fleet availability. A POST, so the hosted build answers any slider
+// position with the same code; the default body is prebaked (static.json).
+export async function fetchAvailability(
+  req: AvailabilityRequest,
+): Promise<Availability> {
+  const r = await apiFetch(`${BASE}/availability`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!r.ok) throw new Error(`availability ${r.status}`);
+  return r.json();
+}
+
+// Provisioning over a slow or failing WAN. A POST for the same reason.
+export async function fetchWan(req: WanRequest): Promise<WanProvision> {
+  const r = await apiFetch(`${BASE}/wan`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!r.ok) throw new Error(`wan ${r.status}`);
   return r.json();
 }

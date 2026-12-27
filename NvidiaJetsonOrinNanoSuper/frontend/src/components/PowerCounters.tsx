@@ -14,6 +14,10 @@ const PHASE_LABEL: Record<ModePhase, string> = {
   attempt: "load refused, 15 W mode",
   retry: "load refused, 25 W mode",
   fallback: "a model that fits, 25 W mode",
+  "fan-stop": "25 W mode, the fan has stopped",
+  climb: "25 W mode, heating with no fan",
+  trip: "25 W mode, throttled at the trip point",
+  retreat: "15 W mode, no fan",
 };
 
 function w(watts: number): string {
@@ -31,6 +35,7 @@ export function PowerCounters({
   trace,
   stepCount,
   failing = false,
+  memoryRows = failing,
   note = "",
 }: {
   state: ModeState | null;
@@ -40,6 +45,8 @@ export function PowerCounters({
   stepCount: number;
   // True on the failure scenario: the memory ledger's request rows lead.
   failing?: boolean;
+  // The memory-ledger rows belong to the model-does-not-fit scenario.
+  memoryRows?: boolean;
   // The scenario's leveled note (backend/app/scenarios.py).
   note?: string;
 }) {
@@ -55,7 +62,7 @@ export function PowerCounters({
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
       </div>
-      {failing && (
+      {memoryRows && (
         <>
           <div className="stat">
             <span>model</span>
@@ -141,7 +148,7 @@ export function PowerCounters({
       </div>
       <div className="stat">
         <span>junction temperature · throttled</span>
-        <span>
+        <span className={state && state.throttled ? "stat-bad" : ""}>
           {state
             ? `${state.junctionTempC.toFixed(1)} °C · ${state.throttled ? "yes" : "no"}`
             : "—"}

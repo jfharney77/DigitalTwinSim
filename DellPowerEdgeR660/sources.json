@@ -1,0 +1,29 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/r660_ism_pub/images/GUID-8E17D007-7F79-48EB-9BD6-C14FD1EDC983-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Which parts the machine has, their order from front to rear, and Dell's number for each"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r660/r660_ism_pub/inside-the-system?guid=guid-3f3f3a56-352d-47e8-b9ea-08467e6f73ba&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Dell's names for the numbered parts of the figure"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -670,3 +670,83 @@ select:hover {
 .credit-legend {
   margin: 8px 0 0;
 }
+
+/* --- Healthy trace or a failure scenario (TI-064) --- */
+.scenario-bar {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 16px 32px 0;
+}
+
+.scenario-bar p {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+}
+
+/* --- Cable length and credits (DCI-250) --- */
+.cable-slider {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.cable-slider input {
+  width: 100%;
+}
+.cable-bars {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  margin: 20px 0 8px;
+}
+.cable-bars text {
+  font-size: 13px;
+  fill: currentColor;
+}
+.cable-buffer {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.cable-need {
+  fill: var(--accent);
+}
+.cable-need-short {
+  fill: var(--dell-error);
+}
+
+/* --- When SHARP pays (DCI-358) --- */
+.coll-bars,
+.coll-slots {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  margin: 20px 0 8px;
+}
+.coll-bars text,
+.coll-slots text {
+  font-size: 13px;
+  fill: currentColor;
+}
+.coll-slots text.coll-dim {
+  font-size: 12px;
+  fill: var(--dell-muted);
+}
+.coll-bar {
+  fill: var(--accent);
+}
+.coll-two {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.coll-slot {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.coll-slot-picked {
+  fill: var(--accent);
+  stroke: var(--accent);
+}

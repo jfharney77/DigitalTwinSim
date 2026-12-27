@@ -65,8 +65,8 @@ green.
   `#tour/<stepId>`; `#phase=<name>` and `#step=N` deep links.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
-frontend/  src/{api,types,level}.ts, App.tsx, components/{TrustView,AnatomyPage,CatalogPage,UseCasePage,VerifyControls,VerifyCounters,LevelControl}.tsx
+backend/   app/{models,anatomy,engine,challenge,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level}.ts, App.tsx, components/{TrustView,ChallengePanel,AnatomyPage,CatalogPage,UseCasePage,VerifyControls,VerifyCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -185,6 +185,71 @@ check finds the laptop offline (new phase `offline`, code 13, no verdict, the
 stale pass stands), and the next check a day later fails the image. The
 alteration goes unseen 41.6 hours instead of 17.6. The default trace's answer
 is unchanged: the response's `scenario` key is omitted when unset.
+
+## The hash, drawn (DCI-336)
+
+On the verification page the map draws the hash it talks about. The BIOS
+image shows its five blocks as strips, one tick per byte, altered bytes in
+the warning colour. The agent holds the measured SHA-512 digest and Dell's
+store the reference, each as 128 cells (8 rows of 16, shaded by the hex
+value); cells that differ are outlined, and a dashed line joins the two at
+`compare` and `mismatch`. The line under the map states the counts. The tour
+keeps the bare map.
+
+| Image | Bytes changed | Hex characters differing (of 128) | Bits differing (of 512) |
+|---|---|---|---|
+| released | 0 | 0 | 0 |
+| altered (implant and reporter patch) | 54 (9.9%) | 122 | 260 (50.8%) |
+| one byte of `dxe-core` inverted | 1 | 118 | 254 |
+| reporter patch only | 6 | 125 | 270 |
+
+These are exact for the twin's illustrative 544 bytes, recomputed with
+`hashlib` in `backend/tests/test_evidence.py`; a fair hash expects 120
+characters and 256 bits. At `tamper` and `selfreport` the measured digest
+still matches: it is the last one taken, before the change.
+
+`GET /api/evidence` (`?scenario=offline-laptop`, 404 for an unknown id)
+serves one row per trace step from `backend/app/evidence.py` (pure), which
+derives each row from the step's own fields. The trace is unchanged and still
+carries only the 12-character digests. Layout and wording are in
+`frontend/src/digestGlyphs.ts` (`npm test`).
+
+## What the twin cannot confirm (TI-089)
+
+`off_host_check` compares strings, so any sender of the right value passes.
+The measurement is taken on the host, so deciding off the host does not by
+itself show that the number judged was just read from the chip.
+`backend/app/challenge.py` compares three generic designs against an assumed
+attacker with administrator rights who has altered the 54 bytes and can answer
+in the agent's place. `GET /api/challenge` (`?challenge=none|nonce|rooted`,
+404 otherwise) serves it; the panel under the map (`#challenge`) shows it and
+can ring the assumed reach on the map.
+
+| Design | Replayed saved value | Retained clean image | False passes |
+|---|---|---|---|
+| No challenge | pass | (sends the same value) | 1 |
+| Fresh nonce | fail | pass | 1 |
+| Measured and signed below the OS | fail | fail | 0 |
+
+This is a threat model. No exploit is known or claimed, and no row is claimed
+to be how SafeBIOS works. There is **no `lying-agent` trace scenario**: Dell
+documents some protection around the result, so the idea is kept as a design
+comparison and the two traces are unchanged.
+
+What was read on 2026-12-12:
+
+- Read: Dell's support article 000130811 lists return code 2, "The
+  verification result is tampered." It does not say what is checked.
+- Search excerpt only (page returned 404): the v5.5 administrator guide gives
+  the BIOS Verification command line `-noncestring` and `-noncefile` options.
+  How the nonce is used is not stated.
+  `https://www.dell.com/support/manuals/en-us/trusted-device/trusted_device/run-the-bios-verification-agent?guid=guid-f748e448-123c-4812-b1a7-9a9366ed0225&lang=en-us`
+- Read (locally extracted text): the April 2024 BIOS security white paper,
+  `https://media.bitpipe.com/io_33x/io_331787/item_2920129/dell-trusted-device-below-the-os-whitepaper.pdf`,
+  describes an OS-resident application and off-host references; no mention of a
+  nonce or replay was found in it.
+- Not found: whether the measurement is bound to the nonce, what signs it, and
+  whether the agent is protected against an administrator.
 
 ## Sourced, illustrative, unpublished
 

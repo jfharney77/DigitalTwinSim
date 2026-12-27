@@ -52,16 +52,25 @@ export function ClickCounters({
   stepIndex,
   viz,
   modes,
+  chosen,
+  onChoose,
 }: {
   state: ClickState | null;
   trace: ClickState[];
   stepIndex: number;
   viz?: Viz | null;
   modes: ModeRow[];
+  // The setting the clock strip under the map is drawing, and how to change it.
+  chosen: string | null;
+  onChoose: (id: string) => void;
 }) {
   // The ledger's lines are the trace's own stages: everything between the
   // idle step and the Frame Warp epilogue.
   const lines = trace.filter((s) => s.phase !== "idle" && s.phase !== "warp");
+  // Under a display ceiling Reflex lowers the frame rate, so the usual notes
+  // ("the frame rate is the same") would be wrong.
+  const ceiling = modes.some((m) => m.bottleneck === "display-bound");
+
   return (
     <>
       <div className="an-panel">
@@ -118,7 +127,10 @@ export function ClickCounters({
         <div className="mini" style={{ marginTop: 8 }}>
           Time in the render queue stays at zero with Reflex on. The second
           figure is the same frame loop run with Reflex off, not an authored
-          number. The frame rate is the same in both. The click's age is
+          number. {ceiling
+            ? "Here Reflex's cap makes the frame rate lower than with it off."
+            : "The frame rate is the same in both."}{" "}
+          The click's age is
           read off one clock. It is not the stage times added together:
           NVIDIA says the stages overlap. Every stage time and overlap amount
           is illustrative.
@@ -174,7 +186,10 @@ export function ClickCounters({
             Adding the stage times gives more, because some stages start
             before the one in front has finished. That stages overlap is
             NVIDIA's statement; how much they overlap here is the twin's
-            illustrative figure. The two columns agree until the hand-off.
+            illustrative figure.{" "}
+            {ceiling
+              ? "The columns part at the wait to be sampled, where the capped frame is a little longer."
+              : "The two columns agree until the hand-off."}
           </div>
         </div>
       )}
@@ -191,9 +206,21 @@ export function ClickCounters({
             </thead>
             <tbody>
               {modes.map((m) => (
-                <tr key={m.id} title={m.basis}>
+                <tr
+                  key={m.id}
+                  title={m.basis}
+                  className={m.id === chosen ? "mode-chosen" : undefined}
+                  onClick={() => onChoose(m.id)}
+                >
                   <td>
-                    {m.label}
+                    <button
+                      type="button"
+                      className="mode-pick"
+                      // The click bubbles to the row, which selects it.
+                      aria-pressed={m.id === chosen}
+                    >
+                      {m.label}
+                    </button>
                     <span className="contract-terms">
                       CPU {ms(m.cpuMs)}, GPU {ms(m.gpuMs)} · {num(m.framesPerSecond)} fps
                     </span>
@@ -217,7 +244,8 @@ export function ClickCounters({
             setting removes the queue wait and leaves the back pressure.
             With the CPU as the bottleneck no queue forms, so Reflex has
             nothing to remove; NVIDIA says the mode is most effective when
-            the PC is GPU bottlenecked.
+            the PC is GPU bottlenecked. Choose a row to draw it on the clock
+            under the map.
           </div>
         </div>
       )}

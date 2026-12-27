@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
+import { useDockModel } from "../dock";
+import { DockPicker } from "./DockPicker";
 import { DockView } from "./DockView";
 import type { Photo, DockAnatomy, RegionKind } from "../types";
-import { kindSwatches } from "@twinsim/twin-ui";
+import { kindSwatches, PhotoComparison } from "@twinsim/twin-ui";
 import { Legend } from "@twinsim/twin-ui";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
@@ -35,6 +37,12 @@ export const KIND_LABEL: Record<RegionKind, string> = {
   cooling: "fan",
 };
 
+// The WD25's "router" block is its multi-stream hub.
+export function kindLabel(kind: string, model: string): string {
+  if (model === "wd25" && kind === "router") return "MST hub";
+  return (KIND_LABEL as Record<string, string>)[kind] ?? kind;
+}
+
 // Swatches for the legend: the shared palette, by kind family, as in DockView.
 export const KIND_SWATCH = kindSwatches<RegionKind>([
   "host",
@@ -62,6 +70,7 @@ export function AnatomyPage() {
   );
   const [error, setError] = useState<string | null>(null);
   const level = useLevel();
+  const model = useDockModel();
 
   const onHover = useCallback((id: string | null, x: number, y: number) => {
     setHover(id ? { id, x, y } : null);
@@ -71,7 +80,7 @@ export function AnatomyPage() {
     fetchAnatomy()
       .then(setAnatomy)
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, model]);
 
   useEffect(() => {
     window.location.hash = regionId ? `anatomy/${regionId}` : "anatomy";
@@ -85,6 +94,7 @@ export function AnatomyPage() {
     <>
       {anatomy && (
         <div className="an-hero">
+          <DockPicker />
           <h2>{anatomy.name}</h2>
           <p>
             {anatomy.vendor} · {anatomy.formFactor} · {anatomy.generation} ·{" "}
@@ -124,9 +134,9 @@ export function AnatomyPage() {
             }}
           >
             <div className="an-tooltip-label">
-              {hovered.label || KIND_LABEL[hovered.kind]}
+              {hovered.label || kindLabel(hovered.kind, model)}
             </div>
-            <div className="mini">{KIND_LABEL[hovered.kind]}</div>
+            <div className="mini">{kindLabel(hovered.kind, model)}</div>
             {hovered.photo && <PhotoCard photo={hovered.photo} small />}
           </div>
         )}
@@ -134,9 +144,9 @@ export function AnatomyPage() {
 
       <aside className="controls">
         <section className="an-panel">
-          <h2>{region ? region.label || KIND_LABEL[region.kind] : "Overview"}</h2>
+          <h2>{region ? region.label || kindLabel(region.kind, model) : "Overview"}</h2>
           {region && (
-            <div className="mini an-kind">{KIND_LABEL[region.kind]}</div>
+            <div className="mini an-kind">{kindLabel(region.kind, model)}</div>
           )}
           <p className="an-desc">
             {region ? region.description : anatomy?.overview}
@@ -161,10 +171,17 @@ export function AnatomyPage() {
           <section className="an-panel">
             <Legend
               regions={anatomy?.regions ?? []}
-              kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+              kindLabel={(k) => kindLabel(k, model)}
             />
           </section>
         )}
+
+        {anatomy && (
+
+          <PhotoComparison regions={anatomy.regions} onSelect={setRegionId} />
+
+        )}
+
 
         {anatomy && anatomy.sources.length > 0 && (
           <section className="an-panel">

@@ -1,0 +1,133 @@
+{
+ "name": "NVIDIA DRIVE Hyperion \u00b7 two computers, one vehicle",
+ "width": 100.0,
+ "height": 50.0,
+ "regions": [
+  {
+   "id": "cameras",
+   "kind": "camera",
+   "label": "14 cameras",
+   "x": 2.0,
+   "y": 4.0,
+   "w": 5.0,
+   "h": 42.0
+  },
+  {
+   "id": "radars",
+   "kind": "radar",
+   "label": "9 radars",
+   "x": 8.0,
+   "y": 4.0,
+   "w": 5.0,
+   "h": 42.0
+  },
+  {
+   "id": "lidar",
+   "kind": "lidar",
+   "label": "1 lidar",
+   "x": 14.0,
+   "y": 4.0,
+   "w": 4.0,
+   "h": 42.0
+  },
+  {
+   "id": "ultrasonics",
+   "kind": "ultrasonic",
+   "label": "12 ultrasonics",
+   "x": 19.0,
+   "y": 4.0,
+   "w": 5.0,
+   "h": 42.0
+  },
+  {
+   "id": "feed-a",
+   "kind": "feed",
+   "label": "Power feed A",
+   "x": 27.0,
+   "y": 4.0,
+   "w": 8.0,
+   "h": 18.0
+  },
+  {
+   "id": "thor-a",
+   "kind": "compute",
+   "label": "DRIVE AGX Thor \u00b7 A",
+   "x": 37.0,
+   "y": 4.0,
+   "w": 22.0,
+   "h": 18.0
+  },
+  {
+   "id": "os-a",
+   "kind": "software",
+   "label": "DriveOS + stack \u00b7 A",
+   "x": 61.0,
+   "y": 4.0,
+   "w": 13.0,
+   "h": 18.0
+  },
+  {
+   "id": "link-a",
+   "kind": "link",
+   "label": "Command path A",
+   "x": 76.0,
+   "y": 4.0,
+   "w": 9.0,
+   "h": 18.0
+  },
+  {
+   "id": "feed-b",
+   "kind": "feed",
+   "label": "Power feed B",
+   "x": 27.0,
+   "y": 28.0,
+   "w": 8.0,
+   "h": 18.0
+  },
+  {
+   "id": "thor-b",
+   "kind": "compute",
+   "label": "DRIVE AGX Thor \u00b7 B",
+   "x": 37.0,
+   "y": 28.0,
+   "w": 22.0,
+   "h": 18.0
+  },
+  {
+   "id": "os-b",
+   "kind": "software",
+   "label": "DriveOS + stack \u00b7 B",
+   "x": 61.0,
+   "y": 28.0,
+   "w": 13.0,
+   "h": 18.0
+  },
+  {
+   "id": "link-b",
+   "kind": "link",
+   "label": "Command path B",
+   "x": 76.0,
+   "y": 28.0,
+   "w": 9.0,
+   "h": 18.0
+  },
+  {
+   "id": "crosscheck",
+   "kind": "crosscheck",
+   "label": "Cross-check",
+   "x": 37.0,
+   "y": 23.0,
+   "w": 22.0,
+   "h": 4.0
+  },
+  {
+   "id": "actuation",
+   "kind": "vehicle",
+   "label": "Steering \u00b7 brakes \u00b7 drive",
+   "x": 88.0,
+   "y": 4.0,
+   "w": 10.0,
+   "h": 42.0
+  }
+ ]
+}

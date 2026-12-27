@@ -32,7 +32,12 @@ export async function fetchAnatomy(): Promise<GpuAnatomy> {
 // The traces this twin can play. The first is the happy path; it is requested
 // with no parameter, so that request is unchanged.
 export const DEFAULT_SCENARIO = "slice-and-fault";
-export const SCENARIO_IDS = [DEFAULT_SCENARIO, "uncontained-memory-error"];
+export const POWER_SCENARIO = "shared-power-cap";
+export const SCENARIO_IDS = [
+  DEFAULT_SCENARIO,
+  "uncontained-memory-error",
+  POWER_SCENARIO,
+];
 
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));

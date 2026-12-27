@@ -93,6 +93,34 @@
       }
     },
     {
+      "hash": "#scenario=cooling-stops",
+      "name": "scenario-cooling-stops",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".ride-through-panel .ride-through-chart path.ride-through-none",
+        ".ride-through-panel .ride-through-chart path.ride-through-fans-and-pumps",
+        ".ride-through-line[data-line='a2']",
+        ".ride-through-variants tr[data-on-ups='fans'] .ride-through-peak",
+        "select.ride-through-ups",
+        "select.ride-through-restart",
+        ".ride-through-gauge"
+      ],
+      "text": [
+        "When the cooling stops",
+        "Room ride-through",
+        "38.5 \u00b0C",
+        "32.1 \u00b0C",
+        "23.8 \u00b0C",
+        "Smallest loop that holds 27 \u00b0C"
+      ],
+      "play": {
+        "click": ".ride-through-start",
+        "watch": ".ride-through-play",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=350w-problem",
       "name": "scenario-350w-problem",
       "svg": true,
@@ -228,6 +256,29 @@
       ]
     },
     {
+      "hash": "#lab=ride-out-the-restart",
+      "name": "lab-ride-out-the-restart",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".room-readout[data-cooling='running']",
+        ".room-controls select.room-on-ups",
+        ".room-controls input.room-loop"
+      ],
+      "text": [
+        "What has to be on the UPS for a ten-minute restart?",
+        "Run and grade",
+        "room air (plant running)"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
       "hash": "#run=1.bZBPSwMxEMW_y7uayu7Sisy1XkQEoUIP4mFMptvQbLLkT1XKfnfJWkWkt8zkvd8b3gk6-J3tQSew1uLSxvreydYaATUKes8p2QRCt_zorldQ0GN5NuMW1K0aBWOHIYHaGwUT7VES6FZhx_7BZhBSZm84Gij0Y0l3obz9oe-Fc7L-AMLe9vvFKHEX4sBeCxRsWHM0c5DCmMqaR9Y2f25B7bJpvneh-AzqFKKY4g17_QlCe9VCIQV9kJxA3aRgSuRsg9-AbqpZ_NHG4Aep_hPYZZuLkcf5sDdXrebeZz7Ik87z0noneQ3q5jRtoy5uRn4LJgU5iq95L7XN-lMbkLx4D_HgAtcWOG9AbTfjjHyAfHFO4ciuyM_wK6dTbXvGt_Xm_jw0CoMM8_O2UUg5RO7lrJum18uIy4B__maavgA&t=62",
       "name": "shared-run",
       "svg": true,
@@ -246,6 +297,21 @@
         "watch": ".run-tools",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=capped-in-july",
+      "name": "power-cap",
+      "svg": true,
+      "visible": [
+        ".cap-budget .cap-bar span[data-segment='cpu']",
+        ".cap-toggle",
+        ".power-cap"
+      ],
+      "text": [
+        "Capped in July",
+        "what the cap is spent on",
+        "dashed: cap"
+      ]
     }
   ]
 }

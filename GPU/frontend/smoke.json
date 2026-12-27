@@ -151,6 +151,27 @@
       }
     },
     {
+      "hash": "#host-link",
+      "name": "sim-host-link",
+      "svg": true,
+      "visible": [
+        ".operands-select",
+        ".host-io",
+        ".roofline-chart .rf-link-roof",
+        ".roofline-chart .rf-host-dot",
+        ".host-link-cycles"
+      ],
+      "text": [
+        "Link-bound",
+        "Move data once, use it many times"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -296,6 +317,30 @@
       }
     },
     {
+      "hash": "#moe",
+      "name": "sim-moe",
+      "svg": true,
+      "visible": [
+        ".moe-panel",
+        "svg.moe-bars",
+        ".moe-bars .moe-capacity",
+        "svg.moe-dies",
+        ".moe-drops",
+        ".moe-places"
+      ],
+      "text": [
+        "Mixture of experts",
+        "capacity factor",
+        "64 experts, top 8, 8 GPUs",
+        "teaching knob"
+      ],
+      "play": {
+        "click": "button.moe-next",
+        "watch": ".moe-now",
+        "times": 3
+      }
+    },
+    {
       "hash": "#droop",
       "name": "sim-droop",
       "svg": true,
@@ -337,6 +382,66 @@
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#sim",
+      "name": "sim-rank-slice",
+      "svg": true,
+      "visible": [
+        ".panels .slice-legend"
+      ],
+      "text": [
+        "Bracket: the columns of A and rows of B this step multiplies."
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#systolic",
+      "name": "sim-systolic",
+      "svg": true,
+      "visible": [
+        ".pe-panel[data-cells='256'][data-beats='46']",
+        "svg.pe-grid .pe-cell",
+        ".pe-scrub input"
+      ],
+      "text": [
+        "Inside the MMA step",
+        "of 46",
+        "grid busy 34.8% (illustrative)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".pe-now",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#numerics",
+      "name": "sim-numerics",
+      "svg": true,
+      "visible": [
+        ".num-panel[data-wrong='210'][data-cells='256']",
+        "svg.num-strip .th-die",
+        ".panels .numerics-legend",
+        ".num-acc"
+      ],
+      "text": [
+        "Numerics",
+        "cells off the exact sum, now (computed)",
+        "worst case (formula)",
+        "210 of 256",
+        "exact 500, bf16 accumulator gives 496",
+        "Fingerprint of C"
+      ],
+      "play": {
+        "click": "button.num-longer",
+        "watch": ".num-panel",
         "times": 1
       }
     }

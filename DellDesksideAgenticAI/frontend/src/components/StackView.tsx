@@ -1,4 +1,16 @@
-import type { StackAnatomy, StackRegion, RegionKind } from "../types";
+import type { AgentState, CounterfactualSend, StackAnatomy, StackRegion, RegionKind } from "../types";
+import {
+  bandBoxes,
+  bandsVisible,
+  dartText,
+  darts,
+  hiddenCalls,
+  recordSentence,
+  scaleTokens,
+  tallyBar,
+  tallyText,
+} from "../callDarts";
+import type { StackGeom } from "../callDarts";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so
@@ -8,10 +20,27 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 // call (agent to the inference route), an allowed tool call (agent to the
 // tools), and a refused outbound request, which is drawn dashed in the
 // error colour and stops at the edge of the desk.
+//
+// With `record` (DCI-301) the tool calls are kept: every call made so far
+// stays on the map as a dart, the model block carries the desk's token tally,
+// and from the refusal on two dashed, empty bands show what two other
+// configurations would have sent across the edge, on the tally's scale.
+// Nothing solid is drawn across the edge of the desk.
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 const TILE_PAD = 1.3;
 const REFUSED = "#e0605a";
+// What 29,400 tokens draw as: the tally's length and a band's thickness.
+const TALLY_LEN = 15;
+const MARK_FONT = 1.3;
+const BAND_FONT = 1.1;
+
+export interface CallRecord {
+  trace: AgentState[];
+  cursor: number;
+  // The other configurations' totals; the bands wait for them.
+  sends?: CounterfactualSend[] | null;
+}
 
 const ZONE_LABEL: Record<string, string> = {
   people: "THE WORKGROUP",
@@ -54,6 +83,7 @@ export function StackView({
   onHover,
   camera: tourCamera,
   regionLook,
+  record,
 }: {
   anatomy: StackAnatomy;
   active?: Set<string>;
@@ -65,6 +95,9 @@ export function StackView({
   // added here) and a per-region look for the layer peel.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // The run so far, kept on the map. Without it only the current step's path
+  // is drawn, as before.
+  record?: CallRecord;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -75,7 +108,7 @@ export function StackView({
     tourCamera,
   });
   const camera = tourCamera ?? panZoom.camera;
-  const a11yMap = useAccessibleMap({
+  const baseMap = useAccessibleMap({
     name: anatomy.name,
     regions: anatomy.regions,
     active,
@@ -83,6 +116,8 @@ export function StackView({
     onSelect,
     panZoom,
   });
+  const said = record ? recordSentence(record.trace, record.cursor, record.sends ?? null) : "";
+  const a11yMap = said ? { ...baseMap, description: `${baseMap.description} ${said}` } : baseMap;
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: StackRegion) => r.x + MARGIN;
@@ -251,6 +286,7 @@ export function StackView({
             </g>
           );
         };
+        if (record && !(router && active.has(router.id))) return null;
         if (edge && active.has(edge.id)) {
           // Between the tools row and the inference route: the request
           // crosses the policy band and stops at the edge of the desk.
@@ -265,6 +301,161 @@ export function StackView({
         }
         return null;
       })()}
+      {record &&
+        (() => {
+          const by = (kind: RegionKind) => anatomy.regions.find((r) => r.kind === kind);
+          const agent = by("agent");
+          const policy = by("policy");
+          const tools = by("tools");
+          const router = by("router");
+          const model = by("model");
+          const edge = by("boundary");
+          const cloud = by("cloud");
+          const state = record.trace[record.cursor];
+          if (!agent || !policy || !tools || !edge || !cloud || !state) return null;
+          const geom: StackGeom = {
+            agent,
+            tools,
+            boundary: edge,
+            cloud,
+            floorY: router ? router.y : tools.y + tools.h + 3,
+          };
+          const sends = record.sends ?? [];
+          const scale = scaleTokens(record.trace, sends);
+          const drawn = darts(record.trace, record.cursor, geom);
+          const hidden = hiddenCalls(record.trace, record.cursor);
+          const tally = tallyBar(state, scale, TALLY_LEN);
+          const bands = bandsVisible(record.trace, record.cursor) ? bandBoxes(sends, scale, TALLY_LEN, geom) : [];
+          const toolsText = KIND_STYLE.tools.text;
+          const cloudText = KIND_STYLE.cloud.text;
+          const zeroX = edge.x + edge.w + MARGIN + 0.5;
+          const zeroY = (bands[0] ? bands[0].y + bands[0].h : cloud.y + 10.4) + MARGIN + 3.2;
+          return (
+            <g className="call-record" pointerEvents="none" fontSize={MARK_FONT} letterSpacing={0.1}>
+              {/* A dart per tool call so far. Allowed: solid, ends on the
+                  tools. Refused: dashed, stops at the edge with a cross. */}
+              {drawn.map((d) => {
+                const colour = d.allowed ? "var(--accent)" : REFUSED;
+                const y = d.y + MARGIN;
+                const x1 = d.startX + MARGIN;
+                const x2 = d.endX + MARGIN;
+                return (
+                  <g
+                    key={d.step}
+                    className={d.allowed ? "dart dart-allowed" : "dart dart-refused"}
+                    data-step={d.step}
+                    data-current={d.current ? "true" : undefined}
+                  >
+                    <g opacity={d.current ? 1 : 0.5}>
+                      <line
+                        x1={x1}
+                        y1={y}
+                        x2={x2 - 1.4}
+                        y2={y}
+                        stroke={colour}
+                        strokeWidth={d.current ? 0.5 : 0.35}
+                        strokeDasharray={d.allowed ? undefined : "0.9 0.7"}
+                      />
+                      {d.allowed ? (
+                        <path d={`M ${x2} ${y} l -1.6 -0.9 v 1.8 z`} fill={colour} />
+                      ) : (
+                        <path d={`M ${x2 - 2} ${y - 1} l 2 2 m 0 -2 l -2 2`} stroke={colour} strokeWidth={0.5} fill="none" />
+                      )}
+                    </g>
+                    {d.allowed ? (
+                      <text x={x2 + 1} y={y + 0.45} fill={toolsText}>
+                        {dartText(d)}
+                      </text>
+                    ) : (
+                      <text x={policy.x + policy.w + MARGIN + 1} y={y - 0.7} fill={REFUSED}>
+                        {dartText(d)}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+              {hidden > 0 && (
+                <text x={tools.x + MARGIN + 1} y={tools.y + tools.h + MARGIN - 0.5} fill={toolsText}>
+                  and {hidden} more
+                </text>
+              )}
+              {/* The desk's tally: prompt tokens read, then tokens generated. */}
+              {model && (
+                <g className="token-tally">
+                  <rect
+                    x={model.x + MARGIN + 2}
+                    y={model.y + MARGIN + 4.4}
+                    width={TALLY_LEN + tallyBar(record.trace[record.trace.length - 1], scale, TALLY_LEN).generated}
+                    height={1.5}
+                    fill="none"
+                    stroke={KIND_STYLE.model.text}
+                    strokeWidth={0.12}
+                  />
+                  <rect
+                    className="tally-read"
+                    x={model.x + MARGIN + 2}
+                    y={model.y + MARGIN + 4.4}
+                    width={tally.read}
+                    height={1.5}
+                    fill={KIND_STYLE.model.text}
+                  />
+                  <rect
+                    className="tally-generated"
+                    x={model.x + MARGIN + 2 + tally.read}
+                    y={model.y + MARGIN + 4.4}
+                    width={tally.generated}
+                    height={1.5}
+                    fill={KIND_STYLE.model.text}
+                    fillOpacity={0.45}
+                  />
+                  <text x={model.x + MARGIN + 2} y={model.y + MARGIN + 8.2} fill={KIND_STYLE.model.text}>
+                    {tallyText(state)}
+                  </text>
+                </g>
+              )}
+              {/* What was sent: a bar of no width at the edge, and its number. */}
+              <g className="sent-zero">
+                <line
+                  x1={zeroX}
+                  y1={zeroY - 1.6}
+                  x2={zeroX}
+                  y2={zeroY + 0.5}
+                  stroke={cloudText}
+                  strokeWidth={0.15}
+                />
+                <text x={zeroX + 0.5} y={zeroY} fill={cloudText} fontSize={BAND_FONT}>
+                  {state.tokensSentToCloud.toLocaleString("en-US")} tokens sent
+                </text>
+              </g>
+              {/* What would have crossed: dashed and empty, never solid. */}
+              {bands.map((b) => (
+                <g key={b.label} className="ghost-band" fontSize={BAND_FONT}>
+                  <rect
+                    x={b.x + MARGIN}
+                    y={b.y + MARGIN}
+                    width={b.w}
+                    height={b.h}
+                    fill="none"
+                    stroke={cloudText}
+                    strokeWidth={0.2}
+                    strokeDasharray="1 0.7"
+                  />
+                  {[...b.lines, `${b.tokens.toLocaleString("en-US")} tokens`].map((line, i, all) => (
+                    <text
+                      key={line}
+                      x={b.x + MARGIN + b.w / 2}
+                      y={b.y + MARGIN + b.h / 2 + (i - (all.length - 1) / 2) * 1.6 + 0.4}
+                      textAnchor="middle"
+                      fill={cloudText}
+                    >
+                      {line}
+                    </text>
+                  ))}
+                </g>
+              ))}
+            </g>
+          );
+        })()}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         LEFT — the workgroup: requests arrive here
       </text>

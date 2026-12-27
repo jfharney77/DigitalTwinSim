@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { fetchAnatomy, fetchCatalog, fetchUseCases } from "../api";
+import {
+  fetchAnatomy,
+  fetchAvailability,
+  fetchCatalog,
+  fetchUseCases,
+} from "../api";
 import { useLevel } from "../level";
 import { PlatformView } from "./PlatformView";
 import type {
@@ -53,6 +58,22 @@ export function UseCasePage() {
 
   const uc = useCases.find((u) => u.id === caseId) ?? null;
 
+  // DCI-210: what a second node buys the 400-site estate. The note and its
+  // numbers come from the availability model, at its default estimates.
+  const [siteNote, setSiteNote] = useState<string | null>(null);
+  useEffect(() => {
+    fetchAvailability({
+      mtbfHours: 100000,
+      repairHours: 72,
+      witnessAvailability: 0.999,
+      witnessOutageHours: 4,
+      sites: 400,
+      level,
+    })
+      .then((a) => setSiteNote(a.useCaseNote))
+      .catch(() => setSiteNote(null));
+  }, [level]);
+
   const rows = useMemo(
     () => (uc ? uc.config.map((item) => ({ item, ...resolve(item, catalog) })) : []),
     [uc, catalog],
@@ -94,6 +115,9 @@ export function UseCasePage() {
                 {p}
               </p>
             ))}
+            {uc.id === "retail-branches" && siteNote && (
+              <p className="uc-para uc-availability">{siteNote}</p>
+            )}
           </div>
         )}
         {uc && rows.length > 0 && (

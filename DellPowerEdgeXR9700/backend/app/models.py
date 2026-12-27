@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.flow import FlowPath
@@ -147,10 +147,15 @@ class PowerOnState(CamelModel):
     heater_watts: int = Field(ge=0)
     # Pump speed as a percentage of full flow (the twin's control model).
     pump_percent: int = Field(ge=0, le=100)
+    # What the loop rejects heat to, °C: outside air plus the sun's rise
+    # (DCI-236). With the pump off, the one temperature of the cold lump.
+    sink_c: float
     # Coolant temperature in the loop, °C.
     coolant_c: float
     # Temperature of the SoC, °C.
     silicon_c: float
+    # The silicon temperature the model treats as the limit, °C (illustrative).
+    limit_c: float
     # Illustrative silicon limit minus silicon temperature, °C. The honest
     # cost of the seal: smallest on the hottest rated afternoon.
     headroom_c: float
@@ -159,8 +164,141 @@ class PowerOnState(CamelModel):
     # Illustrative seconds since site power was applied. The trace skips
     # ahead between the cold commissioning and the later days.
     elapsed_seconds: int
+    # Seconds to the limit if the pump stopped now, [plate only, whole warmed
+    # mass] (DCI-240, app/ridethrough.py; two assumed heat capacities).
+    # Left off the wire while the pump is off.
+    pump_stop_seconds: tuple[float, float] | None = None
     # UI dwell ticks; the long stage (the hot afternoon) gets the most.
     cycle_cost: int = 1
+    # The shell balance behind a sunlit step (app/weather.py). Present only
+    # while the sun is on the shell; left off the wire everywhere else.
+    sun_watts: int | None = None       # sunlight absorbed by the shell, W
+    sky_c: float | None = None         # clear-sky radiating temperature
+    shell_c: float | None = None       # the shell itself
+    wind_ms: float | None = None
+    paint: str | None = None           # white | gray | dark
+    orientation: str | None = None     # where the broad faces point: ew | ns
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_weather(self, handler):
+        dumped = handler(self)
+        for key in ("sun_watts", "sunWatts", "sky_c", "skyC", "shell_c", "shellC",
+                    "wind_ms", "windMs", "paint", "orientation",
+                    "pump_stop_seconds", "pumpStopSeconds"):
+            if dumped.get(key, 0) is None:
+                del dumped[key]
+        return dumped
+
+
+class WeatherHour(CamelModel):
+    """One quarter-hour of the design day, pump at full flow."""
+
+    solar_hour: float
+    air_c: float
+    sun_w: int
+    silicon_c: float
+
+
+class WeatherWind(CamelModel):
+    """The day's worst quarter-hour in one wind, with and without the sun."""
+
+    wind: str
+    wind_ms: float
+    silicon_c: float
+    shade_silicon_c: float
+    sun_cost_k: float
+    hottest_day_c: float
+
+
+class WeatherResponse(CamelModel):
+    """``GET /api/weather``: the hot step replayed for one paint, orientation
+    and wind. A clear-sky estimate; no figure in it is Dell's but the rating."""
+
+    paint: str
+    absorptance: float
+    orientation: str
+    wind: str
+    wind_ms: float
+    state: PowerOnState
+    peak_solar_hour: float
+    rated_max_c: float
+    limit_c: float
+    hottest_day_c: float
+    # What going from a 1 m/s breeze to still air costs, in shade.
+    calm_cost_k: float
+    winds: list[WeatherWind]
+    day: list[WeatherHour]
+
+
+class ColdStartPoint(CamelModel):
+    """One instant of the preheat with a leak (app/coldstart.py)."""
+
+    seconds: float
+    temperature_c: float
+    leak_watts: float  # leaving the warmed mass for the shell
+    stored_joules: float
+    leaked_joules: float
+    supplied_joules: float  # heater plus standby
+
+
+class ColdStartResponse(CamelModel):
+    """``GET /api/coldstart``: the preheat with a leak to the shell. Every
+    figure in it is this twin's estimate."""
+
+    leak_w_per_k: float
+    ambient_c: float
+    heater_watts: int
+    power_watts: int  # heater plus standby
+    threshold_c: float
+    heat_capacity_j_per_k: float
+    verdict: Literal["lossless", "reaches", "never"]
+    preheat_seconds: int | None  # None when the threshold is never reached
+    lossless_seconds: int
+    limit_leak_w_per_k: float | None  # at and above this it never ends
+    settle_c: float | None  # where the curve levels off; None with no leak
+    curve: list[ColdStartPoint]
+    verdict_text: str
+    note: str
+
+
+class PumpStopMoment(CamelModel):
+    """One second of a run with the loop stopped (app/pumpstop.py)."""
+
+    seconds: int
+    coolant_c: float
+    silicon_c: float
+    processor_watts: int
+    sectors_on_air: int = Field(ge=0, le=15)
+    throttling: bool
+    switched_off: bool
+
+
+class PumpStopRun(CamelModel):
+    """One branch (throttle only, or sectors shed) at one end of the bracket."""
+
+    shed: bool
+    coolant_j_per_k: float
+    limit_seconds: float | None  # None: not reached within the run
+    off_seconds: float | None  # None: still running at the end
+    points: list[PumpStopMoment]
+
+
+class PumpStopResponse(CamelModel):
+    """``GET /api/pumpstop``: one step replayed with the loop stopped. Every
+    time in it rests on two assumed heat capacities; none is Dell's."""
+
+    phase: str
+    ambient_c: float
+    headroom_c: float
+    limit_c: float
+    load_watts: int
+    shed_at_seconds: int
+    shed_to_watts: int
+    throttle_only_seconds: tuple[float, float]
+    shed_at_once_seconds: tuple[float, float]
+    runs: list[PumpStopRun]
+    note: str
+    verdict: str
 
 
 class PowerOnResponse(CamelModel):
@@ -172,6 +310,8 @@ class PowerOnResponse(CamelModel):
     # the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # What the weather panel says about its own numbers, leveled.
+    weather_note: str = ""
 
 
 class CatalogOption(CamelModel):

@@ -61,3 +61,22 @@ VIZ = Viz(
     charts=CHARTS,
     timeline=TimelineSpec(),
 )
+
+# The stolen-administrator variant adds one line: files back from the vault.
+ADMIN_VIZ = Viz(
+    hero_counters=HERO_COUNTERS,
+    ledgers=[
+        LEDGERS[0].model_copy(update={"rows": [
+            *LEDGERS[0].rows,
+            LedgerRowSpec(source=ENCRYPTED, sink="Restored from the vault", field="filesRestoredFromVault"),
+        ]}),
+    ],
+    charts=[
+        CHARTS[0].model_copy(update={
+            "fields": [*CHARTS[0].fields, "filesRestoredFromVault"],
+            "labels": [*CHARTS[0].labels, "restored from the vault"],
+        }),
+        *CHARTS[1:],
+    ],
+    timeline=TimelineSpec(),
+)

@@ -179,6 +179,34 @@ export interface AgingZoneStep {
   cycleCost: number;
 }
 
+// TI-008: the power cut after each session, so compensation never runs.
+export interface AgingPowerStripStep extends Omit<AgingZoneStep, "event"> {
+  event: "start" | "month" | "visible" | "visible-shift" | "restored";
+  months: number;
+  compensated: boolean;
+}
+
+export interface AgingCurvePoint {
+  years: number;
+  deficitCompensated: number;
+  deficitUncompensated: number;
+}
+
+export interface AgingPowerStrip {
+  id: string;
+  title: string;
+  monthsToVisible: number;
+  monthsToVisibleWithShift: number;
+  soonerRatio: number;
+  soonerRatioWithShift: number;
+  soonerRatioMin: number;
+  visibleDeficit: number;
+  steps: AgingPowerStripStep[];
+  curve: AgingCurvePoint[];
+  summary: string;
+  dellBehaviour: string;
+}
+
 export interface AgingLifeRow {
   nits: number;
   linearHours: number;
@@ -212,4 +240,39 @@ export interface AgingResponse {
   params: { name: string; value: number; low: number; high: number; unit: string; source: string }[];
   leftOut: string[];
   summary: string;
+  powerStrip: AgingPowerStrip;
+}
+
+// DCI-259: GET /api/office
+export interface OfficeDay {
+  theme: "light" | "dark";
+  askedNits: number;
+  peakNits: number;
+  limiterCeilingNits: number;
+  limiterActive: boolean;
+  averageNits: number;
+  emissionWatts: number;
+  panelWatts: number;
+  kwhPerYear: number;
+  nitHoursPerDay: number;
+  yearsToBudget: number;
+  patches: { label: string; fraction: number; nits: number }[];
+}
+
+export interface OfficeResponse {
+  title: string;
+  pageNits: number;
+  pagePercent: number;
+  hoursPerDay: number;
+  daysPerYear: number;
+  electronicsWatts: number;
+  wearBudgetNitHours: number;
+  light: OfficeDay;
+  dark: OfficeDay;
+  limitedLight: OfficeDay;
+  wattsSaved: number;
+  kwhSavedPerYear: number;
+  wearRatio: number;
+  agingRatio: number;
+  assumptions: string[];
 }

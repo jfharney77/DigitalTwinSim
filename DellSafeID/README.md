@@ -42,6 +42,43 @@ The twin is deliberately not a claim that the chip cannot be broken:
   all of it, which is the point: it measures where the secret is, not whether
   the chip is honest.
 
+## Retiring the laptop
+
+`#retire` (`GET /api/retire?actions=firmware,cv-clear,tpm-clear,erase,reimage&level=`)
+applies the usual handover actions to the holdings left at the last step of the
+trace. `backend/app/retire.py` is pure: an action is a set of (holding, region)
+pairs it removes, and the bytes left are summed by the engine's own functions.
+The trace is untouched. `#retire=reimage,erase` starts with those ticked.
+
+A removal is counted only where something supports it, and each one is marked
+`read`, `reading` (the twin's inference) or `excerpt` (an assumption).
+
+| Action | Counted as removing | How well supported |
+|---|---|---|
+| Reinstall Windows, erase the drive | the handle and the in-memory token | reading |
+| Clear the TPM | the Windows Hello key | read: Microsoft |
+| Clear ControlVault | the fingerprint template | assumption: Dell SLN286324 seen only as a search excerpt |
+| Update ControlVault firmware | the in-memory token (restart) | reading |
+
+- A reinstall and a drive erase leave the template, the device keys and the
+  Hello key. That the template survives is the twin's reading of Dell (article
+  000370873: ControlVault is isolated from Windows and the storage drive) and
+  Talos (altered firmware can survive a reinstall).
+- No action removes the chip's device keys: Talos places them in
+  one-time-programmable memory. That such memory cannot be rewritten is the
+  twin's reading of the term.
+- **No action is counted as removing an implant.** The brief had a firmware
+  update remove it; Talos writes that "an implant could ignore new firmware
+  updates". The implant is shown only when the reader supposes one, and is not
+  in any byte total.
+- The suggested order is the twin's, not Dell guidance. One step is sourced:
+  Microsoft says to clear the TPM from the operating system, so it precedes the
+  erase.
+- Not confirmed: the current way to clear ControlVault on a Dell Pro model,
+  whether a firmware update erases stored objects (counted as not), and how
+  Windows stores the Hello key blob. Check the first before relying on the
+  template row.
+
 ## Where research changed the brief
 
 - **The suggested "yes/no or a signed assertion" became "a result".** Talos
@@ -94,7 +131,8 @@ The twin is deliberately not a claim that the chip cannot be broken:
   credential store is the biggest block on the chip.
 - Tour: signature step `the-secret-never-crosses` is pinned to the match step
   by label; beats light only what the trace lights; the longest stage and the
-  ReVault step each have a beat.
+  ReVault step each have a beat; the policy beat `yes-to-the-wrong-finger`
+  follows the chip's answer and quotes the biometrics model's own odds.
 
 Phase order: `idle → enrol → store → capture → match → assert → compromise →
 limits → aftermath` (12 steps).
@@ -110,9 +148,9 @@ cd DellSafeID/frontend && npm run build
 
 Trace endpoint: `GET /api/signin` (`SignInResponse`: the trace, the design
 comparison rows, and the host's illustrative memory and drive sizes). Also
-`/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
+`/api/retire`, `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
 `/api/health`. Pages: `/` (one sign-in), `#anatomy`, `#components`,
-`#usecases`, `#tour` and `#tour/<stepId>`; `#phase=<name>` and `#step=N` deep
+`#usecases`, `#retire`, `#tour` and `#tour/<stepId>`; `#phase=<name>` and `#step=N` deep
 links.
 
 ## Sourced, illustrative, unpublished
@@ -208,3 +246,52 @@ and was read by extracting its text locally.
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.
+
+## What crosses the link, on the map
+
+The sign-in page draws each step's `crossings` as arrows on the USB link and a
+running tally under the map (commands in, answers out, credentials out), beside
+the credential bytes held in the chip. The geometry and the sums are
+`frontend/src/linkGlyphs.ts`, tested by `npm test` on the trace saved from the
+engine. All byte counts are illustrative.
+
+## Fingers and tries
+
+The rest of the twin is about where the fingerprint secret is kept.
+`biometrics.py` and the `#policy` page are about how good the match is
+(DCI-290): `GET /api/biometrics`.
+
+    P(stranger in) = 1 - (1 - FAR)^(fingers x tries)
+
+| Reader class, at Microsoft's limit | Fingers | Tries | A stranger gets in |
+|---|---|---|---|
+| Large area (FAR < 0.001 %) | 1 | 1 | 1 in 100,000 |
+| Large area | 1 | 5 | 1 in 20,000 |
+| Large area | 2 | 5 | 1 in 10,000 |
+| Large area | 10 | 5 | 1 in 2,000 |
+| Small area (FAR < 0.002 %) | 2 | 5 | 1 in 5,000 |
+| Small area | 10 | 5 | 1 in 1,000 |
+| Random four-digit PIN | | 5 | 1 in 2,000 |
+
+For 1,000 people signing in 8 times a day with five tries: a flat 10 % reject
+rate gives 800 refused first touches and 0.08 PIN fallbacks a day. With 5 % of
+finger-days bad at 50 % and the rest at 5 % (average 7.25 %) it is 580 refused
+first touches and 12.5 fallbacks, about 780 times what the same average gives
+if spread evenly (0.016).
+
+- **Sourced (Microsoft, read 2026-12-19):** the FAR and FRR limits by reader
+  class; that fingerprint sign-in becomes unavailable after "multiple
+  unsuccessful attempts", a number Microsoft does not publish and nobody can
+  change; that Windows sets a TPM 2.0 to lock after 32 authorisation failures
+  and forget one every 10 minutes (32 guesses at a random four-digit PIN is
+  1 in 312.5).
+- **Limits, not measurements:** the rates are certification ceilings for any
+  Windows Hello reader, not figures for a Dell model, and the sum treats every
+  comparison as independent. The odds are an upper bound.
+- **Assumptions and estimates:** the small-area default (Dell's pages returned
+  403; no reader class was read), five tries, and the three bad-finger-day
+  rates. All move on the page.
+- **Tour step (added 2026-12-26):** `yes-to-the-wrong-finger`, after
+  `only-an-answer-comes-back` on the same trace step (7). The tour's step cap in
+  `tests/test_tour.py` went from nine to ten for it (4 min 34 s in all, inside
+  the shared 2 to 6 minutes). The sentence still opens the `#policy` page.

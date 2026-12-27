@@ -30,9 +30,13 @@ from app.models import SliceResponse
 # registry is complete.
 simulate()
 # The failure scenario's steps are leveled prose too.
-from app.scenarios import simulate_uncontained_error  # noqa: E402
+from app.scenarios import (  # noqa: E402
+    simulate_shared_power_cap,
+    simulate_uncontained_error,
+)
 
 simulate_uncontained_error()
+simulate_shared_power_cap()
 
 
 def test_levels_are_one_to_five():

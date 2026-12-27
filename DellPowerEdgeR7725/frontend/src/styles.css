@@ -600,3 +600,107 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Scenario picker and the drive-heat panel (DCI-178). */
+.scenario-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.app.dell .scenario-picker button.active {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.thermal-panel h2 {
+  font-size: 15px;
+  margin: 12px 0 4px;
+}
+.thermal-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px 16px;
+  margin: 8px 0;
+}
+.thermal-figures dt,
+.thermal-constants dd {
+  font-size: 12px;
+  opacity: 0.75;
+}
+.thermal-figures dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.thermal-constants dd {
+  margin: 0 0 8px;
+}
+
+/* The latency or bandwidth switch and the ceiling curve (TI-112). */
+.limit-switch {
+  align-items: center;
+}
+.limit-switch span {
+  font-size: 13px;
+  margin-right: 6px;
+}
+.bandwidth-panel h2 {
+  font-size: 15px;
+  margin: 12px 0 4px;
+}
+.bandwidth-panel .bw-chart {
+  max-width: 720px;
+}
+.bw-tick {
+  font-size: 11px;
+  fill: var(--dell-muted);
+}
+.bw-label {
+  font-size: 12px;
+  fill: var(--dell-text);
+}
+.bw-axis {
+  fill: none;
+  stroke: var(--dell-muted);
+}
+.bw-dimms {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-dasharray: 5 4;
+}
+.bw-line {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 2.5;
+}
+.bw-dot {
+  fill: var(--dell-blue);
+}
+.bw-current {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+.bw-table {
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+.bw-table th,
+.bw-table td {
+  text-align: left;
+  padding: 4px 14px 4px 0;
+  font-weight: 400;
+}
+.bw-table thead th {
+  color: var(--dell-muted);
+}
+.bw-table tr[aria-current] th,
+.bw-table tr[aria-current] td {
+  font-weight: 700;
+}
+.bandwidth-panel a {
+  display: block;
+  color: var(--dell-blue);
+}

@@ -1,19 +1,33 @@
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchSession, fetchTour } from "./api";
+import { fetchAnatomy, fetchScenarios, fetchSession, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { StackView } from "./components/StackView";
 import { SessionControls } from "./components/SessionControls";
 import { SessionCounters } from "./components/SessionCounters";
+import { DropsPanel } from "./components/DropsPanel";
+import { LatencyPanel } from "./components/LatencyPanel";
+import { LabPanel } from "./components/LabPanel";
+import { LabControls } from "./components/LabControls";
+import { fetchExplain, fetchLabs, labFromHash } from "./labs";
+import type { Lab } from "./labs";
+import { CallPanel } from "./components/CallPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { SessionState, StackAnatomy, } from "./types";
+import type { Explain, LatencyLabInputs } from "./types";
+import type {
+  CallTable,
+  ScenarioId,
+  ScenarioInfo,
+  SessionState,
+  StackAnatomy,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -43,16 +57,29 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// The session page's hash: #step=N, #phase=<name>, #scenario=<id>, and any
+// of them joined with "&". Other pages' hashes carry no "=" and parse to
+// nothing here.
+function hashParams(): URLSearchParams {
+  const h = window.location.hash.slice(1);
+  return new URLSearchParams(h.includes("=") ? h : "");
+}
+
+function scenarioFromHash(): ScenarioId {
+  const want = hashParams().get("scenario");
+  return want === "call-offloaded" || want === "call-not-offloaded"
+    ? want
+    : "session";
+}
+
+// #step=N / #phase=<name> start playback at a chosen step.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const step = hashParams().get("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = hashParams().get("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -64,7 +91,11 @@ export function App() {
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
-    const want = PAGE_HASH[page];
+    const current = scenarioRef.current;
+    const want =
+      page === "session" && current !== "session"
+        ? `scenario=${current}`
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
@@ -75,6 +106,10 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<StackAnatomy | null>(null);
   const [trace, setTrace] = useState<SessionState[]>([]);
+  const [scenario, setScenario] = useState<ScenarioId>(scenarioFromHash);
+  const scenarioRef = useRef(scenario);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [callTable, setCallTable] = useState<CallTable | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -111,8 +146,12 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchSession()])
+    // A slow answer for a scenario the reader has left must not land.
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchSession(scenario)])
       .then(([an, po]) => {
+        if (stale) return;
+        setCallTable(po.callTable ?? null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -124,6 +163,15 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
+      .catch((e) => setError(String(e)));
+    return () => {
+      stale = true;
+    };
+  }, [level, scenario]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -176,12 +224,79 @@ export function App() {
     setCursor(0);
   }, [stop]);
 
+  // A new scenario starts from its first step, or from the one the hash names.
+  const switchScenario = useCallback(
+    (id: ScenarioId) => {
+      if (id === scenarioRef.current) return;
+      stop();
+      scenarioRef.current = id;
+      setScenario(id);
+      setCursor(0);
+      setTrace([]);
+      hashApplied.current = false;
+    },
+    [stop],
+  );
+
+  // The tour narrates the recorded session, so its cursor indexes that trace.
+  useEffect(() => {
+    if (page === "tour") switchScenario("session");
+  }, [page, switchScenario]);
+
+  // The graded lab (#labs, #lab=<id>, DCI-289): the reader edits the reach
+  // panel's inputs and the backend grades them. Held by id so a level
+  // refetch re-levels the prose.
+  const [labs, setLabs] = useState<Lab[]>([]);
+  const [explains, setExplains] = useState<Explain[]>([]);
+  const [labsOpen, setLabsOpen] = useState(() => labFromHash().open);
+  const [activeLabId, setActiveLabId] = useState<string | null>(() => labFromHash().id);
+  const [labInputs, setLabInputs] = useState<LatencyLabInputs | null>(null);
+  useEffect(() => {
+    Promise.all([fetchLabs(), fetchExplain()])
+      .then(([ls, ex]) => {
+        setLabs(ls);
+        setExplains(ex);
+      })
+      .catch(() => setLabs([]));
+  }, [level]);
+  const activeLab = labs.find((l) => l.id === activeLabId) ?? labs[0] ?? null;
+  useEffect(() => {
+    if (activeLab && labInputs === null) setLabInputs(activeLab.start);
+  }, [activeLab, labInputs]);
+  useEffect(() => {
+    const onHash = () => {
+      const h = labFromHash();
+      setLabsOpen(h.open);
+      if (h.id) setActiveLabId(h.id);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  // Arriving at #labs or #lab=<id>: the panel sits under the reach panel,
+  // so bring it into view once it has something to show.
+  const labScrolled = useRef(false);
+  useEffect(() => {
+    if (!labsOpen) {
+      labScrolled.current = false;
+      return;
+    }
+    if (labScrolled.current || labs.length === 0) return;
+    labScrolled.current = true;
+    document.querySelector(".lab-panel")?.scrollIntoView();
+  }, [labsOpen, labs]);
+
   // In-app hash changes (the use-case page's "Go deeper" buttons), the back
   // button, and a #step=/#phase= link typed into an open tab all change the
   // hash without remounting the app.
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const wanted = scenarioFromHash();
+      if (pageFromHash() === "session" && wanted !== scenarioRef.current) {
+        // The fetch for the new trace applies the step named in the hash.
+        switchScenario(wanted);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -190,7 +305,7 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [stop]);
+  }, [stop, switchScenario]);
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -324,6 +439,14 @@ export function App() {
               onClick={() => setPage("tour")}
             >
               Guided tour
+            </button>{" "}
+            <button
+              className="session-lab-link"
+              onClick={() => {
+                window.location.hash = "#labs";
+              }}
+            >
+              Graded lab
             </button>
           </div>
           <div className="stage">
@@ -335,6 +458,7 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  mediaPath={state?.mediaPath}
                 />
               )}
               {state && (
@@ -351,19 +475,77 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              <div className="mini an-hint">
-                Highlighted blocks are the parts doing work at this step.
-                Watch user data on device: it reads zero from power on to
-                power cut, while files saved and session data climb on the
-                right of the map, where the desktop runs. The arrows on the
-                narrow strip show what crosses the link, and they vanish
-                when it drops; that step is the cost of the design. Click a
-                block to pin what it is.
-              </div>
+              {callTable && <CallPanel table={callTable} scenario={scenario} />}
+              {/* The drop panel is about the recorded session's 40 s drop. */}
+              {scenario === "session" && <DropsPanel />}
+              {/* The reach panel splits the recorded session's 28 ms. */}
+              {scenario === "session" && <LatencyPanel />}
+              {scenario === "session" && labsOpen && (
+                <LabPanel
+                  labs={labs}
+                  lab={activeLab}
+                  scenario={labInputs}
+                  explains={explains}
+                  idleNote="A host that sends no frames has no delay to measure and passes nothing."
+                  controls={labInputs && <LabControls inputs={labInputs} onChange={setLabInputs} />}
+                  onSelect={(l) => {
+                    setActiveLabId(l.id);
+                    setLabInputs(l.start);
+                    window.history.replaceState(null, "", `#lab=${l.id}`);
+                  }}
+                  onLoadStart={(l) => setLabInputs(l.start)}
+                  onClose={() => {
+                    window.location.hash = "";
+                  }}
+                />
+              )}
+              {scenario === "session" ? (
+                <div className="mini an-hint">
+                  Highlighted blocks are the parts doing work at this step.
+                  Watch user data on device: it reads zero from power on to
+                  power cut, while files saved and session data climb on the
+                  right of the map, where the desktop runs. The arrows on the
+                  narrow strip show what crosses the link, and they vanish
+                  when it drops; that step is the cost of the design. Click a
+                  block to pin what it is.
+                </div>
+              ) : (
+                <div className="mini an-hint">
+                  Highlighted blocks are the parts doing work at this step.
+                  On the call step a second path shows where the camera and
+                  the other person's picture travel: under the datacentre
+                  when the call is offloaded, through it when it is not.
+                  Click a block to pin what it is.
+                </div>
+              )}
             </div>
           </div>
 
           <aside className="controls">
+            <div className="an-panel scenario-panel">
+              <h2>Scenario</h2>
+              <label className="field">
+                What happens in the session
+                <select
+                  value={scenario}
+                  onChange={(e) => {
+                    const id = e.target.value as ScenarioId;
+                    switchScenario(id);
+                    window.location.hash =
+                      id === "session" ? "" : `scenario=${id}`;
+                  }}
+                >
+                  {scenarios.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="mini">
+                {scenarios.find((s) => s.id === scenario)?.summary}
+              </p>
+            </div>
             <SessionControls
               speed={speed}
               running={running}
@@ -374,6 +556,7 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              calling={scenario !== "session"}
             />
             <SessionCounters
               state={state}

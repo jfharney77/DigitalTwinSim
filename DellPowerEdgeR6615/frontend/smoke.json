@@ -1,0 +1,65 @@
+{
+  "routes": [
+    {
+      "hash": "", "name": "populate", "svg": true,
+      "visible": [".phase", ".poweron-desc", ".tw-traceviz", ".cc-chart", ".board-panel", ".tw-controls-bar", ".dimm-bar"],
+      "text": ["One 16 GB module: one channel of twelve, 38.4 GB/s at most", "Three ways to 1,536 GB", "Take out all 12 and fit 12 x 128 GB."],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=twelve-largest", "name": "phase-twelve-largest", "svg": true,
+      "visible": [".ceiling", ".cc-here"],
+      "text": ["Twelve 256 GB modules: 16 times the capacity, the same 460.8 GB/s", "3,072 GB", "6.67 s at least"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#scenario=outgrow", "name": "scenario-outgrow", "svg": true,
+      "visible": [".removed", ".phase"],
+      "text": ["A full board has to grow", "12 x 64 GB"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#scenario=outgrow&phase=all-twelve-out", "name": "scenario-outgrow-empty", "svg": true,
+      "visible": [".removed"],
+      "text": ["All twelve modules come out", "modules taken out", "none"]
+    },
+    {
+      "hash": "#scenario=room-to-grow&step=1", "name": "scenario-room", "svg": true,
+      "visible": [".dimm-bar"],
+      "text": ["Until then, six idle channels: 230.4 GB/s at most", "6 x 128 GB"]
+    },
+    {
+      "hash": "#board=6/128/9684X", "name": "board-half", "svg": true,
+      "visible": [".board-panel", ".growth", ".heatsink"],
+      "text": ["Add 6 more 128 GB modules to empty slots. Nothing comes out.", "High Performance Heatsink, V2 only.", "Uneven board"]
+    },
+    {
+      "hash": "#board=12/256/9224", "name": "board-full", "svg": true,
+      "visible": [".board-panel"],
+      "text": ["Not in this server", "Either High Performance Heatsink, V2 or High Performance Heatsink."]
+    },
+    {
+      "hash": "#anatomy", "name": "anatomy", "svg": true,
+      "text": ["Overview", "Dell Technologies · 1U one-socket server", "Sources"]
+    },
+    {
+      "hash": "#components", "name": "components",
+      "text": ["Categories", "Twelve slots", "Where it lives"]
+    },
+    {
+      "hash": "#usecases", "name": "usecases",
+      "text": ["Build sheet", "What you get", "Try this board"]
+    },
+    {
+      "hash": "#tour", "name": "tour", "svg": true, "visible": [".tour-caption"],
+      "text": ["Twelve channels, twelve slots"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/capacity-has-one-knob", "name": "tour-signature", "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["Capacity has one knob"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

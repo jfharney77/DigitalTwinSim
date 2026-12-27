@@ -1,12 +1,13 @@
 [
  {
   "url": "https://vepimg.b8cdn.com/uploads/vjfnew/743/content/docs/1588809544h15691-emc-cloudiq-overview.pdf",
-  "label": "Dell EMC CloudIQ: a detailed review (H15691) — Connectivity categories, Last Contact Time, grey dash / grey number Health Score, 5-minute and hourly collection, ports 443 and 8443",
+  "label": "Dell EMC CloudIQ: a detailed review (H15691.4, 2019, storage systems), read from a third-party mirror",
   "publisher": "vepimg.b8cdn.com",
   "howRead": "unrecorded",
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
+   "backend/app/alarms_view.py",
    "backend/app/scenarios.py"
   ]
  },

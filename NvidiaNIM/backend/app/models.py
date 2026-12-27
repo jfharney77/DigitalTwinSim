@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
@@ -346,6 +346,108 @@ class NoFitResponse(CamelModel):
     intro: str = ""
 
 
+# --- the failure scenario probe-too-short (TI-074) --------------------------
+
+ProbePhase = Literal[
+    "stopped",  # the probe is set, nothing runs
+    "select",   # attempt 1: live, not ready, the probe counting
+    "killed",   # the budget ran out and the container was killed
+    "ready",    # an attempt answered readiness inside the budget
+    "stuck",    # every later attempt is this one again
+]
+
+CacheMode = Literal["container", "volume-resume", "volume-restart"]
+
+
+class ProbeState(StartupState):
+    """One step of the probe trace. The gigabyte fields are floats here: a
+    download cut off by the probe stops part way through a gigabyte."""
+
+    phase: ProbePhase  # type: ignore[assignment]
+    downloaded_this_start_gb: float = Field(ge=0)  # type: ignore[assignment]
+    served_from_cache_gb: float = Field(ge=0)  # type: ignore[assignment]
+    cache_gb: float = Field(ge=0)  # type: ignore[assignment]
+    downloaded_total_gb: float = Field(ge=0)  # type: ignore[assignment]
+    attempt: int = Field(ge=0)
+    attempt_seconds: float = Field(ge=0)
+    # Profile files still not fetched when the attempt ended.
+    missing_gb: float = Field(ge=0)
+    probe_killed: bool = False
+    failure_threshold: int = Field(ge=1)
+    period_seconds: int = Field(ge=1)
+    budget_seconds: int = Field(ge=1)
+
+
+class ProbeAttempt(CamelModel):
+    number: int
+    downloaded_gb: float
+    from_cache_gb: float
+    seconds: float
+    ready: bool
+
+
+class ProbeHost(CamelModel):
+    host: str
+    profile: str
+    cold_seconds: float
+    warm_seconds: float
+    # ceil(seconds / periodSeconds), from an empty and from a full cache.
+    minimum_threshold: int
+    minimum_threshold_warm: int
+    # 0 when no attempt ever becomes ready.
+    ready_on_attempt: int = Field(ge=0)
+    # Every attempt up to readiness, or to the first one that repeats.
+    attempts: list[ProbeAttempt]
+
+
+class ProbeOption(CamelModel):
+    id: CacheMode
+    label: str
+
+
+class ProbeDefault(CamelModel):
+    """A published startup probe default. ``budget_seconds`` is period times
+    threshold, without the initial delay."""
+
+    source: str
+    initial_delay_seconds: int | None
+    period_seconds: int
+    failure_threshold: int
+    budget_seconds: int
+
+
+class ProbeReadout(CamelModel):
+    failure_threshold: int
+    period_seconds: int
+    budget_seconds: int
+    cache: CacheMode
+    scenario_failure_threshold: int
+    max_failure_threshold: int
+    cache_options: list[ProbeOption]
+    hosts: list[ProbeHost]
+    defaults: list[ProbeDefault]
+
+
+class ProbeRequest(CamelModel):
+    """``POST /api/probe``. Unknown keys are refused."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    failure_threshold: int = Field(default=30, ge=1, le=120)
+    cache: CacheMode = "container"
+    level: int = Field(default=3, ge=1, le=5)
+
+
+class ProbeResponse(CamelModel):
+    scenario: ScenarioInfo
+    trace: list[ProbeState]
+    probe: ProbeReadout
+    context_fit: ContextFit | None = None
+    viz: Viz | None = None
+    intro_title: str = ""
+    intro: str = ""
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str
@@ -376,3 +478,39 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class FleetPath(CamelModel):
+    """The last host of a fleet, by one way of getting the files (DCI-264)."""
+
+    download_s: float = Field(ge=0)
+    ready_s: float = Field(ge=0)
+    # What the registry sends to the whole site.
+    registry_gb: float = Field(ge=0)
+
+
+class FleetRow(CamelModel):
+    hosts: int = Field(ge=1)
+    direct: FleetPath
+    shared_cache: FleetPath
+
+
+class FleetResponse(CamelModel):
+    profile: str
+    profile_gb: float
+    host_link_gbps: float
+    host_link_choices: list[float]
+    uplink_gbps: float
+    cache_gbps: float
+    registry_client_gbps: float | None
+    fixed_s: float
+    load_s: float
+    # None when the shared cache never wins in the range searched.
+    crossover_hosts: int | None
+    selected: FleetRow
+    rows: list[FleetRow]
+    # Every fleet size the slider offers, so moving it asks for nothing.
+    sweep: list[FleetRow]
+    explanation: str
+    caution: str
+    basis: str

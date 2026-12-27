@@ -70,6 +70,12 @@ export interface NodeAnatomy {
 }
 
 export type PowerOnPhase =
+  // The port-down scenario's own phases (it starts at "ready").
+  | "link-lost"
+  | "aborted"
+  | "rerouted"
+  | "resplit"
+  | "repaired"
   | "off"
   | "standby"
   | "post"
@@ -94,6 +100,24 @@ export interface PowerOnState {
   pcieSlotsUsedForGpuNetworking: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Only on the steps of a failure scenario.
+  deadRegions?: string[];
+  detourPaths?: string[][];
+  sharesOnBusiestPort?: number | null;
+  crossTimeFactor?: number | null;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
+}
+
+export interface RepairRow {
+  id: string;
+  part: string;
+  where: string;
+  work: string;
 }
 
 export interface PowerOnResponse {
@@ -103,6 +127,9 @@ export interface PowerOnResponse {
   intro: string;
   // Optional drawing declarations (backend/app/viz.py).
   viz?: Viz | null;
+  // Only on a failure scenario.
+  repairs?: RepairRow[];
+  sources?: SourceLink[];
 }
 
 export interface CatalogOption {
@@ -135,4 +162,53 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// One dead SuperNIC: the decision read-out (DCI-344, backend/app/nicfault.py).
+export interface NicFaultRequest {
+  phi: number;
+  overlap: boolean;
+  split: "fixed" | "even";
+  windowH: number;
+  restartH: number;
+  trayH: number;
+  abortH: number;
+  spare: boolean;
+}
+
+export type NicFaultChoiceId = "degrade" | "spare" | "tray";
+
+export interface NicFaultChoice {
+  id: NicFaultChoiceId;
+  costH: number;
+  available: boolean;
+}
+
+export interface NicFaultAnswer {
+  phi: number;
+  overlap: boolean;
+  split: string;
+  sharesOnBusiestPort: number;
+  slowdown: number;
+  lossRate: number;
+  noLossCeiling: number | null;
+  choices: NicFaultChoice[];
+  best: NicFaultChoiceId;
+  breakEvenSpareH: number | null;
+  breakEvenTrayH: number | null;
+}
+
+export interface NicFaultWorkedRow {
+  phi: number;
+  lossRate: number;
+  breakEvenSpareH: number | null;
+  breakEvenTrayH: number | null;
+}
+
+export interface NicFaultTable {
+  defaults: NicFaultRequest;
+  rows: NicFaultWorkedRow[];
+  reroutes: { deadGpu: string; neighbour: string; path: string[]; port: string }[];
+  notes: string[];
+  sources: SourceLink[];
 }

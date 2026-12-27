@@ -1,0 +1,335 @@
+{
+ "clusters": [
+  {
+   "id": "c1",
+   "name": "ams-prod",
+   "site": "Amsterdam",
+   "namespaceRegionId": "fs-c1",
+   "baselineMinutes": 140,
+   "changesPerMinuteK": 5
+  },
+  {
+   "id": "c2",
+   "name": "aus-media",
+   "site": "Austin",
+   "namespaceRegionId": "fs-c2",
+   "baselineMinutes": 87,
+   "changesPerMinuteK": 8
+  },
+  {
+   "id": "c3",
+   "name": "sgp-archive",
+   "site": "Singapore",
+   "namespaceRegionId": "fs-c3",
+   "baselineMinutes": 310,
+   "changesPerMinuteK": 2
+  }
+ ],
+ "traces": {
+  "main": [
+   {
+    "step": 0,
+    "phase": "unindexed",
+    "indexAgeMinutes": null,
+    "changesNotInIndexK": 0,
+    "unseenByClusterK": {
+     "c1": 0,
+     "c2": 0,
+     "c3": 0
+    }
+   },
+   {
+    "step": 1,
+    "phase": "configure",
+    "indexAgeMinutes": null,
+    "changesNotInIndexK": 0,
+    "unseenByClusterK": {
+     "c1": 0,
+     "c2": 0,
+     "c3": 0
+    }
+   },
+   {
+    "step": 2,
+    "phase": "snapshot",
+    "indexAgeMinutes": null,
+    "changesNotInIndexK": 0,
+    "unseenByClusterK": {
+     "c1": 0,
+     "c2": 0,
+     "c3": 0
+    }
+   },
+   {
+    "step": 3,
+    "phase": "baseline",
+    "indexAgeMinutes": null,
+    "changesNotInIndexK": 0,
+    "unseenByClusterK": {
+     "c1": 0,
+     "c2": 0,
+     "c3": 0
+    }
+   },
+   {
+    "step": 4,
+    "phase": "baseline",
+    "indexAgeMinutes": 310,
+    "changesNotInIndexK": 4650,
+    "unseenByClusterK": {
+     "c1": 1550,
+     "c2": 2480,
+     "c3": 620
+    }
+   },
+   {
+    "step": 5,
+    "phase": "cycle",
+    "indexAgeMinutes": 332,
+    "changesNotInIndexK": 4980,
+    "unseenByClusterK": {
+     "c1": 1660,
+     "c2": 2656,
+     "c3": 664
+    }
+   },
+   {
+    "step": 6,
+    "phase": "cycle",
+    "indexAgeMinutes": 4,
+    "changesNotInIndexK": 60,
+    "unseenByClusterK": {
+     "c1": 20,
+     "c2": 32,
+     "c3": 8
+    }
+   },
+   {
+    "step": 7,
+    "phase": "drift",
+    "indexAgeMinutes": 26,
+    "changesNotInIndexK": 390,
+    "unseenByClusterK": {
+     "c1": 130,
+     "c2": 208,
+     "c3": 52
+    }
+   },
+   {
+    "step": 8,
+    "phase": "query",
+    "indexAgeMinutes": 27,
+    "changesNotInIndexK": 405,
+    "unseenByClusterK": {
+     "c1": 135,
+     "c2": 216,
+     "c3": 54
+    }
+   },
+   {
+    "step": 9,
+    "phase": "answer",
+    "indexAgeMinutes": 28,
+    "changesNotInIndexK": 420,
+    "unseenByClusterK": {
+     "c1": 140,
+     "c2": 224,
+     "c3": 56
+    }
+   },
+   {
+    "step": 10,
+    "phase": "steady",
+    "indexAgeMinutes": 4,
+    "changesNotInIndexK": 60,
+    "unseenByClusterK": {
+     "c1": 20,
+     "c2": 32,
+     "c3": 8
+    }
+   }
+  ],
+  "index-lost": [
+   {
+    "step": 0,
+    "phase": "whole",
+    "indexAgeMinutes": 4,
+    "changesNotInIndexK": 60,
+    "unseenByClusterK": {
+     "c1": 20,
+     "c2": 32,
+     "c3": 8
+    }
+   },
+   {
+    "step": 1,
+    "phase": "host-lost",
+    "indexAgeMinutes": null,
+    "changesNotInIndexK": 0,
+    "unseenByClusterK": {
+     "c1": 0,
+     "c2": 0,
+     "c3": 0
+    }
+   },
+   {
+    "step": 2,
+    "phase": "fallback",
+    "indexAgeMinutes": null,
+    "changesNotInIndexK": 0,
+    "unseenByClusterK": {
+     "c1": 0,
+     "c2": 0,
+     "c3": 0
+    }
+   },
+   {
+    "step": 3,
+    "phase": "recover",
+    "indexAgeMinutes": null,
+    "changesNotInIndexK": 0,
+    "unseenByClusterK": {
+     "c1": 0,
+     "c2": 0,
+     "c3": 0
+    }
+   },
+   {
+    "step": 4,
+    "phase": "back",
+    "indexAgeMinutes": 310,
+    "changesNotInIndexK": 4650,
+    "unseenByClusterK": {
+     "c1": 1550,
+     "c2": 2480,
+     "c3": 620
+    }
+   },
+   {
+    "step": 5,
+    "phase": "caught-up",
+    "indexAgeMinutes": 4,
+    "changesNotInIndexK": 60,
+    "unseenByClusterK": {
+     "c1": 20,
+     "c2": 32,
+     "c3": 8
+    }
+   }
+  ],
+  "index-lost-restore": [
+   {
+    "step": 0,
+    "phase": "whole",
+    "indexAgeMinutes": 4,
+    "changesNotInIndexK": 60,
+    "unseenByClusterK": {
+     "c1": 20,
+     "c2": 32,
+     "c3": 8
+    }
+   },
+   {
+    "step": 1,
+    "phase": "host-lost",
+    "indexAgeMinutes": null,
+    "changesNotInIndexK": 0,
+    "unseenByClusterK": {
+     "c1": 0,
+     "c2": 0,
+     "c3": 0
+    }
+   },
+   {
+    "step": 2,
+    "phase": "fallback",
+    "indexAgeMinutes": null,
+    "changesNotInIndexK": 0,
+    "unseenByClusterK": {
+     "c1": 0,
+     "c2": 0,
+     "c3": 0
+    }
+   },
+   {
+    "step": 3,
+    "phase": "recover",
+    "indexAgeMinutes": null,
+    "changesNotInIndexK": 0,
+    "unseenByClusterK": {
+     "c1": 0,
+     "c2": 0,
+     "c3": 0
+    }
+   },
+   {
+    "step": 4,
+    "phase": "back",
+    "indexAgeMinutes": 34,
+    "changesNotInIndexK": 510,
+    "unseenByClusterK": {
+     "c1": 170,
+     "c2": 272,
+     "c3": 68
+    }
+   },
+   {
+    "step": 5,
+    "phase": "caught-up",
+    "indexAgeMinutes": 4,
+    "changesNotInIndexK": 60,
+    "unseenByClusterK": {
+     "c1": 20,
+     "c2": 32,
+     "c3": 8
+    }
+   }
+  ],
+  "index-lost-replica": [
+   {
+    "step": 0,
+    "phase": "whole",
+    "indexAgeMinutes": 4,
+    "changesNotInIndexK": 60,
+    "unseenByClusterK": {
+     "c1": 20,
+     "c2": 32,
+     "c3": 8
+    }
+   },
+   {
+    "step": 1,
+    "phase": "host-lost",
+    "indexAgeMinutes": 5,
+    "changesNotInIndexK": 75,
+    "unseenByClusterK": {
+     "c1": 25,
+     "c2": 40,
+     "c3": 10
+    }
+   },
+   {
+    "step": 2,
+    "phase": "fallback",
+    "indexAgeMinutes": 6,
+    "changesNotInIndexK": 90,
+    "unseenByClusterK": {
+     "c1": 30,
+     "c2": 48,
+     "c3": 12
+    }
+   },
+   {
+    "step": 3,
+    "phase": "caught-up",
+    "indexAgeMinutes": 4,
+    "changesNotInIndexK": 60,
+    "unseenByClusterK": {
+     "c1": 20,
+     "c2": 32,
+     "c3": 8
+    }
+   }
+  ]
+ }
+}

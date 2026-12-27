@@ -94,6 +94,8 @@ export interface SimState {
   headroomPct: number;
   exposure: boolean;
   exposureDaysCum: number;
+  /** Sites exposed today; present only for more than one site. */
+  exposedSites?: number;
   workloadsDeployed: number;
   deployHoursCum: number;
   versionCurrentPct: number;

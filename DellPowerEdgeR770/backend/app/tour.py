@@ -375,7 +375,10 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
                     "adjusted slot by slot, by sending test patterns and "
                     "checking they come back clean. With 32 slots this "
                     "is the longest wait in the start-up, about two "
-                    "minutes here, an illustrative figure. Building the "
+                    "minutes here, an illustrative figure. Memory "
+                    "channels are tuned at the same time, but the groups "
+                    "of chips on one channel take turns, so a server "
+                    "packed with memory waits longer. Building the "
                     "server from modules does not shorten it."
                 ),
                 standard=(
@@ -385,7 +388,9 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
                     "sweeps timing and voltage and keeps the settings "
                     "that read back clean at up to 6,400 MT/s. It is the "
                     "longest stage in the trace, about two minutes here "
-                    "(illustrative), as it was for the R760. Modularity "
+                    "(illustrative), as it was for the R760. Channels "
+                    "train in parallel and the ranks on each take turns, "
+                    "which is why big-memory servers boot slowly. Modularity "
                     "does not change it: processors and memory are one "
                     "module."
                 ),

@@ -22,3 +22,18 @@ CHARTS = [
 ]
 
 VIZ = Viz(charts=CHARTS, timeline=TimelineSpec())
+
+# The two-node scenarios (app/twonode.py) draw their own series: the vote
+# against the majority it needs, and what that decides.
+TWO_NODE_VIZ = Viz(
+    charts=[
+        ChartSpec(
+            fields=["votesReachable", "votesNeeded"],
+            unit="votes",
+            labels=["votes reachable", "votes needed"],
+        ),
+        ChartSpec(fields=["vmsRunning"], unit="VMs", labels=["virtual machines running"]),
+        ChartSpec(fields=["dataCopiesHealthy"], unit="copies", labels=["current data copies"]),
+    ],
+    timeline=TimelineSpec(),
+)

@@ -31,6 +31,7 @@ from __future__ import annotations
 
 from twinkit.labs import Criterion, Lab, LabGoal, LabResult, Objective, grade
 
+from . import siteair
 from .constants import value as C
 from .engine import simulate
 from .leveling import L
@@ -43,7 +44,9 @@ from .models import (
     Validation,
     Workload,
 )
-from .presets import CELL_SITE, FULL, IDLE
+from .presets import (
+    CELL_SITE, EQ_FAN_NETWORK, EQ_SITE_AIR, FULL, IDLE, XR7620_NO_GPU,
+)
 from .validation import validate
 
 # The equations, exactly as the Explain entries display them.
@@ -959,4 +962,649 @@ def grade_scenario(lab_id: str, scenario: Scenario) -> LabResult:
     lab = LABS_BY_ID[lab_id]
     trace, _log, summary = simulate(scenario)
     metrics = measure(scenario, trace, summary, validate(scenario))
+    if lab_id in EXTRA_MEASURES:
+        # The labs that grade an opt-in model measure it too; the first
+        # three labs' metrics stay exactly as they were.
+        metrics.update(EXTRA_MEASURES[lab_id](scenario, trace, summary, metrics))
     return grade(lab, metrics)
+
+
+# =============================================================================
+# Labs 4 and 5: the two opt-in models (DCI-298, DCI-288)
+# =============================================================================
+# Appended after the first three so their ids, order, criteria, start
+# scenarios and metrics are exactly what they were. Each measures what its
+# model adds through EXTRA_MEASURES; the shared measure() is untouched.
+
+#: The sled's processor lane is fed by fans 0 and 1 (fanwall.zone_map).
+LANE_A_FANS = (0, 1)
+
+
+def measure_fan_wall(scenario: Scenario, trace: list[SimState], summary: Summary,
+                     base: dict[str, float]) -> dict[str, float]:
+    """What lab 4 adds: which fans were dead, blanked or flapped, replayed
+    from the events exactly as the engine applies them, and the model the
+    run was on."""
+    cfg = scenario.config
+    net = cfg.airflow_model == "network"
+    n = 6 if cfg.platform == "xr7620" else 4
+    events = sorted(scenario.events, key=lambda e: e.at_s)
+    ei = 0
+    dead: set[int] = set()
+    blanked: set[int] = set()
+    lane_a_down = 0
+    first_kill = -1.0
+    blanks = 0
+    for s in trace:
+        while ei < len(events) and events[ei].at_s <= s.t:
+            ev = events[ei]
+            ei += 1
+            i = ev.index
+            if i is None:
+                continue
+            if ev.action == "kill-fan" and i not in dead and len(dead) < n and (
+                    not net or 0 <= i < n):
+                dead.add(i)
+                if i in LANE_A_FANS and first_kill < 0:
+                    first_kill = float(s.t)
+            elif ev.action == "restore-fan" and i in dead:
+                dead.discard(i)
+                blanked.discard(i)
+            elif ev.action == "fit-blank" and i in dead and i not in blanked:
+                blanked.add(i)
+                blanks += 1
+        if dead & set(LANE_A_FANS):
+            lane_a_down += 1
+    return {
+        "networkModel": 1.0 if net else 0.0,
+        "zoneFirst": 1.0 if net and cfg.fan_zoning == "zone-first" else 0.0,
+        "flapFans": 1.0 if cfg.fan_backflow == "flap" else 0.0,
+        "laneAFanDownS": float(lane_a_down),
+        "firstLaneAFailureS": first_kill,
+        "blanksFitted": float(blanks),
+        "minAliveFans": float(min(s.alive_fans for s in trace)),
+        "cellSiteSled": 1.0 if cfg.platform == "xr8000" else 0.0,
+        "peakBackflowCfm": round(max((s.backflow_cfm or 0.0) for s in trace), 1),
+    }
+
+
+def measure_site_air(scenario: Scenario, trace: list[SimState], summary: Summary,
+                     base: dict[str, float]) -> dict[str, float]:
+    """What lab 5 adds: the site-air read-out (run after the engine, as
+    main.py does) and the run's work and wall power averaged over the whole
+    day, switched-off hours counting as zero."""
+    env = scenario.environment
+    _, summary = siteair.annotate(scenario, trace, summary)
+    sa = summary.site_air
+    u = env.powered_fraction if env.rh_pct is not None else 1.0
+    if sa is None:
+        return {
+            "fiveYearLossPct": 100.0, "minInletRhPct": 0.0,
+            "silverCouponRate": 0.0, "copperCouponRate": 0.0,
+            "chemFilterPct": 0.0, "poweredFraction": 1.0,
+            "siteWorkRateW": base["workRateW"], "siteWallW": base["meanWallW"],
+        }
+    rh_min = min(rh for _, rh in siteair.humidity_steps(scenario))
+    return {
+        "fiveYearLossPct": sa.loss_five_years_pct,
+        "minInletRhPct": round(rh_min, 1),
+        "silverCouponRate": env.silver_rate_a_month,
+        "copperCouponRate": env.copper_rate_a_month,
+        "chemFilterPct": round(100.0 * env.chem_filter_eff, 1),
+        "poweredFraction": u,
+        "siteWorkRateW": round(base["workRateW"] * u, 1),
+        "siteWallW": round(base["meanWallW"] * u, 1),
+    }
+
+
+# --- Lab 4: one fan down at 46 °C ----------------------------------------------
+
+_FAN_WL = Workload(cpu_pct=95, mem_pct=50, storage_pct=10, accel_pct=60)
+_NET = CELL_SITE.model_copy(update={"airflow_model": "network"})
+_ZONED = _NET.model_copy(update={"fan_zoning": "zone-first"})
+_FAN_ENV = Environment(inlet_c=46)
+_FAN_DIES = SimEvent(at_s=120, action="kill-fan", index=0)
+
+_FAN_START = Scenario(
+    config=_NET, workload=_FAN_WL, environment=_FAN_ENV,
+    duration_s=900, events=[_FAN_DIES], warm_start=True,
+)
+
+ONE_FAN_DOWN = Lab(
+    id="one-fan-down",
+    title="One fan down at 46 °C",
+    difficulty=3,
+    goal=LabGoal(
+        statement=L(
+            standard=(
+                "On the network airflow model, fan 1, in front of the "
+                "processor, stops at t+120 s on a 46 °C afternoon. Nobody "
+                "can reach the site today: no new fan, no blank. Deliver at "
+                "least 280 W-TDP for the full 900 seconds without one "
+                "second of throttling, then do it on as few fan watts as "
+                "you can."
+            ),
+            novice=(
+                "This lab uses the network airflow model, where a dead fan "
+                "leaves a hole that air leaks back through. Two minutes "
+                "into a 46 °C afternoon, the fan in front of the processor "
+                "stops. Nobody can drive out today, so there is no new fan "
+                "and no blanking plate to cover the hole. Keep the machine "
+                "doing at least 280 units of work for the whole 900 "
+                "seconds and never let a chip slow itself down to stay "
+                "cool. Once that works, try to do it while the fans use as "
+                "little electricity as possible."
+            ),
+            expert=(
+                "Network model, lane-A fan dead from t ≤ 120 s to the end, "
+                "no blank, no flaps, T_in ≥ 46 °C, work ≥ 280 W-TDP over "
+                "900 s, zero clamp; minimize mean P_fan."
+            ),
+        ),
+        constraints=[
+            L(standard="The network airflow model stays on, the fans have no back-flow flaps, and the dead fan's opening stays as it is: no blank.",
+              novice="Keep the airflow model on network. The fans in this sled have no back-flow flaps, so leave that setting on a stopped rotor, and do not fit a blanking plate: there is none at the site.",
+              expert="airflow_model = network, fan_backflow = stopped, no fit-blank."),
+            L(standard="On the cell-site sled, a processor-lane fan is dead from t+120 s or earlier until the end of the run, and no other fan is lost.",
+              novice="The machine stays the cell-site sled (the XR8000). One of the two fans in front of the processor must stop by 120 seconds and stay stopped to the end. Replacing it is not possible today. The other three must keep turning.",
+              expert="xr8000; lane-A fan dead for ≥ 780 s, first at t ≤ 120 s; min alive = 3."),
+            L(standard="Ambient never below 46 °C; no throttling; no shutdown; no validation errors; full 900-second run.",
+              novice="Leave the Ambient slider at 46 °C or higher, no chip may throttle, the machine may not switch off, the build panel may show no red errors, and the run must be the full 900 seconds.",
+              expert="min T_in ≥ 46 °C, zero clamp, no trip, zero errors, 900 s."),
+            _KEEP_THE_BUILD,
+        ],
+        delivered_work=L(
+            standard="At least 280 W-TDP of CPU plus accelerator work, averaged over the 900-second run.",
+            novice="The processor and the accelerator cards together must average at least 280 units of work over the fifteen-minute run, for example the processor at 95% and both cards at 60%.",
+            expert="workRateW ≥ 280 over 900 s.",
+        ),
+    ),
+    criteria=[
+        _work(280),
+        Criterion(
+            id="network-model", label="Network airflow model on",
+            metric="networkModel", op=">=", threshold=1, unit="",
+            explain_id="fan-network", equation=EQ_FAN_NETWORK,
+            why=L(
+                standard=(
+                    "The linear rule gives every part the same three "
+                    "quarters of its air when one of four fans stops, so "
+                    "it cannot show the lane behind the dead fan starving. "
+                    "The lab is graded on the model that can."
+                ),
+                novice=(
+                    "The simple linear airflow rule pretends every chip "
+                    "loses the same small share of air when one fan stops. "
+                    "That hides the whole problem this lab is about, which "
+                    "is the chip right behind the dead fan getting far "
+                    "less air than the others. So the airflow model must "
+                    "stay on network."
+                ),
+                expert="Linear rule is uniform across lanes; network only.",
+            ),
+        ),
+        Criterion(
+            id="no-flaps", label="The fans have no back-flow flaps",
+            metric="flapFans", op="<=", threshold=0, unit="",
+            explain_id="fan-network", equation=EQ_FAN_NETWORK,
+            why=L(
+                standard=(
+                    "A back-flow flap closes a dead fan's opening (k_d 25 "
+                    "against 1.0 for a stopped rotor) and would solve this "
+                    "lab outright. These fans were bought without them; "
+                    "fitting them is a purchase, not a setting."
+                ),
+                novice=(
+                    "Some fans come with a small flap that falls shut when "
+                    "the fan stops, so air cannot leak back through. That "
+                    "would make this lab easy, but the fans in this sled do "
+                    "not have flaps, and you cannot add them from a "
+                    "distance. Leave the dead-fan setting on a stopped "
+                    "rotor."
+                ),
+                expert="fan_backflow = stopped (k_d 1.0), not flap (25).",
+            ),
+        ),
+        Criterion(
+            id="fan-stays-dead",
+            label="A processor-lane fan is dead from t+120 s to the end",
+            metric="laneAFanDownS", op=">=", threshold=780, unit="s",
+            explain_id="fan-network", equation=EQ_FAN_NETWORK,
+            why=L(
+                standard=(
+                    "The failure is the lab: a fan in front of the "
+                    "processor (fan 1 or 2) stops by t+120 s and nobody "
+                    "replaces it. A fan dying in the cards' lane, or being "
+                    "restored, is a different and easier afternoon."
+                ),
+                novice=(
+                    "The broken fan is what this lab is about. One of the "
+                    "two fans in front of the processor (fan 1 or fan 2) "
+                    "has to stop within the first 120 seconds and stay "
+                    "stopped for the rest of the run. Killing a fan on the "
+                    "cards' side instead, or bringing the fan back, would "
+                    "be a different, easier problem."
+                ),
+                expert="Lane-A dead fan ≥ 780 of 901 ticks (t ≤ 120 s), not restored.",
+            ),
+        ),
+        Criterion(
+            id="first-failure", label="The fan stops at t+120 s or earlier",
+            metric="firstLaneAFailureS", op="<=", threshold=120, unit="s",
+            explain_id="fan-network", equation=EQ_FAN_NETWORK,
+            why=L(
+                standard=(
+                    "A failure in the last minutes would leave the sled no "
+                    "time to warm into it; the fan has to stop early "
+                    "enough for the controller and the processor to "
+                    "settle on the dead wall."
+                ),
+                novice=(
+                    "If the fan stopped near the end, the run would be over "
+                    "before the processor had time to heat up, so the "
+                    "lab would not test anything. The fan must stop within "
+                    "the first 120 seconds."
+                ),
+                expert="First lane-A failure at t ≤ 120 s (and ≥ 0).",
+            ),
+        ),
+        Criterion(
+            id="no-blank", label="No blank fitted",
+            metric="blanksFitted", op="<=", threshold=0, unit="",
+            explain_id="fan-network", equation=EQ_FAN_NETWORK,
+            why=L(
+                standard=(
+                    "A blank closes the reverse path completely and leaves "
+                    "a healthy wall with one fewer fan. It is the right "
+                    "repair, and it needs someone at the site."
+                ),
+                novice=(
+                    "A blanking plate covers the dead fan's hole so no air "
+                    "leaks back. It is the right fix, but someone has to "
+                    "drive out and fit it, and nobody can today."
+                ),
+                expert="No fit-blank (k_d → ∞ needs a site visit).",
+            ),
+        ),
+        Criterion(
+            id="one-fan-down", label="No other fan is lost",
+            metric="minAliveFans", op=">=", threshold=3, unit="fans",
+            explain_id="fan-power", equation=EQ_FAN,
+            why=L(
+                standard=(
+                    "Fan power is the live fans' power. Killing more fans "
+                    "would lower the bill and teach nothing: three of the "
+                    "four must keep turning."
+                ),
+                novice=(
+                    "The fan bill counts only the fans that are turning, so "
+                    "stopping more of them would make the number smaller "
+                    "without solving anything. Three of the four fans must "
+                    "keep running."
+                ),
+                expert="min alive_fans ≥ 3.",
+            ),
+        ),
+        Criterion(
+            id="cell-site-sled", label="The cell-site sled (XR8000)",
+            metric="cellSiteSled", op=">=", threshold=1, unit="",
+            explain_id="fan-network", equation=EQ_FAN_NETWORK,
+            why=L(
+                standard=(
+                    "The sled has four fans, two in front of each lane. The "
+                    "XR7620 has six and its own zones, so its numbers belong "
+                    "to a different lab."
+                ),
+                novice=(
+                    "This lab is about the cell-site sled, which has four "
+                    "fans: two for the processor's side and two for the "
+                    "cards' side. The bigger XR7620 has six fans arranged "
+                    "differently, so switching to it does not count."
+                ),
+                expert="platform = xr8000 (4 fans, 2 per lane).",
+            ),
+        ),
+        _no_throttle(),
+        _stays_up(),
+        Criterion(
+            id="hot-site", label="Ambient air never below 46 °C",
+            metric="minInletC", op=">=", threshold=46, unit="°C",
+            explain_id="zone-outlet", equation=EQ_ZONE,
+            why=L(
+                standard=(
+                    "Every temperature in the box is ambient plus a rise; a "
+                    "cooler afternoon would buy the starved lane back "
+                    "without touching the fans."
+                ),
+                novice=(
+                    "Cooler outside air would make every chip cooler and "
+                    "hide the problem. The outside air must stay at 46 °C "
+                    "or hotter for the whole run."
+                ),
+                expert="min T_in ≥ 46 °C.",
+            ),
+        ),
+        _build_intact(),
+        _full_run(900),
+        _valid_build(),
+    ],
+    objective=Objective(
+        label="Mean fan power", metric="meanFanW", direction="minimize",
+        par=31, worst=56, unit="W", explain_id="fan-network", equation=EQ_FAN_NETWORK,
+    ),
+    hints=[
+        L(standard="Run the start and read the event log: the processor throttles while every fan that still turns sits at 100%. Look at the Fan wall panel: how much air reaches lane A, and how much runs backwards?",
+          novice="Press Run and grade once as it is, then read the event log: the processor slows itself down even though every fan still turning is at full speed. Then look at the Fan wall panel. How much air reaches the processor's lane, and how much leaks backwards through the dead fan?",
+          expert="Start: CPU clamps with all live fans at 100%. Read lane-A CFM and back-flow."),
+        L(standard="With one speed for every fan, the cards' lane fans run flat out too. They raise the pressure behind the wall and push more air back through the dead fan, and the cards never asked for it.",
+          novice="All four fans run at one speed, so the two fans in front of the cards are also flat out, though the cards are cool. Those fans make the pressure behind the fans higher, which pushes more air backwards through the hole, away from the processor. They spend watts making the processor's problem worse.",
+          expert="Common speed: lane-B fans at 100% raise p_z − p_u across the dead fan; back-flow rises, P_fan wasted."),
+        L(standard="Set fan control to zone-first. Lane A's survivor stays at 100%, lane B settles near 62% for the cards, the processor holds about 97 °C and the fans draw about 30 W against 56.",
+          novice="In the build panel set fan control to zone-first. Now each lane's fans answer only their own chips. The processor's remaining fan stays flat out, the cards' fans slow to about 62%, the processor holds just under its limit at about 97 °C, and the fans use about 30 watts instead of 56.",
+          expert="fan_zoning = zone-first: lane A 100%, lane B ≈ 62%, T_cpu ≈ 97 °C, P_fan ≈ 30 W."),
+    ],
+    start=_FAN_START.model_dump(by_alias=True),
+)
+
+
+# --- Lab 5: cold spare or running spare? ------------------------------------------
+
+_COAST = Environment(inlet_c=30, rh_pct=80, silver_rate_a_month=600,
+                     copper_rate_a_month=800, powered_fraction=0)
+_SPARE_START = Scenario(
+    config=CELL_SITE, workload=IDLE, environment=_COAST, duration_s=600,
+    warm_start=True,
+)
+
+SPARE_IN_THE_DAMP = Lab(
+    id="cold-or-running-spare",
+    title="Cold spare or running spare?",
+    difficulty=3,
+    goal=LabGoal(
+        statement=L(
+            standard=(
+                "A spare sled sits switched off in a coastal cabinet: 30 °C, "
+                "80% humidity, G2 coupons. Keep the model's five-year board "
+                "loss at 0.5% or less without a chemical filter, give the "
+                "spare a job worth at least 150 W-TDP averaged over the day, "
+                "then spend as few wall watts as you can doing it."
+            ),
+            novice=(
+                "A spare server is kept switched off in a cabinet near the "
+                "sea, where the air is warm, damp and slightly corrosive. "
+                "Left like that, the model expects about 7 in 100 such "
+                "boards to fail within five years. Your job: bring that "
+                "down to 1 in 200 (0.5%) or less. There is no room for a "
+                "chemical filter in this cabinet. The spare must also do "
+                "some useful work, at least 150 units on average over the "
+                "whole day, counting the hours it is off as zero. Then use "
+                "as little electricity as you can. The years are this "
+                "twin's illustration."
+            ),
+            expert=(
+                "30 °C / 80% RH, Ag 600 / Cu 800 Å/month, η = 0; five-year "
+                "loss ≤ 0.5%, u × work ≥ 150 W-TDP; minimize u × mean wall "
+                "W."
+            ),
+        ),
+        constraints=[
+            L(standard="The site stays as it is: 30 °C or warmer, 80% humidity or more, coupons at 600 Å/month silver and 800 copper or worse.",
+              novice="You cannot move the cabinet: the air stays at 30 °C or warmer and 80% humidity or more, and the test strips still read 600 for silver and 800 for copper, or worse.",
+              expert="min T_in ≥ 30 °C, min RH ≥ 80%, Ag ≥ 600, Cu ≥ 800 Å/month."),
+            L(standard="No chemical filter.",
+              novice="Leave the chemical filter at 0%: there is no room for one.",
+              expert="η = 0."),
+            L(standard="No throttling, no shutdown, no validation errors, full 600-second run.",
+              novice="No chip may throttle, the machine may not switch off, the build panel may show no red errors, and the run must be the full 600 seconds.",
+              expert="Zero clamp, no trip, zero errors, 600 s."),
+            _KEEP_THE_BUILD,
+        ],
+        delivered_work=L(
+            standard="At least 150 W-TDP of CPU plus accelerator work averaged over the day: the run's work rate times the share of time the sled is powered.",
+            novice="The work while the spare is on, times the share of the day it is on, must be at least 150 units. Switched off it earns nothing, so a cold spare earns zero.",
+            expert="u × workRateW ≥ 150.",
+        ),
+    ),
+    criteria=[
+        Criterion(
+            id="site-work", label="Work over the day at least 150 W-TDP",
+            metric="siteWorkRateW", op=">=", threshold=150, unit="W-TDP",
+            weight=2.0, guards_work=True, explain_id="cpu-power", equation=EQ_CPU,
+            why=L(
+                standard=(
+                    "Work is CPU utilization × (1 − throttle loss) × TDP plus "
+                    "accelerator utilization × cards × 75 W, averaged over "
+                    "the run and multiplied by the powered share of time: "
+                    "the hours off count as zero. A cold spare earns "
+                    "nothing; so does a spare left on at idle. The proxy is "
+                    "illustrative."
+                ),
+                novice=(
+                    "We count work the same way as in the other labs: how "
+                    "hard the processor and the cards run, times how big "
+                    "they are. Then we multiply by the share of the day the "
+                    "server is on, because a switched-off server does "
+                    "nothing. So a spare that is always off, or always on "
+                    "but idle, earns zero and fails this line. This is a "
+                    "simple stand-in for useful work, not a benchmark."
+                ),
+                expert="u × mean(util × (1 − clamp) × TDP + accel × n × 75 W) ≥ 150.",
+            ),
+        ),
+        Criterion(
+            id="five-year-loss", label="Five-year board loss 0.5% or less",
+            metric="fiveYearLossPct", op="<=", threshold=0.5, unit="%",
+            weight=2.0, explain_id="site-air", equation=EQ_SITE_AIR,
+            why=L(
+                standard=(
+                    "While powered, the sled warms its own air, so the board "
+                    "sits near 40% humidity and corrodes at 1 to 8% of "
+                    "the coupon's rate; while off it sits at the coupon's "
+                    "80% and corrodes at all of it. The off hours carry "
+                    "almost all the damage: off half the time costs about "
+                    "1% in five years, never on about 7%. The rate law and "
+                    "the calibration to years are estimates; a sealed bag "
+                    "with desiccant protects a spare on a shelf, which this "
+                    "model does not include."
+                ),
+                novice=(
+                    "A running server dries its own boards, because its "
+                    "heat warms the air inside, and warm air feels drier. "
+                    "Switched off, the boards sit in the cabinet's full "
+                    "damp and tarnish much faster. Almost all the harm "
+                    "happens in the hours the server is off: off half the "
+                    "time loses about 1 board in 100 over five years, never "
+                    "switched on about 7. The years are this twin's "
+                    "estimate. (In real life a sealed bag with a drying "
+                    "sachet also protects a spare on a shelf; the model "
+                    "does not include that.)"
+                ),
+                expert="loss = Φ(ln(t/t₅₀)/σ), rate ∝ u g_on/g_site + 1 − u; off hours dominate.",
+            ),
+        ),
+        Criterion(
+            id="humid-site", label="Inlet humidity never below 80%",
+            metric="minInletRhPct", op=">=", threshold=80, unit="%",
+            explain_id="site-air", equation=EQ_SITE_AIR,
+            why=L(
+                standard=(
+                    "The site is the problem: drier air would make every "
+                    "answer easy. The humidity must stay at 80% or more for "
+                    "the whole run."
+                ),
+                novice=(
+                    "You cannot make the weather drier. The air coming in "
+                    "must stay at 80% humidity or more for the whole run."
+                ),
+                expert="min RH_in ≥ 80% (humidity steps replayed).",
+            ),
+        ),
+        Criterion(
+            id="silver-coupon", label="Silver coupon 600 Å/month or more",
+            metric="silverCouponRate", op=">=", threshold=600, unit="Å/month",
+            explain_id="site-air", equation=EQ_SITE_AIR,
+            why=L(
+                standard=(
+                    "The coupon is the site's measurement; the model only "
+                    "moves it. Typing a cleaner reading does not clean the "
+                    "air."
+                ),
+                novice=(
+                    "The silver test strip is a measurement of this site's "
+                    "air. Typing in a better number does not make the air "
+                    "any cleaner, so it must stay at 600 or more."
+                ),
+                expert="r_Ag ≥ 600 Å/30 d.",
+            ),
+        ),
+        Criterion(
+            id="copper-coupon", label="Copper coupon 800 Å/month or more",
+            metric="copperCouponRate", op=">=", threshold=800, unit="Å/month",
+            explain_id="site-air", equation=EQ_SITE_AIR,
+            why=L(
+                standard=(
+                    "The copper coupon is measured too, and it stays at the "
+                    "site's 800 Å/month or worse."
+                ),
+                novice=(
+                    "The copper test strip is also a measurement of this "
+                    "site. It must stay at 800 or more."
+                ),
+                expert="r_Cu ≥ 800 Å/30 d.",
+            ),
+        ),
+        Criterion(
+            id="no-chem-filter", label="No chemical filter",
+            metric="chemFilterPct", op="<=", threshold=0, unit="%",
+            explain_id="site-air", equation=EQ_SITE_AIR,
+            why=L(
+                standard=(
+                    "A gas-phase filter scales every rate by (1 − η) and "
+                    "would make the duty cycle irrelevant. This cabinet has "
+                    "no room for one."
+                ),
+                novice=(
+                    "A chemical filter cleans the corrosive gas out of the "
+                    "air and would solve the problem on its own. This "
+                    "cabinet has no room for one, so it stays at 0%."
+                ),
+                expert="η = 0.",
+            ),
+        ),
+        Criterion(
+            id="warm-site", label="Ambient air never below 30 °C",
+            metric="minInletC", op=">=", threshold=30, unit="°C",
+            explain_id="site-air", equation=EQ_SITE_AIR,
+            why=L(
+                standard="The cabinet is at 30 °C; cooler air changes both the coupon's conditions and the board's.",
+                novice="The cabinet's air is 30 °C, and it must stay at least that warm. Cooler air would change how fast the metals corrode.",
+                expert="min T_in ≥ 30 °C.",
+            ),
+        ),
+        _no_throttle(),
+        _stays_up(),
+        _build_intact(),
+        _full_run(600),
+        _valid_build(),
+    ],
+    objective=Objective(
+        label="Wall power over the day", metric="siteWallW", direction="minimize",
+        par=253, worst=370, unit="W", explain_id="wall-power",
+        equation=EQ_WALL,
+    ),
+    hints=[
+        L(standard="Run the start and open the Site air panel: about 7% lost in five years with the spare never on, and silver sets the life. Try powering it all the time: the loss vanishes, but an idle spare earns no work.",
+          novice="Press Run and grade once, then open the Site air panel. A spare that is never switched on loses about 7 boards in 100 over five years. Now set it to powered 100% of the time: the loss drops to almost nothing. But a spare that is on and idle does no work, so the work line still fails.",
+          expert="u = 0: 7.3%, silver binding. u = 1 at idle: ≈ 0% but zero work."),
+        L(standard="Off half the time (powered 50%) still loses about 1%: the off hours run at the coupon's full rate and dominate. In 5% steps, 60% powered is the least that keeps the loss at or under 0.5%.",
+          novice="Try powered 50%, as if the spare were switched off every night. It still loses about 1 board in 100, because the hours it is off do nearly all the damage. Step the slider up in 5% steps: 60% is the least that brings the loss to 0.5% or under.",
+          expert="u = 0.5 → 0.97%; u = 0.6 → 0.45%: the first 5% step that passes."),
+        L(standard="At 60% powered the spare must do 250 W-TDP while it runs. An idle sled already draws about 220 W, so work is cheapest in a few busy hours: CPU 80%, accelerators 60%, memory and storage at 0 gives 152 W-TDP over the day for about 253 W. Running it all day at a light load costs far more.",
+          novice="At 60% of the time, the spare has to do 250 units of work whenever it is on to average 150 over the day. Even sitting idle, this server draws about 220 watts, so it is cheaper to make it work hard for part of the day than to keep it ticking over all day. Try CPU 80%, accelerators 60%, memory and storage at 0: about 152 units over the day for about 253 watts.",
+          expert="u = 0.6, CPU 80 / accel 60, mem 0 / storage 0: 152.4 W-TDP over the day, ≈ 253 W."),
+    ],
+    start=_SPARE_START.model_dump(by_alias=True),
+)
+
+
+LABS.extend([ONE_FAN_DOWN, SPARE_IN_THE_DAMP])
+LABS_BY_ID.update({lab.id: lab for lab in (ONE_FAN_DOWN, SPARE_IN_THE_DAMP)})
+
+EXTRA_MEASURES = {
+    "one-fan-down": measure_fan_wall,
+    "cold-or-running-spare": measure_site_air,
+}
+
+_SPARE_WL = Workload(cpu_pct=80, mem_pct=0, storage_pct=0, accel_pct=60)
+
+
+def _spare_run(wl: Workload, u: float, **env) -> Scenario:
+    return _SPARE_START.model_copy(update={
+        "workload": wl,
+        "environment": _COAST.model_copy(update={"powered_fraction": u, **env})})
+
+
+REFERENCE_SOLUTIONS.update({
+    "one-fan-down": _FAN_START.model_copy(update={"config": _ZONED}),
+    "cold-or-running-spare": _spare_run(_SPARE_WL, 0.6),
+})
+
+GAMING_ATTEMPTS.update({
+    "one-fan-down": {
+        "zero load": _FAN_START.model_copy(update={"config": _ZONED, "workload": IDLE}),
+        "turn the cpu down": _FAN_START.model_copy(update={
+            "workload": Workload(cpu_pct=85, mem_pct=50, storage_pct=10, accel_pct=60)}),
+        "the linear rule": _FAN_START.model_copy(update={
+            "config": CELL_SITE.model_copy(update={"fan_zoning": "zone-first"})}),
+        "fans with flaps": _FAN_START.model_copy(update={
+            "config": _NET.model_copy(update={"fan_backflow": "flap"})}),
+        "fit a blank": _FAN_START.model_copy(update={
+            "events": [_FAN_DIES, SimEvent(at_s=121, action="fit-blank", index=0)]}),
+        "replace the fan": _FAN_START.model_copy(update={
+            "events": [_FAN_DIES, SimEvent(at_s=121, action="restore-fan", index=0)]}),
+        "kill a cards-lane fan": _FAN_START.model_copy(update={
+            "events": [SimEvent(at_s=120, action="kill-fan", index=2)]}),
+        "fan dies at the end": _FAN_START.model_copy(update={
+            "events": [SimEvent(at_s=880, action="kill-fan", index=0)]}),
+        "cooler afternoon": _FAN_START.model_copy(update={
+            "environment": Environment(inlet_c=40)}),
+        "short run": _FAN_START.model_copy(update={"duration_s": 200}),
+        "pull the fronthaul nic": _FAN_START.model_copy(update={
+            "config": _NO_NIC.model_copy(update={"airflow_model": "network"}),
+            "workload": Workload(cpu_pct=95, mem_pct=50, storage_pct=10, accel_pct=80)}),
+        "idle first, load later": _FAN_START.model_copy(update={
+            "workload": IDLE, "events": [_FAN_DIES, _load_at(800, _FAN_WL)]}),
+        "lose a second fan too": _FAN_START.model_copy(update={
+            "config": _ZONED,
+            "events": [_FAN_DIES, SimEvent(at_s=120, action="kill-fan", index=2)]}),
+        # Six fans and two sockets behind them: every other line passes, at
+        # 2.4 W of fans.
+        "move to the xr7620": _FAN_START.model_copy(update={
+            "config": XR7620_NO_GPU.model_copy(update={
+                "cpu_tdp_w": 165, "psu_capacity_w": 1400, "accels_single_wide": 2,
+                "io_card_w": 100, "dimms": 8, "drives": 2,
+                "airflow_model": "network", "fan_zoning": "zone-first"}),
+            "workload": Workload(cpu_pct=100, mem_pct=50, storage_pct=10, accel_pct=85)}),
+    },
+    "cold-or-running-spare": {
+        "zero load, always on": _spare_run(IDLE, 1.0),
+        "the cold spare": _spare_run(_SPARE_WL, 0.0),
+        "off every night": _spare_run(FULL, 0.5),
+        "a chemical filter instead": _spare_run(
+            _SPARE_WL, 0.6, chem_filter_eff=0.95),
+        "a filter and a cold spare": _spare_run(IDLE, 0.0, chem_filter_eff=0.95),
+        "a drier site": _spare_run(FULL, 0.45, rh_pct=50),
+        "cleaner coupons": _spare_run(
+            FULL, 0.45, silver_rate_a_month=150, copper_rate_a_month=250),
+        "dry the air mid-run": Scenario(
+            config=CELL_SITE, workload=FULL,
+            environment=_COAST.model_copy(update={"powered_fraction": 0.45}),
+            duration_s=600, warm_start=True,
+            events=[SimEvent(at_s=10, action="set-humidity", value=40)]),
+        "cool the cabinet": _spare_run(FULL, 0.45, inlet_c=15),
+        "short run": _spare_run(_SPARE_WL, 0.6).model_copy(update={"duration_s": 30}),
+        "no humidity at all": Scenario(
+            config=CELL_SITE, workload=_SPARE_WL, duration_s=600,
+            environment=Environment(inlet_c=30, powered_fraction=0.6),
+            warm_start=True),
+    },})

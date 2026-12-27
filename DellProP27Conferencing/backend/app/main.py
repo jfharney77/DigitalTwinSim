@@ -3,14 +3,33 @@ cases, and narrated tour. All content is static data + a pure engine: no state."
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, DESK_INTRO, DESK_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import DEVICES, MAX_WALL_W, OPERATING_W, PD_WATTS, STANDBY_W, simulate
+from .engine import (
+    DEVICES,
+    MAX_WALL_W,
+    OPERATING_W,
+    PD_WATTS,
+    SCENARIOS,
+    STANDBY_W,
+    scenario_infos,
+    scenario_response,
+    simulate,
+)
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, DeskAnatomy, DeskResponse, UseCase
+from .models import (
+    CatalogCategory,
+    DeskAnatomy,
+    DeskResponse,
+    ScenarioInfo,
+    UseCase,
+)
+from .room import RoomResponse, room_response
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -26,8 +45,19 @@ def get_anatomy(level: int = Level) -> DeskAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/desk", response_model=DeskResponse)
-def get_desk(level: int = Level) -> DeskResponse:
+# No ``response_model``: a scenario answers a subclass with the network fields,
+# which a declared DeskResponse would strip.
+@app.get("/api/desk", response_model=None)
+def get_desk(level: int = Level, scenario: str | None = None) -> DeskResponse:
+    """The call. ``?scenario=<id>`` (ids from ``/api/scenarios``) plays it with
+    another way for the laptop to reach the network."""
+    if scenario is not None:
+        if scenario not in SCENARIOS:
+            raise HTTPException(
+                status_code=404,
+                detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+            )
+        return leveled(scenario_response(scenario, viz=VIZ), level)
     return leveled(
         DeskResponse(
             trace=simulate(),
@@ -42,6 +72,19 @@ def get_desk(level: int = Level) -> DeskResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The other ways the laptop can reach the network."""
+    return leveled_all(scenario_infos(), level)
+
+
+@app.get("/api/room", response_model=RoomResponse)
+def get_room(level: int = Level) -> RoomResponse:
+    """How long three rooms ring, against two illustrative echo-canceller
+    tails (DCI-255). Not a statement about Dell's firmware."""
+    return leveled(room_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

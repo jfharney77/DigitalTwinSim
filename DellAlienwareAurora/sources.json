@@ -1,0 +1,147 @@
+[
+ {
+  "url": "https://edc.intel.com/content/www/us/en/design/products-and-solutions/processors-and-chipsets/alder-lake-s/atx12vo-12v-only-desktop-power-supply-design-guide/2.0/pcie-add-in-card-power-excursions/",
+  "label": "Intel — ATX12VO Desktop Power Supply Design Guide 2.0, PCIe Add-in Card Power Excursions (reproducing PCI Express CEM 5.0)",
+  "publisher": "edc.intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "a card may draw 3 times its sustained power for up to 100 µs, then 4 - 0.2171 ln(T in µs) up to one second"
+  ],
+  "citedIn": [
+   "backend/app/supply.py"
+  ]
+ },
+ {
+  "url": "https://edc.intel.com/content/www/us/en/design/products-and-solutions/processors-and-chipsets/alder-lake-s/atx12vo-12v-only-desktop-power-supply-design-guide/2.0/psu-power-excursion/",
+  "label": "Intel — ATX12VO Desktop Power Supply Design Guide 2.0, PSU Power Excursion (Table 3-3)",
+  "publisher": "edc.intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "supplies of 450 W or less, or without the 12VHPWR connector: 110% for 100 ms, 135% for 10 ms, 145% for 1 ms, 150% for 100 µs",
+   "supplies over 450 W with the 12VHPWR connector: 120%, 160%, 180%, 200% for the same times",
+   "test duty cycles 50%, 25%, 20%, 10%"
+  ],
+  "citedIn": [
+   "backend/app/supply.py"
+  ]
+ },
+ {
+  "url": "https://edc.intel.com/content/www/us/en/design/products-and-solutions/processors-and-chipsets/alder-lake-s/atx12vo-12v-only-desktop-power-supply-design-guide/2.0/voltage-hold-up-time-required/",
+  "label": "Intel — ATX12VO Desktop Power Supply Design Guide 2.0, Voltage Hold-up Time",
+  "publisher": "edc.intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "output must hold for at least 17 ms after input power is lost, at maximum continuous load"
+  ],
+  "citedIn": [
+   "backend/app/supply.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Arrow_Lake_%28microprocessor%29",
+  "label": "Wikipedia — Arrow Lake (microprocessor), desktop processor table",
+  "publisher": "wikipedia.org",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Core Ultra 7 265F: 65 W base power, 182 W maximum turbo power",
+   "Core Ultra 9 285K: 125 W base power, 250 W maximum turbo power",
+   "a mirror of Intel's figures, used because Intel's own pages refused the request"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.clearesult.com/80plus/80plus-psu-ratings-explained",
+  "label": "CLEAResult — 80 PLUS PSU ratings explained",
+  "publisher": "clearesult.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "80 PLUS Platinum, 115 V internal non-redundant: 90% at 20% load, 92% at 50%, 89% at 100%",
+   "nothing is certified below 20% load for Platinum"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/supply.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/alienware-aurora-gaming-desktop/spd/alienware-aurora-act1250-gaming-desktop",
+  "label": "Dell — Alienware Aurora Gaming Desktop (ACT1250) product page",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "model ACT1250; the address redirects to .../spd/alienwareauroraact1250",
+   "six listed builds: Core Ultra 7 265F with RTX 5060 Ti (two), RTX 5070 (one), RTX 5080 (one); Core Ultra 9 285K with RTX 5080 (two)",
+   "Tech Specs of the selected build: Core Ultra 7 265F, RTX 5060 Ti 16GB, Power Supply '500W Platinum Rated PSU & Clear Side Door', heatsink 'Air Cooler'",
+   "no other supply wattage appears anywhere on the page",
+   "418.00 x 197.00 x 458.40 mm, 15.37 kg maximum; C13 power cord, 125 V 13 A",
+   "12-phase voltage regulation; Z890; side hexagonal vents, top exhaust, front intake; 240 mm heat exchanger on the optional liquid cooler",
+   "'up to 53% smaller than the Area-51' by volume"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/241068/intel-core-ultra-7-processor-265f-30m-cache-up-to-5-30-ghz/specifications.html",
+  "label": "Intel — Core Ultra 7 processor 265F, specifications",
+  "publisher": "intel.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "nothing: the page returned 403 on 2026-12-19; the processor's limits are quoted from the Wikipedia mirror, not re-read here"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/",
+  "label": "NVIDIA — GeForce RTX 5060 family, specifications",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "RTX 5060 Ti: total graphics power 180 W, required system power 600 W",
+   "footnote: the minimum is based on a PC with a Ryzen 9 9950X and 'power requirements can be different depending on system configuration'",
+   "supplementary power: one PCIe 8-pin cable or a 300 W or greater PCIe Gen 5 cable"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/supply.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
+  "label": "NVIDIA — GeForce RTX 5070 family, specifications",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "RTX 5070: total graphics power 250 W, required system power 650 W"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/",
+  "label": "NVIDIA — GeForce RTX 5080, specifications",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "RTX 5080: total graphics power 360 W, required system power 850 W"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

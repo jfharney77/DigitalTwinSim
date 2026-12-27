@@ -1,0 +1,194 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "day",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".mouse-interval",
+        ".rate-panel",
+        ".width-panel"
+      ],
+      "text": [
+        "Telemetry",
+        "At rest, reporting 4,000 times a second",
+        "Report rate",
+        "Can one report carry the motion",
+        "8 kHz wireless is not offered"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=report",
+      "name": "phase-report",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".mouse-interval",
+        ".mouse-interval-average"
+      ],
+      "text": [
+        "The wait for the next report: 0.125 ms on average, 0.25 ms at worst",
+        "4KHz wireless - 0.25ms response times",
+        "average: 0.125 ms",
+        "just missed: 0.25 ms"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".bought-per-hour"
+      ],
+      "text": [
+        "At the computer: 0.375 ms bought for 88 hours",
+        "4.26 µs per hour"
+      ]
+    },
+    {
+      "hash": "#scenario=rate-1khz",
+      "name": "scenario-1khz",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".mouse-interval"
+      ],
+      "text": [
+        "At rest, reporting 1,000 times a second",
+        "run time (Dell)",
+        "120 h"
+      ],
+      "play": {
+        "click": "button:text-is('4 kHz')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=wired-8khz&step=5",
+      "name": "scenario-wired-8khz",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Down the cable: why 8 kHz is not offered on the cell",
+        "gives no reason",
+        "about 16 h",
+        "powered by the cable"
+      ]
+    },
+    {
+      "hash": "#scenario=rate-500hz&step=3",
+      "name": "scenario-500hz-clips",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".width-verdict"
+      ],
+      "text": [
+        "33,800 counts of motion for the same report",
+        "no, if the report is 16 bits",
+        "estimate from Dell's two figures"
+      ]
+    },
+    {
+      "hash": "#claims",
+      "name": "claims",
+      "visible": [
+        ".claims-facts",
+        ".claims-line",
+        ".claims-capacity",
+        ".claims-width",
+        ".claims-constants"
+      ],
+      "text": [
+        "What Dell's page says",
+        "Two run times make a line",
+        "The battery, bounded",
+        "Counts in one report",
+        "Every number the model uses",
+        "Estimate; wireless not offered"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Specs",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Features and limits",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A mouse that reports",
+        "Half the interval, not the interval"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/half-the-interval-not-the-interval",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current",
+        ".mouse-interval"
+      ],
+      "text": [
+        "Half the interval, not the interval",
+        "The wait for the next report: 0.125 ms on average, 0.25 ms at worst"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

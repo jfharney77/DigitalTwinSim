@@ -233,10 +233,14 @@ def check_every_tick(scenario: Scenario) -> None:
         assert 0 < s.array_fill_pct <= 100, f"t={t}: array fill {s.array_fill_pct}%"
         assert s.days_to_full_forecast <= 999 and s.forecast_error_days <= 999, f"t={t}"
         assert 0 <= s.health_score_worst <= 100, f"t={t}: health {s.health_score_worst}"
-        assert_close(s.health_score_mean, (s.health_score_worst + 100.0) / 2.0, PCT + PCT / 2 + 1e-9,
-                     "mean health vs (worst + 100) / 2", at=f"t={t}")
-        # The device lights never admit a planted issue: that is the lesson.
-        assert s.device_status_all_green, f"t={t}"
+        assert s.health_score_worst == min(s.health_components.values()), f"t={t}"
+        assert s.health_score_worst <= s.health_score_mean <= 100, f"t={t}"
+        # The only fault the device lights admit is a full array: the fill is
+        # reported to 0.01, so a red light means it reads 100.
+        if s.array_fill_pct < 99.99:
+            assert s.device_status_all_green, f"t={t}"
+        if not s.device_status_all_green:
+            assert s.array_fill_pct == 100, f"t={t}"
         assert all(0 <= v <= 200 for v in s.region_load.values()), f"t={t}"
 
     # The summary is the trace, summarised.

@@ -61,6 +61,8 @@ FramePhase = Literal[
     "crossing",  # the first frames under the floor: the guess is not settled
     "held",      # held at 30 frames a second: one repeat scan for each frame
     "deep",      # held at 15 frames a second: three repeat scans for each
+    # The blur-cliff scenario only (``app/scenarios.py``).
+    "sharp", "straddle", "smeared",
 ]
 
 # Where a frame's render time falls against the panel's refresh range.
@@ -163,6 +165,10 @@ class FrameRecord(CamelModel):
     variable_repeats: int
     variable_interval_ticks: int
     strobed: bool
+    # Persistence blur at the illustrative pan speed (app/blur.py): as shown
+    # (quartered when strobed), and the same frame without strobing.
+    blur_px: float = camel("blurPx")
+    held_blur_px: float = camel("heldBlurPx")
 
 
 class FramesState(CamelModel):
@@ -189,6 +195,10 @@ class FramesState(CamelModel):
     frames_in_range: int
     frames_below_range: int
     frames_above_range: int
+
+    # Mean persistence blur over this step's frames, pixels; 0 with no frames.
+    blur_px: float = camel("blurPx")
+    held_blur_px: float = camel("heldBlurPx")
 
     # The hero counters: what the variable-refresh path did to frames that
     # arrived inside the panel's range. Constrained to zero so a nonzero
@@ -232,6 +242,56 @@ class FixedRefreshRow(CamelModel):
     torn_frames: int
     ms_waited: float
     worst_wait_ms: float
+
+
+class BlurModel(CamelModel):
+    """``GET /api/blur``: what the smear strip is drawing."""
+
+    speed_px_per_s: int = camel("speedPxPerS")
+    formula: str
+    title: str
+    note: str
+    limits: str
+
+
+class OverdriveFrame(CamelModel):
+    """One frame's pixel step under one overdrive policy (app/overdrive.py)."""
+
+    index: int
+    # Scan start to the next scan start: how long the drive really acts.
+    hold_ms: float
+    # The hold the drive was chosen for; None with overdrive off.
+    expected_hold_ms: float | None
+    # Drive value as a fraction of the panel's range, after clipping.
+    drive: float
+    clipped: bool
+    # Signed, percent of the step: positive overshot, negative fell short.
+    error_percent: float
+
+
+class OverdrivePolicyRun(CamelModel):
+    policy: Literal["off", "fixed", "variable"]
+    label: str
+    # The error of largest size over the run, keeping its sign.
+    worst_percent: float
+    worst_frame: int | None
+    # Every frame that another scan follows (all but the last).
+    frames: list[OverdriveFrame]
+
+
+class OverdriveModel(CamelModel):
+    """``GET /api/overdrive``: what the overdrive strip draws."""
+
+    tau_ms: float
+    transition: Literal["mid", "full"]
+    start_level: float
+    target_level: float
+    tuned_hold_ms: float
+    policies: list[OverdrivePolicyRun]
+    title: str
+    note: str
+    limits: str
+    sources: list[SourceLink]
 
 
 class FramesResponse(CamelModel):
@@ -379,3 +439,212 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- GET /api/lcresponse (DCI-313, app/lcresponse.py) -------------------------
+
+class LcConstant(CamelModel):
+    """One of the cell's constants. All are estimates."""
+
+    name: str
+    value: str
+
+
+class LcTransition(CamelModel):
+    """Grey ``start`` to grey ``end`` with no overdrive: 10 to 90 % time."""
+
+    start: int
+    end: int
+    ms: float
+
+
+class LcOverdriven(CamelModel):
+    """The same transition driven for one frame at the voltage that would
+    land it, where one exists inside the drive limits."""
+
+    start: int
+    end: int
+    volts: float
+    lands: bool
+    # Of the step still to go when the frame ends.
+    residual_percent: float
+    ms: float | None
+
+
+class LcHeld(CamelModel):
+    """A voltage chosen for the short frame, held for the long one. Levels in
+    percent of white."""
+
+    start: int
+    end: int
+    target: float
+    reached: float
+    volts_short: float
+    volts_long: float
+
+
+class LcVrr(CamelModel):
+    """Worst miss over the whole refresh range, percent of white, for each
+    way of choosing the voltage."""
+
+    start: int
+    end: int
+    target: float
+    short_table_miss: float
+    one_table_volts: float
+    one_table_miss: float
+    two_table_miss: float
+    line_miss: float
+    three_point_miss: float
+
+
+class LcCeiling(CamelModel):
+    """A rise attempted inside one scan at the twin's ceiling rate."""
+
+    start: int
+    end: int
+    lands: bool
+    volts: float
+    residual_percent: float
+
+
+class LcRefinement(CamelModel):
+    """The headline figures under one refinement of the model."""
+
+    key: str
+    label: str
+    threshold_volts: float
+    dark_grey_volts: float
+    white_volts: float
+    dark_rise_ms: float
+    full_rise_ms: float
+    full_fall_ms: float
+    held_reached: float
+
+
+class LcResponseModel(CamelModel):
+    """``GET /api/lcresponse``: a VA cell's response from its director
+    equation. Estimated constants throughout."""
+
+    title: str
+    note: str
+    limits: str
+    short_hz: int
+    long_hz: int
+    ceiling_hz: int
+    threshold_volts: float
+    elastic_time_ms: float
+    # 1 / first-mode growth rate at the darkest grey's voltage.
+    dark_grey_time_constant_ms: float
+    levels: list[int]
+    level_volts: list[float]
+    level_percent_of_white: list[float]
+    constants: list[LcConstant]
+    plain: list[LcTransition]
+    overdriven: list[LcOverdriven]
+    held: list[LcHeld]
+    vrr: list[LcVrr]
+    ceiling: list[LcCeiling]
+    refinements: list[LcRefinement]
+    # [milliseconds, percent of white]: black to the darkest grey at the
+    # short frame's voltage and at the long frame's.
+    curve_short: list[list[float]]
+    curve_long: list[list[float]]
+    sources: list[SourceLink]
+
+
+# --- GET /api/lcsettle (DCI-313, app/lcsettle.py) ------------------------------
+
+class LcSettleFrame(CamelModel):
+    """One frame of a trace taken as one grey step from rest on the director
+    model's cell. Levels in percent of white."""
+
+    index: int
+    # Scan start to the next scan start: how long the frame's drive acts.
+    hold_ms: float
+    # The hold the drive was chosen for; None with overdrive off.
+    expected_hold_ms: float | None
+    volts: float
+    # The policy wanted a voltage outside 0 to the drive limit.
+    clipped: bool
+    # How long the frame stays lit (app/blur.py).
+    persistence_ms: float
+    # From the scan until the pixel is within 10 % of the step for good.
+    pixel_settle_ms: float
+    settled_in_hold: bool
+    overshoot_of_white: float
+    at_next_scan_of_white: float
+    blur_px: float = camel("blurPx")
+    # Speed x (persistence + settle): the spec's sum, an upper estimate.
+    blur_with_settle_px: float = camel("blurWithSettlePx")
+
+
+class LcSettlePolicyRun(CamelModel):
+    policy: Literal["off", "fixed", "variable"]
+    label: str
+    frames_settled_in_hold: int
+    worst_settle_ms: float
+    worst_settle_frame: int | None
+    worst_overshoot_of_white: float
+    worst_overshoot_frame: int | None
+    frames: list[LcSettleFrame]
+
+
+class LcSettleModel(CamelModel):
+    """``GET /api/lcsettle``: the trace's own frames with the pixel's settle
+    time added to the smear. Estimated cell constants throughout."""
+
+    scenario: str
+    transition: Literal["0-63", "63-127", "0-255", "255-0"]
+    start: int
+    end: int
+    start_of_white: float
+    target_of_white: float
+    speed_px_per_s: int = camel("speedPxPerS")
+    transitions: list[str]
+    policies: list[LcSettlePolicyRun]
+    title: str
+    note: str
+    limits: str
+    sources: list[SourceLink]
+
+
+# --- the model against a measured matrix (DCI-313, GET /api/lcfit) -----------
+
+
+class LcFitCell(CamelModel):
+    """One transition of the measured 8 x 8 matrix. Levels are 1 to 8."""
+
+    start: int
+    end: int
+    measured_ms: float
+    fitted_ms: float
+    published_ms: float
+    # fitted / measured - 1, percent
+    fitted_error_percent: float
+
+
+class LcFitParam(CamelModel):
+    name: str
+    paper: str
+    fitted: str
+
+
+class LcFitModel(CamelModel):
+    title: str
+    note: str
+    limits: str
+    levels: int
+    transitions: int
+    within_percent: int
+    fitted_within: int
+    published_within: int
+    fitted_rms_percent: float
+    published_rms_percent: float
+    measured_threshold_volts: float
+    fitted_threshold_volts: float
+    published_threshold_volts: float
+    params: list[LcFitParam]
+    cells: list[LcFitCell]
+    misses: list[LcFitCell]
+    sources: list[SourceLink]

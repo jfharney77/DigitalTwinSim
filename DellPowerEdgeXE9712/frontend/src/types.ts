@@ -98,6 +98,30 @@ export interface PowerOnResponse {
   scenario: ScenarioId;
 }
 
+export type FeedFailure = "none" | "supply" | "shelf" | "feed";
+
+export interface FeedResult {
+  failure: FeedFailure;
+  usableWatts: number;
+  shortfallWatts: number;
+  shedShare: number;
+  lostFeed: "A" | "B" | null;
+}
+
+export interface FeedsResponse {
+  loadWatts: number;
+  shelfWatts: number;
+  suppliesPerShelf: number;
+  shelves: number;
+  splitA: number;
+  result: FeedResult;
+  minimums: { failure: FeedFailure; shelves: number }[];
+  grid: { shelves: number; splitA: number; results: FeedResult[] }[];
+  intro: string;
+  assumptions: string[];
+  sources: { label: string; url: string }[];
+}
+
 export interface ScenarioInfo {
   id: ScenarioId;
   name: string;

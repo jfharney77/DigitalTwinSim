@@ -158,6 +158,68 @@ mirroring, 2+2 and 8+2, at 6, 11 or 24 nodes.
   `N·C` and `N/(n − 1)` for every scheme and node count, the spec's
   rebuild-time table, the chain against the first-order window, purity).
 
+## A second node, a week later (TI-132)
+
+`GET /api/cluster?scenario=second-node&fill=70|90` (`#scenario=second-node&fill=…`
+in the UI; `GET /api/scenarios` lists it; `node-loss` is the default and
+answers byte for byte what it did before). The mirrored pool's first loss
+rebuilds in full and spends the spare. A second node dies a week later, after
+that rebuild finished, so no data is lost at either fill:
+
+| fill, of usable | after the second rebuild |
+|---|---|
+| 70 % | 100 % protected on four nodes |
+| 90 % | 78 %: 4.5 nodes' worth of copies, 4 exist |
+
+The line on `n` nodes is `(n - 2) / (n - 1)` of usable: 80 % at 6, 90 % at 11,
+99 % at 100. `backend/app/capacity.py` (pure, exact fractions) holds the
+arithmetic, `secondnode.py` the trace; a capacity bar under the map shows
+data, second copies, spare, free and lost space.
+
+- **Read from sources:** spare of one node's worth (1 / number of SDSs, Dell KB
+  000219120); a 90 % default critical capacity threshold (Dell KB 000025301);
+  alert thresholds are a share of non-spare capacity (Dell's Ansible module).
+- **Assumed:** equal nodes; every free raw unit can take a rebuilt copy, up to
+  completely full nodes. Borrowing unallocated space is reported in Dell
+  Community replies only, not in a Dell document read here.
+- **Illustrative:** the two fill levels, 300k IOPS per node, the second
+  rebuild's I/O (scaled from the first), and the clock.
+- This is the mirrored scheme (through 4.x), not 5.0's erasure coding. The 90 %
+  run assumes thin volumes grew or capacity alerts were ignored.
+- **Where it departs from the spec.** The step 7 sentence of the default trace
+  was not reworded, because the default trace had to stay byte-identical; the
+  UI puts a link to the scenario under that step instead. "I/O above zero on
+  every step" holds from the first I/O step on (the pool serves nothing while
+  it is being built).
+
+## Chunk shelves on the pool map (DCI-326)
+
+The pool page draws a small chunk layout inside the six node blocks, from the
+default trace alone. It is a frontend layer (`frontend/src/chunkShelf.ts`,
+pure, tested in `frontend/test/chunkShelf.test.ts`); no backend file or served
+answer changed.
+
+- **30 chunks, 60 copies.** Two chunks for each of the 15 pairs of nodes, so
+  every node holds 10 copies. Each node's shelf has 12 slots, 10 filled.
+- **Failure (68%).** Node 6's ten copies are hatched and their ten partners,
+  two on each survivor, carry an amber ring: the only copy. The ring count is
+  `round(30 x (100 - protectedPercent) / 100)`, read from the trace.
+- **Rebuild (89%).** The rebuild mesh becomes ten directed arcs: survivor
+  `i` sends its two single-copy chunks to survivors `i + 1` and `i + 2`. Each
+  pair of survivors is used once and every survivor sends two and receives
+  two. Seven arcs are solid (landed) and three dashed (in flight), and every
+  survivor has finished at least one.
+- **Healed (100%).** Every survivor shows 12 of 12 slots. The bar under each
+  node keeps the state before the failure: 2 of 12 slots free, the 1/6 the
+  pool needed so five nodes could absorb the sixth's copies.
+
+This is a teaching layout, not PowerFlex's placement algorithm; a real pool
+spreads far more chunks with a balanced, randomised placement, and the page
+says so. The layout's own share after one loss is 66.7% protected against the
+engine's 68%; both give 10 of 30, and a test pins that. The shelves are drawn
+for the one-node trace only, not for "A second node, a week later", and not in
+the guided tour.
+
 ## Honesty notes
 
 - Six nodes are drawn; a real pool runs from three to past two thousand,
@@ -172,6 +234,10 @@ mirroring, 2+2 and 8+2, at 6, 11 or 24 nodes.
 
 ## Sources
 
+- [Dell KB 000219120: PowerFlex, how to calculate spare capacity](https://www.dell.com/support/kbdoc/en-us/000219120/powerflex-how-to-calculate-spare-capacity)
+- [Dell KB 000025301: exceeding the critical capacity threshold](https://www.dell.com/support/kbdoc/en-us/000025301/exceeded-critical-capacity-threshold-impact)
+- [dell/ansible-powerflex: storage pool module (alert thresholds exclude spare)](https://github.com/dell/ansible-powerflex/blob/main/docs/modules/storagepool.rst)
+- [Dell Community: PowerFlex spare and RAID1 (community replies, not documentation)](https://www.dell.com/community/VxFlex-OS-ScaleIO/Question-on-PowerFlex-Spare-and-Raid1/td-p/7814475)
 - [Dell PowerFlex — software-defined infrastructure](https://www.dell.com/en-us/shop/powerflex/sf/powerflex)
 - [Dell PowerFlex 4.5.x technical overview — rebuild](https://www.dell.com/support/manuals/en-us/scaleio/flex-software-to-45x/rebuild)
 - [Introducing Dell PowerFlex 5.0 Ultra (WWT)](https://www.wwt.com/blog/introducing-dell-powerflex-5-dot-0-ultra-a-new-era-in-software-defined-storage)

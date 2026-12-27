@@ -664,3 +664,35 @@ select:hover {
 .th-note {
   margin-top: 0.4rem;
 }
+
+/* TI-063: the reliability panel under the counters. */
+.rl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.rl-table th,
+.rl-table td {
+  padding: 3px 4px 3px 0;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.rl-table thead th {
+  font-weight: 600;
+}
+.rl-slider {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.rl-slider input {
+  display: block;
+  width: 100%;
+}
+.rl-finding {
+  font-size: 13px;
+}
+.rl-assumptions {
+  padding-left: 1.1em;
+}

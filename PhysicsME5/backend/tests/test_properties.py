@@ -25,6 +25,7 @@ from fastapi.testclient import TestClient
 from hypothesis import Phase, given, settings
 from hypothesis import strategies as st
 
+from app import queuedepth
 from app.constants import value as C
 from app.engine import simulate
 from app.main import app
@@ -154,6 +155,10 @@ def check_every_tick(scenario: Scenario) -> None:
     adapt = cfg.raid_level == "adapt"
     group_n = cfg.drive_count if adapt else cfg.drive_count - cfg.spares
     per_drive = C(PER_DRIVE[cfg.drive_type])
+    # A queue depth on a 7.2k array moves the ceiling to the drive model's
+    # (DCI-278); read independently of the engine's branch.
+    if cfg.queue_depth is not None and cfg.drive_type == "hdd-7.2k":
+        per_drive = queuedepth.ceiling_iops(cfg.queue_depth)
     base_lat = C(BASE_LATENCY[cfg.drive_type])
     reserve = C("rebuild_reserve_frac")
 
@@ -250,9 +255,21 @@ def check_every_tick(scenario: Scenario) -> None:
         # With a read cache, a hit is answered at the SSD's service time.
         if s.online and s.drives_serving > 0:
             floor = base_lat if s.cache_hit_ratio == 0 else C("ssd_latency_ms")
-            assert floor + C("ctrl_overhead_ms") - 0.006 <= s.latency_ms, (
-                f"t={t}: latency {s.latency_ms} ms below the drive's own"
+            # TI-141: a read pays at least the drive; a write pays at least
+            # the cache acknowledgement, and the drive when it writes through.
+            assert floor + C("ctrl_overhead_ms") - 0.006 <= s.read_latency_ms, (
+                f"t={t}: read latency {s.read_latency_ms} ms below the drive's own"
             )
+            if s.write_cache_mode == "write-back":
+                assert s.controllers_alive == 2, f"t={t}: write-back with one controller"
+                assert C("cache_ack_ms") - 0.006 <= s.write_latency_ms
+            else:
+                assert base_lat + C("ctrl_overhead_ms") - 0.006 <= s.write_latency_ms, (
+                    f"t={t}: write-through faster than the drive"
+                )
+            assert min(s.read_latency_ms, s.write_latency_ms) - 0.011 <= s.latency_ms \
+                <= max(s.read_latency_ms, s.write_latency_ms) + 0.011, f"t={t}: mix"
+            assert 0 <= s.cache_dirty_pct <= 100, f"t={t}: dirty level"
         assert 0 <= s.cache_hit_ratio <= 1 and 0 <= s.cache_warm_pct <= 100, f"t={t}: cache"
         assert s.latency_ms <= C("latency_cap_ms"), f"t={t}: latency above the cap"
 

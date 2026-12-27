@@ -77,6 +77,14 @@
       "play": { "click": ".cat-index button >> nth=2", "watch": ".cat-map .mini", "times": 1 }
     },
     {
+      "hash": "#components",
+      "name": "components-resiliency",
+      "svg": true,
+      "visible": [".rs-planner .rs-cell >> nth=0", ".rs-planner .wb-table tbody tr >> nth=15", ".rs-drives button >> nth=0"],
+      "text": ["One drive failure or two", "8+1 stripe", "16+2", "nothing"],
+      "play": { "click": ".rs-tolerance button:text-is('Two')", "watch": ".rs-verdict", "times": 1 }
+    },
+    {
       "hash": "#usecases",
       "name": "usecases",
       "svg": true,

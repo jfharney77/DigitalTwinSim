@@ -588,3 +588,229 @@ select:hover {
 .app.dell .scenario-sources li + li {
   margin-top: 4px;
 }
+
+/* ---- Days to full (DCI-183) ------------------------------------------- */
+.cf-card {
+  margin-bottom: 0;
+}
+.cf-card[aria-busy="true"] {
+  opacity: 0.6;
+}
+.cf-headline {
+  margin: 0 0 12px;
+  color: var(--dell-text);
+  font-size: 15px;
+}
+.cf-figure {
+  margin: 0;
+  color: var(--dell-muted);
+  font-size: 12px;
+}
+.cf-plot {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.cf-yaxis {
+  position: relative;
+  width: 34px;
+}
+.cf-yaxis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+}
+.cf-chart {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  overflow: hidden;
+}
+.cf-xaxis {
+  position: relative;
+  height: 18px;
+  margin: 4px 0 0 42px;
+}
+.cf-xaxis span {
+  position: absolute;
+}
+.cf-grid {
+  stroke: var(--dell-border);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.cf-band {
+  fill: var(--dell-blue);
+  opacity: 0.2;
+}
+.cf-median,
+.cf-truth,
+.cf-lead,
+.cf-mark {
+  fill: none;
+  stroke-width: 2.5;
+}
+.cf-median {
+  stroke: var(--dell-blue);
+}
+.cf-truth {
+  stroke: var(--dell-text);
+  stroke-dasharray: 2 5;
+}
+.cf-lead {
+  stroke: var(--dell-muted);
+  stroke-dasharray: 12 6;
+}
+.cf-order {
+  stroke: var(--dell-blue);
+  stroke-width: 6;
+}
+.cf-plain {
+  stroke: var(--dell-text);
+  stroke-dasharray: 8 4 2 4;
+}
+.cf-alarm {
+  stroke: var(--dell-error);
+  stroke-dasharray: 10 8;
+}
+.cf-step {
+  stroke: var(--dell-muted);
+  stroke-dasharray: 3 3;
+}
+.cf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.cf-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cf-legend svg {
+  width: 28px;
+  height: 8px;
+}
+.cf-rules,
+.cf-oneday {
+  overflow-x: auto;
+}
+.app.dell .cf-rules td,
+.app.dell .cf-oneday td {
+  border-top: 0;
+}
+.app.dell .btnrow button.cf-on {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.cf-numbers .stat span:first-child {
+  padding-right: 8px;
+}
+.cf-alpha {
+  font-weight: 700;
+}
+.app.dell input[type="number"] {
+  font: inherit;
+  padding: 7px 10px;
+  width: 100%;
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dell-text);
+}
+
+/* The false-alarm page (TI-049). Shares the capacity page's chart frame. */
+.al-link {
+  color: var(--dell-blue);
+}
+.al-card[aria-busy="true"] {
+  opacity: 0.55;
+}
+.al-headline {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.al-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.al-band {
+  fill: var(--dell-blue);
+  fill-opacity: 0.14;
+}
+.al-series {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.al-event {
+  stroke: var(--sm-edge);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+.al-out {
+  fill: none;
+  stroke: var(--dell-error);
+  stroke-width: 1.5;
+}
+.al-flag {
+  fill: var(--dell-error);
+}
+.al-persist,
+.al-sigma,
+.al-rho,
+.al-cycle,
+.al-about {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.app.dell .al-persist td,
+.app.dell .al-sigma td,
+.app.dell .al-rho td,
+.app.dell .al-cycle td {
+  border-top: 0;
+  font-variant-numeric: tabular-nums;
+}
+.app.dell tr.al-on td {
+  font-weight: 700;
+}
+.al-card .uc-tabs {
+  margin-top: 10px;
+}
+.al-about a {
+  color: var(--dell-blue);
+}
+/* Seven nav entries: keep them on one line on a wide window and let the step
+   label wrap instead. */
+@media (min-width: 1280px) {
+  .app.dell header .nav {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+}
+
+/* DCI-350: the backlog crossing the link at backfill, one notch after another.
+   Under reduced motion there is no animation and the step shows the end state. */
+@media (prefers-reduced-motion: no-preference) {
+  .backlog-arrived {
+    animation: backlog-arrive 0.45s ease-out both;
+  }
+}
+@keyframes backlog-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,9 +1,12 @@
 import { getLevel } from "./level";
 import type {
+  BandwidthResponse,
   CatalogCategory,
   NodeAnatomy,
   PlacementResponse,
+  SncResponse,
   UseCase,
+  YardstickResponse,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -26,6 +29,24 @@ export async function fetchAnatomy(): Promise<NodeAnatomy> {
 export async function fetchPlacement(): Promise<PlacementResponse> {
   const r = await apiFetch(url("/placement"));
   if (!r.ok) throw new Error(`placement ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSnc(): Promise<SncResponse> {
+  const r = await apiFetch(url("/snc"));
+  if (!r.ok) throw new Error(`snc ${r.status}`);
+  return r.json();
+}
+
+export async function fetchYardstick(): Promise<YardstickResponse> {
+  const r = await apiFetch(url("/yardstick"));
+  if (!r.ok) throw new Error(`yardstick ${r.status}`);
+  return r.json();
+}
+
+export async function fetchBandwidth(): Promise<BandwidthResponse> {
+  const r = await apiFetch(url("/bandwidth"));
+  if (!r.ok) throw new Error(`bandwidth ${r.status}`);
   return r.json();
 }
 

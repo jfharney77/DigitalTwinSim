@@ -17,4 +17,6 @@ CHARTS = [
     ChartSpec(fields=["dataServersStreaming"], unit="servers", labels=["data servers streaming at once"]),
 ]
 
-VIZ = Viz(ledgers=[], charts=CHARTS, timeline=TimelineSpec())
+VIZ = Viz(ledgers=[], charts=CHARTS, timeline=TimelineSpec(
+    longest_reason="the checkpoint burst, held longest on screen; its bar is dwell, not seconds",
+))

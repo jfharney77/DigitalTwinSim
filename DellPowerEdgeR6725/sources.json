@@ -49,5 +49,31 @@
   "citedIn": [
    "backend/app/matrix.py"
   ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r6725/r6725_ism/thermal-restriction-matrix?guid=guid-4623defd-c6aa-4a26-b28c-4b033e2e40b8&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Table 37 rows for the EPYC 9175F, 9355, 9375F and 9575F still read as transcribed, so it still differs from the air tables; no revision number on the page"
+  ],
+  "citedIn": [
+   "backend/app/matrix.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/oth-xlr6725/r6725_ism/thermal-air-restrictions?guid=guid-3caa7ead-cbcb-4dd4-b44d-17be7b90eb07&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "The A2 processor lines of the seven air tables as transcribed (4 x 3.5-inch: maximum 30 C above 300 W, not supported above 400 W); the XL R6725 copy of the manual, no revision number on the page"
+  ],
+  "citedIn": [
+   "backend/app/matrix.py"
+  ]
  }
 ]

@@ -16,6 +16,7 @@ example database. A failure worth keeping goes in ``tests/regressions/``.
 from __future__ import annotations
 
 import functools
+import math
 
 import pytest
 from fastapi.testclient import TestClient
@@ -137,13 +138,29 @@ def check_every_tick(scenario: Scenario) -> None:
             assert h.lanes == max(1, round(cfg.uplink_gbps / C("lane_gbps"))), f"t={s.t}"
             assert h.state == ("drain" if h.margin_db <= 0 else "watch" if h.margin_db <= 0.5 else "healthy")
         hit = gray and s.delivered_gbps > 0
-        if demand > 0 and s.delivered_gbps > 0:
+        uncrossed = s.job is not None and s.job.crossing_gbps == 0
+        if demand > 0 and s.delivered_gbps > 0 and not uncrossed:
             assert_close(s.affected_flow_penalty_pct, 100.0 * (1.0 - factor), 0.051,
                          "affected-flow penalty vs 1 - goodput factor", at=s.t)
-        keep = 1.0 - (1.0 - factor) / cfg.leaves
+        # TI-068: a placed job puts only its crossing traffic on the uplinks,
+        # so the gray link's share is its leaf's part of that, and none at all
+        # when the whole job sits on one leaf.
+        share = 1.0 / cfg.leaves
+        if s.job is not None:
+            assert s.demanded_gbps == s.job.endpoints * cfg.downlink_gbps, f"t={s.t}"
+            assert sum(s.job.leaf_endpoints) == s.job.endpoints, f"t={s.t}"
+            assert_close(sum(s.job.leaf_uplink_gbps), s.job.crossing_gbps,
+                         0.05 * cfg.leaves + GBPS, "leaf uplink sum", at=s.t)
+            share = s.job.leaf_uplink_gbps[0] / demand
+            if share == 0:
+                factor = 1.0
+                if demand > 0 and s.delivered_gbps > 0:
+                    assert s.affected_flow_penalty_pct == 0, f"t={s.t}"
+        keep = 1.0 - (1.0 - factor) * share
         if s.delivered_gbps > 0:
             assert_close(
-                s.goodput_penalty_pct, 100.0 * (1.0 - factor) / cfg.leaves, 0.051,
+                s.goodput_penalty_pct, 100.0 * (1.0 - factor) * share,
+                0.051 + (0.0 if s.job is None else 0.05 * 100.0 / demand),
                 "fabric goodput penalty vs one leaf's share", at=s.t,
             )
         if not hit:
@@ -222,16 +239,49 @@ def check_every_tick(scenario: Scenario) -> None:
         # DCI-048: the hash model behind the worst link.
         if campus:
             assert s.ecmp is None, f"t={s.t}: an ECMP group on the campus tree"
+        elif s.job is not None and s.job.crossing_gbps == 0:
+            assert s.ecmp is None and s.worst_link_pct == 0, f"t={s.t}: a local job loads a link"
         else:
             e = s.ecmp
             assert e is not None and e.groups == 2 * cfg.leaves, f"t={s.t}"
-            assert e.links_per_group == s.spines_alive, f"t={s.t}"
+            wires = s.spines_alive * cfg.lag_members
+            assert e.links_per_group == wires, f"t={s.t}"
             assert 0.0 <= e.imbalance <= e.imbalance_static + 1e-9, f"t={s.t}: adaptive made it worse"
             assert e.worst_link_flows >= e.fair_flows - 1e-6, f"t={s.t}: max below the mean"
             assert e.worst_link_flows <= e.flows_per_group + 1e-6, f"t={s.t}: more flows than exist"
             assert 0.0 <= e.p_no_collision <= 1.0, f"t={s.t}"
-            if s.spines_alive == 1:
+            if wires == 1:
                 assert e.imbalance_static == 0, f"t={s.t}: one path cannot collide"
+            # DCI-393: ECMP over LAGs. The fields exist only with a LAG, the
+            # reachable wires are S m / d with d a divisor of gcd(S, m), no
+            # hash can beat an even spread over the wires it reaches, and the
+            # lit members are those wires, counted.
+            if cfg.lag_members == 1:
+                assert e.lag_members is None and e.polarization_gcd is None, f"t={s.t}"
+                assert "lagMembers" not in e.model_dump(by_alias=True), f"t={s.t}"
+            else:
+                m = cfg.lag_members
+                g = math.gcd(s.spines_alive, m)
+                for d, n, lit, used in (
+                    (e.polarization_gcd, e.effective_links_per_group,
+                     e.lit_members, e.wires_used_fraction),
+                    (e.downlink_polarization_gcd, e.downlink_effective_links_per_group,
+                     e.downlink_lit_members, e.downlink_wires_used_fraction),
+                ):
+                    assert d >= 1 and g % d == 0 and n * d == wires, f"t={s.t}: d={d}"
+                    assert len(lit) == s.spines_alive, f"t={s.t}"
+                    assert all(0 <= b < m for row in lit for b in row), f"t={s.t}"
+                    if e.adaptive:
+                        assert used == 1.0 and sum(map(len, lit)) == wires, f"t={s.t}"
+                    else:
+                        assert sum(map(len, lit)) == n, f"t={s.t}: lit wires vs n_eff"
+                        assert_close(used, 1.0 / d, 1e-6, "wires used vs 1/d", at=s.t)
+                n_min = min(e.effective_links_per_group, e.downlink_effective_links_per_group)
+                assert e.worst_link_flows >= e.flows_per_group / n_min - 1e-3, (
+                    f"t={s.t}: worst wire below an even spread over the reachable wires"
+                )
+                assert_close(e.fair_flows, e.flows_per_group / wires, 1e-3,
+                             "fair share over all wires", at=s.t)
 
         # Links: the worst is at least the mean, and no drawn link beats it.
         assert s.worst_link_pct <= 200 and s.mean_link_pct <= 100, f"t={s.t}"

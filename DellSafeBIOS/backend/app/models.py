@@ -262,3 +262,75 @@ class WindowTable(CamelModel):
     trace_worst_case_h: float
     documented: dict[str, str]
     note: str
+
+
+# --- the design comparison (TI-089, app/challenge.py) ---------------------------
+
+class ChallengeOutcome(CamelModel):
+    """One attacker's answer under one design, as the cloud judged it."""
+
+    attacker: str
+    attacker_name: str
+    sent_digest: str
+    verdict: Literal["pass", "fail"]
+    differing_bytes: int
+    false_passes: int  # 1 when an altered image passed
+    verdicts_decided_on_host: int
+    why: str
+
+
+class ChallengeDesign(CamelModel):
+    id: str
+    name: str
+    summary: str
+    outcomes: list[ChallengeOutcome]
+    false_passes: int
+
+
+class ChallengeSource(CamelModel):
+    """One thing read about the product, and how it was read."""
+
+    text: str
+    how_read: str
+    url: str
+
+
+class ChallengeAnswer(CamelModel):
+    title: str
+    assumption: str
+    designs: list[ChallengeDesign]
+    sources: list[ChallengeSource]
+    reach_region_ids: list[str]
+
+
+# --- the hash drawn on the map (DCI-336, app/evidence.py) -----------------------
+
+class BlockChange(CamelModel):
+    """One block of the modelled image and the byte offsets that differ from
+    the released image."""
+
+    name: str
+    size: int
+    changed: list[int]
+
+
+class StepEvidence(CamelModel):
+    """What the map draws about the hash at one trace step."""
+
+    step: int
+    phase: VerifyPhase
+    block_changes: list[BlockChange]
+    image_bytes: int
+    bytes_changed: int
+    # The whole 128-character digests; "" before the first measurement.
+    measured_digest_full: str
+    reference_digest_full: str
+    digest_cells: int
+    digest_bits: int
+    digest_cells_differing: int
+    digest_bits_differing: int
+
+
+class EvidenceResponse(CamelModel):
+    steps: list[StepEvidence]
+    note: str

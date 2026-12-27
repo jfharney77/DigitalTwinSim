@@ -10,6 +10,8 @@ from __future__ import annotations
 import math
 from typing import NamedTuple
 
+from twinkit import eightyplus
+
 from .models import Constant
 
 CONSTANTS: dict[str, Constant] = {
@@ -321,6 +323,41 @@ CONSTANTS: dict[str, Constant] = {
         value=3.0, unit="W", source="estimate — mixed idle/active", estimated=True,
         blurb="Per-NVMe average power.",
     ),
+    # --- All-in-one (DCI-162) ---------------------------------------------
+    # The panel's watts are a config field (DeviceConfig.panel_w), not a
+    # constant. Together these give about 15 W for board, memory, SSD, fan and
+    # Wi-Fi, DCI-162's estimate for the platform.
+    "base_aio_w": Constant(
+        value=9, unit="W",
+        source="estimate — board, voltage regulators and Wi-Fi of an all-in-one",
+        estimated=True,
+        blurb="Fixed platform power, all-in-one, without memory, storage, fan or panel.",
+    ),
+    "fan_count_aio": Constant(
+        value=1, unit="fans", source="estimate — one blower behind the panel",
+        estimated=True,
+        blurb="Blowers modeled in the all-in-one.",
+    ),
+    "fan_pmax_aio_w": Constant(
+        value=2, unit="W", source="estimate — small blower", estimated=True,
+        blurb="Fan power at 100% rpm, all-in-one.",
+    ),
+    "cpu_r_th_aio": Constant(
+        value=0.55, unit="K/W",
+        source="estimate — a blower-cooled heat sink behind a panel, between the laptop's and the tower's cooling",
+        estimated=True,
+        blurb="CPU junction-to-air thermal resistance, all-in-one.",
+    ),
+    "aio_panel_preheat_r": Constant(
+        value=0.2, unit="K/W",
+        source="estimate — the share of the panel's heat that reaches the CPU's intake air",
+        estimated=True,
+        blurb="Rise of the air at the CPU's heat sink per watt of panel power, all-in-one.",
+    ),
+    "skin_r_th_aio": Constant(
+        value=0.08, unit="K/W", source="estimate — a 24-inch shell, larger than a laptop's", estimated=True,
+        blurb="Rear-shell rise above ambient per watt of wall draw, all-in-one (the supply is inside). No touch cap acts on it.",
+    ),
     # --- NPU (Pro Max Plus personality, spec 07) --------------------------
     "npu_max_w": Constant(
         value=40, unit="W",
@@ -378,6 +415,18 @@ CONSTANTS: dict[str, Constant] = {
         estimated=True,
         blurb="FPS vs delivered-power nonlinearity.",
     ),
+    # --- Dust on the fins (TI-031) ----------------------------------------
+    "dust_budget_exponent": Constant(
+        value=0.8, unit="—",
+        source=(
+            "estimate — the Reynolds-number exponent of the Dittus-Boelter correlation "
+            "for turbulent flow in smooth tubes (Nu = 0.023 Re^0.8 Pr^n), "
+            "https://en.wikipedia.org/wiki/Nusselt_number, read 2026-12-12. A laptop's narrow "
+            "fin passages may run laminar, where the exponent is lower (0.5 on a flat plate)"
+        ),
+        estimated=True,
+        blurb="How the sustained thermal budget scales with the airflow dust leaves.",
+    ),
     # --- Protection -------------------------------------------------------
     "battery_shutdown_pct": Constant(
         value=2, unit="%", source="estimate — OS emergency hibernate point",
@@ -392,19 +441,68 @@ CONSTANTS: dict[str, Constant] = {
         value=20, unit="s", source="estimate", estimated=True,
         blurb="How long overcurrent must persist before the desktop PSU trips.",
     ),
+    # --- Device-class rows (DCI-292) ----------------------------------------
+    "skin_area_ref_mm2": Constant(
+        value=71_145, unit="mm²",
+        source="the Dell Pro Max 14 (MC14250) footprint, 313.00 x 227.30 mm (dell.com, app/pm14.py); "
+               "estimate — that skin_r_th describes this shell is this model's choice",
+        estimated=True,
+        blurb="Footprint of the shell skin_r_th is taken to describe. A shell with a stated area gets skin_r_th x this / its area.",
+    ),
+    "dvfs_exponent": Constant(
+        value=2.5, unit="—",
+        source="estimate — dynamic power ~ N x f^a with a between 2 and 3; the suite's shared figure",
+        estimated=True,
+        blurb="How steeply a chip's power rises with its clock. Sets the clock a power cap allows.",
+    ),
+    "gpu_core_full_clock_w": Constant(
+        value=115 / 3328, unit="W",
+        source="estimate — NVIDIA's 115 W top figure for the RTX PRO 2000 Blackwell spread over its "
+               "3,328 CUDA cores; NVIDIA publishes no per-core power or clock ceiling",
+        estimated=True,
+        blurb="Watts one GPU core takes at the clock ceiling. Below cores x this, the GPU's clock is held down by its power.",
+    ),
+    "gpu_ref_cores": Constant(
+        value=2560, unit="—",
+        source="NVIDIA RTX PRO 1000 Blackwell, 2,560 CUDA cores (NVIDIA comparison page, app/pmp14.py); "
+               "its use as the 100 % mark is this model's",
+        estimated=False,
+        blurb="The core count whose render rate at the clock ceiling reads 100.",
+    ),
 }
 
 # Desktop PSU efficiency curve (load fraction → efficiency), 80 Plus
 # Gold-class approximation; linear interpolation, flat beyond the ends.
-PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = [
-    (0.0, 0.80),
-    (0.10, 0.87),
-    (0.20, 0.90),
-    (0.50, 0.92),
-    (1.00, 0.89),
-]
+# The 20/50/100% points are read from twinkit's 80 PLUS table (DCI-275): the
+# list is the same five points as before. 90 / 92 / 89 % is Gold only at
+# 230 V EU internal; at 115 V the same figures are Platinum and Gold is
+# 87 / 90 / 87 %. The label "Gold-class" therefore holds only for a 230 V
+# supply. Which one the tower has is an owner decision (DCI-275): adopting
+# Gold at 115 V would move every served wall-power figure of the tower.
+PSU_SUPPLY = eightyplus.SupplyCurve(
+    grade="gold", input="230v-internal",
+    light_load=((0.0, 0.80), (0.10, 0.87)),
+    light_load_source="estimate: Gold certifies nothing below 20 % load",
+    light_load_estimated=True,
+)
+PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = eightyplus.points(PSU_SUPPLY)
 
 PSU_CURVE_SOURCE = "estimate — 80 Plus Gold-class approximation"
+
+# The all-in-one's internal supplies (DCI-162): the 80 PLUS thresholds for
+# 115 V internal supplies at 20 / 50 / 100 % load. They are the minimums a
+# supply must meet to carry the badge, not measurements of Dell's supply; the
+# curve is flat below 20 % (an estimate: the programme sets nothing there).
+# The rows are read from twinkit's 80 PLUS table (DCI-275); same points.
+PSU_CLASS_CURVES: dict[str, list[tuple[float, float]]] = {
+    grade: eightyplus.points(eightyplus.SupplyCurve(grade=grade, input="115v-internal"))
+    for grade in ("bronze", "platinum")
+}
+PSU_CLASS_SOURCE = (
+    "80 PLUS 115 V internal non-redundant thresholds (Wikipedia, '80 Plus', "
+    "https://en.wikipedia.org/wiki/80_Plus, read 2026-12-11): minimums for the "
+    "badge, not measurements of any Dell supply"
+)
 
 
 # --- Shell materials (DCI-105) ---------------------------------------------
@@ -508,3 +606,48 @@ SKIN_EFFUSIVITY = effusivity(SKIN.k_w_mk, SKIN.rho_kg_m3, SKIN.c_j_kgk)
 def value(name: str) -> float:
     """Shorthand the engine uses; keeps call sites terse."""
     return CONSTANTS[name].value
+
+
+# --- Postures (DCI-317) -------------------------------------------------------
+# What each way of using a machine does to it. Every figure is this model's
+# estimate: Dell publishes no power limit by posture, and no Dell document
+# read for this model says where the Dell 16 Plus 2-in-1's vents are. The
+# "lap" factor is the on_lap_budget_factor the engine always had.
+
+class PostureRule(NamedTuple):
+    label: str
+    budget_factor: float      # share of the desk budget the silicon keeps
+    touched_surface: str      # "palmrest" | "bottom" | "none"
+    contact_minutes: float    # how long a person stays on that surface
+    intake_open: bool
+    needs_hinge: bool         # only a 360-degree hinge reaches it
+    source: str
+    estimated: bool
+
+
+_POSTURE_EST = "estimate — this model's; Dell publishes no power limit by posture"
+
+POSTURE_RULES: dict[str, PostureRule] = {
+    "desk": PostureRule("Laptop on a desk", 1.00, "palmrest", 30.0, True, False, _POSTURE_EST, True),
+    "lap": PostureRule(
+        "Laptop on a lap", CONSTANTS["on_lap_budget_factor"].value, "bottom", 30.0, False, False,
+        "estimate — the on_lap_budget_factor this model has always used", True,
+    ),
+    "tent": PostureRule("Tent", 1.00, "none", 0.0, True, True, _POSTURE_EST, True),
+    "stand": PostureRule(
+        "Stand, keyboard face down", 1.00, "none", 0.0, True, True,
+        _POSTURE_EST + "; assumes the intake is on the bottom cover, which then faces up", True,
+    ),
+    "tablet-held": PostureRule(
+        "Tablet, held", 0.55, "bottom", 20.0, False, True,
+        _POSTURE_EST + "; assumes the base cover's intake is pressed to the back of the lid", True,
+    ),
+    "tablet-flat": PostureRule(
+        "Tablet, flat on a table", 0.70, "none", 0.0, False, True,
+        _POSTURE_EST + "; taken as the lap figure, the intake being covered the same way", True,
+    ),
+}
+
+
+def posture_rule(posture: str) -> PostureRule:
+    return POSTURE_RULES[posture]

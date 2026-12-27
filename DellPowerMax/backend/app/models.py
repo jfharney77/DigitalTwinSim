@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -118,6 +118,24 @@ class PowerOnState(CamelModel):
     elapsed_seconds: int
     # UI dwell ticks; long stages (PowerMaxOS boot, pool assembly) get more.
     cycle_cost: int = 1
+    # Set only on the SPS self-test step, and only when a battery is asked for
+    # (?scenario=battery-aging). Modelled from illustrative constants (sps.py).
+    sps_runtime_s: float | None = None
+    sps_stranded_soc: float | None = None
+    write_pending_limit_gb: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_battery(self, handler):
+        """A state with no battery figures serialises without the three keys,
+        so the default trace is the same bytes it was before they existed."""
+        data = handler(self)
+        for name, alias in (("sps_runtime_s", "spsRuntimeS"),
+                            ("sps_stranded_soc", "spsStrandedSoc"),
+                            ("write_pending_limit_gb", "writePendingLimitGb")):
+            if getattr(self, name) is None:
+                data.pop(name, None)
+                data.pop(alias, None)
+        return data
 
 
 class PowerOnResponse(CamelModel):
@@ -160,3 +178,114 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+MetroArrayState = Literal["serving", "stopped", "destroyed"]
+
+
+class MetroStep(CamelModel):
+    """One moment of an SRDF/Metro failure (metro.py). ``preferred`` is the
+    R1 side. Write counts are illustrative."""
+
+    step: int
+    label: str
+    description: str
+    # On the decision step, what the arbiter does about it; else empty.
+    ruling: str
+    preferred: MetroArrayState
+    other: MetroArrayState
+    preferred_serving: bool
+    other_serving: bool
+    # "lost" means the link went with a destroyed site.
+    link: Literal["up", "cut", "lost"]
+    writes_acked: int
+    writes_only_on_preferred: int
+    writes_only_on_other: int
+    acked_writes_divergent: int
+    rpo_writes_lost: int
+    service: Literal["up", "stopped"]
+
+
+class MetroChoice(CamelModel):
+    id: str
+    name: str
+
+
+class MetroOutcome(CamelModel):
+    failure: str
+    arbiter: str
+    preferred: MetroArrayState
+    other: MetroArrayState
+    service: Literal["up", "stopped"]
+
+
+class MetroStudy(CamelModel):
+    """Everything the SRDF/Metro failure panel draws."""
+
+    failure: str
+    arbiter: str
+    failures: list[MetroChoice]
+    arbiters: list[MetroChoice]
+    intro: str
+    steps: list[MetroStep]
+    counterfactual: list[MetroStep]
+    counterfactual_note: str
+    outcomes: list[MetroOutcome]
+    counters_note: str
+    witness_note: str
+    left_out: list[str]
+    sources: list[SourceLink]
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str
+
+
+class SweepRow(CamelModel):
+    """One battery: its age and cabinet air, what the model gives and what
+    "energy divided by power" would have said."""
+
+    age_years: int
+    cabinet_c: int
+    runtime_s: float
+    stranded_soc: float
+    limit_gb: float
+    stop_reason: str
+    naive_runtime_s: float
+    naive_limit_gb: float
+
+
+class ReplaceRow(CamelModel):
+    limit_gb: int
+    cabinet_c: int
+    # Age at which the battery, not the fixed limit, binds; None if it never
+    # does within the model's 60-year search.
+    years: float | None
+
+
+class PairRow(CamelModel):
+    rho: float
+    probability: float
+
+
+class SpsStudy(CamelModel):
+    """Everything the battery panel draws. All of it is modelled from
+    illustrative constants."""
+
+    intro: str
+    caveat: str
+    limit_note: str
+    mirror_note: str
+    replace_note: str
+    assumptions: list[Stat]
+    dell_states: list[str]
+    sweep: list[SweepRow]
+    replace_by: list[ReplaceRow]
+    single_flush_probability: float
+    # The same single flush with the error defined against the true runtime.
+    single_flush_probability_other_convention: float
+    pair_loss: list[PairRow]
+    dump_all_runtime_s: float
+    sources: list[SourceLink]

@@ -12,11 +12,14 @@
  },
  {
   "url": "https://dl.dell.com/content/manual28210416-dell-pro-5-micro-p5m1260-setup-and-specifications.pdf?language=en-us",
-  "label": "Dell — Setup and Specifications, PDF edition (not opened)",
+  "label": "Dell — Setup and Specifications, PDF edition (90 W barrel and 100 W USB Type-C adapters, 20 V at 5 A)",
   "publisher": "dl.dell.com",
-  "howRead": "not-opened",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-15",
+  "supports": [
+   "The USB Type-C adapter option is 100 W, 20 V at 5.00 A",
+   "The rear Type-C port takes up to 100 W in"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -41,6 +44,18 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-p5m1260-micro/dellpro5-micro-p5m1260_ss_a00/back-view?guid=guid-023c65dd-0854-4bac-9f78-4c3d8b0082c2&lang=en-us",
+  "label": "Dell — Dell Pro 5 Micro P5M1260 Setup and Specifications, back view (read through a summarising fetch: USB-C port up to 100 W power in, 100 W USB-C adapter as the alternative; no minimum input found)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/sources.py"
   ]
  },
  {
@@ -74,6 +89,21 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.usb.org/sites/default/files/USB%20Type-C%20Spec%20R2.0%20-%20August%202019.pdf",
+  "label": "USB-IF — USB Type-C Cable and Connector Specification, Release 2.0, August 2019 (section 4.4.1 and table 3-1)",
+  "publisher": "usb.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-15",
+  "supports": [
+   "Cable drop at rated current: at most 500 mV on VBUS and 250 mV on ground",
+   "Cables rated above 3 A are electronically marked"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/usbc.py"
   ]
  }
 ]
