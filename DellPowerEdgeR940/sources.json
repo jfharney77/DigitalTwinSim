@@ -1,0 +1,56 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/per940_ism_pub/images/GUID-A4AC3CC5-99AD-46CD-B52D-D250BB06BD37-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Which parts the machine has, their order from front to rear, and Dell's number for each"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/per940_ism_pub/images/GUID-A5C97B4F-EA0E-4178-938E-93F21C26F27A-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Which parts the machine has, their order from front to rear, and Dell's number for each"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-uk/poweredge-r940/per940_ism_pub/inside-the-system?guid=guid-eff4c9a5-2f73-4054-aae0-64a31f4a6fb7&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Dell's names for the numbered parts of the figure"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r940/per940_ism_pub/dell-emc-poweredge-r940-system-overview?guid=guid-9a2dcec7-835d-4e36-a13f-09bc81deead8&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "3U; two processors and 24 DIMM slots without the expansion module, four and 48 with it",
+   "Up to 3 TB with two processors and 6 TB with four"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

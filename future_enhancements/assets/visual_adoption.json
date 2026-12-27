@@ -1801,6 +1801,116 @@
    "flowReason": "The matmul's path is lit as regions per step; no data path between regions is drawn.",
    "phoneBar": "adopted",
    "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellPowerEdgeR640",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR650",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR6525",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR660",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR740",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR740xd",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR750",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR7515",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR7525",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR940",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "about": "One entry per component. hardware: whether there is an object to photograph. product: the search name. view: the side to look for (overhead, front, rear, side or any). anatomy: which map when /api/anatomy returns several (index or id; null is the first). urls: direct image URLs to try first. pages: extra web pages to take images from. exclude: image URLs never to use. Hand edits survive 'init'.",
+ "about": "One entry per component. hardware: whether there is an object to photograph. product: the search name. view: the side to look for (overhead, front, rear, side or any). model: model numbers that must appear in a scraped image's URL or alt text. anatomy: which map when /api/anatomy returns several (index or id; null is the first). urls: direct image URLs to try first. pages: extra web pages to take images from. exclude: image URLs never to use. Hand edits survive 'init'.",
  "targets": {
   "DDR5DIMM": {
    "hardware": true,
@@ -354,6 +354,54 @@
    "pages": [],
    "exclude": []
   },
+  "DellPowerEdgeR640": {
+   "hardware": true,
+   "product": "PowerEdge R640",
+   "model": [
+    "r640"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR650": {
+   "hardware": true,
+   "product": "PowerEdge R650",
+   "model": [
+    "r650"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR6525": {
+   "hardware": true,
+   "product": "PowerEdge R6525",
+   "model": [
+    "r6525"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR660": {
+   "hardware": true,
+   "product": "PowerEdge R660",
+   "model": [
+    "r660"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
   "DellPowerEdgeR660xs": {
    "hardware": true,
    "product": "Dell PowerEdge R660xs",
@@ -407,6 +455,66 @@
    "product": "Dell PowerEdge R6725",
    "model": [
     "r6725"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR740": {
+   "hardware": true,
+   "product": "PowerEdge R740",
+   "model": [
+    "r740"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR740xd": {
+   "hardware": true,
+   "product": "PowerEdge R740xd",
+   "model": [
+    "r740xd"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR750": {
+   "hardware": true,
+   "product": "PowerEdge R750",
+   "model": [
+    "r750"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR7515": {
+   "hardware": true,
+   "product": "PowerEdge R7515",
+   "model": [
+    "r7515"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR7525": {
+   "hardware": true,
+   "product": "PowerEdge R7525",
+   "model": [
+    "r7525"
    ],
    "view": "overhead",
    "anatomy": null,
@@ -563,6 +671,18 @@
    "product": "Dell PowerEdge R860",
    "model": [
     "r860"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR940": {
+   "hardware": true,
+   "product": "PowerEdge R940",
+   "model": [
+    "r940"
    ],
    "view": "overhead",
    "anatomy": null,

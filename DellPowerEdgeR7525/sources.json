@@ -1,0 +1,42 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/r7525_ism_pub/images/GUID-CAD1ABDC-C42E-463A-8918-AC76BD741064-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Which parts the machine has, their order from front to rear, and Dell's number for each"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/oth-r7525/r7525_ism_pub/inside-the-system?guid=guid-be52d6ae-537d-4fca-b982-7da2d7f9939e&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Dell's names for the numbered parts of the figure"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7525/r7525_ism_pub/system-board-connectors?guid=guid-1a4063fa-f53f-4f8e-90ce-fe498c8911b1&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Connectors on the board are named \"XGMI/NVMe connector\""
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

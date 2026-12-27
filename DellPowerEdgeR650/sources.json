@@ -1,0 +1,42 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/per650_ism_pub/images/GUID-C3249F75-447B-4509-A447-081CB0A10DC8-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Which parts the machine has, their order from front to rear, and Dell's number for each"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r650/per650_ism_pub/boss-s2-kit?guid=guid-cc5c02d4-2645-491f-b49d-4dc5ceb4ca97&lang=en-us",
+  "label": "Dell PowerEdge R650 service manual: BOSS S2 kit (two M.2 SSDs), read as a search excerpt",
+  "publisher": "Dell Technologies",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "A BOSS-S2 module holds two M.2 drives"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r650/per650_ism_pub/inside-the-system?guid=guid-66eea213-2bf5-4f02-a8c5-f73e17eb0b93&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Dell's names for the numbered parts of the figure"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

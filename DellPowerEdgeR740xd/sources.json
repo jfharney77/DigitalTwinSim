@@ -1,0 +1,29 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/per740xd_ism_pub/images/GUID-3BF94F4E-9B46-4CAD-BA7F-F4A065B30AE3-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Which parts the machine has, their order from front to rear, and Dell's number for each"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r740xd/per740xd_ism_pub/inside-the-system?guid=guid-00f928f9-b389-4317-950f-3666b64f69e9&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Dell's names for the numbered parts of the figure"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

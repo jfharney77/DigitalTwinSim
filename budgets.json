@@ -367,6 +367,46 @@
     "ceiling": 22626
    }
   },
+  "DellPowerEdgeR640": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 6871,
+    "ceiling": 8919
+   }
+  },
+  "DellPowerEdgeR650": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 8141,
+    "ceiling": 10189
+   }
+  },
+  "DellPowerEdgeR6525": {
+   "bundleGzipBytes": {
+    "current": 86737,
+    "ceiling": 104085
+   },
+   "traceBytes": {
+    "current": 8244,
+    "ceiling": 10292
+   }
+  },
+  "DellPowerEdgeR660": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 7864,
+    "ceiling": 9912
+   }
+  },
   "DellPowerEdgeR660xs": {
    "bundleGzipBytes": {
     "current": 83501,
@@ -415,6 +455,56 @@
    "traceBytes": {
     "current": 12932,
     "ceiling": 15519
+   }
+  },
+  "DellPowerEdgeR740": {
+   "bundleGzipBytes": {
+    "current": 86733,
+    "ceiling": 104080
+   },
+   "traceBytes": {
+    "current": 9036,
+    "ceiling": 11084
+   }
+  },
+  "DellPowerEdgeR740xd": {
+   "bundleGzipBytes": {
+    "current": 86736,
+    "ceiling": 104084
+   },
+   "traceBytes": {
+    "current": 7748,
+    "ceiling": 9796
+   }
+  },
+  "DellPowerEdgeR750": {
+   "bundleGzipBytes": {
+    "current": 86733,
+    "ceiling": 104080
+   },
+   "traceBytes": {
+    "current": 7637,
+    "ceiling": 9685
+   }
+  },
+  "DellPowerEdgeR7515": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 7226,
+    "ceiling": 9274
+   }
+  },
+  "DellPowerEdgeR7525": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 7675,
+    "ceiling": 9723
    }
   },
   "DellPowerEdgeR760": {
@@ -545,6 +635,16 @@
    "traceBytes": {
     "current": 29679,
     "ceiling": 35615
+   }
+  },
+  "DellPowerEdgeR940": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 7961,
+    "ceiling": 10009
    }
   },
   "DellPowerEdgeR960": {

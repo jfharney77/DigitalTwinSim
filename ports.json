@@ -860,6 +860,56 @@
    "frontend": 5350,
    "proxyDefault": 8177,
    "backend": 8177
+  },
+  "DellPowerEdgeR750": {
+   "frontend": 5351,
+   "proxyDefault": 8178,
+   "backend": 8178
+  },
+  "DellPowerEdgeR740": {
+   "frontend": 5352,
+   "proxyDefault": 8179,
+   "backend": 8179
+  },
+  "DellPowerEdgeR740xd": {
+   "frontend": 5353,
+   "proxyDefault": 8180,
+   "backend": 8180
+  },
+  "DellPowerEdgeR640": {
+   "frontend": 5354,
+   "proxyDefault": 8181,
+   "backend": 8181
+  },
+  "DellPowerEdgeR650": {
+   "frontend": 5355,
+   "proxyDefault": 8182,
+   "backend": 8182
+  },
+  "DellPowerEdgeR660": {
+   "frontend": 5356,
+   "proxyDefault": 8183,
+   "backend": 8183
+  },
+  "DellPowerEdgeR7515": {
+   "frontend": 5357,
+   "proxyDefault": 8184,
+   "backend": 8184
+  },
+  "DellPowerEdgeR7525": {
+   "frontend": 5358,
+   "proxyDefault": 8185,
+   "backend": 8185
+  },
+  "DellPowerEdgeR6525": {
+   "frontend": 5359,
+   "proxyDefault": 8186,
+   "backend": 8186
+  },
+  "DellPowerEdgeR940": {
+   "frontend": 5360,
+   "proxyDefault": 8187,
+   "backend": 8187
   }
  },
  "knownCollisions": {},

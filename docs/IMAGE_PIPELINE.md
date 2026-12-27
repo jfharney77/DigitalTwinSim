@@ -4,7 +4,7 @@ Third-party photographs reach a page by one route: a hand-written manifest
 names the source, `scripts/fetch_images.py` checks the licence, downloads the
 file once, converts it and writes a lock entry, and the component's data points
 at the local file with the credit line the lock records. Nothing is hotlinked
-at runtime. `scripts/audit_images.py` re-validates every lock and renders
+at runtime, with one named exception ([Live pictures](#live-pictures)). `scripts/audit_images.py` re-validates every lock and renders
 [`IMAGE_CREDITS.md`](../IMAGE_CREDITS.md).
 
 | Piece | Path | Written by |
@@ -294,6 +294,36 @@ only twin with one.
 no lock entry; it is credited in the data that shows it ("Illustration for this
 teaching tool; not a Dell product image."). The tests still require it to be
 local and to exist.
+
+## Live pictures
+
+One kind of picture is remote on purpose: the vendor's own labelled figure of
+the inside of a machine, shown beside the twin's drawing. It belongs to the
+vendor, so it is not downloaded, converted or stored. The page asks the
+vendor's server for it each time, credits it and links the page it came from.
+
+| Piece | Where |
+|---|---|
+| Data | `live_pictures` on the anatomy (`twinkit.poweredge.LivePicture`, always `live: true`) |
+| Component | `LiveCompare` in `packages/twin-ui/src/components/livecompare/` |
+| Allowed hosts | `LIVE_PICTURE_HOSTS` in `twinkit/poweredge.py`: `dl.dell.com` and nothing else |
+| Browser run | `livePictureHosts` in the twin's `smoke.json`; the host must also be in `LIVE_HOSTS` in `e2e/smoke.spec.ts` |
+| Tests | `twinkit/tests/test_live_pictures.py`, `packages/twin-ui/test/dom/LiveCompare.test.tsx` |
+
+What that means in practice:
+
+- The rule that nothing is hotlinked still holds for every other image. The
+  image scan skips an object only when its `live` field is exactly `true`.
+- A copy of a live picture in the repo fails a test, by file name.
+- If the picture does not load, the page says so and the drawing stands alone.
+  Dell can move or withdraw a figure at any time, and then the twin loses its
+  comparison until the address is updated.
+- A reader's browser contacts Dell's server when the page opens. The request
+  carries no referrer.
+- A page served with a `Cross-Origin-Embedder-Policy` header would block the
+  picture. No server in this repo sends one; do not add it.
+- Checked on 2026-12-25 in a hosted browser: three of the figures loaded inside
+  a page on another site, and failed on one site whose cause was not confirmed.
 
 ## The audit
 

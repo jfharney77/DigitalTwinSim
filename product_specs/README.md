@@ -1,0 +1,47 @@
+# Product specs: 35 more Dell products
+
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) on 2026-12-25. The first ten are built. The other 25 are proposed.
+
+None of the 35 was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when the list was made.
+
+**The ten that are built** share one chassis library, `twinkit/poweredge.py`, with its tour beats in `twinkit/poweredge_tour.py` and its tests in `twinkit/poweredge_checks.py`. A change there reaches all ten, so rerun their suites and `scripts/golden.py --check`.
+
+**Before building one of the 25:** no Dell page was opened for them. Each spec's table says which facts are from memory and which must be checked, and its last section says what would change the idea. Settle those first.
+
+| # | Product | Family | Status | The one idea | Signature step |
+|---|---|---|---|---|---|
+| 1 | [PowerEdge R750](DellPowerEdgeR750.md) | server | built | The boot drives are in a card that slides out of the back, so replacing one costs no time off | `boot-drive-out-the-back` |
+| 2 | [PowerEdge R740](DellPowerEdgeR740.md) | server | built | The boot card is on a riser under the lid, so replacing a boot drive costs a shutdown, an open lid and a second power-on | `boot-drive-under-the-lid` |
+| 3 | [PowerEdge R740xd](DellPowerEdgeR740xd.md) | server | built | Drives go in three places, and the four over the processors are the ones the fans answer for | `drives-in-three-places` |
+| 4 | [PowerEdge R640](DellPowerEdgeR640.md) | server | built | The R740's processors in half the height: twenty servers house forty processors in 20U, and give up a hundred slots | `half-the-rack-fewer-slots` |
+| 5 | [PowerEdge R650](DellPowerEdgeR650.md) | server | built | The RAID controller sits at the front beside the drives and uses none of the three card slots | `raid-without-a-slot` |
+| 6 | [PowerEdge R660](DellPowerEdgeR660.md) | server | built | Two 350 W processors in one rack unit: every watt is in the ledger, and the fans' row grows fastest | `seven-hundred-watts-in-one-u` |
+| 7 | [PowerEdge R7515](DellPowerEdgeR7515.md) | server | built | One processor's 128 PCIe lanes feed 24 NVMe drives and two full-width cards | `one-socket-pays-for-everything` |
+| 8 | [PowerEdge R7525](DellPowerEdgeR7525.md) | server | built | The same connectors carry a link between the processors or drives: give up one link of four and 32 more lanes reach the devices | `a-link-or-a-drive` |
+| 9 | [PowerEdge R6525](DellPowerEdgeR6525.md) | server | built | Firmware can present each processor as one, two or four memory neighbourhoods; the sixteen channels never change | `one-socket-four-neighbourhoods` |
+| 10 | [PowerEdge R940](DellPowerEdgeR940.md) | server | built | Processors 3 and 4, and half the memory slots, are on a module that lies over the first two | `two-more-sockets-on-a-second-floor` |
+| 11 | [PowerEdge R6515](DellPowerEdgeR6515.md) | server | proposed | Has more PCIe lanes than places to plug anything in | `lanes-with-nowhere-to-go` |
+| 12 | [PowerEdge R6625](DellPowerEdgeR6625.md) | server | proposed | Has one memory slot on each channel, so every memory upgrade is a replacement | `nothing-to-add-only-replace` |
+| 13 | [PowerEdge R750xa](DellPowerEdgeR750xa.md) | server | proposed | Gives its front to the GPUs, so they get the coldest air and the drives get what is left | `the-gpus-breathe-first` |
+| 14 | [PowerEdge R750xs](DellPowerEdgeR750xs.md) | server | proposed | Has half the memory slots of the R750 and the same memory bandwidth | `half-the-slots-all-the-bandwidth` |
+| 15 | [PowerEdge R550](DellPowerEdgeR550.md) | server | proposed | Can be bought with one processor, and half of what is on the board stays dark until the second arrives | `half-the-board-is-dark` |
+| 16 | [PowerEdge R450](DellPowerEdgeR450.md) | server | proposed | Puts one of its two power supplies to sleep, because one at half load wastes less than two at a quarter | `one-supply-sleeps` |
+| 17 | [PowerEdge R350](DellPowerEdgeR350.md) | server | proposed | Carries eight extra bits with every sixty-four, and one flipped bit is put right before anyone sees it | `the-ninth-chip` |
+| 18 | [PowerEdge R840](DellPowerEdgeR840.md) | server | proposed | Shares its fast drives out among four processors, so a read is quick only if the right processor asks | `the-right-processor-asks` |
+| 19 | [PowerEdge T550](DellPowerEdgeT550.md) | server | proposed | Is a tower that can lie down in a rack, where it takes more than twice the shelves of a rack server | `stands-up-then-lies-down` |
+| 20 | [PowerEdge T350](DellPowerEdgeT350.md) | server | proposed | Has a second of almost everything, and the row that is left says what it does not have | `a-second-of-almost-everything` |
+| 21 | [PowerEdge XE8545](DellPowerEdgeXE8545.md) | server | proposed | Runs the same GPU at 500 watts instead of 400, and the last hundred buy less than the first | `the-last-hundred-watts` |
+| 22 | [PowerEdge XE9640](DellPowerEdgeXE9640.md) | server | proposed | Swaps tall heat sinks for cold plates and fits four GPUs in half the height, once there is water to feed it | `water-buys-back-the-height` |
+| 23 | [PowerEdge XE2420](DellPowerEdgeXE2420.md) | edge | proposed | Does everything from its front, so it can stand in a cabinet with a wall behind it | `nothing-behind-it` |
+| 24 | [PowerEdge XR12](DellPowerEdgeXR12.md) | edge | proposed | Can be ordered with its air going either way, and the heat is the same while the ports swap sides of it | `air-goes-either-way` |
+| 25 | [PowerEdge XR4000](DellPowerEdgeXR4000.md) | edge | proposed | Keeps the third vote in the same box as the two servers that need it | `the-third-vote-is-in-the-box` |
+| 26 | [PowerEdge C6525](DellPowerEdgeC6525.md) | server | proposed | Slows four servers down for a moment so that one power supply can carry them all | `four-share-one-supply` |
+| 27 | [PowerEdge C4140](DellPowerEdgeC4140.md) | server | proposed | Joins four GPUs to its processors by one road or by four, and the cable plan decides which | `one-road-for-four` |
+| 28 | [PowerEdge MX760c](DellPowerEdgeMX760c.md) | server | proposed | Uses drives that are in the sled next door | `drives-from-next-door` |
+| 29 | [PowerSwitch MX9116n](DellPowerSwitchMX9116n.md) | network | proposed | Is the only switch in a row of ten chassis, because the others hold a part that does not switch | `a-switch-that-is-not-there` |
+| 30 | [PowerVault ME5084](DellPowerVaultME5084.md) | storage | proposed | Keeps 84 drives in two drawers, and changing one means pulling out 42 that are still working | `forty-two-move-and-none-stop` |
+| 31 | [Unity XT 480](DellUnityXT480.md) | storage | proposed | Moves busy data to faster drives overnight, so today's speed is a bet on yesterday | `warm-data-climbs-at-night` |
+| 32 | [PowerVault ML3](DellPowerVaultML3.md) | storage | proposed | Takes a minute or two to find the first byte and then reads faster than a disk | `the-wait-before-the-stream` |
+| 33 | [PowerProtect DD3300](DellPowerProtectDD3300.md) | resilience | proposed | Sends a branch's nightly backup over a thin line by sending only what the other end has never seen | `only-what-is-new-travels` |
+| 34 | [PowerSwitch S5248F-ON](DellPowerSwitchS5248F.md) | network | proposed | Offers its servers half as much again as it can carry away, and joining it to a partner makes that three to one | `three-to-one` |
+| 35 | [Precision 7960 Tower](DellPrecision7960Tower.md) | client | proposed | Keeps the project on drives that slide out of the front, so the work can be locked in a safe and the workstation left on the desk | `the-project-goes-in-the-safe` |

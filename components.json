@@ -629,6 +629,74 @@
       }
     },
     {
+      "name": "DellPowerEdgeR640",
+      "directory": "DellPowerEdgeR640",
+      "family": "server",
+      "status": "built",
+      "description": "The R740's processors and memory in half the height: twenty of them house forty processors in 20U instead of 40U, and give up a hundred card slots to do it.",
+      "backendPort": 8181,
+      "frontendPort": 5354,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR640/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR650",
+      "directory": "DellPowerEdgeR650",
+      "family": "server",
+      "status": "built",
+      "description": "A 1U server with three card slots and a RAID controller that uses none of them: the controller sits at the front beside the drives, so all three slots stay for the network.",
+      "backendPort": 8182,
+      "frontendPort": 5355,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR650/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR6525",
+      "directory": "DellPowerEdgeR6525",
+      "family": "server",
+      "status": "built",
+      "description": "A 1U two-socket AMD server whose firmware can cut each processor into one, two or four memory neighbourhoods: the sixteen channels never change, only how far each core has to reach.",
+      "backendPort": 8186,
+      "frontendPort": 5359,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR6525/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR660",
+      "directory": "DellPowerEdgeR660",
+      "family": "server",
+      "status": "built",
+      "description": "Two 350 W processors in one rack unit: under full load the ledger of watts closes on every step, and the fans' own share grows fastest of all.",
+      "backendPort": 8183,
+      "frontendPort": 5356,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR660/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerEdgeR660xs",
       "directory": "DellPowerEdgeR660xs",
       "family": "server",
@@ -711,6 +779,91 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerEdgeR6725/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR740",
+      "directory": "DellPowerEdgeR740",
+      "family": "server",
+      "status": "built",
+      "description": "A 2U two-socket server that has to be switched off to change a boot drive: the BOSS card is on a riser under the lid, so the repair costs a shutdown, an open lid and a second power-on.",
+      "backendPort": 8179,
+      "frontendPort": 5352,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR740/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR740xd",
+      "directory": "DellPowerEdgeR740xd",
+      "family": "server",
+      "status": "built",
+      "description": "The same 2U server with drives in three places: twelve at the front, four over the processors and two at the back, and the four in the middle are the ones the fans have to answer for.",
+      "backendPort": 8180,
+      "frontendPort": 5353,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR740xd/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR750",
+      "directory": "DellPowerEdgeR750",
+      "family": "server",
+      "status": "built",
+      "description": "A 2U two-socket server that loses a boot drive and never stops: the BOSS-S2 card slides out of the back, so the same repair that takes its predecessor down costs no time off.",
+      "backendPort": 8178,
+      "frontendPort": 5351,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR750/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR7515",
+      "directory": "DellPowerEdgeR7515",
+      "family": "server",
+      "status": "built",
+      "description": "A one-socket 2U AMD server that feeds 24 NVMe drives from one processor: 128 PCIe lanes, 96 for the drives, 32 for the cards, and none stranded on a second socket.",
+      "backendPort": 8184,
+      "frontendPort": 5357,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR7515/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR7525",
+      "directory": "DellPowerEdgeR7525",
+      "family": "server",
+      "status": "built",
+      "description": "A two-socket 2U AMD server where the same connectors carry either a link between the processors or drives: give up one link of four and 32 more lanes reach the devices.",
+      "backendPort": 8185,
+      "frontendPort": 5358,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR7525/frontend/public/thumb.svg"
       }
     },
     {
@@ -932,6 +1085,23 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerEdgeR860/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR940",
+      "directory": "DellPowerEdgeR940",
+      "family": "server",
+      "status": "built",
+      "description": "A 3U server that grows from two processors to four by adding a floor: an expansion module with two more sockets and 24 more memory slots sits on top of the first two.",
+      "backendPort": 8187,
+      "frontendPort": 5360,
+      "traceEndpoint": "/api/poweron",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR940/frontend/public/thumb.svg"
       }
     },
     {
