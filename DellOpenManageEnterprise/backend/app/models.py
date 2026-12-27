@@ -310,3 +310,102 @@ class Plan(CamelModel):
     windows_needed: int | None
     groups: list[GroupPlan]
     rule_note: str
+
+
+class StalenessRow(CamelModel):
+    """The console's view at one inventory interval (DCI-214)."""
+
+    hours: float
+    misreported: float  # servers shown compliant while drifted, on average
+    right_together: float  # P(whole view right), all servers inventoried at once
+    right_spread: float  # the same with inventories spread over the interval
+    mean_hours_to_see: float
+
+
+class BestInterval(CamelModel):
+    weight: float
+    hours: float
+
+
+class Staleness(CamelModel):
+    servers: int
+    days_between_changes: float
+    inventory_minutes: float
+    weight: float
+    selected: StalenessRow
+    table: list[StalenessRow]
+    best_hours: float
+    best_by_weight: list[BestInterval]
+    assumption_note: str
+    schedule_note: str
+
+
+class StalenessRequest(CamelModel):
+    n: int = Field(default=500, ge=1, le=8000)
+    days_between_changes: float = Field(default=90, ge=1, le=3650)
+    c: float = Field(default=4, ge=0.1, le=120)  # minutes per server
+    w: float = Field(default=0.05, ge=0.001, le=10)
+    hours: float = Field(default=24, ge=1, le=720)
+    level: int = Field(default=3, ge=1, le=5)
+
+
+class CanarySize(CamelModel):
+    """One canary size against the same defect (TI-051)."""
+
+    size: int
+    contains: float  # P(the canary holds an affected server)
+    detection: float  # ... and the fault shows within the soak
+
+
+class CanaryCell(CamelModel):
+    """One server in the example draw."""
+
+    affected: bool
+    in_canary: bool
+    variant: int | None  # 0 is the affected variant
+    in_variant_canary: bool
+
+
+class CanaryVariants(CamelModel):
+    """One per variant against a random canary of the same size."""
+
+    variants: int
+    random_contains: float
+    random_detection: float
+    stratified_contains: float
+    stratified_detection: float
+
+
+class Canary(CamelModel):
+    fleet: int
+    affected: int
+    size: int
+    soak_days: float
+    mean_days_to_show: float
+    contains: float
+    shows: float
+    detection: float
+    detection_independent: float
+    servers_after_canary: int
+    affected_exposed_if_missed: float  # expected, given the canary missed
+    days_added: float
+    table: list[CanarySize]
+    by_variant: CanaryVariants | None
+    cells: list[CanaryCell]
+    placement_note: str
+    soak_note: str
+    timing_note: str
+    procedure_note: str
+    variant_note: str
+    example_note: str
+
+
+class CanaryRequest(CamelModel):
+    fleet: int = Field(default=48, ge=2, le=400)
+    affected: int = Field(default=3, ge=1, le=400)
+    size: int = Field(default=2, ge=1, le=400)
+    soak_days: float = Field(default=1, ge=0, le=90)
+    mean_days_to_show: float = Field(default=7, ge=0, le=365)
+    variants: int = Field(default=3, ge=2, le=8)
+    draw: int = Field(default=1, ge=1, le=1000)
+    level: int = Field(default=3, ge=1, le=5)

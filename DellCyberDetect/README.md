@@ -145,6 +145,58 @@ the independent re-computation (`scripts/restore_tables.py`) are in
 - The monotone version (damage only grows) gives P(3 dirty) 0.072 and moves
   the R = 1,000 advice to snapshot 2. Which version is honest is open.
 
+## Scenario: one block in each file (DCI-223)
+
+`GET /api/detect?scenario=intermittent` (`#scenario=intermittent`) is the
+baseline incident with an attacker who encrypts one 4 KiB block in each 1 MiB
+file: whole-file entropy moves from 5.00 to 5.04 bits per byte. A scan of 8
+random blocks per file passes two ruined copies (it needs 1,786 ruined files
+for a 99% alarm); a scan of the blocks changed since the last snapshot needs
+11 and names snapshot 3. The panel switches the attack pattern and the scan
+policy, and shows where the changed-block scan stops working: encryption
+striped inside every block, and fewer than about 11 new files per snapshot.
+`GET /api/intermittent` serves the tables. The policies are modelled
+alternatives, not Cyber Detect's method, and every figure is an estimate. See
+[`spec_intermittent.md`](spec_intermittent.md).
+
+## Scenario: retention spent by new snapshots (TI-084)
+
+`GET /api/detect?scenario=snapshot-flood` (`#scenario=snapshot-flood`), with
+`&locked=true` for the second branch. The array keeps the last seven scheduled
+snapshots. The volume is encrypted between two daily copies, a stolen storage
+credential cuts the interval to ten minutes, and seven new copies recycle the
+seven clean ones in 70 minutes. The verdict names none and recovery comes from
+the vault (56 h old). With the clean copies locked, the array holds fourteen,
+the verdict names snapshot 7 and recovery comes from the array (31 h old). The
+trace is in `backend/app/scenario_flood.py`; `tests/test_flood.py` pins it.
+
+What the documentation read on 2026-12-12 says about count and expiry:
+
+- **PowerMax** ([Snapshot Policies](https://www.dell.com/en-us/infohub/articles/dell-emc-powermax-and-vmax-all-flash-snapshot-policies-2)):
+  a policy keeps a maximum number of snapshots (1 to 1024); all parameters of an
+  active policy can be modified except Policy Type and Secure Snaps; the
+  shortest interval is 10 minutes; with role-based access control, StorageAdmin
+  creates and modifies policies. Secure Snaps "may only be terminated after
+  they expire or by customer-authorized Dell Support". Persistent policy
+  snapshots are not recycled, so a policy can exceed its count.
+- **PowerStore** ([Snapshots and Thin Clones](https://www.dell.com/en-us/infohub/articles/dell-powerstore-snapshots-and-thin-clones)):
+  each snapshot expires on its own date; manual ones default to seven days.
+  Secure snapshots cannot be deleted by any role, and their expiry can be
+  extended but not shortened. When a resource with several snapshot rules
+  reaches the maximum number of snapshots, the oldest one with an expiry date
+  is deleted. **So this scenario is not PowerStore behaviour**, and the page
+  says so.
+
+The flood is the schedule's own copies, not on-demand snapshots: neither page
+says an on-demand snapshot evicts a scheduled one.
+
+Assumptions, not found stated: copies taken after the interval change count
+against the same maximum and the oldest is the one recycled; a secure copy is
+kept past the count, as Dell says of persistent ones. Intervals (other than the
+10-minute floor), hours and counts are illustrative. A policy edit and a burst
+of snapshots could show in an audit log; the twin does not claim Cyber Detect
+watches it. The guided tour stays on the baseline.
+
 ## Run
 
 ```

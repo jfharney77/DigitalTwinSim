@@ -111,3 +111,41 @@ verbatim. What was found is mislabelling and unsourced description:
 | OpenUSD API, `UsdStage` | re-read for one method | https://openusd.org/release/api/class_usd_stage.html | verbatim quotes from a summarising fetch (first 100,000 characters of the page) | `GetCompositionErrors` returns a vector "containing all composition errors encountered when composing the prims and layer stacks on this stage." The part read says nothing about unresolved references. |
 
 Not supported by a page read for this scenario, and labelled the twin's reading in the UI: that the rest of the stage composes when a reference cannot be resolved and that the prim keeps its local opinions. It is how OpenUSD is generally described and it is what the twin's resolver already did.
+
+## Addendum, 17 December 2026: inherits and specializes (DCI-399)
+
+Read as raw text on 17 December 2026 (`curl`, HTML converted to text locally;
+the specification as raw Markdown from GitHub). No summarizing tool.
+
+| Source | Outcome | URL read | How read | Rules settled, quoted |
+|---|---|---|---|---|
+| OpenUSD glossary, "Inherits" | re-read for this entry | https://openusd.org/release/glossary.html | raw text | "inherited opinions are weaker than direct opinions on prims that inherit the opinions. This allows us to always create exceptions to the broadcast behavior of inherits". References "disappear" through another level of referencing, "whereas the relationship between inheritors and their inherits target remains 'live' through arbitrary levels of referencing". On Forest.usd: "even though the referenced /TreeB had specified its own primvars:displayColor for its Leaves prim, the reddish color override in /class_Tree wins". "There is a runtime cost to keeping inherits live". The overriding prim in Forest.usd is written `class "_class_Tree"`, which is why `safety.usda` writes a class, not an over. |
+| OpenUSD glossary, "Specializes" | re-read for this entry | same page | raw text | "any opinion expressed directly on the specialized prim will always be stronger than any opinion expressed on the base prim, in any referencing context." |
+| OpenUSD glossary, "LIVERPS Strength Ordering" | re-read | same page | raw text | Inherits, variant sets, relocates and references each "recursively apply LIVERP evaluation ... we ignore Specializes arcs while recursing"; specializes last, "recursively applying *full* LIVERPS evaluation on each target prim". |
+| AOUSD Core Specification 1.1.0, "Inherits" | new sections read | https://github.com/aousd/specifications-public (`core/1.1.0/core_spec.md`) | raw Markdown | "Each inherit arc 'implies' the presence of an inherit arc in all upstream layer stacks that introduced the original layer stack containing the authored inherit arc, up to and including the root layer stack." "Inherit arcs map the source namespace at and under the inherited prim to the target namespace where the inherit was authored, and all other paths to themselves." A missing target in the authoring layer stack "is a composition error"; a missing implied one is not. |
+| AOUSD Core Specification 1.1.0, "Specializes" and "Strength Ordering" | new sections read | same file | raw Markdown | "opinions introduced by specializes arcs are *globally* weaker than other opinions ... This includes all implied opinions related to prim B and opinions from composition arcs that are introduced by prim B." Same type, same layer stack: deeper in namespace is stronger, then "X was introduced via an authored composition arc and Y was introduced via an implied composition arc, then X is stronger". Examples 4 and 6 and the Inherits example are reproduced in `tests/test_classes.py`. |
+| NVIDIA Learn OpenUSD, "What are inherit arcs?" | new source | https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/inherits-specializes/what-is-inherits.html | raw text | "inherit arcs allow modifications to the source prim to be broadcast to all inheriting prims across different layer stacks, while references create isolated instances." "The source prim becomes a global namespace that can be edited at any stronger layer in the composition." "The broadcast only applies to the context in which it is authored." |
+| NVIDIA Learn OpenUSD, "What are specialize arcs?" | new source | https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/inherits-specializes/what-is-specializes.html | raw text | "The spec from the specializes source prim is applied to all specializes destination prims if there isn't another authored opinion for that spec." |
+| NVIDIA Learn OpenUSD, "What is LIVERPS?" | re-read | https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/strength-ordering/what-is-liverps.html | raw text | "Opinions from inherit arcs are ordered next"; "Opinions from specialize arcs are ordered last (weakest)". |
+
+The two addresses the item's spec implied for the Learn pages
+(`.../inherits/...`, `.../specializes/...`) return 404; the pages live under
+`inherits-specializes/`.
+
+**OpenUSD as the oracle.** `usd-core` 26.11 was installed in a throwaway
+environment (not the twin's). The scenario's seven steps, and 3,000 random
+stacks, were composed there and every opinion on every attribute compared in
+order with the twin's resolver: no difference. The first version of the
+resolver did differ, in two places the documents above do not settle, and
+was changed to match OpenUSD:
+
+- Between two specializes arcs, one that arrives through a prim's reference
+  is stronger than one the prim authors itself. The Core Specification's
+  same-type rule (deeper in namespace, then authored before implied) reads
+  the other way.
+- A specialized base that itself inherits, seen across a reference: the
+  referencing stack's opinions on the base *and on the base's class* all
+  come before the referenced stack's.
+
+Not verified: inherits or specializes together with variant sets, and either
+arc authored inside a variant.

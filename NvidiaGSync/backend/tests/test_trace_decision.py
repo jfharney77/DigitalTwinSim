@@ -28,7 +28,10 @@ def _numbers_only(x):
         return {
             k: _numbers_only(v)
             for k, v in x.items()
-            if not isinstance(v, str) or k in _KEPT_STRINGS
+            # blurPx and heldBlurPx arrived later (DCI-224) and are new
+            # numbers, not moved ones.
+            if k not in ("blurPx", "heldBlurPx")
+            and (not isinstance(v, str) or k in _KEPT_STRINGS)
         }
     if isinstance(x, list):
         return [_numbers_only(i) for i in x]

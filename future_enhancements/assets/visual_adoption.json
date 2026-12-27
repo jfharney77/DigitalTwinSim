@@ -2,6 +2,39 @@
  "_comment": "Record of spec 52. Checked by twinkit/tests/test_visual_adoption.py.",
  "twins": [
   {
+   "twin": "DellPowerEdgeR860",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-19 (DCI-252)",
+   "compare": "na",
+   "compareReason": "the twin's other case is a counter or a table inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-19 (DCI-252)"
+  },
+  {
+   "twin": "DellUltraSharp49",
+   "viz": "adopted",
+   "vizReason": "charts only: picture sent against the lanes' capacity, the network port's usable speed, refresh rate and the count of things given up are per-step series; the trace has no ledger that sums",
+   "compare": "na",
+   "compareReason": "both settings and both laptops are steps of one trace on one map, and the settings table sets them side by side; there is no second design",
+   "flow": "planned",
+   "flowReason": "the picture and the USB data travel the cable's pairs, but each pair is a labelled region coloured by what it carries, so a marker path would sit on its label",
+   "phoneBar": "adopted",
+   "phoneBarReason": "tw-controls-bar on the Run/Step/Reset row; smoke --mobile passed (11 routes)"
+  },
+  {
+   "twin": "Dell27Plus4K",
+   "viz": "adopted",
+   "vizReason": "charts only: stream and link payload, refresh rate, bits delivered and wall watts are per-step series; the trace has no ledger that sums",
+   "compare": "na",
+   "compareReason": "DisplayPort and HDMI are one trace on one map; there is no second design to set beside it",
+   "flow": "planned",
+   "flowReason": "the stream travels the DisplayPort or HDMI cable, but each cable is a labelled region, so a marker path would sit on its label",
+   "phoneBar": "adopted",
+   "phoneBarReason": "tw-controls-bar on the Run/Step/Reset row; smoke --mobile passed (44 px, tapped)"
+  },
+  {
    "twin": "DellAlienware",
    "viz": "adopted",
    "vizReason": "power-path ledger (acW + batteryW == systemW + chargeW, both node totals are trace fields) plus six per-step series; built per request because the trace is the reader's scenario. Light, dark and mobile smoke pass; e2e viz check cannot run (trace endpoint is POST) and the keyboard spec fails on this twin for a reason that predates this work (PowerPathView has no accessible-map hook)",
@@ -20,6 +53,17 @@
    "compareReason": "engine.layouts() gives the other two fan layouts as summary rows, not a second trace or map; they stay in the layout table. viz and flow carry the signature claim. CompareView promotes a dashed ghost region on the twin's own map, and this map draws none.",
    "flow": "adopted",
    "flowReason": "Five air paths, each reading its own trace field (frontCfm, topCfm, bottomCfm, rearVentCfm, slotVentCfm); lines pass beside labels and stop at the vents' inner faces.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row; smoke --mobile passed with .tw-controls-bar visible"
+  },
+  {
+   "twin": "DellAlienwareAurora",
+   "viz": "adopted",
+   "vizReason": "Two ledgers: processor rail + graphics card + everything else + headroom held to psuRatedWatts (500), and delivered + supply heat = wallWatts. Stack of the three DC terms. Hero counter overBudgetWatts (0). Lines for headroom, wall watts, supply heat and regulator loss.",
+   "compare": "na",
+   "compareReason": "engine.builds() gives the other three pairings as summary rows, not a second trace or map; they are drawn as budget bars in the builds table. The map draws no ghost region.",
+   "flow": "adopted",
+   "flowReason": "Five power paths, each reading its own trace field (wallWatts, gpuWatts, cpuRailWatts, cpuPackageWatts, restWatts), from the outlet through the supply to the card, the regulators, the processor and the board.",
    "phoneBar": "adopted",
    "phoneBarReason": "class tw-controls-bar on the playback button row; smoke --mobile passed with .tw-controls-bar visible"
   },
@@ -570,6 +614,17 @@
    "phoneBarReason": "class tw-controls-bar on the playback button row; smoke --mobile passed with .tw-controls-bar visible"
   },
   {
+   "twin": "DellPowerProtectDM5500",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-19 (DCI-247): hero counters licensedAboveFittedTb (0) and capacityAboveCacheTb (0), lines for TB fitted, allowed, licensed and stored and for cache per TB. No ledger: the fitted terabytes do not sum to the allowed ones and Dell does not publish the gap.",
+   "compare": "planned",
+   "compareReason": "The other order of work is a scenario trace and the builds table compares the five builds; no side-by-side view yet.",
+   "flow": "planned",
+   "flowReason": "The enclosure cables are drawn; the trace states no rate along them.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-19 (DCI-247); the Run, Step, Reset row carries tw-controls-bar"
+  },
+  {
    "twin": "DellPowerProtectOne",
    "viz": "adopted",
    "vizReason": "counter series, with this platform's handoffs and consoles drawn against the two-product counterfactual's; counters, so no ledger",
@@ -691,11 +746,55 @@
    "phoneBarReason": "already used the shared ControlPanel, whose button row carries tw-controls-bar; smoke --mobile passed"
   },
   {
+   "twin": "DellPowerSwitchN2248PX",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-18 (DCI-382): hero counter reservedOverBudgetW (0) beside shortfallW, lines for PoE budget, reserved and drawn watts, demand, ports powered and denied, and line voltage. No ledger: the budget is a ceiling, not a sum that closes.",
+   "compare": "planned",
+   "compareReason": "The LLDP and stays-on-120-V runs are scenario traces of their own; a side-by-side of two runs needs CompareView to take two traces of different lengths.",
+   "flow": "planned",
+   "flowReason": "Power lines from outlet to supplies to ports are drawn and lit by state; no flow dashes yet.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-18 (DCI-382); the Run, Step, Reset row carries tw-controls-bar"
+  },
+  {
+   "twin": "DellPowerSwitchS3248T",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-19 (DCI-262): hero counter idracsCutOff (0) beside inBandIdracsCutOff, lines for endpoints linked and reachable, ports free, copper and uplink Gb/s and supply load. No ledger: the port count is shown on the switch itself.",
+   "compare": "planned",
+   "compareReason": "The second-management-port build is a scenario trace and the builds table compares the two; no side-by-side view yet.",
+   "flow": "planned",
+   "flowReason": "Cables are drawn per rack and coloured by whether the rack is reachable; no flow dashes yet.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-19 (DCI-262); the Run, Step, Reset row carries tw-controls-bar"
+  },
+  {
    "twin": "DellPowerSwitchS5212F",
    "viz": "adopted",
    "compare": "planned",
    "flow": "planned",
    "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerSwitchS5224F",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-18 (DCI-392): hero counter serversDown (0) beside singleSwitchServersDown, lines for down and uplink Gb/s, oversubscription, rack uplink and bandwidth per server. No ledger: nothing sums to a total.",
+   "compare": "planned",
+   "compareReason": "The one-switch build is a scenario trace of its own and the hero counter carries its servers-down figure; a side-by-side of two builds needs CompareView to take two traces of different lengths.",
+   "flow": "planned",
+   "flowReason": "Cables are drawn per server and coloured by whether their switch forwards; no flow dashes yet.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-18 (DCI-392); the Run, Step, Reset row carries tw-controls-bar"
+  },
+  {
+   "twin": "DellPowerSwitchS5232F",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-19 (DCI-232): hero counter serverPortsCutOff (0) beside oneSpineServerPortsCutOff, lines for leaves, spine ports used, one leaf's down and uplink Gb/s, its ratio and uplinks per server. No ledger: nothing sums to a total.",
+   "compare": "planned",
+   "compareReason": "The single-spine figures are the hero counterfactual and the design table; a side-by-side of two and four spines needs two traces, and the twin has one.",
+   "flow": "planned",
+   "flowReason": "Leaf-to-spine links are coloured by whether the spine forwards; no flow dashes yet.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-19 (DCI-232); the Run, Step, Reset row carries tw-controls-bar"
   },
   {
    "twin": "DellPowerSwitchS5448F",
@@ -729,6 +828,17 @@
    "flowReason": "coolant loop drawn from the CDU through the manifolds and eight switch branches, rate from flowLpm",
    "phoneBar": "adopted",
    "phoneBarReason": "the playback row (Run, Step, Reset) carries tw-controls-bar; smoke --mobile passed"
+  },
+  {
+   "twin": "DellPowerSwitchZ9432F",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-18 (DCI-387): hero counter opticsOverBudget (0) beside reverseAirflowOverBudget, lines for optics watts powered and plugged, links up, fans turning and supplies delivering. No ledger: the optics sum is one band, and the chassis remainder is an estimate kept off the steps.",
+   "compare": "planned",
+   "compareReason": "The reverse-airflow build is a scenario trace of its own and the hero counter carries its refused count; a side-by-side of the two faceplates needs CompareView to draw two port maps.",
+   "flow": "planned",
+   "flowReason": "Airflow is drawn as static arrows in the two air bands, reversed by the build; no flow dashes yet.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-18 (DCI-387); the Run, Step, Reset row carries tw-controls-bar"
   },
   {
    "twin": "DellPowerSwitchZ9964F",
@@ -780,6 +890,39 @@
    "compare": "planned",
    "flow": "planned",
    "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellAlienwareProMouse",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-19 (DCI-347): a ledger of the drain at the chosen rate (reports plus what runs at any rate), the hero counter drainUnplaced (0), and a line for the click's age",
+   "compare": "na",
+   "compareReason": "the other report rates are scenarios chosen from the rate row and rows of a table on the claims page, not a second trace beside the first, and the map has no dashed region to promote",
+   "flow": "na",
+   "flowReason": "the links carry flow dashes from the shared motion classes while a report is in flight, but the trace has no single rate field along a drawn path for FlowLayer to read",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, built with the twin on 2026-12-19 (DCI-347)"
+  },
+  {
+   "twin": "DellProKM555",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-19 (DCI-307): two ledgers placing every milliamp-hour of the keyboard's and the mouse's cells, the hero counter unaccountedMah (0), and lines for charge left in each device",
+   "compare": "na",
+   "compareReason": "the other desks are rows of two tables on the claims page and two sliders beside the map, not a second trace, and the map has no dashed region to promote",
+   "flow": "na",
+   "flowReason": "the links carry flow dashes from the shared motion classes while a device is awake, but the currents are microamps averaged over a week, not a rate field along a drawn path for FlowLayer to read",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, built with the twin on 2026-12-19 (DCI-307)"
+  },
+  {
+   "twin": "DellProKM746",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-18 (DCI-367): a ledger of every joule put into the cell, the hero counter unaccountedJ (0), and lines for cell voltage and days left",
+   "compare": "na",
+   "compareReason": "the other readings of the charger are rows of a table on the claims page, not a second trace, and the map has no dashed region to promote",
+   "flow": "na",
+   "flowReason": "the links carry flow dashes from the shared motion classes while charging or in use, but the trace has no single rate field along a drawn path for FlowLayer to read",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, built with the twin on 2026-12-18 (DCI-367)"
   },
   {
    "twin": "DellProMaxGB10",
@@ -859,7 +1002,7 @@
    "viz": "adopted",
    "vizReason": "memory GB, MT/s, W and the retired-part counters against the soldered counterfactual's; counters, so no ledger",
    "compare": "planned",
-   "compareReason": "the engine computes the soldered ledger, but the anatomy has no ghost part to promote; needs a map change",
+   "compareReason": "the engine computes the soldered ledger, but the anatomy has no ghost part to promote; needs a map change. DCI-176 draws what leaves with each part on the real machine (ledgerGlyphs.retireSet), which this overlay would call on the counterfactual",
    "flow": "na",
    "flowReason": "an upgrade moves a part once; nothing flows at a rate",
    "phoneBar": "adopted",
@@ -1421,6 +1564,353 @@
    "flowReason": "not assessed in spec 52: no agent owned this component",
    "phoneBar": "na",
    "phoneBarReason": "not assessed in spec 52: no agent owned this component"
+  },
+  {
+   "twin": "Dell14S",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeR760xa",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeR7725xd",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeT360",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeXE8640",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "adopted",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellProMaxSlim",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "adopted",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellProTower",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-19 (DCI-257)",
+   "compare": "planned",
+   "flow": "adopted",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellProMonitorArmMDA20",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-17 (DCI-402)",
+   "compare": "na",
+   "compareReason": "One fitting on one arm pair; the trace has no second run to set beside it.",
+   "flow": "na",
+   "flowReason": "Nothing flows along a path on this map; the arm is drawn at its angle instead.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-17 (DCI-402)"
+  },
+  {
+   "twin": "DellPro5WirelessHeadset",
+   "viz": "adopted",
+   "vizReason": "One ledger: capacityMah + cycleFadeMah + calendarFadeMah = ratedMah on every step. Stack: the same three terms. Line charts of capacity left and of two run times. Hero counter headsetsReplaced (0). Built with the twin on 2026-12-18 (DCI-372).",
+   "compare": "na",
+   "compareReason": "One pack's life in one headset; the other weeks and headsets are the planner's table under the map, not a second map.",
+   "flow": "na",
+   "flowReason": "The heavy lines mark where charge moves on a step, and the trace carries no rate for them: the currents are averages over a full charge, shown as numbers.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellPro5WirelessSpeakerphone",
+   "viz": "adopted",
+   "vizReason": "One ledger: batteryWh + usedWh = ratedWh on every step. Line charts of the two seat counts, the farthest seat's direct-to-reverberant ratio and the charge left. Hero counter seatsInsideCriticalDistance (0). Built with the twin on 2026-12-19 (DCI-327).",
+   "compare": "na",
+   "compareReason": "One meeting in one room; the other two rooms are the room view's picker and table under the map, drawn to scale, not a second block map.",
+   "flow": "na",
+   "flowReason": "The heavy lines mark where sound or charge moves on a step, and the trace carries no rate for them: the levels are ratios in decibels, shown as numbers.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellProPremiumHeadset",
+   "viz": "adopted",
+   "vizReason": "One ledger: chargeMah + listenMah + talkMah = suppliedMah (750 plus what the dock added) on every step. Stack of the same three terms; line charts of the charge and of the average current. Hero counter ledgerGapMah (0). Built with the twin on 2026-12-19 (DCI-267).",
+   "compare": "na",
+   "compareReason": "One day on one headset; the WL527 beside it is a table of hours and currents under the map, not a second block map.",
+   "flow": "na",
+   "flowReason": "The heavy lines mark which blocks draw from the pack on a step. Dell publishes one current for the whole headset per mode and no split between blocks, so a per-link rate would be invented.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellProPrecision9T2",
+   "viz": "adopted",
+   "vizReason": "One ledger: psuRatingWatts = cpu + card position 1 + card position 2 + rest + headroom on every step. Stack: the same four terms = dcWatts. A line chart sets paperDcWatts against psuRatingWatts. Hero counter overBudgetWatts (0).",
+   "compare": "na",
+   "compareReason": "The builds being compared are the paper strip under the map and the Why this pair bars, on one watt axis; the map is the same for each, so a second pane would repeat it.",
+   "flow": "adopted",
+   "flowReason": "Five power lines, each reading its own trace field: dcWatts onto the 12 V rail, then cpuWatts, restWatts, cardAWatts and cardBWatts; lines run beside labels, checked by a test.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "Dell15Laptop",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-18 (DCI-357): one ledger, maxGbps = peakGbps + bandwidthLeftOnTheTableGbps on every step, the same two terms as a stack, and lines for the pass's attainable rate and the ridge point. Hero counter bandwidthLeftOnTheTableGbps (41.6, then 0)",
+   "compare": "na",
+   "compareReason": "the two layouts are two halves of one trace on one map, and the roofline under the map draws both at once; the map has no dashed region to promote",
+   "flow": "na",
+   "flowReason": "the two channel lines carry the shared flow-dash class while the pass runs, but each is a fixed peak figure, not a rate field that varies along a drawn path for FlowLayer to read",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellAlienware27QDOLED",
+   "viz": "adopted",
+   "vizReason": "charts only: the finest detail each panel can show, the movement per frame and the detail ratio are per-step series against pan speed; nothing in the trace is a ledger that sums",
+   "compare": "na",
+   "compareReason": "the two monitors are already drawn together at every step, as two pixel strips at one scale on one map; a second trace beside this one would repeat the same two panels",
+   "flow": "na",
+   "flowReason": "the video link is a fixed bit rate per mode, set out in the fit table; nothing varies along a drawn path for FlowLayer to read",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellUltraSharp34",
+   "viz": "adopted",
+   "vizReason": "charts only, built with the twin on 2026-12-19 (DCI-237): what the pictures reserve against the cable, what the hub asks and gets, each monitor's refresh rate, cables on the laptop and wall watts are per-step series; the cable's share-out is drawn as its own stacked bar on the map",
+   "compare": "na",
+   "compareReason": "the Thunderbolt and USB-C laptops are steps of one trace on one map, with Dell's four-row table beside it; a second trace would repeat the same desk",
+   "flow": "na",
+   "flowReason": "the one cable's traffic is drawn as a stacked budget bar under the map; a FlowLayer marker on the cable would say less than the bar",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellUltraSharp326K",
+   "viz": "adopted",
+   "vizReason": "charts only, built with the twin on 2026-12-19 (DCI-272): pixels per degree for three panels against the viewing distance, the stream against the link, and wall watts are per-step series; the trace has no ledger that sums",
+   "compare": "na",
+   "compareReason": "the three panels are three rows of one ruler on one map and one table beside it; a second trace would repeat the same chair",
+   "flow": "na",
+   "flowReason": "each cable is a labelled region with a gauge of stream against link drawn under it; a FlowLayer marker would sit on the label",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellAlienware25",
+   "viz": "adopted",
+   "vizReason": "charts only, built with the twin on 2026-12-19 (DCI-337): pixel clock asked against the port's ceiling, refresh rate delivered, time to mid-screen and wall watts are per-step series; the trace has no ledger that sums",
+   "compare": "na",
+   "compareReason": "HDMI and DisplayPort are one trace on one map, with a table of the five modes beside it; a second trace would repeat the same panel",
+   "flow": "na",
+   "flowReason": "each cable is a labelled region with its own gauge of pixel clock against the port's ceiling drawn under it; a FlowLayer marker would sit on the label",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellPowerEdgeR7715",
+   "viz": "adopted",
+   "vizReason": "One stacked chart: hardwareYearUsd + licenceYearUsd + energyYearUsd = costYearUsd on every step, with line charts of the licence share and the winner's cores. Built with the twin on 2026-12-19 (DCI-322).",
+   "compare": "na",
+   "compareReason": "One server; the comparison is eighteen cost lines on the licence curve, not a second block map.",
+   "flow": "na",
+   "flowReason": "The trace walks a licence price, and nothing moves between regions of the map.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellPowerEdgeR5715",
+   "viz": "adopted",
+   "vizReason": "TraceViz: the hero counter cpuBoundStages (expected 0) and line charts of the stage's rate and of the processor's busy and idle cores. Built with the twin on 2026-12-19 (DCI-277).",
+   "compare": "na",
+   "compareReason": "One server; the comparison is a table of Dell's four processors giving the same three times, not a second block map.",
+   "flow": "na",
+   "flowReason": "The lesson is which resource sets each stage's rate; the map shows it with the drive arms' pose and the lit core marks, and no path between regions is traced.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellChromebook14",
+   "viz": "adopted",
+   "vizReason": "TraceViz: a ledger of wall watts into the packs, adapter loss and charge loss, and line charts of one pack's charge and of the cart's draw against the 80% figure and the breaker rating. Built with the twin on 2026-12-19 (DCI-302).",
+   "compare": "na",
+   "compareReason": "One laptop and one cart; the scenarios differ in numbers, not in the block map.",
+   "flow": "planned",
+   "flowReason": "Power from the wall through the cart, adapter and charger to the pack is a natural FlowLayer; the first build lights the regions and draws the 30 slots instead.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellPowerEdgeR6615",
+   "viz": "adopted",
+   "vizReason": "TraceViz: line charts of capacity against the bandwidth ceiling, with the share per core, or the modules taken out in the two growth stories. Built with the twin on 2026-12-19 (DCI-242).",
+   "compare": "na",
+   "compareReason": "One server; the R6715 comparison is three lines on the ceiling chart, not a second block map.",
+   "flow": "na",
+   "flowReason": "The trace is a sequence of builds, and nothing moves between regions of the map.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DDR5DIMM",
+   "viz": "adopted",
+   "vizReason": "TraceViz: line charts of cache lines in flight, delivered against peak bandwidth, and the DRAM rail, or channels busy in the DDR4 and one-sided stories. Built with the twin on 2026-12-21.",
+   "compare": "na",
+   "compareReason": "One module; the DDR4 RDIMM is a second trace on the same map, not a second block map.",
+   "flow": "na",
+   "flowReason": "Data moves between the module and the slot edge, which the map lights as regions; no path between regions is drawn.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellPowerEdgeXE8545",
+   "viz": "adopted",
+   "vizReason": "TraceViz: a line chart of the hall's inlet against the 40 GB and 80 GB builds' ceilings. Built with the twin on 2026-12-22.",
+   "compare": "na",
+   "compareReason": "Both builds share one server and one map; the two verdicts sit side by side in the step panel, not in a second block map.",
+   "flow": "na",
+   "flowReason": "The trace is a room warming, and nothing moves between regions of the map.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "NvidiaA100",
+   "viz": "adopted",
+   "vizReason": "TraceViz: line charts of significant bits kept, peak TFLOPS and error for the path each step is about. Built with the twin on 2026-12-22.",
+   "compare": "na",
+   "compareReason": "One chip; the two paths are two rows of one table, not two block maps.",
+   "flow": "na",
+   "flowReason": "The matmul's path is lit as regions per step; no data path between regions is drawn.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellPowerEdgeR640",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR650",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR6525",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR660",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR740",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR740xd",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR750",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR7515",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR7525",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
+  },
+  {
+   "twin": "DellPowerEdgeR940",
+   "viz": "adopted",
+   "vizReason": "built with the twin on 2026-12-25: server power and fan speed on every step; the act's ledger is a table beside the trace, because it exists only in the act",
+   "compare": "na",
+   "compareReason": "the twin's other case is a step or a row inside the one trace, with no dashed region on the map to promote",
+   "flow": "na",
+   "flowReason": "the trace carries no rate along a drawn path",
+   "phoneBar": "adopted",
+   "phoneBarReason": "built with the twin on 2026-12-25 from the shared ControlPanel"
   }
  ]
 }

@@ -160,3 +160,83 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The queue as a function of load (backend/app/capacity.py).
+export interface CapacityMode {
+  batch: number;
+  c: number;
+  keepsUp: boolean;
+  meanWaitS: number | null;
+  meanResponseS: number | null;
+  p90ResponseS: number | null;
+}
+
+export interface CapacityRow {
+  tasksPerHour: number;
+  utilisation: number;
+  modes: CapacityMode[];
+}
+
+export interface CapacityLimit {
+  tasksPerPersonHour: number;
+  batch: number;
+  c: number;
+  colleagues: number;
+}
+
+export interface CapacityResponse {
+  title: string;
+  intro: string;
+  notes: string;
+  serviceSeconds: number;
+  traceTasksAhead: number;
+  traceWaitSeconds: number;
+  batchSize: number;
+  cValues: number[];
+  colleagueChoices: number[];
+  rateChoices: number[];
+  defaultColleagues: number;
+  defaultRate: number;
+  rows: CapacityRow[];
+  limits: CapacityLimit[];
+  sources: SourceLink[];
+}
+
+// A what-if beside the refused step: a path that climbs out of an allowed
+// folder (backend/app/engine.py, traversal_attempt).
+export interface TraversalAttempt {
+  title: string;
+  explanation: string;
+  tool: string;
+  requested: string;
+  resolved: string;
+  rule: string;
+  textPrefixWouldAllow: boolean;
+  decision: Decision;
+  executed: boolean;
+  outsidePolicyIfForced: number;
+  note: string;
+  sources: SourceLink[];
+}
+
+// DCI-301: what two other configurations would have sent across the edge.
+export interface CounterfactualSend {
+  policyId: string;
+  label: string;
+  lines: string[];
+  tokensSent: number;
+  firstStep: number;
+  what: string;
+}
+
+export interface CrossingsResponse {
+  deskTokensSent: number;
+  deskPromptTokensRead: number;
+  deskTokensGenerated: number;
+  counterfactualSent: CounterfactualSend[];
+  scaleTokens: number;
+  unenforcedTokensSent: number;
+  unenforcedActionsOutsidePolicy: number;
+  explainTitle: string;
+  explain: string;
+}

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchExpand, fetchScenarios, fetchTour } from "./api";
+import { fetchAnatomy, fetchExpand, fetchHeal, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { ClusterView } from "./components/ClusterView";
 import { ExpandControls } from "./components/ExpandControls";
 import { PoolCounters } from "./components/PoolCounters";
+import { HealCard } from "./components/HealCard";
+import { MovePlanner } from "./components/MovePlanner";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
@@ -13,12 +15,12 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ClusterAnatomy, ExpandState, ScenarioInfo } from "./types";
+import type { ClusterAnatomy, ExpandState, HealResponse, ScenarioInfo } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "expand" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "expand" | "anatomy" | "components" | "usecases" | "tour" | "planner";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -26,6 +28,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#planner")) return "planner";
   return "expand";
 }
 
@@ -63,6 +66,7 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  planner: "planner",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -82,7 +86,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|planner)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -91,6 +95,9 @@ export function App() {
   const [trace, setTrace] = useState<ExpandState[]>([]);
   const [cursor, setCursor] = useState(0);
   const [viz, setViz] = useState<Viz | null>(null);
+  // The heal line for the trace being played; its own route, so the page
+  // still plays if it fails to load.
+  const [heal, setHeal] = useState<HealResponse | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -147,6 +154,9 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
+    fetchHeal(liveScenario)
+      .then(setHeal)
+      .catch(() => setHeal(null));
   }, [level, liveScenario]);
 
   // The tour is fetched the first time its page opens, and again when the
@@ -160,6 +170,10 @@ export function App() {
   }, [level, tourWanted]);
 
   const state = trace[cursor] ?? null;
+  // Matched by step and phase, so a heal answer for the trace just left is
+  // never drawn on the new one.
+  const healStep =
+    heal?.steps.find((s) => s.step === state?.step && s.phase === state?.phase) ?? null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -302,6 +316,12 @@ export function App() {
           >
             Guided tour
           </button>
+          <button
+            className={page === "planner" ? "active" : ""}
+            onClick={() => setPage("planner")}
+          >
+            Move planner
+          </button>
         </nav>
         {page === "expand" && (
           <span className="sub">
@@ -315,6 +335,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "planner" && <MovePlanner />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -443,12 +464,55 @@ export function App() {
                   caption={mapCaption}
                   selected={regionId}
                   onSelect={setRegionId}
+                  pools={state?.nodePools}
+                  phase={state?.phase}
+                  heal={healStep?.pools}
                 />
+              )}
+              {state && (
+                <p className="mini stripe-key">
+                  {level <= 2 ? (
+                    <>
+                      The small cells under each pool's nodes are one stripe:
+                      one row of file pieces and protection pieces, two on
+                      each node. Solid cells hold file data. The two hatched
+                      cells hold parity, the spare information that rebuilds
+                      lost pieces; which nodes hold it changes from one
+                      stripe to the next. Parity costs one node's worth of
+                      space, so the next node adds all it holds, as long as
+                      the stripe can grow by two cells a node (up to nine
+                      nodes). That figure is an upper bound, before metadata
+                      and reserve. The thin bar under each pool's name shows
+                      how full the pool is, and the white tick on it is the
+                      heal line: past the tick, the pool could not rebuild
+                      its protection after losing a node.
+                    </>
+                  ) : (
+                    <>
+                      One +2d:1n stripe per pool, two units per node; hatched
+                      units are parity, and their place rotates between
+                      stripes. The next node's gain is an upper bound, before
+                      metadata and reserve: it is the whole raw node only
+                      while the stripe can widen by two units per node (taken
+                      to end at nine nodes). The bar under each pool is its
+                      fill, and the tick is the heal line, the fill past which
+                      a node loss cannot be re-protected (this twin's
+                      estimate).
+                    </>
+                  )}
+                </p>
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
+              )}
+              {state?.moving && (
+                <p className="mini move-planner-link">
+                  What this move costs the people reading the directory, and
+                  which hours it can run:{" "}
+                  <a href="#planner">open the move planner</a>.
+                </p>
               )}
               <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
               <TraceViz
@@ -460,6 +524,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {heal && <HealCard heal={heal} step={healStep} />}
               <div className="mini an-hint">
                 {level <= 2 ? (
                   <>
@@ -506,6 +571,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
               level={level}
+              heal={healStep}
             />
             {selectedRegion && (
               <section className="an-panel">

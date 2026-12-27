@@ -9,6 +9,7 @@ from __future__ import annotations
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
+import app.powercap  # noqa: F401  (the cap steps and intro, DCI-253)
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 from app.anatomy import ANATOMY
 from app.engine import simulate

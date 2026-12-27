@@ -703,8 +703,9 @@ CATALOG: list[CatalogCategory] = [
                             "everything. Later runs compare the source with a "
                             "snapshot kept from the previous run and send the "
                             "difference. It is asynchronous, so the target trails "
-                            "the source by up to one schedule interval, and that "
-                            "interval is the recovery point if the source is lost. "
+                            "the source by up to one schedule interval plus one "
+                            "job's run, and that sum is the recovery point if "
+                            "the source is lost. "
                             "It is also faithful: deletions and corrupted files "
                             "replicate like any other change. Replication keeps a "
                             "second copy current; it is not a backup, and the "
@@ -720,7 +721,8 @@ CATALOG: list[CatalogCategory] = [
                             "snapshot) kept from the run before, and sends only what "
                             "changed. The copying is not instant. The copy can be "
                             "behind the original by as much as the time between two "
-                            "runs. If the original is lost, that is how much recent "
+                            "runs plus the time one run takes. If the original "
+                            "is lost, that is how much recent "
                             "work is lost too, a figure known as the recovery point. "
                             "The copying is also completely faithful. If a file is "
                             "deleted or damaged at the source, the deletion or the "
@@ -733,7 +735,7 @@ CATALOG: list[CatalogCategory] = [
                             "target directory. First run copies everything; later "
                             "runs send the difference against the previous run's "
                             "snapshot. Asynchronous: the target trails by up to one "
-                            "interval, which is the RPO. Faithful: deletions and "
+                            "interval plus one job's run, which is the RPO. Faithful: deletions and "
                             "corruption replicate. Not a backup; see the "
                             "DellPowerProtect twin."
                         ),
@@ -754,8 +756,8 @@ CATALOG: list[CatalogCategory] = [
                             "replicates the changes made in Azure back to the "
                             "repaired source and returns the roles. Both are "
                             "deliberate operations with a person deciding. The "
-                            "trace never fails over; its target stays read-only "
-                            "throughout."
+                            "extension trace never fails over; two further traces "
+                            "play a failover and the way back."
                         ),
                         novice=(
                             "While a SyncIQ policy is copying into a folder, that "
@@ -768,16 +770,16 @@ CATALOG: list[CatalogCategory] = [
                             "repaired, the changes made in Azure are copied back to "
                             "it and the two clusters go back to their usual roles. "
                             "Neither happens automatically. A person decides, on "
-                            "purpose, each time. In the sequence this twin plays, "
-                            "nobody ever fails over, and the copy stays read-only "
-                            "from start to finish."
+                            "purpose, each time. In the main sequence this twin "
+                            "plays, nobody fails over. Two other sequences show "
+                            "a failover and the journey home."
                         ),
                         expert=(
                             "An active policy's target is read-only. Failover allows "
                             "writes on the target so clients can move to Azure; "
                             "failback replicates the Azure changes home and restores "
                             "the roles. Both are deliberate, human-initiated "
-                            "operations. The trace never fails over."
+                            "operations. Traced separately: outage and cluster-lost."
                         ),
                     )
                 ),
@@ -809,7 +811,8 @@ CATALOG: list[CatalogCategory] = [
                             "an hour and a 108 TB dataset takes 30 hours. Halve the "
                             "circuit and the first sync takes 60. Cloud providers also "
                             "charge for data leaving the cloud, which matters if "
-                            "results flow back; this twin does not model prices."
+                            "results flow back; the failover traces price that with an "
+                            "editable list figure."
                         ),
                         novice=(
                             "ExpressRoute is a service from Microsoft that gives a "
@@ -824,14 +827,15 @@ CATALOG: list[CatalogCategory] = [
                             "takes 30 hours. With a line half as fast, the first copy "
                             "takes 60 hours. Cloud providers also charge for data "
                             "that leaves the cloud. That matters if results are sent "
-                            "back home. This twin does not model prices."
+                            "back home. The sequences that play a failover put a price "
+                            "on it, which you can change."
                         ),
                         expert=(
                             "Private dedicated circuit into Azure at fixed "
                             "bandwidths. Gb/s ÷ 8 = GB/s: 8 Gb/s moves 3.6 TB an "
                             "hour, so 108 TB takes 30 hours; half the circuit, 60. "
                             "Egress is charged, which matters if results flow back; "
-                            "prices are not modelled."
+                            "priced only in the failover traces."
                         ),
                     )
                 ),

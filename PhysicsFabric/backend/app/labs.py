@@ -851,6 +851,10 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
             workload=Workload(demand_gbps=2000, pattern="elephant"),
             duration_s=3600),
         "short run": Scenario(config=_AR_CPO, workload=_ELEPHANTS_16, duration_s=30),
+        # DCI-393: a LAG adds wires and their optics, not a cooler worst wire.
+        "split every spine link into a LAG": Scenario(
+            config=_AR_CPO.model_copy(update={"lag_members": 2}),
+            workload=_ELEPHANTS_16, duration_s=600),
         "idle first, elephants later": Scenario(
             config=_AR_CPO, workload=_IDLE, duration_s=600,
             events=[SimEvent(at_s=500, action="set-workload", workload=_ELEPHANTS_16)]),

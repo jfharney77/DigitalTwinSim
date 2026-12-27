@@ -12,6 +12,9 @@ const PHASE_LABEL: Record<DrivePhase, string> = {
   handover: "B in authority",
   mrm: "minimal-risk manoeuvre",
   stopped: "stopped and secured",
+  "wrong-output": "A wrong, still talking",
+  disagree: "two commands, no verdict",
+  decide: "A named, command held",
   "second-fault": "A and B down, command held",
   fallback: "last-resort stop in lane",
 };
@@ -56,11 +59,15 @@ export function DriveCounters({
       <div className="stat">
         <span>phase</span>
         <span>
-          {state
-            ? state.authorityMsVehicle !== undefined && state.phase === "stopped"
-              ? "stopped in lane, computers down"
-              : PHASE_LABEL[state.phase]
-            : "—"}
+          {!state
+            ? "—"
+            : state.authority === "vehicle" && state.phase === "stopped"
+              ? state.disagreeMs !== undefined
+                ? "stopped out of lane, both set aside"
+                : "stopped in lane, computers down"
+              : state.phase === "fallback" && state.disagreeMs !== undefined
+                ? "blind stop, both set aside"
+                : PHASE_LABEL[state.phase]}
         </span>
       </div>
       <div className="stat">
@@ -74,9 +81,35 @@ export function DriveCounters({
       {[0, 1].map((i) => (
         <div className="stat" key={i}>
           <span>channel {i === 0 ? "A" : "B"}</span>
-          <span>{state ? CHANNEL_LABEL[state.channelStates[i]] : "off"}</span>
+          <span>
+            {!state
+              ? "off"
+              : state.disagreeMs !== undefined && state.authority === "vehicle"
+                ? "set aside, still running"
+                : CHANNEL_LABEL[state.channelStates[i]]}
+          </span>
         </div>
       ))}
+      {state?.disagreeMs !== undefined && (
+        <>
+          <div className="stat">
+            <span>heartbeats, A and B</span>
+            <span>{state.heartbeats!.map((h) => (h ? "good" : "lost")).join(" · ")}</span>
+          </div>
+          <div className="stat">
+            <span>wrong command obeyed for</span>
+            <span>{state.disagreeMs} ms</span>
+          </div>
+          <div className="stat">
+            <span>drift while obeyed (a t²/2)</span>
+            <span>{state.commandErrorMm!.toLocaleString("en-US")} mm</span>
+          </div>
+          <div className="stat">
+            <span>furthest from the path</span>
+            <span>{state.peakOffsetMm!.toLocaleString("en-US")} mm</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>actuators follow</span>
         <span>{state ? AUTHORITY_LABEL[state.authority] : AUTHORITY_LABEL.none}</span>

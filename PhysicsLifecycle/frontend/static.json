@@ -22,7 +22,8 @@
           "portsModular": true,
           "grid": "average",
           "firstOwnerYears": 4,
-          "annualKwh": 60
+          "annualKwh": 60,
+          "secondLifeOutcome": "likely"
         },
         "durationD": 365,
         "events": [
@@ -53,7 +54,8 @@
           "portsModular": true,
           "grid": "average",
           "firstOwnerYears": 4,
-          "annualKwh": 60
+          "annualKwh": 60,
+          "secondLifeOutcome": "likely"
         },
         "durationD": 2920,
         "events": []
@@ -73,7 +75,8 @@
           "portsModular": true,
           "grid": "average",
           "firstOwnerYears": 4,
-          "annualKwh": 60
+          "annualKwh": 60,
+          "secondLifeOutcome": "likely"
         },
         "durationD": 365,
         "events": [
@@ -104,7 +107,8 @@
           "portsModular": true,
           "grid": "average",
           "firstOwnerYears": 4,
-          "annualKwh": 60
+          "annualKwh": 60,
+          "secondLifeOutcome": "likely"
         },
         "durationD": 365,
         "events": [
@@ -135,7 +139,8 @@
           "portsModular": false,
           "grid": "average",
           "firstOwnerYears": 4,
-          "annualKwh": 60
+          "annualKwh": 60,
+          "secondLifeOutcome": "likely"
         },
         "durationD": 2920,
         "events": []
@@ -155,7 +160,8 @@
           "portsModular": true,
           "grid": "coal",
           "firstOwnerYears": 4,
-          "annualKwh": 120
+          "annualKwh": 120,
+          "secondLifeOutcome": "likely"
         },
         "durationD": 2920,
         "events": []
@@ -175,7 +181,8 @@
           "portsModular": true,
           "grid": "average",
           "firstOwnerYears": 4,
-          "annualKwh": 60
+          "annualKwh": 60,
+          "secondLifeOutcome": "likely"
         },
         "durationD": 120,
         "events": [

@@ -1,4 +1,5 @@
 import type { BudgetPhase, BudgetState, FitRow } from "../types";
+import { FitBars } from "./FitBars";
 
 const PHASE_LABEL: Record<BudgetPhase, string> = {
   off: "off — plugged in",
@@ -10,6 +11,7 @@ const PHASE_LABEL: Record<BudgetPhase, string> = {
   ramp: "graphics card ramping",
   peak: "peak — CPU and GPU together",
   sustained: "sustained — hours of rendering",
+  surge: "surge — the card for 20 ms",
   done: "done — back to idle",
 };
 
@@ -99,6 +101,8 @@ export function FitMatrix({ rows }: { rows: FitRow[] }) {
   return (
     <div className="an-panel">
       <h2>The same sum, other builds</h2>
+      <FitBars rows={rows} />
+      <div className="tw-sr-only">
       <table className="fit-table">
         <thead>
           <tr>
@@ -128,11 +132,12 @@ export function FitMatrix({ rows }: { rows: FitRow[] }) {
           ))}
         </tbody>
       </table>
+      </div>
       <div className="mini" style={{ marginTop: 8 }}>
         Each row adds the processor's turbo limit, the card's maximum board
         power and the same allowance for everything else, then compares the
-        sum with the supply's rating. The marked row is the build the trace
-        plays. A row that fits here has passed a necessary test, not Dell's
+        sum with the supply's rating, the upright line on each bar. The build
+        in bold is the one the trace plays. A row that fits here has passed a necessary test, not Dell's
         whole one: Dell's configurator also checks cables, card length and
         cooling, and it is the authority on what can be ordered.
       </div>

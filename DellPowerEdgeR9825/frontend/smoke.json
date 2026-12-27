@@ -48,6 +48,68 @@
       ]
     },
     {
+      "hash": "#phase=pilot",
+      "name": "phase-pilot",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "on the R9825 · 8 workloads",
+        "16 / 256"
+      ]
+    },
+    {
+      "hash": "#phase=soak",
+      "name": "phase-soak",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".fallback"
+      ],
+      "text": [
+        "WAY BACK · 13 × 250 W = 3,250 W",
+        "on the R9825 · 104 workloads",
+        "208 / 256"
+      ]
+    },
+    {
+      "hash": "#fallback",
+      "name": "fallback",
+      "svg": true,
+      "visible": [
+        ".fallback table"
+      ],
+      "text": [
+        "How long to keep the way back",
+        "best 278 h",
+        "trace 168 h"
+      ]
+    },
+    {
+      "hash": "#scenario=lone-server-fails&phase=restart",
+      "name": "lone-server-fails",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["There is nowhere to start them", "0 running · 104 down", "R9825 · DOWN"]
+    },
+    {
+      "hash": "#scenario=one-of-two-fails&dimm=128&phase=degraded",
+      "name": "one-of-two-128",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["85 running · 19 down", "second R9825 · down", "170 / 256"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#scenario=one-of-two-fails&phase=restart",
+      "name": "one-of-two-256",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["104 running · 0 down", "208 / 256"],
+      "play": {"click": "button:text-is('32 × 128 GB')", "watch": ".phase", "times": 1}
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

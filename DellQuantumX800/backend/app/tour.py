@@ -307,6 +307,42 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
             duration_ms=40_000,
         ),
         TourStep(
+            id="credits-cross-the-cable",
+            title="A longer cable holds more credit",
+            script=L(
+                novice=(
+                    "A credit has to travel. The sender gets one back only after "
+                    "its data has crossed the cable and the answer has come back "
+                    "the same way. The cables from the leaf switches up to the "
+                    "spines are longer than the ones down to the racks, so more "
+                    "of the receiver's room is promised at once. In this twin's "
+                    "estimate, a busy thirty-metre cable ties up about half of "
+                    "that room, and a three-metre one ties up under a quarter. "
+                    "Make the cable long enough and the sender runs out of "
+                    "credits and pauses. It still loses nothing."
+                ),
+                standard=(
+                    "A credit has to come back across the cable before it can be "
+                    "spent again, so a longer link keeps more of the receiver's "
+                    "buffer on loan. In this twin's estimate a busy thirty-metre "
+                    "spine link holds about half its buffer, and a three-metre "
+                    "rack link under a quarter. Past about eighty "
+                    "metres the credits run out before the bandwidth does. The "
+                    "link slows down and still loses nothing."
+                ),
+                expert=(
+                    "Credits outstanding = rate × round trip. Estimated: 30 m "
+                    "holds about half the buffer, 3 m under a quarter. Beyond "
+                    "buffer = BDP, throughput falls, loss stays zero."
+                ),
+            ),
+            camera=frame(*SPINES, *LEAVES, *RACKS, "optics", pad=2.0),
+            region_ids=[*SPINES, *LEAVES, *RACKS, "optics"],
+            layer_reveal=_PLANT,
+            trace_cursor=4,
+            duration_ms=30_000,
+        ),
+        TourStep(
             id="manager-steps-aside",
             title="The brain leaves the data path",
             script=L(

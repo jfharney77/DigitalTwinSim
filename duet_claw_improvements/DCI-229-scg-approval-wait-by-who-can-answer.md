@@ -1,8 +1,8 @@
 # DCI-229 The approval wait in DellSecureConnectGateway as a question of when someone can answer: with the twin's own 18-minute response and requests arriving at any hour (estimate), approvers on weekday office hours make the mean wait about 14 hours (90th percentile about 46 hours), extended hours about 3 hours, and a 24-hour rota about 19 minutes, so who is on the approval list matters far more than how fast they reply
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -117,3 +117,4 @@ reading is short.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

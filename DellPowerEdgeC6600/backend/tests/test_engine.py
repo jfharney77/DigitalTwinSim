@@ -13,6 +13,7 @@ from app.engine import (
     count_disturbed,
     count_shared_beyond_plant,
     fan_percent_for,
+    fan_watts_for,
     regions_for,
     simulate,
     sled_watts,
@@ -268,3 +269,44 @@ def test_a_sled_serves_from_its_own_bays_and_ports_only_in_its_os():
             lit = _sled_regions(s.active_regions, sled)
             serving = {f"drives-s{sled}", f"nic-s{sled}"} <= lit
             assert serving == (phase == "os"), (s.step, sled)
+
+
+# -- who sets the shared fans, and what that costs (DCI-196) --------------------
+
+#: step: (requests, winner, fan %, fan W, fan W without the winner, supply %)
+_FAN_TABLE = {
+    1: ([22, 22, 22, 22], 1, 22, 1, 1, 2.5),
+    2: ([45, 22, 22, 22], 1, 45, 11, 1, 9.0),
+    3: ([63, 45, 45, 22], 1, 63, 30, 11, 26.8),
+    4: ([63, 43, 75, 45], 3, 75, 51, 30, 41.3),
+    5: ([63, 43, 75, 52], 3, 75, 51, 30, 43.1),
+    6: ([63, 43, 22, 52], 1, 63, 30, 17, 28.2),
+    7: ([63, 43, 0, 52], 1, 63, 30, 17, 27.6),
+    8: ([63, 43, 45, 52], 1, 63, 30, 17, 34.3),
+    9: ([63, 43, 75, 52], 3, 75, 51, 30, 43.1),
+}
+
+
+def test_the_fan_table():
+    trace = simulate()
+    off = trace[0]
+    assert (off.fan_requests, off.fan_winner, off.fan_watts_without_winner,
+            off.supply_load_percent) == ([0, 0, 0, 0], None, 0, 0.0)
+    for step, (requests, winner, fan, watts, without, supply) in _FAN_TABLE.items():
+        s = trace[step]
+        assert s.fan_requests == requests, step
+        assert (s.fan_winner, s.fan_percent) == (winner, fan), step
+        assert s.fan_watts == fan_watts_for(s.fan_percent) == watts, step
+        assert s.fan_watts_without_winner == without, step
+        assert s.supply_load_percent == supply, step
+
+
+def test_each_request_is_the_engines_own_fan_rule():
+    for s in simulate():
+        assert s.fan_requests == [fan_percent_for([w]) for w in s.sled_watts]
+        assert max(s.fan_requests) == s.fan_percent
+
+
+def test_the_hottest_sled_alone_costs_21_watts_of_fan_when_all_run():
+    s = simulate()[5]
+    assert fan_watts_for(s.fan_percent) - s.fan_watts_without_winner == 21

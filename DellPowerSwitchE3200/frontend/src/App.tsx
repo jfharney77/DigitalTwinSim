@@ -8,16 +8,28 @@ import { UseCasePage } from "./components/UseCasePage";
 import { ChassisView } from "./components/ChassisView";
 import { BootControls } from "./components/BootControls";
 import { BootCounters } from "./components/BootCounters";
+import { LabPage } from "./components/LabPage";
+import { PoePage } from "./components/PoePage";
+import { WifiPage } from "./components/WifiPage";
 import { LevelControl } from "./components/LevelControl";
+import { devicePorts } from "./devices";
 import { TourPlayer, TwinLayout } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
-import type { BootState, ChassisAnatomy, RegionKind } from "./types";
+import type { BootResponse, BootState, ChassisAnatomy, RegionKind } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "boot" | "anatomy" | "components" | "usecases" | "tour";
+type Page =
+  | "boot"
+  | "anatomy"
+  | "components"
+  | "usecases"
+  | "poe"
+  | "wifi"
+  | "labs"
+  | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -25,6 +37,9 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#poe")) return "poe";
+  if (h.startsWith("#wifi")) return "wifi";
+  if (h.startsWith("#lab")) return "labs";
   return "boot";
 }
 
@@ -34,6 +49,9 @@ const TABS = [
   { id: "anatomy", label: "Inside the switch" },
   { id: "components", label: "Components & options" },
   { id: "usecases", label: "Use cases" },
+  { id: "poe", label: "PoE planner" },
+  { id: "wifi", label: "Wi-Fi planner" },
+  { id: "labs", label: "Lab" },
   { id: "tour", label: "Guided tour" },
 ] as const satisfies readonly { id: Page; label: string }[];
 
@@ -42,6 +60,9 @@ const PAGE_HASH: Record<Page, string> = {
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
+  poe: "poe",
+  wifi: "wifi",
+  labs: "labs",
   tour: "tour",
 };
 
@@ -67,6 +88,18 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
   return null;
 }
 
+const POE_PLAN = "poe-plan";
+const WIFI_EDGE = "wifi-edge";
+
+const RELOAD = "reload";
+// The trace step where the reload takes PoE away.
+const RELOAD_STEP = 2;
+
+function scenarioFromHash(): string | null {
+  const m = window.location.hash.match(/^#scenario=(.+)$/);
+  return m && (m[1] === POE_PLAN || m[1] === RELOAD || m[1] === WIFI_EDGE) ? m[1] : null;
+}
+
 // Keep in sync with KIND_STYLE in ChassisView.tsx.
 
 const KIND_LABEL: Record<RegionKind, string> = {
@@ -90,9 +123,12 @@ export function App() {
     // rewrites the hash when it still names another page.
     const want = PAGE_HASH[page];
     const h = window.location.hash;
-    const onPage = want
-      ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+    const onPage =
+      page === "labs"
+        ? h.startsWith("#lab")
+        : want
+          ? h.startsWith(`#${want}`)
+          : !/^#(anatomy|components|usecases|tour|poe|wifi|lab)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -100,7 +136,10 @@ export function App() {
   // Follow hash changes made outside the tabs (the use-case page's "Go
   // deeper" buttons, the browser's back/forward) so the URL and page agree.
   useEffect(() => {
-    const onHash = () => setPage(pageFromHash());
+    const onHash = () => {
+      setPage(pageFromHash());
+      if (pageFromHash() === "boot") setScenario(scenarioFromHash());
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -114,6 +153,10 @@ export function App() {
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const level = useLevel();
+  // The reload scenario's devices, planner line and stated assumption.
+  const [reload, setReload] = useState<BootResponse | null>(null);
+  // "Where the PoE watts go" (the same trace with extra fields) or "reload".
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
@@ -136,20 +179,29 @@ export function App() {
 
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
+  // The tour narrates the cold boot, so it never plays the reload trace.
+  const wanted = page === "tour" && scenario === RELOAD ? null : scenario;
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchBoot()])
+    Promise.all([fetchAnatomy(), fetchBoot(wanted)])
       .then(([an, bt]) => {
         setAnatomy(an);
         setTrace(bt.trace);
         setViz(bt.viz ?? null);
+        setReload(bt.devices ? bt : null);
         if (!hashApplied.current) {
           hashApplied.current = true;
-          const start = initialStepFromHash(bt.trace);
+          const linked = scenarioFromHash();
+          const start =
+            linked === RELOAD
+              ? RELOAD_STEP
+              : linked
+                ? bt.trace.findIndex((s) => s.cableNote || s.wifiNote)
+                : initialStepFromHash(bt.trace);
           if (start !== null) setCursor(start);
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, wanted]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (its narration is leveled prose).
@@ -228,6 +280,9 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "poe" && <PoePage />}
+      {page === "wifi" && <WifiPage />}
+      {page === "labs" && <LabPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -315,6 +370,63 @@ export function App() {
               onClick={() => setPage("tour")}
             >
               Guided tour
+            </button>{" "}
+            <button
+              className="poweron-tour-link poe-toggle"
+              aria-pressed={scenario === POE_PLAN}
+              onClick={() => {
+                const next = scenario === POE_PLAN ? null : POE_PLAN;
+                setScenario(next);
+                window.history.replaceState(
+                  null,
+                  "",
+                  next ? `#scenario=${next}` : window.location.pathname,
+                );
+                if (next) {
+                  // Go to the step where PoE comes up.
+                  stop();
+                  setCursor((c) => Math.max(c, 10));
+                }
+              }}
+            >
+              {scenario === POE_PLAN ? "Hide the cable losses" : "Where the PoE watts go"}
+            </button>{" "}
+            <button
+              className="poweron-tour-link wifi-toggle"
+              aria-pressed={scenario === WIFI_EDGE}
+              onClick={() => {
+                const next = scenario === WIFI_EDGE ? null : WIFI_EDGE;
+                setScenario(next);
+                window.history.replaceState(
+                  null,
+                  "",
+                  next ? `#scenario=${next}` : window.location.pathname,
+                );
+                if (next) {
+                  // Go to the step where the switch forwards.
+                  stop();
+                  setCursor((c) => Math.max(c, 11));
+                }
+              }}
+            >
+              {scenario === WIFI_EDGE ? "Hide the access-point estimate" : "What an access point asks of a port"}
+            </button>{" "}
+            <button
+              className="poweron-tour-link reload-toggle"
+              aria-pressed={scenario === RELOAD}
+              onClick={() => {
+                const next = scenario === RELOAD ? null : RELOAD;
+                setScenario(next);
+                window.history.replaceState(
+                  null,
+                  "",
+                  next ? `#scenario=${next}` : window.location.pathname,
+                );
+                stop();
+                setCursor(next ? RELOAD_STEP : 0);
+              }}
+            >
+              {scenario === RELOAD ? "Back to the cold boot" : "Reload for an upgrade"}
             </button>
           </div>
           <div className="stage">
@@ -326,11 +438,27 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  devices={devicePorts(reload?.devices ?? [], state)}
                 />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
+                  {state.cableNote && (
+                    <p className="poe-note">{state.cableNote}</p>
+                  )}
+                  {state.wifiNote && (
+                    <p className="poe-note wifi-note">
+                      {state.wifiNote}{" "}
+                      <a href="#wifi">Change the cell in the Wi-Fi planner.</a>
+                    </p>
+                  )}
+                  {reload && state.devicesUp != null && (
+                    <>
+                      <p className="poe-note reload-planner">{reload.planner}</p>
+                      <p className="poe-note reload-assumption">{reload.assumption}</p>
+                    </>
+                  )}
                 </div>
               )}
               <TraceViz

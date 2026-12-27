@@ -1,5 +1,16 @@
 import type { RegionKind, SiteAnatomy, SiteRegion } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
+import {
+  HOPS,
+  flowSummary,
+  hopSegments,
+  hopTitle,
+  hopsLit,
+  locked,
+  stack,
+  vaultHasCopy,
+} from "../siteMarks";
+import type { FlowPhase } from "../siteMarks";
 
 // Data-driven site-map renderer: draws whatever regions the backend sends,
 // so a bigger or different deployment is data (anatomy.py), not code —
@@ -22,6 +33,24 @@ const ERROR = "var(--dell-error, #ce1126)";
 const ERROR_TEXT = "#ff8a96";
 const FAILED_FILL = "#3a1218";
 
+// The data-path marks (DCI-391). Unlit hops are the orientation labels' grey,
+// faint; a lit hop is the accent with the shared moving dash (motion.css).
+const HOP_DIM = "#8494aa";
+const HEAD = 1.2; // arrowhead length, map units
+const STACK_SHARE = 0.66; // tallest bar, as a share of the appliance's height
+const BAR_W = 5;
+
+function arrowHead(x1: number, y1: number, x2: number, y2: number): string {
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const ux = (x2 - x1) / len;
+  const uy = (y2 - y1) / len;
+  const bx = x2 - ux * HEAD;
+  const by = y2 - uy * HEAD;
+  const px = -uy * HEAD * 0.5;
+  const py = ux * HEAD * 0.5;
+  return `${x2},${y2} ${bx + px},${by + py} ${bx - px},${by - py}`;
+}
+
 export function SiteView({
   anatomy,
   active,
@@ -31,6 +60,13 @@ export function SiteView({
   onHover,
   camera: tourCamera,
   regionLook,
+  phase,
+  logicalTb,
+  storedTb,
+  maxLogicalTb,
+  vaultLogicalTb,
+  vaultStoredTb,
+  gapNote,
 }: {
   anatomy: SiteAnatomy;
   active?: Set<string>;
@@ -46,6 +82,20 @@ export function SiteView({
   // Without them the map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // The lifecycle step being played (DCI-391). With `phase` the map also
+  // draws the data path's hops, the written-over-kept stack on each Data
+  // Domain and the Retention Lock badge; without it nothing extra is drawn.
+  phase?: FlowPhase;
+  logicalTb?: number;
+  storedTb?: number;
+  // The tallest written figure the trace reaches: the stacks' shared scale.
+  maxLogicalTb?: number;
+  // What the vault holds, when that differs from production's figures.
+  // A null written figure draws the kept bar alone.
+  vaultLogicalTb?: number | null;
+  vaultStoredTb?: number;
+  // A short line under the gap's name ("open 6.3 h").
+  gapNote?: string;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -56,8 +106,15 @@ export function SiteView({
     tourCamera,
   });
   const camera = tourCamera ?? panZoom.camera;
+  // With a trace step, the map's description opens with what is moving on
+  // it; the shared hook builds the rest (regions, what is lit, the keys).
+  const labelOf = (id: string) => anatomy.regions.find((r) => r.id === id)?.label ?? id;
+  const activeIds = active ? [...active] : [];
+  const lit = phase ? hopsLit(phase, activeIds) : null;
   const a11yMap = useAccessibleMap({
-    name: anatomy.name,
+    name: phase
+      ? `${flowSummary(phase, activeIds, labelOf)} ${anatomy.name}`
+      : anatomy.name,
     regions: anatomy.regions,
     active,
     selected,
@@ -223,6 +280,183 @@ export function SiteView({
           </g>
         );
       })}
+      {phase && lit && (
+        <g className="site-marks" pointerEvents="none">
+          {HOPS.map((hop) => {
+            const on = lit.has(hop.id);
+            const segs = hopSegments(hop, anatomy.regions, on);
+            if (!segs) return null;
+            const last = segs[segs.length - 1];
+            return (
+              <g
+                key={hop.id}
+                className={on ? "site-hop site-hop-lit flow-mid" : "site-hop"}
+                data-hop={hop.id}
+                opacity={on ? 1 : 0.5}
+              >
+                {on && <title>{hopTitle(hop, labelOf)}</title>}
+                {segs.map((g, i) => (
+                  <line
+                    key={i}
+                    x1={g.x1 + MARGIN}
+                    y1={g.y1 + MARGIN}
+                    x2={g.x2 + MARGIN - (i === segs.length - 1 ? Math.sign(g.x2 - g.x1) * HEAD * 0.8 : 0)}
+                    y2={g.y2 + MARGIN}
+                    stroke={on ? "var(--accent)" : HOP_DIM}
+                    strokeWidth={on ? 0.55 : 0.25}
+                    strokeDasharray={on ? "1.5 0.75" : undefined}
+                    // The hop draws its own arrowhead in both motion modes,
+                    // so the shared reduced-motion marker is not added twice.
+                    style={{ markerEnd: "none" }}
+                  />
+                ))}
+                <polygon
+                  points={arrowHead(
+                    last.x1 + MARGIN,
+                    last.y1 + MARGIN,
+                    last.x2 + MARGIN,
+                    last.y2 + MARGIN,
+                  )}
+                  fill={on ? "var(--accent)" : HOP_DIM}
+                />
+              </g>
+            );
+          })}
+          {anatomy.regions
+            .filter((r) => r.kind === "appliance")
+            .map((r) => {
+              // Production is the appliance left of the gap; the other is the vault.
+              const isVault = gap ? r.x > gap.x : false;
+              if (isVault && !vaultHasCopy(phase)) return null;
+              const written = isVault
+                ? vaultLogicalTb === undefined
+                  ? logicalTb ?? 0
+                  : vaultLogicalTb
+                : logicalTb ?? 0;
+              const kept = isVault ? vaultStoredTb ?? storedTb ?? 0 : storedTb ?? 0;
+              const bars = stack(written, kept, maxLogicalTb);
+              const text = KIND_STYLE[r.kind].text;
+              const cx = rx(r) + r.w / 2;
+              const bottom = ry(r) + r.h - 6.2;
+              const full = r.h * STACK_SHARE;
+              const showLock = isVault && locked(phase);
+              const fmt = (v: number) => `${Math.round(v * 100) / 100} TB`;
+              return (
+                <g key={r.id} className="site-stack" data-stack={r.id}>
+                  {showLock && (
+                    <g className="site-lock" fill="none" stroke={text} strokeWidth={0.3}>
+                      <path
+                        d={`M ${rx(r) + r.w - 3.2} ${ry(r) + 5} v -0.7 a 0.7 0.7 0 0 1 1.4 0 v 0.7`}
+                      />
+                      <rect
+                        x={rx(r) + r.w - 3.5}
+                        y={ry(r) + 5}
+                        width={2}
+                        height={1.5}
+                        rx={0.25}
+                        fill={text}
+                        stroke="none"
+                      />
+                      <text
+                        x={rx(r) + r.w - 4.1}
+                        y={ry(r) + 6.3}
+                        textAnchor="end"
+                        fill={text}
+                        stroke="none"
+                        fontSize={1.4}
+                      >
+                        locked
+                      </text>
+                    </g>
+                  )}
+                  {bars && (
+                    <>
+                      {bars.ratio && (
+                        <>
+                          <rect
+                            x={cx - 0.5 - BAR_W}
+                            y={bottom - full * bars.logical}
+                            width={BAR_W}
+                            height={full * bars.logical}
+                            fill="none"
+                            stroke={text}
+                            strokeWidth={0.3}
+                          />
+                          <text
+                            x={cx - 0.5 - BAR_W / 2}
+                            y={bottom - full * bars.logical - 0.8}
+                            textAnchor="middle"
+                            fill={text}
+                            fontSize={1.4}
+                          >
+                            {fmt(written ?? 0)}
+                          </text>
+                          <text
+                            x={cx - 0.5 - BAR_W / 2}
+                            y={bottom + 1.7}
+                            textAnchor="middle"
+                            fill={text}
+                            fontSize={1.3}
+                          >
+                            written
+                          </text>
+                        </>
+                      )}
+                      <rect
+                        x={bars.ratio ? cx + 0.5 : cx - BAR_W / 2}
+                        y={bottom - full * bars.stored}
+                        width={BAR_W}
+                        height={full * bars.stored}
+                        fill={text}
+                      />
+                      <text
+                        x={bars.ratio ? cx + 0.5 + BAR_W / 2 : cx}
+                        y={bottom - full * bars.stored - 0.8}
+                        textAnchor="middle"
+                        fill={text}
+                        fontSize={1.4}
+                      >
+                        {fmt(kept)}
+                      </text>
+                      <text
+                        x={bars.ratio ? cx + 0.5 + BAR_W / 2 : cx}
+                        y={bottom + 1.7}
+                        textAnchor="middle"
+                        fill={text}
+                        fontSize={1.3}
+                      >
+                        kept
+                      </text>
+                      {bars.ratio && (
+                        <text
+                          x={cx}
+                          y={bottom + 4.2}
+                          textAnchor="middle"
+                          fill={text}
+                          fontSize={1.4}
+                        >
+                          {bars.ratio} in this story
+                        </text>
+                      )}
+                    </>
+                  )}
+                </g>
+              );
+            })}
+          {gap && gapNote && (
+            <text
+              className="site-gap-note"
+              x={rx(gap) + gap.w / 2}
+              y={ry(gap) + gap.h - 1.5}
+              textAnchor="middle"
+              fill={active?.has(gap.id) ? "var(--accent)" : KIND_STYLE[gap.kind].text}
+              fontSize={1.35}
+            >
+              {gapNote}
+            </text>
+          )}
+        </g>
+      )}
       {/* Orientation: production on the left, the vault beyond the gap. */}
       {zoomed && (showProduction || showVault) && (
         <rect

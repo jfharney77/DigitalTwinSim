@@ -1,11 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchSupport, fetchTour } from "./api";
+import {
+  RESTART_SCENARIO,
+  fetchAnatomy,
+  fetchScenarios,
+  fetchSupport,
+  fetchTour,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { PathView } from "./components/PathView";
-import { SupportControls } from "./components/SupportControls";
+import { ApprovalTable } from "./components/ApprovalTable";
+import { StormPage } from "./components/StormPage";
+import { COVERAGE_NAMES, SupportControls } from "./components/SupportControls";
 import { SupportCounters } from "./components/SupportCounters";
+import { HeldLineReadout, HeldLineTable, useHeldLine } from "./components/HeldLine";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -13,12 +22,19 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { GatewayMap, SupportState } from "./types";
+import type {
+  ApprovalVariant,
+  GatewayMap,
+  RestartChoice,
+  RestartState,
+  ScenarioInfo,
+  SupportState,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "support" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "support" | "anatomy" | "components" | "usecases" | "tour" | "storm";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -26,6 +42,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#scenario=alert-storm")) return "storm";
   return "support";
 }
 
@@ -35,7 +52,28 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  storm: "scenario=alert-storm",
 };
+
+// #approval/<coverage>/<day-HHMM>[/<timeout>]: a request at another time.
+function variantFromHash(): ApprovalVariant | null {
+  const m = window.location.hash.match(
+    /^#approval\/(office|extended|rota)\/([a-z]{3}-\d{4})(?:\/(\d+))?$/,
+  );
+  return m ? { coverage: m[1], requestAt: m[2], timeout: m[3] ? Number(m[3]) : null } : null;
+}
+
+// #scenario=drive-fails-during-gateway-restart[&transport=trap|redfish][&outage=s]
+function restartFromHash(): RestartChoice | null {
+  const [head, ...rest] = window.location.hash.slice(1).split("&");
+  if (head !== `scenario=${RESTART_SCENARIO}`) return null;
+  const q = new URLSearchParams(rest.join("&"));
+  const outage = Number(q.get("outage") ?? 480);
+  return {
+    transport: q.get("transport") === "redfish" ? "redfish" : "trap",
+    outage: Number.isInteger(outage) && outage >= 1 && outage <= 86400 ? outage : 480,
+  };
+}
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
 function tourStepFromHash(): string | null {
@@ -48,6 +86,10 @@ function tourStepFromHash(): string | null {
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const h = window.location.hash;
+  if (h.startsWith("#approval/")) {
+    const i = (states as SupportState[]).findIndex((s) => s.approvalWaitMinutes > 0);
+    return i >= 0 ? i : null;
+  }
   const step = h.match(/^#step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
   const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
@@ -68,7 +110,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|scenario=alert-storm)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -88,6 +130,17 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  const [variant, setVariant] = useState<ApprovalVariant | null>(variantFromHash);
+  // The tour narrates the usual telling, whatever is picked on the trace page.
+  const played = page === "tour" ? null : variant;
+  const [restart, setRestart] = useState<RestartChoice | null>(restartFromHash);
+  const playedRestart = page === "tour" ? null : restart;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch((e) => setError(String(e)));
+  }, [level]);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -110,7 +163,7 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchSupport()])
+    Promise.all([fetchAnatomy(), fetchSupport(played, playedRestart)])
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
@@ -123,7 +176,7 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, played, playedRestart]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -135,8 +188,33 @@ export function App() {
       .catch((e) => setTourError(String(e)));
   }, [level, tourWanted]);
 
-  const state = trace[cursor] ?? null;
+  // A lapsed timeout gives a shorter trace, so the cursor may be past it.
+  const state = trace[Math.min(cursor, trace.length - 1)] ?? null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
+  // Present only while the gateway-restart scenario is the trace on screen.
+  const restartState =
+    state && "alertsSent" in state ? (state as RestartState) : null;
+  const faultNote =
+    !restartState && state?.phase === "alert" ? (scenarios[0]?.faultStepNote ?? null) : null;
+
+  // DCI-349: the held-line read-out belongs to the request step of the usual
+  // telling and of an approval variant, not to the restart scenario.
+  const onRequestStep = page === "support" && state?.phase === "request" && !restartState;
+  const heldLine = useHeldLine(onRequestStep);
+
+  const chooseRestart = (r: RestartChoice | null) => {
+    stop();
+    setCursor(0);
+    setRestart(r);
+    if (r) setVariant(null);
+    window.history.replaceState(
+      null,
+      "",
+      r
+        ? `#scenario=${RESTART_SCENARIO}&transport=${r.transport}&outage=${r.outage}`
+        : window.location.pathname + window.location.search,
+    );
+  };
 
   const run = useCallback(() => {
     if (timer.current !== null || trace.length === 0) return;
@@ -180,6 +258,8 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "support") setRestart(restartFromHash());
+      if (window.location.hash.startsWith("#approval/")) setVariant(variantFromHash());
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -236,6 +316,12 @@ export function App() {
           >
             Guided tour
           </button>
+          <button
+            className={page === "storm" ? "active" : ""}
+            onClick={() => setPage("storm")}
+          >
+            Alert storm
+          </button>
         </nav>
         {page === "support" && (
           <span className="sub">
@@ -251,6 +337,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "storm" && <StormPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -337,12 +424,33 @@ export function App() {
                   activeFlows={new Set(state?.activeFlows ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  gatewayDown={restartState?.gatewayRestarting ?? false}
+                  alertLost={
+                    !!restartState &&
+                    restartState.alertsLost > 0 &&
+                    restartState.activeFlows.includes("alert-in")
+                  }
                 />
               )}
               {state && (
                 <div className="session-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
+              )}
+              {faultNote && (
+                <p className="mini fault-note">
+                  {faultNote}{" "}
+                  <a
+                    href={`#scenario=${RESTART_SCENARIO}&transport=trap&outage=480`}
+                    onClick={(e) => {
+                      // From the start, not from the fault step's cursor.
+                      e.preventDefault();
+                      chooseRestart({ transport: "trap", outage: 480 });
+                    }}
+                  >
+                    Play it with the gateway restarting
+                  </a>
+                </p>
               )}
               <TraceHeroCounters
                 specs={viz?.heroCounters}
@@ -358,15 +466,25 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              <div className="mini an-hint">
-                Highlighted blocks are the parts doing work at this step, and
-                heavy arrows are the connections in use; each arrow points
-                from the side that opened it. Watch inbound connections from
-                Dell: it reads zero from the first heartbeat to the closed
-                case, including while a Dell engineer is working on the
-                server. The approval step is the cost of the design. Click a
-                block to pin what it is.
+              {!restartState && (
+                <div className="mini an-hint">
+                  Highlighted blocks are the parts doing work at this step, and
+                  heavy arrows are the connections in use; each arrow points
+                  from the side that opened it. Watch inbound connections from
+                  Dell: it reads zero from the first heartbeat to the closed
+                  case, including while a Dell engineer is working on the
+                  server. The approval step is the cost of the design. Click a
+                  block to pin what it is.
+                </div>
+              )}
+            </div>
+            {onRequestStep && heldLine.data && (
+              <div className="an-card">
+                <HeldLineTable choice={heldLine} />
               </div>
+            )}
+            <div className="an-card">
+              <ApprovalTable />
             </div>
           </div>
 
@@ -381,12 +499,29 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              variant={variant}
+              onVariant={(v) => {
+                stop();
+                setRestart(null);
+                setVariant(v);
+                window.history.replaceState(
+                  null,
+                  "",
+                  v
+                    ? `#approval/${v.coverage}/${v.requestAt}${v.timeout === null ? "" : `/${v.timeout}`}`
+                    : window.location.pathname + window.location.search,
+                );
+              }}
+              restart={restart}
+              onRestart={chooseRestart}
             />
             <SupportCounters
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+              coverageName={variant ? COVERAGE_NAMES[variant.coverage] : null}
             />
+            {onRequestStep && <HeldLineReadout choice={heldLine} />}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

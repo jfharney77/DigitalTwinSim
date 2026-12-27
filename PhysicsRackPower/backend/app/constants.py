@@ -51,6 +51,52 @@ CONSTANTS: dict[str, Constant] = {
                "rated current", estimated=True,
         blurb="Instantaneous trip threshold — no thermal delay above this.",
     ),
+    # --- Restart after an outage (DCI-300) ---------------------------------
+    "inrush_peak_a": Constant(
+        value=25, unit="A per power supply",
+        source="Dell PowerEdge T710 information update (dl.dell.com, 2012-06, "
+               "read 2026-12-19): 'the inrush current may reach 25 A per power "
+               "supply for 10 ms or less'. A 2012 tower's supply standing in "
+               "for a current server's: the current manuals were not readable",
+        estimated=False,
+        blurb="The most one power supply draws while its input capacitors "
+              "charge. Older Dell manuals are reported to print 55 A; that "
+              "figure was not re-read.",
+    ),
+    "inrush_ms": Constant(
+        value=10, unit="ms",
+        source="Dell PowerEdge T710 information update (dl.dell.com, 2012-06, "
+               "read 2026-12-19): '10 ms or less'",
+        estimated=False,
+        blurb="How long the inrush lasts: half a mains cycle, far too short "
+              "for a breaker's thermal release to notice.",
+    ),
+    "restart_margin": Constant(
+        value=1.25, unit="×",
+        source="estimate — a C-curve breaker may trip anywhere from 5 to 10 "
+               "times its rating and the twin checks at 5; the margin keeps "
+               "a planned group a quarter below that", estimated=True,
+        blurb="Planning margin on the instant trip when grouping outlets.",
+    ),
+    "restart_gap_s": Constant(
+        value=1, unit="s",
+        source="estimate — APC's switched rack PDU sets a Power On Delay per "
+               "outlet (Installation and Quick-Start Manual, read 2026-12-19); "
+               "the smallest step it accepts was not read", estimated=True,
+        blurb="Seconds between one group of outlets switching on and the next.",
+    ),
+    "boot_multiplier": Constant(
+        value=1.3, unit="× steady draw",
+        source="estimate — fans at full speed and no power management "
+               "during power-on self-test", estimated=True,
+        blurb="A booting server's draw against its steady draw.",
+    ),
+    "boot_s": Constant(
+        value=90, unit="s",
+        source="estimate — length of a server's power-on self-test",
+        estimated=True,
+        blurb="How long the boot draw lasts before the server settles.",
+    ),
     # --- UPS conversion -----------------------------------------------------
     "inverter_efficiency": Constant(
         value=0.93, unit="fraction",

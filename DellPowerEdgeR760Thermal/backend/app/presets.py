@@ -16,6 +16,7 @@ from .models import (
     Environment,
     Explain,
     GuidedScenario,
+    RoomSettings,
     Scenario,
     ServerConfig,
     SimEvent,
@@ -484,6 +485,75 @@ GUIDED_SCENARIOS = [
         ),
     ),
     GuidedScenario(
+        id="cooling-stops",
+        title="When the cooling stops",
+        narration=[
+            L(
+                novice=(
+                    "Twenty of these servers share one small room, and "
+                    "together they give off about 14 kilowatts of heat, as "
+                    "much as seven kitchen ovens. Two minutes into this "
+                    "run the room's cooling plant stops, and it takes ten "
+                    "minutes to restart. The servers keep working the "
+                    "whole time. The panel below shows the room's air in "
+                    "three cases. With nothing on the battery backup, the "
+                    "air passes 27 °C in under a minute and 35 °C after "
+                    "about six and a half minutes, and it reaches about "
+                    "38 °C before the cooling returns. That is slower than "
+                    "the air alone would manage, because the metal of the "
+                    "servers and the walls soak up heat too. With the "
+                    "cooling units' fans kept running on the backup, the "
+                    "cold water still sitting in them takes heat as well, "
+                    "and the air peaks near 32 °C. With the water pumps "
+                    "kept running too, all the cold water in the pipes "
+                    "joins in, and the air stays under 24 °C. Every size "
+                    "and weight of this room is a guess, so the panel also "
+                    "shows how far the answer moves when a guess is "
+                    "halved or doubled."
+                ),
+                standard=(
+                    "Balanced build under HPC as one of a row of twenty: "
+                    "14.3 kW into a 72 m³ room supplied at 22 °C. The "
+                    "cooling plant stops at t=120 s and restarts 600 s "
+                    "later. The room's air holds 87 kJ/K, so alone it "
+                    "would warm at 0.16 K/s. The panel below runs a lumped "
+                    "room (air, server and rack metal, coil water, loop "
+                    "water, a concrete envelope) three ways. Nothing on "
+                    "the UPS: 27 °C after 48 s, 35 °C after 6.4 min, a "
+                    "peak of 38.5 °C. Cooling-unit fans on the UPS, so "
+                    "the 50 L in the coils still takes heat: 27 °C after "
+                    "4.6 min, a peak of 32.1 °C. Fans and pumps on the "
+                    "UPS, so the 0.5 m³ loop takes it: a peak of 23.8 °C. "
+                    "The row's own fans speed up as the room warms, which "
+                    "adds up to 0.9 kW to the heat. All room constants "
+                    "are estimates; the range in the panel moves each one "
+                    "at a time. The chassis view above still holds the "
+                    "inlet at 22 °C unless you play the room's air into "
+                    "it from the panel."
+                ),
+                expert=(
+                    "20 × 713 W = 14.3 kW, 72 m³, supply 22 °C; plant off "
+                    "at 120 s for 600 s. Ca 87 kJ/K, Cs 396 kJ/K, coil "
+                    "50 L, loop 0.5 m³, concrete behind a 4 W/(m²·K) film. "
+                    "No UPS: 27 °C at 48 s, 35 °C at 6.4 min, peak "
+                    "38.5 °C. CRAH fans: 27 °C at 4.6 min, peak 32.1 °C. "
+                    "Fans and pumps: peak 23.8 °C. Server fan power adds "
+                    "up to 0.9 kW. All room constants estimates."
+                ),
+            ),
+        ],
+        question=(
+            "The panel says how small the chilled-water loop can be: with "
+            "fans and pumps on the UPS, would a 0.1 m³ loop keep the air "
+            "under 27 °C through this ten-minute restart?"
+        ),
+        scenario=Scenario(
+            config=BALANCED, workload=HPC,
+            environment=Environment(room=RoomSettings()),
+            duration_s=1500,
+        ),
+    ),
+    GuidedScenario(
         id="psu-sweet-spot",
         title="PSU efficiency sweet spot",
         narration=[
@@ -581,6 +651,62 @@ GUIDED_SCENARIOS = [
                 SimEvent(at_s=660, action="set-workload",
                          workload=Workload(cpu_pct=20, mem_pct=75, storage_pct=70)),
             ],
+        ),
+    ),
+    GuidedScenario(
+        id="capped-in-july",
+        title="Capped in July",
+        narration=[
+            L(
+                novice=(
+                    "A rack only has so much electricity, so operators give "
+                    "each server a limit on the watts it may draw from the "
+                    "wall. Here the limit is 1,200 watts and the server is "
+                    "flat out in a 22-degree room. It fits, just: about "
+                    "1,166 watts, with the processors held back only a "
+                    "little. At t=300 the room warms to 35 degrees. The fans "
+                    "go to full speed and use about 90 watts more. The limit "
+                    "has not moved, so those watts have to come from "
+                    "somewhere, and they come from the processors: about 595 "
+                    "watts where they had 679. The work asked for is the "
+                    "same. The server does less of it. In this model the cap "
+                    "only ever slows processors and graphics cards, never "
+                    "the fans. That is an assumption: Dell says a capped "
+                    "server adjusts its performance, and does not say which "
+                    "parts."
+                ),
+                standard=(
+                    "The Max CPU preset under HPC load with a 1,200 W cap on "
+                    "wall power. At 22 °C inlet the server settles at about "
+                    "1,166 W: fans 56 W, processors 679 of their 700 W. At "
+                    "t=300 the inlet steps to 35 °C. The fans go to 100% and "
+                    "take 150 W, and the cap takes the difference out of the "
+                    "processors: 595 W, with wall power back at about "
+                    "1,176 W. Run without the cap, the same step keeps the "
+                    "processors at 700 W and the wall at about 1,286 W. The "
+                    "cap clamps processor and GPU power only, never fans, "
+                    "drives or memory. That split, and the clamp's step and "
+                    "timing, are this model's assumptions: Dell documents "
+                    "that performance is adjusted to stay near the cap, not "
+                    "how."
+                ),
+                expert=(
+                    "2×350 W, cap 1,200 W AC, inlet 22 → 35 °C at t=300. "
+                    "Fans 56 → 150 W; P_cpu 679 → 595 W; wall 1,166 → 1,176 W "
+                    "(uncapped 1,286 W). Clamp on CPU/GPU only; scope, "
+                    "step and response are assumptions, not iDRAC figures."
+                ),
+            ),
+        ],
+        question=(
+            "Nothing about the workload changed at t=300. Where did the "
+            "processors' missing watts go, and what cap would give them "
+            "back at 35 °C?"
+        ),
+        scenario=Scenario(
+            config=MAX_CPU, workload=HPC, environment=Environment(),
+            duration_s=900, power_cap_w=1200,
+            events=[SimEvent(at_s=300, action="set-inlet", value=35)],
         ),
     ),
     GuidedScenario(
@@ -749,6 +875,47 @@ EXPLAINS = [
             expert=(
                 "P ∝ rpm³ (affinity laws). Fan W is PSU load and duct "
                 "heat simultaneously — the loop."
+            ),
+        ),
+    ),
+    Explain(
+        id="power-cap",
+        title="Power cap",
+        equation=L(
+            novice=(
+                "watts left under the limit = the limit − the watts drawn "
+                "from the wall (the wall watts include the fans, which the "
+                "limit never slows)"
+            ),
+            standard="headroom = cap − P_wall;  P_cpu, P_gpu × cap clamp",
+        ),
+        inputs=["inlet temp", "fan power", "wall power", "cap", "CPU power"],
+        explanation=L(
+            novice=(
+                "A power limit is met by slowing the processors and graphics "
+                "cards. The fans are left alone, because they follow the "
+                "temperature. So when the room gets warmer and the fans work "
+                "harder, the processors get less of the same limit. If they "
+                "are already as slow as this model lets them go and the "
+                "server still draws too much, the limit cannot be met and "
+                "the log says by how much. Which parts a real server slows, "
+                "and how quickly, Dell does not say: this is the model's "
+                "rule."
+            ),
+            standard=(
+                "While wall power is over the cap, a clamp on processor and "
+                "GPU power steps down, never below their idle draw; it gives "
+                "power back only after half a minute of clear room under the "
+                "cap. Fans, drives, memory and cards are not clamped, so "
+                "fan watts are paid first. Dell documents an AC cap that "
+                "adjusts performance, may be exceeded for a time, and may "
+                "not be held if set below the recommended minimum. What is "
+                "throttled, the step and the timing are estimates."
+            ),
+            expert=(
+                "AC cap; multiplicative clamp on CPU/GPU after thermal "
+                "clamps, floor = idle; down 2%/s, up 0.2%/s after 30 s of "
+                "room, 15 W guard. All control constants are estimates."
             ),
         ),
     ),
@@ -933,6 +1100,67 @@ EXPLAINS = [
                 "Unique p from Q_s(p,ω) + Q_l(p) = Q_c (both increasing). "
                 "p < 0: ΔT_in = P/(ρc_p)(1/Q_c − 1/Q_s), ∂ΔT_in/∂Q_s > 0; "
                 "T_out = T_s + P/(ρc_pQ_c) independent of ω. Lumped, not CFD."
+            ),
+        ),
+    ),
+    Explain(
+        id="room-ride-through",
+        title="Where the heat goes when the cooling stops (room model)",
+        equation=L(
+            novice=(
+                "heat the servers give off = what warms the room's air + "
+                "what the metal soaks up + what the walls soak up + what the "
+                "cold water takes, and the water takes heat only while the "
+                "cooling units' fans run, and the water in the pipes only "
+                "while the pumps run too"
+            ),
+            plain=(
+                "air warms by: row heat − into the metal − into the coil "
+                "water (fans running) − into the walls; coil water warms by: "
+                "what it takes from the air − what the pumps carry to the "
+                "rest of the loop (pumps running)"
+            ),
+            standard=(
+                "C_a dT_a/dt = P − G_s(T_a − T_s) − [fans] G_w(T_a − T_c) − q_env;  "
+                "C_c dT_c/dt = [fans] G_w(T_a − T_c) − [pumps] G_p(T_c − T_l)"
+            ),
+        ),
+        inputs=["row heat", "room air", "metal", "coil water", "loop water", "inlet temp"],
+        explanation=L(
+            novice=(
+                "Air holds very little heat: the air in a small room full "
+                "of servers would warm by about a sixth of a degree every "
+                "second if nothing else took the heat. Everything else in "
+                "the room that is as cool as the air takes some: the metal "
+                "of the servers and racks, the concrete of the floor and "
+                "walls, and above all the cold water in the cooling system. "
+                "But the water can only take heat from the air if the fans "
+                "in the cooling units are still blowing air across it, and "
+                "the water out in the pipes only counts if the pumps are "
+                "still moving it. That is why what stays on the battery "
+                "backup decides how long the room lasts. Every size here is "
+                "a guess about a room nobody measured."
+            ),
+            standard=(
+                "A lumped room: air (C_a = ρc_pV), server and rack metal "
+                "(C_s, coupled by G_s), the coil water (C_c, coupled to the "
+                "air by the coil's G_w only while the cooling units' fans "
+                "run), the loop water (C_l, coupled to the coil by the "
+                "pumps' G_p only while they run) and a conducting envelope "
+                "behind a convective film. Before the stop the chiller "
+                "removes exactly P, so the water sits colder than the air "
+                "by the approaches. After it the air rises at P/C_a until "
+                "the buffers it can reach take their share. In aisle mode "
+                "with the cooling units' fans stopped, the aisle has no "
+                "supply and the row pulls all its air through the "
+                "containment's gaps. Every room constant is an estimate; one well-mixed air node, not CFD."
+            ),
+            expert=(
+                "Five-node RC network, explicit Euler at 1 s; G_w gated by "
+                "CRAH fans, G_p by pumps; envelope a 1-D slab behind h. "
+                "Pre-event steady T_c = T_a − P/G_w, T_l = T_c − P/G_p. "
+                "Aisle mode, fans off: Q_c = 0, Q_s = −Q_l. "
+                "All constants estimates; single mixed air node."
             ),
         ),
     ),

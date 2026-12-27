@@ -1,0 +1,82 @@
+{
+ "blueprint": {
+  "sha256": "3f95e155b534562f513b8618bb9525a4aa0d8805896ccff76600302c8da1b77a",
+  "bytes": 13048
+ },
+ "step-0": {
+  "sha256": "873258a3b90346608723314e96a85c05836db375214a3e895b58bffb80e8bf90",
+  "bytes": 14348
+ },
+ "step-1": {
+  "sha256": "e02f35d83810bc2babc24bd0a8631fe8a4023165843ebea048f42862d5105546",
+  "bytes": 14086
+ },
+ "step-2": {
+  "sha256": "aaf349e7d2f819dff33bc595e6353e83e0cfbe0d2d0123ce6bf548cff76a1081",
+  "bytes": 14105
+ },
+ "step-3": {
+  "sha256": "6ec9bf38d9c21e340adb2c6605a0488b08dccb9eb6222d43d19862312639ec5b",
+  "bytes": 14119
+ },
+ "step-4": {
+  "sha256": "d7f65b523e83bae541204513b651462793778990137c0a5e993c418ef8f33825",
+  "bytes": 14549
+ },
+ "step-5": {
+  "sha256": "47fa751ab5136d48fd3454c72a3f86316d7a114aca44e25a79fdbbcc104582c4",
+  "bytes": 14790
+ },
+ "step-6": {
+  "sha256": "d2af88eec5955c5bd68fa040f6408aeb528f7775a1801a1fd57548b3ced25e25",
+  "bytes": 14194
+ },
+ "step-7": {
+  "sha256": "b7c6e04649dc5f9346ec0719ede4a9df2baea2f3563477be4d31d64475936be3",
+  "bytes": 14712
+ },
+ "step-8": {
+  "sha256": "5e4028014dd080efa4d3b6c6705930e17a3447c4c82647d328a749a89e4d0385",
+  "bytes": 14686
+ },
+ "step-9": {
+  "sha256": "897e8b978a81326c8b8b4653917faf54930d425f533682b6b9e8d7094124dd3b",
+  "bytes": 14756
+ },
+ "step-10": {
+  "sha256": "04d5b4bbb5f83137f106759d9ddfa5fc5147cc87b897b37f32dde80bd63f87d2",
+  "bytes": 14931
+ },
+ "drift-0-up": {
+  "sha256": "2af2d59eabcc836dfb4097315df49477bbd9c9fc82cfc492cf2643212277b9df",
+  "bytes": 13832
+ },
+ "drift-1-flapping": {
+  "sha256": "9aad67580a4cd4859823f01d4f9323bfac80089edcc583f5912b4cea090c7113",
+  "bytes": 13868
+ },
+ "drift-2-shut": {
+  "sha256": "445b0f18457b6b189ea05d82ff3ae49440a4118f587f4e17b12d0208d017b238",
+  "bytes": 13864
+ },
+ "drift-3-up": {
+  "sha256": "cbe328f16b22a8b721ce6ebc8f17cbb54aebbd2bf2455ecac249b2350a5d092f",
+  "bytes": 13832
+ },
+ "drift-4-flapping": {
+  "sha256": "9aad67580a4cd4859823f01d4f9323bfac80089edcc583f5912b4cea090c7113",
+  "bytes": 13868
+ },
+ "drift-5-shut": {
+  "sha256": "445b0f18457b6b189ea05d82ff3ae49440a4118f587f4e17b12d0208d017b238",
+  "bytes": 13864
+ },
+ "drift-6-up": {
+  "sha256": "cbe328f16b22a8b721ce6ebc8f17cbb54aebbd2bf2455ecac249b2350a5d092f",
+  "bytes": 13832
+ },
+ "drift-7-flapping": {
+  "sha256": "9aad67580a4cd4859823f01d4f9323bfac80089edcc583f5912b4cea090c7113",
+  "bytes": 13868
+ }
+}

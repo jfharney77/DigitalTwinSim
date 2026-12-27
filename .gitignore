@@ -35,3 +35,6 @@ tools/images/.cache/
 
 # Recorded tours (scripts/record_tour.sh): generated video and loops, published with the site
 /media/
+
+# Photo comparison (tools/photo_compare): downloaded photos are reference copies, never committed
+tools/photo_compare/.cache/

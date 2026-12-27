@@ -153,8 +153,8 @@ ANATOMY = CardAnatomy(
             "and supply can safely deliver, 600 watts at most, and the card "
             "reads that message before it draws anything. This twin follows "
             "the card from being plugged in to running a game for hours, "
-            "and counts the watts it takes above that stated limit, which "
-            "stay at zero. It is also honest about what the message cannot "
+            "and counts the watts it takes above that stated limit, "
+            "averaged over a second, which stay at zero. It is also honest about what the message cannot "
             "say. It gives a total. It does not say whether the six power "
             "pins are sharing that total fairly, and on NVIDIA's own "
             "version of the card nothing checks."
@@ -172,7 +172,8 @@ ANATOMY = CardAnatomy(
             "600, 450, 300 or 150 W, or no power if neither is connected. "
             "The card reads them before it loads the cable. The twin keeps "
             "the ledger card = slot + connector on every step and counts "
-            "connector watts above the stated limit, which stay at zero. It "
+            "sustained connector watts above the stated limit, a "
+            "one-second average that stays at zero. It "
             "also carries a second number: how many of the six power pins "
             "the card measures individually. On NVIDIA's Founders Edition "
             "that is none, so an uneven share between pins cannot be seen "
@@ -194,8 +195,9 @@ ANATOMY = CardAnatomy(
             "450, 300 or 150 W sustained, with a lower figure at power-up, "
             "and zero if both are open. The card reads the code before it "
             "draws connector current. The twin keeps card = slot + "
-            "connector on every step and counts the connector watts above "
-            "the limit in force, which are zero throughout. The honest "
+            "connector on every step and counts the sustained connector "
+            "watts above the limit in force, an average over one second, "
+            "which are zero throughout. The honest "
             "half is what the code does not cover. At 575 W the connector "
             "carries about 47 A, which is 7.8 A per pin on an even share "
             "against a 9.2 A rating, and the sense pins say nothing about "
@@ -204,7 +206,7 @@ ANATOMY = CardAnatomy(
             "and measuring only the total, so the twin carries a second "
             "counter, pins measured individually, which is zero, and a "
             "table showing the same total shared unevenly with the first "
-            "counter unmoved. NVIDIA recommends a 1,000 W system supply. "
+            "sustained counter unmoved. NVIDIA recommends a 1,000 W system supply. "
             "Related twins: GPU (the GB202 die), DellProMaxTowerT2 (the "
             "supply-side budget this connector draws on), "
             "DellAlienwareArea51 (a case built to cool a card like this) "
@@ -220,7 +222,7 @@ ANATOMY = CardAnatomy(
             "300/150, shorted 150/100, open/open 0. Ledger: card = slot + "
             "connector = GPU + memory + regulator loss + rest; "
             "wattsDrawnAboveSensedLimit = max(0, connector - active limit) "
-            "= 0. At TGP the connector carries ~563 W (46.9 A): 7.82 A/pin "
+            "= 0 sustained (1 s average). At TGP the connector carries ~563 W (46.9 A): 7.82 A/pin "
             "even, margin 1.18 vs 9.2 A. Founders Edition merges the six "
             "12 V pins ahead of a single shunt (reported), so "
             "pinsMonitoredIndividually = 0 and sharing[] shows an "
@@ -229,7 +231,7 @@ ANATOMY = CardAnatomy(
         ),
         expert=(
             "RTX 5090 card power map: 75 W slot + one 600 W 12V-2x6. Sense "
-            "strap sets the limit at zero load; above-limit 0. 46.9 A at "
+            "strap sets the limit at zero load; sustained above-limit 0. 46.9 A at "
             "TGP, 7.82 A/pin even vs 9.2 A; FE observes 0 of 6 pins."
         ),
     ),
@@ -668,6 +670,10 @@ ANATOMY = CardAnatomy(
             url="https://www.igorslab.de/nvidia-geforce-rtx-5090-founders-edition-im-test-das-600-watt-kraftpaket-im-gaming-und-labortest/14/",
         ),
         SourceLink(
+            label="SlashGear — Igor's Lab's RTX 5090 figures: 738 W for up to 10 ms, 901.1 W under 1 ms (opened 2026-12-12)",
+            url="https://www.slashgear.com/1902896/rtx-5090-how-much-power-can-pull-nvidia-geforce-gpu",
+        ),
+        SourceLink(
             label="KitGuru — Palit RTX 5090 GameRock review: 13 W through the slot, about 607 W through the cable, 7.5 to 8.6 A per 12 V wire (opened 2026-11-25)",
             url="https://www.kitguru.net/components/graphic-cards/dominic-moass/palit-rtx-5090-gamerock-review/all/1/",
         ),
@@ -709,7 +715,8 @@ POWER_INTRO = L(
         "cable, it reads two small pins in the plug that say how much the "
         "cable can deliver: 600 watts here. From then on the story adds up "
         "what comes through the slot and what comes through the cable, and "
-        "counts any watts above the limit. There are none. Then look at the "
+        "counts any sustained watts above the limit, averaged over a "
+        "second. There are none. Then look at the "
         "second table. The limit is about the total. Six pins share that "
         "total, and this card cannot see how they share it."
     ),
@@ -720,10 +727,10 @@ POWER_INTRO = L(
         "600 W sustained and 375 W during power-up. Each step then shows "
         "the ledger: slot plus connector is the card's power, the limit "
         "minus the connector's share is headroom, and connector watts "
-        "above the limit stay at zero. The first table lists every sense "
+        "above the limit, a sustained figure, stay at zero. The first table lists every sense "
         "code and what it would mean for this card. The second divides the "
         "same full-load current between the six power pins evenly and "
-        "unevenly; the total and the counter are the same in both rows, and "
+        "unevenly; the total and the sustained counter are the same in both rows, and "
         "the card cannot tell them apart."
     ),
     standard=(
@@ -732,13 +739,13 @@ POWER_INTRO = L(
         "575 W and a single 16-pin 12V-2x6 connector gives the rest. This "
         "trace follows the card from seated to hours at full power and "
         "keeps one ledger on every step: card = slot + connector, headroom "
-        "= limit in force minus connector, and a counter of connector "
-        "watts above that limit, which is zero throughout. The limit comes "
+        "= limit in force minus connector, and a counter of sustained "
+        "connector watts above that limit, which is zero throughout. The limit comes "
         "from two sense pins the card reads before it draws connector "
         "current. The sense table repeats the arithmetic for the other "
         "codes, including a card that ignores them. The sharing table is "
         "the honest half: the same 46.92 A divided evenly and unevenly "
-        "between six pins rated 9.2 A, with the counter unmoved, because "
+        "between six pins rated 9.2 A, with the sustained counter unmoved, because "
         "the sense pins bound a total and the Founders Edition measures no "
         "pin individually. NVIDIA's 575 W, the specification's limits and "
         "the pin rating are published; the slot share, per-part "
@@ -751,13 +758,13 @@ POWER_INTRO = L(
         "current, boot under the 375 W initial limit, driver up (600 W), "
         "ramp, 575 W = 12 slot + 563 connector (46.92 A, 7.82 A/pin even, "
         "margin 1.18), the same held ~3 h (max dwell), done. "
-        "wattsDrawnAboveSensedLimit = 0 and card = slot + connector on "
+        "wattsDrawnAboveSensedLimit = 0 (sustained) and card = slot + connector on "
         "every step. senseTable[] repeats it per code; sharing[] is a "
         "current divider at the same total."
     ),
     expert=(
         "Seat, cable, strap read at zero load, boot under 375 W, 563 W on "
-        "a 600 W connector for hours: above 0. Sharing table: same total, "
+        "a 600 W connector for hours: sustained above 0. Sharing table: same total, "
         "two pins at 19.85 A, invisible to the FE."
     ),
 )

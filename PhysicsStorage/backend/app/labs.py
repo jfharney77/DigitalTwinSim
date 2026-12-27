@@ -94,6 +94,10 @@ def measure(
         if e.action == "write-burst" and e.value is not None
         and e.at_h + 6 <= duration
     ]
+    # A burst multiplies open-loop demand. With requests outstanding
+    # (TI-142) the engine ignores it, so it has not been absorbed.
+    if any(s.littles_n is not None for s in trace):
+        bursts = []
     peak_burst = max((float(e.value) for e in bursts), default=0.0)
     burst_on_survivor = max(
         (float(e.value) for e in bursts if e.at_h >= ctrl_fail), default=0.0

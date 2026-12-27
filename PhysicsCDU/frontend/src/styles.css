@@ -606,3 +606,30 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .leak-gauge { width: 240px; max-width: 100%; height: auto; }
 .leak-row .leak-table { flex: 1; min-width: 280px; }
 .leak-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; vertical-align: middle; }
+
+/* TI-045: the hidden-fault prompt and the pressure-gauge switch. */
+.fault-prompt p { margin: 8px 0; }
+.strainer-toggle { display: block; margin-top: 8px; }
+
+/* DCI-318: suction pressure panel. Colours are tokens, so both themes work. */
+.suction-ladder { width: 100%; height: auto; margin-top: 8px; display: block; }
+.suction-track { fill: var(--dell-track); stroke: var(--dell-border); stroke-width: 0.2; }
+.suction-vapour { fill: var(--dell-error); }
+.suction-need { fill: var(--dell-warning); }
+.suction-inlet { stroke: var(--dell-text); stroke-width: 1; }
+.suction-room { stroke: var(--dell-muted); stroke-width: 0.6; stroke-dasharray: 1 0.7; }
+.suction-top { fill: var(--dell-blue); }
+.suction-scale { display: flex; justify-content: space-between; color: var(--dell-muted); }
+.suction-toggle { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+.suction-toggle input { width: auto; margin: 0; }
+.suction-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; }
+.suction-key { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+.suction-key-vapour { background: var(--dell-error); }
+.suction-key-need { background: var(--dell-warning); }
+.suction-key-inlet { width: 3px; background: var(--dell-text); }
+.suction-key-room { width: 0; border-left: 2px dashed var(--dell-muted); }
+.suction-key-top { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid var(--dell-blue); }
+.suction-verdict { margin-top: 6px; }
+.suction-events button { font-size: 0.75rem; }
+.suction-cases { margin-top: 8px; }
+.suction-cases summary { cursor: pointer; font-size: 0.85rem; }

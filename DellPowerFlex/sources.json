@@ -114,5 +114,61 @@
    "README.md",
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000219120/powerflex-how-to-calculate-spare-capacity",
+  "label": "Dell KB 000219120: PowerFlex, how to calculate spare capacity",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "spare percentage of one node's worth (1 / number of SDSs)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/secondnode.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000025301/exceeded-critical-capacity-threshold-impact",
+  "label": "Dell KB 000025301: exceeding the critical capacity threshold",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "90% default critical capacity threshold; thin writes can fail past it"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/secondnode.py"
+  ]
+ },
+ {
+  "url": "https://github.com/dell/ansible-powerflex/blob/main/docs/modules/storagepool.rst",
+  "label": "dell/ansible-powerflex: storage pool module (alert thresholds exclude spare)",
+  "publisher": "github.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "capacity alert thresholds are percentages of non-spare capacity"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/secondnode.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/VxFlex-OS-ScaleIO/Question-on-PowerFlex-Spare-and-Raid1/td-p/7814475",
+  "label": "Dell Community: PowerFlex spare and RAID1 (community replies, not documentation)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "community report that a rebuild borrows unallocated space, and that sequential failures need each rebuild finished"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/secondnode.py"
+  ]
  }
 ]

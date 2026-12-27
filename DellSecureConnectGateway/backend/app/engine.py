@@ -812,6 +812,8 @@ _STATUS_AFTER = {
     "approve": "approved",
     "open": "open",
     "end": "ended",
+    # Only coverage.py's timed-out request emits this (DCI-229).
+    "deny": "denied",
 }
 
 
@@ -831,7 +833,9 @@ def run(steps: list[dict], flows: dict[str, Flow] | None = None,
     alerts = audit = wait = 0
     sent = 0.0
     for i, s in enumerate(steps):
-        in_use = [known[fid] for fid in STANDING_FLOWS + s["flows"]]
+        # A restarting gateway (restart.py) holds no subscription.
+        standing = [] if s.get("gateway_down") else STANDING_FLOWS
+        in_use = [known[fid] for fid in standing + s["flows"]]
         ledger = connection_ledger(in_use, zone_of)
         # A flow with no documented port still counts as a port opened.
         inbound_ports.update(f.port or 0 for f in ledger["inbound"])

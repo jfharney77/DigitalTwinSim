@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchAgent, fetchTour } from "./api";
+import { fetchAnatomy, fetchAgent, fetchCrossings, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { StackView } from "./components/StackView";
+import { CapacityPanel } from "./components/CapacityPanel";
 import { TaskControls } from "./components/TaskControls";
 import { TaskCounters } from "./components/TaskCounters";
+import { TraversalPanel } from "./components/TraversalPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -13,7 +15,7 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { AgentState, Economics, StackAnatomy, } from "./types";
+import type { AgentState, CrossingsResponse, Economics, StackAnatomy } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -136,6 +138,20 @@ export function App() {
       .then(setTour)
       .catch((e) => setTourError(String(e)));
   }, [level, tourWanted]);
+
+  // DCI-301: what two other configurations would have sent, for the dashed
+  // bands on the map. The darts and the tally need only the trace.
+  const [crossings, setCrossings] = useState<CrossingsResponse | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetchCrossings()
+      .then((d) => live && setCrossings(d))
+      .catch((e) => live && setError(String(e)));
+    return () => {
+      live = false;
+    };
+  }, [level]);
+  const record = trace.length > 0 ? { trace, cursor, sends: crossings?.counterfactualSent } : undefined;
 
   const state = trace[cursor] ?? null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
@@ -287,6 +303,7 @@ export function App() {
                   }}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  record={record}
                 />
               )}
               aside={
@@ -336,12 +353,19 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  record={record}
                 />
               )}
               {state && (
                 <div className="session-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
+              )}
+              {crossings && state && state.actionsRefused > 0 && (
+                <details className="crossings-explain">
+                  <summary>{crossings.explainTitle}</summary>
+                  <p>{crossings.explain}</p>
+                </details>
               )}
               <TraceHeroCounters
                 specs={viz?.heroCounters}
@@ -361,11 +385,15 @@ export function App() {
                 Highlighted blocks are the parts doing work at this step.
                 Watch tokens sent to cloud and actions outside policy: both
                 read zero from request to result, while tokens generated
-                climbs on the workstation. A solid arrow is a request that
-                crossed the policy layer and was carried out. The dashed red
-                line is the one that was refused: it stops at the edge of
-                the desk, and the hosted API beyond it never lights. The
-                queue step is the cost of the design. Click a block to pin
+                climbs on the workstation. Every tool call stays on the map
+                once it is made. A solid arrow is a request that crossed the
+                policy layer and was carried out. The dashed red line is the
+                one that was refused: it stops at the edge of the desk, and
+                the hosted API beyond it never lights. The bar in the model
+                block is the tokens read and generated on the desk. The two
+                dashed boxes past the edge are what other settings would
+                have sent, on the same scale as that bar; nothing was sent.
+                The queue step is the cost of the design. Click a block to pin
                 what it is.
               </div>
             </div>
@@ -389,6 +417,8 @@ export function App() {
               stepCount={trace.length}
               economics={economics}
             />
+            {state?.phase === "refused" && <TraversalPanel />}
+            <CapacityPanel />
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

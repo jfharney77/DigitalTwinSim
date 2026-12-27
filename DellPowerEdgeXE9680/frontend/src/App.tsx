@@ -5,11 +5,12 @@ import { fetchAnatomy, fetchPowerOn, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
-import { ChassisView } from "./components/ChassisView";
+import { ChassisView, WallGauge } from "./components/ChassisView";
 import { IsoMap } from "./components/IsoMap";
 import { IsoSwitch, hasDepth, useIsoMode } from "@twinsim/twin-ui";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
+import { PsuPanel } from "./components/PsuPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -303,6 +304,7 @@ export function App() {
                     }}
                     camera={stage.viewBox}
                     regionLook={stage.regionLook}
+                    wall={state ?? undefined}
                   />
                 )
               }
@@ -322,6 +324,15 @@ export function App() {
                       {state.elapsedSeconds}s (illustrative) · GPUs in domain{" "}
                       {state.gpusInDomain} · NICs up {state.nicsUp}
                     </p>
+                  )}
+                  {state && <WallGauge wall={state} />}
+                  {state?.phase === "fabric" && (
+                    <button
+                      className="allreduce-link"
+                      onClick={() => (window.location.hash = "usecases")}
+                    >
+                      What the wall costs an all-reduce
+                    </button>
                   )}
                   {selectedRegion && (
                     <div>
@@ -357,8 +368,10 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  wall={state ?? undefined}
                 />
               )}
+              {state && <WallGauge wall={state} />}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
@@ -382,6 +395,9 @@ export function App() {
                 is the network's job. The trace shows the two in that order to
                 separate inside from outside; neither waits on the other in a
                 real server.
+                The dashed outline around the GPUs and the NVSwitch closes at
+                the fuse; the thick lines inside it are NVLink and the thin
+                ones leaving it are each GPU's own NIC, drawn nine to one.
                 Click a block to pin what it is; the full tour lives under
                 Inside the server.
               </div>
@@ -405,6 +421,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            <PsuPanel stepWatts={state?.powerWatts ?? 0} />
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

@@ -92,6 +92,8 @@ export interface SimState {
   vaultShelf: CopyMark[];
   nextSyncInH: number; // 0 in the sync hour; -1 when there is no vault
   retentionCopies: number; // slots per shelf
+  syncSuspended: boolean; // a detector has fired; the gap stays shut
+  vaultCopied: boolean; // a copy crossed the gap on this tick
   corruptionScore: number;
   detected: boolean;
   detectionLatencyH: number;

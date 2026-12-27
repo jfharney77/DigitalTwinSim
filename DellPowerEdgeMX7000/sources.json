@@ -67,6 +67,17 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-mx7000/omem_2.20.00_ug/replace-compute-sleds?guid=guid-03fd2fa9-4d22-4f17-8dae-dbb2a5a4d6d4&lang=en-us",
+  "label": "Dell OpenManage Enterprise-Modular 2.20.00 User's Guide: replacing compute sleds (a moved sled needs storage remapped; deployment fails on a partition-count mismatch). Read through search excerpts only; the page answered 404",
+  "publisher": "dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.manualowl.com/m/Dell/PowerEdge-MX7000/Manual/592707?page=50",
   "label": "Dell OpenManage Enterprise-Modular Edition for PowerEdge MX7000 User's Guide, version 1.10.2, third-party mirror (slot and device profiles; automatic deployment on insert; rip and replace). Read through search excerpts; the page itself refused automated fetches",
   "publisher": "manualowl.com",

@@ -68,7 +68,15 @@ export type ReplacePhase =
   | "deploy"
   | "fabric"
   | "boot"
-  | "steady";
+  | "steady"
+  // Scenario test-by-swapping only.
+  | "borrowed"
+  | "moved"
+  | "tested"
+  | "returned"
+  | "redeploy"
+  | "restored"
+  | "replacing";
 
 // What the sled in one slot is doing; each slot has its own value per step.
 export type SlotState =
@@ -103,6 +111,17 @@ export interface ReplaceState {
   fabricLogins: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Present only on the test-by-swapping trace.
+  sledInHand?: string | null;
+  volumesServed?: number[];
+  workloadsRunning?: number;
+  sledsWearingAnotherIdentity?: number;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
 }
 
 export interface ReplaceResponse {
@@ -143,4 +162,14 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// GET /api/addresses (DCI-306, backend/app/addresses.py): what each slot
+// holds and what each sled's own cards carry. Beside the trace, never in it.
+export interface AddressesResponse {
+  reserved: string[][];
+  roles: string[];
+  factory: Record<string, string[]>;
+  profileOnSled: Record<string, boolean[][]>;
+  illustrative: boolean;
 }

@@ -4,7 +4,7 @@ static data plus a pure engine; there is no state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -12,11 +12,15 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate, simulate_single_node
+from .heal import heal_report
 from .leveling import leveled, leveled_all
+from .move_plan import DEFAULT_START_HOUR, DEFAULT_TARGET_MS, move_plan
 from .models import (
     CatalogCategory,
     ClusterAnatomy,
     ExpandResponse,
+    HealResponse,
+    MovePlanResponse,
     ScenarioInfo,
     UseCase,
 )
@@ -52,6 +56,32 @@ def get_expand(level: int = Level, scenario: str = DEFAULT_ID) -> ExpandResponse
         status_code=404,
         detail=f"unknown scenario {scenario!r}; see /api/scenarios",
     )
+
+
+@app.get("/api/heal", response_model=HealResponse)
+def get_heal(level: int = Level, scenario: str = DEFAULT_ID) -> HealResponse:
+    """How full each pool may be and still re-protect a lost node, on every
+    step of the named trace (DCI-319). Reads the trace; the trace itself is
+    served unchanged by ``/api/expand``."""
+    if scenario == DEFAULT_ID:
+        return leveled(heal_report(DEFAULT_ID, simulate()), level)
+    if scenario == SINGLE_NODE_ID:
+        return leveled(heal_report(SINGLE_NODE_ID, simulate_single_node()), level)
+    raise HTTPException(
+        status_code=404,
+        detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+    )
+
+
+@app.get("/api/move-plan", response_model=MovePlanResponse)
+def get_move_plan(
+    start: int = Query(DEFAULT_START_HOUR, ge=0, le=23),
+    target: float = Query(DEFAULT_TARGET_MS, ge=1, le=50),
+    level: int = Level,
+) -> MovePlanResponse:
+    """When the 90 TB policy move can run and what the readers see while it
+    does (DCI-243): a share-and-queue estimate, every rate assumed."""
+    return leveled(move_plan(start, target), level)
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])

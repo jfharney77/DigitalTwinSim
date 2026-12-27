@@ -77,6 +77,8 @@ SPEC = TwinUnits(
         "use_kg_cum": "kgCO2e",
         "total_carbon_kg": "kgCO2e",
         "carbon_per_useful_year": "kgCO2e/year",
+        "expected_carbon_per_useful_year": "kgCO2e/year",
+        "SecondLife.expected_total_carbon_kg": "kgCO2e",
         "Replacement.embodied_kg": "kgCO2e",
         "Replacement.embodied_low_kg": "kgCO2e",
         "Replacement.embodied_high_kg": "kgCO2e",

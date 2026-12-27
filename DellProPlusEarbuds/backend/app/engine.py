@@ -28,7 +28,8 @@ Dell publishes no rule for which of two connected hosts is heard, so
 so: a call outranks media, and between equals the host already heard keeps
 the audio. Whether the receiver's link counts as one of the two connections
 is also not stated by Dell; the twin counts it. Times are illustrative. The
-twin models no battery.
+trace carries no battery
+figure; the day planner in ``battery.py`` is a separate sum.
 """
 
 from __future__ import annotations

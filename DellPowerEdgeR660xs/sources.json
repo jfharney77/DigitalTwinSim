@@ -1,0 +1,46 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r660xs",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Up to 2 x 5th generation Intel Xeon Scalable processors, up to 28 cores",
+   "Front 4x3.5, 8x2.5, 10x2.5; rear up to 2x2.5; riser options; 600 W to 1800 W supplies; up to 7 STD, High performance SLVR or GOLD fans",
+   "No price shown on 2026-12-10"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r660xs/r660xs_ism_pub/environmental-specifications?guid=guid-8fbad8da-68f5-43f2-8963-f9e467547801&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "A2 10-35 °C reduced 1°C/300 m, A3 5-40 °C 1°C/175 m, A4 5-45 °C 1°C/125 m, above 900 m (Tables 1 to 3)",
+   "Table 5: maximum operating altitude 3,048 m"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r660xs/r660xs_ism_pub/thermal-restrictions?guid=guid-088fc221-d35c-4616-b743-69036acea790&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Tables 1 and 2: maximum ambient per storage configuration and CPU base TDP, with fan and heat sink",
+   "Tables 6 to 11: no backplane A3 up to 185 W and A4 up to 135 W; with a backplane A3 up to 150 W and no A4",
+   "Table 12: fan count"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ }
+]

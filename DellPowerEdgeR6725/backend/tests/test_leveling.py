@@ -9,6 +9,7 @@ from __future__ import annotations
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
+import app.nearest  # noqa: F401  (the nearest-order explanation is leveled)
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 from app.anatomy import ANATOMY
 from app.engine import build_order, simulate
@@ -33,7 +34,8 @@ simulate()
 for _order in [
     ("9015", "10x25", "A2"), ("9575F", "10x25", "A2"), ("9965", "8xe3s", "A2"),
     ("9115", "no-bp", "A3"), ("9355", "10x25", "A3"), ("9015", "10x25", "A4"),
-    ("9455", "10x25", "A2"),
+    ("9455", "10x25", "A2"), ("9555", "4x35", "A2"), ("9175F", "10x25", "A2"),
+    ("9355", "4x35", "A2"),
 ]:
     simulate(*_order)
 

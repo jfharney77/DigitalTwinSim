@@ -17,6 +17,7 @@ from .engine import (
     batch_records,
     comparison,
     dynamic_run,
+    single_run,
     simulate,
 )
 from .leveling import leveled, leveled_all
@@ -36,6 +37,7 @@ from .overflow import (
     SCENARIOS,
     SETTINGS as OVERFLOW_SETTINGS,
     dynamic_run as overflow_run,
+    single_run as overflow_single_run,
     simulate_overflow,
 )
 from .tour import TOUR_RESPONSE
@@ -54,6 +56,7 @@ def batch_response() -> BatchResponse:
         viz=VIZ,
         settings=SETTINGS,
         batches=batch_records(dynamic_run()),
+        single_batches=batch_records(single_run()),
         comparison=comparison(),
         config_text=CONFIG_TEXT,
         intro_title=BATCH_INTRO_TITLE,
@@ -73,6 +76,7 @@ def overflow_response() -> OverflowResponse:
         viz=OVERFLOW_VIZ,
         settings=OVERFLOW_SETTINGS,
         batches=batch_records(overflow_run()),
+        single_batches=batch_records(overflow_single_run()),
         comparison=[],
         config_text=OVERFLOW_CONFIG_TEXT,
         intro_title=BATCH_INTRO_TITLE,
@@ -163,6 +167,7 @@ def run_response(scenario: Scenario) -> RunResponse:
         viz=RUN_VIZ,
         settings=scenario_settings(scenario),
         batches=batch_records(scenario_runs(scenario)[0]),
+        single_batches=batch_records(scenario_runs(scenario)[1]),
         comparison=scenario_comparison(scenario),
         config_text=scenario_config_text(scenario),
         intro_title=BATCH_INTRO_TITLE,
@@ -239,3 +244,85 @@ def get_generate(level: int = Level) -> GenerateResponse:
     """Run to completion (V1) against inflight_fused_batching, and the two
     KV cache policies, on a model that writes one token per step."""
     return leveled(_generate(), level)
+
+
+# --- Prefill beside in-flight decode (DCI-303) ---------------------------------
+# app/prefill.py prices the prompt's own pass, which app/generate.py leaves
+# out: closed forms, a seeded event simulation that checks them, and what a
+# max_utilization resume costs. A route of its own, so GET /api/generate is
+# byte-identical.
+from .generate import MAX_UTIL  # noqa: E402
+from .models import PrefillResponse  # noqa: E402
+from .prefill import prefill_response  # noqa: E402
+
+
+@lru_cache(maxsize=1)
+def _prefill() -> PrefillResponse:
+    kv = next(k for k in _generate().kv if k.batch_scheduler_policy == MAX_UTIL)
+    return prefill_response(kv)
+
+
+@app.get("/api/prefill", response_model=PrefillResponse)
+def get_prefill(level: int = Level) -> PrefillResponse:
+    """A prompt run whole, in chunks beside decode steps, or on other GPUs:
+    step time, requests per GPU, token gap and time to first token. Every
+    figure is an estimate from a roofline model."""
+    return leveled(_prefill(), level)
+
+
+# --- The prefill lab and the utilisation control (DCI-303) -------------------
+# app/prefill_lab.py prices one reader-chosen configuration (mode, prompt,
+# slots, chunk, split pool, mu) on the same roofline. A prefill configuration
+# is not a batching Scenario, so the lab has routes of its own and
+# GET /api/labs and GET /api/explain are byte-identical. Reference solutions
+# are never served.
+from .models import PrefillAttempt, PrefillOutcome  # noqa: E402
+from .prefill_lab import EXPLAINS as PREFILL_EXPLAINS  # noqa: E402
+from .prefill_lab import LABS as PREFILL_LABS  # noqa: E402
+from .prefill_lab import LABS_BY_ID as PREFILL_LABS_BY_ID  # noqa: E402
+from .prefill_lab import grade_attempt, outcome  # noqa: E402
+
+
+@app.post("/api/prefill/attempt", response_model=PrefillOutcome)
+def post_prefill_attempt(attempt: PrefillAttempt) -> PrefillOutcome:
+    """One configuration at full decode load: token gaps, requests per GPU
+    and time to first token. Estimates."""
+    return outcome(attempt)
+
+
+@app.get("/api/prefill/explain", response_model=list[Explain])
+def get_prefill_explain(level: int = Level) -> list[Explain]:
+    """The equations the prefill lab tests."""
+    return leveled_all(PREFILL_EXPLAINS, level)
+
+
+@app.get("/api/prefill/labs", response_model=list[Lab])
+def get_prefill_labs(level: int = Level) -> list[Lab]:
+    """The prefill lab: goal, criteria, hints and start configuration."""
+    return leveled_all(PREFILL_LABS, level)
+
+
+@app.post("/api/prefill/labs/{lab_id}/grade", response_model=LabResult)
+def post_prefill_lab_grade(lab_id: str, attempt: PrefillAttempt, level: int = Level) -> LabResult:
+    """Grade one prefill configuration against the lab."""
+    if lab_id not in PREFILL_LABS_BY_ID:
+        raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
+    return leveled(grade_attempt(lab_id, attempt), level)
+
+
+# --- Inputs of different shapes -----------------------------------------------
+# app/shapes.py runs the engine's scheduler over the trace's arrivals with a
+# shape on each request. Not a trace; ``GET /api/batch`` is untouched.
+from .models import ShapesResponse  # noqa: E402
+from .shapes import shapes_response  # noqa: E402
+
+
+@lru_cache(maxsize=1)
+def _shapes() -> ShapesResponse:
+    return shapes_response()
+
+
+@app.get("/api/shapes", response_model=ShapesResponse)
+def get_shapes(level: int = Level) -> ShapesResponse:
+    """Four traffic mixes: which requests can share an execution."""
+    return leveled(_shapes(), level)

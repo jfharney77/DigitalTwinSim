@@ -1,0 +1,59 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "pan",
+      "svg": true,
+      "visible": [".phase", ".day-desc", ".tw-traceviz", ".tw-ch-line", ".wrong-calls", "rect.strip-cell"],
+      "text": ["Telemetry", "Standing still: the 4K panel's pixel is two thirds the size", "The two monitors", "Does it fit the cable uncompressed?", "0.153 mm, set by the pixel"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#phase=crossover",
+      "name": "phase-crossover",
+      "svg": true,
+      "visible": [".phase", "rect.strip-bar[data-limit='motion']", "rect[data-winner='yes']"],
+      "text": ["45 mm/s: the 4K panel is losing its lead", "0.188 mm, set by movement", "0.229 mm, set by the pixel", "The AW2725Q (4K, 240 Hz) shows the finer detail"]
+    },
+    {
+      "hash": "#step=4",
+      "name": "the-tie",
+      "svg": true,
+      "visible": [".phase", "rect[data-winner='yes']"],
+      "text": ["55 mm/s: the two panels show the same detail", "The two monitors show the same finest detail", "0 wrong calls"]
+    },
+    {
+      "hash": "#step=5",
+      "name": "the-flip",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["60 mm/s: the QHD panel now shows more", "The AW2725D (QHD, 280 Hz) shows the finer detail", "0.250 mm, set by movement"]
+    },
+    {
+      "hash": "#phase=whip",
+      "name": "phase-whip",
+      "svg": true,
+      "visible": [".phase", "rect.strip-bar"],
+      "text": ["One screen width a second: 2.45 mm against 2.10 mm", "2.448 mm, set by movement", "2.098 mm, set by movement", "1,990,656,000"]
+    },
+    { "hash": "#anatomy", "name": "anatomy", "svg": true, "text": ["Overview", "Alienware 27 4K QD-OLED Gaming Monitor · AW2725Q", "Sources", "Graphite film heatsink"] },
+    { "hash": "#components", "name": "components", "text": ["Categories", "The panel", "Where it lives"] },
+    { "hash": "#usecases", "name": "usecases", "text": ["Build sheet", "What you get"] },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["More pixels or more frames", "The same glass, sold two ways"],
+      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+    },
+    {
+      "hash": "#tour/pixels-win-slow-frames-win-fast",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["Pixels win slow, frames win fast"],
+      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    }
+  ]
+}

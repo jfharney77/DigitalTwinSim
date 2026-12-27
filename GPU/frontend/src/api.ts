@@ -4,10 +4,16 @@ import type {
   Atlas,
   DieAnatomy,
   GpuProfile,
+  HostLinkEntry,
   LessonTour,
   LiveSessionInfo,
   LiveState,
   Measurements,
+  MoeParams,
+  MoeResponse,
+  NumericsParams,
+  NumericsResponse,
+  NumericsStudy,
   PdnLadder,
   PdnView,
   SessionSummary,
@@ -40,6 +46,13 @@ export async function fetchDefaultProfile(): Promise<GpuProfile> {
 export async function fetchProfiles(): Promise<GpuProfile[]> {
   const r = await apiFetch(`${BASE}/profiles`);
   if (!r.ok) throw new Error(`profiles ${r.status}`);
+  return r.json();
+}
+
+// TI-001: which profiles can start a matmul with its operands on the host.
+export async function fetchHostLinks(): Promise<HostLinkEntry[]> {
+  const r = await apiFetch(`${BASE}/host-links`);
+  if (!r.ok) throw new Error(`host-links ${r.status}`);
   return r.json();
 }
 
@@ -217,5 +230,42 @@ export async function fetchPdnView(profile: string, rampNs: number): Promise<Pdn
     body: JSON.stringify({ profile, rampNs }),
   });
   if (!r.ok) throw new Error(`pdn ${r.status}`);
+  return r.json();
+}
+
+// DCI-208: one mixture-of-experts layer on the two dies, plus the scale table.
+export async function fetchMoe(
+  profile: GpuProfile,
+  workload: Workload,
+  moe: MoeParams,
+): Promise<MoeResponse> {
+  const r = await apiFetch(`${BASE}/moe${lv()}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profile, workload, moe }),
+  });
+  if (!r.ok) throw new Error(`moe ${r.status}`);
+  return r.json();
+}
+
+// DCI-388: the trace's own additions replayed with rounded arithmetic, and the
+// seeded study of longer sums (a GET, so static hosting serves a snapshot).
+export async function fetchNumerics(
+  profile: GpuProfile,
+  workload: Workload,
+  numerics: NumericsParams,
+): Promise<NumericsResponse> {
+  const r = await apiFetch(`${BASE}/numerics`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profile, workload, numerics }),
+  });
+  if (!r.ok) throw new Error(`numerics ${r.status}`);
+  return r.json();
+}
+
+export async function fetchNumericsStudy(): Promise<NumericsStudy> {
+  const r = await apiFetch(`${BASE}/numerics/study`);
+  if (!r.ok) throw new Error(`numerics/study ${r.status}`);
   return r.json();
 }

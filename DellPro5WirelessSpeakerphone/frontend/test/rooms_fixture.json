@@ -1,0 +1,612 @@
+{
+ "rooms": {
+  "rooms": [
+   {
+    "id": "huddle",
+    "name": "Huddle room, 3 x 3.5 x 2.7 m",
+    "lengthM": 3.0,
+    "widthM": 3.5,
+    "heightM": 2.7,
+    "t60S": 0.5,
+    "volumeM3": 28.35,
+    "surfaceM2": 56.1,
+    "absorptionM2": 9.13,
+    "meanAlpha": 0.163,
+    "roomConstantM2": 10.9,
+    "criticalDistanceM": 0.4657,
+    "criticalDistanceSabineM": 0.4292,
+    "drrAtPickupRangeDb": -14.6,
+    "alconsAtPickupRangePct": 4.5,
+    "residualEchoDb": -15.36,
+    "residualEchoLongDb": -30.72,
+    "suppressionHoldMs": 122.0,
+    "suppressionHoldLongMs": 0.0,
+    "table": [
+     1.0,
+     0.6,
+     1.0,
+     2.0
+    ],
+    "puckX": 1.5,
+    "puckY": 1.0,
+    "seats": [
+     {
+      "id": "a",
+      "label": "A",
+      "x": 1.5,
+      "y": 0.4,
+      "distanceM": 0.6,
+      "drrDb": -2.2,
+      "alconsPct": 0.63,
+      "inPickupRange": true,
+      "insideCriticalDistance": false
+     },
+     {
+      "id": "b",
+      "label": "B",
+      "x": 2.1,
+      "y": 1.8,
+      "distanceM": 1.0,
+      "drrDb": -6.64,
+      "alconsPct": 1.76,
+      "inPickupRange": true,
+      "insideCriticalDistance": false
+     },
+     {
+      "id": "c",
+      "label": "C",
+      "x": 0.6,
+      "y": 2.2,
+      "distanceM": 1.5,
+      "drrDb": -10.16,
+      "alconsPct": 4.5,
+      "inPickupRange": true,
+      "insideCriticalDistance": false
+     },
+     {
+      "id": "d",
+      "label": "D",
+      "x": 2.2,
+      "y": 3.4,
+      "distanceM": 2.5,
+      "drrDb": -14.6,
+      "alconsPct": 4.5,
+      "inPickupRange": true,
+      "insideCriticalDistance": false
+     }
+    ],
+    "seatsInsidePickupRange": 4,
+    "seatsInsideCriticalDistance": 0
+   },
+   {
+    "id": "meeting-untreated",
+    "name": "Meeting room, 6 x 4 x 2.7 m, untreated",
+    "lengthM": 6.0,
+    "widthM": 4.0,
+    "heightM": 2.7,
+    "t60S": 0.7,
+    "volumeM3": 64.8,
+    "surfaceM2": 102.0,
+    "absorptionM2": 14.9,
+    "meanAlpha": 0.146,
+    "roomConstantM2": 17.45,
+    "criticalDistanceM": 0.5893,
+    "criticalDistanceSabineM": 0.5484,
+    "drrAtPickupRangeDb": -12.55,
+    "alconsAtPickupRangePct": 6.3,
+    "residualEchoDb": -10.97,
+    "residualEchoLongDb": -21.94,
+    "suppressionHoldMs": 222.0,
+    "suppressionHoldLongMs": 94.0,
+    "table": [
+     1.4,
+     1.5,
+     3.2,
+     1.0
+    ],
+    "puckX": 1.8,
+    "puckY": 2.2,
+    "seats": [
+     {
+      "id": "a",
+      "label": "A",
+      "x": 1.8,
+      "y": 2.8,
+      "distanceM": 0.6,
+      "drrDb": -0.16,
+      "alconsPct": 0.54,
+      "inPickupRange": true,
+      "insideCriticalDistance": false
+     },
+     {
+      "id": "b",
+      "label": "B",
+      "x": 2.4,
+      "y": 1.4,
+      "distanceM": 1.0,
+      "drrDb": -4.59,
+      "alconsPct": 1.51,
+      "inPickupRange": true,
+      "insideCriticalDistance": false
+     },
+     {
+      "id": "c",
+      "label": "C",
+      "x": 3.0,
+      "y": 1.3,
+      "distanceM": 1.5,
+      "drrDb": -8.12,
+      "alconsPct": 3.4,
+      "inPickupRange": true,
+      "insideCriticalDistance": false
+     },
+     {
+      "id": "d",
+      "label": "D",
+      "x": 4.2,
+      "y": 2.9,
+      "distanceM": 2.5,
+      "drrDb": -12.55,
+      "alconsPct": 6.3,
+      "inPickupRange": true,
+      "insideCriticalDistance": false
+     }
+    ],
+    "seatsInsidePickupRange": 4,
+    "seatsInsideCriticalDistance": 0
+   },
+   {
+    "id": "meeting-treated",
+    "name": "Meeting room, 6 x 4 x 2.7 m, treated ceiling",
+    "lengthM": 6.0,
+    "widthM": 4.0,
+    "heightM": 2.7,
+    "t60S": 0.4,
+    "volumeM3": 64.8,
+    "surfaceM2": 102.0,
+    "absorptionM2": 26.08,
+    "meanAlpha": 0.256,
+    "roomConstantM2": 35.04,
+    "criticalDistanceM": 0.835,
+    "criticalDistanceSabineM": 0.7255,
+    "drrAtPickupRangeDb": -9.53,
+    "alconsAtPickupRangePct": 3.6,
+    "residualEchoDb": -19.2,
+    "residualEchoLongDb": -38.4,
+    "suppressionHoldMs": 72.0,
+    "suppressionHoldLongMs": 0.0,
+    "table": [
+     1.4,
+     1.5,
+     3.2,
+     1.0
+    ],
+    "puckX": 1.8,
+    "puckY": 2.2,
+    "seats": [
+     {
+      "id": "a",
+      "label": "A",
+      "x": 1.8,
+      "y": 2.8,
+      "distanceM": 0.6,
+      "drrDb": 2.87,
+      "alconsPct": 0.18,
+      "inPickupRange": true,
+      "insideCriticalDistance": true
+     },
+     {
+      "id": "b",
+      "label": "B",
+      "x": 2.4,
+      "y": 1.4,
+      "distanceM": 1.0,
+      "drrDb": -1.57,
+      "alconsPct": 0.49,
+      "inPickupRange": true,
+      "insideCriticalDistance": false
+     },
+     {
+      "id": "c",
+      "label": "C",
+      "x": 3.0,
+      "y": 1.3,
+      "distanceM": 1.5,
+      "drrDb": -5.09,
+      "alconsPct": 1.11,
+      "inPickupRange": true,
+      "insideCriticalDistance": false
+     },
+     {
+      "id": "d",
+      "label": "D",
+      "x": 4.2,
+      "y": 2.9,
+      "distanceM": 2.5,
+      "drrDb": -9.53,
+      "alconsPct": 3.6,
+      "inPickupRange": true,
+      "insideCriticalDistance": false
+     }
+    ],
+    "seatsInsidePickupRange": 4,
+    "seatsInsideCriticalDistance": 1
+   }
+  ],
+  "defaultRoom": "meeting-untreated",
+  "pickupRangeM": 2.5,
+  "pickupRangeIn": 98.4,
+  "aecTailMs": 128.0,
+  "aecTailLongMs": 256.0,
+  "suppressionTargetDb": 30.0,
+  "estimates": [
+   {
+    "id": "huddle-room",
+    "label": "Huddle room",
+    "value": "3 x 3.5 x 2.7 m, T60 0.5 s",
+    "note": "a small room with a carpet and a glass wall"
+   },
+   {
+    "id": "meeting-untreated",
+    "label": "Meeting room, untreated",
+    "value": "6 x 4 x 2.7 m, T60 0.7 s",
+    "note": "hard ceiling, plasterboard, a glass wall"
+   },
+   {
+    "id": "meeting-treated",
+    "label": "Meeting room, treated ceiling",
+    "value": "6 x 4 x 2.7 m, T60 0.4 s",
+    "note": "the same room with an absorbent ceiling"
+   },
+   {
+    "id": "speech-power",
+    "label": "Speech sound power",
+    "value": "71 dB",
+    "note": "a normal voice, about 60 dB at 1 m; cancels out of every ratio"
+   },
+   {
+    "id": "directivity",
+    "label": "Talker directivity",
+    "value": "Q = 1",
+    "note": "the talker radiates equally in all directions"
+   },
+   {
+    "id": "aec-tail",
+    "label": "Echo canceller filter length",
+    "value": "128 ms, and 256 ms as a second case",
+    "note": "Dell publishes none"
+   },
+   {
+    "id": "echo-decay",
+    "label": "Shape of the room's echo",
+    "value": "exponential, 60 dB per T60",
+    "note": "the diffuse-field assumption"
+   },
+   {
+    "id": "suppression-target",
+    "label": "Echo level at which suppression lets go",
+    "value": "30 dB down",
+    "note": "the twin's threshold"
+   },
+   {
+    "id": "interruptions",
+    "label": "Times the two ends talk over each other",
+    "value": "6",
+    "note": "in the double-talk step"
+   },
+   {
+    "id": "seats",
+    "label": "Where the talkers sit",
+    "value": "0.6, 1.0, 1.5 and 2.5 m from the puck",
+    "note": "the twin's drawing of a table"
+   }
+  ],
+  "title": "What 2.5 m means in three rooms",
+  "intro": "Each room is drawn in plan to scale with the puck on the table and four seats 0.6, 1.0, 1.5 and 2.5 m from it. The dashed ring is Dell's 2.5 m pickup range; the solid ring is the room's critical distance, where direct and reverberant sound are equal. The strip below is the room's echo decay, 60 dB per T60, with the assumed 128 ms and 256 ms canceller filters marked. Every room, ring radius and decibel is the twin's estimate; only the 2.5 m is Dell's.",
+  "note": "Sabine's and Peutz's formulas assume a diffuse sound field. A small furnished room is not one, so read these as a mental model, good to a decibel or two. Dell's AI noise cancelling may also reduce reverberation, which the page read does not say; if it does, the ratio is what the processing has to undo."
+ },
+ "trace": [
+  {
+   "phase": "charged",
+   "puckX": 1.8,
+   "puckY": 2.2,
+   "seats": [],
+   "criticalDistanceM": 0.589,
+   "seatsInsidePickupRange": 0,
+   "seatsInsideCriticalDistance": 0,
+   "residualEchoDb": -10.97,
+   "residualEchoLongDb": -21.94
+  },
+  {
+   "phase": "paired",
+   "puckX": 1.8,
+   "puckY": 2.2,
+   "seats": [],
+   "criticalDistanceM": 0.589,
+   "seatsInsidePickupRange": 0,
+   "seatsInsideCriticalDistance": 0,
+   "residualEchoDb": -10.97,
+   "residualEchoLongDb": -21.94
+  },
+  {
+   "phase": "seated",
+   "puckX": 1.8,
+   "puckY": 2.2,
+   "seats": [
+    {
+     "id": "a",
+     "label": "A",
+     "x": 1.8,
+     "y": 2.8,
+     "distanceM": 0.6,
+     "drrDb": -0.16,
+     "alconsPct": 0.54,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "b",
+     "label": "B",
+     "x": 2.4,
+     "y": 1.4,
+     "distanceM": 1.0,
+     "drrDb": -4.59,
+     "alconsPct": 1.51,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "c",
+     "label": "C",
+     "x": 3.0,
+     "y": 1.3,
+     "distanceM": 1.5,
+     "drrDb": -8.12,
+     "alconsPct": 3.4,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "d",
+     "label": "D",
+     "x": 4.2,
+     "y": 2.9,
+     "distanceM": 2.5,
+     "drrDb": -12.55,
+     "alconsPct": 6.3,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    }
+   ],
+   "criticalDistanceM": 0.589,
+   "seatsInsidePickupRange": 4,
+   "seatsInsideCriticalDistance": 0,
+   "residualEchoDb": -10.97,
+   "residualEchoLongDb": -21.94
+  },
+  {
+   "phase": "far-end",
+   "puckX": 1.8,
+   "puckY": 2.2,
+   "seats": [
+    {
+     "id": "a",
+     "label": "A",
+     "x": 1.8,
+     "y": 2.8,
+     "distanceM": 0.6,
+     "drrDb": -0.16,
+     "alconsPct": 0.54,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "b",
+     "label": "B",
+     "x": 2.4,
+     "y": 1.4,
+     "distanceM": 1.0,
+     "drrDb": -4.59,
+     "alconsPct": 1.51,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "c",
+     "label": "C",
+     "x": 3.0,
+     "y": 1.3,
+     "distanceM": 1.5,
+     "drrDb": -8.12,
+     "alconsPct": 3.4,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "d",
+     "label": "D",
+     "x": 4.2,
+     "y": 2.9,
+     "distanceM": 2.5,
+     "drrDb": -12.55,
+     "alconsPct": 6.3,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    }
+   ],
+   "criticalDistanceM": 0.589,
+   "seatsInsidePickupRange": 4,
+   "seatsInsideCriticalDistance": 0,
+   "residualEchoDb": -10.97,
+   "residualEchoLongDb": -21.94
+  },
+  {
+   "phase": "double-talk",
+   "puckX": 1.8,
+   "puckY": 2.2,
+   "seats": [
+    {
+     "id": "a",
+     "label": "A",
+     "x": 1.8,
+     "y": 2.8,
+     "distanceM": 0.6,
+     "drrDb": -0.16,
+     "alconsPct": 0.54,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "b",
+     "label": "B",
+     "x": 2.4,
+     "y": 1.4,
+     "distanceM": 1.0,
+     "drrDb": -4.59,
+     "alconsPct": 1.51,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "c",
+     "label": "C",
+     "x": 3.0,
+     "y": 1.3,
+     "distanceM": 1.5,
+     "drrDb": -8.12,
+     "alconsPct": 3.4,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "d",
+     "label": "D",
+     "x": 4.2,
+     "y": 2.9,
+     "distanceM": 2.5,
+     "drrDb": -12.55,
+     "alconsPct": 6.3,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    }
+   ],
+   "criticalDistanceM": 0.589,
+   "seatsInsidePickupRange": 4,
+   "seatsInsideCriticalDistance": 0,
+   "residualEchoDb": -10.97,
+   "residualEchoLongDb": -21.94
+  },
+  {
+   "phase": "moved",
+   "puckX": 3.0,
+   "puckY": 2.0,
+   "seats": [
+    {
+     "id": "a",
+     "label": "A",
+     "x": 1.8,
+     "y": 2.8,
+     "distanceM": 1.442,
+     "drrDb": -7.77,
+     "alconsPct": 3.15,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "b",
+     "label": "B",
+     "x": 2.4,
+     "y": 1.4,
+     "distanceM": 0.849,
+     "drrDb": -3.17,
+     "alconsPct": 1.09,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "c",
+     "label": "C",
+     "x": 3.0,
+     "y": 1.3,
+     "distanceM": 0.7,
+     "drrDb": -1.5,
+     "alconsPct": 0.74,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "d",
+     "label": "D",
+     "x": 4.2,
+     "y": 2.9,
+     "distanceM": 1.5,
+     "drrDb": -8.12,
+     "alconsPct": 3.4,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    }
+   ],
+   "criticalDistanceM": 0.589,
+   "seatsInsidePickupRange": 4,
+   "seatsInsideCriticalDistance": 0,
+   "residualEchoDb": -10.97,
+   "residualEchoLongDb": -21.94
+  },
+  {
+   "phase": "day-end",
+   "puckX": 3.0,
+   "puckY": 2.0,
+   "seats": [
+    {
+     "id": "a",
+     "label": "A",
+     "x": 1.8,
+     "y": 2.8,
+     "distanceM": 1.442,
+     "drrDb": -7.77,
+     "alconsPct": 3.15,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "b",
+     "label": "B",
+     "x": 2.4,
+     "y": 1.4,
+     "distanceM": 0.849,
+     "drrDb": -3.17,
+     "alconsPct": 1.09,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "c",
+     "label": "C",
+     "x": 3.0,
+     "y": 1.3,
+     "distanceM": 0.7,
+     "drrDb": -1.5,
+     "alconsPct": 0.74,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    },
+    {
+     "id": "d",
+     "label": "D",
+     "x": 4.2,
+     "y": 2.9,
+     "distanceM": 1.5,
+     "drrDb": -8.12,
+     "alconsPct": 3.4,
+     "inPickupRange": true,
+     "insideCriticalDistance": false
+    }
+   ],
+   "criticalDistanceM": 0.589,
+   "seatsInsidePickupRange": 4,
+   "seatsInsideCriticalDistance": 0,
+   "residualEchoDb": -10.97,
+   "residualEchoLongDb": -21.94
+  }
+ ]
+}

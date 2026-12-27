@@ -72,6 +72,11 @@ Key points beyond the R760Thermal pattern:
   convention). The engine tracks `members` / `missing` / `replaces`, so one
   failure can never be rebuilt twice: a fresh drive nobody is waiting for
   becomes a spare. `ArrayView` draws the lines and the caption under the map.
+- **Write cache (TI-141).** `engine.write_cache_step` is the pure dirty-level
+  rule. `SimState.read_latency_ms` / `write_latency_ms` / `write_cache_mode` /
+  `cache_dirty_pct`; `latency_ms` is the mix by read share. Write-back needs
+  two live controllers. It never changes served or backend I/O. Lab latency
+  lines grade peak read latency. Ack time, cache size and rounds are estimates.
 - **Durability (DCI-008).** `twinkit/durability.py` (lifted from
   `app/durability.py` on 2026-12-10, shared with DellPowerScale) is a pure Markov-chain
   solver (subtraction-free state elimination); `engine.durability_of(cfg)`
@@ -93,3 +98,13 @@ Key points beyond the R760Thermal pattern:
   `fail-controller` / `restore-controller`. With `read_cache_tb = 0` every
   cache field is zero and every old trace is unchanged
   (`tests/test_trace_pins.py`). Lab four, `smallest-read-cache`.
+- **Drive model (DCI-278).** `app/hddmodel.py` (pure) serves `GET /api/drive-model`
+  from `twinkit/hdd.py`: seek curve, zoning, SPTF queueing, fork-join chunk reads
+  on RAID 6. The simulated tables are pinned in the module (`recompute_*` rebuild
+  them); `tools/hdd_stripe_tables.py` is the independent check. No constant moved.
+  Read `spec_hdd_positioning.md` first.
+- **Queue depth (DCI-278, 2026-12-26).** `ArrayConfig.queue_depth` (None by default,
+  dropped from the wire when None by a model serializer) makes a 7.2k array read
+  `app/queuedepth.py`: ceiling `IOPS(q)` from the pinned 4 KiB series and a
+  birth-death time at the drive. Unset is the old path, byte for byte; the copy of the
+  series is pinned to `hddmodel.PINNED_IOPS` in `tests/test_queue_depth.py`.

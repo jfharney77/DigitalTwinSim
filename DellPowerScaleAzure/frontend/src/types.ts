@@ -94,6 +94,51 @@ export interface ExtendState {
   dellHardwareInAzure: number;
 }
 
+// TI-135: GET /api/extend?scenario=<id>. The phases and fields below exist
+// only on the failover traces.
+export type FailoverPhase =
+  | "fail"
+  | "allow_writes"
+  | "azure_work"
+  | "return"
+  | "reverse_sync"
+  | "quiesce"
+  | "home";
+
+export interface FailoverState extends Omit<ExtendState, "phase"> {
+  phase: FailoverPhase;
+  sourceWritable: boolean;
+  writableSides: number;
+  returnedTb: number;
+  egressUsd: number;
+  downRegions: string[];
+}
+
+export interface FailoverResponse {
+  scenario: string;
+  days: number;
+  egressUsdPerGb: number;
+  intro: string;
+  trace: FailoverState[];
+  arithmetic: Arithmetic | null;
+  viz?: Viz | null;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  blurb: string;
+}
+
+export interface FailbackRow {
+  scenario: string;
+  title: string;
+  toReadWrite: string;
+  returnMinutes: number;
+  returnedTb: number;
+  egressUsd: number;
+}
+
 export interface Arithmetic {
   datasetTb: number;
   dailyChangePercent: number;
@@ -151,4 +196,37 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+  failback: FailbackRow[];
+  failbackNote: string;
+}
+
+// DCI-189: GET /api/schedule.
+export interface ScheduleRow {
+  intervalMinutes: number;
+  label: string;
+  jobMinutes: number;
+  worstLossMinutes: number;
+}
+
+export interface ScheduleBurst {
+  intervalMinutes: number;
+  burstTb: number;
+  jobMinutes: number;
+  overruns: boolean;
+  startsMissed: number;
+  drainMinutes: number;
+  worstLossMinutes: number;
+}
+
+export interface ScheduleResponse {
+  fixedMinutes: number;
+  businessHours: number;
+  peakUtilisation: number;
+  minIntervalMinutes: number;
+  rows: ScheduleRow[];
+  chips: ScheduleRow[];
+  bursts: ScheduleBurst[];
+  note: string;
+  source: string;
+  sourceUrl: string;
 }

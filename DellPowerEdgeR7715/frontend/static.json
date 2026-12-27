@@ -1,0 +1,276 @@
+{
+ "postBodies": {
+  "/api/cost": [
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 0
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 10
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 20
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 100
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 300
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 1000
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 2000
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 5000
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 15000
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": true,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 0
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": true,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 10
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": true,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 20
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": true,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 100
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": true,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 300
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": true,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 1000
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": true,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 2000
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": true,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 5000
+   },
+   {
+    "model": "amd-clocks",
+    "hardware": "dell-listed",
+    "years": 4,
+    "liquidOverLimit": true,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 15000
+   },
+   {
+    "model": "cube-root",
+    "hardware": "flat",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 0
+   },
+   {
+    "model": "cube-root",
+    "hardware": "flat",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 60
+   },
+   {
+    "model": "cube-root",
+    "hardware": "flat",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 100
+   },
+   {
+    "model": "cube-root",
+    "hardware": "flat",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 130
+   },
+   {
+    "model": "cube-root",
+    "hardware": "flat",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 190
+   },
+   {
+    "model": "cube-root",
+    "hardware": "flat",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 550
+   },
+   {
+    "model": "cube-root",
+    "hardware": "flat",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 1000
+   },
+   {
+    "model": "cube-root",
+    "hardware": "flat",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 2000
+   },
+   {
+    "model": "cube-root",
+    "hardware": "flat",
+    "years": 4,
+    "liquidOverLimit": false,
+    "energyUsdPerKwh": 0.0,
+    "flatHardwareUsd": 20000.0,
+    "uncoreW": 60.0,
+    "licencePerCoreYear": 5000
+   }
+  ]
+ }
+}

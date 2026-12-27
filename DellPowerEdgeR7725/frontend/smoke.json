@@ -53,7 +53,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell PowerEdge R7725 · 2U two-socket server",
+        "Dell PowerEdge R7725 \u00b7 2U two-socket server",
         "Sources"
       ]
     },
@@ -106,6 +106,46 @@
       "play": {
         "click": "button:text-is('Previous')",
         "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=drives-heat-the-processors-35c&phase=steady",
+      "name": "drive-heat",
+      "svg": true,
+      "visible": [
+        ".thermal-panel"
+      ],
+      "text": [
+        "40 drives in front of the processors",
+        "Drives set the fans",
+        "Constants behind these figures"
+      ],
+      "play": {
+        "click": "button:text-is('Hold the fans, let the drives slow')",
+        "watch": ".thermal-figures",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#limit=bandwidth&phase=spill",
+      "name": "bandwidth",
+      "svg": true,
+      "visible": [
+        ".bandwidth-panel",
+        ".bw-line",
+        ".bw-current"
+      ],
+      "text": [
+        "What is the program limited by?",
+        "After the spill: 768",
+        "Both memories full: 1,357",
+        "After tiering: 1,260",
+        "weighted interleave"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
         "times": 1
       }
     }

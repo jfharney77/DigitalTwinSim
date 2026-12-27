@@ -213,3 +213,102 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class FactoryStage(CamelModel):
+    """One stage of an order's life, from the trace's own clock (DCI-215)."""
+
+    id: str
+    label: str
+    hours: float
+
+
+class FactoryRow(CamelModel):
+    rate_per_week: float
+    test_busy_percent: float
+    integration_busy_percent: float
+    station_wait_hours: float | None  # the test alone, random arrivals
+    integration_wait_hours: float | None
+    test_wait_hours: float | None
+    lead_time_hours: float | None  # None: the queue grows without limit
+    method: str  # "exact", "approximate", "simulated" or "unstable"
+
+
+class Factory(CamelModel):
+    rate_per_week: float
+    test_bays: int
+    retest_percent: float
+    arrivals: str
+    stages: list[FactoryStage]
+    mean_test_hours: float
+    integration_bays_needed: int
+    test_bays_needed: int
+    max_racks_per_week: float
+    selected: FactoryRow
+    table: list[FactoryRow]
+    line_note: str
+    station_note: str
+    labels_note: str
+
+
+class FactoryRequest(CamelModel):
+    rate_per_week: float = Field(default=2, ge=0.1, le=4)
+    test_bays: int = Field(default=1, ge=1, le=4)
+    retest_pct: float = Field(default=10, ge=0, le=50)
+    arrivals: Literal["random", "scheduled"] = "random"
+    level: int = Field(default=3, ge=1, le=5)
+
+
+# --- failure scenario: a link that did not survive transit (TI-081) ----------
+# Separate models, so the default ``/api/delivery`` answer is unchanged.
+
+ScenarioPhase = Literal[
+    "order", "integrate", "burnin", "ship", "position", "power", "coolant",
+    "uplinks",
+    "verify-fails",  # one rack's recheck fails; that rack is held
+    "two-online",    # the other two racks go live on the nominal clock
+    "reseat",        # in-rack work on site
+    "reverify",      # the held rack is rechecked
+    "online",
+]
+
+
+class ScenarioState(DeliveryState):
+    phase: ScenarioPhase
+    # Racks held back from production.
+    held_racks: list[RackId] = Field(default_factory=list)
+    # Connections currently failing the comparison with the factory record.
+    failed_connections: list[str] = Field(default_factory=list)
+    # Connections unmade and made again at the customer's site so far.
+    remade_connections: list[str] = Field(default_factory=list)
+
+
+class ScenarioClock(CamelModel):
+    """Site hours for the held rack, from delivery to live, one way of
+    finding the fault."""
+
+    id: str
+    label: str
+    what_if: bool
+    links_tested: int = Field(ge=0)
+    search_hours: float = Field(ge=0)
+    site_hours: float = Field(ge=0)
+    hours_over_claim: float
+
+
+class ScenarioResponse(CamelModel):
+    scenario: str
+    trace: list[ScenarioState]
+    viz: Viz | None = None
+    intro_title: str = ""
+    intro: str = ""
+    failed_link_label: str = ""
+    claim_hours: float = 0
+    clocks: list[ScenarioClock] = Field(default_factory=list)
+    clock_note: str = ""
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str

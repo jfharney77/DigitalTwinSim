@@ -2,7 +2,7 @@
 """Write one page per module under Learn/modules/.
 
 Each page is a thin shell: a title, a mount point naming its module, and the
-three scripts. learn.js renders the module from course.js, so the questions
+scripts (course.js, prereqs.js, learn.js, setup.js). learn.js renders the module from course.js, so the questions
 and links live in one place and the pages cannot drift from it. The shells
 are generated so a new module in course.js gets its page by running this.
 
@@ -35,6 +35,7 @@ TEMPLATE = """<!DOCTYPE html>
   <noscript>This page is drawn from Learn/course.js and needs JavaScript.</noscript>
 </main>
 <script src="../course.js"></script>
+<script src="../prereqs.js"></script>
 <script src="../learn.js"></script>
 <script src="../../CustomerSetup/shared/setup.js"></script>
 </body>

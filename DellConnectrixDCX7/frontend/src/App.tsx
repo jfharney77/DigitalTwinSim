@@ -1,12 +1,15 @@
 import { FlowLayer, FlowLegend, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchFabric, fetchTour } from "./api";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { fetchAnatomy, fetchFabric, fetchRungs, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { FabricView } from "./components/FabricView";
 import { SlowDrainPanel } from "./components/SlowDrainPanel";
+import { ZoningPanel } from "./components/ZoningPanel";
+import { RscnPanel } from "./components/RscnPanel";
+import type { Flap } from "./components/ZoningPanel";
 import { FabricControls } from "./components/FabricControls";
 import { FabricCounters } from "./components/FabricCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -14,7 +17,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { FabricAnatomy, FabricState, Zone } from "./types";
+import type { FabricAnatomy, FabricState, RungsResponse, Zone } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -85,6 +88,10 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
+  // The port the zoning planner flaps, ringed on the fabric page's map.
+  const [flap, setFlap] = useState<Flap | null>(null);
+  // DCI-321: each device's login rung, address and directory, by phase.
+  const [rungs, setRungs] = useState<RungsResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
@@ -138,7 +145,18 @@ export function App() {
       .catch((e) => setTourError(String(e)));
   }, [level, tourWanted]);
 
+  // The ladder is an extra layer: without it the map still draws.
+  useEffect(() => {
+    fetchRungs()
+      .then(setRungs)
+      .catch(() => setRungs(null));
+  }, [level]);
+
   const state = trace[cursor] ?? null;
+  const deviceRungs = useMemo(
+    () => rungs?.phases.find((p) => p.phase === state?.phase)?.devices,
+    [rungs, state?.phase],
+  );
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -290,6 +308,7 @@ export function App() {
                   zones={zones}
                   blockedPath={state?.blockedPath}
                   stalled={new Set(state?.stalledRegions ?? [])}
+                  rungs={deviceRungs}
                 />
               )}
               aside={
@@ -340,6 +359,8 @@ export function App() {
                   zones={zones}
                   blockedPath={state?.blockedPath}
                   stalled={new Set(state?.stalledRegions ?? [])}
+                  flap={flap}
+                  rungs={deviceRungs}
                   overlay={
                     <FlowLayer
                       paths={anatomy.flowPaths}
@@ -359,6 +380,16 @@ export function App() {
                 </div>
               )}
               <SlowDrainPanel state={state} />
+              {rungs && state && state.devicesLoggedIn > 0 && (
+                <p className="mini login-note">
+                  Beside each device: four rungs for address, registered, zoned
+                  and session, lit from the bottom. An array port opens no
+                  session of its own, so its top rung counts the hosts logged
+                  in to it. {rungs.addressNote}
+                </p>
+              )}
+              <ZoningPanel onFlap={setFlap} />
+              <RscnPanel />
               <TraceViz
                 viz={viz}
                 trace={trace}

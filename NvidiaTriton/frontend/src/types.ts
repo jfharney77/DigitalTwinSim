@@ -155,6 +155,8 @@ export interface BatchResponse {
   viz?: Viz | null;
   settings: ModelSettings;
   batches: BatchRecord[];
+  // The same arrivals with batching off (DCI-281).
+  singleBatches: BatchRecord[];
   comparison: ComparisonRow[];
   configText: string;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
@@ -384,4 +386,150 @@ export interface GenerateResponse {
   openLoop: GenerateRun[];
   kv: KvRun[];
   strips: SlotStrip[];
+}
+
+// GET /api/prefill (backend/app/prefill.py, DCI-303). Every figure is an
+// estimate from the roofline model.
+export interface PrefillRow {
+  promptTokens: number;
+  needTokensPerStep: number;
+  freeTokensPerStep: number;
+  memoryMs: number;
+  chunkedStepMs: number;
+  additiveStepMs: number;
+  computeBound: boolean;
+  chunkedRequestsPerS: number;
+  wholeStepMs: number;
+  splitStepMs: number;
+  splitPrefillMs: number;
+  prefillGpusPerDecodeGpu: number;
+  splitRequestsPerSPerGpu: number;
+  kvBytes: number;
+  kvLinkMs: number;
+  kvNvlinkMs: number;
+}
+
+export interface PrefillSensitivity {
+  mfu: number;
+  freeTokensAt512: number;
+  hiddenLimitTokens: number;
+  chunkedStepMsAt4096: number;
+  chunkedRequestsPerSAt4096: number;
+  splitRequestsPerSPerGpuAt4096: number;
+}
+
+export interface PrefillRun {
+  mode: string;
+  promptTokens: number;
+  load: number;
+  requests: number;
+  decodeGpus: number;
+  prefillGpus: number;
+  chunkTokens: number;
+  chunkBudget: number | null;
+  meanLiveSequences: number;
+  requestsPerSPerGpu: number;
+  closedRequestsPerSPerGpu: number;
+  tpotMs: number;
+  p99GapMs: number;
+  closedTpotMs: number | null;
+  meanTtftMs: number | null;
+  p99TtftMs: number | null;
+  closedMeanTtftMs: number | null;
+  requestsUnfinished: number;
+}
+
+export interface PrefillResponse {
+  note: string;
+  finding: string;
+  config: {
+    params: number;
+    flopPerParam: number;
+    listedFlops: number;
+    denseFlops: number;
+    mfu: number;
+    layers: number;
+    dModel: number;
+    batch: number;
+    meanReply: number;
+    kvBytesPerToken: number;
+    hbmBytesPerS: number;
+    kvLinkBytesPerS: number;
+    nvlinkBytesPerS: number;
+    hiddenLimitTokens: number;
+    hiddenLimitFrozenTokens: number;
+    simRequests: number;
+    simLoad: number;
+  };
+  rows: PrefillRow[];
+  sensitivity: PrefillSensitivity[];
+  runs: PrefillRun[];
+  resume: {
+    batchSchedulerPolicy: string;
+    pauses: number;
+    recomputedTokens: number;
+    meanContextTokens: number;
+    resumeMs: number;
+    totalS: number;
+    shareOfRun: number;
+  };
+}
+
+// Inputs of different shapes (backend/app/shapes.py).
+export interface ShapeRow {
+  id: string;
+  name: string;
+  description: string;
+  paddedLength: number | null;
+  paddingFactor: number;
+  requestsServed: number;
+  requestsDropped: number;
+  executions: number;
+  meanBatch: number;
+  gpuUs: number;
+  p99Us: number;
+  batches: { lengths: number[]; reason: string }[];
+}
+
+export interface ShapesResponse {
+  title: string;
+  intro: string;
+  rule: string;
+  remedies: { name: string; text: string }[];
+  costNote: string;
+  shapeLengths: number[];
+  rows: ShapeRow[];
+}
+
+// The prefill lab and the utilisation control (DCI-303,
+// backend/app/prefill_lab.py). Estimates from the roofline.
+export type PrefillMode = "whole" | "chunked" | "split";
+
+export interface PrefillAttempt {
+  mode: PrefillMode;
+  promptTokens: number;
+  batch: number;
+  chunkTokens: number | null;
+  decodeGpus: number;
+  prefillGpus: number;
+  mfu: number;
+}
+
+export interface PrefillOutcome {
+  attempt: PrefillAttempt;
+  gpus: number;
+  memoryMs: number;
+  needTokensPerStep: number;
+  freeTokensPerStep: number;
+  budgetTokensPerStep: number;
+  promptTokensPerStep: number;
+  hiddenLimitTokens: number;
+  computeBound: boolean;
+  meanGapMs: number;
+  slowestGapMs: number;
+  requestsPerS: number;
+  requestsPerSPerGpu: number;
+  prefillMs: number;
+  loneFirstTokenMs: number;
+  limitedBy: string;
 }

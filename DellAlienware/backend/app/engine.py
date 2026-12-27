@@ -27,7 +27,13 @@ from .leveling import L
 from .models import (
     AdapterOption,
     ChargeStage,
+    Coverage,
+    CoverageRow,
+    CoverageSweepCell,
+    CoverageSweepPoint,
+    HybridRow,
     LaptopProfile,
+    ProfileCoverage,
     PowerState,
     Scenario,
     Summary,
@@ -70,6 +76,270 @@ CC_EXPRESS_W = 90.0
 CC_STANDARD_W = 60.0
 HOLD_BAND_PCT = 94.0  # above this, charging holds off (anti-cycling band)
 HYBRID_FLOOR_PCT = 20.0  # below this, hybrid disables and the system throttles
+# How long a session the served trace looks ahead for the floor (illustrative).
+SESSION_MIN = 120.0
+# Machines whose maker caps the two chips together, by profile id, in watts.
+# Dell's product page for the Alienware 16 Aurora (AC16250), read 2026-12-19:
+# "Up to 115W: Total Performance Power is the combined maximum of TGP and TDP".
+# A profile not listed here has no combined cap and behaves as it always did.
+COMBINED_CAP_W: dict[str, float] = {
+    "aurora-16": 115.0,
+    "aurora-16-60wh": 115.0,
+}
+
+# ---- the battery clock (DCI-404) ---------------------------------------------
+# Estimates, not Dell figures: Dell does not publish the power path's
+# efficiency. 95% of the charge watts reach the cells, and the cells give up
+# 1/0.95 W for each watt the pack delivers.
+ETA_CHARGE = 0.95  # estimate
+ETA_DISCHARGE = 0.95  # estimate
+# The per-step percent constants below (0.2, 0.02 and 0.03 % per watt, +2 %,
+# +3 %) are what ``simulate`` uses with the clock off. Each one implies a step
+# length on this pack; the clock's durations are derived from them there.
+CLOCK_REF_WH = 97.0  # the m18 R2 pack the durations are derived on
+PCT_PER_W_BULK = 0.2
+PCT_PER_W_TOPUP = 0.02
+PCT_PER_W_HYBRID = 0.03
+PRECHARGE_W = 8.0
+PRECHARGE_PCT = 2.0
+CV_FRAC = 0.35
+CV_PCT = 3.0
+
+
+def _charge_s(pct: float, watts: float) -> float:
+    """Seconds for ``watts`` at the charger to add ``pct`` to the reference pack."""
+    return round(pct * CLOCK_REF_WH / 100.0 / (ETA_CHARGE * watts) * 3600.0, 1)
+
+
+def _drain_s(pct: float, watts: float) -> float:
+    """Seconds for the reference pack to lose ``pct`` delivering ``watts``."""
+    return round(pct * CLOCK_REF_WH / 100.0 * ETA_DISCHARGE / watts * 3600.0, 1)
+
+
+# Seconds each step stands for when the clock is on, by stage id, plus the two
+# running-state lengths. The charge and running lengths are the ones that make
+# the energy rule give the same percent as the per-step constant on the 97 Wh
+# pack; the short ones before the charge are illustrative.
+CLOCK_DT_S: dict[str, float] = {
+    "s0-unplugged": 0.0,
+    "s1-ac-convert": 1.0,
+    "s2-plug-detect": 1.0,
+    "s3-psid-handshake": 2.0,
+    "s4-power-budget": 1.0,
+    "s5-power-path": 1.0,
+    "s6-charge-disabled": 1.0,
+    "s7-full-hold": 1.0,
+    "s6-precharge": _charge_s(PRECHARGE_PCT, PRECHARGE_W),
+    "s6-charge-cc-1": _charge_s(PCT_PER_W_BULK, 1.0),
+    "s6-charge-cc-2": _charge_s(PCT_PER_W_BULK, 1.0),
+    "s6-charge-cv": _charge_s(CV_PCT, CC_EXPRESS_W * CV_FRAC),
+    # A running step that charges (or moves nothing), and one on hybrid power.
+    "run": _charge_s(PCT_PER_W_TOPUP, 1.0),
+    "run-hybrid": _drain_s(PCT_PER_W_HYBRID, 1.0),
+}
+
+
+def clock_delta_pct(
+    wh: float, charge_w: float, battery_w: float, dt_s: float
+) -> float:
+    """The one energy rule: percent the pack moves in ``dt_s`` seconds.
+
+    ``charge_w`` is measured at the charger and ``battery_w`` at the pack's
+    terminals (it already includes the EC's standby draw when the pack is the
+    only source), so the cells gain eta_c * charge_w and lose battery_w / eta_d.
+    """
+    cell_w = ETA_CHARGE * charge_w - battery_w / ETA_DISCHARGE
+    return 100.0 * cell_w * dt_s / 3600.0 / wh
+
+
+def hybrid_clock(
+    profile: LaptopProfile, battery_w: float, pct: float, eta_d: float = 1.0
+) -> tuple[float | None, float | None]:
+    """(percent of the pack per hour, minutes from ``pct`` to the floor).
+
+    Both None when the pack is not supplying anything. Assumes a constant draw
+    and the pack's rated Wh: no voltage sag, no firmware trimming the GPU early.
+    ``eta_d`` is the discharge-path efficiency: 1.0 (no loss) unless the
+    battery clock is on, which passes its estimate.
+    """
+    if battery_w <= 0:
+        return None, None
+    per_hour = battery_w / eta_d / profile.battery.wh * 100.0
+    minutes = max(0.0, pct - HYBRID_FLOOR_PCT) / per_hour * 60.0
+    return round(per_hour, 1), round(minutes, 1)
+
+
+def whole(value: float) -> int:
+    """Half-up rounding, as the frontend's Math.round, so both say one number."""
+    return int(value + 0.5)
+
+
+def duration_text(minutes: float) -> str:
+    """A countdown as a reader would say it."""
+    if minutes < 1:
+        return "under a minute"
+    if minutes < 120:
+        n = round(minutes)
+        return f"about {n} minute{'' if n == 1 else 's'}"
+    return f"about {minutes / 60.0:.1f} hours"
+
+
+def full_demand(
+    profile: LaptopProfile, adapter: AdapterOption, scenario: Scenario
+) -> tuple[float, float]:
+    """(CPU W, GPU W) the scenario asks for once the workload is at full."""
+    cap_cpu = profile.cpu_max_w * THERMAL_CAP[scenario.thermal_mode]
+    cap_gpu = profile.gpu_tgp_w * THERMAL_CAP[scenario.thermal_mode]
+    if not adapter.recognized:
+        cap_cpu = min(cap_cpu, THROTTLED_CPU_W)
+        cap_gpu = min(cap_gpu, THROTTLED_GPU_W)
+    frac_cpu, frac_gpu = WORKLOAD_FRAC[scenario.workload]
+    cpu_w, gpu_w = max(CPU_IDLE_FLOOR_W, cap_cpu * frac_cpu), cap_gpu * frac_gpu
+    cap = COMBINED_CAP_W.get(profile.id)
+    if cap is not None and cpu_w + gpu_w > cap:
+        # Both chips give way in proportion, the same rule the EC applies at
+        # the hybrid floor. How Dell's firmware splits the cut is unpublished.
+        scale = cap / (cpu_w + gpu_w)
+        cpu_w, gpu_w = cpu_w * scale, gpu_w * scale
+    return cpu_w, gpu_w
+
+
+def coverage(
+    profile: LaptopProfile, adapter: AdapterOption, cpu_w: float, gpu_w: float
+) -> Coverage:
+    """Does this adapter cover this draw, and if not, for how long (DCI-342).
+
+    The same sum the trace's running states make: ``idle_w`` for the rest of
+    the machine plus the two chips, against the adapter's rating. A shortfall
+    comes from the pack, and ``hours_to_floor`` is how long a full pack lasts
+    down to ``HYBRID_FLOOR_PCT`` at that constant draw on its rated Wh, with no
+    discharge loss, as ``hybrid_clock`` counts it when the battery clock is off.
+    """
+    system = round(profile.idle_w + cpu_w + gpu_w, 1)
+    headroom = round(max(0.0, adapter.watts - system), 1)
+    shortfall = round(max(0.0, system - adapter.watts), 1)
+    hours = None
+    if shortfall > 0:
+        usable_wh = (100.0 - HYBRID_FLOOR_PCT) / 100.0 * profile.battery.wh
+        hours = round(usable_wh / shortfall, 1)
+    return Coverage(
+        cpu_w=round(cpu_w, 1),
+        gpu_w=round(gpu_w, 1),
+        system_w=system,
+        headroom_w=headroom,
+        shortfall_w=shortfall,
+        hours_to_floor=hours,
+    )
+
+
+# Graphics watts the coverage table is swept over (the spec's 50 to 100 W),
+# with the processor held at the profile's ``cpu_max_w``.
+COVERAGE_SWEEP_GPU_W: tuple[float, ...] = (50.0, 60.0, 65.0, 70.0, 85.0, 100.0)
+# The table is read at the mode that lets the chips reach their limits.
+COVERAGE_MODE = "fullSpeed"
+
+
+def coverage_table(profile: LaptopProfile) -> ProfileCoverage:
+    """Which adapter covers the machine: one row per recognized adapter.
+
+    Each row has the graphics watts the adapter covers beside the processor at
+    ``cpu_max_w``, the two workloads the trace can play at ``COVERAGE_MODE``
+    (through ``full_demand``, so the read-out and the trace agree), and what is
+    left to charge the pack under the game. ``sweep`` is the same sum over a
+    range of graphics watts, for a build whose graphics power is not published.
+    """
+    cap = COMBINED_CAP_W.get(profile.id)
+    cpu_base = profile.cpu_max_w
+    # The most graphics power the machine allows beside that processor draw.
+    gpu_ceiling = profile.gpu_tgp_w
+    if cap is not None:
+        gpu_ceiling = min(gpu_ceiling, max(0.0, cap - cpu_base))
+    rows: list[CoverageRow] = []
+    adapters = [a for a in profile.adapters if a.recognized]
+    for adapter in adapters:
+
+        def at(workload: str) -> Coverage:
+            scenario = Scenario(
+                profile_id=profile.id,
+                adapter_id=adapter.id,
+                start_battery_pct=100.0,
+                thermal_mode=COVERAGE_MODE,
+                workload=workload,
+            )
+            return coverage(profile, adapter, *full_demand(profile, adapter, scenario))
+
+        game = at("gaming")
+        spare = max(0.0, adapter.watts - profile.idle_w - cpu_base)
+        rows.append(
+            CoverageRow(
+                adapter_id=adapter.id,
+                adapter_name=adapter.name,
+                adapter_w=adapter.watts,
+                graphics_covered_w=round(min(spare, gpu_ceiling), 1),
+                graphics_room_w=round(spare, 1),
+                game=game,
+                full_load=at("fullLoad"),
+                charge_w_game=round(
+                    min(_cc_rate(profile, adapter), game.headroom_w), 1
+                ),
+            )
+        )
+    sweep = [
+        CoverageSweepPoint(
+            gpu_w=gpu_w,
+            within_limits=gpu_w <= profile.gpu_tgp_w
+            and (cap is None or cpu_base + gpu_w <= cap),
+            cells=[
+                CoverageSweepCell(
+                    adapter_id=a.id,
+                    shortfall_w=c.shortfall_w,
+                    hours_to_floor=c.hours_to_floor,
+                )
+                for a in adapters
+                for c in [coverage(profile, a, cpu_base, gpu_w)]
+            ],
+        )
+        for gpu_w in COVERAGE_SWEEP_GPU_W
+    ]
+    return ProfileCoverage(
+        profile_id=profile.id,
+        profile_name=profile.name,
+        family=profile.family,
+        gpu=profile.gpu,
+        rest_w=profile.idle_w,
+        cpu_base_w=cpu_base,
+        gpu_max_w=profile.gpu_tgp_w,
+        gpu_ceiling_w=round(gpu_ceiling, 1),
+        combined_cap_w=cap,
+        battery_wh=profile.battery.wh,
+        floor_pct=HYBRID_FLOOR_PCT,
+        thermal_mode=COVERAGE_MODE,
+        rows=rows,
+        sweep=sweep,
+    )
+
+
+def hybrid_table(profile: LaptopProfile, scenario: Scenario) -> list[HybridRow]:
+    """The clock for each of the machine's adapters, from the start level."""
+    rows = []
+    for adapter in profile.adapters:
+        cpu_w, gpu_w = full_demand(profile, adapter, scenario)
+        system = round(profile.idle_w + cpu_w + gpu_w, 1)
+        battery_w = round(max(0.0, system - adapter.watts), 1)
+        per_hour, minutes = hybrid_clock(
+            profile, battery_w, scenario.start_battery_pct
+        )
+        rows.append(
+            HybridRow(
+                adapter_id=adapter.id,
+                adapter_name=adapter.name,
+                recognized=adapter.recognized,
+                battery_w=battery_w,
+                drain_pct_per_hour=per_hour,
+                minutes_to_floor=minutes,
+            )
+        )
+    return rows
 
 
 def _cc_rate(profile: LaptopProfile, adapter: AdapterOption) -> float:
@@ -79,15 +349,53 @@ def _cc_rate(profile: LaptopProfile, adapter: AdapterOption) -> float:
 
 
 def simulate(
-    profile: LaptopProfile, adapter: AdapterOption, scenario: Scenario
+    profile: LaptopProfile,
+    adapter: AdapterOption,
+    scenario: Scenario,
+    session_min: float | None = None,
+    clock: bool = False,
+    endurance_min: tuple[float, ...] | None = None,
 ) -> list[PowerState]:
-    """The laptop's journey from unplugged to steady state, as pure data."""
+    """The laptop's journey from unplugged to steady state, as pure data.
+
+    With ``session_min``, a run still on hybrid power at steady state gains one
+    more state, the throttled one at the floor, if the pack would get there
+    within that many minutes. Without it the trace ends at steady state.
+
+    With ``clock``, every step stands for ``CLOCK_DT_S`` seconds and the
+    battery percent moves by ``clock_delta_pct`` alone; each state then carries
+    ``dt_s`` and ``elapsed_s``. Without it the percent moves by the per-step
+    constants and both fields are None, as they always were.
+
+    With ``endurance_min`` (which needs the clock), a run that goes hybrid at
+    peak load holds that load instead of ending: one state at each of those
+    minutes of hybrid power, one when the pack reaches the floor, and the
+    throttled state after it.
+    """
+    if endurance_min is not None and not clock:
+        raise ValueError("endurance_min needs clock=True")
     states: list[PowerState] = []
     pct = float(scenario.start_battery_pct)
     mode = scenario.thermal_mode
     budget = float(adapter.watts)
     recognized = adapter.recognized
     cc_w = _cc_rate(profile, adapter)
+    eta_d = ETA_DISCHARGE if clock else 1.0
+    elapsed_s = 0.0
+    # What the EC has granted (DCI-401): nothing until the handshake is over,
+    # then the rating, or only the capped draw for a brick it cannot identify.
+    grant_w = 0.0
+    ceiling_w = 0.0
+
+    def moved(
+        legacy: float, *, charge_w: float = 0.0, battery_w: float = 0.0, key: str
+    ) -> float:
+        """Percent this step adds: the per-step constant, or the energy rule."""
+        if not clock:
+            return legacy
+        return clock_delta_pct(
+            profile.battery.wh, charge_w, battery_w, CLOCK_DT_S[key]
+        )
 
     def emit(
         *,
@@ -106,13 +414,25 @@ def simulate(
         hybrid: bool = False,
         stalled: bool = False,
         cycle_cost: int = 1,
+        dt_key: str | None = None,
+        dt_s: float | None = None,
     ) -> None:
+        nonlocal elapsed_s
         # Round the independent terms first, then derive acW, so the energy
         # invariant holds exactly on the wire, not just before rounding.
         system_w = round(system_w, 1)
         charge_w = round(charge_w, 1)
         battery_w = round(battery_w, 1)
         ac_w = round(system_w + charge_w - battery_w, 1)
+        per_hour, minutes = (
+            hybrid_clock(profile, battery_w, round(pct, 1), eta_d)
+            if hybrid
+            else (None, None)
+        )
+        if clock:
+            if dt_s is None:
+                dt_s = CLOCK_DT_S[dt_key or stage_id]
+            elapsed_s += dt_s
         states.append(
             PowerState(
                 cycle=len(states),
@@ -133,6 +453,12 @@ def simulate(
                 hybrid=hybrid,
                 stalled=stalled,
                 cycle_cost=cycle_cost,
+                drain_pct_per_hour=per_hour,
+                minutes_to_floor=minutes,
+                dt_s=round(dt_s, 1) if clock else None,
+                elapsed_s=round(elapsed_s, 1) if clock else None,
+                budget_w=round(grant_w, 1),
+                charge_ceiling_w=round(ceiling_w, 1),
             )
         )
 
@@ -146,7 +472,10 @@ def simulate(
         headroom = max(0.0, min(cc_w, budget - system_w))
         if headroom <= 0.0:
             return 0.0, "idle"
-        pct = min(pct + headroom * 0.02, HOLD_BAND_PCT)
+        pct = min(
+            pct + moved(headroom * PCT_PER_W_TOPUP, charge_w=headroom, key="run"),
+            HOLD_BAND_PCT,
+        )
         return headroom, ("cc" if pct < 80.0 else "cv")
 
     # ---- off: S0 --------------------------------------------------------
@@ -192,6 +521,8 @@ def simulate(
     )
 
     # ---- detect: S1 + S2 ------------------------------------------------
+    # The pack still carries the EC for this step; only the clock counts it.
+    pct = max(pct + moved(0.0, battery_w=EC_STANDBY_W, key="s1-ac-convert"), 0.0)
     emit(
         phase="detect",
         stage_id="s1-ac-convert",
@@ -382,6 +713,12 @@ def simulate(
     )
 
     # ---- budget: S4 + S5 ------------------------------------------------
+    if recognized:
+        grant_w, ceiling_w = budget, cc_w
+    else:
+        # The EC won't budget power it can't verify: only the capped draw.
+        grant_w = profile.idle_w + THROTTLED_CPU_W + THROTTLED_GPU_W
+        ceiling_w = 0.0  # charging is disabled outright
     if recognized:
         budget_std = (
             f"The CRC checks out: the EC now knows it has a genuine "
@@ -577,7 +914,11 @@ def simulate(
         )
     else:
         if pct < 10.0:
-            pct = min(pct + 2.0, 100.0)
+            pct = min(
+                pct
+                + moved(PRECHARGE_PCT, charge_w=PRECHARGE_W, key="s6-precharge"),
+                100.0,
+            )
             emit(
                 phase="charge",
                 stage_id="s6-precharge",
@@ -619,12 +960,18 @@ def simulate(
                 ),
                 active=["charger", "battery"],
                 system_w=EC_STANDBY_W,
-                charge_w=8.0,
+                charge_w=PRECHARGE_W,
                 charge_stage="precharge",
                 cycle_cost=2,
             )
         for i in (1, 2):
-            pct = min(pct + cc_w * 0.2, HOLD_BAND_PCT)
+            pct = min(
+                pct
+                + moved(
+                    cc_w * PCT_PER_W_BULK, charge_w=cc_w, key=f"s6-charge-cc-{i}"
+                ),
+                HOLD_BAND_PCT,
+            )
             emit(
                 phase="charge",
                 stage_id=f"s6-charge-cc-{i}",
@@ -683,7 +1030,9 @@ def simulate(
                 stalled=True,
                 cycle_cost=4,
             )
-        pct = min(pct + 3.0, 99.0)
+        pct = min(
+            pct + moved(CV_PCT, charge_w=cc_w * CV_FRAC, key="s6-charge-cv"), 99.0
+        )
         emit(
             phase="charge",
             stage_id="s6-charge-cv",
@@ -722,7 +1071,7 @@ def simulate(
             ),
             active=["charger", "battery"],
             system_w=EC_STANDBY_W,
-            charge_w=cc_w * 0.35,
+            charge_w=cc_w * CV_FRAC,
             charge_stage="cv",
             cycle_cost=2,
         )
@@ -733,6 +1082,7 @@ def simulate(
     emit(
         phase="boot",
         stage_id="boot-rails",
+        dt_key="run",
         label="Power button — rails sequence, fans blip",
         description=L(
             novice=(
@@ -783,6 +1133,7 @@ def simulate(
     emit(
         phase="boot",
         stage_id="boot-post",
+        dt_key="run",
         label="POST",
         description=L(
             novice=(
@@ -834,6 +1185,7 @@ def simulate(
     emit(
         phase="boot",
         stage_id="boot-os",
+        dt_key="run",
         label="OS loads · AWCC restores profile",
         description=L(
             novice=(
@@ -880,14 +1232,7 @@ def simulate(
     )
 
     # ---- load + steady ---------------------------------------------------
-    cap_cpu = profile.cpu_max_w * THERMAL_CAP[mode]
-    cap_gpu = profile.gpu_tgp_w * THERMAL_CAP[mode]
-    if not recognized:
-        cap_cpu = min(cap_cpu, THROTTLED_CPU_W)
-        cap_gpu = min(cap_gpu, THROTTLED_GPU_W)
-    frac_cpu, frac_gpu = WORKLOAD_FRAC[scenario.workload]
-    cpu_full = max(CPU_IDLE_FLOOR_W, cap_cpu * frac_cpu)
-    gpu_full = cap_gpu * frac_gpu
+    cpu_full, gpu_full = full_demand(profile, adapter, scenario)
     rest_w = profile.idle_w  # display, RAM, SSD, WLAN, lighting
 
     def run_state(cpu_w: float, gpu_w: float) -> dict:
@@ -907,7 +1252,15 @@ def simulate(
             if pct > HYBRID_FLOOR_PCT:
                 battery_w = system - budget
                 hybrid = True
-                pct = max(pct - battery_w * 0.03, 0.0)
+                pct = max(
+                    pct
+                    + moved(
+                        -(battery_w * PCT_PER_W_HYBRID),
+                        battery_w=battery_w,
+                        key="run-hybrid",
+                    ),
+                    0.0,
+                )
                 charge_w, c_stage = 0.0, "idle"
             else:
                 scale = max(0.0, (budget - rest_w)) / (cpu_w + gpu_w)
@@ -932,6 +1285,7 @@ def simulate(
             charge_stage=c_stage,
             hybrid=hybrid,
             fan_pct=fan,
+            dt_key="run-hybrid" if hybrid else "run",
         )
 
     load_regions = ["cpu", "gpu", "vram", "heatpipes", "fan-left", "fan-right"]
@@ -1000,25 +1354,59 @@ def simulate(
     peak = run_state(cpu_full, gpu_full)
     if peak["hybrid"]:
         peak_stage, peak_label = "s9-hybrid", "Hybrid power — battery supplements"
+        per_hour, minutes = hybrid_clock(
+            profile, round(peak["battery_w"], 1), round(pct, 1), eta_d
+        )
+        left = (
+            "the pack is already at the 20% floor"
+            if minutes == 0
+            else f"at that rate the pack goes from {pct:.0f}% to the 20% floor "
+            f"in {duration_text(minutes)}"
+        )
+        load_note, load_note_novice = {
+            "fullLoad": (
+                " That is with CPU and GPU both at their limits, a synthetic "
+                "load; games sit lower.",
+                " This is a stress test that runs both chips flat out. "
+                "Ordinary games ask for less.",
+            ),
+            "gaming": (
+                " The twin's gaming load holds the GPU at its limit and the "
+                "CPU at part of its own.",
+                " The game here keeps the graphics chip flat out and the "
+                "processor partly busy.",
+            ),
+        }.get(scenario.workload, ("", ""))
         peak_desc = (
             f"Combined demand ({peak['system_w']:.0f} W) exceeds the "
             f"{budget:.0f} W adapter, so instead of throttling, the "
-            "battery discharges in parallel with the wall — by design. "
-            "Windows shows the battery slowly draining while plugged in, "
-            "up to ~5% per hour under sustained load. Below ~20% charge, "
-            "hybrid power disables and the system throttles to protect "
-            "the pack."
+            "battery discharges in parallel with the wall, by design. The "
+            f"pack is giving {peak['battery_w']:.0f} W, which on a "
+            f"{profile.battery.wh:g} Wh pack is about {whole(per_hour)}% an "
+            f"hour: {left}.{load_note} At 20% hybrid power disables and the "
+            "system throttles to protect the pack. Dell's support article on "
+            "hybrid power, written for older Alienware models, speaks of up "
+            "to 5% an hour; the rate here comes from this run's own watts."
         )
         peak_novice = (
-            f"Everything running flat out asks for {peak['system_w']:.0f} "
+            f"Everything running together asks for {peak['system_w']:.0f} "
             f"watts, more than the {budget:.0f} watts the adapter can give. "
             "Rather than slow the chips down, the laptop lets the battery "
             "supply the difference alongside the wall socket. Dell calls "
-            "this hybrid power, and it is intended behaviour. Windows shows "
-            "the battery slowly draining even though the laptop is plugged "
-            "in, by up to about 5% an hour under a long heavy load. Below "
-            "about 20% charge the laptop stops doing this and slows the "
-            "chips down instead, to protect the battery."
+            "this hybrid power, and it is intended behaviour. The battery "
+            f"is giving {peak['battery_w']:.0f} watts, which is about "
+            f"{whole(per_hour)}% of its charge every hour: "
+            + (
+                "it is already down at 20%."
+                if minutes == 0
+                else f"from {pct:.0f}% it would reach 20% in "
+                f"{duration_text(minutes)}."
+            )
+            + load_note_novice
+            + " At 20% the laptop stops doing this and slows the chips down "
+            "instead, to protect the battery. Dell's help article about "
+            "older Alienware laptops mentions up to 5% an hour; the figure "
+            "here is worked out from this laptop's own watts."
         )
         peak_active = load_regions + ["battery", "charger"]
     else:
@@ -1072,23 +1460,152 @@ def simulate(
         **peak,
     )
 
+    if endurance_min is not None and peak["hybrid"]:
+        # Count from the level the peak state shows, so the reader can redo the
+        # arithmetic from the screen.
+        pct = round(pct, 1)
+        start_pct = pct
+        pack_w = round(peak["battery_w"], 1)
+        wh_to_floor = (start_pct - HYBRID_FLOOR_PCT) / 100.0 * profile.battery.wh
+        floor_s = wh_to_floor * ETA_DISCHARGE / pack_w * 3600.0
+        ideal_min = wh_to_floor / pack_w * 60.0
+        held = {**peak, "dt_key": None}
+        cell_w = pack_w / ETA_DISCHARGE
+        at_s = 0.0
+        for mark in endurance_min:
+            if mark * 60.0 >= floor_s:
+                break
+            pct = start_pct + clock_delta_pct(
+                profile.battery.wh, 0.0, pack_w, mark * 60.0
+            )
+            left = duration_text((floor_s - mark * 60.0) / 60.0)
+            emit(
+                phase="steady",
+                stage_id=f"s10-hybrid-{mark:g}m",
+                label=f"Hybrid power, {mark:g} minutes in",
+                description=L(
+                    standard=(
+                        f"Full load held for {mark:g} minutes. The pack has "
+                        f"supplied {pack_w:g} W the whole time and is at "
+                        f"{pct:.1f}%. Each watt it delivers costs the cells "
+                        f"about {cell_w / pack_w:.2f} W, on an estimated "
+                        f"{ETA_DISCHARGE:.0%} discharge path, so the cells lose "
+                        f"{cell_w:.1f} W. {left[0].upper()}{left[1:]} of hybrid "
+                        "power is left before the 20% floor."
+                    ),
+                    novice=(
+                        f"The laptop has now run flat out for {mark:g} minutes. "
+                        f"The battery has been adding {pack_w:g} watts to what "
+                        f"the adapter gives the whole time, and it is down to "
+                        f"{pct:.1f}%. A little of the battery's energy is lost "
+                        "as heat on the way out. The twin assumes about 5%, "
+                        "which is an estimate and not a Dell figure. At this "
+                        f"rate the battery reaches 20% in {left}, and the "
+                        "laptop stops borrowing from it there."
+                    ),
+                ),
+                active=load_regions + ["battery", "charger"],
+                cycle_cost=2,
+                dt_s=mark * 60.0 - at_s,
+                **held,
+            )
+            at_s = mark * 60.0
+        pct = HYBRID_FLOOR_PCT
+        emit(
+            phase="steady",
+            stage_id="s10-hybrid-at-floor",
+            label=f"Pack reaches 20% after {floor_s / 60.0:.0f} minutes",
+            description=L(
+                standard=(
+                    f"The pack is at the 20% floor {floor_s / 60.0:.0f} minutes "
+                    f"after hybrid power began at {start_pct:g}%. That stretch "
+                    f"is {wh_to_floor:.1f} Wh of the pack's rated "
+                    f"{profile.battery.wh:g} Wh, delivered at {pack_w:g} W "
+                    f"through an estimated {ETA_DISCHARGE:.0%} discharge path. "
+                    f"With no loss it would have taken {ideal_min:.0f} "
+                    "minutes. A hot or aged pack holds less than its rating "
+                    "and gets here sooner."
+                ),
+                novice=(
+                    f"The battery is down to 20%, {floor_s / 60.0:.0f} minutes "
+                    f"after it started helping at {start_pct:g}%. In that time "
+                    f"it gave up {wh_to_floor:.1f} watt-hours of the "
+                    f"{profile.battery.wh:g} it is rated to hold. The time "
+                    "assumes about 5% is lost on the way out of the battery, "
+                    "which is an estimate. With nothing lost it would be "
+                    f"{ideal_min:.0f} minutes. A battery that is hot or a few "
+                    "years old holds less and gets here sooner."
+                ),
+            ),
+            active=load_regions + ["battery", "charger"],
+            cycle_cost=3,
+            dt_s=floor_s - at_s,
+            **held,
+        )
+        floored = run_state(cpu_full, gpu_full)
+        scale = (floored["cpu_w"] + floored["gpu_w"]) / (cpu_full + gpu_full)
+        emit(
+            phase="steady",
+            stage_id="s11-hybrid-floor",
+            label="Pack at 20%: the chips slow down",
+            description=L(
+                standard=(
+                    "Hybrid power is off. The EC trims CPU and GPU by "
+                    f"{1.0 - scale:.1%} so the {budget:.0f} W adapter carries "
+                    f"everything: {cpu_full:.1f} to {floored['cpu_w']:.1f} W "
+                    f"and {gpu_full:.1f} to {floored['gpu_w']:.1f} W, with "
+                    f"{rest_w:g} W for the rest of the machine. The pack "
+                    "neither drains nor charges. Real firmware may trim the "
+                    "GPU before the pack gets this low."
+                ),
+                novice=(
+                    "The laptop has stopped borrowing from the battery. To fit "
+                    f"inside the {budget:.0f} watts the adapter can give, it "
+                    f"slows both chips by {1.0 - scale:.1%}: the processor "
+                    f"from {cpu_full:.1f} to {floored['cpu_w']:.1f} watts and "
+                    f"the graphics chip from {gpu_full:.1f} to "
+                    f"{floored['gpu_w']:.1f} watts. The other {rest_w:g} watts "
+                    "run the screen, memory and storage. The battery now stays "
+                    "at 20%. A real laptop may start slowing down sooner than "
+                    "this."
+                ),
+            ),
+            active=load_regions + ["battery", "charger"],
+            cycle_cost=2,
+            **floored,
+        )
+        return states
+
     steady = run_state(cpu_full, gpu_full)
     if steady["hybrid"]:
+        per_hour, minutes = hybrid_clock(
+            profile, round(steady["battery_w"], 1), round(pct, 1), eta_d
+        )
+        remaining = (
+            "nothing is left above the 20% floor"
+            if minutes == 0
+            else f"{duration_text(minutes)} from {pct:.0f}% to the 20% floor"
+        )
         steady_desc = (
-            "Thermal and electrical equilibrium — with the battery still "
-            "making up the difference between demand and the adapter. The "
-            "drain plateaus inside the 94–100% no-recharge band on long "
-            "runs; for a multi-day job, the fix is adapter headroom (the "
-            "360 W brick), not settings."
+            "Thermal and electrical equilibrium, with the battery still "
+            "making up the difference between demand and the adapter: "
+            f"{steady['battery_w']:.0f} W, about {whole(per_hour)}% of the pack "
+            f"an hour, and {remaining}. For a long job the fix is adapter "
+            "headroom or a lower thermal mode."
         )
         steady_novice = (
             "Heat and power have settled, with the battery still making up "
-            "the gap between what the laptop wants and what the adapter "
-            "can give. On long runs the battery level drifts down and "
-            "levels off a little below full, because the laptop does not "
-            "start recharging until the level falls below about 94%. For a "
-            "job that runs for days, the fix is a bigger adapter (the 360 "
-            "watt brick), not a change of settings."
+            "the gap between what the laptop wants and what the adapter can "
+            f"give. It is giving {steady['battery_w']:.0f} watts, about "
+            f"{whole(per_hour)}% of its charge every hour, so "
+            + (
+                "it has nothing left above 20%."
+                if minutes == 0
+                else f"it has {duration_text(minutes)} before it is down to "
+                "20%."
+            )
+            + " For a long job, use a more powerful adapter or a gentler "
+            "cooling setting."
         )
     elif not recognized:
         steady_desc = (
@@ -1133,6 +1650,47 @@ def simulate(
         **steady,
     )
 
+    # ---- the floor, if a session of this length would reach it -----------
+    floor_in = states[-1].minutes_to_floor
+    if session_min is not None and floor_in is not None and floor_in <= session_min:
+        pct = min(pct, HYBRID_FLOOR_PCT)
+        floored = run_state(cpu_full, gpu_full)
+        # The step covers the whole wait for the floor.
+        floored["dt_key"] = None
+        after = (
+            "With the pack already at the floor"
+            if floor_in == 0
+            else f"After {duration_text(floor_in)} more at this load"
+        )
+        emit(
+            phase="steady",
+            stage_id="s11-hybrid-floor",
+            label="Pack at 20%: the chips slow down",
+            description=L(
+                standard=(
+                    f"{after}, the pack is at {pct:.0f}% and hybrid power is "
+                    "off. The EC cuts CPU and GPU to what the "
+                    f"{budget:.0f} W adapter can carry: {floored['cpu_w']:.0f} "
+                    f"W and {floored['gpu_w']:.0f} W. The pack neither drains "
+                    "nor charges. The time assumes a constant draw; real "
+                    "firmware may trim the GPU earlier."
+                ),
+                novice=(
+                    f"{after}, the battery is down to {pct:.0f}% and the "
+                    "laptop stops borrowing from it. It slows the processor "
+                    f"to {floored['cpu_w']:.0f} watts and the graphics chip "
+                    f"to {floored['gpu_w']:.0f} watts, so that the "
+                    f"{budget:.0f} watt adapter can cover everything by "
+                    "itself. The battery now stays where it is. The timing is "
+                    "an estimate; a real laptop may start slowing down sooner."
+                ),
+            ),
+            active=load_regions + ["battery", "charger"],
+            cycle_cost=2,
+            dt_s=floor_in * 60.0,
+            **floored,
+        )
+
     return states
 
 
@@ -1161,6 +1719,8 @@ def analyze(
             pct_per_min = cc_w / profile.battery.wh * 100.0 / 60.0
             minutes_to_80 = round((80.0 - start) / pct_per_min, 1)
 
+    last_hybrid = next((s for s in reversed(trace) if s.hybrid), None)
+
     notes: list[str] = []
     if adapter.recognized:
         notes.append(
@@ -1176,8 +1736,14 @@ def analyze(
     if hybrid_used:
         notes.append(
             f"Hybrid power engaged: battery supplemented up to "
-            f"{peak_hybrid_w:.0f} W beyond the adapter — expect the pack "
-            "to drain slowly while plugged in."
+            f"{peak_hybrid_w:.0f} W beyond the adapter. "
+            + (
+                "The pack is at the 20% floor."
+                if last_hybrid.minutes_to_floor == 0
+                else f"At the last hybrid step the pack loses about {whole(last_hybrid.drain_pct_per_hour)}% "
+                "an hour while plugged in, "
+                f"{duration_text(last_hybrid.minutes_to_floor)} from the 20% floor."
+            )
         )
     elif adapter.recognized and peak_system_w < adapter.watts:
         notes.append(
@@ -1199,5 +1765,7 @@ def analyze(
         end_battery_pct=trace[-1].battery_pct,
         regime=regime,
         minutes_to_80_pct=minutes_to_80,
+        drain_pct_per_hour=last_hybrid.drain_pct_per_hour if last_hybrid else None,
+        minutes_to_floor=last_hybrid.minutes_to_floor if last_hybrid else None,
         notes=notes,
     )

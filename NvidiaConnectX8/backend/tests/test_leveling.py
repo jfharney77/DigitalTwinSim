@@ -30,6 +30,14 @@ from app.models import TransferResponse
 # registry is complete.
 simulate()
 simulate_registration_fails()
+# The registration-cache panel's prose (DCI-199).
+from app.regcache import plan  # noqa: E402
+
+plan()
+# The path panel's prose (TI-066).
+from app.pcie import path_plan  # noqa: E402
+
+path_plan()
 
 
 def test_levels_are_one_to_five():

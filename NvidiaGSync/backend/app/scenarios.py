@@ -28,7 +28,8 @@ more often than this rule does.
 
 from __future__ import annotations
 
-from .engine import CHAIN, build_trace
+from .blur import blur_px
+from .engine import CHAIN, build_trace, strobes
 from .leveling import L
 from .models import FramesState, ScenarioInfo, SourceLink
 
@@ -287,3 +288,131 @@ def _describe(phase: str, n: dict) -> tuple[str, str]:
 def simulate_below_the_floor() -> list[FramesState]:
     """Thirty frames sliding under the floor and held there, as pure data."""
     return build_trace(PHASE_FRAMES, _describe, _ACTIVE, _CYCLE_COST)
+
+
+# --- the blur cliff (DCI-224) -------------------------------------------------
+
+BLUR_CLIFF_ID = "blur-cliff"
+BLUR_CLIFF_PHASES = ["idle", "sharp", "straddle", "smeared"]
+
+#: A frame just above the Pulsar floor (92 fps) and one just under it (88
+#: fps), in ticks, each a multiple of four so a quarter pulse is whole.
+ABOVE = 780
+UNDER = 820
+
+BLUR_CLIFF_FRAMES: list[tuple[str, list[int]]] = [
+    ("idle", []),
+    ("sharp", [ABOVE] * 12),
+    ("straddle", [ABOVE, UNDER] * 8),
+    ("smeared", [UNDER] * 12),
+]
+
+BLUR_CLIFF_INFO = ScenarioInfo(
+    id=BLUR_CLIFF_ID,
+    name="The 90 fps blur cliff",
+    summary=(
+        "A game hovers around the 90 frames a second from which Pulsar "
+        "strobes. Just above it a moving picture is sharp; just below it the "
+        "backlight stays on and the smear is about four times as long."
+    ),
+    hero_metric="pixels of smear",
+    basis=(
+        "The 90 frames a second default and the 25% pulse are NVIDIA's. The "
+        "frame times and the 960 pixels a second pan are illustrative, and "
+        "the smear counts persistence only, not the panel's response time."
+    ),
+    sources=[_TFT],
+)
+
+SCENARIOS.append(BLUR_CLIFF_INFO)
+
+
+def _describe_cliff(phase: str, n: dict) -> tuple[str, str]:
+    """Label and leveled description; the blur figures are computed."""
+    sharp = blur_px(ABOVE, strobes(ABOVE))
+    smear = blur_px(UNDER, strobes(UNDER))
+    if phase == "idle":
+        return "The desktop, before the game hovers at 90", L(
+            novice=(
+                "Nothing is being drawn yet. This story is about one switch "
+                "point. Pulsar flashes the screen's light briefly for each "
+                "picture, which makes moving things look sharp, but only "
+                "while the game draws at least 90 pictures a second. The "
+                "next steps watch a game just above and just below that."
+            ),
+            standard=(
+                "Nothing is being rendered. This trace is about one "
+                "threshold: by default Pulsar strobes from 90 frames a "
+                "second (NVIDIA). The frames that follow sit at 92 and 88."
+            ),
+            expert="Idle. Threshold: Pulsar from 90 fps (NVIDIA).",
+        )
+    if phase == "sharp":
+        return "Just above the floor: 92 frames a second, strobed", L(
+            novice=(
+                f"The game draws {n['slow_fps']} pictures a second, a touch "
+                "above the switch point, so Pulsar flashes the light for "
+                "each one. An object crossing the screen at the lesson's "
+                f"speed smears over about {sharp:.1f} dots."
+            ),
+            standard=(
+                f"{n['frames']} frames at {n['slow_fps']} fps, all strobed. "
+                "Each is lit for a quarter of its frame time, so the pan "
+                f"smears {sharp:.1f} px (persistence only, illustrative "
+                "speed)."
+            ),
+            expert=f"{n['slow_fps']} fps, {n['strobed']} strobed: {sharp:.2f} px.",
+        )
+    if phase == "straddle":
+        return "Across the floor: the smear flips every frame", L(
+            novice=(
+                "Now the game wobbles: one picture at "
+                f"{n['fast_fps']} a second, the next at {n['slow_fps']}. "
+                "Every other picture is flashed and every other one is not. "
+                f"The smear jumps between {sharp:.1f} and {smear:.1f} dots, "
+                "although the speed of the game barely changed."
+            ),
+            standard=(
+                f"Frames alternate between {n['fast_fps']} and "
+                f"{n['slow_fps']} fps. {n['strobed']} of {n['frames']} are "
+                f"strobed. The smear alternates {sharp:.1f} and {smear:.1f} "
+                f"px, a factor of {smear / sharp:.1f}, for a frame rate that "
+                "moved by about four frames a second."
+            ),
+            expert=(
+                f"Alternating {n['fast_fps']}/{n['slow_fps']} fps: "
+                f"{sharp:.2f}/{smear:.2f} px."
+            ),
+        )
+    return "Just under the floor: 88 frames a second, held", L(
+        novice=(
+            f"The game settles at {n['slow_fps']} pictures a second, a touch "
+            "under the switch point. The light stays on for the whole of "
+            f"each picture, and the smear is about {smear:.1f} dots every "
+            "time. Nothing tears and nothing waits; it is only less sharp."
+        ),
+        standard=(
+            f"{n['frames']} frames at {n['slow_fps']} fps, none strobed. Each "
+            f"is held for its whole interval: {smear:.1f} px. Variable "
+            "refresh is unaffected; only the strobe stopped. A frame cap "
+            "cannot help here: it can hold the rate down but not lift it "
+            "above 90."
+        ),
+        expert=f"{n['slow_fps']} fps, held: {smear:.2f} px. 0 strobed.",
+    )
+
+
+def simulate_blur_cliff() -> list[FramesState]:
+    """Frames on both sides of the Pulsar floor, as pure data."""
+    return build_trace(
+        BLUR_CLIFF_FRAMES,
+        _describe_cliff,
+        {
+            "idle": [],
+            "sharp": CHAIN + ["backlight"],
+            "straddle": CHAIN + ["backlight"],
+            "smeared": CHAIN,
+        },
+        {"idle": 1, "sharp": 2, "straddle": 4, "smeared": 3},
+        ("sharp", "straddle", "smeared"),
+    )

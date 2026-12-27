@@ -1,8 +1,8 @@
 # DCI-168 The RTX 5090's six pins over time: an electro-thermal and aging model of the 12V-2x6 connector, where heat-driven wear evens the pins out, the whole plug can still run away, and only a near-open contact gives der8auer's 22 A
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-09
 
@@ -275,3 +275,4 @@ derive-and-check passes (~400k to 700k tokens).
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

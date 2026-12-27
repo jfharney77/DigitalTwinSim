@@ -296,6 +296,31 @@ ANATOMY = FabricAnatomy(
                 )
             ),
         ),
+        FabricRegion(
+            id="manager-standby", kind="manager",
+            label=L(standard="Standby", novice="Backup"),
+            x=0, y=9, w=8, h=6,
+            description=L(
+                standard=(
+                    "A second subnet manager, standing by. It does nothing "
+                    "to the fabric while the first one is alive: it asks "
+                    "the master whether it is still there, and takes over "
+                    "when the answers stop. The healthy trace never lights "
+                    "it. The manager-lost scenario shows what it is for."
+                ),
+                novice=(
+                    "A spare copy of the network's brain. While the first "
+                    "one is working, the spare only keeps asking it whether "
+                    "it is still there. When the answers stop, the spare "
+                    "takes over the job. You can see it work in the "
+                    "manager-lost scenario on the first page."
+                ),
+                expert=(
+                    "Standby SM: polls the master, takes over on silence. "
+                    "Idle on the healthy trace."
+                ),
+            ),
+        ),
         _spine(1, 24),
         _spine(2, 56),
         _leaf(1, 8),
@@ -408,6 +433,18 @@ ANATOMY = FabricAnatomy(
             url="https://www.nvidia.com/en-us/networking/infiniband/ufm/",
         ),
         SourceLink(
+            label="NVIDIA UFM subnet manager default properties (polling, sweep, fast link fault recovery)",
+            url="https://networking-docs.nvidia.com/ufmenterpriseum/6241/ufm-subnet-manager-default-properties",
+        ),
+        SourceLink(
+            label="NVIDIA UFM Enterprise Appliance, high availability (master and standby)",
+            url="https://networking-docs.nvidia.com/ufmenterpriseappliancesw/170/high+availability",
+        ),
+        SourceLink(
+            label="NVIDIA InfiniBand bring-up procedure, SHIELD (search excerpt; the page did not open)",
+            url="https://docs.nvidia.com/networking/display/IBClusterBringupProcedure/SHIELD",
+        ),
+        SourceLink(
             label="NVIDIA SHARP (in-network computing) documentation",
             url="https://networking-docs.nvidia.com/sharpum/3.16.0",
         ),
@@ -459,3 +496,16 @@ def _flow_paths() -> list[FlowPath]:
 
 
 ANATOMY = ANATOMY.model_copy(update={"flow_paths": _flow_paths()})
+
+
+# --- Cable lengths (DCI-250) ------------------------------------------------
+# Estimates: a run inside a rack and a run across a row. They
+# set how much credit each link holds in the ledger (app/creditloop.py).
+from .models import LinkClass  # noqa: E402
+
+LINK_CLASSES = [
+    LinkClass(a="spine", b="leaf", label="Spine to leaf", length_m=30),
+    LinkClass(a="leaf", b="endpoint", label="Leaf to rack", length_m=3),
+]
+
+ANATOMY = ANATOMY.model_copy(update={"link_classes": LINK_CLASSES})

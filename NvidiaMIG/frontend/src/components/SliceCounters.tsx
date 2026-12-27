@@ -15,6 +15,10 @@ const PHASE_LABEL: Record<SlicePhase, string> = {
   uncontained: "uncontained error in instance 2",
   reset: "GPU reset, all four stopped",
   restored: "four tenants again",
+  full: "all four busy, at the power cap",
+  capped: "clock lowered by the power cap",
+  moved: "hot job moved to another GPU",
+  derated: "lower rate, under the cap",
 };
 
 const INSTANCE_LABEL: Record<InstancePhase, string> = {
@@ -115,7 +119,9 @@ export function SliceCounters({
                 ? "not created"
                 : state.outOfMemory?.[i]
                   ? `out of memory: needs ${state.memoryNeedGb?.[i]} GB of ${state.instanceMemoryGb[i]} · 0 of ${state.demandUnits[i]} asked · turns: ${state.cfDeliveredUnits[i]}`
-                  : `${INSTANCE_LABEL[state.instancePhases[i]]} · ${state.deliveredUnits[i]} of ${state.demandUnits[i]} asked · turns: ${state.cfDeliveredUnits[i]}`
+                  : `${INSTANCE_LABEL[state.instancePhases[i]]} · ${state.deliveredUnits[i]} of ${state.demandUnits[i]} asked${
+                      state.lostUnits?.[i] ? ` · ${state.lostUnits[i]} lost to power` : ""
+                    } · turns: ${state.cfDeliveredUnits[i]}`
               : "not created"}
           </span>
         </div>
@@ -128,8 +134,32 @@ export function SliceCounters({
       </div>
       <div className="stat">
         <span>GPU power (one budget, illustrative)</span>
-        <span>{state ? `${state.gpuWatts} W` : "0 W"}</span>
+        <span>
+          {state
+            ? state.powerCapWatts
+              ? `${state.gpuWatts} of ${state.powerCapWatts} W cap`
+              : `${state.gpuWatts} W`
+            : "0 W"}
+        </span>
       </div>
+      {state?.clockFactor !== undefined && (
+        <>
+          <div className="stat hero-stat clock-stat">
+            <span>clock, share of full (estimate)</span>
+            <span>{state.clockFactor}</span>
+          </div>
+          <div className="stat">
+            <span>work wants / cap leaves, above idle</span>
+            <span>
+              {state.dynamicWattsDemanded} / {state.dynamicWattsAvailable} W
+            </span>
+          </div>
+          <div className="stat">
+            <span>neighbours reached through</span>
+            <span>{state.disturbedBy === "power" ? "the shared power cap" : "nothing"}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>elapsed (illustrative)</span>
         <span>{state ? `t+${state.elapsedSeconds}s` : "t+0s"}</span>

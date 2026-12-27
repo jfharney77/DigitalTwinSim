@@ -42,6 +42,9 @@ export interface ArrayConfig {
   readCacheGroups?: number;
   readSkewAlpha?: number;
   hotVolumeTb?: number;
+  // DCI-278: commands each 7.2k drive may hold. Left out (undefined) is the
+  // twin's pinned 80 IOPS and 10 ms, and sends the same body as before.
+  queueDepth?: number;
 }
 
 export interface Workload {
@@ -124,6 +127,10 @@ export interface SimState {
   cachePromoteMbps?: number;
   cacheReadKiops?: number;
   readLatencyMs?: number | null;
+  // The write cache (TI-141); null while the array is offline.
+  writeLatencyMs?: number | null;
+  writeCacheMode?: "write-back" | "write-through" | null;
+  cacheDirtyPct?: number;
 }
 
 export interface LogEntry {

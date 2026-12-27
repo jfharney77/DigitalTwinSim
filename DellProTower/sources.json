@@ -1,0 +1,116 @@
+[
+ {
+  "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7400.html",
+  "label": "AMD — Radeon RX 7400: typical board power 55 W, minimum PSU recommendation 450 W",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Typical Board Power (Desktop) 55W; Minimum PSU Recommendation 450W; GPU Power up to 43W; 8 GB GDDR6",
+   "AMD has no product page for the OEM Radeon RX 6300 (404 on 2026-12-19); its 32 W is an estimate in this twin"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.cbismb.com/topic/2025/0422/pdf/dell-pro-tower.pdf",
+  "label": "Dell — Pro Tower brochure (Intel), v1 January 2025, reseller mirror: 180 W Bronze and 360 W Platinum, 14.6 L, processor wattages, Gen3 slots; this early edition lists only the RX 6300 for the Tower",
+  "publisher": "cbismb.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Power, Pro Tower: 180 W Bronze internal power supply unit; 360 W Platinum internal power supply unit (Tower Plus: 260 W Bronze, 360 W Platinum)",
+   "14.6L chassis; up to 64GB DDR5 memory, 2 slots; 3 PCIe slots",
+   "Processors: i7 14700, i5 14600, i5 14500, Ultra 7 265, Ultra 5 245/235 at 65 W; i3 14100 at 60 W; Intel 300 at 46 W",
+   "Discrete graphics for the Pro Tower in this edition: AMD Radeon RX 6300 2 GB only (the Plus adds the GeForce RTX 4060)",
+   "The copy is marked 'v1 01/2025' and carries an 'NDA Required' line on its cover; it is a reseller's public copy of an early edition"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.clearesult.com/80plus/80plus-psu-ratings-explained",
+  "label": "CLEAResult — 80 PLUS ratings: the Bronze and Platinum minimums at 115 V",
+  "publisher": "clearesult.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "115 V internal Bronze 82/85/82 %, Platinum 90/92/89 % at 20/50/100 % load"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-uk/shop/desktop-computers/dell-pro-tower-desktop/spd/dell-pro-qct1250-desktop",
+  "label": "Dell — Pro Tower Desktop (QCT1250) UK product page: the slot and bay list (read 2026-12-19)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Slots: 1 SATA 3.0 HDD slot, 1 SATA 3.0 ODD slot, 2 full-height Gen3 PCIe x1 slots, 1 full-height Gen3 PCIe x16 slot, 1 M.2 2230/2280 SSD slot, 1 M.2 2230 slot for WiFi"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/spd/dellprotowerqct1250",
+  "label": "Dell — Pro Tower Desktop (QCT1250) US product page and configurator: processors, cards, the two supply options, ports, size and weight (read 2026-12-19)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Model QCT1250; 324.30 x 154.00 x 293.00 mm; 5.44 to 6.78 kg; power cord C13, 125 V, 13 A",
+   "Default build Core i5-14500; configurator processors i3-14100, i5-14500, i5-14600, i7-14700, Core Ultra 3 205, Ultra 5 225/235/245, Ultra 7 265 (the Ultra parts marked 65W)",
+   "Configurator graphics, opened in a browser: AMD Radeon RX 6300 2 GB (2 DP), AMD Radeon RX 7400 8 GB (4 DP), Nvidia RTX A400 4GB (4 mDP), Intel Integrated Graphics; no GeForce RTX 5060",
+   "Configurator base options: 'Dell Pro Tower QCT1250 with 180W PSU' and 'with 360W PSU'",
+   "Three expansion slots: two full-height PCIe x1, one full-height PCIe x16",
+   "No card wattage, no supply efficiency and no card-to-supply rule on the page; whether the configurator allows a given card with the 180 W option was not confirmed"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/desktops-and-all-in-ones/technical-support/dell-pro-tower-product-brochure-intel.pdf",
+  "label": "Dell — Pro Tower product brochure (Intel): refused the request on 2026-12-19; its four-card list is quoted from a reading on 2026-12-13, not re-read",
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [
+   "HTTP 403 to curl and to a fetch on 2026-12-19. The catalog item (DCI-257) read it on 2026-12-13 and reports four cards for the Tower, among them the GeForce RTX 5060 8 GB; that list is quoted, not re-read"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/",
+  "label": "NVIDIA — GeForce RTX 5060: total graphics power 145 W, one PCIe 8-pin, required system power 550 W",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "RTX 5060: Total Graphics Power 145 W; Required System Power 550 W; 1x PCIe 8-pin; 8 GB GDDR7"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a400/",
+  "label": "NVIDIA — RTX A400: maximum power 50 W",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Maximum power 50W; 4GB GDDR6; 4x mini DisplayPort 1.4a; single slot"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

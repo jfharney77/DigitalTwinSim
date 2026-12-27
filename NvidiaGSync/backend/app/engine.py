@@ -258,10 +258,11 @@ def present_variable(
     return out, scans
 
 
-def strobes(interval_ticks: int) -> bool:
+def strobes(interval_ticks: int, scan_ticks: int = SCAN_TICKS) -> bool:
     """Whether G-SYNC Pulsar pulses the backlight for a frame interval: from
-    90 frames a second up to the panel's maximum (NVIDIA's default)."""
-    return SCAN_TICKS <= interval_ticks <= PULSAR_MAX_TICKS
+    90 frames a second up to the panel's maximum (NVIDIA's default).
+    ``scan_ticks`` is that maximum on a lab's own panel."""
+    return scan_ticks <= interval_ticks <= PULSAR_MAX_TICKS
 
 
 def fixed_refresh_table(frames: list[int] | None = None) -> list[dict]:
@@ -796,6 +797,7 @@ def build_trace(
     """One state per batch of frames, for any list of batches. ``simulate``
     runs it over the twin's own 68 frames; a scenario (``scenarios.py``)
     runs the same arithmetic over a different list with its own prose."""
+    from .blur import blur_px, phase_blur  # blur reads this module's constants
     all_frames: list[int] = [d for _, frames in phase_frames for d in frames]
     tearing = present_tearing(all_frames)
     vsync = present_vsync(all_frames)
@@ -885,9 +887,12 @@ def build_trace(
                 variable_repeats=variable[i]["repeats"],
                 variable_interval_ticks=variable[i]["interval"],
                 strobed=strobed_flags[i],
+                blur_px=round(blur_px(variable[i]["interval"], strobed_flags[i]), 3),
+                held_blur_px=round(blur_px(variable[i]["interval"], False), 3),
             )
             for i in range(start, end)
         ]
+        step_blur, step_held_blur = phase_blur(records)
 
         states.append(FramesState(
             step=step,
@@ -916,6 +921,8 @@ def build_trace(
             strobed_ticks=strobed_ticks,
             backlight_on_ticks=steady_ticks + strobed_ticks // PULSE_DIVISOR,
             frames=records,
+            blur_px=round(step_blur, 4),
+            held_blur_px=round(step_held_blur, 4),
             elapsed_ms=f_var.elapsed_ms,
             duration_ms=ms(f_var.elapsed_ticks - prev_elapsed),
             cycle_cost=cycle_cost[phase],
@@ -1127,6 +1134,8 @@ def simulate_scenario(sc: Scenario) -> list[FramesState]:
     """A reader's scenario: one state per batch of frames. Pure and
     deterministic. The arithmetic is ``build_trace``'s, run for the
     scenario's own panel."""
+    from .blur import blur_px, phase_blur  # blur reads this module's constants
+
     phase_frames = scenario_phase_frames(sc)
     scan = scenario_scan_ticks(sc)
     all_frames = [d for _, frames in phase_frames for d in frames]
@@ -1135,7 +1144,7 @@ def simulate_scenario(sc: Scenario) -> list[FramesState]:
     variable, _scans = _scenario_variable(sc, all_frames)
     phase_of = [p for p, frames in phase_frames for _ in frames]
     strobed_flags = [
-        phase_of[i] in PULSAR_PHASES and scan <= r["interval"] <= PULSAR_MAX_TICKS
+        phase_of[i] in PULSAR_PHASES and strobes(r["interval"], scan)
         for i, r in enumerate(variable)
     ]
 
@@ -1151,6 +1160,27 @@ def simulate_scenario(sc: Scenario) -> list[FramesState]:
         steady_ticks = sum(r["interval"] for r, s in zip(upto, strobed_flags) if not s)
         f_var = _totals(variable, all_frames, start, end, with_scans=True)
         label, description = _RUN_STEPS[phase]
+        records = [
+            FrameRecord(
+                index=i,
+                render_ticks=all_frames[i],
+                render_ms=ms(all_frames[i]),
+                band=variable[i]["band"],
+                tear_fraction=(
+                    round(tearing[i]["tear_fraction"], 4)
+                    if tearing[i]["tear_fraction"] is not None else None
+                ),
+                vsync_wait_ticks=vsync[i]["wait"],
+                variable_wait_ticks=variable[i]["wait"],
+                variable_repeats=variable[i]["repeats"],
+                variable_interval_ticks=variable[i]["interval"],
+                strobed=strobed_flags[i],
+                blur_px=round(blur_px(variable[i]["interval"], strobed_flags[i]), 3),
+                held_blur_px=round(blur_px(variable[i]["interval"], False), 3),
+            )
+            for i in range(start, end)
+        ]
+        step_blur, step_held_blur = phase_blur(records)
         states.append(FramesState(
             step=step,
             phase=phase,
@@ -1177,24 +1207,9 @@ def simulate_scenario(sc: Scenario) -> list[FramesState]:
             strobed_scans=sum(1 for s in strobed_flags[:end] if s),
             strobed_ticks=strobed_ticks,
             backlight_on_ticks=steady_ticks + strobed_ticks // PULSE_DIVISOR,
-            frames=[
-                FrameRecord(
-                    index=i,
-                    render_ticks=all_frames[i],
-                    render_ms=ms(all_frames[i]),
-                    band=variable[i]["band"],
-                    tear_fraction=(
-                        round(tearing[i]["tear_fraction"], 4)
-                        if tearing[i]["tear_fraction"] is not None else None
-                    ),
-                    vsync_wait_ticks=vsync[i]["wait"],
-                    variable_wait_ticks=variable[i]["wait"],
-                    variable_repeats=variable[i]["repeats"],
-                    variable_interval_ticks=variable[i]["interval"],
-                    strobed=strobed_flags[i],
-                )
-                for i in range(start, end)
-            ],
+            frames=records,
+            blur_px=round(step_blur, 4),
+            held_blur_px=round(step_held_blur, 4),
             elapsed_ms=f_var.elapsed_ms,
             duration_ms=ms(f_var.elapsed_ticks - prev_elapsed),
             cycle_cost=1,

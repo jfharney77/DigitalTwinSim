@@ -407,6 +407,163 @@ GUIDED_SCENARIOS = [
     ),
 ]
 
+# --- DCI-295: the utility asks the factory to shed load -----------------------
+
+def _curtail(fraction: float, method: str = "clock") -> list[SimEvent]:
+    """Two hours of curtailment in steady training, 30 minutes' notice."""
+    return [
+        SimEvent(at_h=300, action="curtail", value=fraction, notice_min=30,
+                 method=method),  # type: ignore[arg-type]
+        SimEvent(at_h=302, action="end-curtail"),
+    ]
+
+
+GUIDED_SCENARIOS += [
+    GuidedScenario(
+        id="the-utility-calls",
+        title="The utility calls",
+        narration=[
+            L(
+                novice=(
+                    "On a hot evening the power company is short of "
+                    "electricity and asks this factory to use a fifth "
+                    "less for two hours, with half an hour's warning. "
+                    "There are three ways to say yes, and the table under "
+                    "the run summary shows all three. The first is to "
+                    "slow every graphics chip (GPU) a little: each runs at "
+                    "about nine tenths of its normal speed, and the "
+                    "factory makes about 8% fewer tokens for those two "
+                    "hours. The second is to switch part of the job off: "
+                    "140 of the 576 chips have to sit idle, because an "
+                    "idle chip still uses some power, and the job must be "
+                    "restarted twice. That loses about six times as "
+                    "much. The third is to stop the job, which loses more "
+                    "than two full hours of work. This run plays the "
+                    "first. All the chip figures are estimates."
+                ),
+                plain=(
+                    "At hour 300 the utility asks for 20% less load for "
+                    "two hours, with 30 minutes' notice. The factory was "
+                    "drawing 0.854 MW, so it must hold 0.683 MW. This run "
+                    "meets it with the GPU clock: every GPU runs at 0.895 "
+                    "of full clock and tokens per second fall 7.6%. The "
+                    "table compares the other two ways. Idling GPUs parks "
+                    "140 of 576 and restarts the job twice; it loses 0.93 "
+                    "hours of output against the clock's 0.15. Stopping "
+                    "the job loses 2.25 hours. Estimates throughout."
+                ),
+                standard=(
+                    "A curtailment request at t=300: shed 20% of facility "
+                    "power for two hours, 30 minutes' notice. Baseline "
+                    "0.854 MW, target 0.683 MW. Met by the clock (the cap "
+                    "of the warm-day scenario, with the utility's target "
+                    "in place of the budget): clock 0.895, GPU power down "
+                    "21.2%, tokens per second down 7.6%, 0.15 factory-hours "
+                    "lost over the two hours and no restart. The facility "
+                    "cut is 20%; the GPU cut is deeper because the fabric, "
+                    "the storage and the other IT load do not shrink. Met "
+                    "by shrinking the job: 140 of 576 GPUs parked at idle "
+                    "draw (24.3%), a 15-minute restart at the smaller size "
+                    "and another at full size, 0.93 factory-hours. Met by "
+                    "stopping: 2.25 factory-hours, and the site drops 82% "
+                    "where 20% was asked. Idle draw, the clock exponent, "
+                    "the memory-bound share and the restart time are "
+                    "estimates; the request is this scenario's, not a "
+                    "utility programme's terms."
+                ),
+                technical=(
+                    "Curtail 20% of facility MW, t=300 to 302, notice 30 "
+                    "min. Clock: φ = 0.895, GPU power −21.2%, tokens/s "
+                    "−7.6%, 0.152 factory-hours. Shrink: 140/576 parked "
+                    "(24.3%), two 15-min restarts, checkpoint written on "
+                    "notice, 0.925 factory-hours. Stop: 2.25. Per GPU at "
+                    "full utilization the closed forms give φ = 0.902, "
+                    "−7.1% and 22.7% parked for a 20% GPU cut; the run is "
+                    "on facility MW at 95.9% utilization."
+                ),
+                expert=(
+                    "20% of facility MW for 2 h: clock φ 0.895, −7.6% "
+                    "tokens/s, 0.15 factory-h; shrink 24.3% parked + 2 "
+                    "restarts, 0.93; stop 2.25. Estimated constants."
+                ),
+            ),
+        ],
+        question=(
+            "Which method lost the fewest tokens, and by what factor? Then "
+            "set the notice to zero and the checkpoint interval to four "
+            "hours: what does shrinking cost now?"
+        ),
+        scenario=Scenario(
+            config=FACTORY, job=FRONTIER_LLM, duration_h=480,
+            events=_curtail(0.2),
+        ),
+    ),
+    GuidedScenario(
+        id="the-utility-calls-deep",
+        title="A cut past the clock's floor",
+        narration=[
+            L(
+                novice=(
+                    "This time the power company asks for four fifths "
+                    "less. Slowing the chips cannot do that on its own: "
+                    "the model will not run a chip below half speed, and "
+                    "at half speed the chips still use about 28% of their "
+                    "full power. So the factory slows every chip to half "
+                    "and then also gives each one less work to do, until "
+                    "it fits. The log says so. It still makes about a "
+                    "tenth of its usual tokens, which is more than "
+                    "switching chips off would leave, and far more than "
+                    "stopping. Below about 82% there is nothing left to "
+                    "shed: idle chips and the network gear draw the rest."
+                ),
+                plain=(
+                    "The request is 80% for two hours: from 0.854 MW to "
+                    "0.171 MW. The clock stops at half speed, where a GPU "
+                    "still draws 27.6% of peak, so the engine sheds the "
+                    "rest by holding work back: utilization falls to "
+                    "16.4%. Tokens per second fall 90%. Shrinking parks "
+                    "559 of 576 GPUs and loses more; stopping loses the "
+                    "most. The log names the moment the clock runs out."
+                ),
+                standard=(
+                    "Shed 80% of facility power. Per GPU the clock alone "
+                    "carries a cut of 72.4% of GPU power at its floor of "
+                    "half clock (0.12 + 0.88 × 0.5^2.5 = 0.276 of peak), "
+                    "at 58.8% of speed. This request is past that, so the "
+                    "engine holds the clock at 0.5 and sheds utilization "
+                    "to 16.4%, and the log says the clock alone could not "
+                    "carry it. The target, 0.171 MW, is met: 1.80 "
+                    "factory-hours lost over two hours, against 2.20 by "
+                    "shrinking (559 of 576 GPUs parked) and 2.25 by "
+                    "stopping. With every GPU idle the site still draws "
+                    "0.149 MW, so no request deeper than 82.5% can be met "
+                    "at all. Estimates throughout."
+                ),
+                technical=(
+                    "80% of facility MW. Clock floor 0.5: GPU power 0.276 "
+                    "of peak, a 72.4% cut, speed 0.588. Beyond it u is "
+                    "shed to 16.4%; target 0.171 MW met; 1.80 factory-h "
+                    "vs shrink 2.20, stop 2.25. Idle floor of the site "
+                    "0.149 MW (17.5% of baseline)."
+                ),
+                expert=(
+                    "80%: φ pinned at 0.5 (72.4% GPU cut), u shed to "
+                    "16.4%, 1.80 factory-h; shrink 2.20, stop 2.25. Site "
+                    "idle floor 17.5% of baseline."
+                ),
+            ),
+        ],
+        question=(
+            "Lower the request until the log no longer says the clock could "
+            "not carry it. How deep a cut can the clock carry on its own?"
+        ),
+        scenario=Scenario(
+            config=FACTORY, job=FRONTIER_LLM, duration_h=480,
+            events=_curtail(0.8),
+        ),
+    ),
+]
+
 # --- Explain entries ----------------------------------------------------------
 
 EXPLAINS = [
@@ -703,6 +860,72 @@ EXPLAINS = [
                 "m = 0.3. φ* = (P_dyn,allowed/(ΔP·u))^(1/α); φ ≥ 0.5, then "
                 "shed u. All of ΔP scaled by φ^α (overstates: HBM, "
                 "fabric). cap_mode = utilization: rate ∝ P_dyn."
+            ),
+        ),
+    ),
+    Explain(
+        id="curtailment",
+        title="Shedding load for the utility",
+        equation=(
+            "GPU W = idle + (peak − idle) × clock^2.5 ; GPUs to park = "
+            "cut ÷ (1 − idle share)"
+        ),
+        inputs=["request", "baseline MW", "target MW", "clock", "GPUs parked", "tokens lost"],
+        explanation=L(
+            novice=(
+                "A power company can ask a large site to use less for a "
+                "while. Slowing every GPU a little is the cheap way to "
+                "agree, because a chip's power drops much faster than its "
+                "speed: a fifth less power costs about a fourteenth of the "
+                "tokens. Switching GPUs off sounds the same and is not. A "
+                "switched-off GPU in this model still draws about an "
+                "eighth of its full power, so nearly a quarter of them "
+                "must be parked to save a fifth, and the job has to "
+                "restart when it shrinks and again when it grows back. "
+                "Many training jobs cannot shrink at all and would have "
+                "to stop. Every chip figure here is an estimate."
+            ),
+            plain=(
+                "To cut GPU power by 20% the clock goes to 0.902 and "
+                "tokens fall 7.1%. Idling GPUs instead parks 22.7% of "
+                "them, because an idle GPU still draws 12% of peak, and "
+                "adds two restarts. The clock can carry a cut of up to "
+                "72.4% of GPU power, at 41% fewer tokens; past that the "
+                "engine holds work back as well. These are per-GPU "
+                "figures at full load; the run on screen is the whole "
+                "site, so its numbers differ a little."
+            ),
+            standard=(
+                "Per GPU at full utilization, with idle share i = 0.12, "
+                "exponent 2.5 and memory-bound share 0.3: a cut c needs "
+                "clock ((1 − c − i) ÷ (1 − i))^(1/2.5) and leaves speed 1 "
+                "÷ (0.3 + 0.7 ÷ clock). For 10, 20, 30, 40 and 60% the "
+                "clock is 0.953, 0.902, 0.846, 0.785 and 0.633 and the "
+                "tokens lost 3.3, 7.1, 11.3, 16.1 and 28.9%; parking "
+                "GPUs for the same cuts takes 11.4, 22.7, 34.1, 45.5 and "
+                "68.2% of them. The half-clock floor carries 72.4% at "
+                "41.2% fewer tokens. The engine applies the request to "
+                "facility megawatts, where the fabric, storage and other "
+                "IT load do not shrink, so the GPU cut is deeper than the "
+                "request. A shrink or a stop without notice to "
+                "checkpoint also rewinds to the last checkpoint; on this "
+                "model's one-hour tick that loss shows only when the "
+                "checkpoint interval is longer than an hour. Elastic "
+                "training is not universal. All constants are estimates "
+                "and no utility programme's terms are modelled."
+            ),
+            technical=(
+                "φ(c) = ((1 − c − i)/(1 − i))^(1/α), s = 1/(m + (1 − m)/φ); "
+                "parked share c/(1 − i); floor cut (1 − i)(1 − φ_min^α) = "
+                "0.724. Request is on facility MW: target = min(budget, "
+                "(1 − value) × last hour's draw). Shrink and stop charge "
+                "the build's restart time; rewind = tokens since the "
+                "last checkpoint unless the notice covers a write."
+            ),
+            expert=(
+                "φ = ((1 − c − i)/(1 − i))^(1/α); parked = c/(1 − i); "
+                "floor 72.4% at s = 0.588. Facility-MW target; restart "
+                "and rewind from the build. Estimates."
             ),
         ),
     ),

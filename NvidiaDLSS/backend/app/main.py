@@ -17,26 +17,38 @@ from .engine import (
     OUTPUT_WIDTH_PX,
     PANEL_HZ,
     PANEL_PIXELS_PER_SECOND,
+    fixed_share_table,
+    ladder_table,
     mode_table,
     simulate,
 )
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
+    FixedShareResponse,
+    PacingResponse,
     PipelineAnatomy,
     PixelsResponse,
     ScenarioInfo,
     UseCase,
 )
+from .pacing import pacing
 from .scenarios import (
     DEFAULT_SCENARIO_ID,
+    FIXED_SHARE_ID,
+    FIXED_SHARE_INFO,
+    FIXED_SHARE_SENTENCE,
     SCENARIO_ID,
     SCENARIOS,
+    simulate_fixed_share,
     simulate_input_starved,
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
+
+#: Built once at import, like the tour: pure data.
+LADDER_TABLE = ladder_table()
 
 app = make_app(
     title="NVIDIA DLSS Inside",
@@ -54,12 +66,15 @@ def get_pixels(
     level: int = Level, scenario: str = DEFAULT_SCENARIO_ID
 ) -> PixelsResponse:
     """The trace. With no ``scenario`` this is the one second of pixels
-    exactly as before; ``?scenario=input-starved`` serves the failure trace,
-    run through the same ledgers."""
+    exactly as before; ``?scenario=input-starved`` serves the failure trace
+    and ``?scenario=fixed-share`` the what-if, run through the same
+    ledgers."""
     if scenario == DEFAULT_SCENARIO_ID:
         trace = simulate()
     elif scenario == SCENARIO_ID:
         trace = simulate_input_starved()
+    elif scenario == FIXED_SHARE_ID:
+        trace = simulate_fixed_share()
     else:
         raise HTTPException(
             status_code=404,
@@ -75,6 +90,9 @@ def get_pixels(
             panel_hz=PANEL_HZ,
             panel_pixels_per_second=PANEL_PIXELS_PER_SECOND,
             modes=mode_table(),
+            # The ladder assumes the linear render model, so it is not served
+            # beside the fixed-share what-if, which changes it.
+            multipliers=None if scenario == FIXED_SHARE_ID else LADDER_TABLE,
             intro_title=PIXELS_INTRO_TITLE,
             intro=PIXELS_INTRO,
         ),
@@ -86,6 +104,28 @@ def get_pixels(
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The traces this twin can play: the happy path and its failure."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/fixedshare", response_model=FixedShareResponse)
+def get_fixed_share(level: int = Level) -> FixedShareResponse:
+    """The mode comparison with part of the frame cost fixed (illustrative):
+    the speedup over native 4K at each share, for the grouped bars."""
+    return leveled(
+        FixedShareResponse(
+            title="Speedup over native 4K, by fixed share",
+            note=FIXED_SHARE_SENTENCE,
+            basis=FIXED_SHARE_INFO.basis,
+            columns=fixed_share_table(),
+        ),
+        level,
+    )
+
+
+@app.get("/api/pacing", response_model=PacingResponse)
+def get_pacing(level: int = Level) -> PacingResponse:
+    """The pace step with render times that wobble (DCI-353): a seeded
+    simulation beside its closed forms. Estimates; not part of any trace."""
+    return leveled(pacing(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

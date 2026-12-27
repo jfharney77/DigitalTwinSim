@@ -1,8 +1,8 @@
 # DCI-208 Mixture-of-experts in the GPU twin: random routing drops only 0.58 % of tokens at capacity factor 1.0, router skew drops 21 % and needs a capacity factor of 3.74 to get under 1 %, while dropless experts placed by longest-first put the busiest GPU only 3.7 % over the mean (2.4 times over it if hot experts sit together), and one expert per GPU needs five copies of the hottest
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-11
 
@@ -202,3 +202,4 @@ consistent.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

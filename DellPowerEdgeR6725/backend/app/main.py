@@ -30,11 +30,14 @@ from .models import (
     ClassOption,
     CoolingResponse,
     CpuOption,
+    NearestRequest,
+    NearestResponse,
     Options,
     OrderRequest,
     ServerAnatomy,
     UseCase,
 )
+from .nearest import CHANGE_KINDS, build_nearest
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import viz_for
@@ -106,6 +109,45 @@ def post_cooling(order: OrderRequest, level: int = Level) -> CoolingResponse:
     engine itself (docs/STATIC_HOSTING.md): a GET query it did not enumerate
     would be a 404 there, a POST body falls through to Pyodide."""
     return _cooling(order.cpu, order.chassis, order.ashrae, level)
+
+
+def _nearest(cpu: str, chassis: str, ashrae: str, keep: list[str], level: int) -> NearestResponse:
+    kept = frozenset(k for k in keep if k)
+    if not kept <= set(CHANGE_KINDS):
+        raise HTTPException(
+            status_code=422, detail=f"keep takes any of {', '.join(CHANGE_KINDS)}"
+        )
+    try:
+        answer = build_nearest(cpu, chassis, ashrae, keep=kept)
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown order {cpu!r} / {chassis!r} / {ashrae!r}; see /api/options",
+        ) from None
+    return leveled(answer, level)
+
+
+@app.get("/api/nearest", response_model=NearestResponse)
+def get_nearest(
+    level: int = Level,
+    cpu: str = DEFAULT_CPU,
+    chassis: str = DEFAULT_CHASSIS,
+    ashrae: str = DEFAULT_ASHRAE,
+    keep: str = "class",
+) -> NearestResponse:
+    """The nearest orders Dell's tables allow on air (DCI-299): a search of
+    the same tables ``/api/cooling`` reads, ranked by what the buyer gives
+    up. ``keep`` is a comma-separated list of what must not change (``cpu``,
+    ``chassis``, ``class``); the room class is kept by default. An order
+    already on air gets an empty list."""
+    return _nearest(cpu, chassis, ashrae, keep.split(","), level)
+
+
+@app.post("/api/nearest", response_model=NearestResponse)
+def post_nearest(order: NearestRequest, level: int = Level) -> NearestResponse:
+    """The same answer with the order in the body, for the hosted static
+    build (see ``post_cooling``)."""
+    return _nearest(order.cpu, order.chassis, order.ashrae, order.keep, level)
 
 
 @app.get("/api/options", response_model=Options)

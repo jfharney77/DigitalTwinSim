@@ -16,10 +16,11 @@ const ZONE_LABEL: Record<string, string> = {
   endpoint: "ON THE DESK",
   control: "CONTROL PLANE",
   datacentre: "WHERE THE DESKTOP RUNS",
+  service: "OUTSIDE BOTH",
 };
 
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
-const KINDS: readonly RegionKind[] = ["display", "input", "os", "soc", "flash", "trust", "link", "wms", "identity", "broker", "gateway", "desktop", "host", "userdata"];
+const KINDS: readonly RegionKind[] = ["display", "input", "os", "soc", "flash", "trust", "link", "wms", "identity", "broker", "gateway", "desktop", "host", "userdata", "cloud"];
 const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
@@ -45,6 +46,48 @@ function tileBoxes(regions: StackRegion[]) {
   return [...boxes.entries()];
 }
 
+// The call's second path, from the processor to the meeting service. A route
+// through the datacentre crosses the link to the gateway (drawn as two
+// lines, out and back) and leaves again from the hosts; an offloaded one
+// runs under the datacentre and never enters it.
+function MediaPath({ regions, path }: { regions: StackRegion[]; path: string[] }) {
+  const byId = new Map(regions.map((r) => [r.id, r]));
+  const [soc, gw, hosts, service] = ["soc", "gateway", "hosts", "meeting-service"].map((id) => byId.get(id));
+  if (!soc || !gw || !hosts || !service) return null;
+  const X = (x: number) => x + MARGIN;
+  const Y = (y: number) => y + MARGIN;
+  const startX = X(soc.x + soc.w - 2);
+  const bendY = Y(soc.y + soc.h + 1);
+  const gapX = X(33);
+  const line = { stroke: "var(--accent)", strokeWidth: 0.45, fill: "none" } as const;
+  const viaDatacentre = path.includes(hosts.id);
+  const endY = viaDatacentre ? Y(gw.y + 3) : Y(service.y + service.h / 2 + 1.5);
+  const d = `M ${startX} ${Y(soc.y + soc.h)} V ${bendY} H ${gapX} V ${endY} H ${X(viaDatacentre ? gw.x : service.x)}`;
+  const hx = X(hosts.x + hosts.w / 2);
+  return (
+    <g className="media-path" pointerEvents="none">
+      <path d={d} {...line} />
+      {viaDatacentre ? (
+        <>
+          <path d={d} {...line} strokeDasharray="0.8 0.8" transform="translate(0.9 -0.9)" />
+          <path d={`M ${hx - 0.6} ${Y(hosts.y + hosts.h)} V ${Y(service.y)}`} {...line} />
+          <path d={`M ${hx + 0.6} ${Y(hosts.y + hosts.h)} V ${Y(service.y)}`} {...line} strokeDasharray="0.8 0.8" />
+          <text x={hx + 1.8} y={Y(service.y - 0.9)} fill="var(--accent)" fontSize={1.3}>
+            on to the meeting service
+          </text>
+          <text x={X(32)} y={Y(gw.y + 0.8)} fill="var(--accent)" fontSize={1.2}>
+            camera out, picture back
+          </text>
+        </>
+      ) : (
+        <text x={gapX + 1} y={Y(service.y + service.h + 1.8)} fill="var(--accent)" fontSize={1.3}>
+          call media, direct
+        </text>
+      )}
+    </g>
+  );
+}
+
 export function StackView({
   anatomy,
   active,
@@ -53,11 +96,14 @@ export function StackView({
   onHover,
   camera: tourCamera,
   regionLook,
+  mediaPath,
 }: {
   anatomy: StackAnatomy;
   active?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
+  // A call step's media route (region ids): draws the second path.
+  mediaPath?: string[];
   // Client (viewport) coords, for the photo tooltip; null on leave.
   onHover?: (id: string | null, cx: number, cy: number) => void;
   // Tour mode: a camera box in the anatomy's own coordinates (the margin is
@@ -227,6 +273,7 @@ export function StackView({
           </g>
         );
       })()}
+      {mediaPath && <MediaPath regions={anatomy.regions} path={mediaPath} />}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         LEFT — the desk: keystrokes leave here
       </text>

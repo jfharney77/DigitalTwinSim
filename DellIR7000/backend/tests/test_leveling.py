@@ -10,6 +10,7 @@ import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
+import app.loadstep  # noqa: F401  (the load-step page's prose)
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import (
@@ -23,11 +24,14 @@ from app.leveling import (
     variant_for,
 )
 from app.models import ThermalResponse
+from app.scenarios import ORDERS, branch_leak
 
 # Registration happens at import time, but the engine builds its states in
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+for _order in ORDERS:
+    branch_leak(_order)
 
 
 def test_levels_are_one_to_five():

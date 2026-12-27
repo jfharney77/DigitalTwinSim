@@ -38,12 +38,17 @@ wattage, every repair, swap and restore time, the closet temperature, the
 split of the year into working and idle hours, and the days on which
 things fail. Not published by Dell and not invented here: efficiency below
 20% load. The engine holds the 20% figure there and sets
-``efficiency_published`` False, which makes the kWh a best case.
+``efficiency_published`` False, which makes the kWh a best case. A fitted
+loss curve is available as ``loss_model="fitted"`` (DCI-369) and is served by
+``/api/losscurve``; the trace does not use it.
 """
 
 from __future__ import annotations
 
 from typing import NamedTuple
+
+from twinkit import eightyplus
+from twinkit.psuloss import LossFit, efficiency as fitted_efficiency, fit_loss
 
 from .leveling import L
 from .models import AmbientRow, Build, BuildRow, Constant, OfficeState, PsuRow
@@ -77,9 +82,20 @@ class PsuSpec(NamedTuple):
     targets: tuple[float, float, float]
 
 
+def _targets(grade: str) -> tuple[float, float, float]:
+    """Dell's Table 27 targets for a unit, in percent at 20, 50 and 100% load.
+
+    Dell's figures are the 80 PLUS minimums for the unit's class at 115 V
+    internal, so they are read from twinkit's 80 PLUS table (DCI-275);
+    ``tests/test_engine.py`` pins them to Dell's table as printed."""
+    row = eightyplus.certified(grade, "115v-internal")
+    at20, at50, at100 = (round(100.0 * row[x], 1) for x in (0.20, 0.50, 1.00))
+    return (at20, at50, at100)
+
+
 PSU_SPECS: dict[str, PsuSpec] = {
-    "300W": PsuSpec("300 W", "Bronze", 300, 1250, 4.6, 2.3, (82.0, 85.0, 82.0)),
-    "500W": PsuSpec("500 W", "Platinum", 500, 1920, 7.0, 3.5, (90.0, 92.0, 89.0)),
+    "300W": PsuSpec("300 W", "Bronze", 300, 1250, 4.6, 2.3, _targets("bronze")),
+    "500W": PsuSpec("500 W", "Platinum", 500, 1920, 7.0, 3.5, _targets("platinum")),
 }
 
 #: Below this share of the rating Dell publishes no efficiency figure.
@@ -90,30 +106,52 @@ def load_percent(psu: str, dc_watts: int) -> float:
     return 100.0 * dc_watts / PSU_SPECS[psu].rated_watts
 
 
-def efficiency(psu: str, dc_watts: int) -> tuple[float, bool]:
+#: The loads of Dell's three targets, as shares of the rating.
+TARGET_LOADS = (20.0, 50.0, 100.0)
+
+#: What the engine does below 20% load. "hold" keeps the 20% target, which is
+#: what the trace and every table of ``/api/office`` use. "fitted" follows a
+#: fixed + proportional + I²R loss curve fitted to Dell's three targets
+#: (DCI-369, ``twinkit/psuloss.py``): the twin's fit, not a Dell figure.
+LOSS_MODELS = ("hold", "fitted")
+
+LOSS_FITS: dict[str, LossFit] = {
+    psu: fit_loss(spec.rated_watts, list(zip(TARGET_LOADS, spec.targets)))
+    for psu, spec in PSU_SPECS.items()
+}
+
+
+def efficiency(psu: str, dc_watts: int, loss_model: str = "hold") -> tuple[float, bool]:
     """Efficiency in percent at this DC load, and whether Dell publishes it.
 
     Straight lines between Dell's three targets. Below 20% load the table is
-    blank, so the 20% figure is held and the second value is False: real
+    blank, so the second value is False there. With ``loss_model="hold"``
+    (the default, and what the trace uses) the 20% figure is held: real
     supplies lose efficiency as load falls, so this flatters the supply and
-    the larger one most. A load above the rating is a build error.
+    the larger one most. With ``loss_model="fitted"`` the fitted loss curve
+    is used below 20% and the published lines from 20% up. A load above the
+    rating is a build error.
     """
+    if loss_model not in LOSS_MODELS:
+        raise ValueError(f"unknown loss model {loss_model!r}")
     spec = PSU_SPECS[psu]
     load = load_percent(psu, dc_watts)
     if load > 100.0:
         raise ValueError(f"{dc_watts} W is more than the {spec.name} supply is rated for")
     at20, at50, at100 = spec.targets
     if load < FIRST_PUBLISHED_LOAD:
+        if loss_model == "fitted" and dc_watts > 0:
+            return fitted_efficiency(dc_watts, LOSS_FITS[psu]), False
         return at20, False
     if load <= 50.0:
         return at20 + (at50 - at20) * (load - 20.0) / 30.0, True
     return at50 + (at100 - at50) * (load - 50.0) / 50.0, True
 
 
-def wall_watts_for(psu: str, dc_watts: int) -> int:
+def wall_watts_for(psu: str, dc_watts: int, loss_model: str = "hold") -> int:
     if dc_watts == 0:
         return 0
-    eff, _ = efficiency(psu, dc_watts)
+    eff, _ = efficiency(psu, dc_watts, loss_model)
     return round(dc_watts * 100.0 / eff)
 
 
@@ -294,6 +332,41 @@ def exposed_points(build: Build, *, mirror_degraded: bool = False) -> list[str]:
     return points
 
 
+#: The mirror member the script fails; the other one is then the single point.
+MIRROR_FAILED_DRIVE = 2
+
+
+def exposed_region_ids(
+    build: Build, *, mirror_degraded: bool = False,
+    failed_drive: int = MIRROR_FAILED_DRIVE,
+) -> list[str]:
+    """Where each of ``exposed_points`` sits on the map, in the same order
+    (DCI-231). The renderer rings these ids and never parses the names.
+
+    A lone boot drive is a 2.5-inch one, so it is the 2.5-inch cage; a
+    BOSS-N1 is a mirror itself and is never a single point.
+    """
+    survivor = 1 if failed_drive == 2 else 2
+    where = {
+        "power supply": PSU,
+        "processor": "cpu",
+        "boot drive": "cage-25",
+        "the surviving mirror drive": f"drive-{survivor}",
+        **{f"data drive {i}": f"drive-{i}" for i in range(1, build.data_drives + 1)},
+    }
+    return [where[name] for name in exposed_points(build, mirror_degraded=mirror_degraded)]
+
+
+def failed_region_ids(build: Build, phase: str) -> list[str]:
+    """The part that fails on this step, as a region id: empty on every
+    step but the two faults."""
+    if phase == "psufail":
+        return [PSU]
+    if phase == "drivefail":
+        return [f"drive-{MIRROR_FAILED_DRIVE if build.mirrored else 1}"]
+    return []
+
+
 # --- the year, as numbers, for any build -------------------------------------
 
 
@@ -397,6 +470,8 @@ def run(build: Build) -> list[dict]:
             server_state=state,
             exposed_single_points=len(exposed),
             exposed=exposed,
+            exposed_regions=exposed_region_ids(build, mirror_degraded=degraded),
+            failed_regions=failed_region_ids(build, row.phase),
             exposed_one_drive=one_drive,
             downtime_hours=unplanned + planned,
             unplanned_downtime_hours=unplanned,
@@ -425,11 +500,11 @@ def run(build: Build) -> list[dict]:
     return out
 
 
-def year_kwh(psu: str, *, servers: int = 1) -> int:
+def year_kwh(psu: str, *, servers: int = 1, loss_model: str = "hold") -> int:
     """A duty-weighted year: working hours at the office load, the rest
     idle. A second server standing by idles all year."""
-    work = wall_watts_for(psu, sum(LOAD_WORK))
-    idle = wall_watts_for(psu, sum(LOAD_IDLE))
+    work = wall_watts_for(psu, sum(LOAD_WORK), loss_model)
+    idle = wall_watts_for(psu, sum(LOAD_IDLE), loss_model)
     wh = WORK_HOURS_PER_YEAR * work + IDLE_HOURS_PER_YEAR * idle
     wh += (servers - 1) * HOURS_PER_YEAR * idle
     return round(wh / 1000)
@@ -470,6 +545,8 @@ def build_rows() -> list[BuildRow]:
             psu_fault_hours=after_psu,
             drive_fault_hours=total - after_psu,
             downtime_hours=total,
+            unplanned_downtime_hours=steps[-1]["unplanned_downtime_hours"],
+            planned_downtime_hours=steps[-1]["planned_downtime_hours"],
             year_kwh=year_kwh(build.psu, servers=2 if build.repair == "second-server" else 1),
             closet_headroom_c=by["closet"]["ambient_headroom_c"],
             closet_in_spec=by["closet"]["in_spec"],

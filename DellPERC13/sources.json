@@ -4,10 +4,15 @@
   "label": "Dell PERC13 and PERC12 User's Guide, June 2025, Rev. A00 (read from a third-party mirror; the dell.com copy did not load)",
   "publisher": "cdn.accentuate.io",
   "howRead": "mirror",
-  "dateAccessed": null,
-  "supports": [],
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Energy Pack Transparent Learn Cycle (read 2026-12-18): for the supercapacitor pack, after every cold boot and after every 24 hours; typical completion within 5 to 10 minutes; virtual disks stay in write-back during it; the pack is discharged to gauge capacity and then charges back up to full capacity",
+   "Event 'Energy pack below charge threshold': may result from a learning cycle indicating the pack is approaching end of life; virtual drives go to write-through; action: replace the Energy Pack",
+   "Searched and not found in the energy-pack passages: a capacity, cell count, charge voltage, threshold value or save time"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/pack.py"
   ]
  },
  {
@@ -17,6 +22,22 @@
   "howRead": "unrecorded",
   "dateAccessed": null,
   "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://datasheets.kyocera-avx.com/AVX-SCC.pdf",
+  "label": "KYOCERA AVX — SCC series cylindrical supercapacitors datasheet, TDS-SC-0001 Rev 11 (a cell maker's datasheet for a different cell, not the H975i's; lifetime chart read by eye)",
+  "publisher": "datasheets.kyocera-avx.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Rated 2.7 V to 65 °C or 2.3 V to 85 °C; load life test 1,000 h at 65 °C and rated voltage (capacitance at least 70%, resistance at most 200% of specification); cycle life test 500,000 cycles",
+   "Industry-standard end of life: resistance 200%, capacitance down 30%",
+   "100 F parts: maximum DC resistance 10 and 14 mΩ at 10 ms, 12 and 18 mΩ at 5 s; no 150 F part among the 25 rows parsed",
+   "Chart 'Estimated Lifetime at Various Voltages', read by eye: about 12 years at 40 °C and rated voltage, 0.16 year at 85 °C, 43 years at 40 °C and 70% of rated voltage (the second calibration in backend/app/pack.py)"
+  ],
   "citedIn": [
    "README.md"
   ]

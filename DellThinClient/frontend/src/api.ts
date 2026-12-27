@@ -1,6 +1,12 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  DropsResponse,
+  LatencyResponse,
+  Mount,
+  ScenarioId,
+  ScenarioInfo,
+  ThermalResponse,
   SessionResponse,
   StackAnatomy,
   UseCase,
@@ -23,9 +29,17 @@ export async function fetchAnatomy(): Promise<StackAnatomy> {
   return r.json();
 }
 
-export async function fetchSession(): Promise<SessionResponse> {
-  const r = await apiFetch(url("/session"));
+export async function fetchSession(scenario: ScenarioId): Promise<SessionResponse> {
+  // The recorded session is asked for without the parameter, as before.
+  const extra = scenario === "session" ? "" : `&scenario=${scenario}`;
+  const r = await apiFetch(url("/session") + extra);
   if (!r.ok) throw new Error(`session ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 
@@ -44,5 +58,23 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchDrops(): Promise<DropsResponse> {
+  const r = await apiFetch(url("/drops"));
+  if (!r.ok) throw new Error(`drops ${r.status}`);
+  return r.json();
+}
+
+export async function fetchThermal(room: number, mount: Mount): Promise<ThermalResponse> {
+  const r = await apiFetch(`${BASE}/thermal?level=${getLevel()}&room=${room}&mount=${mount}`);
+  if (!r.ok) throw new Error(`thermal ${r.status}`);
+  return r.json();
+}
+
+export async function fetchLatency(): Promise<LatencyResponse> {
+  const r = await apiFetch(url("/latency"));
+  if (!r.ok) throw new Error(`latency ${r.status}`);
   return r.json();
 }

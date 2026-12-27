@@ -1,8 +1,8 @@
 # DCI-226 Draw the 80 seconds on DellPowerScaleCybersecurity's ClusterView: a file-loss strip on user-4's path that fills at 8 files a second from step 2 (80, 320, 480, 640), a lag bracket from the first encrypted file to the lockout with signal and snapshot ticks at +40 s and +60 s, and at restore the strip split into 160 files back from the protective snapshot and 480 hatched files back from the 6-hour-old scheduled one
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -147,3 +147,4 @@ time.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

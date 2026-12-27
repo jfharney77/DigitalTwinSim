@@ -351,12 +351,15 @@ ANATOMY = DeviceAnatomy(
                     "Physically it is two 32-gigabyte banks, one wired to each "
                     "of the two AI chips, drawn as a single block because a "
                     "model this large is split across both. Dell says the card "
-                    "can hold a model of roughly 120 billion parameters when "
-                    "the numbers are squeezed down to four bits each. By that "
-                    "arithmetic a 109-billion-parameter model takes about 61 "
-                    "gigabytes, this twin's illustrative figure — it fits, "
-                    "with a little room left for the notes the model keeps as "
-                    "a conversation gets longer. One distinction is worth "
+                    "can hold a model of roughly 120 billion parameters. This "
+                    "twin takes a 109-billion-parameter model to need about 61 "
+                    "gigabytes, an estimate of its own that works out to about "
+                    "4.5 bits for each weight. It fits, with a little room "
+                    "left for the notes the model keeps as a conversation gets "
+                    "longer. At the same 4.5 bits, 120 billion would need 67.5 "
+                    "gigabytes and would not fit, and at 4.25 bits it would "
+                    "leave less than the half a gigabyte the software needs. "
+                    "One distinction is worth "
                     "keeping straight: the numbers are stored squeezed, but "
                     "the arithmetic is done at fuller precision. Compressing "
                     "what you store and computing carefully are separate "
@@ -373,12 +376,14 @@ ANATOMY = DeviceAnatomy(
                 "model's weights from load until the process ends. "
                 "Physically it is two 32 GB banks, one wired to each NPU; "
                 "it is drawn as one block because a model this large is "
-                "split across both. Dell's product brief puts the ceiling "
-                "at about 120 billion parameters with four-bit (MXINT4) "
-                "weights. By that arithmetic a 109-billion-parameter model "
-                "occupies about 61 GB (this twin's illustrative figure) — "
-                "it fits, with a little room for the KV cache that grows "
-                "as the conversation gets longer. Note the distinction the "
+                "split across both. Dell's figure for the ceiling is about 120 "
+                "billion parameters, its brief naming four-bit (MXINT4) "
+                "weights. This twin's estimate is that a 109-billion-parameter "
+                "model occupies about 61 GB, or 4.5 bits a weight — it fits, "
+                "with a little room for the KV cache that grows as the "
+                "conversation gets longer. At 4.5 bits 120B would take 67.5 "
+                "GB, and even at 4.25 bits it leaves under the 0.5 GB runtime "
+                "reserve. Note the distinction the "
                 "specifications invite you to blur: the weights are stored "
                 "quantized, while the arithmetic runs at FP16 (16-bit "
                 "floating point). Compressing what you store and computing "
@@ -527,7 +532,7 @@ ANATOMY = DeviceAnatomy(
         Stat(label="NPUs", value="2 × AI-100 — 32 AI cores"),
         Stat(label="AI memory", value="64 GB LPDDR4x on the card (2 × 32 GB, one bank per NPU)"),
         Stat(label="Compute", value="~450 TOPS INT8 (reported); FP16 arithmetic"),
-        Stat(label="Model size", value="Up to ~120 billion parameters with MXINT4 weights (Dell)"),
+        Stat(label="Model size", value="Dell: up to ~120 billion parameters with MXINT4. Twin: about 110 billion at 4.5 bits, 0.5 GB reserve and an 8,192-token cache"),
         Stat(label="Demonstrated", value="109B-parameter Llama 4 Scout, no network (DTW 2025)"),
         Stat(label="Card power", value="75 W envelope (reported); takes the place of a discrete GPU"),
         Stat(label="Operating systems", value="Ubuntu 24.04 LTS since November 2025; Windows 11 announced for 2026"),

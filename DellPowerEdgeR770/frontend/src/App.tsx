@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchPowerOn, fetchTour } from "./api";
+import {
+  DEFAULT_SCENARIO,
+  fetchAnatomy,
+  fetchPowerOn,
+  fetchScenarios,
+  fetchTour,
+  fetchTraining,
+} from "./api";
+import type { MemoryBuild } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -7,12 +15,16 @@ import { NodeView } from "./components/NodeView";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ScenarioPicker } from "./components/ScenarioPicker";
+import { CarriedTable } from "./components/CarriedTable";
+import { TrainingPanel } from "./components/TrainingPanel";
+import { TrustStrip } from "./components/TrustStrip";
 import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { PowerOnState, NodeAnatomy, } from "./types";
+import type { NodeAnatomy, PowerOnState, ScenarioInfo, TraceState, TrainingResponse } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -42,16 +54,28 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// #step=N / #phase=<name> deep-links start playback at a chosen step, and
+// #scenario=<id> (alone or with either) picks a repair; all fall through
+// pageFromHash() and land on the default page.
+function hashParams(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const m = part.match(/^(step|phase|scenario)=([a-z0-9_-]+)$/i);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
+function scenarioFromHash(): string {
+  return hashParams().scenario ?? DEFAULT_SCENARIO;
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const { step, phase } = hashParams();
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -60,6 +84,10 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
@@ -68,12 +96,17 @@ export function App() {
     const onPage = want
       ? h.startsWith(`#${want}`)
       : !/^#(anatomy|components|usecases|tour)/.test(h);
-    if (!onPage) window.location.hash = want;
+    // Coming back to the trace page keeps a chosen repair in the address.
+    if (!onPage)
+      window.location.hash =
+        page === "poweron" && scenarioRef.current !== DEFAULT_SCENARIO
+          ? `scenario=${scenarioRef.current}`
+          : want;
     document.body.classList.add("dell-body");
   }, [page]);
 
   const [anatomy, setAnatomy] = useState<NodeAnatomy | null>(null);
-  const [trace, setTrace] = useState<PowerOnState[]>([]);
+  const [trace, setTrace] = useState<TraceState[]>([]);
   const [viz, setViz] = useState<Viz | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
@@ -81,6 +114,9 @@ export function App() {
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
+  const [training, setTraining] = useState<TrainingResponse | null>(null);
+  // null until the reader picks one: the trace's own build.
+  const [build, setBuild] = useState<MemoryBuild | null>(null);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
@@ -90,12 +126,17 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply the #step=/#phase= deep-link once per scenario: a reading-level
+  // refetch must not yank the cursor back.
+  const hashApplied = useRef<string | null>(null);
+  // The tour is pinned to the power-on trace whatever the picker says.
+  const liveScenario = page === "tour" ? DEFAULT_SCENARIO : scenario;
+  // So is the memory: the tour and the repairs play the default build.
+  const liveBuild =
+    page !== "tour" && scenario === DEFAULT_SCENARIO ? build : null;
   const speedRef = useRef(speed);
   speedRef.current = speed;
-  const traceRef = useRef<PowerOnState[]>([]);
+  const traceRef = useRef<TraceState[]>([]);
   traceRef.current = trace;
 
   const stop = useCallback(() => {
@@ -109,20 +150,51 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchPowerOn()])
+    let current = true;
+    Promise.all([fetchAnatomy(), fetchPowerOn(liveScenario, liveBuild)])
       .then(([an, po]) => {
+        if (!current) return;
+        setError(null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        if (hashApplied.current !== liveScenario) {
+          hashApplied.current = liveScenario;
           const s = initialStepFromHash(po.trace);
           if (s !== null) setCursor(s);
+          else setCursor((c) => Math.min(c, po.trace.length - 1));
         }
       })
+      .catch((e) => current && setError(String(e)));
+    return () => {
+      current = false;
+    };
+  }, [level, liveScenario, liveBuild]);
+
+  useEffect(() => {
+    fetchTraining()
+      .then(setTraining)
+      .catch((e) => setError(String(e)));
+  }, []);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
       .catch((e) => setError(String(e)));
   }, [level]);
+
+  // A new scenario is a new trace: playback stops and starts from the top.
+  const chooseScenario = (id: string) => {
+    stop();
+    setCursor(0);
+    setScenario(id);
+    window.history.replaceState(
+      null,
+      "",
+      id === DEFAULT_SCENARIO ? window.location.pathname + window.location.search : `#scenario=${id}`,
+    );
+  };
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -179,6 +251,14 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const next = scenarioFromHash();
+      // Leaving for another page keeps the chosen repair.
+      if (pageFromHash() === "poweron" && next !== scenarioRef.current) {
+        stop();
+        setCursor(0);
+        setScenario(next);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -197,6 +277,13 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
 
+  const repair = scenario !== DEFAULT_SCENARIO;
+  // The trust-gate strip draws the power-on trace only. Asked of the trace,
+  // not the picker, which changes before the new trace arrives.
+  const powerOnTrace =
+    trace.length > 0 && trace.every((s) => s.carried === undefined)
+      ? (trace as PowerOnState[])
+      : null;
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
 
@@ -296,6 +383,12 @@ export function App() {
                       {state.modulesIdentified}
                     </p>
                   )}
+                  {powerOnTrace && state?.phase === "verify" && (
+                    <p className="tour-trace">
+                      The green line on the timeline below the map is this
+                      moment. Every host watt is to the right of it.
+                    </p>
+                  )}
                   {selectedRegion && (
                     <div>
                       <h2>{selectedRegion.label}</h2>
@@ -305,6 +398,9 @@ export function App() {
                 </>
               }
             />
+          )}
+          {tour && powerOnTrace && state?.phase === "verify" && (
+            <TrustStrip trace={powerOnTrace} cursor={cursor} />
           )}
         </div>
       )}
@@ -323,6 +419,11 @@ export function App() {
           </div>
           <div className="stage">
             <div className="an-card">
+              <ScenarioPicker
+                scenarios={scenarios}
+                value={scenario}
+                onChange={chooseScenario}
+              />
               {error && <div className="mini an-error">{error}</div>}
               {anatomy && (
                 <NodeView
@@ -330,13 +431,18 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  failed={new Set(state?.failedRegions ?? [])}
+                  pulled={new Set(state?.removedRegions ?? [])}
+                  fitted={new Set(state?.fittedRegions ?? [])}
                 />
               )}
+              {powerOnTrace && <TrustStrip trace={powerOnTrace} cursor={cursor} />}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {state?.carried && <CarriedTable carried={state.carried} />}
               <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
               <TraceViz
                 viz={viz}
@@ -347,18 +453,28 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              <div className="mini an-hint">
-                Highlighted blocks are the parts with power at this step. The
-                faint outline is the host processor module (HPM): the board
-                with the processors and memory. The DC-SCM card that carries
-                iDRAC10 sits outside it, joined by one connector, the DC-SCI.
-                For the first four steps after AC only that card is awake: it
-                boots, verifies the host firmware and identifies the modules
-                while the HPM draws nothing. The order shown is this twin's
-                reading of Dell's design; watts and timings are illustrative.
-                Click a block to pin what it is; the full tour lives under
-                Guided tour.
-              </div>
+              {repair ? (
+                <div className="mini an-hint">
+                  Highlighted blocks have power at this step. A red dashed
+                  edge is the failed part, an empty dashed slot is a part that
+                  is out of the chassis, and a green edge is the replacement
+                  going in. Watts, times and what a failed board does before
+                  anyone touches it are illustrative.
+                </div>
+              ) : (
+                <div className="mini an-hint">
+                  Highlighted blocks are the parts with power at this step. The
+                  faint outline is the host processor module (HPM): the board
+                  with the processors and memory. The DC-SCM card that carries
+                  iDRAC10 sits outside it, joined by one connector, the DC-SCI.
+                  For the first four steps after AC only that card is awake: it
+                  boots, verifies the host firmware and identifies the modules
+                  while the HPM draws nothing. The order shown is this twin's
+                  reading of Dell's design; watts and timings are illustrative.
+                  Click a block to pin what it is; the full tour lives under
+                  Guided tour.
+                </div>
+              )}
             </div>
           </div>
 
@@ -373,7 +489,28 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              note={
+                repair
+                  ? "The repair is a fixed trace computed by the backend; Run only plays it back. Longer stages stay on screen longer."
+                  : undefined
+              }
             />
+            {training && !repair && (
+              <TrainingPanel
+                training={training}
+                build={
+                  build ?? {
+                    dimms: training.defaultDimms,
+                    ranks: training.defaultRanks,
+                    warm: false,
+                  }
+                }
+                onChange={(b) => {
+                  stop();
+                  setBuild(b);
+                }}
+              />
+            )}
             <PowerOnCounters
               state={state}
               stepIndex={cursor}

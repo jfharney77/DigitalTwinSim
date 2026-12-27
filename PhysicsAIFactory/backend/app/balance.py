@@ -151,7 +151,9 @@ def measure(config: FactoryConfig, job: TrainingJob, duration_h: int) -> BuildMe
     # The engine's cost identity, re-summed from the trace so it is not
     # limited to the three decimals of the trace's own $M counter.
     capex_usd_per_h = (
-        config.compute.racks * config.costs.capex_musd_per_rack * 1e6
+        (config.compute.racks
+         + (config.resilience.spare_gpus or 0) / config.compute.gpus_per_rack)
+        * config.costs.capex_musd_per_rack * 1e6
         / (config.costs.amortization_years * 8760.0)
     )
     cost_usd = sum(

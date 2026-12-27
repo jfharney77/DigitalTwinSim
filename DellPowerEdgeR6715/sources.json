@@ -63,7 +63,7 @@
   "label": "Dell: R6715 manual, General memory module installation guidelines (allowed DIMM counts, slot order, white tabs first, no mixing, unbalanced configurations lose performance)",
   "publisher": "dell.com",
   "howRead": "opened",
-  "dateAccessed": "2026-12-05",
+  "dateAccessed": "2026-12-12",
   "supports": [
    "'1, 2, 4, 6, 8, 10, 12 DIMMs are allowed.' for A1 to A12",
    "'16, 20, 24 DIMMs are allowed.' for the list A1, A13, A2, A14 ... (the page text read omits A9 and A21)",
@@ -72,6 +72,7 @@
    "'Always populate memory channels identically with equal DIMMs for the best performance.'",
    "'Odd memory configuration with 3 RDIMMs is not supported.'",
    "'DIMM mixing configurations are not supported. All DIMM slots must be populated with the exact same DIMMs.'",
+   "Opened again on 2026-12-12: the page states no rule for adding modules to a populated server or for moving them between slots (the basis for the upgrade planner's labelled assumption)",
    "'The memory bus may operate at speeds of 5200 MT/s or 4000 MT/s depending on the following factors:'"
   ],
   "citedIn": [

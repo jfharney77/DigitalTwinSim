@@ -605,3 +605,24 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .fan-loop-panel th, .fan-loop-panel td { text-align: left; padding: 2px 4px; }
 .fan-loop-axis { color: inherit; }
 .fan-loop-swatch { display: inline-block; width: 10px; height: 3px; margin-right: 6px; vertical-align: middle; }
+
+/* Power cap (TI-104): the stacked bar of what the cap is spent on. */
+.cap-bar { position: relative; display: flex; height: 12px; margin: 3px 0; border: 1px solid var(--dell-muted); border-radius: 2px; overflow: hidden; }
+.cap-bar span { display: block; height: 100%; }
+.cap-bar i { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--dell-error); }
+.cap-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.cap-legend b { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border: 1px solid var(--dell-muted); }
+
+/* When the cooling stops (DCI-283) */
+.ride-through-panel { margin-top: 10px; }
+.ride-through-panel h3 { font-size: 13px; margin: 6px 0; }
+.ride-through-panel table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.ride-through-panel th, .ride-through-panel td { text-align: left; padding: 2px 4px; vertical-align: top; }
+.ride-through-panel tr[data-selected="true"] td { font-weight: 600; }
+.ride-through-swatch { display: inline-block; width: 10px; height: 3px; margin-right: 6px; vertical-align: middle; }
+.ride-through-gauge { font-weight: 600; margin: 4px 0; }
+.ride-through-controls { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 8px 0; }
+.ride-through-controls label { display: flex; flex-direction: column; gap: 2px; }
+.ride-through-range, .ride-through-min-loop, .ride-through-play { margin: 6px 0; }
+.ride-through-estimates { margin: 6px 0; }
+.ride-through-estimates summary { cursor: pointer; }

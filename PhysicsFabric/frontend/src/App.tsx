@@ -7,12 +7,14 @@ import {
   fetchExplain,
   fetchIntro,
   fetchBuffer,
+  fetchLaneHealth,
   fetchLinkHealth,
   fetchScenarios,
   fetchWorkloadPresets,
   simulate,
 } from "./api";
 import { BuildPanel } from "./components/BuildPanel";
+import { jobActive, jobSize, withoutJob } from "./job";
 import { ProductGallery } from "./components/ProductGallery";
 import { FabricView } from "./components/FabricView";
 import { Instruments } from "./components/Instruments";
@@ -34,6 +36,7 @@ import type {
   FabricMap,
   GuidedScenario,
   BufferReport,
+  LaneHealthReport,
   LinkHealthReport,
   Pattern,
   Scenario,
@@ -65,7 +68,8 @@ const PRODUCT_PRESET: Record<FabricConfig["product"], string> = {
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: wire-a-floor, uplink-down, hash-collision,
-// lossless-vs-drop, ib-vs-ethernet, sharp, gray-failure, drain-or-keep).
+// lossless-vs-drop, ib-vs-ethernet, sharp, gray-failure, drain-or-keep,
+// lag-polarized).
 // Returns null when the hash names no scenario. An optional &t=<seconds>
 // opens the scenario paused at that tick: /#scenario=drain-or-keep&t=300.
 const SCENARIO_HASH = /#scenario=([a-z0-9_-]+)(?:&t=(\d+))?$/i;
@@ -188,6 +192,11 @@ return () => {
   useEffect(() => {
     fetchLinkHealth().then(setLinkReport).catch(() => setLinkReport(null));
   }, []);
+  // DCI-348: the transmit side. Its verdict prose is leveled, so it refetches.
+  const [laneReport, setLaneReport] = useState<LaneHealthReport | null>(null);
+  useEffect(() => {
+    fetchLaneHealth().then(setLaneReport).catch(() => setLaneReport(null));
+  }, [level]);
 
   // DCI-139: static slices against the dynamic threshold for this build.
   // Asked only for lossless Ethernet, and only for the five settings the
@@ -356,6 +365,11 @@ return () => {
   const selectedRegion = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const visibleLog = (result?.log ?? []).filter((e) => e.t <= (state?.t ?? 0));
   const dc = config.product !== "e3200";
+  // TI-068: with a job placed, the demand is the job's, not the slider's.
+  const job = jobActive(config, workload);
+  const demandShown = job
+    ? state?.job ? state.demandedGbps : jobSize(config, workload) * config.downlinkGbps
+    : workload.demandGbps;
 
   const pins = (result?.log ?? []).map((e) => ({
     i: e.t,
@@ -436,6 +450,8 @@ return () => {
             config={config}
             presets={configPresets}
             validations={result?.validations ?? []}
+            workload={workload}
+            onWorkload={setWorkload}
             onChange={(c) =>
               c.product !== config.product ? switchProduct(c.product) : setConfig(c)
             }
@@ -541,7 +557,7 @@ return () => {
             Flow-level fluid model, no packets. Port counts and per-model
             specs are estimates pending Dell spec sheets. Narrated
             companions: DellPowerSwitchSN6000 (:5185), DellQuantumX800
-            (:5202), DellPowerSwitchE3200 (:5178). The endpoints band is
+            (:5202), DellPowerSwitchE3200 (:5332). The endpoints band is
             PhysicsCompute's XE9680s; the incast pattern is
             PhysicsStorage's fan-out reads.
           </div>
@@ -559,11 +575,11 @@ return () => {
                 </button>
               ))}
             </div>
-            <label className="field">
-              Demand {workload.demandGbps} Gb/s
+            <label className={job ? "field demand-field demand-derived" : "field demand-field"}>
+              Demand {demandShown} Gb/s{job ? " (set by the job)" : ""}
               <input
                 type="range" min={0} max={dc ? 80000 : 200} step={dc ? 500 : 4}
-                value={workload.demandGbps}
+                value={demandShown} disabled={job}
                 onChange={(e) =>
                   setWorkload({ ...workload, demandGbps: +e.target.value })
                 }
@@ -573,9 +589,13 @@ return () => {
               Pattern
               <select
                 value={workload.pattern}
-                onChange={(e) =>
-                  setWorkload({ ...workload, pattern: e.target.value as Pattern })
-                }
+                onChange={(e) => {
+                  const pattern = e.target.value as Pattern;
+                  setWorkload({
+                    ...(pattern === "alltoall" ? workload : withoutJob(workload)),
+                    pattern,
+                  });
+                }}
               >
                 <option value="uniform">Uniform</option>
                 <option value="incast">Incast</option>
@@ -688,6 +708,7 @@ return () => {
           {dc && (
             <LinkHealthPanel
               report={linkReport}
+              lanes={laneReport}
               health={state?.linkHealth ?? null}
               advice={state?.drainAdvice ?? null}
               grayLink={state?.grayLink ?? null}

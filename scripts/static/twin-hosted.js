@@ -14,7 +14,7 @@
   var LOCAL = /^http:\/\/(localhost|127\.0\.0\.1):(\d+)(\/[^#?]*)?(\?[^#]*)?(#.*)?$/;
 
   function dirFor(port, hint) {
-    if (hint && H.byDir[hint]) return hint;          // data-twin-start wins (5178 is shared)
+    if (hint && H.byDir[hint]) return hint;          // data-twin-start wins over the port
     var d = H.byPort[port];
     return d && H.byDir[d] ? d : null;
   }

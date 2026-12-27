@@ -1,0 +1,22 @@
+{
+ "property": "every-tick",
+ "reason": "CDU pumps off the UPS: coolant flow is zero, the banks' heat stays in their plates, and banks trip under the coordinated policy.",
+ "found": "2026-12-09, written with DCI-108",
+ "xfail": false,
+ "scenario": {
+  "environment": {
+   "facilityVolumeL": 2000,
+   "ups": [
+    "facility_pumps"
+   ]
+  },
+  "durationS": 300,
+  "events": [
+   {
+    "atS": 120,
+    "action": "utility-loss",
+    "value": 600
+   }
+  ]
+ }
+}

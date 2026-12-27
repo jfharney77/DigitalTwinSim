@@ -1,0 +1,124 @@
+{
+ "routes": [
+  {
+   "hash": "",
+   "name": "office",
+   "svg": true,
+   "visible": [
+    ".phase",
+    ".poweron-desc",
+    ".tw-traceviz",
+    ".tw-ledgerflow",
+    ".tw-ch-plot",
+    ".room-ladder",
+    ".builds-table",
+    ".margin-chart-operating",
+    ".margin-chart-idle"
+   ],
+   "text": [
+    "Telemetry",
+    "could read as category 2 on a given unit",
+    "On a desk, unplugged: the quietest build",
+    "rooms ruled out",
+    "Where the sources disagree or stop"
+   ],
+   "play": {
+    "click": "button:text-is('Step')",
+    "watch": ".phase",
+    "times": 3
+   }
+  },
+  {
+   "hash": "#phase=card",
+   "name": "phase-card",
+   "svg": true,
+   "visible": [
+    ".phase",
+    ".room-rung.ruled-out",
+    ".room-rung.current"
+   ],
+   "text": [
+    "One 60 W card: 7.5 bels, category 5",
+    "unattended data center"
+   ],
+   "play": {
+    "click": "button:text-is('Step')",
+    "watch": ".phase",
+    "times": 1
+   }
+  },
+  {
+   "hash": "#step=6",
+   "name": "refused",
+   "svg": true,
+   "visible": [
+    ".phase"
+   ],
+   "text": [
+    "The 700 W supply is refused at a 120 V socket"
+   ]
+  },
+  {
+   "hash": "#anatomy",
+   "name": "anatomy",
+   "svg": true,
+   "text": [
+    "Overview",
+    "PowerEdge T360 · one-socket tower server",
+    "Sources"
+   ]
+  },
+  {
+   "hash": "#components",
+   "name": "components",
+   "text": [
+    "Categories",
+    "Where it stands",
+    "Where it lives"
+   ]
+  },
+  {
+   "hash": "#usecases",
+   "name": "usecases",
+   "text": [
+    "Build sheet",
+    "What you get"
+   ]
+  },
+  {
+   "hash": "#tour",
+   "name": "tour",
+   "svg": true,
+   "visible": [
+    ".tour-caption"
+   ],
+   "text": [
+    "One card sets the room",
+    "A server for an office with no server room"
+   ],
+   "play": {
+    "click": "button:text-is('Next')",
+    "watch": ".tour-caption",
+    "times": 2
+   }
+  },
+  {
+   "hash": "#tour/one-card-sets-the-room",
+   "name": "tour-signature",
+   "svg": true,
+   "visible": [
+    ".tour-caption",
+    ".tour-step-current"
+   ],
+   "text": [
+    "One 60 W card: 7.5 bels, category 5",
+    "In a tower, one card can choose the room."
+   ],
+   "play": {
+    "click": "button:text-is('Previous')",
+    "watch": ".tour-caption",
+    "times": 1
+   }
+  }
+ ]
+}

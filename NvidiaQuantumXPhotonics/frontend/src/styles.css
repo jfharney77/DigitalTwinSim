@@ -735,3 +735,84 @@ select:hover {
 .app.dell .resiliency-sources a {
   color: var(--dell-blue);
 }
+
+/* --- Fault finding from the dark-port count (TI-067) ------------------------- */
+.app.dell .diagnosis-panel {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--dell-text);
+}
+.app.dell .diagnosis-panel h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.app.dell .diagnosis-panel h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+.app.dell .diagnosis-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.app.dell .diagnosis-table th,
+.app.dell .diagnosis-table td {
+  text-align: left;
+  padding: 4px 10px 4px 0;
+  vertical-align: top;
+}
+.app.dell .diagnosis-table th {
+  font-weight: 500;
+  color: var(--dell-muted);
+}
+.app.dell .diagnosis-here {
+  font-weight: 600;
+}
+.app.dell .diagnosis-sequences {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px 24px;
+  margin: 14px 0;
+}
+.app.dell .diagnosis-sequences ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.app.dell .diagnosis-now {
+  font-weight: 700;
+}
+.app.dell .diagnosis-note {
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.app.dell .cause-picker {
+  width: 100%;
+}
+
+/* --- Why liquid: the micro-ring lock model (DCI-238) -------------------------- */
+.app.dell .ring-scroll {
+  overflow-x: auto;
+}
+.app.dell .ring-scroll th,
+.app.dell .ring-scroll td {
+  padding-right: 14px;
+}
+.app.dell .ring-constants {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--dell-text);
+  overflow-x: auto;
+}
+.app.dell .ring-constants summary {
+  cursor: pointer;
+  color: var(--dell-blue);
+}
+.app.dell .ring-rows {
+  margin-top: 10px;
+}
+.app.dell .ring-rows td + td {
+  white-space: nowrap;
+}

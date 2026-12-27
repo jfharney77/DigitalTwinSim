@@ -4,6 +4,8 @@ import type {
   WorkdayResponse,
   DeskAnatomy,
   UseCase,
+  SourcesResponse,
+  SuppliesResponse,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -26,6 +28,18 @@ export async function fetchAnatomy(): Promise<DeskAnatomy> {
 export async function fetchWorkday(): Promise<WorkdayResponse> {
   const r = await apiFetch(url("/workday"));
   if (!r.ok) throw new Error(`workday ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSources(): Promise<SourcesResponse> {
+  const r = await apiFetch(url("/sources"));
+  if (!r.ok) throw new Error(`sources ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSupplies(): Promise<SuppliesResponse> {
+  const r = await apiFetch(url("/supplies"));
+  if (!r.ok) throw new Error(`supplies ${r.status}`);
   return r.json();
 }
 

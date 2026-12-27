@@ -20,3 +20,10 @@ CHARTS = [
 ]
 
 VIZ = Viz(charts=CHARTS, timeline=TimelineSpec())
+
+FAILOVER_VIZ = Viz(charts=[
+    ChartSpec(fields=["writableSides"], unit="sides", labels=["sides taking writes"]),
+    ChartSpec(fields=["returnedTb"], unit="TB", labels=["to send home"]),
+    ChartSpec(fields=["egressUsd"], unit="USD", labels=["egress charge"]),
+    ChartSpec(fields=["linkGbps"], unit="Gb/s", labels=["link rate"]),
+], timeline=TimelineSpec())

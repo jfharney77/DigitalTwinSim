@@ -47,6 +47,10 @@ GPU/scripts/   start_*.sh, stop_all.sh, prune_sessions.sh, demo_feed.py
 
 `models.py` uses a camelCase alias generator, but `cores_per_sm` would camelize to `coresPerSm` — it has an explicit `alias="coresPerSM"` to match the spec/TS. If you add a field whose camelCase is ambiguous (embedded numbers/acronyms), verify the JSON key matches `GPU/frontend/src/types.ts` by hand.
 
+## Operands on the host (TI-001)
+
+`Workload.operands = "host"` (matmul, one die, not thermal) adds an `upload` state after `idle` and a `download` state before `done`, and `Summary.host` (link cycles, the per-multiply share of B over `reuse_count`, the crossover N). Link figures live in `profiles.HOST_LINKS`, a table beside the profiles (not a `GpuProfile` field), so every resident answer keeps its bytes; only H100-SXM and RTX-4060-Laptop have entries and any other die answers 422. `GET /api/host-links` lists them; `#host-link` opens the lesson. Launch latency is not modelled.
+
 ## Oracle vs. spec — known discrepancies
 
 The oracle does **not** implement the spec literally. A refactor must reconcile these deliberately, not copy bugs forward blindly:
@@ -77,6 +81,9 @@ Enforced by `GPU/backend/tests/` (`test_engine.py`, `test_tiling.py`, `test_band
 - Cell→core mapping is **tile-aware** (`mapping.tile_aware_core`): a whole output tile is assigned to one SM (tiles round-robin across SMs by linear index), and each cell maps to a lane *within that SM*. A tile never straddles two SMs — they don't share memory. The legacy global round-robin `core = (i*N + j) % totalCores` (`cell_to_core`) is retained for reference only; it could scatter one tile across several SMs.
 - Changing N refetches the trace and resets the cursor; Step advances exactly one state; Speed retunes the interval live.
 - **MLP training step (spec_06):** `macTotal = steps × 5 × N³`; op order is exactly `Z1, relu, Z2, δ2, dW2, δ1, dW1, update` per step; every spec_01–05 invariant holds *inside* each matmul op; and the per-step `loss` strictly falls for the canned seed (η = 0.01) — the network must genuinely learn or `test_mlp.py` fails.
+- **The C grid's replay equals `macDone` at every cursor (DCI-390).** `frontend/src/cellDepths.ts` sets a tile's cells to the state's global `k`, which is right only while the engine walks each tile's k-tiles in order from 0. `frontend/tests/cellDepths.test.mjs` checks the sum on the engine's own traces (`frontend/tests/fixtures/traces.json`), and `backend/tests/test_fixture_traces.py` fails when that fixture is stale: after any change to the trace, run `.venv/bin/python scripts/dump_fixture_traces.py` in `GPU/backend`, then `npm test` in `GPU/frontend`. A schedule that reorders k (stream-K in the trace, DCI-388's summation orders) must keep this identity or put a per-tile depth on the wire.
+- **The numerics replay reads the trace and never writes it (DCI-388).** `app/numerics.py` (pure) rounds each cell's additions in the trace's own order; it raises unless every compute state starts at the depth its cells are at, so a schedule that reorders k fails there as well as at DCI-390. It is served by `POST /api/numerics` and `GET /api/numerics/study`, never through `Workload` or `/api/simulate`. The identity it rests on: in the running order C's bits are the same for every tile size, buffering mode and tile order (`test_no_schedule_changes_the_running_sum`). After changing the replay, run `.venv/bin/python scripts/dump_numerics_fixture.py` in `GPU/backend`, then `npm test` in `GPU/frontend`. Model and deviations: `spec_34_accumulator_numerics.md`; second implementation: `tools/accumulator_tables.py`.
+- **Beats are not states (DCI-360).** The MMA grid (`SystolicPanel`, `systolic.ts`) animates sub-ticks inside one trace state from the wall clock; it never moves the cursor and the engine does not know it exists. "Step advances exactly one state" still holds on tensor runs.
 
 ## Testing approach (spec §8)
 

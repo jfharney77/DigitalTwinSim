@@ -10,6 +10,7 @@ export type StorageMedia = "e3s" | "u2-nvme" | "micron-7400-480" | "micron-7400-
 export type DriveType = "ssd" | "hdd";
 export type ThermalConfig = "standard" | "extended";
 export type Redundancy = "1+0" | "1+1";
+export type Feed = "ac" | "dc48";
 export type Dust = "clean" | "moderate" | "heavy";
 export type Vibration = "none" | "roadside" | "vehicle";
 
@@ -42,7 +43,21 @@ export interface ServerConfig {
   gpuModel: GpuModel;
   optics: Optics;
   storageMedia: StorageMedia;
+  // The feed (TI-042): absent means the AC line.
+  feed?: Feed;
+  cableOhm?: number;
+  batteryAh?: number;
+  batteryStartPct?: number;
+  // The fan wall (DCI-298): absent means the linear rule.
+  airflowModel?: AirflowModel;
+  fanBackflow?: FanBackflow;
+  // DCI-298 §5: absent means one speed for every fan.
+  fanZoning?: FanZoning;
 }
+
+export type AirflowModel = "linear" | "network";
+export type FanBackflow = "stopped" | "flap";
+export type FanZoning = "common" | "zone-first";
 
 export interface Workload {
   cpuPct: number;
@@ -57,6 +72,14 @@ export interface Environment {
   dust: Dust;
   filterMonths: number;
   vibration: Vibration;
+  // Site air (DCI-288): absent means the model is off.
+  rhPct?: number;
+  silverRateAMonth?: number;
+  copperRateAMonth?: number;
+  chemFilterEff?: number;
+  poweredFraction?: number;
+  // Air density (DCI-320): absent means the constant 1.2 kg/m³ less 9% per km.
+  airModel?: "constant" | "ideal-gas";
 }
 
 export type EventAction =
@@ -67,7 +90,10 @@ export type EventAction =
   | "set-inlet"
   | "set-filter-months"
   | "clean-filter"
-  | "voltage-sag";
+  | "voltage-sag"
+  | "pull-fan"
+  | "fit-blank"
+  | "set-humidity";
 
 export interface SimEvent {
   atS: number;
@@ -139,6 +165,55 @@ export interface SimState {
   gpuPerfLostPct: number;
   storagePerfLostPct: number;
   regionTemps: Record<string, number>;
+  // -48 V battery feed only (TI-042).
+  inputVoltageV?: number;
+  batteryVoltageV?: number;
+  batteryPct?: number;
+  cableLossW?: number;
+  // Network airflow model only (DCI-298): air through each duct behind the
+  // fan wall, air returned to the front through dead fans, and how far the
+  // most-starved duct is below its healthy air at this speed.
+  zoneCfm?: Record<string, number>;
+  backflowCfm?: number;
+  nearZoneShortfallPct?: number;
+  // Zone-first fan control only: each duct's fan speed, and the part its
+  // loop watches.
+  zoneRpmPct?: Record<string, number>;
+  zoneTempC?: Record<string, number>;
+  // Site-air model only (DCI-288).
+  boardRhPct?: number;
+  dewPointC?: number | null;
+  condensing?: boolean;
+}
+
+export interface MetalLife {
+  metal: string;
+  couponRateAMonth: number;
+  severity: string;
+  onRatio: number;
+  boardRateAMonth: number;
+  offOverOn: number | null;
+  medianYears: number | null;
+  lossFiveYearsPct: number;
+  yearsToOnePct: number | null;
+}
+
+export interface SiteAir {
+  isaClass: string;
+  inletRhPct: number;
+  boardRhPct: number;
+  dewPointC: number | null;
+  condensingSeconds: number;
+  wetDustOff: boolean;
+  wetDustOn: boolean;
+  poweredFraction: number;
+  chemFilterEff: number;
+  metals: MetalLife[];
+  bindingMetal: string;
+  lossFiveYearsPct: number;
+  lifeSensitivity: Record<string, number>;
+  lossSigmaSensitivity: number;
+  note: string;
 }
 
 export interface LogEntry {
@@ -148,6 +223,11 @@ export interface LogEntry {
 }
 
 export interface Summary {
+  // -48 V battery feed only (TI-042).
+  batteryDropoutV?: number;
+  disconnectV?: number;
+  supplyMinV?: number;
+  strandedPct?: number;
   peakDcW: number;
   peakAcW: number;
   steadyDcW: number;
@@ -160,6 +240,8 @@ export interface Summary {
   ceilingPart: string;
   ceilingTable: string;
   ceilingNote: string;
+  // Site-air model only (DCI-288).
+  siteAir?: SiteAir;
 }
 
 export interface SimResponse {

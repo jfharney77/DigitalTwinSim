@@ -1,0 +1,98 @@
+[
+ {
+  "url": "https://expresscomputersystems.com/products/dell-poweredge-r670-riser-configuration-rc5",
+  "label": null,
+  "publisher": "expresscomputersystems.com (third-party reseller)",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "RC5: slot 1 (R2b) on Processor 1, slot 4 (R4b) on Processor 0, PCIe Gen5 x16; the OCP slot on Processor 0"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://expresscomputersystems.com/products/dell-poweredge-r670-riser-configuration-rc6",
+  "label": null,
+  "publisher": "expresscomputersystems.com (third-party reseller)",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "RC6: slot 1 (R2f) on Processor 1, slot 4 (R4a) on Processor 0; one OCP slot on Processor 1"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-gb/shop/ipovw/poweredge-r670",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Two Intel Xeon 6 processors with up to 144 E-cores or 86 P-cores per processor",
+   "32 DDR5 DIMM slots, RDIMM 8 TB, up to 6400 MT/s",
+   "Up to 8, 16 or 20 x EDSFF E3.S Gen5 NVMe; up to 2 x E3.S Gen5 NVMe in the rear; up to 8 or 10 x 2.5-inch",
+   "Rear I/O slots 1, 2 and 4; front I/O slots 31 and 32",
+   "Height 42.80 mm, width 482.00 mm, depth 815.14 mm without bezel"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r670",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Xeon 6 Performance 6787P, 86 cores, 350 W; Xeon 6 Efficient 6780E, 144 cores, 330 W",
+   "Riser Config 5: Rear 2x16 FH Slots (Gen5), 1x8/x16 OCP Hot Aisle",
+   "Riser Config 6: Rear 2x16 LP Slots (Gen5), 1x16 OCP, 1x8/x16 OCP Hot Aisle",
+   "E3.S chassis up to 20 drives, with an option of 2xE3.S Rear Direct Drives (NVMe Gen5)",
+   "PSUs 800 W to 1500 W and 1400 W -48 VDC; default single 1100 W"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/240362/intel-xeon-6780e-processor-108m-cache-2-20-ghz/specifications.html",
+  "label": null,
+  "publisher": "intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "144 cores, 330 W TDP",
+   "Max # of PCI Express Lanes 88, PCI Express Revision 5.0",
+   "Scalability 2S, 4 UPI links"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/241844/intel-xeon-6787p-processor-336m-cache-2-00-ghz/specifications.html",
+  "label": null,
+  "publisher": "intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "86 cores, 350 W TDP",
+   "Max # of PCI Express Lanes 88, PCI Express Revision 5.0",
+   "Scalability 2S, 4 UPI links, 8 memory channels"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -35,6 +35,15 @@ X800_FABRIC = FabricConfig(
     downlink_gbps=400, uplink_gbps=800, sharp=True,
 )
 
+# DCI-393: the static fabric with every 800 Gb/s spine link made of two
+# 400 Gb/s wires. "Polarized": the leaf and the spine both pick the wire from
+# the hash value ECMP picked the spine with. "Fixed": a second, independent
+# hash picks the wire.
+LAG_POLARIZED = SN6000_STATIC.model_copy(update={
+    "lag_members": 2, "lag_hash": "same", "spine_lag_hash": "same",
+})
+LAG_FIXED = SN6000_STATIC.model_copy(update={"lag_members": 2})
+
 CONFIG_PRESETS = [
     ConfigPreset(id="campus", name="E3200 campus floor", config=CAMPUS,
                  blurb="4 access switches, 57 PoE devices — the human-scale fabric."),
@@ -44,6 +53,10 @@ CONFIG_PRESETS = [
                  blurb="Spectrum-X adaptive routing on — the before/after."),
     ConfigPreset(id="x800", compare_preset_id="sn6000-adaptive", name="Quantum-X800 + SHARP", config=X800_FABRIC,
                  blurb="Credit-lossless InfiniBand with in-network collectives."),
+    ConfigPreset(id="lag-polarized", compare_preset_id="lag-fixed", name="SN6000 · LAG, one hash", config=LAG_POLARIZED,
+                 blurb="Two 400G wires per spine link, wire chosen from the ECMP hash: half the wires carry nothing."),
+    ConfigPreset(id="lag-fixed", name="SN6000 · LAG, second hash", config=LAG_FIXED,
+                 blurb="The same wires with an independent LAG hash: all of them carry flows."),
 ]
 
 # --- Workload presets ------------------------------------------------------
@@ -188,6 +201,65 @@ GUIDED_SCENARIOS = [
             workload=ELEPHANTS.model_copy(update={"demand_gbps": 18000}),
             duration_s=600,
             events=[SimEvent(at_s=300, action="toggle-adaptive")],
+        ),
+    ),
+    GuidedScenario(
+        id="placement",
+        title="Where the job lands",
+        narration=[
+            L(
+                novice=(
+                    "A leaf is the switch your machines plug into. Two "
+                    "machines on the same leaf talk through it and go no "
+                    "further; two on different leaves must go up to a spine "
+                    "switch and back down. Here 16 machines work on one job "
+                    "and each sends to all the others at full speed. At "
+                    "first the job scheduler has put all 16 on one leaf: the "
+                    "wires up to the spine carry nothing at all. At five "
+                    "minutes the same job is dealt out, four machines to "
+                    "each of the four leaves. Now 12 of each machine's 15 "
+                    "partners are somewhere else, and every leaf's two wires "
+                    "up are 80% full. Nothing is paused and nothing is lost "
+                    "yet. The job, the machines and the switches are the "
+                    "same; only the seating changed. Then press Reset and "
+                    "raise the job size to 64, the whole fabric: the wires "
+                    "are asked for about three times what they can carry, "
+                    "and seating no longer makes any difference."
+                ),
+                standard=(
+                    "A 16-endpoint all-to-all job at 400 Gb/s a sender on 4 "
+                    "leaves of 16, two 800 Gb/s uplinks each. Packed on one "
+                    "leaf, every peer is local and every uplink reads 0%. At "
+                    "t=300 s the same job is spread 4 to a leaf: each "
+                    "endpoint's remote share is 12 of 15 peers, each leaf "
+                    "sends 1,280 Gb/s up into 1,600, and the uplinks read "
+                    "about 80%, 5,120 Gb/s crossing the spine in all. PFC "
+                    "does not pause: the fabric is loaded and not yet over. "
+                    "Press Reset and set the job to 64 and each leaf is "
+                    "asked for 4,876 Gb/s, about 305%, packed or spread. The "
+                    "figures are for uniform all-to-all traffic; ring and "
+                    "tree collectives send less off the leaf, and "
+                    "rail-optimised wiring, which changes which peers are "
+                    "local, is not modeled. Sender rate and job sizes are "
+                    "illustrative."
+                ),
+                expert=(
+                    "Remote share = (J − n)/(J − 1). J = 16, 400G senders: "
+                    "n = 16 gives 0 up; n = 4 gives 0.8, 1,280 Gb/s a leaf on "
+                    "2 × 800G. J = 64: 48/63, 4,876 Gb/s a leaf, placement "
+                    "moot. Uniform all-to-all only; no rails."
+                ),
+            ),
+        ],
+        question="What do the uplinks read with the job packed and with it spread, and did anything pause?",
+        scenario=Scenario(
+            config=SN6000_ADAPTIVE.model_copy(update={"spines": 2, "leaves": 4}),
+            workload=Workload(pattern="alltoall", job_endpoints=16, placement="packed"),
+            duration_s=600,
+            events=[SimEvent(
+                at_s=300, action="set-workload",
+                workload=Workload(pattern="alltoall", job_endpoints=16, placement="spread"),
+            )],
         ),
     ),
     GuidedScenario(
@@ -542,6 +614,114 @@ GUIDED_SCENARIOS = [
             ],
         ),
     ),
+    GuidedScenario(
+        id="lag-polarized",
+        title="Half the wires dark",
+        narration=[
+            L(
+                novice=(
+                    "Each leaf switch here is joined to each of the four "
+                    "spine switches by two wires instead of one, bundled so "
+                    "they act as one link. That is 8 wires going up from "
+                    "every leaf. For each flow of traffic the leaf makes two "
+                    "choices: which spine, and then which of the two wires. "
+                    "It makes both from one number worked out from the "
+                    "flow's addresses, called a hash. The spine is the "
+                    "remainder when that number is divided by 4, and the "
+                    "wire is the remainder when it is divided by 2. Those "
+                    "two remainders are tied together. Any number that picks "
+                    "spine 0 or 2 is even, so it always picks wire 0. Any "
+                    "number that picks spine 1 or 3 is odd, so it always "
+                    "picks wire 1. Half of the wires are never chosen by any "
+                    "flow. Sixteen large flows from each leaf crowd onto 4 "
+                    "wires, and somewhere in the fabric one wire ends up "
+                    "with about 8 of them, when a fair share would be 2. "
+                    "That wire is 98% full while the average wire is 23% "
+                    "full. Four single wires would have done exactly as "
+                    "well, so the second wire in each pair bought nothing. "
+                    "At 200 seconds a spine fails. With three spines the "
+                    "remainders no longer line up, all 6 remaining wires "
+                    "carry traffic, and the fullest wire drops to 80%: the "
+                    "fabric got smaller and the jam got better. At 400 "
+                    "seconds the spine comes back and the dark wires go "
+                    "dark again. Then load the build called 'LAG, second "
+                    "hash', where the wire is picked from a different "
+                    "number: all 8 wires carry traffic and the fullest "
+                    "reads 70%."
+                ),
+                plain=(
+                    "Every leaf has two wires to each of four spines, 8 "
+                    "wires up in all. The leaf chooses a spine and then a "
+                    "wire for each flow, and it uses the same hash number "
+                    "for both: divide by 4 for the spine, divide by 2 for "
+                    "the wire, keep the remainder. An even number can only "
+                    "pick spine 0 or 2 and wire 0. An odd number can only "
+                    "pick spine 1 or 3 and wire 1. So 4 of the 8 wires get "
+                    "every flow and 4 get none. With 16 big flows a leaf, "
+                    "the unluckiest wire in the fabric carries about 8.3 "
+                    "flows where 2 would be fair, and reads 98% while the "
+                    "average is 23%. That is the same as having one wire "
+                    "per spine. When a spine fails at 200 s, three spines "
+                    "and two wires have no common factor, all 6 wires left "
+                    "are used and the worst falls to 80%. It returns to 98% "
+                    "when the spine comes back at 400 s. The 'LAG, second "
+                    "hash' build uses a different hash for the wire and "
+                    "reads 70%."
+                ),
+                standard=(
+                    "Each leaf reaches each of 4 spines over a port-channel "
+                    "of two 400 Gb/s wires, 8 wires a leaf, and picks the "
+                    "spine and then the wire from one hash value: spine = h "
+                    "mod 4, wire = h mod 2. A flow on spine 0 or 2 has an "
+                    "even h and always takes wire 0; a flow on spine 1 or 3 "
+                    "always takes wire 1. Four of each leaf's 8 wires carry "
+                    "every flow and four carry none: the share reached is "
+                    "1 ÷ gcd(4, 2). Sixteen elephants a leaf land on 4 "
+                    "wires, the unluckiest wire in the fabric holds 8.34 "
+                    "flows against a fair 2.00, and it reads 98% while the "
+                    "mean over all wires is 23%. That is exactly the worst "
+                    "link of four single 400 Gb/s links, so the second wire "
+                    "bought nothing. At t=200 s a spine fails. Three spines "
+                    "and two wires share no factor, the hash reaches all 6 "
+                    "surviving wires, and the worst wire falls to 6.84 "
+                    "flows and 80% on a smaller fabric. At t=400 s the "
+                    "spine returns and so does the dark half. Load the "
+                    "'LAG, second hash' build for the cure: 8 wires lit, "
+                    "6.00 flows, 70%. The hash is taken as uniform over "
+                    "flows; real 5-tuples with sequential ports can do "
+                    "worse, and that is not modeled."
+                ),
+                technical=(
+                    "S = 4, m = 2, one hash with modulo selection at both "
+                    "stages. By the Chinese remainder theorem (h mod 4, h "
+                    "mod 2) is fixed by h mod lcm = 4, so member ≡ spine "
+                    "(mod 2): n_eff = S·m ÷ gcd = 4 of 8 wires. F = 16 on "
+                    "4 bins over 16 groups: E[max] = 8.34 against 2.00 "
+                    "fair, 98% worst, 23% mean, identical to S = 4 with no "
+                    "LAG. Kill a spine at 200 s: gcd(3, 2) = 1, 6 of 6 "
+                    "lit, E[max] = 6.84, 80%. Restore at 400 s. An "
+                    "independent LAG hash gives n_eff = 8, E[max] = 6.00, "
+                    "70%. A seed that is a CRC initial value or an XOR "
+                    "only relabels the members. Uniform hash assumed."
+                ),
+                expert=(
+                    "h mod 4 then h mod 2: member ≡ spine (mod 2), 4 of 8 "
+                    "wires. E[max] 8.34 vs fair 2.00, 98%, same as no LAG. "
+                    "S → 3: gcd 1, 6.84, 80%. Independent hash: 6.00, 70%."
+                ),
+            ),
+        ],
+        question="You doubled each spine link into a 2-member LAG. Why did the hottest wire not cool?",
+        scenario=Scenario(
+            config=LAG_POLARIZED,
+            workload=ELEPHANTS.model_copy(update={"demand_gbps": 6000}),
+            duration_s=600,
+            events=[
+                SimEvent(at_s=200, action="kill-spine"),
+                SimEvent(at_s=400, action="restore-spine"),
+            ],
+        ),
+    ),
 ]
 
 # --- Explain-mode entries --------------------------------------------------
@@ -574,6 +754,36 @@ EXPLAINS = [
             expert=(
                 "Σdown/Σup per leaf. Campus: statistical multiplexing "
                 "forgives 10:1. All-to-all: forgives nothing → 1:1."
+            ),
+        ),
+    ),
+    Explain(
+        id="placement",
+        title="Job placement",
+        equation="leaf uplink demand = n × send rate × (J − n)/(J − 1), n of the job's J endpoints on the leaf",
+        inputs=["job size", "placement", "remote share", "uplink demand", "worst link"],
+        explanation=L(
+            novice=(
+                "Only traffic that leaves a leaf switch uses the wires up to "
+                "the spine. A machine sending evenly to all its partners "
+                "sends up only the part addressed to partners on other "
+                "leaves. Put the whole job on one leaf and that part is "
+                "nothing; deal it across the leaves and it is most of it."
+            ),
+            standard=(
+                "For an all-to-all job each endpoint's remote share is "
+                "1 − (same-leaf peers)/(job − 1), and a leaf's uplinks carry "
+                "that share of what its endpoints send. The busiest leaf "
+                "sets the worst link. Spreading never lowers the total that "
+                "crosses the spine, though it can lower the busiest leaf's "
+                "load when a packed job fills a few leaves completely. Ring "
+                "and tree collectives have a different remote share, and "
+                "rail-optimised wiring is not modeled."
+            ),
+            expert=(
+                "n(J − n)/(J − 1) × rate per leaf; total (J² − Σn²)/(J − 1) "
+                "× rate, so even spread maximizes it. Busiest leaf is not "
+                "monotone in spreading."
             ),
         ),
     ),
@@ -1091,6 +1301,85 @@ EXPLAINS += [
                 "Keep: Q(ρ/G)/G slowest, (S−1)/S·Q(ρ) + Q(ρ/G)/(S·G) mean. "
                 "Drain: Q(Sρ/(S−1)). Engine queue rule, onset 0.9; even "
                 "spread over S − 1; drain line by bisection."
+            ),
+        ),
+    ),
+    Explain(
+        id="polarization",
+        title="Hash polarization on a LAG",
+        equation=(
+            "wires reached = S·m ÷ gcd(S, m);  worst wire = E[max of F "
+            "flows on the wires reached];  fair = F ÷ (S·m)"
+        ),
+        inputs=["spines S", "LAG members m", "LAG hash", "gcd(S, m)", "wires reached", "worst wire"],
+        explanation=L(
+            novice=(
+                "When a leaf has several wires to each spine, it chooses "
+                "twice for every flow: first the spine, then the wire. If "
+                "it works both choices out from the same number, by "
+                "dividing and keeping the remainder, the second choice is "
+                "decided by the first. With 4 spines and 2 wires, even "
+                "numbers go to spines 0 and 2 and always to wire 0, and odd "
+                "numbers go to spines 1 and 3 and always to wire 1. Half "
+                "the wires never carry a flow. How many are wasted depends "
+                "on the largest number that divides both counts: 4 and 2 "
+                "share 2, so half are used; 4 and 4 share 4, so a quarter "
+                "are; 3 and 2 share nothing, so all are. Starting the "
+                "calculation from a different seed does not help when the "
+                "seed only flips the same bits for every flow: the wires "
+                "swap names and the same number stay empty. What does help "
+                "is a truly different calculation for the second choice, "
+                "using different bits of the number for each choice, or "
+                "adaptive routing, which looks at how full the wires are "
+                "and ignores the hash."
+            ),
+            plain=(
+                "A leaf with a bundle of m wires to each of S spines picks "
+                "a spine and then a wire. Picking both from one hash "
+                "number by remainder ties the two together, and the leaf "
+                "can only ever use S·m ÷ gcd(S, m) of its S·m wires. For "
+                "4 spines and 2 wires that is 4 of 8; for 4 and 4 it is 4 "
+                "of 16; for 3 and 2 it is all 6. A seed that is added in "
+                "as a fixed XOR only renames the wires. A second hash "
+                "function, separate bits for each choice, or adaptive "
+                "routing uses them all. The worst wire is then worked out "
+                "exactly as for single links, on the wires that can be "
+                "reached, and compared with a fair share over all the "
+                "wires that were bought."
+            ),
+            standard=(
+                "ECMP picks spine a = h mod S and the LAG picks member "
+                "b = g(h) mod m. If g is the identity, the Chinese "
+                "remainder theorem gives b ≡ a (mod d), d = gcd(S, m): a "
+                "leaf reaches S·m/d of its S·m wires. A seed that enters a "
+                "CRC as its initial value, as a constant XORed into the "
+                "key or as bytes placed before it only XORs the result "
+                "with a constant, which relabels members modulo a power "
+                "of two: the power-of-two part of d survives every seed. "
+                "A different polynomial, or disjoint bit slices of one "
+                "hash, makes b independent of a. The worst wire is the "
+                "exact expected maximum of F flows over the reachable "
+                "wires of 2L groups, set against the fair share F/(S·m) "
+                "over all wires. Adaptive routing places by load and does "
+                "not see the hash. The hash is assumed uniform; no "
+                "vendor's seeding is claimed to be of either kind."
+            ),
+            technical=(
+                "(h mod S, h mod m) is a bijection of h mod lcm(S, m) "
+                "onto pairs agreeing mod d = gcd(S, m), so n_eff = S·m/d "
+                "per group, up to a bias below lcm/2^34 for a 32-bit "
+                "hash. CRC_s(x) = CRC_0(x) ⊕ c(s) for an initial-value, "
+                "XOR-in-key or prefix seed at fixed key length; a suffix "
+                "multiplies the register by x^k mod P and is not of that "
+                "form. Two coprime degree-32 polynomials give a rank-64 "
+                "map, so the pair is uniform. E[max] over L uplink groups "
+                "on n_up bins and L downlink groups on n_down, imbalance "
+                "against F/(S·m)."
+            ),
+            expert=(
+                "n_eff = S·m/gcd(S, m) (CRT). XOR seeds keep the 2-part "
+                "of the gcd. Other polynomial or disjoint bits: "
+                "independent. E[max] on n_eff bins vs F/(S·m)."
             ),
         ),
     ),

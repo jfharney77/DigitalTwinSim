@@ -4,6 +4,7 @@ state."""
 
 from __future__ import annotations
 
+from fastapi import Query
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -25,9 +26,11 @@ from .models import (
     CatalogCategory,
     LimiterPoint,
     MonitorAnatomy,
+    OfficeResponse,
     SessionResponse,
     UseCase,
 )
+from .office import PAGE_NITS, PAGE_PERCENT, office_response
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .years import aging_response
@@ -73,6 +76,17 @@ def get_aging(level: int = Level) -> AgingResponse:
     """The ``years-of-hud`` scenario and the aging model's tables (DCI-143).
     Opt-in beside the session; every constant is an estimate."""
     return leveled(aging_response(), level)
+
+
+@app.get("/api/office", response_model=OfficeResponse)
+def get_office(
+    nits: float = Query(PAGE_NITS, ge=50, le=1300),
+    page: int = Query(PAGE_PERCENT, ge=50, le=95),
+) -> OfficeResponse:
+    """An office day in a light and a dark theme (DCI-259). ``nits`` is the
+    page (or text) luminance asked for, ``page`` the percent of the screen
+    that is page or background. Illustrative, and opt-in beside the session."""
+    return office_response(nits, page)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

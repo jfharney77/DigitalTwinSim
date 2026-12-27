@@ -58,9 +58,10 @@ Which path reads every key is decided by following the map's links: a
   listing, search, Object Lock, replication, growing the cluster, the AI data
   platform, management.
 - **Use cases** (`/#usecases`) — a training-data lake, seven-year retention
-  with immutability, replacing a file-server estate, and growing a 480 TB
-  training lake (the rebalance's duration and order, DCI-124). All four are
-  representative, not named customers.
+  with immutability, replacing a file-server estate, growing a 480 TB
+  training lake (the rebalance's duration and order, DCI-124), and deleting
+  a quarter of it (TI-130). All five are representative, not named
+  customers.
 - **Guided tour** (`/#tour`, `/#tour/<stepId>`) — ten beats, about 4.5
   minutes; the signature step is `gave-up-the-tree`.
 
@@ -167,6 +168,25 @@ rebalance → get → get-wide` (12 steps; `grow` has two). Deep links:
   expectation); the lessons hold when ρ, s or m moves by ×0.8 or ×1.25 and
   under a shifted exponential. Steps 0 to 9 are byte-identical to before;
   step 10 changed on purpose (a 4 MB frame reads one fragment, not twelve).
+
+- **A delete gives space back chunk by chunk (TI-130).**
+  `backend/app/reclaim.py` (pure), `GET /api/reclaim` and a card on
+  `#usecases/deleting-a-quarter`. A chunk of 32 objects is reclaimed when all
+  of them are dead, or when the dead share reaches the merge threshold and the
+  survivors are copied out (50 % from ObjectScale 4.0, two thirds before).
+  A quarter deleted at random leaves no chunk wholly dead and returns 0.66 TB
+  of 160 TB raw at 50 % (nothing to two places at two thirds); the oldest
+  quarter returns all 160 TB and copies nothing. Half at random returns
+  204.78 of 320 TB after copying 120 TB. `tests/test_reclaim.py` checks the
+  closed forms against a seeded simulation of 100,000 chunks. The trace is
+  unchanged. **Sourced (Dell):** the two ways a chunk is reclaimed, the
+  threshold and its change in 4.0 (Technical FAQ, Release Contents, Overview
+  and Architecture), and that a chunk holds data from several objects.
+  **Illustrative or assumed:** 32 whole 4 MB objects to a chunk, survivors
+  packed into full new chunks, a copy rate of 100 MB/s per node, independent
+  random deletion, and no versioning or Object Lock. **Not modelled:** the
+  dynamic threshold, the GC service modes and the delay before collection
+  starts.
 
 `test_anatomy.py` pins the geometry: `test_the_namespace_is_flat` (at least
 ten times wider than tall, and the flattest region drawn),
@@ -307,6 +327,12 @@ Could not be opened (the address redirected to the Info Hub landing page):
 
 Those two are where the object table, listing and partition details would
 be. The four URLs in `initial_spec.md` were not re-opened.
+
+Opened for TI-130 (2026-12-12): the Technical FAQ (first 100,000 of about
+118,600 characters) and the Release Contents page again, and the Overview and
+Architecture paper at
+<https://www.dell.com/en-us/infohub/articles/dell-objectscale-overview-and-architecture-1>
+(first 100,000 of about 215,000 characters), which did open at this address.
 
 ## Cross-references
 

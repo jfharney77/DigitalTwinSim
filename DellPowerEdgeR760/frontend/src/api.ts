@@ -5,6 +5,8 @@ import type {
   CatalogCategory,
   ChassisAnatomy,
   PowerOnResponse,
+  RebootComparison,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 
@@ -23,8 +25,15 @@ export async function fetchAnatomy(): Promise<ChassisAnatomy> {
   return r.json();
 }
 
-export async function fetchPowerOn(): Promise<PowerOnResponse> {
-  const r = await apiFetch(url("/poweron"));
+export const COLD_BOOT = "cold-boot";
+
+// The default sends no scenario parameter, so that request is unchanged.
+export async function fetchPowerOn(
+  scenario: string = COLD_BOOT,
+): Promise<PowerOnResponse> {
+  const extra =
+    scenario === COLD_BOOT ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/poweron") + extra);
   if (!r.ok) throw new Error(`poweron ${r.status}`);
   return r.json();
 }
@@ -44,5 +53,17 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchReboots(): Promise<RebootComparison> {
+  const r = await apiFetch(url("/reboots"));
+  if (!r.ok) throw new Error(`reboots ${r.status}`);
   return r.json();
 }

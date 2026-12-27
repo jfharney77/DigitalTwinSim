@@ -5,8 +5,10 @@ import {
   fetchScenarios,
   fetchTour,
   fetchVerify,
+  fetchEvidence,
 } from "./api";
 import { BlindWindowPanel } from "./components/BlindWindowPanel";
+import { ChallengePanel } from "./components/ChallengePanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -19,7 +21,8 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ScenarioInfo, VerifyState, TrustMap } from "./types";
+import type { EvidenceResponse, ScenarioInfo, VerifyState, TrustMap } from "./types";
+import { caption } from "./digestGlyphs";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -107,6 +110,8 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
+  // Regions the TI-089 panel asks the map to mark.
+  const [reach, setReach] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
@@ -154,6 +159,20 @@ export function App() {
       .catch((e) => setError(String(e)));
   }, [level, activeScenario]);
 
+  // The bytes and digests the map draws (DCI-336): one row per trace step,
+  // no prose, so the reading level does not refetch it.
+  const [evidence, setEvidence] = useState<EvidenceResponse | null>(null);
+  useEffect(() => {
+    let live = true;
+    setEvidence(null);
+    fetchEvidence(activeScenario)
+      .then((ev) => live && setEvidence(ev))
+      .catch((e) => live && setError(String(e)));
+    return () => {
+      live = false;
+    };
+  }, [activeScenario]);
+
   const chooseScenario = useCallback((id: string) => {
     if (timer.current !== null) {
       clearInterval(timer.current);
@@ -178,6 +197,11 @@ export function App() {
   }, [level, tourWanted]);
 
   const state = trace[cursor] ?? null;
+  // Only when the row is this step's: a scenario switch refetches both.
+  const stepEvidence =
+    evidence && state && evidence.steps[cursor]?.phase === state.phase
+      ? evidence.steps[cursor]
+      : null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -375,7 +399,19 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  reach={reach}
+                  evidence={stepEvidence}
                 />
+              )}
+              {stepEvidence && evidence && (
+                <p className="mini digest-caption">
+                  <span className="digest-count">{caption(stepEvidence)}</span>.{" "}
+                  Ticks are the image&apos;s bytes, block by block; the two
+                  grids are the measured digest (in the agent) and the
+                  reference (in Dell&apos;s store), one cell per hex
+                  character, shaded by its value, outlined where they differ.{" "}
+                  {evidence.note}
+                </p>
               )}
               {state && (
                 <div className="verify-desc">
@@ -403,6 +439,7 @@ export function App() {
                 locations are Dell&apos;s. Click a block to pin what it is;
                 the full tour lives under Guided tour.
               </div>
+              <ChallengePanel onReach={setReach} />
             </div>
           </div>
 

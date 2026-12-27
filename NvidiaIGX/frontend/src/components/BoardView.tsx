@@ -1,4 +1,18 @@
-import type { BoardAnatomy, BoardRegion, RegionKind } from "../types";
+import type { BoardAnatomy, BoardRegion, LedgerLine, MachineMotion, RegionKind } from "../types";
+import {
+  brightMs,
+  describeLedgers,
+  ledgerTotal,
+  pathOf,
+  placeLines,
+  ranMs,
+  rulerMm,
+  stopPairs as stopPathPairs,
+  tagPoint,
+  tagStates,
+} from "../ledgerWires";
+import type { StepLike } from "../ledgerWires";
+import { speedPath } from "./SpeedCurve";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven block-map renderer: draws whatever regions and links the
@@ -60,6 +74,13 @@ export function BoardView({
   onHover,
   camera: tourCamera,
   regionLook,
+  motion,
+  frameLedger,
+  stopLedger,
+  trace,
+  cursor = 0,
+  placeTrace,
+  travelMmPerMs,
 }: {
   anatomy: BoardAnatomy;
   active?: Set<string>;
@@ -74,6 +95,22 @@ export function BoardView({
   // map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Set once torque has been removed: the machine region draws its speed
+  // falling from that instant.
+  motion?: MachineMotion | null;
+  // The two ledgers on the wires (DCI-346): with both ledgers and the trace
+  // each wire carries its stage's milliseconds, the totals count up above the
+  // OUT label and, once the stop clock runs, a ruler grows under the machine.
+  // Without them the map draws exactly as before.
+  frameLedger?: LedgerLine[];
+  stopLedger?: LedgerLine[];
+  trace?: StepLike[];
+  cursor?: number;
+  // The default trace, for placing frame stages a failure scenario's trace
+  // does not replay.
+  placeTrace?: StepLike[];
+  // Approach speed from GET /api/heartbeat (kMmPerS / 1000); no ruler without it.
+  travelMmPerMs?: number | null;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -238,6 +275,144 @@ export function BoardView({
     const a = regionLook(line.ids[0]).opacity;
     const b = regionLook(line.ids[1]).opacity;
     return line.opacity * Math.min(a, b);
+  };
+
+  // The ledgers on the wires. Every number drawn here is a ledger line's ms,
+  // a running total from the trace, or one of those times travelMmPerMs.
+  const ledgerOverlay = () => {
+    if (!frameLedger || !stopLedger || !trace || trace.length === 0) return null;
+    const state = trace[Math.min(cursor, trace.length - 1)];
+    const traces = placeTrace ? [trace, placeTrace] : [trace];
+    const framePath = pathOf((anatomy.links ?? []).filter((l) => l.kind === "frame"));
+    const stopPath = pathOf(stopPathPairs(anatomy.safetyActions ?? [], machine?.id ?? null));
+    const frameMs = ranMs(trace, cursor, "glassToGlassMs");
+    const stopMs = ranMs(trace, cursor, "stopLatencyMs");
+    const TAG_H = 2;
+    const TAG_FONT = 1.25;
+    const tags = [
+      { ledger: frameLedger, path: framePath, ms: frameMs },
+      { ledger: stopLedger, path: stopPath, ms: stopMs },
+    ].flatMap(({ ledger, path, ms }) => {
+      const done = tagStates(ledger, ms);
+      return placeLines(ledger, path, traces).flatMap((p, i) => {
+        if (!p.place) return [];
+        const text = `${p.line.ms} ms`;
+        const w = text.length * TAG_FONT * 0.6 + 0.9;
+        let x: number;
+        let y: number;
+        let ids: string[];
+        if (p.place.kind === "region") {
+          const r = byId.get(p.place.id);
+          if (!r) return [];
+          x = r.x + r.w / 2;
+          y = r.y + 0.6 + TAG_H / 2 + p.slot * (TAG_H + 0.3);
+          ids = [r.id];
+        } else {
+          const ra = byId.get(p.place.source);
+          const rb = byId.get(p.place.target);
+          if (!ra || !rb) return [];
+          const [from, to] = anchors(ra, rb);
+          const others = anatomy.regions.filter((r) => r.id !== ra.id && r.id !== rb.id);
+          const mid = tagPoint(from, to, others);
+          const len = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+          // Off the wire, perpendicular to it, so a tag never sits on an
+          // arrowhead: the first above, a second stage on the same wire below.
+          const side = p.slot % 2 === 0 ? -1 : 1;
+          const dist = 1.2 + TAG_H / 2 + Math.floor(p.slot / 2) * (TAG_H + 0.3);
+          x = mid.x + (-(to.y - from.y) / len) * side * dist;
+          y = mid.y + ((to.x - from.x) / len) * side * dist;
+          ids = [ra.id, rb.id];
+        }
+        const opacity = regionLook ? Math.min(...ids.map((id) => regionLook(id).opacity)) : 1;
+        return [{ key: `${p.line.id}@${ids.join(">")}`, line: p.line, x: x + MARGIN, y: y + MARGIN, w, text, done: done[i], opacity }];
+      });
+    });
+    const frameTotal = ledgerTotal(frameLedger);
+    const stopTotal = ledgerTotal(stopLedger);
+    const ruler = travelMmPerMs != null ? rulerMm(state, stopLedger, travelMmPerMs) : null;
+    // The ruler: under the machine, twice its width for the whole stop ledger.
+    const full = machine ? machine.w * 2 : 0;
+    const rulerX = machine ? rx(machine) + machine.w - full : 0;
+    const rulerY = machine ? ry(machine) + machine.h + 1.6 : 0;
+    const scale = ruler && ruler.totalMm > 0 ? full / ruler.totalMm : 0;
+    return (
+      <g
+        className="ledger-overlay"
+        role="img"
+        aria-label={describeLedgers(frameLedger, frameMs, stopLedger, stopMs, ruler)}
+        pointerEvents="none"
+      >
+        <defs>
+          <pattern id="igx-wait-hatch" width={0.7} height={0.7} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1={0} y1={0} x2={0} y2={0.7} stroke={HUNG} strokeWidth={0.5} />
+          </pattern>
+        </defs>
+        {tags.map((t) => (
+          <g
+            key={t.key}
+            className="ledger-tag"
+            data-ledger-tag={t.line.id}
+            data-state={t.done ? "bright" : "dim"}
+            style={t.opacity < 1 ? { opacity: t.opacity } : undefined}
+          >
+            <title>{`${t.line.label}: ${t.line.ms} ms, ${t.done ? "done" : "not yet"}`}</title>
+            <rect
+              x={t.x - t.w / 2}
+              y={t.y - TAG_H / 2}
+              width={t.w}
+              height={TAG_H}
+              rx={0.5}
+              fill="#0d1420"
+              stroke={t.done ? "var(--accent)" : "#3a4a6b"}
+              strokeWidth={t.done ? 0.3 : 0.18}
+            />
+            <text
+              x={t.x}
+              y={t.y + TAG_FONT * 0.36}
+              textAnchor="middle"
+              fill={t.done ? "var(--accent)" : "#8494aa"}
+              fontSize={TAG_FONT}
+            >
+              {t.text}
+            </text>
+          </g>
+        ))}
+        {machine && ruler && ruler.started && scale > 0 && (
+          <g className="travel-ruler" data-mm={ruler.mm} data-wait-mm={ruler.waitMm}>
+            <rect x={rulerX} y={rulerY} width={full} height={1.4} fill="#0d1420" stroke="#8494aa" strokeWidth={0.16} />
+            <rect x={rulerX} y={rulerY} width={ruler.waitMm * scale} height={1.4} fill="url(#igx-wait-hatch)" />
+            <rect
+              x={rulerX + ruler.waitMm * scale}
+              y={rulerY}
+              width={(ruler.mm - ruler.waitMm) * scale}
+              height={1.4}
+              fill={HUNG}
+            />
+            <text x={rulerX + full} y={rulerY + 3.4} textAnchor="end" fill="#c5d0de" fontSize={1.35}>
+              {ruler.complete
+                ? `a hand can come ${ruler.mm} mm closer before torque is off`
+                : `a hand can come ${ruler.mm} of ${ruler.totalMm} mm closer so far`}
+            </text>
+            <text x={rulerX + full} y={rulerY + 5.4} textAnchor="end" fill="#8494aa" fontSize={1.25}>
+              {`hatched: ${ruler.waitMm} mm while the timeout runs · illustrative approach speed, ${travelMmPerMs} mm per ms`}
+            </text>
+          </g>
+        )}
+        <text
+          className="ledger-totals"
+          x={W - MARGIN}
+          y={H - 1.2}
+          textAnchor="end"
+          fill="#8494aa"
+          fontSize={1.45}
+        >
+          {`${brightMs(frameLedger, frameMs)} of ${frameTotal} ms to the display glass · `}
+          {ruler?.started || stopMs > 0
+            ? `${brightMs(stopLedger, stopMs)} of ${stopTotal} ms to torque off`
+            : `stop path not started, ${stopTotal} ms when it runs`}
+        </text>
+      </g>
+    );
   };
 
   return (
@@ -408,6 +583,29 @@ export function BoardView({
                 {r.label}
               </text>
             )}
+            {motion && r.kind === "actuator" && (() => {
+              const c = speedPath(motion, rx(r) + 1, ry(r) + r.h - 4.6, r.w - 2, 3.4);
+              return (
+                <g className="machine-speed" pointerEvents="none">
+                  <text x={rx(r) + r.w / 2} y={ry(r) + 2.2} textAnchor="middle" fill={textFill} fontSize={1.25}>
+                    torque off {motion.torqueRemovedMs} ms
+                  </text>
+                  <text x={rx(r) + r.w / 2} y={ry(r) + 4} textAnchor="middle" fill={textFill} fontSize={1.25}>
+                    at rest {motion.standstillMs} ms
+                  </text>
+                  <line
+                    x1={c.px(motion.torqueRemovedMs)}
+                    x2={c.px(motion.torqueRemovedMs)}
+                    y1={ry(r) + r.h - 5}
+                    y2={ry(r) + r.h - 1.2}
+                    stroke={textFill}
+                    strokeWidth={0.14}
+                    strokeDasharray="0.5 0.4"
+                  />
+                  <polyline points={c.points} fill="none" stroke={textFill} strokeWidth={0.3} />
+                </g>
+              );
+            })()}
             {dead && (
               <text
                 x={rx(r) + r.w / 2}
@@ -423,6 +621,7 @@ export function BoardView({
           </g>
         );
       })}
+      {ledgerOverlay()}
       {/* Orientation: both paths run left to right and end outside the board. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         IN — camera, and the watchers below it

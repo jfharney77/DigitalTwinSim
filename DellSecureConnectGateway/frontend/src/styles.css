@@ -600,3 +600,111 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- The approval wait (DCI-229) and the alert storm (DCI-169) --- */
+.controls h2.approval-h {
+  margin-top: 22px;
+}
+.approval-table h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.approval-scroll {
+  overflow-x: auto;
+}
+.approval-table table,
+.storm-table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.approval-table th,
+.approval-table td,
+.storm-table th,
+.storm-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 12px 6px 0;
+}
+.storm-table tr.current td {
+  font-weight: 700;
+}
+.storm-chart {
+  margin: 8px 0;
+}
+.storm-verdict {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.storm-check {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--txt-dim);
+}
+.storm-moment {
+  margin-top: 10px;
+}
+.app.dell .approval-table h3 {
+  color: var(--dell-text);
+  font-size: 20px;
+  font-weight: 500;
+}
+.app.dell .storm-verdict {
+  color: var(--dell-text);
+  font-size: 15px;
+}
+.app.dell .approval-table table,
+.app.dell .storm-table {
+  color: var(--dell-text);
+  font-size: 14px;
+}
+.app.dell .storm-check {
+  color: var(--dell-muted);
+  font-size: 13px;
+}
+
+/* The fault step's line about the two alert transports. */
+.fault-note a {
+  color: var(--accent);
+}
+
+/* DCI-349: the held-line read-out on the request step. */
+.heldline .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--txt-dim);
+  margin-top: 10px;
+}
+.heldline-readout {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--txt-bright);
+}
+.app.dell .heldline-readout {
+  color: var(--dell-text);
+}
+.heldline-keepalive button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.app.dell .heldline-keepalive button.active {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.heldline .mini {
+  margin-top: 8px;
+}
+.app.dell .heldline .field {
+  color: var(--dell-muted);
+}
+.heldline-table tr[aria-current="true"] td {
+  font-weight: 600;
+}

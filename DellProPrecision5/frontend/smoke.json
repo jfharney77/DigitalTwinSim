@@ -8,12 +8,21 @@
         ".phase",
         ".poweron-desc",
         ".tw-traceviz",
-        ".tw-ch-line"
+        ".tw-ch-line",
+        ".fit-table",
+        ".memspeed-pass"
       ],
       "text": [
         "Telemetry",
         "At work on 16 GB, and short of it",
-        "mainboards replaced"
+        "mainboards replaced",
+        "Capacity buys fit, not speed",
+        "136.5 GB/s",
+        "3.4 tokens/s ceiling",
+        "What the module's speed costs, and what paging costs",
+        "module is 11.1% slower",
+        "module is 14.3% faster",
+        "about 82 to 137 times longer"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -48,6 +57,19 @@
       "text": [
         "First power-on — firmware trains the new module"
       ]
+    },
+    {
+      "hash": "#step=4",
+      "name": "lens-soldered",
+      "svg": true,
+      "text": [
+        "installed 64 GB",
+        "usable 0 GB"
+      ],
+      "play": {
+        "click": "[data-map-region=\"soc\"]",
+        "watch": ".controls"
+      }
     },
     {
       "hash": "#anatomy",

@@ -624,3 +624,77 @@ select:hover {
   font-size: 13px;
   color: var(--dell-blue);
 }
+
+/* What the command hold costs (DCI-354): a table under the trace on the
+   fault and handover steps. No rules between rows; spacing separates them. */
+.app.dell .holdcost {
+  margin-top: 24px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dell-text);
+}
+.app.dell .holdcost h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.app.dell .holdcost p {
+  margin: 0 0 12px;
+  max-width: 80ch;
+}
+.app.dell .holdcost table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+}
+.app.dell .holdcost th,
+.app.dell .holdcost td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 18px 10px 0;
+}
+.app.dell .holdcost thead th {
+  font-weight: 600;
+  color: var(--dell-muted);
+}
+.app.dell .holdcost tbody th {
+  font-weight: 600;
+  width: 20%;
+}
+.app.dell .holdcost .holdcost-kind,
+.app.dell .holdcost .holdcost-assume,
+.app.dell .holdcost .holdcost-share {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+.app.dell .holdcost .holdcost-num {
+  width: 22%;
+  white-space: nowrap;
+}
+.app.dell .holdcost .holdcost-share {
+  white-space: normal;
+}
+.app.dell .holdcost-bar {
+  display: block;
+  margin-top: 6px;
+  height: 6px;
+  max-width: 180px;
+  border-radius: 3px;
+  background: var(--dell-border);
+}
+.app.dell .holdcost-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--dell-blue);
+}
+.app.dell .holdcost .holdcost-note {
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+.app.dell .holdcost .an-sources a {
+  font-size: 13px;
+  color: var(--dell-blue);
+}

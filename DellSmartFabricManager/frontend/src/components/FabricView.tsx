@@ -1,4 +1,20 @@
-import type { FabricAnatomy, FabricRegion, LinkState, RegionKind } from "../types";
+import type {
+  FabricAnatomy,
+  FabricRegion,
+  LinkState,
+  MapNotes,
+  RegionKind,
+  ValidationStatus,
+} from "../types";
+import {
+  blueprintNotches,
+  fillNote,
+  linkGlyphs,
+  notchLabel,
+  oneSpineLeaves,
+  onlySpine,
+  switchName,
+} from "../linkGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so a
@@ -12,6 +28,14 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 //     link table the line goes where the cable really is and is coloured by
 //     the manager's verdict; without one it follows the blueprint;
 //   - each leaf down to its rack: the rest of the data path.
+//
+// With the optional `reading` prop (DCI-351) the map also draws what the
+// manager last saw beside what is there: a faded red ghost for a reading the
+// cable has moved away from, the cable itself in an unverified grey, a
+// blueprint tick on every spine port, an amber ring on a leaf whose uplinks
+// share one spine, and a tag in the validation block while its reading is
+// stale. Without the prop the SVG is what it was before, byte for byte
+// (FabricView.test.tsx).
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
@@ -28,6 +52,12 @@ const CONTROL = "#4fa08a"; // management traffic
 const MISMATCH = "#e0624f"; // a link the manager has read and found miscabled
 const MATCH = "#6ab585"; // read, and where the blueprint says
 const TRAFFIC = "#c48ac4"; // carrying packets
+const FLAPPING = "#d9a441"; // a port going up and down
+const UNVERIFIED = "#8b95a5"; // a cable nobody has read at the port it is on
+const AT_RISK = "#e8912d"; // a leaf one spine failure from isolation
+const STALE_TEXT = "#d9a441"; // the tag in the validation block
+const GHOST_OPACITY = 0.45; // a stale reading: the mismatch red, faded
+const GHOST_START = 0.12; // the ghost starts this far out from the leaf port
 
 const portNumber = (port: string) => Number(port.split("/")[1] ?? 1);
 
@@ -40,6 +70,8 @@ export function FabricView({
   camera: tourCamera,
   regionLook,
   links,
+  port,
+  reading,
 }: {
   anatomy: FabricAnatomy;
   active?: Set<string>;
@@ -55,6 +87,13 @@ export function FabricView({
   // Trace mode: the link table of the current step. Each cable is drawn
   // where it really is, and coloured by what the manager knows about it.
   links?: LinkState[];
+  // The hand-fix scenario: one link whose leaf port is flapping or shut.
+  port?: { link: string; state: "up" | "flapping" | "shut" };
+  // DCI-351: draw the manager's reading beside the cabling. `status` is the
+  // step's validationStatus (null in the hand-fix scenario, whose fabric was
+  // validated before it starts); `notes` are the leveled words for the marks
+  // (GET /api/mapnotes), absent while they load.
+  reading?: { status: ValidationStatus | null; notes?: MapNotes | null };
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -203,7 +242,12 @@ export function FabricView({
     const leaf = byId.get(l.leaf);
     const spine = byId.get(l.cabledSpine);
     if (!leaf || !spine) return null;
-    const colour = l.carrying
+    const fault = port && port.link === l.id && port.state !== "up" ? port.state : null;
+    const colour = fault
+      ? fault === "flapping"
+        ? FLAPPING
+        : MISMATCH
+      : l.carrying
       ? TRAFFIC
       : l.status === "mismatch"
         ? MISMATCH
@@ -213,7 +257,7 @@ export function FabricView({
     return (
       <line
         key={`mesh-${l.id}`}
-        className={l.status === "mismatch" ? "link-mismatch" : "link"}
+        className={fault ? `link-${fault}` : l.status === "mismatch" ? "link-mismatch" : "link"}
         data-status={l.status}
         x1={leafPortX(leaf, l.leafPort)}
         y1={ry(leaf)}
@@ -221,7 +265,7 @@ export function FabricView({
         y2={ry(spine) + spine.h}
         stroke={colour}
         strokeWidth={l.carrying || l.status !== "unread" ? 0.45 : 0.25}
-        strokeDasharray={l.status === "mismatch" ? "1.2 0.9" : undefined}
+        strokeDasharray={l.status === "mismatch" || fault ? "1.2 0.9" : undefined}
       >
         <title>
           {`${l.leaf} ${l.leafPort}: blueprint ${l.blueprintSpine} ${l.blueprintPort}, ${
@@ -231,6 +275,227 @@ export function FabricView({
       </line>
     );
   });
+
+  // --- DCI-351: the reading drawn beside the cabling ---------------------------
+  const marks = !!reading && !!links;
+  const notes = reading?.notes ?? null;
+  const shutLink = port && port.state === "shut" ? port.link : null;
+  const lookStyle = (id: string) => {
+    const look = regionLook?.(id);
+    return look
+      ? { opacity: look.opacity, transform: `translate(${look.dx}px, ${look.dy}px)` }
+      : undefined;
+  };
+  const glyphs = marks ? linkGlyphs(links ?? []) : [];
+  const ghosts = glyphs.filter((g) => g.ghost !== null);
+  const atRisk = marks ? oneSpineLeaves(links ?? [], shutLink) : [];
+  const unread = reading?.status === "not-run";
+  const stale = reading?.status === "stale";
+
+  const TONE: Record<string, { colour: string; width: number }> = {
+    unread: { colour: "#3a4352", width: 0.25 },
+    match: { colour: MATCH, width: 0.45 },
+    mismatch: { colour: MISMATCH, width: 0.45 },
+    unverified: { colour: UNVERIFIED, width: 0.45 },
+    traffic: { colour: TRAFFIC, width: 0.45 },
+  };
+
+  const glyphLines = glyphs.map((g) => {
+    const l = (links ?? []).find((x) => x.id === g.id);
+    const leaf = byId.get(g.leaf);
+    const spine = byId.get(g.real.spine);
+    if (!l || !leaf || !spine) return null;
+    const fault = port && port.link === g.id && port.state !== "up" ? port.state : null;
+    const tone = TONE[g.real.tone];
+    const colour = fault ? (fault === "flapping" ? FLAPPING : MISMATCH) : tone.colour;
+    const words = {
+      leaf: switchName(g.leaf),
+      leafPort: g.leafPort,
+      spine: switchName(g.real.spine),
+      port: g.real.port,
+      readSpine: switchName(g.ghost?.spine ?? ""),
+      readPort: g.ghost?.port ?? "",
+    };
+    const x1 = leafPortX(leaf, g.leafPort);
+    const y1 = ry(leaf);
+    const ghostSpine = g.ghost ? byId.get(g.ghost.spine) : undefined;
+    const gx = g.ghost && ghostSpine ? spinePortX(ghostSpine, g.ghost.port) : 0;
+    const gy = ghostSpine ? ry(ghostSpine) + ghostSpine.h : 0;
+    return (
+      <g key={`glyph-${g.id}`}>
+        {g.ghost && ghostSpine && (
+          <line
+            className="link-ghost"
+            data-link={g.id}
+            x1={x1 + (gx - x1) * GHOST_START}
+            y1={y1 + (gy - y1) * GHOST_START}
+            x2={gx}
+            y2={gy}
+            stroke={MISMATCH}
+            strokeOpacity={GHOST_OPACITY}
+            strokeWidth={0.45}
+            strokeDasharray="1.2 0.9"
+          >
+            <title>
+              {notes
+                ? fillNote(notes.ghost, words)
+                : `${g.leaf} ${g.leafPort}: last read at ${g.ghost.spine} ${g.ghost.port}`}
+            </title>
+          </line>
+        )}
+        <line
+          className={
+            fault
+              ? `link-${fault}`
+              : g.real.tone === "mismatch"
+                ? "link-mismatch"
+                : g.real.tone === "unverified"
+                  ? "link-unverified"
+                  : "link"
+          }
+          data-status={l.status}
+          data-tone={g.real.tone}
+          x1={x1}
+          y1={y1}
+          x2={spinePortX(spine, g.real.port)}
+          y2={ry(spine) + spine.h}
+          stroke={colour}
+          strokeWidth={fault ? 0.45 : tone.width}
+          strokeDasharray={g.real.tone === "mismatch" || fault ? "1.2 0.9" : undefined}
+        >
+          <title>
+            {g.ghost
+              ? notes
+                ? fillNote(notes.unverified, words)
+                : `${g.leaf} ${g.leafPort}: cabled to ${g.real.spine} ${g.real.port}, last read at ${g.ghost.spine} ${g.ghost.port}`
+              : `${l.leaf} ${l.leafPort}: blueprint ${l.blueprintSpine} ${l.blueprintPort}, ${
+                  l.status === "unread" ? "not read yet" : `read as ${l.observedSpine} ${l.observedPort}`
+                }`}
+          </title>
+        </line>
+      </g>
+    );
+  });
+
+  // Blueprint ticks: one per spine port, naming the leaf it expects. Drawn
+  // over the spine, just inside its lower edge, where the cables land.
+  const notchMarks = (marks ? blueprintNotches(links ?? []) : []).map((n) => {
+    const spine = byId.get(n.spine);
+    if (!spine) return null;
+    const x = spinePortX(spine, n.port);
+    const y = ry(spine) + spine.h;
+    const lit = isOn(spine) || spine.id === selected;
+    return (
+      <g
+        key={`notch-${n.spine}-${n.port}`}
+        className="blueprint-notch"
+        data-leaf={n.leaf}
+        style={lookStyle(spine.id)}
+      >
+        <title>
+          {notes
+            ? fillNote(notes.notch, {
+                spine: switchName(n.spine),
+                port: n.port,
+                leaf: switchName(n.leaf),
+              })
+            : `${n.spine} ${n.port}: the blueprint expects ${n.leaf}`}
+        </title>
+        <line
+          x1={x}
+          y1={y - 0.7}
+          x2={x}
+          y2={y - 0.1}
+          stroke={KIND_STYLE.blueprint.stroke}
+          strokeWidth={0.3}
+        />
+        <text
+          x={x}
+          y={y - 1.15}
+          textAnchor="middle"
+          fill={lit ? "var(--accent)" : KIND_STYLE.spine.text}
+          fontSize={1.1}
+        >
+          {notchLabel(n.leaf)}
+        </text>
+      </g>
+    );
+  });
+
+  // The ring on a leaf whose usable uplinks reach one spine only. Dashed
+  // while the manager has read nothing: the risk is on the cables before
+  // anyone knows it.
+  const halos = atRisk.map((id) => {
+    const leaf = byId.get(id);
+    const spine = onlySpine(links ?? [], id, shutLink);
+    if (!leaf || !spine) return null;
+    const words = { leaf: switchName(id), spine: switchName(spine) };
+    const template = notes
+      ? shutLink
+        ? notes.haloPortDown
+        : unread
+          ? notes.haloUnknown
+          : notes.haloKnown
+      : "{leaf}: every usable uplink lands on {spine}";
+    return (
+      <rect
+        key={`halo-${id}`}
+        className={unread ? "leaf-halo leaf-halo-unknown" : "leaf-halo"}
+        data-leaf={id}
+        // A soft band, not a hairline: a lit switch already has a 0.5-unit
+        // accent outline, and the leaves stand 1 unit apart.
+        x={rx(leaf) - 0.45}
+        y={ry(leaf) - 0.45}
+        width={leaf.w + 0.9}
+        height={leaf.h + 0.9}
+        rx={1.2}
+        fill="none"
+        stroke={AT_RISK}
+        strokeOpacity={0.6}
+        strokeWidth={0.9}
+        strokeDasharray={unread ? "1.1 0.9" : undefined}
+        style={lookStyle(id)}
+      >
+        <title>{fillNote(template, words)}</title>
+      </rect>
+    );
+  });
+
+  // The tag inside the validation block, under its label, while its reading
+  // is older than the cabling.
+  const validateBlock = of("validate")[0];
+  const staleTag =
+    marks && stale && validateBlock ? (
+      <text
+        className="reading-stale-tag"
+        x={mid(validateBlock)}
+        y={ry(validateBlock) + validateBlock.h - 1.1}
+        textAnchor="middle"
+        fill={STALE_TEXT}
+        fontSize={1.2}
+        style={{ ...lookStyle(validateBlock.id), pointerEvents: "none" }}
+      >
+        {notes?.staleTag ?? "reading taken before the cables moved"}
+        {notes && <title>{notes.staleDetail}</title>}
+      </text>
+    ) : null;
+
+  const names = (ids: string[]) => ids.map(switchName).join(" and ");
+  const readingSummary = marks
+    ? [
+        atRisk.length > 0
+          ? ` ${names(atRisk)} ${atRisk.length === 1 ? "has" : "have"} every usable uplink on one spine${
+              unread ? ", which the manager has not read yet" : ""
+            }.`
+          : "",
+        ghosts.length > 0
+          ? ` ${ghosts.length} cable${ghosts.length === 1 ? " has" : "s have"} moved since the manager read ${
+              ghosts.length === 1 ? "it" : "them"
+            }: drawn grey where ${ghosts.length === 1 ? "it is" : "they are"}, with the old reading faded red.`
+          : "",
+        stale ? " The validation reading is stale." : "",
+      ].join("")
+    : "";
 
   const planLines = anatomy.links.map((l) => {
     const leaf = byId.get(l.leaf);
@@ -255,7 +520,11 @@ export function FabricView({
     <svg
       {...a11yMap.svgProps}
       viewBox={viewBox}
-      aria-label={`${anatomy.name}: the manager on the left, a two-spine four-leaf fabric on the right, the management network between them`}
+      aria-label={`${anatomy.name}: the manager on the left, a two-spine four-leaf fabric on the right, the management network between them${
+        marks
+          ? `. Each spine port is marked with the leaf the blueprint expects.${readingSummary}`
+          : ""
+      }`}
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -344,7 +613,7 @@ export function FabricView({
         })}
 
       {/* The fabric mesh. */}
-      {links ? meshLines : planLines}
+      {links ? (marks ? glyphLines : meshLines) : planLines}
 
       {/* Leaf down to its rack. */}
       {leaves.map((leaf) => {
@@ -365,7 +634,14 @@ export function FabricView({
         );
       })}
 
+      {/* DCI-351: the isolation risk, under the leaf so its outline stays. */}
+      {marks && halos}
+
       {anatomy.regions.map(renderRegion)}
+
+      {/* DCI-351: the blueprint and the reading's age. */}
+      {marks && notchMarks}
+      {staleTag}
 
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         DECLARES, CHECKS, PUSHES → over the management network only

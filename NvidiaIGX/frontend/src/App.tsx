@@ -5,6 +5,8 @@ import {
   DEFAULT_SCENARIO,
   fetchAnatomy,
   fetchFrame,
+  fetchHeartbeat,
+  HEARTBEAT_DEFAULTS,
   fetchScenarios,
   fetchTour,
 } from "./api";
@@ -14,6 +16,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { BoardView } from "./components/BoardView";
 import { FrameControls } from "./components/FrameControls";
 import { WindowPanel } from "./components/WindowPanel";
+import { MachinePanel } from "./components/MachinePanel";
 import { FrameCounters } from "./components/FrameCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -21,7 +24,7 @@ import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { ScenarioInfo } from "./types";
-import type { BoardAnatomy, FrameState, LedgerLine, } from "./types";
+import type { BoardAnatomy, FrameState, LedgerLine, MachineMotion } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -119,6 +122,14 @@ export function App() {
     frame: [],
     stop: [],
   });
+  const [motion, setMotion] = useState<MachineMotion | null>(null);
+  // For the ledgers on the board (DCI-346): the default trace places the
+  // frame stages a failure scenario does not replay, and the approach speed
+  // is the heartbeat planner's own K, read once.
+  const [defaultTrace, setDefaultTrace] = useState<FrameState[]>([]);
+  const [travelMmPerMs, setTravelMmPerMs] = useState<number | null>(null);
+  // The machine panel's pick and the stopping time the heartbeat panel counts.
+  const [machine, setMachine] = useState<{ id: string; stoppingMs: number } | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -167,6 +178,7 @@ export function App() {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setMotion(po.motion ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setLedgers({ frame: po.frameLedger, stop: po.stopLedger });
         if (appliedFor.current !== liveScenario) {
@@ -186,6 +198,19 @@ export function App() {
       stale = true;
     };
   }, [level, liveScenario, stop]);
+
+  useEffect(() => {
+    fetchHeartbeat(HEARTBEAT_DEFAULTS)
+      .then((h) => setTravelMmPerMs(h.kMmPerS / 1000))
+      .catch(() => setTravelMmPerMs(null)); // no ruler; the tags still draw
+  }, []);
+
+  useEffect(() => {
+    if (scenario === DEFAULT_SCENARIO || defaultTrace.length > 0) return;
+    fetchFrame(DEFAULT_SCENARIO)
+      .then((po) => setDefaultTrace(po.trace))
+      .catch(() => setDefaultTrace([])); // unplaced frame stages draw no tag
+  }, [scenario, defaultTrace.length]);
 
   useEffect(() => {
     fetchScenarios()
@@ -377,6 +402,7 @@ export function App() {
                   }}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  motion={state?.torqueRemovedMs != null ? motion : null}
                 />
               )}
               aside={
@@ -434,6 +460,13 @@ export function App() {
                   hung={new Set(state?.hungRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  motion={state?.torqueRemovedMs != null ? motion : null}
+                  frameLedger={ledgers.frame}
+                  stopLedger={ledgers.stop}
+                  trace={trace}
+                  cursor={cursor}
+                  placeTrace={scenario === DEFAULT_SCENARIO ? undefined : defaultTrace}
+                  travelMmPerMs={travelMmPerMs}
                 />
               )}
               {state && (
@@ -475,8 +508,13 @@ export function App() {
                 chip as the CPU complex and the GPU, below the line that
                 marks their domain. NVIDIA documents the parts; the stop
                 chain and every millisecond are this twin&apos;s
-                illustration. Click a block to pin what it is; the full tour
-                lives under Guided tour.
+                illustration. The tag on a wire is the milliseconds of the
+                stage that ends there, dim until that stage has run. Once the
+                stop clock starts, the bar under the machine is how much
+                closer a hand could come in that time at the twin&apos;s
+                illustrative approach speed, hatched for the part spent
+                waiting for the timeout. Click a block to pin what it is; the
+                full tour lives under Guided tour.
               </div>
             </div>
           </div>
@@ -505,7 +543,15 @@ export function App() {
               frameLedger={ledgers.frame}
               stopLedger={ledgers.stop}
             />
-            {scenario === DEFAULT_SCENARIO && <WindowPanel />}
+            {scenario === DEFAULT_SCENARIO && (
+              <>
+                <MachinePanel
+                  selected={machine?.id ?? null}
+                  onSelect={(id, stoppingMs) => setMachine({ id, stoppingMs })}
+                />
+                <WindowPanel stoppingMs={machine?.stoppingMs ?? null} />
+              </>
+            )}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

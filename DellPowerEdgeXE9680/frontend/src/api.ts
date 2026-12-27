@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   PowerOnResponse,
+  PsuTable,
   ServerAnatomy,
   UseCase,
 } from "./types";
@@ -26,6 +27,12 @@ export async function fetchAnatomy(): Promise<ServerAnatomy> {
 export async function fetchPowerOn(): Promise<PowerOnResponse> {
   const r = await apiFetch(url("/poweron"));
   if (!r.ok) throw new Error(`poweron ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPsu(): Promise<PsuTable> {
+  const r = await apiFetch(url("/psu"));
+  if (!r.ok) throw new Error(`psu ${r.status}`);
   return r.json();
 }
 

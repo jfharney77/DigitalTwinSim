@@ -38,9 +38,10 @@ def test_lab_invariants():
 
 def test_there_are_three_labs_of_rising_difficulty():
     # Four since DCI-065 added share-or-spare at difficulty 2, five since
-    # DCI-078 added seal-or-supply at difficulty 2; the order still never
-    # falls. The name is kept because sixteen apps and the course cite it.
-    assert [lab.difficulty for lab in LABS] == [1, 2, 2, 2, 3]
+    # DCI-078 added seal-or-supply at difficulty 2, six since DCI-283 added
+    # ride-out-the-restart at difficulty 3; the order still never falls.
+    # The name is kept because sixteen apps and the course cite it.
+    assert [lab.difficulty for lab in LABS] == [1, 2, 2, 2, 3, 3]
 
 
 def test_equations_are_the_explain_entries_verbatim():

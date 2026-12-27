@@ -1,5 +1,6 @@
 import type { ArrayConfig, ConfigPreset, Validation } from "../types";
 import { DRIVE_TB_OPTIONS, MODEL_MAX_DRIVES, WRITE_PENALTY } from "../types";
+import { QUEUE_DEPTHS, queueDepthOption } from "../driveModel";
 
 // The build panel: array configuration with the validation results
 // inline — a miniature of a storage sizing guide.
@@ -33,9 +34,13 @@ export function BuildPanel({
     next.spares = Math.min(next.spares, Math.max(0, next.driveCount - 2));
     // ADAPT has no designated spares: its spare space is on every drive.
     if (patch.raidLevel === "adapt") next.spares = 0;
+    // Only 7.2k drives have a drive model behind a queue depth.
+    if (next.driveType !== "hdd-7.2k") delete next.queueDepth;
     onChange(next);
   };
   const problems = validations.filter((v) => v.level !== "ok");
+  // The queue-depth rule states the ceiling it applied; show it by the control.
+  const queueNote = validations.find((v) => v.ruleId === "queue-depth" && v.level === "ok");
 
   return (
     <div className="an-panel">
@@ -67,6 +72,24 @@ export function BuildPanel({
           <option value="ssd">SAS SSD (~20k IOPS)</option>
         </select>
       </Row>
+      {config.driveType === "hdd-7.2k" && (
+        <Row label="Drive queue depth">
+          <select
+            className="qd-select"
+            value={config.queueDepth ?? ""}
+            aria-label="Commands each 7.2k drive may hold"
+            onChange={(e) => set({ queueDepth: e.target.value === "" ? undefined : +e.target.value })}
+          >
+            <option value="">{queueDepthOption(undefined)}</option>
+            {QUEUE_DEPTHS.map((q) => (
+              <option key={q} value={q}>{queueDepthOption(q)}</option>
+            ))}
+          </select>
+        </Row>
+      )}
+      {config.driveType === "hdd-7.2k" && queueNote && (
+        <div className="mini" title={queueNote.source}>{queueNote.message}</div>
+      )}
       <Row label={`Drives (${config.driveCount})`}>
         <input
           type="range" min={2} max={MODEL_MAX_DRIVES[config.model]}

@@ -1,0 +1,38 @@
+/* Drive model panel (DCI-278). Page chrome under the Dell skin: tokens only,
+   no divider rules, no eyebrow text, no highlighted text. */
+.app.dell .dm-panel { margin: 0 0 14px; }
+.app.dell .dm-head { justify-content: space-between; align-items: center; }
+.app.dell .dm-head h2 { margin: 0; }
+.app.dell .dm-summary { margin: 8px 0 12px; line-height: 1.5; max-width: 110ch; }
+.app.dell .dm-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 1100px) { .app.dell .dm-grid { grid-template-columns: 1fr; } }
+.app.dell .dm-grid h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 500; }
+.app.dell .dm-grid h3:first-child { margin-top: 0; }
+.app.dell .dm-pick { align-items: center; margin: 0 0 6px; flex-wrap: wrap; }
+.app.dell .dm-pick .mini { flex: 0 0 56px; }
+.app.dell .dm-pick button { font-size: 12px; }
+.app.dell .dm-pick button.active { outline: 2px solid var(--dell-blue); }
+.app.dell .dm-chart { display: block; width: 100%; height: auto; margin: 8px 0 4px; }
+.app.dell .dm-axis { stroke: var(--dell-border); stroke-width: 1; }
+.app.dell .dm-tick { fill: var(--dell-muted); font-size: 9px; }
+.app.dell .dm-line polyline { fill: none; stroke-width: 1.6; }
+.app.dell .dm-small polyline { stroke: var(--dell-warning); }
+.app.dell .dm-small circle { fill: var(--dell-warning); }
+.app.dell .dm-large polyline { stroke: var(--dell-blue); }
+.app.dell .dm-large circle { fill: var(--dell-blue); }
+.app.dell .dm-series { fill: var(--dell-text); font-size: 9px; }
+.app.dell .dm-cell { margin: 6px 0; line-height: 1.5; }
+.app.dell .dm-basis { color: var(--dell-muted); font-size: 11px; margin-left: 4px; }
+.app.dell .dm-panel .stat span:first-child { flex: 1 1 auto; }
+.app.dell .dm-const { margin: 0 0 6px; }
+.app.dell .dm-notes { margin: 12px 0 0; padding-left: 18px; line-height: 1.5; }
+.app.dell .dm-panel a { color: var(--dell-blue); }
+
+/* Queue depth table (DCI-278). Tokens only. */
+.app.dell .dm-qd { margin-top: 16px; }
+.app.dell .dm-qd-wrap { overflow-x: auto; }
+.app.dell .dm-qd-table { border-collapse: collapse; font-size: 13px; }
+.app.dell .dm-qd-table caption { text-align: left; margin-bottom: 6px; }
+.app.dell .dm-qd-table th,
+.app.dell .dm-qd-table td { padding: 4px 10px; text-align: right; color: var(--dell-text); font-weight: 400; }
+.app.dell .dm-qd-table thead th { color: var(--dell-muted); }

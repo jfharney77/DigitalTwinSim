@@ -1,5 +1,21 @@
 [
  {
+  "url": "https://gfx3.senetic.com/akeneo-catalog/a/0/a/4/a0a4fb8b89d3a439098668807de47bb8a3354d8a_1785305_4D9JK_icecat_multimedia_other_digital_assets_8_en_GB.pdf",
+  "label": "Dell iDRAC10 User's Guide 1.10.xx (A00, December 2024), reseller's copy: Easy Restore",
+  "publisher": "senetic.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Easy Restore runs on an SCM replacement and restores Service Tag, licences, diagnostics and settings (with CSIOR)",
+   "Firmware images are not backed up",
+   "Replacing the HPM does not initiate Easy Restore",
+   "Cooling type is selected by hand after an SCM replacement"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/kbdoc/en-us/000348267",
   "label": "Dell support: iDRAC10 overview (DC-MHS, DC-SCM, OpenBMC base, Nuvoton Arbel, root of trust, licences)",
   "publisher": "dell.com",
@@ -7,7 +23,61 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-lk/poweredge-r770/r770_ism_pub/trusted-platform-module?guid=guid-6b908e2f-61de-4b37-a0fd-bf0ea4002a62&lang=en-us",
+  "label": "Dell PowerEdge R770 manual: Trusted Platform Module",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "The TPM is soldered to the DC-SCM"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r770/r770_ism_pub/removing-the-system-board?guid=guid-8823da2f-466f-4368-aa75-44b66909d93a&lang=en-us",
+  "label": "Dell PowerEdge R770 manual: removing the HPM board",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Memory, risers, processors, OCP, BOSS-N1, DC-SCM and power supplies come off before the HPM",
+   "A TPM encryption recovery key must be supplied after an HPM replacement"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r770/r770_ism_pub/replace-the-attic-board?guid=guid-ca452dee-504a-4826-b8f3-b22e5aaa09a3",
+  "label": "Dell PowerEdge R770 manual: installing the DC-SCM board",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "After a DC-SCM swap: Easy Restore, BIOS and iDRAC updates, re-enable the TPM"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r770/r770_ism_pub/restoring-the-system-using-easy-restore?guid=guid-c6e83a20-ba2a-4f72-b8d8-c84bc6f43cc3&lang=en-us",
+  "label": "Dell PowerEdge R770 manual: restoring the system using Easy Restore",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Easy Restore restores the Service Tag and BIOS configuration after a DC-SCM replacement, from a backup flash device in the system"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
   ]
  },
  {

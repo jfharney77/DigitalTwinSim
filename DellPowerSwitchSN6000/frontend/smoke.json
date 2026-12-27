@@ -30,20 +30,43 @@
       "visible": [
         ".phase",
         ".poweron-desc",
-        ".hot-link"
+        ".hot-link",
+        ".link-loads .link-load",
+        ".pfc-pause-mark",
+        ".demand-bar",
+        ".spray-panel .spray-tail"
       ],
       "text": [
         "7 / 9",
         "congestion — buffers filling",
         "saturated",
         "PFC pauses",
-        "40 /s"
+        "40 /s",
+        "INTO RACK 2", "98 / 44 · 142%",
+        "11.9 µs",
+        "Watch the bar beside rack 2"
       ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
         "times": 1
       }
+    },
+    {
+      "hash": "#phase=reroute",
+      "name": "fabric-phase-reroute-link-loads",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".link-loads .link-load",
+        ".demand-bar"
+      ],
+      "text": [
+        "8 / 9",
+        "INTO RACK 2", "71 / 71 · 142%",
+        "same length, different split",
+        "0.69 µs"
+      ]
     },
     {
       "hash": "#step=8",
@@ -124,6 +147,135 @@
         "SHUT DOWN",
         "shut down by operator"
       ]
+    },
+    {
+      "hash": "#scenario=gray-link&phase=blind&spray=gbn-fixed",
+      "name": "fabric-scenario-gray-link-reorder-wait",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".spray-panel",
+        ".spray-goodput-chart"
+      ],
+      "text": [
+        "Reorder wait",
+        "41% via spine 1, 41% via spine 2",
+        "0.28 µs",
+        "11.9 µs",
+        "30.5%",
+        "9 Tb/s, all-reduce 387 ms",
+        "the reorder wait, more than the resent window"
+      ],
+      "play": {
+        "click": "button:text-is('Selective repeat')",
+        "watch": ".spray-goodput",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=gray-link&phase=degrade",
+      "name": "fabric-scenario-gray-link-margin-forecast",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".forecast-panel",
+        ".forecast-chart",
+        ".forecast-lanes"
+      ],
+      "text": [
+        "Margin forecast",
+        "+0.50 dB",
+        "10.0 days",
+        "day 6, at +1.20 dB",
+        "zero on every day",
+        "200 Gb/s PAM4, RS(544,514) alone (in use)",
+        "4.85e−3"
+      ]
+    },
+    {
+      "hash": "#scenario=pause-storm",
+      "name": "fabric-scenario-pause-storm",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".watchdog-toggle",
+        ".scenario-picker"
+      ],
+      "text": [
+        "A lossless fabric that stops",
+        "1 / 9",
+        "links held by pause",
+        "0 / 12"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=pause-storm&phase=leafpause",
+      "name": "fabric-scenario-pause-storm-leafpause",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".paused-links"
+      ],
+      "text": [
+        "4 / 9",
+        "3 OF 12 LINKS PAUSED",
+        "leaf pausing upstream"
+      ]
+    },
+    {
+      "hash": "#scenario=pause-storm&phase=stopped",
+      "name": "fabric-scenario-pause-storm-stopped",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".paused-links"
+      ],
+      "text": [
+        "6 / 9",
+        "12 / 12",
+        "4 / 4",
+        "0 Tb/s",
+        "12 OF 12 LINKS PAUSED"
+      ]
+    },
+    {
+      "hash": "#scenario=pause-storm&phase=isolated",
+      "name": "fabric-scenario-pause-storm-isolated",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".isolated-port"
+      ],
+      "text": [
+        "8 / 9",
+        "PORT CUT OFF",
+        "2,886",
+        "one, on leaf 2"
+      ]
+    },
+    {
+      "hash": "#scenario=pause-storm&watchdog=off&step=5",
+      "name": "fabric-scenario-pause-storm-no-watchdog",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".paused-links"
+      ],
+      "text": [
+        "6 / 6",
+        "Stopped, and it stays stopped",
+        "0 Tb/s"
+      ],
+      "play": {
+        "click": ".watchdog-toggle input",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
     },
     {
       "hash": "#anatomy",

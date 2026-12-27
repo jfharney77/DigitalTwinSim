@@ -1,6 +1,8 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  FixedShareResponse,
+  PacingResponse,
   PixelsResponse,
   PipelineAnatomy,
   ScenarioInfo,
@@ -27,7 +29,20 @@ export async function fetchAnatomy(): Promise<PipelineAnatomy> {
 // The traces this twin can play. The first is the happy path; it is requested
 // with no parameter, so that request is unchanged.
 export const DEFAULT_SCENARIO = "one-second";
-export const SCENARIO_IDS = [DEFAULT_SCENARIO, "input-starved"];
+export const FIXED_SHARE_SCENARIO = "fixed-share";
+export const SCENARIO_IDS = [DEFAULT_SCENARIO, "input-starved", FIXED_SHARE_SCENARIO];
+
+export async function fetchFixedShare(): Promise<FixedShareResponse> {
+  const r = await apiFetch(url("/fixedshare"));
+  if (!r.ok) throw new Error(`fixedshare ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPacing(): Promise<PacingResponse> {
+  const r = await apiFetch(url("/pacing"));
+  if (!r.ok) throw new Error(`pacing ${r.status}`);
+  return r.json();
+}
 
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));

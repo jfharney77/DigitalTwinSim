@@ -10,6 +10,14 @@ const PHASE_LABEL: Record<BringUpPhase, string> = {
   linktrain: "links training",
   traffic: "line rate",
   steady: "steady",
+  flowlost: "pumps stopped",
+  heating: "standing coolant warming",
+  warning: "ASIC temperature warning",
+  shutdown: "shut down",
+  restore: "flow restored, power off",
+  reverify: "flow verified again",
+  repower: "busbar live again",
+  relink: "links trained again",
 };
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -72,8 +80,22 @@ export function BringUpCounters({
       </div>
       <div className="stat">
         <span>coolant rise</span>
-        <span>{state ? `${state.coolantRiseC.toFixed(1)} °C` : "—"}</span>
+        <span>
+          {state ? (state.secondsSinceFlowLost != null ? "no flow" : `${state.coolantRiseC.toFixed(1)} °C`) : "—"}
+        </span>
       </div>
+      {state?.coolantTempC != null && (
+        <div className="stat">
+          <span>plate and coolant</span>
+          <span>{state.coolantTempC.toFixed(1)} °C</span>
+        </div>
+      )}
+      {state?.secondsSinceFlowLost != null && (
+        <div className="stat">
+          <span>since the pumps stopped</span>
+          <span>{state.secondsSinceFlowLost.toFixed(1)} s</span>
+        </div>
+      )}
       <div className="stat">
         <span>links up</span>
         <span>{state ? `${n(state.linksUp)} / 1,024` : "—"}</span>

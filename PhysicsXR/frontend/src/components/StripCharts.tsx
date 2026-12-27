@@ -87,7 +87,7 @@ export function StripCharts({
     <div className="an-panel">
       <h2>Strip charts — shared time axis</h2>
       <Chart
-        title="wall power" unit="W" points={power} color="#e8c33d"
+        title={trace[0]?.batteryVoltageV === undefined ? "wall power" : "power into the supply"} unit="W" points={power} color="#e8c33d"
         yMin={0} yMax={pMax}
         current={cur ? cur.acPowerW.toFixed(0) : "—"}
       />

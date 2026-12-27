@@ -1,0 +1,12 @@
+[
+  {"elapsedSeconds": 0, "scmWatts": 0, "hostWatts": 0, "peripheralWatts": 0, "firmwareVerified": false, "modulesIdentified": 0},
+  {"elapsedSeconds": 2, "scmWatts": 8, "hostWatts": 0, "peripheralWatts": 0, "firmwareVerified": false, "modulesIdentified": 0},
+  {"elapsedSeconds": 62, "scmWatts": 15, "hostWatts": 0, "peripheralWatts": 0, "firmwareVerified": false, "modulesIdentified": 0},
+  {"elapsedSeconds": 74, "scmWatts": 18, "hostWatts": 0, "peripheralWatts": 0, "firmwareVerified": true, "modulesIdentified": 0},
+  {"elapsedSeconds": 86, "scmWatts": 20, "hostWatts": 0, "peripheralWatts": 0, "firmwareVerified": true, "modulesIdentified": 15},
+  {"elapsedSeconds": 92, "scmWatts": 20, "hostWatts": 180, "peripheralWatts": 60, "firmwareVerified": true, "modulesIdentified": 15},
+  {"elapsedSeconds": 212, "scmWatts": 20, "hostWatts": 420, "peripheralWatts": 110, "firmwareVerified": true, "modulesIdentified": 15},
+  {"elapsedSeconds": 236, "scmWatts": 20, "hostWatts": 380, "peripheralWatts": 160, "firmwareVerified": true, "modulesIdentified": 15},
+  {"elapsedSeconds": 262, "scmWatts": 20, "hostWatts": 450, "peripheralWatts": 170, "firmwareVerified": true, "modulesIdentified": 15},
+  {"elapsedSeconds": 300, "scmWatts": 20, "hostWatts": 340, "peripheralWatts": 160, "firmwareVerified": true, "modulesIdentified": 15}
+]

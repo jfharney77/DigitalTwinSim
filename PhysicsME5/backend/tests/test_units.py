@@ -53,6 +53,12 @@ SPEC = TwinUnits(
             ('C("cache_promote_mbps") * 1e6', 1e6, "B/MB"),
             ("cache.budget_bps / 1e6", 1e6, "B/MB"),
             ("(t - cache_flushed_at) * 60.0", 60.0, "s/min"),
+            # TI-141: the write cache's size in bytes, the host write rate in
+            # bytes per second (a block's KB is 1024 bytes) and the tick in
+            # seconds.
+            ('C("write_cache_gb") * 1e9', 1e9, "B/GB"),
+            ("wl.block_kb * 1024.0", 1024.0, "B/KiB"),
+            ("tick * 60.0", 60.0, "s/min"),
         ],
     },
     # HARNESS: HOURS_PER_YEAR plays two roles. At twinkit/durability.py's failure_rate_per_hour it is the

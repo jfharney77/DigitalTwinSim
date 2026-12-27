@@ -1,11 +1,19 @@
 import { FlowLayer, FlowLegend, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchExtend, fetchTour } from "./api";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  DEFAULT_DAYS,
+  fetchAnatomy,
+  fetchExtend,
+  fetchFailover,
+  fetchScenarios,
+  fetchTour,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { HybridView } from "./components/HybridView";
+import { SchedulePanel } from "./components/SchedulePanel";
 import { ExtendControls } from "./components/ExtendControls";
 import { ExtendCounters, formatElapsed } from "./components/ExtendCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -13,7 +21,14 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { Arithmetic, ClusterAnatomy, ExtendState, } from "./types";
+import type {
+  Arithmetic,
+  ClusterAnatomy,
+  ExtendState,
+  FailoverResponse,
+  FailoverState,
+  ScenarioInfo,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -29,14 +44,20 @@ function pageFromHash(): Page {
   return "extend";
 }
 
+function scenarioFromHash(): string | null {
+  const m = window.location.hash.match(/^#scenario=([a-z0-9-]+)/i);
+  return m ? m[1] : null;
+}
+
 // Deep-link into the trace: #step=N (clamped) or #phase=<name> (first
-// matching state). Returns null when the hash names neither.
+// matching state), either alone or after #scenario=<id>&. Returns null when
+// the hash names neither.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const h = window.location.hash;
-  const step = h.match(/#step=(\d+)$/);
+  const step = h.match(/[#&]step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/#phase=([a-z0-9_-]+)$/i);
+  const phase = h.match(/[#&]phase=([a-z0-9_-]+)$/i);
   if (phase) {
     const i = states.findIndex((s) => s.phase === phase[1]);
     return i >= 0 ? i : null;
@@ -61,15 +82,19 @@ function tourStepFromHash(): string | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  const scenarioRef = useRef<string | null>(scenarioFromHash());
   useEffect(() => {
     // Only overwrite the hash for top-level switches; pages append their own
     // deep-link segments (#anatomy/<region>, #tour/<step>, #step=N). The
     // namespace page's hash is empty, so check it explicitly.
-    const want = PAGE_HASH[page];
+    const want =
+      page === "extend" && scenarioRef.current
+        ? `scenario=${scenarioRef.current}`
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|scenario)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -88,8 +113,27 @@ export function App() {
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
 
-  const traceRef = useRef<ExtendState[]>([]);
-  traceRef.current = trace;
+  // Which failover plays on the main page (#scenario=<id>); null is the
+  // extension itself. The tour always uses the extension trace.
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
+  const [days, setDays] = useState(DEFAULT_DAYS);
+  const [usdPerGb, setUsdPerGb] = useState<number | null>(null);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [failover, setFailover] = useState<FailoverResponse | null>(null);
+  scenarioRef.current = scenario;
+  const liveScenario = page === "tour" ? null : scenario;
+  const scen = liveScenario && failover?.scenario === liveScenario ? failover : null;
+  // The charge is one multiplication, redone here when the reader edits the
+  // price, so the hosted snapshot does not need a copy per price.
+  const price = usdPerGb ?? scen?.egressUsdPerGb ?? 0;
+  const scenTrace = useMemo<FailoverState[]>(
+    () => scen?.trace.map((s) => ({ ...s, egressUsd: s.returnedTb * 1000 * price })) ?? [],
+    [scen, price],
+  );
+  const shown: (ExtendState | FailoverState)[] = liveScenario ? scenTrace : trace;
+
+  const traceRef = useRef<(ExtendState | FailoverState)[]>([]);
+  traceRef.current = shown;
   const timer = useRef<number | null>(null);
   // Apply a #step=/#phase= deep link only on the first successful load — a
   // reading-level refetch must not yank the cursor back.
@@ -117,12 +161,41 @@ export function App() {
         setArithmetic(ns.arithmetic);
         if (!hashApplied.current) {
           hashApplied.current = true;
-          const start = initialStepFromHash(ns.trace);
+          const start = scenarioFromHash() ? null : initialStepFromHash(ns.trace);
           if (start !== null) setCursor(start);
         }
       })
       .catch((e) => setError(String(e)));
   }, [level]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // A new scenario is a new trace; a level or length change keeps the cursor.
+  const placed = useRef<string | null>(null);
+  useEffect(() => {
+    if (!scenario) {
+      placed.current = null;
+      return;
+    }
+    let live = true;
+    fetchFailover(scenario, days)
+      .then((r) => {
+        if (!live) return;
+        setFailover(r);
+        if (placed.current !== scenario) {
+          placed.current = scenario;
+          setCursor(initialStepFromHash(r.trace) ?? 0);
+        }
+      })
+      .catch((e) => live && setError(String(e)));
+    return () => {
+      live = false;
+    };
+  }, [scenario, days, level]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled server-side).
@@ -134,12 +207,12 @@ export function App() {
       .catch((e) => setTourError(String(e)));
   }, [level, tourWanted]);
 
-  const state = trace[cursor] ?? null;
-  const done = cursor >= trace.length - 1 && trace.length > 0;
+  const state = shown[cursor] ?? null;
+  const done = cursor >= shown.length - 1 && shown.length > 0;
 
   const run = useCallback(() => {
-    if (timer.current !== null || trace.length === 0) return;
-    setCursor((c) => (c >= trace.length - 1 ? 0 : c));
+    if (timer.current !== null || shown.length === 0) return;
+    setCursor((c) => (c >= shown.length - 1 ? 0 : c));
     setRunning(true);
     dwell.current = 0;
     const tick = () => {
@@ -151,22 +224,22 @@ export function App() {
       }
       setCursor((c) => {
         const next = c + 1;
-        if (next >= trace.length - 1) {
+        if (next >= shown.length - 1) {
           stop();
-          return trace.length - 1;
+          return shown.length - 1;
         }
-        dwell.current = Math.min(trace[next]?.cycleCost ?? 1, MAX_DWELL);
+        dwell.current = Math.min(shown[next]?.cycleCost ?? 1, MAX_DWELL);
         return next;
       });
     };
     const ms = Math.max(40, 600 / speedRef.current);
     timer.current = window.setInterval(tick, ms);
-  }, [trace, stop]);
+  }, [shown, stop]);
 
   const step = useCallback(() => {
     stop();
-    setCursor((c) => Math.min(c + 1, trace.length - 1));
-  }, [trace, stop]);
+    setCursor((c) => Math.min(c + 1, shown.length - 1));
+  }, [shown, stop]);
 
   const reset = useCallback(() => {
     stop();
@@ -179,6 +252,12 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const next = scenarioFromHash();
+      // Only the main page's own hashes say which trace to play.
+      if (pageFromHash() === "extend") {
+        setScenario(next);
+        if (next === null) setCursor((c) => (placed.current ? 0 : c));
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -196,6 +275,26 @@ export function App() {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
+
+  const chooseScenario = useCallback(
+    (id: string | null) => {
+      stop();
+      setCursor(0);
+      setScenario(id);
+      window.history.replaceState(
+        null,
+        "",
+        id ? `#scenario=${id}` : window.location.pathname + window.location.search,
+      );
+    },
+    [stop],
+  );
+
+  const down = new Set(state && "downRegions" in state ? state.downRegions : []);
+  // Replication runs the other way on the way home, so the markers do too.
+  const flowPaths = liveScenario
+    ? (anatomy?.flowPaths ?? []).map((p) => ({ ...p, points: [...p.points].reverse() }))
+    : (anatomy?.flowPaths ?? []);
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -368,6 +467,51 @@ export function App() {
           </div>
           <div className="stage">
             <div className="an-card">
+              <div className="btnrow fo-picker" role="group" aria-label="Which sequence to play">
+                {[{ id: null, title: "Extend into Azure" }, ...scenarios].map((s) => (
+                  <button
+                    key={s.id ?? "extend"}
+                    aria-pressed={scenario === s.id}
+                    className={scenario === s.id ? "primary" : undefined}
+                    onClick={() => chooseScenario(s.id)}
+                  >
+                    {s.title}
+                  </button>
+                ))}
+              </div>
+              {scen && (
+                <div className="fo-intro">
+                  <p>{scen.intro}</p>
+                  <div className="btnrow" role="group" aria-label="Days of work in Azure">
+                    {[1, 3, 7].map((d) => (
+                      <button
+                        key={d}
+                        aria-pressed={days === d}
+                        className={days === d ? "primary" : undefined}
+                        onClick={() => setDays(d)}
+                      >
+                        {d === 1 ? "1 day in Azure" : `${d} days in Azure`}
+                      </button>
+                    ))}
+                    <label className="fo-price">
+                      Egress price, USD per GB{" "}
+                      <input
+                        type="number"
+                        min={0}
+                        max={1}
+                        step={0.005}
+                        value={price}
+                        onChange={(e) => setUsdPerGb(Math.max(0, Number(e.target.value)))}
+                      />
+                    </label>
+                  </div>
+                  <p className="mini">
+                    The starting price is Microsoft&apos;s list price for
+                    metered ExpressRoute in Zone 1, read in December 2026.
+                    Your region, plan or a VPN will differ.
+                  </p>
+                </div>
+              )}
               {error && <div className="mini an-error">{error}</div>}
               {anatomy && (
                 <HybridView
@@ -376,27 +520,40 @@ export function App() {
                   replicating={(state?.linkGbps ?? 0) > 0}
                   selected={regionId}
                   onSelect={setRegionId}
+                  regionLook={
+                    down.size > 0
+                      ? (id) => ({ opacity: down.has(id) ? 0.25 : 1, dx: 0, dy: 0 })
+                      : undefined
+                  }
+                  glyphs={
+                    state && arithmetic
+                      ? { state, arithmetic, seed: liveScenario === null }
+                      : undefined
+                  }
                   overlay={
                     <FlowLayer
-                      paths={anatomy.flowPaths}
+                      paths={flowPaths}
                       state={state}
-                      trace={trace}
+                      trace={shown}
                       offset={2.5}
                     />
                   }
                 />
               )}
               {anatomy && (
-                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
+                <FlowLegend paths={flowPaths} state={state} trace={shown} />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {!liveScenario && state && ["incremental", "attach", "steady"].includes(state.phase) && (
+                <SchedulePanel level={level} />
+              )}
               <TraceViz
-                viz={viz}
-                trace={trace}
+                viz={liveScenario ? (scen?.viz ?? null) : viz}
+                trace={shown}
                 cursor={cursor}
                 onCursor={(i) => {
                   stop();
@@ -404,7 +561,13 @@ export function App() {
                 }}
               />
               <div className="mini an-hint">
-                {level <= 2 ? (
+                {liveScenario ? (
+                  <>
+                    Lit blocks are the parts working at this step. Dimmed
+                    blocks are out of reach or destroyed. The copy home runs
+                    right to left, the opposite way to the first sync.
+                  </>
+                ) : level <= 2 ? (
                   <>
                     Lit blocks are the parts working at this step. The left
                     side is the company&apos;s own building and it stays lit
@@ -444,12 +607,13 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              failover={liveScenario !== null}
             />
             <ExtendCounters
               state={state}
               stepIndex={cursor}
               arithmetic={arithmetic}
-              stepCount={trace.length}
+              stepCount={shown.length}
               level={level}
             />
             {selectedRegion && (

@@ -26,6 +26,7 @@ from app.engine import RUNTIME_CAP_MIN, battery_capacity_fraction, simulate
 from app.main import app
 from app.models import (
     BREAKER_AMP_TIERS,
+    FEED_AMP_TIERS,
     LOAD_SLOTS,
     UPS_WH_TIERS,
     RackLoad,
@@ -63,6 +64,9 @@ DOMAIN = {
     # tests in test_battery.py. Harmonics and the thermal breaker are drawn.
     "RackConfig.battery_model": st.just("linear"),
     "RackConfig.generator": st.none(),
+    # DCI-389: the feed breaker's rating is validated as a rule, like the
+    # phase breakers'.
+    "FeedBreaker.amps": st.sampled_from(FEED_AMP_TIERS),
 }
 
 SLOT = st.integers(0, LOAD_SLOTS - 1)
@@ -74,6 +78,9 @@ ACTIONS = {
     "move-load": {"index": SLOT, "phase": like(RackLoad, "phase")},
     "set-load": {"index": SLOT, "value": like(RackLoad, "power_w")},
     "self-test": {},
+    "fail-feed": {"feed": like(SimEvent, "feed")},
+    "restore-feed": {"feed": like(SimEvent, "feed")},
+    "short": {"index": SLOT},
 }
 
 SCENARIOS = scenarios(
@@ -116,6 +123,15 @@ def check_every_tick(scenario: Scenario) -> None:
         phase_a = {"A": s.phase_a_amps, "B": s.phase_b_amps, "C": s.phase_c_amps}
         phase_pct = {"A": s.phase_a_pct, "B": s.phase_b_pct, "C": s.phase_c_pct}
 
+        # TI-046: with two PDUs, the UPS carries PDU A only.
+        if cfg.second_feed:
+            ups_w, bypass_w = s.feeds["A"].input_w, s.feeds["B"].input_w
+            assert_close(ups_w + bypass_w, s.pdu_input_w, 3 * HALF + 1e-6,
+                         "PDU A + PDU B vs input", at=s.t)
+        else:
+            assert s.feeds is None
+            ups_w, bypass_w = s.pdu_input_w, 0.0
+
         # Power conservation: outlets -> phases -> PDU input.
         outlets = sum(s.region_watts[f"load-{i + 1}"] for i in range(LOAD_SLOTS))
         assert_close(outlets, s.pdu_input_w, (LOAD_SLOTS + 1) * HALF + 1e-6,
@@ -129,12 +145,18 @@ def check_every_tick(scenario: Scenario) -> None:
             amps = phase_w[p] / volts_pf
             assert_close(phase_a[p], amps, 0.005 + HALF / volts_pf + 1e-9,
                          f"phase {p} amps vs W / (V pf)", at=s.t)
-            assert_close(
-                phase_pct[p], 100.0 * amps / cfg.breaker_amps,
-                HALF + 100.0 * HALF / volts_pf / cfg.breaker_amps + 1e-9,
-                f"phase {p} % of rating", at=s.t,
-            )
-            if p in s.tripped_phases:
+            if not cfg.second_feed:
+                assert_close(
+                    phase_pct[p], 100.0 * amps / cfg.breaker_amps,
+                    HALF + 100.0 * HALF / volts_pf / cfg.breaker_amps + 1e-9,
+                    f"phase {p} % of rating", at=s.t,
+                )
+            else:
+                for f in "AB":
+                    if p in s.feeds[f].tripped_phases:
+                        assert s.feeds[f].phase_w[p] == 0, f"t={s.t}: PDU {f} {p}"
+                assert phase_pct[p] == max(s.feeds[f].phase_pct[p] for f in "AB")
+            if p in s.tripped_phases and not cfg.second_feed:
                 # Nothing flows through an open breaker.
                 assert phase_w[p] == 0, f"t={s.t}: {phase_w[p]} W through tripped phase {p}"
             else:
@@ -154,8 +176,8 @@ def check_every_tick(scenario: Scenario) -> None:
                 f"t={s.t}: battery discharging with utility present"
             )
             assert_close(
-                s.ac_input_w, s.pdu_input_w / passthrough + s.charge_draw_w,
-                HALF + HALF / passthrough + HALF + 1e-6,
+                s.ac_input_w, ups_w / passthrough + bypass_w + s.charge_draw_w,
+                HALF + HALF / passthrough + 2 * HALF + 1e-6,
                 "wall draw vs PDU / pass-through + charger", at=s.t,
             )
             assert_close(
@@ -177,6 +199,7 @@ def check_every_tick(scenario: Scenario) -> None:
                 s.inverter_loss_w, s.battery_output_w - s.pdu_input_w,
                 3 * HALF + 1e-6, "inverter loss", at=s.t,
             )
+            assert bypass_w == 0, f"t={s.t}: PDU B live without the utility"
             assert s.on_battery == (s.rack_powered and s.pdu_input_w > 0) or (
                 s.pdu_input_w <= HALF
             ), f"t={s.t}: on_battery flag disagrees with the load"
@@ -223,12 +246,12 @@ def check_every_tick(scenario: Scenario) -> None:
                 assert delta <= 2 * WH + 1e-9, f"t={s.t}: a dark rack's battery gained charge"
 
         # The runtime gap: belief is nameplate until a self-test, truth is faded.
-        if s.pdu_input_w >= 1.0 and s.actual_runtime_min < RUNTIME_CAP_MIN:
-            actual = s.battery_wh_remaining * inv / s.pdu_input_w * 60.0
+        if ups_w >= 1.0 and s.actual_runtime_min < RUNTIME_CAP_MIN:
+            actual = s.battery_wh_remaining * inv / ups_w * 60.0
             assert_close(
                 s.actual_runtime_min, actual,
-                HALF + 60.0 * inv * WH / s.pdu_input_w
-                + actual * HALF / s.pdu_input_w + 1e-6,
+                HALF + 60.0 * inv * WH / ups_w
+                + actual * HALF / ups_w + 1e-6,
                 "actual runtime vs Wh x efficiency / load", at=s.t,
             )
             if s.predicted_runtime_min < RUNTIME_CAP_MIN:

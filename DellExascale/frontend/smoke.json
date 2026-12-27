@@ -28,7 +28,10 @@
         ".phase"
       ],
       "text": [
-        "checkpoint burst"
+        "checkpoint burst",
+        "storage write",
+        "12 TB / 4.5 TB/s = 2.7 s",
+        "12 TB / 0.5 TB/s = 24 s"
       ]
     },
     {
@@ -86,7 +89,7 @@
         ".tour-step-current"
       ],
       "text": [
-        "Parallel read fans out — the metadata server steps aside",
+        "Parallel read fans out \u2014 the metadata server steps aside",
         "This is the twin's one idea"
       ],
       "play": {
@@ -106,6 +109,94 @@
       ],
       "text": [
         "File data (read direction drawn)"
+      ]
+    },
+    {
+      "hash": "#phase=feed",
+      "name": "smallfiles",
+      "svg": true,
+      "visible": [
+        ".smallfiles svg",
+        ".smallfiles table"
+      ],
+      "text": [
+        "Small files bring the metadata server back",
+        "55 GB/s",
+        "33 minutes",
+        "18.3 s"
+      ],
+      "play": {
+        "click": "button:text-is('Open files faster')",
+        "watch": ".sf-rate",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=feed",
+      "name": "stripe-pipes-feed",
+      "svg": true,
+      "visible": [
+        ".stripe-pipe[data-direction='read'][data-gbps='12000'] >> nth=3",
+        ".sumbar[data-sum-percent='100'][data-direction='read']",
+        ".stripe-badge",
+        ".stripe-mds-tag"
+      ],
+      "text": [
+        "4 pipes of 12,000 Gb/s add up to 48,000 Gb/s",
+        "the reads meet Dell's line",
+        "6 TB/s of reads per rack (Dell's figure)",
+        "0 Gb/s of data",
+        "layout held"
+      ]
+    },
+    {
+      "hash": "#phase=checkpoint",
+      "name": "stripe-pipes-checkpoint",
+      "svg": true,
+      "visible": [
+        ".stripe-pipe[data-direction='write'][data-gbps='9000'] >> nth=3",
+        ".sumbar[data-sum-percent='75'][data-direction='write']",
+        ".flowpath-layer [data-flow-path='stripe-ds4']"
+      ],
+      "text": [
+        "4 pipes of 9,000 Gb/s add up to 36,000 Gb/s",
+        "This is a write",
+        "File data (write direction drawn)",
+        "0 Gb/s of data"
+      ]
+    },
+    {
+      "hash": "#phase=layout",
+      "name": "stripe-question",
+      "svg": true,
+      "visible": [
+        ".stripe-token-asking",
+        ".stripe-badge",
+        ".sumbar[data-sum-percent='0']"
+      ],
+      "text": [
+        "One question, asked once:",
+        "No bulk data is moving"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".sumbar",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=tier",
+      "name": "stripe-pipes-tier",
+      "svg": true,
+      "visible": [
+        ".stripe-pipe[data-direction='tier'][data-gbps='2000'] >> nth=3",
+        ".sumbar[data-sum-percent='17']",
+        ".flowpath-layer [data-flow-path='fabric-ds4']"
+      ],
+      "text": [
+        "4 pipes of 2,000 Gb/s add up to 8,000 Gb/s",
+        "from file to object",
+        "File data (tiering to object drawn)"
       ]
     }
   ]

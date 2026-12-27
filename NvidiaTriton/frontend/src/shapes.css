@@ -1,0 +1,75 @@
+/* Inputs of different shapes (the panel on the batching page). Theme tokens
+   only, no divider rules; the shape colours are the shared data palette. */
+.app.dell .shapes-panel {
+  margin-top: 24px;
+  color: var(--dell-text);
+  font-size: 14px;
+  line-height: 1.5;
+  min-width: 0;
+}
+.app.dell .shapes-panel p {
+  max-width: 760px;
+}
+.app.dell .shapes-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--dell-muted);
+  margin: 12px 0;
+}
+.app.dell .shapes-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+}
+.app.dell .shape-row {
+  margin: 0 0 12px;
+}
+.app.dell .shape-name {
+  color: var(--dell-muted);
+  margin-bottom: 4px;
+}
+.app.dell .shape-name strong {
+  color: var(--dell-text);
+}
+.app.dell .shape-lane {
+  display: block;
+  width: 100%;
+  height: 32px;
+}
+.app.dell .shape-padding {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 0.6;
+  stroke-dasharray: 2 2;
+}
+.app.dell .shapes-scroll {
+  overflow-x: auto;
+}
+.app.dell .shapes-table {
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+.app.dell .shapes-table th,
+.app.dell .shapes-table td {
+  padding: 4px 14px 4px 0;
+  text-align: right;
+}
+.app.dell .shapes-table th:first-child {
+  text-align: left;
+}
+.app.dell .shapes-table thead th {
+  color: var(--dell-muted);
+  font-weight: 500;
+}
+.app.dell .shapes-panel dt {
+  font-weight: 600;
+}
+.app.dell .shapes-panel dd {
+  margin: 0 0 10px;
+  max-width: 760px;
+}
+.app.dell .shapes-note {
+  color: var(--dell-muted);
+}

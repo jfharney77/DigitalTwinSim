@@ -1,6 +1,32 @@
 import type React from "react";
 import type { IndexAnatomy, IndexRegion, PathLink, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
+import {
+  ageText,
+  blindSummary,
+  buildBars,
+  dialArc,
+  dialPoint,
+  dialTurn,
+  showsFirstBuild,
+  wedges,
+  youngestAge,
+} from "../blindWedges";
+import type { WedgeCluster, WedgeStep } from "../blindWedges";
+
+// DCI-370: what the index cannot see. The trace page passes this; the tour,
+// the compare view and the anatomy page do not, and draw as before.
+export interface BlindSpot {
+  clusters: WedgeCluster[];
+  trace: WedgeStep[];
+  step: WedgeStep;
+}
+
+// The full wedge's base and height, and the first-build bar's length, in the
+// anatomy's own units. A cluster's namespace block is 17 x 13.
+const WEDGE_W = 6;
+const WEDGE_H = 6;
+const BAR_W = 10;
 
 // Data-driven metadata-path renderer: draws whatever regions and links the
 // backend sends, so another cluster is data (anatomy.py), not code. The
@@ -33,6 +59,7 @@ export function IndexPathView({
   regionLook,
   overlay,
   captions,
+  blind,
 }: {
   anatomy: IndexAnatomy;
   active?: Set<string>;
@@ -49,6 +76,7 @@ export function IndexPathView({
   // outlines), and the two captions under the map when it is the other design.
   overlay?: React.ReactNode;
   captions?: string[];
+  blind?: BlindSpot;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -184,6 +212,119 @@ export function IndexPathView({
     );
   };
 
+  // Labels drawn on a block take that block's own label colour, so they pass
+  // on its fill lit or dark.
+  const inkOn = (r: IndexRegion) =>
+    r.id === selected || lit(r.id) ? "var(--accent)" : KIND_STYLE[r.kind].text;
+  const count = (x: number) => x.toLocaleString("en-US");
+
+  const renderBlind = (b: BlindSpot) => {
+    const age = b.step.indexAgeMinutes;
+    const index = byId.get("index");
+    const floor = youngestAge(b.trace);
+    return (
+      <g
+        className="blind-layer"
+        role="img"
+        aria-label={blindSummary(b.clusters, b.trace, b.step).join(" ")}
+        pointerEvents="none"
+      >
+        {age !== null &&
+          wedges(b.clusters, b.trace, age).map((w) => {
+            const r = byId.get(w.regionId);
+            if (!r) return null;
+            const ink = inkOn(r);
+            const x0 = rx(r) + 1;
+            const yb = ry(r) + r.h - 0.8;
+            const tri = (side: number) =>
+              `${x0},${yb} ${x0 + WEDGE_W * side},${yb} ${x0 + WEDGE_W * side},${yb - WEDGE_H * side}`;
+            return (
+              <g key={w.clusterId} className="blind-wedge" data-cluster={w.clusterId} data-largest={w.largest || undefined}>
+                <polygon points={tri(1)} fill="none" stroke={ink} strokeWidth={0.12} strokeDasharray="0.5 0.4" opacity={0.6} />
+                <polygon
+                  points={tri(w.side)}
+                  fill={ink}
+                  fillOpacity={w.largest ? 0.9 : 0.55}
+                  stroke={ink}
+                  strokeWidth={0.12}
+                />
+                <text x={x0} y={ry(r) + 5.3} fill={ink} fontSize={1.4}>
+                  {count(w.unseenK)} k unseen
+                </text>
+                {w.largest && (
+                  <text x={rx(r) + r.w - 0.8} y={yb - 0.3} textAnchor="end" fill={ink} fontSize={1.3}>
+                    most unseen
+                  </text>
+                )}
+              </g>
+            );
+          })}
+
+        {showsFirstBuild(b.step.phase) &&
+          buildBars(b.clusters).map((bar) => {
+            const r = byId.get(`changelist-${bar.clusterId}`);
+            if (!r) return null;
+            const ink = inkOn(r);
+            const x0 = rx(r) + (r.w - BAR_W) / 2;
+            const y0 = ry(r) + 8.4;
+            return (
+              <g key={bar.clusterId} className="blind-build" data-cluster={bar.clusterId} data-slowest={bar.slowest || undefined}>
+                <text x={x0} y={ry(r) + 5.4} fill={ink} fontSize={1.3}>
+                  first build
+                </text>
+                <text x={x0} y={ry(r) + 7.5} fill={ink} fontSize={1.4}>
+                  {count(bar.minutes)} min
+                </text>
+                <rect x={x0} y={y0} width={BAR_W} height={1.3} fill="none" stroke={ink} strokeWidth={0.12} opacity={0.6} />
+                <rect x={x0} y={y0} width={BAR_W * bar.share} height={1.3} fill={ink} fillOpacity={bar.slowest ? 0.9 : 0.55} />
+                {bar.slowest && (
+                  <text x={x0} y={ry(r) + 11.9} fill={ink} fontSize={1.3}>
+                    sets the wait
+                  </text>
+                )}
+              </g>
+            );
+          })}
+
+        {index &&
+          (() => {
+            const ink = inkOn(index);
+            const dx = cx(index);
+            const dy = ry(index) + 12;
+            const R = 4;
+            const turn = dialTurn(age);
+            const tick = floor === null ? null : dialTurn(floor);
+            const [hx, hy] = dialPoint(dx, dy, R, turn);
+            return (
+              <g className="blind-clock" data-age={age ?? undefined}>
+                <circle cx={dx} cy={dy} r={R} fill="none" stroke={ink} strokeWidth={0.2} opacity={0.45} />
+                {age !== null && (
+                  <>
+                    <path d={dialArc(dx, dy, R, turn)} fill="none" stroke={ink} strokeWidth={0.9} />
+                    <line x1={dx} y1={dy} x2={hx} y2={hy} stroke={ink} strokeWidth={0.25} />
+                  </>
+                )}
+                {tick !== null &&
+                  (() => {
+                    const [ax, ay] = dialPoint(dx, dy, R + 0.7, tick);
+                    const [bx, by] = dialPoint(dx, dy, R + 1.8, tick);
+                    return <line className="blind-clock-floor" x1={ax} y1={ay} x2={bx} y2={by} stroke={ink} strokeWidth={0.3} />;
+                  })()}
+                <text x={dx} y={dy + R + 3.6} textAnchor="middle" fill={ink} fontSize={1.6}>
+                  {ageText(age)}
+                </text>
+                {age !== null && floor !== null && (
+                  <text x={dx} y={dy + R + 5.9} textAnchor="middle" fill={ink} fontSize={1.3}>
+                    never under {count(floor)} min
+                  </text>
+                )}
+              </g>
+            );
+          })()}
+      </g>
+    );
+  };
+
   return (
     <MapFrame map={a11yMap}>
     <svg
@@ -230,6 +371,8 @@ export function IndexPathView({
       {anatomy.regions.map(renderRegion)}
 
       {overlay}
+
+      {blind && renderBlind(blind)}
 
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         {captions?.[0] ?? "← ON THE CLUSTERS"}

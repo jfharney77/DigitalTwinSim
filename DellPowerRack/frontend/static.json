@@ -1,0 +1,7 @@
+{
+  "postBodies": {
+    "/api/factory": [
+      {"ratePerWeek": 2, "testBays": 1, "retestPct": 10, "arrivals": "random", "level": 3}
+    ]
+  }
+}

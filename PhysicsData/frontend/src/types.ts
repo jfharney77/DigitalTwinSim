@@ -81,6 +81,7 @@ export interface SimState {
   analyticsScanRateTbh: number;
   healthScoreWorst: number;
   healthScoreMean: number;
+  healthComponents: Record<string, number>;
   anomaliesFlaggedCum: number;
   truePositivesCum: number;
   falsePositivesCum: number;

@@ -218,3 +218,112 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- How many seats a link carries (DCI-225; app/seats.py) ------------------
+
+class SeatMixRow(CamelModel):
+    """One activity of a working day: the trace's rate, an estimated share."""
+
+    activity: str
+    phase: str
+    rate_mbps: int
+    share_percent: int
+
+
+class SeatLink(CamelModel):
+    link_mbps: int
+    name: str
+    usable_mbps: int
+    # Every seat at its peak at once, and every seat at its average.
+    peak_sized: int
+    average_sized: int
+    average_sized_overflow: float
+
+
+class SeatChoice(CamelModel):
+    link_mbps: int
+    link_name: str
+    usable_mbps: int
+    risk: float
+    seats: int
+    overflow_probability: float
+    # Probability per bin of the combined rate, 0 to usable; the last entry
+    # is "above the link".
+    histogram: list[float]
+    uplink_mbps: float
+
+
+class SeatSensitivity(CamelModel):
+    link_mbps: int
+    name: str
+    risk: float
+    seats_low: int
+    seats_high: int
+
+
+class SeatsResponse(CamelModel):
+    title: str
+    intro: str
+    mix: list[SeatMixRow]
+    mean_mbps: float
+    sd_mbps: float
+    peak_mbps: int
+    links: list[SeatLink]
+    risks: list[float]
+    choices: list[SeatChoice]
+    # Only when the request named a link or a risk.
+    chosen: SeatChoice | None = None
+    sweep: list[SeatSensitivity]
+    sweep_note: str
+    notes: list[str]
+
+
+# --- How many machines one rack carries (TI-021; app/rackfit.py) -------------
+
+class RackBudget(CamelModel):
+    budget_kw: float
+    name: str
+
+
+class RackFit(CamelModel):
+    """One rack, one set of choices. Watts are illustrative, budgets estimates."""
+
+    rack_u: int
+    budget_kw: float
+    share_rendering: float
+    redundancy: str
+    watts_override: float | None = None
+    watts_per_machine: float
+    usable_kw: float
+    fit_by_space: int
+    fit_by_power: int
+    machines: int
+    binding: str
+    empty_units: int
+    heat_kw: float
+    btu_per_hour: float
+    all_rendering_kw: float
+    over_budget_if_all_render: bool
+    overnight_kw: float
+    machines_at_the_wall: int
+
+
+class RackFitResponse(CamelModel):
+    title: str
+    intro: str
+    default: RackFit
+    choices: list[RackFit]
+    # Only when the request named a choice of its own.
+    chosen: RackFit | None = None
+    budgets: list[RackBudget]
+    shares: list[float]
+    watt_choices: list[float | None]
+    model_watts: float
+    idle_watts: float
+    caption_power: str
+    caption_space: str
+    caption_both: str
+    peak_warning: str
+    overnight: str
+    notes: list[str]

@@ -1,0 +1,70 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-manager-appliance-configuration-best-practices",
+  "label": "Dell InfoHub — PowerProtect Data Manager Appliance: Configuration Best Practices (read 2026-12-19): 24 drives, 20 x 12 TB split 2 + 8 + 10, cache SSDs, twelve 8 TB drives an enclosure, 12 TB licence steps to 256 TB, default licence, cloud tier 2:1, protection pools",
+  "publisher": "Dell Technologies (dell.com InfoHub)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "PowerProtect Data Manager Appliance is a 2U server with two drive bays. Each drive bay has 12 drives for a total of 24 drives.",
+   "20 x 12 TB hard drives; 2 for internal storage, 6+2 base for protection storage, 10 expansions",
+   "2 x 1 TB (960 GB) SSD for operating system/boot",
+   "1 x 1.92 TB, 1 x 3.84 TB cache SSD (metadata cache, IA/IR)",
+   "a 24 TB system has slots 0 to 13 populated, one 1.92 TB cache SSD, slot 3 empty; a 96 TB system has both bays fully populated",
+   "usable capacity of 12 TB to 256 TB; beyond 96 TB, 1 to 3 disk enclosures",
+   "The enclosure supports twelve 8 TB 3.5 in. drives; linked through a SAS HBA in a daisy chain",
+   "12 TB to 96 TB usable at capacity in 2U (cloud tier @ 2:1)",
+   "copies moved to Cloud Tier cannot be used for quick recovery",
+   "a new software-defined RAID technology in the form of protection pools; no separate spare drives",
+   "default storage capacity license of 12 TB, valid for 90 days",
+   "Licenses are available in 12 TB increments to a maximum of 256 TB"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/3724283/Dell-Dm5500.html",
+  "label": "Dell — DM5500 Installation Guide 5.19, April 2025, in ManualsLib's copy (read 2026-12-19): the 3.84 TB cache SSD required in slot 3 above 24 TB, enclosures on a full 96 TB server, 12 TB steps to 256 TB",
+  "publisher": "Dell Technologies; copy published by ManualsLib",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "If you increase the capacity of the DM5500 to more than 24 TB usable capacity, a 3.84 TB cache SSD is required in slot 3.",
+   "the 1.92 TB SSD is cache for Protection Storage metadata",
+   "You can add one, two, or three expansion enclosures to a fully populated 96 TB 2U DM5500 server.",
+   "Each 2U expansion enclosure contains twelve 8 TB drives installed in a four-column, three-row configuration.",
+   "12 TB to 96 TB without enclosures; 256 TB with three",
+   "default value of 12 TB, expanded in increments of 12 TB to 256 TB"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000219227/power-protect-data-manager-appliance-dm5500-an-additional-12tb-is-available-when-capacity-is-expanded-with-2-enclosures",
+  "label": "Dell support article 000219227 (search summary only, 2026-12-19; not opened): 204 TB shown as installed with two enclosures, 192 TB the largest licence",
+  "publisher": "Dell Technologies (dell.com support)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "with two enclosures the expansion widget shows 204 TB of installed hardware capacity",
+   "the maximum active tier licence with two enclosures is 192 TB",
+   "a fix to the display is planned; release not stated in the version summarised"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-manager-appliance-spec-sheet.pdf",
+  "label": "Dell — PowerProtect Data Manager Appliance spec sheet (refused 403 on 2026-12-19; nothing in this twin is taken from it)",
+  "publisher": "Dell Technologies (delltechnologies.com)",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

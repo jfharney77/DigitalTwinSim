@@ -1,6 +1,12 @@
 import { getLevel } from "./level";
+import { DEFAULT_CUT } from "./types";
 import type {
   CatalogCategory,
+  CutChoice,
+  CutResponse,
+  LossCurveResponse,
+  OddsResponse,
+  ScenarioInfo,
   OfficeResponse,
   TowerAnatomy,
   UseCase,
@@ -26,6 +32,38 @@ export async function fetchAnatomy(): Promise<TowerAnatomy> {
 export async function fetchOffice(): Promise<OfficeResponse> {
   const r = await apiFetch(url("/office"));
   if (!r.ok) throw new Error(`office ${r.status}`);
+  return r.json();
+}
+
+// Only the choices that differ from the backend's defaults are sent, which is
+// also the set the static build prebakes (frontend/static.json).
+export async function fetchCut(choice: CutChoice): Promise<CutResponse> {
+  let extra = "&scenario=power-cut";
+  if (choice.cut !== DEFAULT_CUT.cut) extra += `&cut=${choice.cut}`;
+  if (choice.ups !== DEFAULT_CUT.ups) extra += `&ups=${choice.ups}`;
+  if (choice.restart !== DEFAULT_CUT.restart) extra += `&restart=${choice.restart}`;
+  const r = await apiFetch(url("/office") + extra);
+  if (!r.ok) throw new Error(`power cut ${r.status}`);
+  return r.json();
+}
+
+// DCI-369: the loss curve fitted below 20% load, beside the held figure.
+export async function fetchLossCurve(): Promise<LossCurveResponse> {
+  const r = await apiFetch(url("/losscurve"));
+  if (!r.ok) throw new Error(`loss curve ${r.status}`);
+  return r.json();
+}
+
+// DCI-368: the odds behind the scripted year.
+export async function fetchOdds(): Promise<OddsResponse> {
+  const r = await apiFetch(url("/odds"));
+  if (!r.ok) throw new Error(`odds ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

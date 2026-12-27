@@ -3,8 +3,10 @@ import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import {
   DEFAULT_SCENARIO,
+  FIXED_SHARE_SCENARIO,
   SCENARIO_IDS,
   fetchAnatomy,
+  fetchFixedShare,
   fetchPixels,
   fetchScenarios,
   fetchTour,
@@ -20,12 +22,22 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ScenarioInfo, PixelState, PipelineAnatomy, ModeRow, } from "./types";
+import type {
+  FixedShareResponse,
+  ScenarioInfo,
+  PixelState,
+  PipelineAnatomy,
+  ModeRow,
+  LadderTable,
+} from "./types";
+import { FixedShareBars } from "./components/FixedShareBars";
+import { MultiplierLadder } from "./components/MultiplierLadder";
+import { PacingPage } from "./components/PacingPage";
 import { FlowLayer, FlowLegend, Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "day" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "day" | "anatomy" | "components" | "usecases" | "tour" | "pacing";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -33,6 +45,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#pacing")) return "pacing";
   return "day";
 }
 
@@ -42,6 +55,7 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  pacing: "pacing",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -103,7 +117,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = PAGE_HASH[page]
       ? h.startsWith(`#${PAGE_HASH[page]}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|pacing)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -115,6 +129,7 @@ export function App() {
     null,
   );
   const [modes, setModes] = useState<ModeRow[]>([]);
+  const [ladder, setLadder] = useState<LadderTable | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -146,6 +161,15 @@ export function App() {
 
   // The tour narrates the happy path, so it always plays that trace.
   const liveScenario = page === "tour" ? DEFAULT_SCENARIO : scenario;
+
+  // The grouped bars of the fixed-share what-if, fetched when it is chosen.
+  const [fixedShare, setFixedShare] = useState<FixedShareResponse | null>(null);
+  useEffect(() => {
+    if (liveScenario !== FIXED_SHARE_SCENARIO) return;
+    fetchFixedShare()
+      .then(setFixedShare)
+      .catch((e) => setError(String(e)));
+  }, [level, liveScenario]);
 
   useEffect(() => {
     fetchScenarios()
@@ -182,6 +206,7 @@ export function App() {
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setModes(po.modes);
+        setLadder(po.multipliers ?? null);
         if (appliedFor.current !== liveScenario) {
           const first = appliedFor.current === null;
           appliedFor.current = liveScenario;
@@ -334,6 +359,12 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "pacing" ? "active" : ""}
+            onClick={() => setPage("pacing")}
+          >
+            Frame pacing
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -354,6 +385,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "pacing" && <PacingPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -456,6 +488,19 @@ export function App() {
               {state && (
                 <div className="day-desc">
                   <strong>{state.label}.</strong> {state.description}
+                  {state.phase === "pace" && liveScenario === DEFAULT_SCENARIO && (
+                    <p className="ladder-pointer">
+                      This step treats every rendered frame as taking the same
+                      time.{" "}
+                      <a className="pace-link" href="#pacing">
+                        When render times wobble
+                      </a>{" "}
+                      works out what the pacer can do when they do not.
+                    </p>
+                  )}
+                  {ladder && state.phase === "latency" && (
+                    <p className="ladder-pointer">{ladder.pointer}</p>
+                  )}
                 </div>
               )}
               <TraceViz
@@ -467,6 +512,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {ladder && <MultiplierLadder table={ladder} state={state} />}
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step, and
                 a connector is drawn solid once both of its ends are. The
@@ -495,6 +541,16 @@ export function App() {
               onStep={step}
               onReset={reset}
             />
+            {liveScenario === FIXED_SHARE_SCENARIO && fixedShare && (
+              <FixedShareBars
+                data={fixedShare}
+                current={
+                  state?.phase.startsWith("share-")
+                    ? Number(state.phase.slice(6)) / 100
+                    : null
+                }
+              />
+            )}
             <PixelCounters
               viz={viz}
               trace={trace}

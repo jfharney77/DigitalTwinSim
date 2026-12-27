@@ -10,6 +10,7 @@ scenario plays.
 
 from __future__ import annotations
 
+from .engine import node_count_table
 from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
@@ -137,6 +138,39 @@ USE_CASES: list[UseCase] = [
             Stat(label="F600 pool", value="81% full to 33%"),
             Stat(label="Paths changed", value="0"),
         ],
+        node_table=node_count_table(),
+        node_table_note=L(
+            novice=(
+                "Protection takes the space of one whole node in this pool, "
+                "however big the pool is, up to nine nodes. With three nodes "
+                "that is a third of everything bought; with six it is a "
+                "sixth. So the smallest pool is the most expensive way to own "
+                "each terabyte you can use, and a fourth node adds as much "
+                "usable space as it holds, about 369 terabytes. That is only "
+                "true while each new node makes the stripe (one row of file "
+                "pieces and protection pieces) two pieces wider, which stops "
+                "at nine nodes. The figures are an upper bound, before "
+                "metadata and reserve space, worked out by this twin and not "
+                "taken from a Dell table. OneFS may also suggest stronger "
+                "protection for nodes this dense, which would leave less."
+            ),
+            standard=(
+                "Upper bound, before metadata and reserve. At +2d:1n the "
+                "parity comes to one node's raw space, so three nodes pay "
+                "1.5 TB raw per usable TB and four pay 1.33: the fourth node "
+                "adds its entire raw size, 368.64 TB. That holds only while "
+                "the stripe can widen by two units per node, which this twin "
+                "takes to stop at 16+2, nine nodes. The twin derives these "
+                "figures; no Dell protection table was read, and OneFS may "
+                "suggest a higher protection level for nodes this dense."
+            ),
+            expert=(
+                "Upper bound, before metadata and reserve. +2d:1n: parity is "
+                "one node's worth, so N+1 adds a full node's raw while 2N-2+2 "
+                "can widen (taken to end at 16+2). Derived, not read from "
+                "Dell; suggested protection may differ."
+            ),
+        ),
     ),
     UseCase(
         id="one-node-bought",

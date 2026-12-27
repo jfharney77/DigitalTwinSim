@@ -1,0 +1,29 @@
+[
+ {
+  "url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.709-6-201506-I!!PDF-E.pdf",
+  "label": "ITU-R BT.709-6, item 3: luma and colour-difference coefficients",
+  "publisher": "itu.int",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "0.2126, 0.7152, 0.0722; 1.8556 and 1.5748"
+  ],
+  "citedIn": [
+   "backend/app/chroma.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/3777945/Dell-S2725qs.html",
+  "label": "Dell S2725QS user's guide, ManualsLib copy (inputs p. 13, modes pp. 14-15, power p. 16)",
+  "publisher": "manualslib.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "inputs, resolution, refresh, colour count, preset pixel clocks, power figures, speakers",
+   "Input Color Format menu, p. 39: RGB or YCbCr (read 2026-12-12)"
+  ],
+  "citedIn": [
+   "backend/app/catalog.py"
+  ]
+ }
+]

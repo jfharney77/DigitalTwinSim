@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SerializeAsAny
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -53,6 +53,12 @@ PowerOnPhase = Literal[
     "service",    # sled 3 is pulled from the rear and its slot blanked
     "rejoin",     # a replacement sled boots alone
     "steady",     # four independent servers again
+    # The shared-part scenario only (app/scenarios.py):
+    "supply-fault",     # one supply dead, the other carrying the enclosure
+    "supply-restored",  # replaced with the sleds running
+    "board-fault",      # the power distribution board faults: all four dark
+    "board-service",    # system off, supplies out, board out
+    "board-restored",   # new board in, AC not yet back
 ]
 
 #: What one sled is doing. Each sled has its own value on every step.
@@ -127,6 +133,19 @@ class PowerOnState(CamelModel):
     power_watts: int
     # Shared fan speed, percent. Follows the hottest sled present.
     fan_percent: int = Field(ge=0, le=100)
+    # What each sled's own draw would ask of the fans, percent, sled 1 first
+    # (0 when off or removed); the sled whose request wins (lowest number on
+    # a tie, None with nothing on); and the fan watts without that request.
+    # The arbitration is this twin's reading and the watts are illustrative.
+    fan_requests: list[int] = Field(min_length=4, max_length=4)
+    fan_winner: int | None = None
+    fan_watts_without_winner: int = 0
+    # The four fans' own draw at the speed they run, and one supply's rating,
+    # so the drawing types in neither constant (both illustrative).
+    fan_watts: int = 0
+    supply_watts: int = 0
+    # Wall draw as a percentage of one supply (the rating is illustrative).
+    supply_load_percent: float = Field(ge=0)
     # Power supplies online, 0 then 2.
     psus_online: int = Field(ge=0, le=2)
     # Management controllers answering, one per sled present and powered.
@@ -145,8 +164,28 @@ class PowerOnState(CamelModel):
     # UI dwell ticks; the long stage (the staggered boots) gets more.
     cycle_cost: int = 1
 
+class ScenarioState(PowerOnState):
+    """A step of a failure scenario. The default trace carries neither field."""
+
+    # Regions that have failed or are out for repair on this step.
+    failed_regions: list[str] = Field(default_factory=list)
+    # Sleds out of service at once for the repair under way, counted from
+    # ``sled_phases``: 0 for a hot-swapped supply, 4 for the board.
+    servers_down_for_one_repair: int = Field(ge=0, le=4)
+
+
+class ScenarioInfo(CamelModel):
+    """One failure scenario of ``/api/poweron``."""
+
+    id: str
+    title: str
+    summary: str
+    servers_down_for_one_repair: int = Field(ge=0, le=4)
+
+
 class PowerOnResponse(CamelModel):
-    trace: list[PowerOnState]
+    # SerializeAsAny so a scenario's extra fields reach the wire.
+    trace: list[SerializeAsAny[PowerOnState]]
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared LedgerFlow, TraceCharts and Timeline draw.
     viz: Viz | None = None
@@ -154,6 +193,13 @@ class PowerOnResponse(CamelModel):
     # text in the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+
+
+class ScenarioPowerOnResponse(PowerOnResponse):
+    """A scenario's answer. Its own type so that leveling, which rebuilds a
+    model from its dump, keeps the scenario steps' extra fields."""
+
+    trace: list[ScenarioState]
 
 
 class CatalogOption(CamelModel):

@@ -49,18 +49,20 @@ from twinkit.viz import assert_viz
 PROFILE = TraceProfile(phases=PHASE_ORDER, anatomy=ANATOMY)
 CLIENT = TestClient(api)
 
-# sha256 of the happy-path trace as served, per reading level, taken before
-# the scenario was added (2026-12-04).
+# sha256 of the happy-path trace as served, per reading level. Re-pinned
+# 2026-12-12 (TI-039): the last step now says torque is removed, not that the
+# machine is at rest, and every step carries the three standstill fields.
 HAPPY_SHA256 = {
-    1: "55cbc4c46f88b9c332ba42f99e8285a7a9015087e12170259f86bc773356bd8c",
-    3: "6ea58562e6c99c33bb42ba4afed24208ea84882684122638a619553d44c7faa4",
-    5: "ec4ee335bf129b558e5aa075ed15541690464af954113537871c2fd3efcd226b",
+    1: "9550856179369e5a29e767110aa62bcb82015bb21edcfc5590c9d370eb823ffe",
+    3: "60c9845e1c53beecc4ca3f38427ce5978c9501b8e139d07cd78492b7ffdf6a87",
+    5: "d9675724049e679d712146cc28aef4fd361120b063997e63fddba5de3adc2f83",
 }
 
 # What a step says about the stop, without the fields that describe frames.
 STOP_FIELDS = (
     "phase", "elapsed_ms", "smcu_alive", "permit_refreshes_missed",
     "run_permit_held", "safe_stop_asserted", "machine_moving", "stop_latency_ms",
+    "torque_removed_ms", "standstill_ms",
 )
 
 
@@ -119,7 +121,8 @@ def test_the_safety_mcu_is_the_part_that_stops_and_nothing_else_does():
 
 def test_the_stop_costs_availability_while_the_application_is_healthy():
     last = simulate_smcu_silent()[-1]
-    assert last.ai_path_alive and not last.machine_moving
+    assert last.ai_path_alive
+    assert (last.torque_removed_ms, last.standstill_ms, last.coast_mm) == (40, 240, 120)
 
 
 # --- what must still hold --------------------------------------------------------
@@ -127,7 +130,11 @@ def test_the_stop_costs_availability_while_the_application_is_healthy():
 
 def test_the_machine_stops():
     trace = simulate_smcu_silent()
-    assert [s.machine_moving for s in trace] == [True, True, True, False, False]
+    # Torque comes off at 40 ms. The mass is at rest at 240 ms, after the
+    # trace's last step, so it is in motion on every step shown.
+    assert all(s.machine_moving for s in trace)
+    assert [s.torque_removed_ms for s in trace] == [None, None, None, 40, 40]
+    assert [s.standstill_ms for s in trace] == [None, None, None, 240, 240]
     assert [s.safe_stop_asserted for s in trace] == [False, False, True, True, True]
     assert [s.run_permit_held for s in trace] == [True, True, False, False, False]
     assert [s.permit_refreshes_missed for s in trace] == [0, 1, 3, 3, 3]
@@ -160,7 +167,7 @@ def test_the_ai_stacks_health_is_irrelevant_to_the_stop():
     # And with the application commanding the stop (the happy path's
     # counterfactual graph) the permit still lapses: it never needed it.
     rewired = simulate_smcu_silent(links=COUNTERFACTUAL_LINKS, ai_stack_hung=False)
-    assert not rewired[-1].machine_moving
+    assert rewired[-1].safe_stop_asserted and rewired[-1].torque_removed_ms == 40
 
 
 def test_the_hero_counter_stays_zero_and_is_computed():
@@ -203,7 +210,8 @@ def test_the_endpoint_serves_the_scenario():
     assert body["scenario"]["id"] == SCENARIO_ID
     assert [s["phase"] for s in body["trace"]] == PHASE_ORDER
     last = body["trace"][-1]
-    assert last["machineMoving"] is False and last["aiPathAlive"] is True
+    assert last["torqueRemovedMs"] == 40 and last["standstillMs"] == 240
+    assert last["machineMoving"] is True and last["aiPathAlive"] is True
     assert last["smcuAlive"] is False and last["runPermitHeld"] is False
     assert sum(line["ms"] for line in body["stopLedger"]) == last["stopLatencyMs"] == 40
     assert sum(line["ms"] for line in body["frameLedger"]) == 46

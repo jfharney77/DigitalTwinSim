@@ -1,0 +1,5 @@
+# Pillow is needed always; the rest only for the provider you choose.
+Pillow
+anthropic        # LLM_PROVIDER=anthropic
+openai           # LLM_PROVIDER=openrouter or cerebras
+httpx            # LLM_PROVIDER=ollama

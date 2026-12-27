@@ -111,27 +111,30 @@ def build_tour(anatomy: DeskAnatomy) -> Tour:
             script=L(
                 novice=(
                     "The power button. The supply at the bottom left can "
-                    "deliver up to 1,600 watts, which is about as much as a "
-                    "household socket in North America can give without "
-                    "tripping, and that limit is what makes this a desk "
-                    "machine rather than a server. The first thing it runs is "
+                    "hand up to 1,600 watts to the parts inside, and takes "
+                    "more than that from the wall. That is more than an "
+                    "ordinary North American 15 amp circuit should carry for "
+                    "hours, so NVIDIA asks for a 20 amp one. The first thing "
+                    "the supply runs is "
                     "the pump of the liquid cooling loop on the right, so the "
                     "coolant is moving before the chips start making heat. "
                     "Dell calls the loop MaxCool and says it moves heat up to "
                     "five times more efficiently; that figure is Dell's."
                 ),
                 standard=(
-                    "The 1,600 W supply energizes, about what a North "
-                    "American 120 V outlet can sustain and the practical "
-                    "ceiling for a deskside machine. The first load is the "
+                    "The 1,600 W supply energizes. That is its output; flat "
+                    "out it takes about 1,740 W from the wall, over what a 15 A, "
+                    "120 V circuit carries continuously, so NVIDIA asks for a "
+                    "20 A circuit. The first load is the "
                     "pump of Dell's MaxCool liquid loop, so coolant moves "
                     "before the superchip draws real power. Dell claims the "
                     "loop removes heat up to five times more efficiently; "
                     "that is Dell's figure."
                 ),
                 expert=(
-                    "1,600 W PSU (20 A circuit), MaxCool pump ahead of "
-                    "silicon. Five-times claim is Dell's."
+                    "1,600 W output, about 1,739 W from the wall (20 A "
+                    "circuit); MaxCool pump ahead of silicon. Five-times claim "
+                    "is Dell's."
                 ),
             ),
             camera=frame("psu", "maxcool"),

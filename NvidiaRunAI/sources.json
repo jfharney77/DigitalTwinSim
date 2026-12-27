@@ -124,7 +124,9 @@
    "Preempted workloads resume automatically and rerun the same startup script"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/thrash.py"
   ]
  },
  {
@@ -225,6 +227,34 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://pkg.go.dev/github.com/kai-scheduler/KAI-scheduler/pkg/apis/scheduling/v2",
+  "label": "Go package reference, KAI Scheduler Queue API (scheduling/v2): preemptMinRuntime and reclaimMinRuntime",
+  "publisher": "pkg.go.dev",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Queue fields reclaimMinRuntime and preemptMinRuntime: minimum runtime of a job in queue before it can be reclaimed or preempted"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/thrash.py"
+  ]
+ },
+ {
+  "url": "https://run-ai-docs.nvidia.com/self-hosted/2.23/getting-started/whats-new/whats-new-2-23",
+  "label": "NVIDIA Run:ai docs, What's New in 2.23: minimum guaranteed runtime for preemptible workloads in node pools",
+  "publisher": "run-ai-docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Node pools can set a minimum guaranteed runtime for preemptible workloads, from cluster v2.23"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/thrash.py"
   ]
  }
 ]

@@ -155,6 +155,32 @@ Open, not resolved:
   appliance; it is not watts per TB against TLC and the twin does not use
   it.
 
+## Requests in flight (TI-142)
+
+`Workload.outstanding` (0 = off, the open-loop demand dial, left off the wire)
+is the number of requests the application keeps in flight. Each hour's demand
+is then the throughput X that solves `X = N / R(X)` with the engine's own
+latency (`backend/app/closedloop.py`): closed form `N·C / (C·s + N)` with
+nothing added to the queue, bisection otherwise. States gain `littlesN`
+(delivered × latency) and `pastClamp`.
+
+- R is **not** clamped at `rho_clamp` here: a closed loop cannot pass the
+  ceiling, and clamping would break Little's law. `pastClamp` flags the hours
+  above 98%, where the drawing runs past the open-loop wall.
+- Write bursts and Exascale's checkpoint stampede multiply open-loop demand, so
+  they do nothing here; the log says so, and a lab that needs a burst does not
+  count one. Exascale is solved on the whole system, not per pool.
+- Mixed fixed-concurrency and open traffic is not modelled.
+- SRDF/S is charged one round trip per write. **Assumption:** plain Fibre
+  Channel SCSI writes take two; Dell's SiRT removes one, and whether a current
+  PowerMax does so by default was not confirmed.
+- With one in flight at 100 km, all writes: 1.065 ms, about 940 a second
+  (about 15,300 at 0 km). Estimates from the app's constants.
+
+Guided scenario `one-thread-commit-log`: N = 1, then 64 at hour 24, then twice
+the node pairs at hour 48. While they rebalance (hours 48 to 50) throughput
+dips about 4%; afterwards it is what it was.
+
 ## Run
 
 ```

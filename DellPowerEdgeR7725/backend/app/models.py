@@ -19,9 +19,9 @@ zero because the overflow lands in memory instead of on a swap device.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -105,6 +105,33 @@ class ServerAnatomy(CamelModel):
     photo: Photo | None = None
 
 
+class ThermalPoint(CamelModel):
+    """One operating point of the drive row, sinks and fans
+    (``twinkit.nvme_thermal``). Per drive where it says drive."""
+
+    airflow_cfm: float
+    fan_watts: float
+    drive_watts: float
+    throughput_percent: float   # assumed proportional to active drive power
+    drive_temp_c: float
+    cpu_temp_c: float
+    preheat_kelvin: float       # rise of the processors' inlet from drive heat
+    binds: Literal["drives", "processors"]
+    throttled: bool
+
+
+class ThermalBlock(CamelModel):
+    """The front-bay thermal view of one step, under both fan policies."""
+
+    ambient_c: float
+    drive_count: int
+    drive_demand_watts: float
+    crossover_watts: float
+    cool_drives: ThermalPoint
+    hold_fans: ThermalPoint
+    note: str
+
+
 class MemoryState(CamelModel):
     """One step of the trace; pure data the renderer consumes."""
 
@@ -146,6 +173,85 @@ class MemoryState(CamelModel):
     elapsed_seconds: int
     # UI dwell ticks; the long stage (tiering) gets more.
     cycle_cost: int = 1
+    # Only on the drive-heat scenarios, and left off the wire otherwise, so
+    # the memory trace answers byte for byte as it did before.
+    thermal: ThermalBlock | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_thermal(self, handler: Any) -> Any:
+        data = handler(self)
+        if self.thermal is None:
+            data.pop("thermal", None)
+        return data
+
+
+class ThermalConstant(CamelModel):
+    name: str
+    value: float
+    unit: str
+    basis: str  # where it came from, or that it is an estimate
+
+
+class ThermalSummary(CamelModel):
+    """What does not change from step to step on a drive-heat scenario."""
+
+    ambient_c: float
+    crossover_watts: float
+    crossover_cfm: float
+    fan_ratio: float            # unthrottled drive fan watts, 35 over 25 degrees
+    fan_ratio_laminar: float
+    binds_fraction_15w: float   # share of perturbed constants where drives bind
+    binds_fraction_20w: float
+    finding: str
+    robustness: str
+    assumption: str
+    constants: list[ThermalConstant]
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str
+    hero_metric: str
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class CurveSample(CamelModel):
+    cxl_share_percent: float
+    ceiling_gbps: float
+
+
+class BandwidthMarker(CamelModel):
+    """One placement on the ceiling curve."""
+
+    id: Literal["spill", "tiered", "peak"]
+    label: str
+    cxl_share_percent: float
+    ceiling_gbps: float
+    mean_access_ns: int
+    limited_by: Literal["dimms", "cards", "both"]
+
+
+class BandwidthCurve(CamelModel):
+    """The bandwidth-limited view of the same two tiers: peak GB/s against
+    the share of traffic sent to CXL. Arithmetic ceilings, not measurements."""
+
+    dimm_gbps: float
+    cxl_gbps: float
+    combined_gbps: float
+    samples: list[CurveSample]
+    markers: list[BandwidthMarker]
+    # Linux weighted-interleave weights for nodes 0, 1 and 2 that ask for the
+    # peak's split, and the largest evenly scanned data set that can have it.
+    interleave_weights: list[int]
+    largest_scan_at_peak_gb: int
+    shape_note: str
+    latency_note: str
+    policy_note: str
+    scan_note: str
+    assumption_note: str
+    sources: list[SourceLink] = Field(default_factory=list)
 
 
 class MemoryResponse(CamelModel):
@@ -157,6 +263,18 @@ class MemoryResponse(CamelModel):
     # (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # Ceiling against CXL traffic share, for the trace page's bandwidth view.
+    bandwidth_curve: BandwidthCurve | None = None
+    # Only on the drive-heat scenarios; see ``MemoryState.thermal``.
+    thermal_summary: ThermalSummary | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_summary(self, handler: Any) -> Any:
+        data = handler(self)
+        if self.thermal_summary is None:
+            data.pop("thermalSummary", None)
+            data.pop("thermal_summary", None)
+        return data
 
 
 class CatalogOption(CamelModel):

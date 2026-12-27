@@ -36,9 +36,12 @@ relationships and orders of magnitude, not CFD.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import NamedTuple
 
+from twinkit import roomthermal as rt
 from twinkit.aisle import AisleParams, AislePoint, point as aisle_point
+from twinkit.aisle import solve_pressure as aisle_pressure
 from twinkit.fancontrol import (
     FanLoop,
     central_difference,
@@ -51,10 +54,25 @@ from twinkit.fancontrol import step as fan_step
 from .airfield import AirInputs
 from .constants import PSU_EFFICIENCY_CURVE, value as C
 from .leveling import L
+from .room import (
+    ON_UPS,
+    SEALED_FLOW_FLOOR,
+    build_room,
+    lines as room_lines,
+    next_line_s,
+    outage_plant,
+    restart_plant,
+)
 from .models import (
     AisleSimState,
+    CappedAisleSimState,
+    CappedSimState,
+    CappedSpareAisleSimState,
+    CappedSpareSimState,
+    ROOM_STATE,
     Environment,
     LogEntry,
+    RoomSettings,
     Scenario,
     ServerConfig,
     SimState,
@@ -147,6 +165,25 @@ def _gpu_power(cfg: ServerConfig, util: float, clamp: float) -> float:
             p = idle + (tdp - idle) * (util ** C("cpu_util_exponent"))
             total += count * p
     return total * clamp
+
+
+def _idle_powers(cfg: ServerConfig) -> tuple[float, float]:
+    """(CPU, GPU) watts at 0% utilization: what a power cap cannot take."""
+    cpu = cfg.sockets * C("cpu_idle_fraction") * float(cfg.cpu_tdp_w)
+    gpu = C("gpu_idle_fraction") * (
+        cfg.gpus_double_wide * C("gpu_dw_tdp")
+        + cfg.accels_single_wide * C("gpu_sw_tdp")
+    )
+    return cpu, gpu
+
+
+def _capped_power(p: float, cap_clamp: float, idle: float) -> float:
+    """One part's power under the cap's clamp (TI-104). The cap takes speed,
+    never the idle draw: the result stays at or above idle, or at ``p``
+    where ``p`` is already below it."""
+    if cap_clamp >= 1.0:
+        return p
+    return max(p * cap_clamp, min(p, idle))
 
 
 def _drive_power(cfg: ServerConfig, sto: float) -> float:
@@ -318,6 +355,43 @@ def aisle_flow_share(params: AisleParams, pt: AislePoint) -> float:
     return 1.0
 
 
+def aisle_point_no_supply(params: AisleParams, omega: float) -> AislePoint:
+    """The aisle with its cooling units' fans stopped (DCI-283): no supply,
+    so every cubic metre the row pulls comes in through the containment's
+    gaps, from the room. ``twinkit.aisle`` solves the pressure (``Q_c = 0``
+    is inside its bracket); the flows follow from its two laws, and the
+    inlet is the room's air (``params.supply_c``). ``aisle.point`` itself
+    divides by the supply, so it is not used here. No air is taken to come
+    back through the stopped cooling units (estimate: their dampers shut),
+    which is the starved end of the range. With no gaps at all the
+    fans would stall; the flow is held at ``SEALED_FLOW_FLOOR`` of free air
+    instead, a numerical guard and not a figure anyone measured."""
+    pressure = aisle_pressure(params, omega)
+    x = omega * omega + pressure / params.shutoff_pa
+    q_s = params.nominal_m3s * x ** 0.5 if x > 0 else 0.0
+    q_s = max(q_s, SEALED_FLOW_FLOOR * omega * params.nominal_m3s)
+    exhaust = params.supply_c
+    if q_s > 0:
+        exhaust = params.supply_c + params.heat_w / (params.rho * params.cp * q_s)
+    return AislePoint(
+        omega=omega,
+        pressure_pa=pressure,
+        server_m3s=q_s,
+        leak_m3s=-q_s,
+        recirc_frac=1.0 if q_s > 0 else 0.0,
+        inlet_c=params.supply_c,
+        exhaust_c=exhaust,
+        fan_power_rel=omega * omega * omega,
+    )
+
+
+def _aisle_at(params: AisleParams, omega: float) -> AislePoint:
+    """The aisle point, with or without a supply."""
+    if params.supply_m3s > 0:
+        return aisle_point(params, omega)
+    return aisle_point_no_supply(params, omega)
+
+
 def aisle_steady_error(cfg: ServerConfig, env: Environment, wl: Workload,
                        alive_fans: int, cpu_clamp: float, gpu_clamp: float,
                        rpm: float) -> float:
@@ -448,6 +522,15 @@ def _simulate(
     rpm_cmd = floor      # the controller's command; rpm chases it with a fan lag
     cpu_clamp = 1.0
     gpu_clamp = 1.0
+    # Power cap (TI-104): a third clamp on CPU and GPU power only.
+    cap_w = scenario.power_cap_w
+    capped_run = cap_w is not None or any(
+        e.action == "set-power-cap" for e in events)
+    idle_cpu_w, idle_gpu_w = _idle_powers(cfg)
+    cap_clamp = 1.0
+    cap_engaged = False
+    cap_unmet = False
+    cap_room_s = 0.0  # how long the wall has stayed well under the cap
     boost_left = C("cpu_boost_seconds")
     boosting = False
     board_rel = 0.0  # heat the unmetered parts are releasing, W
@@ -461,6 +544,21 @@ def _simulate(
     aisle_starved = False
     aisle_bistable = False
     stable_memo: dict[tuple, list[float]] = {}
+    # When the cooling stops (DCI-283). Only a run with a cooling-stop event
+    # has a room; every other run never touches any of this. Until the stop
+    # the plant holds the room at its steady state; from the stop on, the
+    # room's air is the supply (env.inlet_c) and the row's wall watts heat it.
+    room_run = any(e.action == "cooling-stop" for e in events)
+    room_cfg = scenario.environment.room or RoomSettings()
+    room_on_ups = room_cfg.on_ups
+    cooling = "running"
+    room: rt.Room | None = None
+    room_state: rt.State | None = None
+    room_start: rt.State | None = None
+    room_design_w = 0.0
+    restart_t = 0
+    room_air_prev: float | None = None
+    room_temps = [x.temp_c for x in room_lines()] if room_run else []
     # Thermal-mass temperatures start at cold ambient.
     t_cpu = env.inlet_c
     t_gpu = env.inlet_c
@@ -534,9 +632,14 @@ def _simulate(
                             message="PSU failed — survivor carrying full load",
                         ))
             elif ev.action == "set-inlet" and ev.value is not None:
-                env.inlet_c = ev.value
-                log.append(LogEntry(t=t, severity="info",
-                                    message=f"Inlet air set to {ev.value:g} °C"))
+                if room_state is not None:
+                    log.append(LogEntry(t=t, severity="info", message=(
+                        f"Inlet set to {ev.value:g} °C ignored: the room's "
+                        "air is the inlet once the cooling has stopped")))
+                else:
+                    env.inlet_c = ev.value
+                    log.append(LogEntry(t=t, severity="info",
+                                        message=f"Inlet air set to {ev.value:g} °C"))
             elif ev.action == "set-recirculation" and ev.value is not None:
                 env.recirculation_pct = int(ev.value)
                 log.append(LogEntry(t=t, severity="info",
@@ -545,6 +648,16 @@ def _simulate(
                 env.blocked_intake_pct = int(ev.value)
                 log.append(LogEntry(t=t, severity="info",
                                     message=f"Intake blockage set to {ev.value:g}%"))
+            elif ev.action == "set-power-cap":
+                cap_w = ev.value if ev.value and ev.value > 0 else None
+                cap_unmet = False
+                cap_engaged = False
+                cap_room_s = 0.0
+                if cap_w is None:
+                    cap_clamp = 1.0
+                log.append(LogEntry(t=t, severity="info", message=(
+                    "Power cap removed" if cap_w is None else
+                    f"Power cap set to {cap_w:g} W at the wall")))
             elif ev.action == "set-supply-ratio" and ev.value is not None:
                 env.supply_ratio = ev.value
                 log.append(LogEntry(t=t, severity="info", message=(
@@ -554,6 +667,28 @@ def _simulate(
                 env.leak_area_m2 = ev.value
                 log.append(LogEntry(t=t, severity="info", message=(
                     f"Containment leak area set to {ev.value:g} m²")))
+            elif ev.action == "cooling-stop" and cooling != "stopped":
+                if ev.index is not None and 0 <= ev.index < len(ON_UPS):
+                    room_on_ups = ON_UPS[ev.index]
+                cooling = "stopped"
+                kept = {"none": "nothing", "fans": "the cooling units' fans",
+                        "fans-and-pumps": "the cooling units' fans and the pumps"}[room_on_ups]
+                log.append(LogEntry(t=t, severity="warning", message=(
+                    f"Cooling plant stopped with {kept} on the UPS: from now "
+                    "on the room's air is the inlet (room model, estimates)")))
+            elif ev.action == "cooling-start" and cooling == "stopped":
+                cooling = "restarted"
+                restart_t = t
+                log.append(LogEntry(t=t, severity="info", message=(
+                    "Cooling plant restarted: fans and pumps on, the chiller "
+                    "ramping back to capacity")))
+
+        # The room's air is the supply once the cooling has stopped. With the
+        # cooling units' fans stopped too, a contained aisle gets no supply.
+        crah_off = False
+        if room_state is not None:
+            env.inlet_c = room_state.air_c
+            crah_off = cooling == "stopped" and room_on_ups == "none"
 
         if aisle_mode:
             # The aisle balance at this tick's fan speed, carrying the heat
@@ -561,7 +696,10 @@ def _simulate(
             # dark row: no heat, no fans, and the supply all leaks away.
             a_params = aisle_params(cfg, env, alive_fans,
                                     air_heat_prev if powered_on else 0.0)
-            a_pt = aisle_point(a_params, (rpm if powered_on else 0.0) / 100.0)
+            if crah_off:
+                # DCI-283: the cooling units' fans have stopped too.
+                a_params = replace(a_params, supply_m3s=0.0)
+            a_pt = _aisle_at(a_params, (rpm if powered_on else 0.0) / 100.0)
             a_share = aisle_flow_share(a_params, a_pt)
             inlet_eff = a_pt.inlet_c
             now_starved = a_pt.recirc_frac > 0
@@ -617,6 +755,16 @@ def _simulate(
                     ),
                 ))
             gpu_w = _gpu_power(cfg, wl.gpu_pct / 100.0, gpu_clamp)
+            # The cap's clamp multiplies in after the thermal ones. Fans,
+            # drives, memory, cards and planar are never touched by it.
+            cpu_free_w, gpu_free_w = cpu_w, gpu_w
+            cpu_w = _capped_power(cpu_free_w, cap_clamp, idle_cpu_w)
+            gpu_w = _capped_power(gpu_free_w, cap_clamp, idle_gpu_w)
+            cpu_cap_factor = cpu_w / cpu_free_w if cpu_free_w > 0 else 1.0
+            gpu_cap_factor = gpu_w / gpu_free_w if gpu_free_w > 0 else 1.0
+            free_w = cpu_free_w + gpu_free_w
+            cap_held_pct = (
+                100 * (free_w - cpu_w - gpu_w) / free_w if free_w > 0 else 0.0)
             dimm_w = cfg.dimms * (
                 C("dimm_idle_w")
                 + (C("dimm_active_w") - C("dimm_idle_w")) * wl.mem_pct / 100.0
@@ -772,7 +920,7 @@ def _simulate(
             if loop.mode == "pi" or record_loop:
                 def die_at(u: float, _gpu: bool = owner == "gpu") -> float:
                     if aisle_mode:
-                        pt_u = aisle_point(a_params, u / 100.0)
+                        pt_u = _aisle_at(a_params, u / 100.0)
                         d = die_steady(cfg, env, u, alive_fans, pt_u.inlet_c,
                                        aisle_flow_share(a_params, pt_u),
                                        cpu_w, dimm_w, gpu_w, io_w, drive_w)
@@ -864,16 +1012,67 @@ def _simulate(
                     message="Inlet air over limit — emergency power-off",
                 ))
 
+            # --- Power cap (TI-104), after the thermal clamps -------------
+            # Steps the clamp down while the wall is over the cap. It gives
+            # power back only once the wall has stayed a hysteresis band
+            # under the cap for a while, longer than the fan loop's ring, so
+            # the two controllers cannot keep each other moving. It acts on
+            # the next tick's CPU and GPU power.
+            cap_unmet_before, cap_unmet = cap_unmet, False
+            if cap_w is not None:
+                # The clamp value at which every part is down at idle.
+                lowest = min(
+                    min(free, idle) / free
+                    for free, idle in ((cpu_free_w, idle_cpu_w),
+                                       (gpu_free_w, idle_gpu_w))
+                    if free > 0
+                )
+                # Once it is holding something back it aims a guard band
+                # under the cap, so the fan loop's ripple stays below it. A
+                # run that never passes the cap itself is never touched.
+                aim_w = cap_w - (C("power_cap_guard_w") if cap_clamp < 1.0 else 0.0)
+                if ac < cap_w - C("power_cap_guard_w") - C("power_cap_hysteresis_w"):
+                    cap_room_s += DT
+                else:
+                    cap_room_s = 0
+                if ac > aim_w:
+                    if cap_clamp > lowest:
+                        if not cap_engaged:
+                            cap_engaged = True
+                            log.append(LogEntry(t=t, severity="warning", message=(
+                                f"Power cap: wall power passed {cap_w:g} W, so "
+                                f"the {'processors and GPUs are' if gpu_free_w > 0 else 'processors are'} "
+                                "being slowed (the fans are not)")))
+                        cap_clamp = max(lowest, cap_clamp - C("power_cap_step_down"))
+                    elif ac > cap_w:
+                        cap_unmet = True
+                        if not cap_unmet_before:
+                            log.append(LogEntry(t=t, severity="warning", message=(
+                                f"Power cap cannot be met: wall power is {ac:.0f} W, "
+                                f"{ac - cap_w:.0f} W over the {cap_w:g} W cap, with "
+                                "nothing left to take from processors and GPUs")))
+                elif cap_clamp < 1.0 and cap_room_s >= C("power_cap_release_s"):
+                    cap_clamp = min(1.0, cap_clamp + C("power_cap_step_up"))
+
             exhaust_prev = exhaust
             air_heat_prev = air_heat
-            if aisle_mode:
+            if aisle_mode and crah_off:
+                # The stable-speed search is for an aisle with a supply.
+                aisle_bistable = False
+            elif aisle_mode:
+                # Once the room sets the supply it moves every tick; the
+                # search is memoised on a quarter kelvin of it.
+                supply_key = (round(env.inlet_c * 4) / 4 if room_state is not None
+                              else env.inlet_c)
                 key = (wl.cpu_pct, wl.mem_pct, wl.storage_pct, wl.gpu_pct,
-                       alive_fans, cpu_clamp, gpu_clamp, env.inlet_c,
+                       alive_fans, cpu_clamp * cpu_cap_factor,
+                       gpu_clamp * gpu_cap_factor, supply_key,
                        env.supply_ratio, env.leak_area_m2, env.row_servers,
                        env.blocked_intake_pct, env.altitude_m)
                 if key not in stable_memo:
                     stable_memo[key] = aisle_stable_speeds(
-                        cfg, env, wl, alive_fans, cpu_clamp, gpu_clamp, floor)
+                        cfg, env, wl, alive_fans, cpu_clamp * cpu_cap_factor,
+                        gpu_clamp * gpu_cap_factor, floor)
                 bistable_now = len(stable_memo[key]) > 1
                 if bistable_now and not aisle_bistable:
                     speeds = ", ".join(f"{v:.0f}%" for v in stable_memo[key])
@@ -904,6 +1103,42 @@ def _simulate(
             exhaust_prev = inlet_eff
             air_heat_prev = 0.0
             aisle_bistable = False
+            cap_clamp = 1.0
+            cap_engaged = False
+            cap_unmet = False
+            cap_room_s = 0.0
+            cap_held_pct = 0.0
+
+        if room_run:
+            # DCI-283. The row's wall watts go into the room. The tick's
+            # room fields are the room this tick breathed; then it steps.
+            row_w = ac * env.row_servers
+            if room_state is None and cooling != "running":
+                room_design_w = row_w
+                room = build_room(room_cfg, env.row_servers, row_w, env.altitude_m)
+                room_state = room_start = rt.steady(room, env.inlet_c, row_w)
+            if room_state is None:
+                shown = rt.steady(build_room(room_cfg, env.row_servers, row_w,
+                                             env.altitude_m), env.inlet_c, row_w)
+            else:
+                shown = room_state
+            ahead = (None if room_air_prev is None
+                     else next_line_s(room_air_prev, shown.air_c, DT, room_temps))
+            room_air_prev = shown.air_c
+            room_extra = dict(
+                room_air_c=round(shown.air_c, 2),
+                metal_c=round(shown.metal_c, 2),
+                coil_water_c=round(shown.coil_c, 2),
+                loop_water_c=round(shown.loop_c, 2),
+                cooling=cooling,
+                cooling_on_ups=room_on_ups,
+                ride_through_s=None if ahead is None else round(ahead, 1),
+            )
+            if room_state is not None:
+                plant = (outage_plant(room_on_ups) if cooling == "stopped" else
+                         restart_plant(room_state, room, room_start, room_design_w,
+                                       t - restart_t, DT))
+                room_state = rt.step(room_state, row_w, plant, room, DT)
 
         cpu_throttling = cpu_clamp < 1.0
         if cpu_throttling or gpu_clamp < 1.0:
@@ -975,6 +1210,23 @@ def _simulate(
         else:
             extra = {}
             state_cls = SimState
+        if capped_run:
+            extra = dict(
+                extra,
+                power_cap_w=cap_w,
+                cap_clamp_pct=round(cap_held_pct, 1),
+                cap_headroom_w=None if cap_w is None else round(cap_w - ac, 1),
+                cap_unmet=cap_unmet,
+            )
+            state_cls = {
+                SimState: CappedSimState,
+                SpareSimState: CappedSpareSimState,
+                AisleSimState: CappedAisleSimState,
+                SpareAisleSimState: CappedSpareAisleSimState,
+            }[state_cls]
+        if room_run:
+            extra = dict(extra, **room_extra)
+            state_cls = ROOM_STATE[state_cls]
         trace.append(state_cls(
             **extra,
             t=t,

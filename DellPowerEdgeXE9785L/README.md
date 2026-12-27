@@ -99,6 +99,45 @@ rack), `DellIR7000/` and `PhysicsCDU/` (the rack loop this node plugs into),
 `DellIDRAC/` (the BMC lineage), and `DellProMaxPlus/` (capacity deciding
 which models fit, at laptop scale).
 
+- NVIDIA Fabric Manager user guide (read through a summary, 2026-12-12: H100/H200 partitions of 8, 4 and 2 GPUs keep all 18 NVLinks per GPU) — https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/index.html
+
+## Sharing the node between jobs
+
+The power-on page's "Jobs sharing the node" picker (8, 4+4, 4+2+2, 2+2+2+2)
+tints each job's links. A job of k GPUs owns only the links among its members,
+k - 1 per GPU: 460.8 GB/s in a job of four, 153.6 in a job of two, both
+directions added. The XE9680's switched board keeps each GPU's full port
+(a different GPU and vendor, so the panel compares shares). Assumed, not read:
+no traffic is relayed through a GPU outside the job, and no other lane
+allocation is set for partitions. This is bandwidth on offer, not job speed.
+
+## Which mixture-of-experts skew the mesh punishes
+
+`backend/app/alltoall.py` (DCI-270), served by `GET /api/alltoall` and drawn
+under the power-on map (`#alltoall` scrolls to it). Each GPU holds 1 GB of
+tokens (illustrative), a fraction s is skewed and the rest is uniform. The
+mesh finishes when its fullest directed link does, at 76.8 GB/s; a
+hypothetical switch with the same 537.6 GB/s each way per GPU finishes when
+its busiest port does. The switch is not the XE9680's NVSwitch or any product.
+
+| Skew | Hot pairs: mesh | Hot pairs: switch | Ratio | Hot expert: both |
+|---|---|---|---|---|
+| 0 | 1.63 ms | 1.63 ms | 1.00 | 1.63 ms |
+| 0.10 | 2.77 ms | 1.65 ms | 1.68 | 2.77 ms |
+| 0.25 | 4.48 ms | 1.69 ms | 2.66 | 4.48 ms |
+| 0.50 | 7.32 ms | 1.74 ms | 4.20 | 7.32 ms |
+| 1.00 | 13.02 ms | 1.86 ms | 7.00 | 13.02 ms |
+
+Invariants in `tests/test_alltoall.py`: uniform traffic takes the same time on
+both, a hot expert has a ratio of 1.00 at every skew, hot pairs reach 7.00 at
+full skew while every GPU's sent and received bytes stay equal, and ratios do
+not depend on the bytes held.
+
+The link rate and count are AMD's, through the engine's constants. Halving the
+two-way rate is this twin's arithmetic, and every time is an estimate with no
+latency or protocol overhead. Relaying through a third GPU, which would narrow
+the hot-pair gap, is not modelled.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and for the Instinct MI355X and MI300X accelerators. It holds no openly licensed photograph of this server, and no candidate for the accelerator could be confirmed, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

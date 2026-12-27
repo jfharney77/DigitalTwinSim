@@ -39,7 +39,7 @@ from .engine import (
     slot_id,
 )
 from .leveling import L
-from .models import ServerAnatomy, ServerRegion, SourceLink, Stat
+from .models import ChannelSlots, ServerAnatomy, ServerRegion, SourceLink, Stat
 
 __all__ = [
     "ANATOMY", "POPULATE_INTRO", "POPULATE_INTRO_TITLE", "SLOT_W", "PAIR_GAP",
@@ -141,6 +141,11 @@ ANATOMY = ServerAnatomy(
     year=2024,
     width=WIDTH,
     height=HEIGHT,
+    channels=[
+        ChannelSlots(channel=ch, slot_ids=[slot_id(s) for s in CHANNEL_SLOTS[ch]])
+        for ch in CHANNELS
+    ],
+    processor_region_id="cpu",
     overview=L(
         novice=(
             "This is a server: a computer built to live in a rack in a data "

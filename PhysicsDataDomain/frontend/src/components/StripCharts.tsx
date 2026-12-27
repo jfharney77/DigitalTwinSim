@@ -1,7 +1,8 @@
 import type { SimState } from "../types";
 
 // Strip charts on a shared day axis: stream entropy (with the alarm
-// threshold drawn), dedupe ratio, and ingest speed. Pure SVG.
+// threshold drawn), dedupe ratio, ingest speed, and the hours to take a
+// backup in against the hours to get it all back. Pure SVG.
 
 function Path({
   points,
@@ -98,6 +99,9 @@ export function StripCharts({
   const ratio: [number, number][] = upto.map((s) => [s.day, s.dedupeRatio]);
   const ingest: [number, number][] = upto.map((s) => [s.day, s.ingestGbps]);
   const cur = upto[upto.length - 1];
+  const windowH: [number, number][] = upto.map((s) => [s.day, s.backupWindowHours]);
+  const restoreH: [number, number][] = upto.map((s) => [s.day, s.restoreHours]);
+  const hMax = Math.max(1, ...upto.map((s) => Math.max(s.backupWindowHours, s.restoreHours))) * 1.15;
   const rMax = Math.max(5, ...ratio.map(([, y]) => y)) * 1.1;
   const iMax = Math.max(1, ...ingest.map(([, y]) => y)) * 1.15;
 
@@ -120,6 +124,26 @@ export function StripCharts({
         yMin={0} yMax={iMax}
         current={cur ? cur.ingestGbps.toFixed(2) : "—"}
       />
+      <div className="strip-chart restore-chart">
+        <div className="mini strip-title">
+          <span>hours per backup (modelled)</span>
+          <span>
+            <span className="tw-swatch" style={{ ["--tw-swatch" as string]: "#e8c33d" }}>
+              {cur ? cur.backupWindowHours.toFixed(2) : "—"} h taking it in
+            </span>
+            {" · "}
+            <span className="tw-swatch" style={{ ["--tw-swatch" as string]: "#2596be" }}>
+              {cur ? cur.restoreHours.toFixed(2) : "—"} h to get all of it back
+            </span>
+          </span>
+        </div>
+        <svg viewBox="0 0 260 46" preserveAspectRatio="none" role="img"
+          aria-label="Hours to take in each night's backup and hours to restore all of it, by day">
+          <rect x={0} y={0} width={260} height={46} fill="#0d1420" stroke="#1f2935" strokeWidth={0.5} />
+          <Path points={windowH} yMin={0} yMax={hMax} color="#e8c33d" w={260} h={46} />
+          <Path points={restoreH} yMin={0} yMax={hMax} color="#2596be" w={260} h={46} />
+        </svg>
+      </div>
       <div className="mini">
         Watch the order in the attack scenarios: entropy first (the smoke
         alarm), ratio second, capacity and ingest long after. The earliest

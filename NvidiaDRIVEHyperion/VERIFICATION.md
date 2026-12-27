@@ -68,3 +68,17 @@ own copy: the 60 ms between the faults, the 200 ms hold, the in-lane stop by
 the vehicle maker's brake controller, the 4 m/s2 deceleration and the
 distances. It cites only the safety report (the minimal-risk goal) and the
 product page (two computers).
+
+## Hold-cost table (added 2026-12-18, DCI-354)
+
+No NVIDIA source was fetched for this pass, and none read earlier describes a
+command hold. `GET /api/holdcost` is the twin's own arithmetic on the trace's
+illustrative 120 ms and 200 ms. Two papers were read as PDF text
+(`mutool draw -F txt`) to place the 4 s lane change, which remains an
+estimate:
+
+| Source | Outcome | Date | URL read | How read | What it settled |
+|---|---|---|---|---|---|
+| Huang, Zhang and Peng, 2018 | read | 2026-12-18 | https://arxiv.org/pdf/1808.00869 | PDF text | "the mean duration of lane change in highway (4.3s) is longer than the duration of lane change in local road (2.0s)" |
+| Li, Yang, Pan and Ma, 2022 | read | 2026-12-18 | https://arxiv.org/pdf/2108.06640v3 | PDF text | Table II: passenger cars, left, 1,355 samples, mean 7.568 s, median 7.400 s, minimum 3.560 s |
+| A paper giving a clothoid parameter from speed and lateral jerk (search result) | not read | 2026-12-18 | yadda.icm.edu.pl (403) | search excerpt | Nothing used. The 250 m clothoid parameter and the 2 s gap are estimates with no source. |

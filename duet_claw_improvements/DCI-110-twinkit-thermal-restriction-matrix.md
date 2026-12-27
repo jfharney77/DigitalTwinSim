@@ -1,8 +1,8 @@
 # DCI-110 One thermal-restriction matrix in twinkit: lift R6725's transcribed tables into a shared type, so six proposed server twins fill in a table instead of each writing a rule engine, and every cell carries its table number
 
 - **Category:** Other
-- **Priority:** P1
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-08
 
@@ -166,3 +166,5 @@ only external dependency.
   A03, read for DCI-107.
 - 2026-12-08: Approved. John wrote "Approve DCI-106, 107 108 109 110" in
   the channel at 23:31 UTC; moved to P1 at the top of the build list.
+- 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing twinkit/restrictions.py. Next step: commit the missing files, then check what is left against the acceptance criteria.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

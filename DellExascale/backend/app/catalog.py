@@ -173,7 +173,9 @@ CATALOG: list[CatalogCategory] = [
                             "unit, which is where the 6 TB/s per rack comes from. "
                             "Dell aims it at short-lived, high-speed training and "
                             "inference data, beside PowerScale and ObjectScale "
-                            "rather than in place of them."
+                            "rather than in place of them. The per-unit and "
+                            "per-rack figures are for reads or unspecified; the "
+                            "write rate on the Data path page is an estimate."
                         ),
                         novice=(
                             "The Lightning File System began as a Dell effort called "
@@ -192,7 +194,9 @@ CATALOG: list[CatalogCategory] = [
                             "the figure of 6 terabytes per second for a whole rack comes "
                             "from. Dell aims it at fast, short-lived data for training and "
                             "running AI models. It sits beside PowerScale and ObjectScale "
-                            "and does not replace them."
+                            "and does not replace them. We found no Dell figure "
+                            "for how fast it saves data, so the saving speed on the "
+                            "Data path page is our own estimate."
                         ),
                         expert=(
                             "Productized from Project Lightning; available April 2026. A "
@@ -202,6 +206,7 @@ CATALOG: list[CatalogCategory] = [
                             "parallel file system, up to 150 GB/s per rack unit, hence 6 "
                             "TB/s per rack. Positioned for short-lived, high-speed training"
                             " and inference data alongside PowerScale and ObjectScale."
+                            " No Dell write figure found; the trace's write rate is an estimate."
                         ),
                     )
                 ),

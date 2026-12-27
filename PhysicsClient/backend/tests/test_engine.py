@@ -13,6 +13,7 @@ from app.models import DeviceConfig, Environment, Scenario, SimEvent, Workload
 from app.presets import (
     AAA,
     CONFIG_PRESETS,
+    STATED_SHELLS,
     GUIDED_SCENARIOS,
     AW_DESKTOP,
     AW_LAPTOP,
@@ -21,6 +22,7 @@ from app.presets import (
     LLM_CPU,
     LLM_GPU,
     LLM_NPU,
+    PRO24_AIO,
     PROMAX_NPU,
     RENDER,
     STREAM,
@@ -58,6 +60,7 @@ PROFILED_SCENARIOS = [
     Scenario(config=AW_LAPTOP, workload=AAA),
     Scenario(config=AW_DESKTOP, workload=IDLE, duration_s=30),
     Scenario(config=PROMAX_NPU, workload=IDLE, duration_s=30),
+    Scenario(config=PRO24_AIO, workload=IDLE, duration_s=30),
 ]
 
 
@@ -71,7 +74,7 @@ def test_every_product_map_is_profiled():
     """The profile is per product: a product no scenario above reaches would
     have its engine-to-map contract unchecked."""
     maps = [map_for(s.config.product, s.config.form_factor) for s in PROFILED_SCENARIOS]
-    assert len({id(m) for m in maps}) == 3
+    assert len({id(m) for m in maps}) == 4
 
 
 def test_power_balance_every_tick():
@@ -279,7 +282,7 @@ def test_efficiency_curve_shape():
 
 def test_region_temps_match_map():
     """Engine ↔ map contract, per product/form factor."""
-    for cfg in (AW_LAPTOP, AW_DESKTOP, PROMAX_NPU):
+    for cfg in (AW_LAPTOP, AW_DESKTOP, PROMAX_NPU, PRO24_AIO):
         region_ids = {r.id for r in map_for(cfg.product, cfg.form_factor).regions}
         trace, _, _ = run(Scenario(config=cfg, workload=IDLE, duration_s=30))
         for s in trace:
@@ -562,7 +565,13 @@ def test_no_product_preset_assumes_a_shell_material():
     presets that call themselves illustrative name one."""
     for p in CONFIG_PRESETS:
         named = (p.config.shell.palm_rest, p.config.shell.underside) != ("not-stated", "not-stated")
-        if named or p.config.skin_cap_mode != "surface":
+        if p.id in STATED_SHELLS:
+            # Dell states this one (DCI-317); the surface it does not name
+            # stays unstated.
+            assert "dell.com" in STATED_SHELLS[p.id], p.id
+            assert p.config.shell.palm_rest == "not-stated", p.id
+            assert p.config.skin_cap_mode == "surface", p.id
+        elif named or p.config.skin_cap_mode != "surface":
             assert "illustrative" in p.name and "Not a statement about any Dell product" in p.blurb, p.id
         else:
             assert p.config.shell.palm_rest == "not-stated", p.id

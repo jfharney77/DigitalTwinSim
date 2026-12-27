@@ -3,7 +3,7 @@ import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { ServerView } from "./ServerView";
 import type { Photo, ServerAnatomy, RegionKind } from "../types";
-import { kindSwatches } from "@twinsim/twin-ui";
+import { kindSwatches, PhotoComparison } from "@twinsim/twin-ui";
 import { Legend } from "@twinsim/twin-ui";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
@@ -160,6 +160,13 @@ export function AnatomyPage() {
             />
           </section>
         )}
+
+        {anatomy && (
+
+          <PhotoComparison regions={anatomy.regions} onSelect={setRegionId} />
+
+        )}
+
 
         {anatomy && anatomy.sources.length > 0 && (
           <section className="an-panel">

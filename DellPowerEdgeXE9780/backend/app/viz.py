@@ -21,3 +21,13 @@ CHARTS = [
 ]
 
 VIZ = Viz(charts=CHARTS, timeline=TimelineSpec())
+
+# The port-down scenario: order only, so no timeline, and only fields that are
+# numbers on every step (the factor is absent while the job is stopped).
+SCENARIO_VIZ = Viz(
+    charts=[
+        ChartSpec(fields=["gpuFabricPortsUp"], unit="ports", labels=["GPU fabric ports up"]),
+        ChartSpec(fields=["gpusInDomain"], unit="GPUs", labels=["GPUs in the NVLink domain"]),
+        ChartSpec(fields=["pcieSlotsUsedForGpuNetworking"], unit="slots", labels=["PCIe slots used for GPU networking"]),
+    ],
+)

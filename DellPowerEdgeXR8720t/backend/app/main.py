@@ -9,8 +9,9 @@ from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, CELLSITE_INTRO, CELLSITE_INTRO_TITLE
+from .cages import cage_jobs, transport_links_up
 from .catalog import CATALOG
-from .engine import site_arithmetic
+from .engine import SITE, site_arithmetic
 from .leveling import leveled, leveled_all
 from .holdover import (
     BUDGET_SOURCE,
@@ -24,13 +25,16 @@ from .holdover import (
     table,
 )
 from .models import (
+    CagesResponse,
     CatalogCategory,
     CellSiteResponse,
     HoldoverResponse,
+    ReachResponse,
     ScenarioInfo,
     SledAnatomy,
     UseCase,
 )
+from .reach import reach_response
 from .scenarios import BASELINE, SCENARIOS, SOURCES, simulate_scenario
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -110,6 +114,25 @@ def get_holdover() -> HoldoverResponse:
         ),
         sources=SOURCES,
     )
+
+
+@app.get("/api/cages", response_model=CagesResponse)
+def get_cages() -> CagesResponse:
+    """Each cage's job and the transport links per step (DCI-311)."""
+    return CagesResponse(
+        cage_jobs=cage_jobs(),
+        sectors=SITE["sectors"],
+        transport_links_up={
+            sid: [transport_links_up(s) for s in simulate_scenario(sid)]
+            for sid in [sc.id for sc in SCENARIOS]
+        },
+    )
+
+
+@app.get("/api/reach", response_model=ReachResponse)
+def get_reach(level: int = Level) -> ReachResponse:
+    """How far from its radios the sled may sit, and sleds at a hub (TI-036)."""
+    return leveled(reach_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

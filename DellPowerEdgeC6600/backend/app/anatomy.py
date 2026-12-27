@@ -192,10 +192,12 @@ _NIC_DESC = (
 _FAN_DESC = (
     L(
         standard=(
-            "One of the four hot-swap fans in the enclosure's fan cages, between "
+            "One of the four shared fans in the enclosure's fan cages, between "
             "the drive bays and the sleds. The sleds have no fans of their own for "
             "their processors: all four breathe the air these fans move. That makes "
-            "cooling one of the two things the sleds really do share, and it has a "
+            "cooling one of the two things the sleds really do share. Dell's "
+            "technical guide says the fan modules are not hot swappable, unlike "
+            "the power supplies. Sharing them has a "
             "consequence the trace shows honestly. Fan speed follows the hottest "
             "sled, so a busy neighbour costs the others fan power and noise, though "
             "never compute. How the enclosure arbitrates the four sleds' cooling "
@@ -205,8 +207,9 @@ _FAN_DESC = (
         ),
         novice=(
             "This is one of four fans that sit inside the box, between the "
-            "drive bays at the front and the sleds at the back. Hot-swap "
-            "means a fan can be replaced while everything keeps running. "
+            "drive bays at the front and the sleds at the back. Dell's "
+            "technical guide says a fan cannot be changed while the box is "
+            "running: it is not hot swappable. "
             "The sleds have no fans of their own to cool their processors. "
             "All four breathe the air that these fans push through. That "
             "makes cooling one of only two things the sleds truly share, "
@@ -221,7 +224,7 @@ _FAN_DESC = (
             "easy route through the hole and misses the sleds that need it."
         ),
         expert=(
-            "One of four shared hot-swap fans between the bays and the "
+            "One of four shared fans, not hot swappable, between the bays and the "
             "sleds; sleds have no CPU fans. One of the two shared "
             "resources. Fan speed follows the hottest sled (this twin's "
             "reading; arbitration unpublished), costing neighbours fan "
@@ -343,7 +346,7 @@ ANATOMY = ChassisAnatomy(
             "nodes). The sleds are either single-socket AMD C6615s or "
             "dual-socket Intel C6620s; Dell's guide restricts a chassis to "
             "one type. What the enclosure contributes is short: two "
-            "hot-swap power supplies, four hot-swap fans, a power "
+            "hot-swap power supplies, four fans, a power "
             "distribution board and midplanes to carry power to the sleds, "
             "and a chassis management board. Everything else belongs to one "
             "sled: its processor and DIMMs, its boot drives, the front drive "
@@ -364,7 +367,7 @@ ANATOMY = ChassisAnatomy(
             "C6600: 2U4N enclosure, 4x half-width 1U sleds, homogeneous "
             "C6615 (1S EPYC 8004, 6 DDR5 DIMMs) or C6620 (2S Xeon Scalable "
             "4th/5th gen, 16 DDR5 DIMMs). Shared: 2x hot-swap PSUs "
-            "(1,800 to 3,200 W), 4x hot-swap fans, PDB, left and right "
+            "(1,800 to 3,200 W), 4x fans (not hot swappable), PDB, left and right "
             "midplanes, chassis management board. Per sled: CPU, memory, "
             "BOSS-N1, direct-cabled front bays (16x 2.5-inch, or 8x E3.S, "
             "or none), LOM, OCP 3.0, 2x PCIe, iDRAC9 with its own port. No "
@@ -477,6 +480,18 @@ ANATOMY = ChassisAnatomy(
         Stat(label="Management", value="One iDRAC9 per sled; no chassis console"),
     ],
     sources=[
+        SourceLink(
+            label="Dell C6600 and C6615 Technical Guide Rev. A02, reseller-hosted mirror (fan modules are not hot swappable)",
+            url="https://www.highendcompute.com.au/datasheets/poweredge-c6615-server-node.pdf",
+        ),
+        SourceLink(
+            label="Dell C6600 Installation and Service Manual, ManualsLib mirror, page 53 (hot-swappable power supply)",
+            url="https://www.manualslib.com/manual/3000241/Dell-Poweredge-C6600.html?page=53",
+        ),
+        SourceLink(
+            label="Dell C6600 Installation and Service Manual, ManualsLib mirror, page 57 (power distribution board: system powered off)",
+            url="https://www.manualslib.com/manual/3000241/Dell-Poweredge-C6600.html?page=57",
+        ),
         SourceLink(
             label="Dell PowerEdge C6620 Technical Guide (C6600 enclosure boards, PSU table, fans, mixed-sled restriction, blank requirements)",
             url="https://www.delltechnologies.com/asset/en-au/products/servers/technical-support/poweredge-c6620-technical-guide.pdf",

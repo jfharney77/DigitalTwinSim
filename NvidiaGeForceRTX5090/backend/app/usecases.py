@@ -62,8 +62,9 @@ USE_CASES: list[UseCase] = [
             f"{_FULL.slot_watts} W from the slot and "
             f"{_FULL.connector_watts} W through the connector, "
             f"{_FULL.sustained_limit_watts - _FULL.connector_watts} W under "
-            "the limit. The counter of watts above the sensed limit stays "
-            "at zero for as long as the game runs.",
+            "the limit. The counter of sustained watts above the sensed "
+            "limit, a one-second average, stays at zero for as long as "
+            "the game runs.",
             f"What the builder is relying on is the even share. "
             f"{_EVEN.connector_amps} A across six pins is "
             f"{_EVEN.max_pin_amps} A each against a {PIN_RATING_A} A "
@@ -88,7 +89,7 @@ USE_CASES: list[UseCase] = [
         outcomes=[
             Stat(label="Card power", value=f"{_FULL.card_watts} W"),
             Stat(label="Through the connector", value=f"{_FULL.connector_watts} W of {_FULL.sustained_limit_watts} W"),
-            Stat(label="Above the sensed limit", value=f"{_FULL.above_limit_watts} W"),
+            Stat(label="Sustained above the sensed limit", value=f"{_FULL.above_limit_watts} W"),
             Stat(label="Per pin, even share", value=f"{_EVEN.max_pin_amps} A of {PIN_RATING_A} A"),
         ],
     ),
@@ -170,7 +171,7 @@ USE_CASES: list[UseCase] = [
         outcomes=[
             Stat(label="Sensed limit", value=f"{_CAPPED.sustained_limit_watts} W"),
             Stat(label="Card power, capped", value=f"{_CAPPED.card_watts} W"),
-            Stat(label="Above the sensed limit", value=f"{_CAPPED.above_limit_watts} W"),
+            Stat(label="Sustained above the sensed limit", value=f"{_CAPPED.above_limit_watts} W"),
             Stat(label="If the code were ignored", value=f"{_CAPPED.ignored_above_limit_watts} W over"),
         ],
     ),
@@ -213,7 +214,7 @@ USE_CASES: list[UseCase] = [
             f"Put that pattern through this twin and nothing moves. The "
             f"sense pins are still both grounded and the limit is still "
             f"600 W. The total is still {_UNEVEN.connector_watts} W, so "
-            f"the counter of watts above the sensed limit still reads "
+            f"the counter of sustained watts above the sensed limit still reads "
             f"{_UNEVEN.above_sensed_limit_watts}. The sharing table, with "
             f"illustrative contact resistances chosen to give the same "
             f"pattern, puts {_UNEVEN.max_pin_amps} A on each of two pins: "
@@ -257,7 +258,7 @@ USE_CASES: list[UseCase] = [
                         rationale="The shortened sense pins guard against partial insertion, not against worn contacts."),
         ],
         outcomes=[
-            Stat(label="Above the sensed limit", value=f"{_UNEVEN.above_sensed_limit_watts} W"),
+            Stat(label="Sustained above the sensed limit", value=f"{_UNEVEN.above_sensed_limit_watts} W"),
             Stat(label="Hottest pin (illustrative contacts)", value=f"{_UNEVEN.max_pin_amps} A of {PIN_RATING_A} A"),
             Stat(label="Pins over their rating", value=f"{_UNEVEN.pins_over_rating} of 6"),
             Stat(label="Visible to the card", value="yes" if _UNEVEN.visible_to_the_card else "no"),

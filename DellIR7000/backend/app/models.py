@@ -24,11 +24,13 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, computed_field
 
 from twinkit.flow import FlowPath
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
+
+from .looprise import loop_rise_k
 
 RegionKind = Literal[
     "cdu",        # the in-rack coolant distribution unit — pumps + heat exchanger
@@ -52,6 +54,11 @@ ThermalPhase = Literal[
     "load",      # IT payload powers on — heat appears on the cold plates
     "balance",   # pumps and fans modulate; temperatures settle
     "steady",    # full design load, steady state, heat balance holds
+    # The branch-leak failure trace only (app/scenarios.py).
+    "leak",      # a rope sensor under one bay gets wet
+    "respond",   # the first action: cut the bay's power, or close its valves
+    "isolate",   # both done: the bay is out of the loop and off the busbar
+    "degraded",  # the other three bays carry on
 ]
 
 
@@ -135,6 +142,47 @@ class ThermalState(CamelModel):
     # UI dwell ticks; long stages (the leak/flow verification) get more.
     cycle_cost: int = 1
 
+    @computed_field
+    @property
+    def rise_k(self) -> float:
+        """Design-point rise of the loop, K, from this step's heat and flow
+        (DCI-246). Computed, so no step can state a rise its flow disagrees
+        with. Heat stored in a plate on the leak trace never reached the
+        coolant and is not counted."""
+        return loop_rise_k(self.liquid_watts + self.air_watts, self.flow_lpm)
+
+
+class LeakState(ThermalState):
+    """A step of the opt-in ``branch-leak`` trace (app/scenarios.py). A
+    subclass so the healthy trace's wire format does not change.
+
+    Here the balance has a third term:
+    ``liquid_watts + air_watts + stored_watts == it_load_watts``."""
+
+    # Heat going into (positive) or coming back out of (negative) the leaking
+    # bay's cold plates and the coolant trapped in them.
+    stored_watts: int
+    # Temperature of the leaking bay's cold plates, °C.
+    bay_plate_c: float
+    # The bay with the leak, as a region id; None before the sensor wets.
+    leak_bay: str | None
+    # Region ids of bays whose branch valves are closed.
+    isolated_bays: list[str]
+    # Coolant lost through the leak so far, litres.
+    coolant_lost_l: float
+    # IT load and coolant flow per bay, bay 1 first.
+    bay_load_watts: list[int]
+    bay_flow_lpm: list[float]
+    # Seconds from the valves closing to the trays tripping; only in the
+    # valve-first order.
+    trip_seconds: float | None = None
+
+
+class Scenario(CamelModel):
+    id: str
+    name: str
+    summary: str
+
 
 class PageCopy(CamelModel):
     """The thermal page's own prose, served so it follows the reading level."""
@@ -146,7 +194,8 @@ class PageCopy(CamelModel):
 
 
 class ThermalResponse(CamelModel):
-    trace: list[ThermalState]
+    # A union, so a LeakState keeps its extra fields through leveling.
+    trace: list[LeakState | ThermalState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared HeroCounter, LedgerFlow, TraceCharts and Timeline draw.
     viz: Viz | None = None

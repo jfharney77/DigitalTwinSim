@@ -648,3 +648,21 @@ select:hover {
   cursor: pointer;
   margin-bottom: 4px;
 }
+
+/* Scenario comparison: what differs between a failed device and a waiting one. */
+.app.dell .scenario-compare {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.app.dell .scenario-compare th,
+.app.dell .scenario-compare td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 8px 4px 0;
+}
+.app.dell .scenario-compare th {
+  font-weight: 500;
+}

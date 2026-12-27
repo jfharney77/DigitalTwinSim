@@ -277,7 +277,9 @@ USE_CASES: list[UseCase] = [
                     "write commits at both arrays before it is acknowledged. Losing "
                     "an array, or an entire site, moves nothing but path traffic; "
                     "there is no failover script to test because there is no "
-                    "failover. A single node pair is already fully redundant "
+                    "failover. A witness is part of that zero-downtime design "
+                    "and belongs in a third failure domain, apart from both "
+                    "sites. A single node pair is already fully redundant "
                     "inside each site."
                 ),
                 novice=(
@@ -292,7 +294,10 @@ USE_CASES: list[UseCase] = [
                     "is told it is done. If a system or a whole site is lost, "
                     "the servers simply use the routes that remain. There is "
                     "no switch-over procedure to test, because nothing "
-                    "switches over. Inside each site, one pair of controllers "
+                    "switches over. To keep it that way when a site is lost, "
+                    "a referee called a witness must sit in a third place "
+                    "that the same disaster cannot reach. Inside each site, "
+                    "one pair of controllers "
                     "already protects against a hardware failure."
                 ),
                 expert=(
@@ -301,6 +306,7 @@ USE_CASES: list[UseCase] = [
                     "the volumes are active/active at both sites, hosts hold "
                     "paths to both, writes commit at both before "
                     "acknowledgement. Losing a site moves only path traffic. "
+                    "That requires a witness in a third failure domain. "
                     "One node pair is already redundant within a site."
                 ),
             ),
@@ -415,6 +421,16 @@ USE_CASES: list[UseCase] = [
                 rationale=(
                     "SRDF/Metro is the zero-RPO, active/active mechanism at the "
                     "heart of this design."
+                ),
+            ),
+            UseCaseItem(
+                category_id="software",
+                option_id="sw-metro-witness",
+                qty=2,
+                rationale=(
+                    "Without a witness, losing the preferred site also stops "
+                    "the surviving array. Two instances, each in a failure "
+                    "domain apart from both sites."
                 ),
             ),
             UseCaseItem(

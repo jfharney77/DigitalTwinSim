@@ -10,12 +10,16 @@
         ".tw-traceviz",
         ".tw-lf-flow",
         ".tw-ch-line",
-        ".tw-hero-counter"
+        ".tw-hero-counter",
+        ".room-chart",
+        ".room-left"
       ],
       "text": [
         "Telemetry",
         "Monitor in standby, laptop not plugged in",
         "devices split between computers",
+        "The room's echo",
+        "11.8 dB of the 30 dB target is left to suppression",
         "Where each device is"
       ],
       "play": {
@@ -80,6 +84,27 @@
       ]
     },
     {
+      "hash": "#scenario=wired-only&step=6",
+      "name": "wired-only",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".network-panel",
+        ".network-caption"
+      ],
+      "text": [
+        "Switch to the desktop: the network leaves and the call drops",
+        "network left with the hub",
+        "Network: none",
+        "Devices lost"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -123,6 +148,18 @@
         "watch": ".tour-caption",
         "times": 2
       }
+    },
+    {
+      "hash": "#tour/the-room-is-part-of-the-call",
+      "name": "tour-room",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The room is part of the call"
+      ]
     },
     {
       "hash": "#tour/call-follows-the-switch",

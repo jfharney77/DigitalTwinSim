@@ -169,7 +169,10 @@ export function StackView({
       out.push(
         arrow("r-d", rx(registry), cy(downloader), rx(downloader) + downloader.w, cy(downloader), "model files"),
       );
-      out.push(arrow("d-c", cx(downloader) + 3, ry(downloader) + downloader.h, cx(cache) + 3, ry(cache)));
+      // Not when the cache is inside the container: the host's stays dark.
+      if (lit(cache)) {
+        out.push(arrow("d-c", cx(downloader) + 3, ry(downloader) + downloader.h, cx(cache) + 3, ry(cache)));
+      }
     }
     // A load: the cache into the backend.
     if (lit(cache) && lit(backend) && cache && backend) {

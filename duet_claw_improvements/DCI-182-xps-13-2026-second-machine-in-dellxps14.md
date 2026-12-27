@@ -1,8 +1,8 @@
 # DCI-182 Dell XPS 13 (2026, DX13260) as DellXPS14's second machine: a 52 Wh, 1 kg XPS from $749.99 whose streaming claim works out to about 3.06 W, 18 % more than the XPS 14's 2.59 W, and the twin has to say which part it can't explain
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -147,3 +147,4 @@ and frontend and catalog work.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

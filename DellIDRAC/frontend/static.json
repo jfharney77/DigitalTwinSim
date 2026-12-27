@@ -1,0 +1,41 @@
+{
+  "postBodies": {
+    "/api/powercap": [
+      {
+        "cap": 300,
+        "load": 100,
+        "servers": 20,
+        "circuitW": 6600,
+        "level": 1
+      },
+      {
+        "cap": 300,
+        "load": 100,
+        "servers": 20,
+        "circuitW": 6600,
+        "level": 2
+      },
+      {
+        "cap": 300,
+        "load": 100,
+        "servers": 20,
+        "circuitW": 6600,
+        "level": 3
+      },
+      {
+        "cap": 300,
+        "load": 100,
+        "servers": 20,
+        "circuitW": 6600,
+        "level": 4
+      },
+      {
+        "cap": 300,
+        "load": 100,
+        "servers": 20,
+        "circuitW": 6600,
+        "level": 5
+      }
+    ]
+  }
+}

@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchMemory, fetchTour } from "./api";
+import { fetchAnatomy, fetchMemory, fetchScenarios, fetchTour } from "./api";
+import { ThermalPanel } from "./components/ThermalPanel";
+import type { FanPolicy } from "./components/ThermalPanel";
+import { BandwidthPanel, LimitSwitch } from "./components/BandwidthPanel";
+import type { Limit } from "./components/BandwidthPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,7 +17,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { MemoryState, ServerAnatomy, } from "./types";
+import type { BandwidthCurve, MemoryState, ScenarioInfo, ServerAnatomy, ThermalSummary } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -43,11 +47,27 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
+const DEFAULT_SCENARIO = "memory-tiering";
+
+// #scenario=<id>, optionally followed by &step=N or &phase=<name>.
+function scenarioFromHash(): string | null {
+  const m = window.location.hash.match(/^#scenario=([a-z0-9-]+)/i);
+  return m && m[1] !== DEFAULT_SCENARIO ? m[1] : null;
+}
+
+// #limit=bandwidth opens the trace page's bandwidth view, optionally followed
+// by &step=N or &phase=<name>.
+function limitFromHash(): Limit {
+  return /[#&]limit=bandwidth(&|$)/.test(window.location.hash) ? "bandwidth" : "latency";
+}
+
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
+  const h = window.location.hash
+    .replace(/^#scenario=[a-z0-9-]+&/i, "#")
+    .replace(/^#limit=[a-z]+&/i, "#");
   const step = h.match(/^#step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
   const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
@@ -87,6 +107,12 @@ export function App() {
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [thermal, setThermal] = useState<ThermalSummary | null>(null);
+  const [policy, setPolicy] = useState<FanPolicy>("coolDrives");
+  const [limit, setLimit] = useState<Limit>(limitFromHash);
+  const [curve, setCurve] = useState<BandwidthCurve | null>(null);
   const level = useLevel();
 
   const timer = useRef<number | null>(null);
@@ -110,11 +136,17 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchMemory()])
-      .then(([an, po]) => {
+    let current = true; // a slower, older answer must not overwrite a newer one
+    Promise.all([fetchAnatomy(), fetchMemory(scenario), fetchScenarios()])
+      .then(([an, po, sc]) => {
+        if (!current) return;
+        setScenarios(sc);
+        setThermal(po.thermalSummary ?? null);
+        setError(null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setCurve(po.bandwidthCurve ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -122,8 +154,11 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => current && setError(String(e)));
+    return () => {
+      current = false;
+    };
+  }, [level, scenario]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -180,6 +215,10 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "memory") {
+        setScenario(scenarioFromHash());
+        setLimit(limitFromHash());
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -334,6 +373,46 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   cxlBusy={(state?.residentCxlGb ?? 0) > 0}
+                  thermal={state?.thermal ?? null}
+                  policy={policy}
+                />
+              )}
+              {scenarios.length > 1 && (
+                <div className="scenario-picker" role="group" aria-label="Scenario">
+                  {scenarios.map((s) => {
+                    const id = s.id === DEFAULT_SCENARIO ? null : s.id;
+                    return (
+                      <button
+                        key={s.id}
+                        className={scenario === id ? "active" : ""}
+                        aria-pressed={scenario === id}
+                        title={s.summary}
+                        onClick={() => {
+                          stop();
+                          setScenario(id);
+                          window.history.replaceState(
+                            null,
+                            "",
+                            id ? `#scenario=${id}` : window.location.pathname,
+                          );
+                        }}
+                      >
+                        {s.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {curve && <LimitSwitch limit={limit} onLimit={setLimit} />}
+              {curve && limit === "bandwidth" && (
+                <BandwidthPanel curve={curve} phase={state?.phase ?? "off"} />
+              )}
+              {thermal && (
+                <ThermalPanel
+                  summary={thermal}
+                  block={state?.thermal ?? null}
+                  policy={policy}
+                  onPolicy={setPolicy}
                 />
               )}
               {state && (

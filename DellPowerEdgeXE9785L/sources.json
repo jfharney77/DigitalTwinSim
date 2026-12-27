@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/index.html",
+  "label": "NVIDIA Fabric Manager user guide (H100/H200 shared-NVSwitch partitions of 8, 4 and 2 GPUs keep 18 NVLinks per GPU; a lone GPU has none), summarised",
+  "publisher": "docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "switched comparison in the job split"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://hothardware.com/news/dell-announces-poweredge-ai-servers",
   "label": "HotHardware: Dell announces PowerEdge AI servers with MI355X (3U, 128 GPUs per rack)",
   "publisher": "hothardware.com",

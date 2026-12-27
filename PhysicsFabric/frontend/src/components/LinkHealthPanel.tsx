@@ -1,4 +1,6 @@
-import type { DrainAdvice, Explain, LinkHealthReport, LinkHealthState } from "../types";
+import { useEffect, useState } from "react";
+import { ACTION_LABEL, CAUSE_LABEL, db, firstToRead, percent, sparkDescription, sparkPath } from "../laneHealth";
+import type { DrainAdvice, Explain, LaneHealthReport, LinkHealthReport, LinkHealthState } from "../types";
 
 // The FEC cliff and the sick link's counters (DCI-033). Every number drawn
 // here comes from GET /api/linkhealth or from the trace's linkHealth field.
@@ -57,8 +59,112 @@ function adviceReason(a: DrainAdvice): string {
   return "At this margin and load, keeping the link costs no more than draining it.";
 }
 
+const SPARK_W = 96;
+const SPARK_H = 22;
+
+// DCI-348: the transmit side. Seven synthetic lanes, one per cause, each read
+// from its laser bias, both ends' optical power and the far end's margin.
+function LaneTable({ lanes }: { lanes: LaneHealthReport }) {
+  const [openId, setOpenId] = useState<string | null>(() => firstToRead(lanes.lanes));
+  useEffect(() => {
+    if (!lanes.lanes.some((l) => l.id === openId)) setOpenId(firstToRead(lanes.lanes));
+  }, [lanes, openId]);
+  const open = lanes.lanes.find((l) => l.id === openId) ?? null;
+  const rule = lanes.detector.find((d) => d.isDefault && d.sigmaPct === 0.5);
+  return (
+    <div className="lane-health">
+      <h3>Which optic, read from its laser</h3>
+      <div className="mini">
+        A module holds its light steady by raising the laser's current, so wear shows in the
+        bias long before it shows in the margin. Seven example lanes, {lanes.recordDays} days
+        each, bias corrected to {lanes.referenceTempC.toFixed(0)} °C. They are made-up records,
+        not links of this run.
+      </div>
+      <ul className="lane-list">
+        {lanes.lanes.map((l) => (
+          <li key={l.id}>
+            <button
+              type="button"
+              className={`lane-row${l.id === openId ? " open" : ""}`}
+              data-cause={l.verdict.cause}
+              data-action={l.verdict.action}
+              aria-expanded={l.id === openId}
+              onClick={() => setOpenId(l.id)}
+            >
+              <span className="lane-name">{l.label}</span>
+              <svg className="lane-spark" viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} role="img" aria-label={sparkDescription(l)}>
+                <path d={sparkPath(l.biasTracePct, SPARK_W, SPARK_H)} fill="none" stroke="currentColor" strokeWidth={1.2} />
+              </svg>
+              <span className="lane-verdict">{CAUSE_LABEL[l.verdict.cause]}</span>
+              <span className="lane-action">{ACTION_LABEL[l.verdict.action]}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {open && (
+        <div className="lane-detail" aria-live="polite">
+          <div className="stat"><span>{open.label}</span><span>{CAUSE_LABEL[open.verdict.cause]}</span></div>
+          <div className="stat"><span>what to do</span><span>{ACTION_LABEL[open.verdict.action]}</span></div>
+          <div className="stat">
+            <span>corrected bias over the record</span>
+            <span>{open.trends.biasRisePct >= 0 ? "+" : ""}{open.trends.biasRisePct.toFixed(1)}% · {open.trends.bias}</span>
+          </div>
+          <div className="stat">
+            <span>headroom used (estimated ceiling +{(100 * lanes.headroom).toFixed(0)}%)</span>
+            <span>{(100 * open.fit.headroomUsed).toFixed(0)}%</span>
+          </div>
+          <div className="stat">
+            <span>change in transmit, far receive, far margin (dB)</span>
+            <span>
+              {db(open.trends.txChangeDb)} · {db(open.trends.rxChangeDb)} · {db(open.trends.marginChangeDb)}
+            </span>
+          </div>
+          <div className="stat">
+            <span>curvature statistic, 28 days</span>
+            <span>{open.fit.curvatureZ.toFixed(1)}</span>
+          </div>
+          {open.verdict.pFailBeforeFollowing !== null && (
+            <>
+              <div className="stat">
+                <span>fails or reaches the drain line before the next window</span>
+                <span>{percent(open.verdict.pFailBeforeWindow)}</span>
+              </div>
+              <div className="stat">
+                <span>before the window after it</span>
+                <span>{percent(open.verdict.pFailBeforeFollowing)}</span>
+              </div>
+            </>
+          )}
+          <div className="mini lane-explanation">{open.verdict.explanation}</div>
+          <div className="mini">
+            Port at {open.portTempC.toFixed(0)} °C, {(open.ageDays / 365.25).toFixed(1)} years in service.
+            Thermal coefficient fitted from its first 14 days: {open.fit.t0EffK.toFixed(0)} K.
+            Corrected reading steady to {(100 * open.fit.sigmaCorr).toFixed(2)}%.
+          </div>
+        </div>
+      )}
+      <div className="mini">{lanes.forecastNote}</div>
+      <div className="mini">{lanes.detectorNote}</div>
+      <div className="mini lane-sudden">{lanes.suddenNote}</div>
+      <div className="mini">
+        Swap rule, all figures illustrative: a planned swap is cheaper when the chance of
+        failing before the next chance to swap is above {(100 * lanes.swap.pThreshold).toFixed(0)}%
+        (a {lanes.swap.jobGpus.toLocaleString("en-US")}-GPU job losing {lanes.swap.jobMinutesLost.toFixed(0)} minutes,
+        ${lanes.swap.jobCostUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })}, against
+        ${lanes.swap.labourUsd.toFixed(0)} of labour and {(100 * lanes.swap.lifeShare).toFixed(0)}% of a
+        ${lanes.swap.moduleUsd.toLocaleString("en-US")} module), with a window every {lanes.swap.windowDays.toFixed(0)} days.
+        {rule ? ` The curvature rule is ${rule.windowDays} days, z above ${rule.z}, ${rule.k} days in a row.` : ""}
+      </div>
+      <div className="mini">
+        Estimates throughout. {lanes.moduleType} {lanes.assumptions.slice(2).join(" ")}
+      </div>
+    </div>
+  );
+}
+
 export function LinkHealthPanel({
   report,
+  lanes = null,
   health,
   advice = null,
   grayLink = null,
@@ -68,6 +174,7 @@ export function LinkHealthPanel({
   explainOn = false,
 }: {
   report: LinkHealthReport | null;
+  lanes?: LaneHealthReport | null;
   health: LinkHealthState | null;
   advice?: DrainAdvice | null;
   grayLink?: string | null;
@@ -245,6 +352,7 @@ export function LinkHealthPanel({
       <div className="mini">
         Illustrative model. {report.assumptions.join(" ")}
       </div>
+      {lanes && <LaneTable lanes={lanes} />}
     </div>
   );
 }

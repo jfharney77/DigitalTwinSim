@@ -58,6 +58,7 @@ SPEC = TwinUnits(
         "region_load": "%",
         "health_score_worst": "%",
         "health_score_mean": "%",
+        "health_components": "%",
         "days_to_full_forecast": "day",
         # DCI-085: the check fit and the reported range are days too.
         "days_to_full_check": "day",

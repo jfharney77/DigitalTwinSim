@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPro5WirelessSpeakerphone anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="28.4" y="42.4" width="43.9" height="38.4" rx="2" fill="#59626e"/>
+<rect x="28.4" y="108.2" width="43.9" height="38.4" rx="2" fill="#59626e"/>
+<rect x="94.2" y="47.9" width="43.9" height="32.9" rx="2" fill="#70bbfb"/>
+<rect x="94.2" y="113.7" width="43.9" height="32.9" rx="2" fill="#59626e"/>
+<rect x="154.5" y="42.4" width="43.9" height="27.4" rx="2" fill="#a9b1b6"/>
+<rect x="154.5" y="86.3" width="43.9" height="27.4" rx="2" fill="#70bbfb"/>
+<rect x="154.5" y="130.1" width="43.9" height="27.4" rx="2" fill="#f25751"/>
+<rect x="214.8" y="42.4" width="32.9" height="21.9" rx="2" fill="#87e8a2"/>
+<rect x="258.7" y="42.4" width="32.9" height="21.9" rx="2" fill="#70bbfb"/>
+<rect x="214.8" y="86.3" width="32.9" height="21.9" rx="2" fill="#70bbfb"/>
+<rect x="214.8" y="135.6" width="32.9" height="21.9" rx="2" fill="#f25751"/>
+</g>
+<g fill="none" stroke-width="1.2" stroke-dasharray="4 3">
+<rect x="258.7" y="97.3" width="32.9" height="27.4" rx="2" stroke="#a9b1b6"/>
+</g>
+</svg>

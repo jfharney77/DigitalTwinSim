@@ -24,6 +24,55 @@
       }
     },
     {
+      "hash": "#fleet",
+      "name": "fleet",
+      "visible": [
+        ".fleet-table",
+        ".fleet-takeaway"
+      ],
+      "text": [
+        "When a bad update hits the whole fleet",
+        "1,082",
+        "546",
+        "Your help desk"
+      ]
+    },
+    {
+      "hash": "#scenario=escrowed-key",
+      "name": "drive-key-held",
+      "svg": true,
+      "visible": [".phase", ".drive-picker", ".drive-lock"],
+      "text": ["An encrypted drive, and IT has the key", "encrypted drive"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 7 }
+    },
+    {
+      "hash": "#scenario=no-escrowed-key",
+      "name": "drive-no-key",
+      "svg": true,
+      "visible": [".phase", ".drive-picker", ".drive-lock"],
+      "text": ["Reachable, and still not repairable", "none anywhere"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 7 }
+    },
+    {
+      "hash": "#build=pb14250_so_56",
+      "name": "build-no-vpro",
+      "svg": true,
+      "visible": [
+        ".build-picker",
+        ".phase"
+      ],
+      "text": [
+        "Pro 14 Plus without the vPro label",
+        "11 of 15 listed builds",
+        "Which build"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 4
+      }
+    },
+    {
       "hash": "#phase=repair",
       "name": "phase-repair",
       "svg": true,
@@ -113,6 +162,18 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#tour/the-label-on-the-card",
+      "name": "tour-label",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The label on the card",
+        "11 of the 15 configuration cards"
+      ]
     }
   ]
 }

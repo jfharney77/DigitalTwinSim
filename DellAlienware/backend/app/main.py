@@ -12,7 +12,7 @@ from twinkit.labs import Lab, LabResult
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMIES
-from .catalog import DEFAULT_PROFILE, PROFILES
+from .catalog import COVERAGE_NOTE, COVERAGE_NOTES, DEFAULT_PROFILE, PROFILES
 from .diagnostics import (
     BASELINE_ID,
     DIAGNOSTIC_SCENARIO,
@@ -22,13 +22,22 @@ from .diagnostics import (
     simulate_charge_diagnostics,
     walk_adapters,
 )
-from .engine import analyze, simulate
+from .endurance import (
+    ENDURANCE_ID,
+    ENDURANCE_SCENARIO,
+    analyze_endurance,
+    endurance_inputs,
+    simulate_endurance,
+)
+from .engine import SESSION_MIN, analyze, coverage_table, hybrid_table, simulate
 from .labs import EXPLAINS, LABS, LABS_BY_ID, Explain, grade_scenario
 from .leveling import leveled, leveled_all
 from .models import (
     Anatomy,
     DiagnosticResponse,
+    EnduranceResponse,
     LaptopProfile,
+    ProfileCoverage,
     Scenario,
     SimulateRequest,
     SimulateResponse,
@@ -53,6 +62,22 @@ def get_catalog(level: int = Level) -> list[LaptopProfile]:
 @app.get("/api/catalog/default", response_model=LaptopProfile)
 def get_default_profile(level: int = Level) -> LaptopProfile:
     return leveled(DEFAULT_PROFILE, level)
+
+
+@app.get("/api/coverage", response_model=list[ProfileCoverage])
+def get_coverage(level: int = Level) -> list[ProfileCoverage]:
+    """Which adapter covers each machine (engine.coverage_table), one entry
+    per catalog profile: the graphics watts each adapter covers, the shortfall
+    under a game and at full load, and the hours a full pack lasts at it."""
+    return leveled_all(
+        [
+            coverage_table(p).model_copy(
+                update={"note": COVERAGE_NOTES.get(p.id, COVERAGE_NOTE)}
+            )
+            for p in PROFILES.values()
+        ],
+        level,
+    )
 
 
 @app.get("/api/anatomy", response_model=list[Anatomy])
@@ -80,7 +105,8 @@ def get_tour(level: int = Level) -> TourResponse:
 
 
 # Which trace to play. Omitted (or "plug-in") is the plug-in power path,
-# unchanged; "charge-taper-diagnostics" is the failure walk in diagnostics.py.
+# unchanged; "charge-taper-diagnostics" is the failure walk in diagnostics.py;
+# "hybrid-endurance" is the clocked full-load run in endurance.py.
 TraceScenarioId = Query(
     None,
     alias="scenario",
@@ -88,14 +114,17 @@ TraceScenarioId = Query(
 )
 
 
-@app.post("/api/simulate", response_model=SimulateResponse | DiagnosticResponse)
+@app.post(
+    "/api/simulate",
+    response_model=SimulateResponse | DiagnosticResponse | EnduranceResponse,
+)
 def post_simulate(
     req: SimulateRequest,
     level: int = Level,
     # Named for its wire name: twinkit.static_dispatch (the static-hosted build's
     # in-browser path) binds query parameters by Python name, not by alias.
     scenario: str | None = TraceScenarioId,
-) -> SimulateResponse | DiagnosticResponse:
+) -> SimulateResponse | DiagnosticResponse | EnduranceResponse:
     trace_scenario = scenario
     scenario = req.scenario
     if trace_scenario is not None and trace_scenario not in TRACE_SCENARIOS:
@@ -122,6 +151,22 @@ def post_simulate(
                 f"for profile {profile.id!r}"
             ),
         )
+    if trace_scenario == ENDURANCE_ID:
+        # A fixed script: the request's machine and dials do not apply.
+        profile, adapter, scenario = endurance_inputs(PROFILES)
+        run = simulate_endurance(profile, adapter, scenario)
+        return leveled(
+            EnduranceResponse(
+                profile=profile,
+                scenario=scenario,
+                adapter=adapter,
+                summary=analyze_endurance(profile, adapter, scenario, run),
+                trace=run,
+                viz=viz_for(run),
+                trace_scenario=ENDURANCE_SCENARIO,
+            ),
+            level,
+        )
     if trace_scenario == SCENARIO_ID:
         good, _ = walk_adapters(profile, adapter)
         walk = simulate_charge_diagnostics(profile, adapter, scenario)
@@ -136,7 +181,7 @@ def post_simulate(
             ),
             level,
         )
-    trace = simulate(profile, adapter, scenario)
+    trace = simulate(profile, adapter, scenario, session_min=SESSION_MIN)
     return leveled(
         SimulateResponse(
             profile=profile,
@@ -145,6 +190,7 @@ def post_simulate(
             summary=analyze(profile, adapter, scenario, trace),
             trace=trace,
             viz=viz_for(trace),
+            hybrid_table=hybrid_table(profile, scenario),
         ),
         level,
     )
@@ -152,8 +198,8 @@ def post_simulate(
 
 @app.get("/api/scenarios", response_model=list[TraceScenario])
 def get_scenarios(level: int = Level) -> list[TraceScenario]:
-    """The traces POST /api/simulate can play: the plug-in path and the
-    charging-diagnostics failure walk (?scenario=<id>)."""
+    """The traces POST /api/simulate can play (?scenario=<id>): the plug-in
+    path, the charging-diagnostics failure walk and the hybrid-endurance run."""
     return leveled_all(list(TRACE_SCENARIOS.values()), level)
 
 

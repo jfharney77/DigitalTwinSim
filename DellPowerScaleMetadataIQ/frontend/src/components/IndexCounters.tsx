@@ -10,6 +10,20 @@ const PHASE_LABEL: Record<IndexPhase, string> = {
   query: "question asked",
   answer: "answer returned",
   steady: "steady state",
+  whole: "before the failure",
+  "host-lost": "disk lost",
+  fallback: "question asked",
+  recover: "recovering the index",
+  back: "index back",
+  "caught-up": "caught up",
+  burst: "bulk change",
+  "long-cycle": "long cycle starts",
+  "others-land": "two clusters landed",
+  skipped: "ticks skipped",
+  stale: "question asked",
+  landed: "long cycle landed",
+  "catch-up": "catch-up cycle",
+  recovered: "normal age again",
 };
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -35,6 +49,10 @@ export function IndexCounters({
   const hasIndex = !!state && state.indexAgeMinutes !== null;
   const asked = !!state && state.treeWalkAvoidedDirsK > 0;
   const answered = !!state && state.docsMatchedK > 0;
+  // An index-lost scenario: the walk is real while the index is empty.
+  const lossRun = state?.indexCopies !== undefined;
+  // The bulk permission change: each cluster's part has its own age.
+  const burstRun = state?.parts !== undefined;
   const active = new Set(state?.activeRegions ?? []);
   return (
     <div className="an-panel">
@@ -56,15 +74,27 @@ export function IndexCounters({
         <span>{asked ? `${n(state!.treeWalkAvoidedDirsK)} K` : "—"}</span>
       </div>
       <div className="stat hero-zero">
-        <span>index age</span>
+        <span>{burstRun ? "index age, oldest part" : "index age"}</span>
         <span>
-          {hasIndex ? `${n(state!.indexAgeMinutes!)} min` : "no index yet"}
+          {hasIndex ? `${n(state!.indexAgeMinutes!)} min` : lossRun ? "no index" : "no index yet"}
         </span>
       </div>
       <div className="stat">
-        <span>changes not yet in the index</span>
+        <span>{burstRun ? "rate × age, summed over the clusters" : "changes not yet in the index"}</span>
         <span>{hasIndex ? `${n(state!.changesNotInIndexK)} K` : "—"}</span>
       </div>
+      {burstRun && (
+        <>
+          <div className="stat hero-zero">
+            <span>entries that differ from the index</span>
+            <span className="unique-unseen">{n(state!.uniqueChangesNotInIndexK ?? 0)} K</span>
+          </div>
+          <div className="stat">
+            <span>ticks that found the job busy</span>
+            <span className="skipped-ticks">{state!.skippedTicks ?? 0}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>entries on the clusters</span>
         <span>{state ? `${n(state.entriesOnClustersK)} K` : "—"}</span>
@@ -73,6 +103,12 @@ export function IndexCounters({
         <span>documents in the index</span>
         <span>{state ? `${n(state.docsInIndexK)} K` : "0 K"}</span>
       </div>
+      {lossRun && (
+        <div className="stat">
+          <span>copies of the index</span>
+          <span className="index-copies">{state!.indexCopies}</span>
+        </div>
+      )}
       <div className="stat">
         <span>clusters in the index</span>
         <span>{state ? `${state.clustersIndexed} of 3` : "—"}</span>
@@ -147,11 +183,14 @@ export function IndexCounters({
         Index age = now − the time of the snapshot the index reflects. It
         is at least one cycle long, so it is never 0. Changes not in the
         index = change rate × index age.
+        {burstRun &&
+          " That product counts change events. The line under it counts distinct entries: repeated edits to one file count once, and a bulk change counts every entry it touched."}
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        The 0 is computed: the backend follows the question's path on the
-        map and counts the directories of every cluster it reaches, which
-        is none. Cluster sizes, change rates, the export rate and all
+        {lossRun
+          ? "The walk is counted the same way as in the main trace: 0 while the index can answer, and every directory on the three clusters while it is empty."
+          : "The 0 is computed: the backend follows the question's path on the map and counts the directories of every cluster it reaches, which is none."}{" "}
+        Cluster sizes, change rates, the export rate and all
         timings are illustrative; Dell publishes no throughput or
         freshness figure for MetadataIQ. The mechanism (snapshot,
         changelist, batches of up to 2,048) is the one Dell documents.

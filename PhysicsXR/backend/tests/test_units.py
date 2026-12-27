@@ -29,8 +29,12 @@ SPEC = TwinUnits(
     scenario_units={
         "SimEvent.value": lambda ev: _EVENT_VALUE.get(ev.action),
         "SimEvent.seconds": "s",
+        "ServerConfig.cable_ohm": "Ω",
+        "ServerConfig.battery_ah": "A*h",
     },
-    module_units={"engine": {"DT": "s"}},
+    module_units={"engine": {
+        "DT": "s", "SECONDS_PER_HOUR": "s/h", "ONE_VOLT": "V", "ONE_PCT": "%",
+    }},
     literal_units={"engine": [
         # The feed at full voltage is 100% of nominal (``v_pct = 100.0``, a
         # plain default); the same line's literal ``/ 100.0`` is percent to

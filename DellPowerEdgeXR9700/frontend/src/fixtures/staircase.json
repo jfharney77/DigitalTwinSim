@@ -1,0 +1,82 @@
+[
+ {
+  "phase": "off",
+  "ambientC": -40.0,
+  "sinkC": -40.0,
+  "coolantC": -40.0,
+  "siliconC": -40.0,
+  "limitC": 95.0,
+  "headroomC": 135.0,
+  "pumpPercent": 0
+ },
+ {
+  "phase": "standby",
+  "ambientC": -40.0,
+  "sinkC": -40.0,
+  "coolantC": -40.0,
+  "siliconC": -40.0,
+  "limitC": 95.0,
+  "headroomC": 135.0,
+  "pumpPercent": 0
+ },
+ {
+  "phase": "preheat",
+  "ambientC": -40.0,
+  "sinkC": 0.0,
+  "coolantC": 0.0,
+  "siliconC": 0.0,
+  "limitC": 95.0,
+  "headroomC": 95.0,
+  "pumpPercent": 0
+ },
+ {
+  "phase": "boot",
+  "ambientC": -40.0,
+  "sinkC": -40.0,
+  "coolantC": 45.0,
+  "siliconC": 53.8,
+  "limitC": 95.0,
+  "headroomC": 41.2,
+  "pumpPercent": 10
+ },
+ {
+  "phase": "onair",
+  "ambientC": -40.0,
+  "sinkC": -40.0,
+  "coolantC": 45.0,
+  "siliconC": 58.6,
+  "limitC": 95.0,
+  "headroomC": 36.4,
+  "pumpPercent": 16
+ },
+ {
+  "phase": "load",
+  "ambientC": 20.0,
+  "sinkC": 20.0,
+  "coolantC": 45.0,
+  "siliconC": 64.2,
+  "limitC": 95.0,
+  "headroomC": 30.8,
+  "pumpPercent": 77
+ },
+ {
+  "phase": "hotday",
+  "ambientC": 46.0,
+  "sinkC": 49.2,
+  "coolantC": 68.7,
+  "siliconC": 87.9,
+  "limitC": 95.0,
+  "headroomC": 7.1,
+  "pumpPercent": 100
+ },
+ {
+  "phase": "evening",
+  "ambientC": 30.0,
+  "sinkC": 30.0,
+  "coolantC": 49.5,
+  "siliconC": 68.7,
+  "limitC": 95.0,
+  "headroomC": 26.3,
+  "pumpPercent": 100
+ }
+]

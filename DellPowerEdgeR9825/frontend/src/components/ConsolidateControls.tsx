@@ -8,6 +8,7 @@ export function ConsolidateControls({
   onPause,
   onStep,
   onReset,
+  note,
 }: {
   speed: number;
   running: boolean;
@@ -18,6 +19,8 @@ export function ConsolidateControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  // Replaces the note under the buttons (the fault scenarios).
+  note?: string;
 }) {
   return (
     <div className="an-panel">
@@ -50,10 +53,14 @@ export function ConsolidateControls({
         {phaseLabel}
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        The consolidation is a fixed trace computed by the backend; Run
-        only plays it back. Step walks one stage at a time. Longer stages
-        (moving twelve servers&apos; workloads, one restart each) stay on
-        screen longer.
+        {note ?? (
+          <>
+            The consolidation is a fixed trace computed by the backend; Run
+            only plays it back. Step walks one stage at a time. Longer stages
+            (moving twelve servers&apos; workloads, one restart each) stay on
+            screen longer.
+          </>
+        )}
       </div>
     </div>
   );

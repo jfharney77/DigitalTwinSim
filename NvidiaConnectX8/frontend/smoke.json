@@ -89,6 +89,51 @@
       }
     },
     {
+      "hash": "#regcache",
+      "name": "regcache",
+      "svg": true,
+      "visible": [
+        ".regcache",
+        ".regcache-table"
+      ],
+      "text": [
+        "When setup returns to the data path",
+        "Showing a registration cache",
+        "76.2% of the link, 609 Gb/s",
+        "(all, pinned once)"
+      ],
+      "play": {
+        "click": ".regcache-switch input",
+        "watch": ".regcache-result",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#path",
+      "name": "path",
+      "svg": true,
+      "visible": [
+        ".pcie-path",
+        ".pcie-table",
+        ".hop-pipe svg",
+        ".hp-limiting",
+        ".pcie-used"
+      ],
+      "text": [
+        "The slot sets the rate",
+        "504.1 Gb/s",
+        "1016 ms",
+        "Line rate used",
+        "63%",
+        "Gen4 x16"
+      ],
+      "play": {
+        "click": "button:text-is('Gen6 everywhere')",
+        "watch": ".pcie-result",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

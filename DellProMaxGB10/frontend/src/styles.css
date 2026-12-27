@@ -610,3 +610,15 @@ select:hover {
 .split-choice .stat span:last-child {
   text-align: right;
 }
+
+/* DCI-266: the turn strip and the memory bars under the map */
+.turn-strip,
+.memory-bars {
+  margin: 12px 0;
+}
+.turn-strip svg,
+.memory-bars svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

@@ -398,6 +398,43 @@ def build_tour(anatomy: MonitorAnatomy) -> Tour:
             duration_ms=30_000,
         ),
         TourStep(
+            id="the-same-panel-at-work",
+            title="The same panel at work",
+            script=L(
+                novice=(
+                    "Leave the game for a moment and picture an office day on "
+                    "this monitor. The map still shows the game, because "
+                    "this is a side calculation. A light theme fills most of "
+                    "the screen with a white page, and every white pixel is a "
+                    "lamp that is on. A dark theme leaves most of them nearly "
+                    "off. With the page at 200 nits, the twin puts the "
+                    "monitor at about 110 watts for the light theme and 41 "
+                    "for the dark one, and the light theme uses up the wear "
+                    "budget about five times faster. The pictures are "
+                    "assumed and the rates are illustrative."
+                ),
+                standard=(
+                    "The map still shows the game; this is a side "
+                    "calculation with the same model. An office page at 200 "
+                    "nits, 85 percent white, draws about 110 watts. The "
+                    "mirrored dark theme draws about 41, and the light theme "
+                    "makes about five times the nit-hours. Ask the white "
+                    "page for 400 nits and the limiter holds it near 321. "
+                    "The pictures are assumed and the rates illustrative."
+                ),
+                expert=(
+                    "Off-trace: office picture, 200 nits, 85/15. Light ~110 W, "
+                    "dark ~41 W, ~5x nit-hours. Light at 400 asked: ~321 "
+                    "(illustr.)."
+                ),
+            ),
+            camera=panel,
+            region_ids=_ZONES,
+            layer_reveal=_PIXELS,
+            trace_cursor=4,
+            duration_ms=30_000,
+        ),
+        TourStep(
             id="compensation-in-the-dark",
             title="The panel looks after itself, in the dark",
             script=L(

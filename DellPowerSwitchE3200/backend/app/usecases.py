@@ -79,8 +79,8 @@ WIFI_EDGE = UseCase(
                 "The catch with 90W is arithmetic: 90W across dozens of ports can "
                 "exceed even the 1600W internal supply, so a serious deployment "
                 "adds an external power shelf to guarantee the PoE budget (Dell's "
-                "installation guide lists 4800W of PoE as the ceiling, and only "
-                "with an MPS-3S shelf). "
+                "Warnings and Specifications document gives a total of "
+                "4320W, 48 ports at 90W). "
                 "Enterprise SONiC runs the switch as part of a larger open fabric, "
                 "and zero-touch provisioning means the closet unit configures "
                 "itself on first power-on — no truck roll to a wiring closet."
@@ -90,17 +90,17 @@ WIFI_EDGE = UseCase(
                 "on dozens of sockets can come to more than the switch's own "
                 "1,600 watt power supply can give. A serious installation "
                 "therefore adds a separate box of extra power supplies. Dell's "
-                "installation guide gives 4,800 watts as the most the switch "
-                "can send out to devices, and only with the larger of those "
-                "boxes. The switch runs Dell's supported version of the "
+                "own specification document gives 4,320 watts as the most "
+                "the switch can send out to devices. The switch runs Dell's "
+                "supported version of the "
                 "open-source SONiC system, as one part of a larger network. It "
                 "can also fetch its own settings the first time it is switched "
                 "on, so nobody has to travel to the wiring closet."
             ),
             expert=(
                 "90W across dozens of ports exceeds the 1600W internal supply, "
-                "so add an external shelf: 4800W PoE ceiling per Dell's "
-                "installation guide, only with an MPS-3S. Enterprise SONiC as "
+                "so add an external shelf: 4320W total PoE budget per Dell's "
+                "Warnings and Specifications. Enterprise SONiC as "
                 "part of a larger open fabric; ZTP configures the closet unit "
                 "on first power-on."
             ),
@@ -203,8 +203,10 @@ POE_ACCESS = UseCase(
             "Operationally the wins are boring in the best way: an out-of-band "
             "management port keeps administration reachable even when the data "
             "plane is busy or misconfigured, MLAG gives active/active uplink "
-            "redundancy without spanning tree, and firmware upgrades can be "
-            "staged without taking the floor offline. Enterprise SONiC keeps "
+            "redundancy without spanning tree, and firmware images can be "
+            "staged while the floor runs. The reload that activates one still "
+            "restarts the switch, and MLAG does nothing for a phone with one "
+            "cable into it, so it wants a quiet window. Enterprise SONiC keeps "
             "the access layer consistent with the rest of an open fabric."
         ),
     ],
@@ -238,7 +240,7 @@ POE_ACCESS = UseCase(
         Stat(label="Ports", value="48× 1GbE, 30W PoE"),
         Stat(label="One cable", value="Power + data to each device"),
         Stat(label="Redundancy", value="1+1 PSU, MLAG uplinks"),
-        Stat(label="Upgrades", value="Staged without floor downtime"),
+        Stat(label="Upgrades", value="Staged live, reload in a quiet window"),
     ],
 )
 

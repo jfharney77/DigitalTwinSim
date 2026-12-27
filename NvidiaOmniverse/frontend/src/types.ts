@@ -71,13 +71,57 @@ export type ComposePhase =
   | "composed"
   | "missing"
   | "reads"
-  | "restored";
+  | "restored"
+  // The variants-and-payloads scenario's own steps.
+  | "stock"
+  | "select"
+  | "unmask"
+  | "variant"
+  | "unload"
+  | "deselect"
+  // The flattened-handoff scenario's own step.
+  | "flatten"
+  // The inherits-and-specializes scenario's own steps.
+  | "one-robot"
+  | "second-robot"
+  | "class"
+  | "safety"
+  | "mute-safety"
+  | "default"
+  | "strip";
+
+export type ArcKind =
+  | "local"
+  | "inherit"
+  | "variant"
+  | "reference"
+  | "payload"
+  | "specialize";
 
 export interface Opinion {
   layer: string;
-  arc: "local" | "reference";
+  arc: ArcKind;
   value: number;
   wins: boolean;
+}
+
+// An opinion with the prim path it is authored at in its own file.
+export interface SitedOpinion extends Opinion {
+  path: string;
+}
+
+// One robot's two watched values on the inherits-and-specializes trace.
+export interface RobotReading {
+  prim: string;
+  name: string;
+  maxSpeed: number | null;
+  speedLayer: string | null;
+  speedArc: ArcKind | null;
+  speedOpinions: SitedOpinion[];
+  gripForce: number | null;
+  gripLayer: string | null;
+  gripArc: ArcKind | null;
+  gripOpinions: SitedOpinion[];
 }
 
 export interface LayerFile {
@@ -119,6 +163,42 @@ export interface ComposeState {
   unresolvedReferences?: number;
   missingFiles?: string[];
   primsOnStage?: number;
+  // Only on the variants-and-payloads trace.
+  variantSets?: VariantSetState[];
+  payloadFile?: string;
+  payloadLoaded?: boolean;
+  payloadPrims?: string[];
+  opinionsUnselected?: number;
+  opinionsUnloaded?: number;
+  // Only on the flattened-handoff trace: the flat file's own readings.
+  flatFile?: string | null;
+  flatMaxSpeed?: number | null;
+  flatMassKg?: number | null;
+  flatValuesKept?: number;
+  opinionsDiscarded?: number;
+  // Only on the inherits-and-specializes trace.
+  robots?: RobotReading[];
+  robotsChanged?: number;
+  classPath?: string;
+  classInherited?: boolean;
+  classRule?: number | null;
+  classRuleLayer?: string | null;
+  classRuleMuted?: boolean;
+  classRuleReaches?: number;
+  classRuleWinsOn?: number;
+  defaultPath?: string;
+  defaultSpecialized?: boolean;
+  defaultValue?: number | null;
+  defaultReaches?: number;
+  defaultWinsOn?: number;
+  opinionsWinning?: number;
+}
+
+export interface VariantSetState {
+  name: string;
+  options: string[];
+  selection: string | null;
+  selectedBy: string | null;
 }
 
 export interface ComposeResponse {

@@ -1,8 +1,8 @@
 # DCI-139 Dynamic thresholds in PhysicsFabric: each lossless port may fill α times the free buffer, so the SN6000 preset's first pause moves from 9 senders to 24 at α = 1, and the price is paid only when nearly every port is hot
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-08
 
@@ -156,3 +156,5 @@ section.
 - 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
+- 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing buffer.py, bufferreport.py and BufferPanel.tsx. Next step: commit the missing files, then check what is left against the acceptance criteria.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

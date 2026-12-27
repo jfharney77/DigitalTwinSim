@@ -615,3 +615,14 @@ select:hover {
   color: var(--txt-dim);
   vertical-align: 1px;
 }
+
+/* The space ledger and its controls (DCI-294). */
+.clean-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 4px; }
+.clean-readouts { margin-top: 8px; }
+.clean-notes { margin-top: 8px; line-height: 1.45; }
+.clean-notes summary { cursor: pointer; color: var(--dell-blue); }
+.clean-notes ul { margin: 6px 0; padding-left: 18px; }
+.clean-notes li { margin-bottom: 4px; }
+.clean-list { display: flex; flex-direction: column; gap: 4px; }
+.clean-list button { text-align: left; font-size: 12px; }
+.clean-list button.active { outline: 2px solid var(--dell-blue); }

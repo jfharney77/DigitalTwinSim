@@ -12,6 +12,20 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-all-flash-appliance-with-commvault",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "DD9910F 544 TBu with Commvault and DD Boost: peak restore 51 TB/hr full, 50 TB/hr incremental and synthetic full, under ideal conditions"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-dd6410",
   "label": null,
   "publisher": "dell.com",
@@ -37,6 +51,58 @@
   ],
   "citedIn": [
    "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000012089/1327-scheduling-cleaning-on-a-ddr",
+  "label": "Dell KB 000012089: scheduling cleaning (default Tuesday 06:00)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Default cleaning schedule: Tuesday 06:00, once a week (search-engine summary of the page; the page itself returned 403)"
+  ],
+  "citedIn": [
+   "backend/app/cleaning_presets.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000028858/85715-checking-and-changing-the-cleaning-throttle",
+  "label": "Dell KB 000028858: the cleaning throttle (default 50)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Default cleaning throttle 50; raising it costs performance while the clean runs (search-engine summary; page not opened)"
+  ],
+  "citedIn": [
+   "backend/app/cleaning_presets.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000068028/data-domain-space-usage-in-data-collection-has-exceeded-threshold",
+  "label": "Dell KB 000068028: space usage alert (warning at 90%, critical at 95% by default; only a clean reclaims space)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Space usage alert: warning at 90% and critical at 95% by default, configurable; only a clean reclaims space from deleted files (search-engine summary; page not opened)"
+  ],
+  "citedIn": [
+   "backend/app/cleaning_presets.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000079803/data-domain-retention-lock-frequently-asked-questions-faq",
+  "label": "Dell KB 000079803: Retention Lock FAQ (locked files are read-only until the retention period ends; governance locks can be reverted, compliance locks cannot)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Retention-locked files are read-only until the retention period ends; governance-mode locks can be reverted, compliance-mode locks cannot (search-engine summary; the page itself returned 403)"
+  ],
+  "citedIn": [
+   "backend/app/cleaning_presets.py"
   ]
  },
  {
@@ -74,7 +140,8 @@
    "8 KB average segment; 4 MB container holding about 1K segments at 2:1 compression; 64-byte segment descriptor (section 4.2)",
    "Summary Vector m/n about 8 with k around 4 or 5 (section 4.1)",
    "Order of checks: segment cache, Summary Vector, on-disk index, then container metadata into the cache (section 4.4)",
-   "A random disk access may take 10 ms (section 1)"
+   "A random disk access may take 10 ms (section 1)",
+   "Read throughput on a 15-drive system: over 100 MB/s for one stream; four streams 211 MB/s at generation 0, 192, 165, then about 140 MB/s (section 5.3, text extracted 2026-12-12)"
   ],
   "citedIn": [
    "backend/app/anatomy.py",

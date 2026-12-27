@@ -666,3 +666,106 @@ select:hover {
 .pf-note {
   margin-top: 0.4rem;
 }
+
+/* TI-132: the second-node scenario's selector and capacity bar. */
+.scn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+.cap-panel {
+  margin: 0.75rem 0;
+}
+.cap-panel h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+.cap-bar {
+  display: flex;
+  height: 1.4rem;
+  border: 1px solid var(--dell-muted);
+}
+.cap-data {
+  background: var(--accent);
+}
+.cap-copies {
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.cap-spare {
+  background: repeating-linear-gradient(45deg, var(--dell-muted) 0 3px, transparent 3px 7px);
+}
+.cap-free {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--dell-muted);
+}
+.cap-lost {
+  background: var(--dell-muted);
+}
+.cap-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.4rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.cap-swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.35rem;
+  vertical-align: -0.1rem;
+}
+.cap-missing {
+  margin: 0.3rem 0;
+}
+.cap-table {
+  width: 28rem;
+  max-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.cap-table caption {
+  text-align: left;
+}
+.cap-table th,
+.cap-table td {
+  text-align: left;
+  padding: 0.15rem 1rem 0.15rem 0;
+}
+
+/* DCI-326: the key under the map for the chunk shelves. */
+.chunk-key p {
+  margin: 0.4rem 0 0;
+}
+.chunk-chip {
+  display: inline-block;
+  margin-right: 0.9rem;
+}
+.chunk-chip::before {
+  content: "";
+  display: inline-block;
+  box-sizing: border-box;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.35rem;
+  vertical-align: -0.08rem;
+  border: 1px solid var(--dell-muted);
+}
+.chunk-chip-only::before {
+  background: var(--dell-blue);
+  border: 2px solid var(--dell-warning);
+}
+.chunk-chip-lost::before {
+  background: repeating-linear-gradient(45deg, var(--dell-muted) 0 1px, transparent 1px 3px);
+}
+.chunk-chip-rebuilt::before {
+  background: var(--dell-ok);
+  border-color: var(--dell-ok);
+}
+.chunk-chip-incoming::before {
+  border: 1px dashed var(--dell-ok);
+}

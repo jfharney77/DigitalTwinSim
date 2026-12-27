@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from twinkit.glossary import term
 
+from .engine import NIC_GBITS, NVLINK_GBPS_BIDIR
 from .leveling import L
 from .models import Photo, ServerAnatomy, ServerRegion, SourceLink, Stat
 
@@ -55,7 +56,7 @@ _GPU_DESC = (
                 "H100 and H200 boards, about double the PCIe-card version of "
                 "the same GPU. Each GPU carries its own stacks of HBM "
                 "(high-bandwidth memory) and its own NVLink ports into the "
-                "NVSwitch strip; each is also paired with its own 400 GbE NIC "
+                f"NVSwitch strip; each is also paired with its own {NIC_GBITS} GbE NIC "
                 "at the rear of the chassis, its private on-ramp to the cluster "
                 "fabric."
             )
@@ -74,14 +75,14 @@ _GPU_DESC = (
             "has its own NVLink connections, the fast links that join the "
             "GPUs to one another through the NVSwitch chips. And each is "
             "paired with its own network card at the back of the server, "
-            "running at 400 gigabits per second, which is that GPU's "
+            f"running at {NIC_GBITS} gigabits per second, which is that GPU's "
             "private road out to the rest of the cluster."
         ),
         expert=(
             "One of eight SXM modules on the HGX baseboard: socketed, no "
             "card edge or power cable, up to 700 W on H100 and H200, about "
             "twice the PCIe-card version. Own HBM, own NVLink ports into "
-            "the NVSwitch strip, own 400 GbE NIC at the rear."
+            f"the NVSwitch strip, own {NIC_GBITS} GbE NIC at the rear."
         ),
     )
 )
@@ -89,19 +90,19 @@ _GPU_DESC = (
 _NIC_DESC = (
     L(
         standard=(
-            "One of the eight scale-out NICs — a 400 GbE adapter (ConnectX-7 or a "
+            f"One of the eight scale-out NICs — a {NIC_GBITS} GbE adapter (ConnectX-7 or a "
             "BlueField-3 SuperNIC) "
             "dedicated to exactly one GPU. The pairing is the machine's design "
             "signature: inside the box, GPUs converse over NVLink; past the box, "
             "each GPU does RDMA (remote direct memory access — the NIC moves data "
             "without involving the host CPU) through its own port, never queueing "
-            "behind its siblings. Eight NICs at 400 Gb/s is 3.2 Tb/s of GPU "
+            f"behind its siblings. Eight NICs at {NIC_GBITS} Gb/s is 3.2 Tb/s of GPU "
             "networking per server; the roughly 3.6 Tb/s reported from xAI's "
-            "Colossus counts a ninth 400 GbE link for the host."
+            f"Colossus counts a ninth {NIC_GBITS} GbE link for the host."
         ),
         novice=(
             "This is one of eight network cards at the back of the server. "
-            "Each runs at 400 gigabits per second and serves exactly one "
+            f"Each runs at {NIC_GBITS} gigabits per second and serves exactly one "
             "GPU and no other. The card is either a ConnectX-7 or a "
             "BlueField-3 SuperNIC. This pairing of one card with one GPU is "
             "the idea the whole machine is built around. Inside the box, "
@@ -110,16 +111,16 @@ _NIC_DESC = (
             "it never waits in a queue behind the other seven. The cards "
             "use a technique called RDMA, remote direct memory access, in "
             "which the card moves the data itself and the server's main "
-            "processor is not involved. Eight cards at 400 gigabits per "
+            f"processor is not involved. Eight cards at {NIC_GBITS} gigabits per "
             "second add up to 3.2 terabits per second of GPU networking for "
             "one server. The figure of roughly 3.6 terabits per second "
             "reported from xAI's Colossus cluster counts a ninth "
-            "400-gigabit link, which serves the host and not a GPU."
+            f"{NIC_GBITS}-gigabit link, which serves the host and not a GPU."
         ),
         expert=(
-            "One of eight scale-out NICs: 400 GbE ConnectX-7 or BlueField-3 "
+            f"One of eight scale-out NICs: {NIC_GBITS} GbE ConnectX-7 or BlueField-3 "
             "SuperNIC, one per GPU. NVLink inside the box, per-GPU RDMA "
-            "past it, no shared port. 8 x 400 Gb/s is 3.2 Tb/s per server; "
+            f"past it, no shared port. 8 x {NIC_GBITS} Gb/s is 3.2 Tb/s per server; "
             "the roughly 3.6 Tb/s reported at Colossus adds a ninth host "
             "link."
         ),
@@ -175,7 +176,7 @@ ANATOMY = ServerAnatomy(
             "The XE9680 is Dell's 8-GPU HGX server: a 6U box carrying one "
             "NVIDIA HGX baseboard (eight SXM GPUs fused by NVSwitch chips "
             "into a single NVLink domain), two Xeon hosts to feed it, a "
-            "front NVMe bay, and eight 400 GbE NICs — one per GPU. The "
+            f"front NVMe bay, and eight {NIC_GBITS} GbE NICs — one per GPU. The "
             "NVLink domain stops at the chassis wall; everything past eight "
             "GPUs rides the data-center fabric through those per-GPU NICs. "
             "It is the counterpoint to the XE9712 rack twin: a smaller "
@@ -205,7 +206,7 @@ ANATOMY = ServerAnatomy(
         ),
         technical=(
             "8-GPU HGX server: one baseboard, 8× SXM fused by NVSwitch "
-            "into one NVLink domain (900 GB/s per GPU on H100/H200), dual-Xeon host, "
+            f"into one NVLink domain ({NVLINK_GBPS_BIDIR} GB/s per GPU on H100/H200), dual-Xeon host, "
             "32 DIMMs, front NVMe, 6 PSUs, air-cooled at 6U (XE9680L: 4U "
             "DLC). Phase order power → post → gpuinit → fuse → fabric → "
             "ready. Asserted: the fuse is atomic with a hard ceiling of 8 "
@@ -216,9 +217,9 @@ ANATOMY = ServerAnatomy(
             "drawn."
         ),
         expert=(
-            "HGX box: 8× SXM + NVSwitch (one domain, 900 GB/s/GPU on H100/H200), dual "
+            f"HGX box: 8× SXM + NVSwitch (one domain, {NVLINK_GBPS_BIDIR} GB/s/GPU on H100/H200), dual "
             "Xeon, 6U air (L: 4U DLC). Atomic fuse, ceiling 8. 1:1 "
-            "NIC:GPU, 8× 400 GbE = 3.2 Tb/s/server. gpuinit holds max dwell; fans "
+            f"NIC:GPU, 8× {NIC_GBITS} GbE = 3.2 Tb/s/server. gpuinit holds max dwell; fans "
             "track GPU power."
         ),
     ),
@@ -347,7 +348,7 @@ ANATOMY = ServerAnatomy(
                     standard=(
                         "The NVSwitch complex on the HGX baseboard — the switch "
                         "silicon that cross-connects all eight GPUs so any one can "
-                        "read or write any other's HBM at 900 GB/s on H100 and H200 "
+                        f"read or write any other's HBM at {NVLINK_GBPS_BIDIR} GB/s on H100 and H200 "
                         "boards (1.8 TB/s on Blackwell). It is the same "
                         "architectural part the XE9712 rack twin fills nine switch "
                         "trays with; here it is a strip of chips on one board, which "
@@ -359,7 +360,7 @@ ANATOMY = ServerAnatomy(
                         "These are the NVSwitch chips on the GPU board. They are "
                         "switches, and their one job is to connect all eight GPUs to "
                         "each other. With them in place, any GPU can read from or write "
-                        "to the memory of any other GPU directly, at 900 gigabytes per "
+                        f"to the memory of any other GPU directly, at {NVLINK_GBPS_BIDIR} gigabytes per "
                         "second on H100 and H200 boards and 1.8 terabytes per second on "
                         "the newer Blackwell boards. The XE9712 rack in this repo uses "
                         "the same kind of part, but there it fills nine separate switch "
@@ -371,7 +372,7 @@ ANATOMY = ServerAnatomy(
                     ),
                     expert=(
                         "NVSwitch silicon on the HGX baseboard: any-to-any GPU access "
-                        "to HBM at 900 GB/s on H100 and H200, 1.8 TB/s on Blackwell. "
+                        f"to HBM at {NVLINK_GBPS_BIDIR} GB/s on H100 and H200, 1.8 TB/s on Blackwell. "
                         "The XE9712 fills nine switch trays with the same part; here it "
                         "is a strip on one board, so the fuse takes seconds with no "
                         "cable training, and the domain cannot grow past the board."
@@ -462,11 +463,13 @@ ANATOMY = ServerAnatomy(
                 L(
                     standard=(
                         "The power supply bank: six hot-swappable 2,800 W Titanium "
-                        "supplies where an ordinary server carries two, feeding on "
-                        "the order of 11 kW at full load (illustrative). The count buys redundancy as well as "
-                        "capacity — supplies can fail or be swapped with the box "
-                        "under load. One 6U server drawing what a whole rack of "
-                        "ordinary servers draws is the arithmetic behind every "
+                        "supplies where an ordinary server carries two, for a box "
+                        "that draws on the order of 11 kW at full load "
+                        "(illustrative). One supply can be spare or swapped under "
+                        "load. A whole feed of three cannot be: three give 8.4 kW, "
+                        "so Dell's 3+3 mode runs with reduced GPU performance "
+                        "after that loss. One 6U server drawing what a whole rack "
+                        "of ordinary servers draws is the arithmetic behind every "
                         "AI-datacenter power story."
                     ),
                     novice=(
@@ -474,10 +477,11 @@ ANATOMY = ServerAnatomy(
                         "electricity from the building into the kind the server uses. "
                         "An ordinary server has two. This one has six, each rated at "
                         "2,800 watts and at Titanium, the top efficiency grade. "
-                        "Together they feed something like 11 kilowatts when the server "
-                        "is working flat out, an illustrative figure. Having six gives "
-                        "spare capacity as well as enough power, so a supply can fail, "
-                        "or be pulled out and replaced, while the server is busy. One "
+                        "The server draws something like 11 kilowatts when it is "
+                        "working flat out, an illustrative figure. One supply can "
+                        "fail, or be pulled out and replaced, while the server is "
+                        "busy. Three at once is different: the three left give only "
+                        "8.4 kilowatts, so the server runs at reduced speed. One "
                         "server six rack units tall uses about as much electricity as a "
                         "whole rack of ordinary servers. That piece of arithmetic sits "
                         "behind every news story about how much power AI data centers "
@@ -485,9 +489,9 @@ ANATOMY = ServerAnatomy(
                     ),
                     expert=(
                         "Six hot-swap 2,800 W Titanium supplies against the usual two, "
-                        "feeding on the order of 11 kW at full load (illustrative). "
-                        "Capacity plus redundancy under load. One 6U box draws what a "
-                        "rack of ordinary servers draws."
+                        "for ~11 kW at full load (illustrative). 5+1 keeps full "
+                        "performance; 3+3 is reduced, since three give 8.4 kW. One "
+                        "6U box draws what a rack of ordinary servers draws."
                     ),
                 )
             ),
@@ -496,8 +500,8 @@ ANATOMY = ServerAnatomy(
     ],
     stats=[
         Stat(label="GPUs per server", value="8× SXM on one HGX baseboard, one NVLink domain"),
-        Stat(label="NVLink", value="NVSwitch complex — 900 GB/s per GPU (H100/H200), in-box only"),
-        Stat(label="Scale-out", value="8× 400 GbE NICs — one per GPU, 3.2 Tb/s per server"),
+        Stat(label="NVLink", value=f"NVSwitch complex — {NVLINK_GBPS_BIDIR} GB/s per GPU (H100/H200), in-box only"),
+        Stat(label="Scale-out", value=f"8× {NIC_GBITS} GbE NICs — one per GPU, 3.2 Tb/s per server"),
         Stat(label="Host", value="2× Intel Xeon Scalable (4th/5th Gen), 32× DDR5 DIMM, up to 4 TB"),
         Stat(label="Storage", value="8× 2.5-inch NVMe or 16× E3.S + BOSS-N1 boot"),
         Stat(label="Power", value="6× 2,800 W Titanium hot-swap PSUs; ~11 kW full load (illustrative)"),
@@ -598,13 +602,13 @@ POWERON_INTRO = L(
         "POSTs, eight SXM GPUs initialize (HBM training holds the longest "
         "dwell), the NVSwitch complex fuses them into one NVLink domain "
         "atomically — gpusInDomain goes 0 to 8, never partial and never "
-        "above 8 — and eight 400 GbE NICs then train onto the fabric, 1:1 "
+        f"above 8 — and eight {NIC_GBITS} GbE NICs then train onto the fabric, 1:1 "
         "with the GPUs. Play the trace and watch each phase light its "
         "regions."
     ),
     expert=(
         "6U HGX bring-up: power, POST, gpuinit, atomic fuse (0 to 8, ceiling "
-        "8), then 8× 400 GbE up 1:1 with the GPUs. The domain ends at the "
+        f"8), then 8× {NIC_GBITS} GbE up 1:1 with the GPUs. The domain ends at the "
         "sheet metal."
     ),
 )

@@ -78,11 +78,13 @@ export function StripCharts({
   const from = Math.max(0, upto.length - WINDOW_TICKS);
   const win = upto.slice(from);
   const served: [number, number][] = win.map((s) => [s.t, s.servedKiops]);
-  const latency: [number, number][] = win.map((s) => [s.t, s.latencyMs]);
+  const readLat: [number, number][] = win.map((s) => [s.t, s.readLatencyMs ?? 0]);
+  const writeLat: [number, number][] = win.map((s) => [s.t, s.writeLatencyMs ?? 0]);
   const rebuild: [number, number][] = win.map((s) => [s.t, s.rebuildPct]);
   const cur = win[win.length - 1];
   const sMax = Math.max(1, ...served.map(([, y]) => y)) * 1.1;
-  const lMax = Math.max(10, ...latency.map(([, y]) => y)) * 1.1;
+  // One scale for both, so a write jumping past a read is visible.
+  const lMax = Math.max(10, ...[...readLat, ...writeLat].map(([, y]) => y)) * 1.1;
 
   return (
     <div className="an-panel">
@@ -93,9 +95,14 @@ export function StripCharts({
         current={cur ? cur.servedKiops.toFixed(2) : "—"}
       />
       <Chart
-        title="latency" unit="ms" points={latency} color="#e8c33d"
+        title="read latency" unit="ms" points={readLat} color="#e8c33d"
         yMin={0} yMax={lMax}
-        current={cur ? cur.latencyMs.toFixed(2) : "—"}
+        current={cur?.readLatencyMs != null ? cur.readLatencyMs.toFixed(2) : "—"}
+      />
+      <Chart
+        title="write latency" unit="ms" points={writeLat} color="#b48ce8"
+        yMin={0} yMax={lMax}
+        current={cur?.writeLatencyMs != null ? cur.writeLatencyMs.toFixed(2) : "—"}
       />
       <Chart
         title="rebuild" unit="%" points={rebuild} color="#e07b28"

@@ -6,11 +6,19 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".executions-strip .exec-block[data-lane='dynamic'][data-id='6']",
+        ".executions-strip .exec-block[data-lane='single'][data-id='51']",
+        ".executions-strip .exec-cursor",
+        ".shapes-panel .shape-lane[data-row='alternating']",
+        ".shapes-table"
       ],
       "text": [
         "Telemetry",
-        "Server up, no requests yet"
+        "Server up, no requests yet",
+        "Inputs of different shapes",
+        "Two shapes, alternating",
+        "allow_ragged_batch"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -250,18 +258,45 @@
       "visible": [
         ".slot-strip[data-strategy='V1']",
         ".generate-table",
-        ".generate-kv"
+        ".generate-kv",
+        ".prefill-table tr[data-decision='split']",
+        ".prefill-runs"
       ],
       "text": [
         "For a model that writes, the batch should not wait for its longest reply",
         "2,893 empty slot-steps",
         "guaranteed_no_evict",
         "max_utilization",
-        "prefill is not modelled"
+        "prefill is not modelled",
+        "What the prompt costs: whole, chunked or split",
+        "Split: 1.42 prefill GPUs per decode GPU",
+        "1,926 tokens at 60%"
       ],
       "play": {
         "click": "button:text-is('inflight_fused_batching')",
         "watch": ".generate-strip-note",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#generate",
+      "name": "generate-prefill-lab",
+      "visible": [
+        ".prefill-lab .lab-goal",
+        ".prefill-lab .lab-run",
+        ".prefill-mfu input[type='range']",
+        ".prefill-outcome"
+      ],
+      "text": [
+        "Try it: chunk, whole or split",
+        "Chunk, whole or split",
+        "Utilisation estimate",
+        "The slowest gap, 15.14 ms, misses 12 ms",
+        "That rule keeps every decoding GPU at 32 sequences"
+      ],
+      "play": {
+        "click": ".prefill-lab .lab-run",
+        "watch": ".prefill-lab .lab-results",
         "times": 1
       }
     },

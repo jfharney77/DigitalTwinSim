@@ -20,8 +20,11 @@ measured numbers (project scope guardrail).
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from .leveling import L
 from .models import PowerOnState
+from .sps import weaker_director
 
 _PSUS = ["psu-a", "psu-b"]
 _SPS = ["sps-a", "sps-b"]
@@ -35,7 +38,119 @@ _IOMODS = ["iomod-a1", "iomod-a2", "iomod-b1", "iomod-b2"]
 _MGMT = ["mgmt-a", "mgmt-b"]
 
 
-def simulate() -> list[PowerOnState]:
+# Shared with the battery variant of the step, which appends to each level.
+_SPS_TEXT = dict(
+    novice=(
+        "Each unit tests its standby power supply — the battery behind "
+        "the emergency flush to flash. It is not a general backup "
+        "supply and cannot keep the array serving; its only job is to "
+        "power the unit through the few seconds it takes to write the "
+        "memory cache out to flash if the mains fails. Until both units "
+        "know a power loss is survivable, the array will not accept a "
+        "single write."
+    ),
+    plain=(
+        "Each node tests its standby power supply — the battery behind "
+        "vault-to-flash. The SPS is not a UPS and cannot keep the array "
+        "serving; its only job is to power the director through the "
+        "seconds it takes to flush DRAM cache to flash if line power is "
+        "lost. Until both nodes know a power loss is survivable, the "
+        "array will not accept a single write."
+    ),
+    standard=(
+        "Each node tests its standby power supply (SPS) — the battery "
+        "behind vault-to-flash. The SPS is not a UPS and cannot keep "
+        "the array serving; its only job is to power the director "
+        "through the seconds it takes to flush DRAM cache to flash if "
+        "line power is lost. Until both nodes know a power loss is "
+        "survivable, the array will not accept a single write."
+    ),
+    technical=(
+        "Per-node SPS self-test gates write acceptance. Not a UPS — its "
+        "sole function is powering the director through a DRAM-cache "
+        "flush to flash on line loss. No write is accepted until both "
+        "nodes confirm survivability, exactly as PowerStore gates on "
+        "its BBU."
+    ),
+    expert=(
+        "SPS self-test gates writes. Vault-only, not a UPS: powers the "
+        "DRAM flush to flash on line loss."
+    ),
+)
+
+
+@dataclass(frozen=True)
+class Battery:
+    """The SPS packs to model: their age and the cabinet air they age in."""
+
+    age_years: float = 0.0
+    cabinet_c: float = 25.0
+
+
+def _sps_fields(battery: Battery | None) -> dict[str, float]:
+    """The three optional fields of the SPS self-test step: the weaker of the
+    two directors' packs, or nothing when no battery was asked for."""
+    if battery is None:
+        return {}
+    state = weaker_director(battery.age_years, battery.age_years, battery.cabinet_c)
+    return {
+        "sps_runtime_s": round(state.runtime_s, 1),
+        "sps_stranded_soc": round(state.stranded_soc, 3),
+        "write_pending_limit_gb": round(state.limit_gb, 1),
+    }
+
+
+def _sps_text(battery: Battery) -> str:
+    """The step's copy with the battery's figures appended at every level."""
+    fields = _sps_fields(battery)
+    tau = f"{fields['sps_runtime_s']:.0f}"
+    soc = f"{100 * fields['sps_stranded_soc']:.0f}"
+    limit = f"{fields['write_pending_limit_gb']:,.0f}"
+    age = "new" if battery.age_years == 0 else f"{battery.age_years:g} years old"
+    air = f"{battery.cabinet_c:g} °C"
+    extra = {
+        "novice": (
+            f"Here the twin works out how long an illustrative battery lasts. "
+            f"This one is {age}, in cabinet air at {air}. It could power a unit "
+            f"for about {tau} seconds. Then its voltage gets too low, with "
+            f"{soc}% of its charge still inside and out of reach. Keeping some "
+            f"time in hand, that is enough to save about {limit} gigabytes of "
+            f"not-yet-stored writes per unit. These are made-up but sensible "
+            f"figures, not Dell's. The two units keep copies of each other's "
+            f"cache, but two batteries of the same age can both fall short."
+        ),
+        "plain": (
+            f"With an illustrative battery ({age}, {air} cabinet air), each "
+            f"supply can power its director for about {tau} s before the "
+            f"voltage cut-off, leaving {soc}% of the charge unusable. With a 25% "
+            f"margin that covers about {limit} GB of unsaved writes per "
+            f"director. The figures are estimates, not Dell's. Mirrored cache "
+            f"loses data only if both flushes fail, and batteries of the same "
+            f"age tend to fail together."
+        ),
+        "standard": (
+            f"Illustrative battery ({age}, {air} cabinet air): about {tau} s of "
+            f"runtime to the voltage cut-off, {soc}% of charge stranded, and a "
+            f"write-pending limit of about {limit} GB per director at a 25% "
+            f"margin. None of these are Dell figures. The mirrored copy does not "
+            f"protect against both batteries falling short together, and "
+            f"batteries of one age are correlated."
+        ),
+        "technical": (
+            f"Illustrative battery, {age}, {air}: runtime {tau} s to voltage "
+            f"cut-off, {soc}% stranded, write-pending limit {limit} GB per "
+            f"director (M = 1.25). Estimates only. Mirroring covers one failed "
+            f"flush, not two correlated ones."
+        ),
+        "expert": (
+            f"Illustrative battery, {age}, {air}: τ {tau} s, s* {soc}%, limit "
+            f"{limit} GB. Pair errors correlate."
+        ),
+    }
+    return L(**{k: f"{_SPS_TEXT[k]} {extra[k]}" for k in _SPS_TEXT})
+
+
+def simulate(battery: Battery | None = None) -> list[PowerOnState]:
     """PowerMax's journey from AC plug-in to serving I/O, as pure data."""
     return [
         PowerOnState(
@@ -135,44 +250,8 @@ def simulate() -> list[PowerOnState]:
             step=2,
             phase="power",
             label="Standby power supply self-test",
-            description=L(
-                novice=(
-                    "Each unit tests its standby power supply — the battery behind "
-                    "the emergency flush to flash. It is not a general backup "
-                    "supply and cannot keep the array serving; its only job is to "
-                    "power the unit through the few seconds it takes to write the "
-                    "memory cache out to flash if the mains fails. Until both units "
-                    "know a power loss is survivable, the array will not accept a "
-                    "single write."
-                ),
-                plain=(
-                    "Each node tests its standby power supply — the battery behind "
-                    "vault-to-flash. The SPS is not a UPS and cannot keep the array "
-                    "serving; its only job is to power the director through the "
-                    "seconds it takes to flush DRAM cache to flash if line power is "
-                    "lost. Until both nodes know a power loss is survivable, the "
-                    "array will not accept a single write."
-                ),
-                standard=(
-                    "Each node tests its standby power supply (SPS) — the battery "
-                    "behind vault-to-flash. The SPS is not a UPS and cannot keep "
-                    "the array serving; its only job is to power the director "
-                    "through the seconds it takes to flush DRAM cache to flash if "
-                    "line power is lost. Until both nodes know a power loss is "
-                    "survivable, the array will not accept a single write."
-                ),
-                technical=(
-                    "Per-node SPS self-test gates write acceptance. Not a UPS — its "
-                    "sole function is powering the director through a DRAM-cache "
-                    "flush to flash on line loss. No write is accepted until both "
-                    "nodes confirm survivability, exactly as PowerStore gates on "
-                    "its BBU."
-                ),
-                expert=(
-                    "SPS self-test gates writes. Vault-only, not a UPS: powers the "
-                    "DRAM flush to flash on line loss."
-                ),
-            ),
+            description=L(**_SPS_TEXT) if battery is None else _sps_text(battery),
+            **_sps_fields(battery),
             active_regions=_SPS,
             power_watts=220,
             fan_percent=15,

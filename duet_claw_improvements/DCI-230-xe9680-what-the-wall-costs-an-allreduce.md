@@ -1,8 +1,8 @@
 # DCI-230 What the chassis wall costs an all-reduce in DellPowerEdgeXE9680: with the twin's own 900 GB/s NVLink and eight 400 GbE NICs, a 1 GB all-reduce takes 3.9 ms inside one server and 8.6 ms across 16 when each GPU uses its own NIC (bandwidth-only estimate), against about 41 ms if the eight GPUs shared one NIC, so one NIC per GPU is what keeps crossing the wall to about 2.2 times the inside cost instead of about 10.6
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -117,3 +117,4 @@ Moving the two constants out of the copy is the only refactor.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

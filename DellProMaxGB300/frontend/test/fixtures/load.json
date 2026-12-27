@@ -1,0 +1,700 @@
+{
+ "title": "Where the 240-second load comes from",
+ "modelGb": 480,
+ "poolGb": 496,
+ "osReserveGb": 16,
+ "drives": 4,
+ "driveGbps": 12.0,
+ "linkGbps": 15.75,
+ "mmapGbps": 2.0,
+ "parallelEfficiency": 0.95,
+ "stagingSeconds": 0.24,
+ "traceMapSeconds": 240,
+ "defaultId": "mmap-faults.one-drive.drop",
+ "loaders": [
+  {
+   "id": "mmap-faults",
+   "label": "Memory-mapped file, faulted in page by page"
+  },
+  {
+   "id": "parallel-buffered",
+   "label": "Parallel reads through the page cache"
+  },
+  {
+   "id": "parallel-direct",
+   "label": "Parallel direct reads, no page cache"
+  }
+ ],
+ "layouts": [
+  {
+   "id": "one-drive",
+   "label": "Model on one drive"
+  },
+  {
+   "id": "four-striped",
+   "label": "Model striped over four drives"
+  }
+ ],
+ "cases": [
+  {
+   "id": "mmap-faults.one-drive.drop",
+   "loader": "mmap-faults",
+   "layout": "one-drive",
+   "dropAfterCopy": true,
+   "loaderLabel": "Memory-mapped file, faulted in page by page",
+   "layoutLabel": "Model on one drive",
+   "rateGbps": 2.0,
+   "drivesGbps": 12.0,
+   "loadSeconds": 240.2,
+   "loadBoundBy": "loader",
+   "loadBoundLabel": "the loader",
+   "lpddrPeakGb": 276,
+   "lpddrMarginGb": 220,
+   "fits": true,
+   "stages": [
+    {
+     "phase": "power",
+     "label": "Power on",
+     "seconds": 3,
+     "endsAtSeconds": 3
+    },
+    {
+     "phase": "post",
+     "label": "Firmware and memory training",
+     "seconds": 72,
+     "endsAtSeconds": 75
+    },
+    {
+     "phase": "boot",
+     "label": "Boot",
+     "seconds": 90,
+     "endsAtSeconds": 165
+    },
+    {
+     "phase": "map",
+     "label": "Model load",
+     "seconds": 240,
+     "endsAtSeconds": 405
+    },
+    {
+     "phase": "prefill",
+     "label": "Prefill",
+     "seconds": 2,
+     "endsAtSeconds": 407
+    }
+   ],
+   "firstTokenSeconds": 407,
+   "longestStage": "map",
+   "longestLabel": "Model load",
+   "longestSeconds": 240,
+   "shorterThanBoot": false,
+   "shorterThanPost": false
+  },
+  {
+   "id": "mmap-faults.one-drive.keep",
+   "loader": "mmap-faults",
+   "layout": "one-drive",
+   "dropAfterCopy": false,
+   "loaderLabel": "Memory-mapped file, faulted in page by page",
+   "layoutLabel": "Model on one drive",
+   "rateGbps": 2.0,
+   "drivesGbps": 12.0,
+   "loadSeconds": 240.2,
+   "loadBoundBy": "loader",
+   "loadBoundLabel": "the loader",
+   "lpddrPeakGb": 496,
+   "lpddrMarginGb": 0,
+   "fits": true,
+   "stages": [
+    {
+     "phase": "power",
+     "label": "Power on",
+     "seconds": 3,
+     "endsAtSeconds": 3
+    },
+    {
+     "phase": "post",
+     "label": "Firmware and memory training",
+     "seconds": 72,
+     "endsAtSeconds": 75
+    },
+    {
+     "phase": "boot",
+     "label": "Boot",
+     "seconds": 90,
+     "endsAtSeconds": 165
+    },
+    {
+     "phase": "map",
+     "label": "Model load",
+     "seconds": 240,
+     "endsAtSeconds": 405
+    },
+    {
+     "phase": "prefill",
+     "label": "Prefill",
+     "seconds": 2,
+     "endsAtSeconds": 407
+    }
+   ],
+   "firstTokenSeconds": 407,
+   "longestStage": "map",
+   "longestLabel": "Model load",
+   "longestSeconds": 240,
+   "shorterThanBoot": false,
+   "shorterThanPost": false
+  },
+  {
+   "id": "mmap-faults.four-striped.drop",
+   "loader": "mmap-faults",
+   "layout": "four-striped",
+   "dropAfterCopy": true,
+   "loaderLabel": "Memory-mapped file, faulted in page by page",
+   "layoutLabel": "Model striped over four drives",
+   "rateGbps": 2.0,
+   "drivesGbps": 48.0,
+   "loadSeconds": 240.2,
+   "loadBoundBy": "loader",
+   "loadBoundLabel": "the loader",
+   "lpddrPeakGb": 276,
+   "lpddrMarginGb": 220,
+   "fits": true,
+   "stages": [
+    {
+     "phase": "power",
+     "label": "Power on",
+     "seconds": 3,
+     "endsAtSeconds": 3
+    },
+    {
+     "phase": "post",
+     "label": "Firmware and memory training",
+     "seconds": 72,
+     "endsAtSeconds": 75
+    },
+    {
+     "phase": "boot",
+     "label": "Boot",
+     "seconds": 90,
+     "endsAtSeconds": 165
+    },
+    {
+     "phase": "map",
+     "label": "Model load",
+     "seconds": 240,
+     "endsAtSeconds": 405
+    },
+    {
+     "phase": "prefill",
+     "label": "Prefill",
+     "seconds": 2,
+     "endsAtSeconds": 407
+    }
+   ],
+   "firstTokenSeconds": 407,
+   "longestStage": "map",
+   "longestLabel": "Model load",
+   "longestSeconds": 240,
+   "shorterThanBoot": false,
+   "shorterThanPost": false
+  },
+  {
+   "id": "mmap-faults.four-striped.keep",
+   "loader": "mmap-faults",
+   "layout": "four-striped",
+   "dropAfterCopy": false,
+   "loaderLabel": "Memory-mapped file, faulted in page by page",
+   "layoutLabel": "Model striped over four drives",
+   "rateGbps": 2.0,
+   "drivesGbps": 48.0,
+   "loadSeconds": 240.2,
+   "loadBoundBy": "loader",
+   "loadBoundLabel": "the loader",
+   "lpddrPeakGb": 496,
+   "lpddrMarginGb": 0,
+   "fits": true,
+   "stages": [
+    {
+     "phase": "power",
+     "label": "Power on",
+     "seconds": 3,
+     "endsAtSeconds": 3
+    },
+    {
+     "phase": "post",
+     "label": "Firmware and memory training",
+     "seconds": 72,
+     "endsAtSeconds": 75
+    },
+    {
+     "phase": "boot",
+     "label": "Boot",
+     "seconds": 90,
+     "endsAtSeconds": 165
+    },
+    {
+     "phase": "map",
+     "label": "Model load",
+     "seconds": 240,
+     "endsAtSeconds": 405
+    },
+    {
+     "phase": "prefill",
+     "label": "Prefill",
+     "seconds": 2,
+     "endsAtSeconds": 407
+    }
+   ],
+   "firstTokenSeconds": 407,
+   "longestStage": "map",
+   "longestLabel": "Model load",
+   "longestSeconds": 240,
+   "shorterThanBoot": false,
+   "shorterThanPost": false
+  },
+  {
+   "id": "parallel-buffered.one-drive.drop",
+   "loader": "parallel-buffered",
+   "layout": "one-drive",
+   "dropAfterCopy": true,
+   "loaderLabel": "Parallel reads through the page cache",
+   "layoutLabel": "Model on one drive",
+   "rateGbps": 11.4,
+   "drivesGbps": 12.0,
+   "loadSeconds": 42.3,
+   "loadBoundBy": "one-drive",
+   "loadBoundLabel": "one drive's read rate",
+   "lpddrPeakGb": 276,
+   "lpddrMarginGb": 220,
+   "fits": true,
+   "stages": [
+    {
+     "phase": "power",
+     "label": "Power on",
+     "seconds": 3,
+     "endsAtSeconds": 3
+    },
+    {
+     "phase": "post",
+     "label": "Firmware and memory training",
+     "seconds": 72,
+     "endsAtSeconds": 75
+    },
+    {
+     "phase": "boot",
+     "label": "Boot",
+     "seconds": 90,
+     "endsAtSeconds": 165
+    },
+    {
+     "phase": "map",
+     "label": "Model load",
+     "seconds": 42,
+     "endsAtSeconds": 207
+    },
+    {
+     "phase": "prefill",
+     "label": "Prefill",
+     "seconds": 2,
+     "endsAtSeconds": 209
+    }
+   ],
+   "firstTokenSeconds": 209,
+   "longestStage": "boot",
+   "longestLabel": "Boot",
+   "longestSeconds": 90,
+   "shorterThanBoot": true,
+   "shorterThanPost": true
+  },
+  {
+   "id": "parallel-buffered.one-drive.keep",
+   "loader": "parallel-buffered",
+   "layout": "one-drive",
+   "dropAfterCopy": false,
+   "loaderLabel": "Parallel reads through the page cache",
+   "layoutLabel": "Model on one drive",
+   "rateGbps": 11.4,
+   "drivesGbps": 12.0,
+   "loadSeconds": 42.3,
+   "loadBoundBy": "one-drive",
+   "loadBoundLabel": "one drive's read rate",
+   "lpddrPeakGb": 756,
+   "lpddrMarginGb": -260,
+   "fits": false,
+   "stages": [
+    {
+     "phase": "power",
+     "label": "Power on",
+     "seconds": 3,
+     "endsAtSeconds": 3
+    },
+    {
+     "phase": "post",
+     "label": "Firmware and memory training",
+     "seconds": 72,
+     "endsAtSeconds": 75
+    },
+    {
+     "phase": "boot",
+     "label": "Boot",
+     "seconds": 90,
+     "endsAtSeconds": 165
+    },
+    {
+     "phase": "map",
+     "label": "Model load",
+     "seconds": 42,
+     "endsAtSeconds": 207
+    },
+    {
+     "phase": "prefill",
+     "label": "Prefill",
+     "seconds": 2,
+     "endsAtSeconds": 209
+    }
+   ],
+   "firstTokenSeconds": 209,
+   "longestStage": "boot",
+   "longestLabel": "Boot",
+   "longestSeconds": 90,
+   "shorterThanBoot": true,
+   "shorterThanPost": true
+  },
+  {
+   "id": "parallel-buffered.four-striped.drop",
+   "loader": "parallel-buffered",
+   "layout": "four-striped",
+   "dropAfterCopy": true,
+   "loaderLabel": "Parallel reads through the page cache",
+   "layoutLabel": "Model striped over four drives",
+   "rateGbps": 45.6,
+   "drivesGbps": 48.0,
+   "loadSeconds": 10.8,
+   "loadBoundBy": "four-drives",
+   "loadBoundLabel": "four drives' read rate",
+   "lpddrPeakGb": 276,
+   "lpddrMarginGb": 220,
+   "fits": true,
+   "stages": [
+    {
+     "phase": "power",
+     "label": "Power on",
+     "seconds": 3,
+     "endsAtSeconds": 3
+    },
+    {
+     "phase": "post",
+     "label": "Firmware and memory training",
+     "seconds": 72,
+     "endsAtSeconds": 75
+    },
+    {
+     "phase": "boot",
+     "label": "Boot",
+     "seconds": 90,
+     "endsAtSeconds": 165
+    },
+    {
+     "phase": "map",
+     "label": "Model load",
+     "seconds": 11,
+     "endsAtSeconds": 176
+    },
+    {
+     "phase": "prefill",
+     "label": "Prefill",
+     "seconds": 2,
+     "endsAtSeconds": 178
+    }
+   ],
+   "firstTokenSeconds": 178,
+   "longestStage": "boot",
+   "longestLabel": "Boot",
+   "longestSeconds": 90,
+   "shorterThanBoot": true,
+   "shorterThanPost": true
+  },
+  {
+   "id": "parallel-buffered.four-striped.keep",
+   "loader": "parallel-buffered",
+   "layout": "four-striped",
+   "dropAfterCopy": false,
+   "loaderLabel": "Parallel reads through the page cache",
+   "layoutLabel": "Model striped over four drives",
+   "rateGbps": 45.6,
+   "drivesGbps": 48.0,
+   "loadSeconds": 10.8,
+   "loadBoundBy": "four-drives",
+   "loadBoundLabel": "four drives' read rate",
+   "lpddrPeakGb": 756,
+   "lpddrMarginGb": -260,
+   "fits": false,
+   "stages": [
+    {
+     "phase": "power",
+     "label": "Power on",
+     "seconds": 3,
+     "endsAtSeconds": 3
+    },
+    {
+     "phase": "post",
+     "label": "Firmware and memory training",
+     "seconds": 72,
+     "endsAtSeconds": 75
+    },
+    {
+     "phase": "boot",
+     "label": "Boot",
+     "seconds": 90,
+     "endsAtSeconds": 165
+    },
+    {
+     "phase": "map",
+     "label": "Model load",
+     "seconds": 11,
+     "endsAtSeconds": 176
+    },
+    {
+     "phase": "prefill",
+     "label": "Prefill",
+     "seconds": 2,
+     "endsAtSeconds": 178
+    }
+   ],
+   "firstTokenSeconds": 178,
+   "longestStage": "boot",
+   "longestLabel": "Boot",
+   "longestSeconds": 90,
+   "shorterThanBoot": true,
+   "shorterThanPost": true
+  },
+  {
+   "id": "parallel-direct.one-drive.drop",
+   "loader": "parallel-direct",
+   "layout": "one-drive",
+   "dropAfterCopy": true,
+   "loaderLabel": "Parallel direct reads, no page cache",
+   "layoutLabel": "Model on one drive",
+   "rateGbps": 11.4,
+   "drivesGbps": 12.0,
+   "loadSeconds": 42.3,
+   "loadBoundBy": "one-drive",
+   "loadBoundLabel": "one drive's read rate",
+   "lpddrPeakGb": 276,
+   "lpddrMarginGb": 220,
+   "fits": true,
+   "stages": [
+    {
+     "phase": "power",
+     "label": "Power on",
+     "seconds": 3,
+     "endsAtSeconds": 3
+    },
+    {
+     "phase": "post",
+     "label": "Firmware and memory training",
+     "seconds": 72,
+     "endsAtSeconds": 75
+    },
+    {
+     "phase": "boot",
+     "label": "Boot",
+     "seconds": 90,
+     "endsAtSeconds": 165
+    },
+    {
+     "phase": "map",
+     "label": "Model load",
+     "seconds": 42,
+     "endsAtSeconds": 207
+    },
+    {
+     "phase": "prefill",
+     "label": "Prefill",
+     "seconds": 2,
+     "endsAtSeconds": 209
+    }
+   ],
+   "firstTokenSeconds": 209,
+   "longestStage": "boot",
+   "longestLabel": "Boot",
+   "longestSeconds": 90,
+   "shorterThanBoot": true,
+   "shorterThanPost": true
+  },
+  {
+   "id": "parallel-direct.one-drive.keep",
+   "loader": "parallel-direct",
+   "layout": "one-drive",
+   "dropAfterCopy": false,
+   "loaderLabel": "Parallel direct reads, no page cache",
+   "layoutLabel": "Model on one drive",
+   "rateGbps": 11.4,
+   "drivesGbps": 12.0,
+   "loadSeconds": 42.3,
+   "loadBoundBy": "one-drive",
+   "loadBoundLabel": "one drive's read rate",
+   "lpddrPeakGb": 276,
+   "lpddrMarginGb": 220,
+   "fits": true,
+   "stages": [
+    {
+     "phase": "power",
+     "label": "Power on",
+     "seconds": 3,
+     "endsAtSeconds": 3
+    },
+    {
+     "phase": "post",
+     "label": "Firmware and memory training",
+     "seconds": 72,
+     "endsAtSeconds": 75
+    },
+    {
+     "phase": "boot",
+     "label": "Boot",
+     "seconds": 90,
+     "endsAtSeconds": 165
+    },
+    {
+     "phase": "map",
+     "label": "Model load",
+     "seconds": 42,
+     "endsAtSeconds": 207
+    },
+    {
+     "phase": "prefill",
+     "label": "Prefill",
+     "seconds": 2,
+     "endsAtSeconds": 209
+    }
+   ],
+   "firstTokenSeconds": 209,
+   "longestStage": "boot",
+   "longestLabel": "Boot",
+   "longestSeconds": 90,
+   "shorterThanBoot": true,
+   "shorterThanPost": true
+  },
+  {
+   "id": "parallel-direct.four-striped.drop",
+   "loader": "parallel-direct",
+   "layout": "four-striped",
+   "dropAfterCopy": true,
+   "loaderLabel": "Parallel direct reads, no page cache",
+   "layoutLabel": "Model striped over four drives",
+   "rateGbps": 45.6,
+   "drivesGbps": 48.0,
+   "loadSeconds": 10.8,
+   "loadBoundBy": "four-drives",
+   "loadBoundLabel": "four drives' read rate",
+   "lpddrPeakGb": 276,
+   "lpddrMarginGb": 220,
+   "fits": true,
+   "stages": [
+    {
+     "phase": "power",
+     "label": "Power on",
+     "seconds": 3,
+     "endsAtSeconds": 3
+    },
+    {
+     "phase": "post",
+     "label": "Firmware and memory training",
+     "seconds": 72,
+     "endsAtSeconds": 75
+    },
+    {
+     "phase": "boot",
+     "label": "Boot",
+     "seconds": 90,
+     "endsAtSeconds": 165
+    },
+    {
+     "phase": "map",
+     "label": "Model load",
+     "seconds": 11,
+     "endsAtSeconds": 176
+    },
+    {
+     "phase": "prefill",
+     "label": "Prefill",
+     "seconds": 2,
+     "endsAtSeconds": 178
+    }
+   ],
+   "firstTokenSeconds": 178,
+   "longestStage": "boot",
+   "longestLabel": "Boot",
+   "longestSeconds": 90,
+   "shorterThanBoot": true,
+   "shorterThanPost": true
+  },
+  {
+   "id": "parallel-direct.four-striped.keep",
+   "loader": "parallel-direct",
+   "layout": "four-striped",
+   "dropAfterCopy": false,
+   "loaderLabel": "Parallel direct reads, no page cache",
+   "layoutLabel": "Model striped over four drives",
+   "rateGbps": 45.6,
+   "drivesGbps": 48.0,
+   "loadSeconds": 10.8,
+   "loadBoundBy": "four-drives",
+   "loadBoundLabel": "four drives' read rate",
+   "lpddrPeakGb": 276,
+   "lpddrMarginGb": 220,
+   "fits": true,
+   "stages": [
+    {
+     "phase": "power",
+     "label": "Power on",
+     "seconds": 3,
+     "endsAtSeconds": 3
+    },
+    {
+     "phase": "post",
+     "label": "Firmware and memory training",
+     "seconds": 72,
+     "endsAtSeconds": 75
+    },
+    {
+     "phase": "boot",
+     "label": "Boot",
+     "seconds": 90,
+     "endsAtSeconds": 165
+    },
+    {
+     "phase": "map",
+     "label": "Model load",
+     "seconds": 11,
+     "endsAtSeconds": 176
+    },
+    {
+     "phase": "prefill",
+     "label": "Prefill",
+     "seconds": 2,
+     "endsAtSeconds": 178
+    }
+   ],
+   "firstTokenSeconds": 178,
+   "longestStage": "boot",
+   "longestLabel": "Boot",
+   "longestSeconds": 90,
+   "shorterThanBoot": true,
+   "shorterThanPost": true
+  }
+ ],
+ "summary": "The trace loads 480 GB in 240 s, which is 2 GB/s. That is the pace of a loader that maps the file and lets the weights fault in a page at a time, not the pace of the drives. On this page's estimate one drive streams about 12 GB/s, so a loader that reads in parallel takes about 42 s from one drive and about 11 s from four striped drives. With either, the 90 s boot is the longest wait before the first token, not the load.",
+ "memoryNote": "The 496 GB of LPDDR5X has to hold the 260 GB of weights placed there, the page cache the loader still holds, and about 16 GB for the system. A buffered loader that keeps the whole file cached while it places the weights would need 756 GB and does not fit; it has to drop pages once they are copied. A direct reader never fills the cache. This is a capacity check, not a prediction of what Linux evicts.",
+ "estimates": [
+  "One drive's sequential read, 12 GB/s. Dell names no drive model.",
+  "The page-fault loader's pace, 2 GB/s, chosen so the default is the trace's 240 s.",
+  "Parallel readers reach 95% of what the drives stream.",
+  "The system keeps 16 GB of the LPDDR5X for itself.",
+  "The stripe over four drives is a what-if: Dell's listed configuration mirrors two drives and leaves two on their own.",
+  "Stage times and the model's size are the trace's, and illustrative."
+ ],
+ "sourceLabel": "Dell's product page lists four 4 TB M.2 2280 PCIe Gen5 x4 drives, RAID 1 on the first two and no RAID on the others (read 2026-12-19).",
+ "sourceUrl": "https://www.dell.com/en-us/shop/desktop-computers/spd/dellpromaxwithgb300fct6263"
+}

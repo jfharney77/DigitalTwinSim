@@ -50,7 +50,8 @@ def test_equations_are_the_explain_entries_verbatim():
 
 def test_the_labs_use_every_half_of_the_app():
     cited = {c.explain_id for lab in LABS for c in lab.criteria}
-    assert cited == {e.id for e in EXPLAINS}
+    # The health line is read on the console and no lab grades it.
+    assert cited == {e.id for e in EXPLAINS} - {"health-score"}
 
 
 def _metrics(scenario: Scenario) -> dict[str, float]:

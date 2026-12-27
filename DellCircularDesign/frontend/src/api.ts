@@ -3,7 +3,10 @@ import type { TourResponse } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  LeverRequest,
+  Levers,
   LifecycleMap,
+  MaterialLedger,
   MaterialResponse,
   UseCase,
 } from "./types";
@@ -41,8 +44,26 @@ export async function fetchUseCases(): Promise<UseCase[]> {
   return r.json();
 }
 
+export async function fetchMaterials(): Promise<MaterialLedger> {
+  const r = await apiFetch(url("/materials"));
+  if (!r.ok) throw new Error(`materials ${r.status}`);
+  return r.json();
+}
+
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The lever ranking. A POST, so the hosted build answers any slider position
+// with the same code under Pyodide; the default body is prebaked (static.json).
+export async function fetchLevers(req: LeverRequest): Promise<Levers> {
+  const r = await apiFetch(`${BASE}/levers`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!r.ok) throw new Error(`levers ${r.status}`);
   return r.json();
 }

@@ -61,7 +61,7 @@ export interface NodeAnatomy {
 
 export type PackPhase = "fleet" | "pack" | "packed" | "fault" | "outcome";
 
-export type OpenedBy = "first" | "cores" | "memory" | "accelerators" | "power";
+export type OpenedBy = "first" | "cores" | "memory" | "accelerators" | "power" | "spare";
 
 export interface Processor {
   id: string;
@@ -116,6 +116,9 @@ export interface Scenario {
   overcommitPercent: number;
   baseWatts: number;
   acceleratorSlots: number;
+  // Absent when they are the defaults.
+  sparePolicy?: "none" | "n+1";
+  hostReserveGb?: number;
 }
 
 export interface ServerState {
@@ -168,6 +171,7 @@ export interface PackState {
   openedByMemory: number;
   openedByAccelerators: number;
   openedByPower: number;
+  openedAsSpare?: number;
   // Servers over a limit. Exists to be zero.
   serversOverLimit: number;
   serversDark: number;
@@ -185,6 +189,7 @@ export interface ScenarioInfo {
   processorName: string;
   powerId: string;
   powerName: string;
+  sparePolicy?: "n+1";
 }
 
 export interface Outcome {
@@ -199,6 +204,18 @@ export interface Outcome {
   strandedMemoryGb: number;
   workloadsUnplaceable: number;
   workloadsOffline: number;
+  homelessOnWorstLoss: number;
+  serversForNPlusOne: number;
+  // The fleet's totals over one server's limits, rounded up, and the
+  // resource that sets it. A lower bound; first fit can need more.
+  volumeBound: number;
+  volumeBoundBy: OpenedBy | null;
+}
+
+export interface ServerLoss {
+  server: number;
+  moved: { name: string; toServer: number }[];
+  homeless: Workload[];
 }
 
 export interface PackResponse {
@@ -210,6 +227,8 @@ export interface PackResponse {
   scenario: Scenario | null;
   outcome: Outcome | null;
   comparison: Outcome[];
+  losses: ServerLoss[];
+  lossNote: string;
 }
 
 export interface CatalogOption {
@@ -243,4 +262,27 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
   scenarioId: string | null;
+}
+
+// GET /api/bounds (DCI-274): for every scenario, a number of servers no
+// packing can go below, and how far first fit sits above it. The spare a
+// scenario may keep is in neither count.
+export interface BoundRow {
+  scenarioId: string;
+  packedServers: number;
+  boundServers: number;
+  boundKind: "volume" | "big-item" | "none";
+  boundResource: OpenedBy | null;
+  volumeServers: number;
+  volumeResource: OpenedBy | null;
+  bigItemServers: number;
+  bigItemResource: OpenedBy | null;
+  serversAboveBound: number;
+  provedFewest: boolean;
+  sentence: string;
+}
+
+export interface BoundsResponse {
+  rows: BoundRow[];
+  note: string;
 }

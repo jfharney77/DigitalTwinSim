@@ -47,6 +47,9 @@ class Constant(CamelModel):
 Product = Literal["telecomblocks", "circulardesign"]
 DeployMode = Literal["diy", "blocks"]
 Grid = Literal["clean", "average", "coal"]
+# Which hand-off branch the trace draws (TI-048). "likely" follows the
+# rule: a second life when the refurbishment odds are at least 50%.
+SecondLifeOutcome = Literal["likely", "yes", "no"]
 
 
 class LifecycleConfig(CamelModel):
@@ -66,6 +69,8 @@ class LifecycleConfig(CamelModel):
     grid: Grid = "average"
     first_owner_years: int = Field(4, ge=3, le=5)
     annual_kwh: int = Field(60, ge=20, le=200)
+    # Changes only the drawn path; the expected figures weigh both.
+    second_life_outcome: SecondLifeOutcome = "likely"
 
 
 EventAction = Literal[
@@ -168,6 +173,26 @@ class Replacement(CamelModel):
     best_refresh_kg: float
 
 
+class LifeBranch(CamelModel):
+    """One side of the hand-off (TI-048): the whole run with the device
+    refurbished, or with it recycled."""
+    total_carbon_kg: float
+    useful_years: float
+    carbon_per_useful_year: float
+    # Days of the run on which the device was still in use.
+    alive_days: int
+
+
+class SecondLife(CamelModel):
+    """Both hand-off branches and their odds (TI-048, MODEL.md)."""
+    odds: float                        # p, the refurbishment odds
+    path: Literal["yes", "no"]         # the branch the trace draws
+    handoff_reached: bool              # False: the two branches are equal
+    refurbished: LifeBranch
+    recycled: LifeBranch
+    expected_total_carbon_kg: float
+
+
 class Summary(CamelModel):
     integration_hours: float
     mismatch_events: int
@@ -183,6 +208,11 @@ class Summary(CamelModel):
     breakeven_saving: float | None = None
     refresh_curve: list[RefreshPoint] = Field(default_factory=list)
     replacement: Replacement | None = None
+    # TI-048, additive and circular-design only. The headline is the ratio
+    # of expectations; carbon_per_useful_year above is the drawn path's.
+    expected_carbon_per_useful_year: float | None = None
+    expected_useful_years: float | None = None
+    second_life: SecondLife | None = None
 
 
 class SimResponse(CamelModel):

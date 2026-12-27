@@ -113,6 +113,15 @@ body[data-register="novice"] li.lvl-novice { display: list-item; }
 .cite { font-size: 13px; margin-top: 8px; overflow-wrap: anywhere; }
 .cite code { font-size: 12px; }
 
+/* What the track skips (DCI-335): a skipped module's question ahead of the
+   module, and the track page's one line per module it takes for granted. */
+.gate { margin-top: 22px; }
+.gate + .gate { margin-top: 30px; }
+.gate-line, .gate-route { max-width: 78ch; }
+.gate-line { color: var(--dell-muted); }
+.assumes { list-style: none; margin: 14px 0 0; padding: 0; color: var(--dell-muted); font-size: 14px; line-height: 1.6; }
+.assumes .right { color: var(--dell-text); }
+
 /* Play */
 .play { display: flex; flex-direction: column; gap: 22px; margin-top: 8px; }
 .entry-links { list-style: none; margin: 0; padding: 0; line-height: 1.5; }

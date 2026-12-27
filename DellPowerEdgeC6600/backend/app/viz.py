@@ -17,11 +17,12 @@ from twinkit.viz import (
 
 from .engine import simulate
 from .models import PowerOnState
+from .scenarios import SCENARIO_ROWS
 
 CHASSIS = "Chassis power"
 
 
-def build_viz(trace: list[PowerOnState]) -> Viz:
+def build_viz(trace: list[PowerOnState], scenario: bool = False) -> Viz:
     """The chassis ledger. A sled's draw is one entry of the step's
     ``sledWatts`` list, not a field of its own, so each band carries the
     engine's numbers for it, one per step."""
@@ -49,7 +50,17 @@ def build_viz(trace: list[PowerOnState]) -> Viz:
         ChartSpec(fields=["bmcsUp"], labels=["sled management controllers up"]),
         ChartSpec(fields=["neighboursDisturbed"], labels=["neighbouring sleds disturbed"]),
     ]
-    return Viz(ledgers=[ledger], charts=charts, timeline=TimelineSpec())
+    if not scenario:
+        return Viz(ledgers=[ledger], charts=charts, timeline=TimelineSpec())
+    # A scenario's clock is order only, so it draws no timeline of durations.
+    charts.insert(0, ChartSpec(
+        fields=["serversDownForOneRepair"], labels=["servers down for one repair"]
+    ))
+    return Viz(ledgers=[ledger], charts=charts)
 
 
 VIZ = build_viz(simulate())
+SCENARIO_VIZ = {
+    scenario_id: build_viz(simulate(scenario_id), scenario=True)
+    for scenario_id in SCENARIO_ROWS
+}

@@ -468,36 +468,39 @@ def build_tour(anatomy: BoardAnatomy) -> Tour:
         ),
         TourStep(
             id="stopped-and-still-hung",
-            title="Stopped, and still hung",
+            title="Torque off, and still hung",
             script=L(
                 novice=(
-                    "The motors lose their force and the machine is "
-                    "still, 42 thousandths of a second after the freeze "
-                    "in this illustrative example: 30 to be sure, 1 to "
-                    "decide, 1 to signal and 10 for the motors. Nothing "
-                    "has been repaired. The program is still frozen and "
-                    "the screen still shows the old picture. Getting the "
-                    "computer going again is a separate job for another "
-                    "small part, the management controller in the "
-                    "corner, which lets an engineer look in and restart "
-                    "it from somewhere else. The stop did not wait for "
-                    "that either."
+                    "The drive takes the force off the motors, 42 "
+                    "thousandths of a second after the freeze in this "
+                    "illustrative example: 30 to be sure, 1 to decide, 1 "
+                    "to signal and 10 for the drive. The arm has not "
+                    "stopped yet. A brake needs until 242 to bring it to "
+                    "rest, by this twin's estimate. Nothing has been "
+                    "repaired. The program is still frozen and the screen "
+                    "still shows the old picture. Getting the computer "
+                    "going again is a separate job for another small part, "
+                    "the management controller in the corner, which lets "
+                    "an engineer look in and restart it from somewhere "
+                    "else. The stop did not wait for that either."
                 ),
                 standard=(
-                    "The drive removes torque and the machine is in its "
-                    "safe state. The stop ledger closes exactly: 30 + 1 "
-                    "+ 1 + 10 = 42 ms from the hang, illustrative, of "
-                    "which 30 was the window. The AI stack is still hung "
-                    "and the display still shows the old frame. Recovery "
-                    "is management: the board management controller "
-                    "gives a console and a reset from elsewhere. It is "
-                    "drawn beside the safety chain because nothing in "
-                    "the stop requires it."
+                    "The drive removes torque. The stop ledger closes "
+                    "exactly: 30 + 1 + 1 + 10 = 42 ms from the hang, "
+                    "illustrative, of which 30 was the window. Torque off "
+                    "is not standstill: the holding brake brings the axis "
+                    "to rest at 242 ms, an estimate, and a safety distance "
+                    "has to count that. The AI stack is still hung and the "
+                    "display still shows the old frame. Recovery is "
+                    "management: the board management controller gives a "
+                    "console and a reset from elsewhere. It is drawn beside "
+                    "the safety chain because nothing in the stop requires "
+                    "it."
                 ),
                 expert=(
-                    "Safe state at 42 ms = 30 + 1 + 1 + 10 "
-                    "(illustrative). AI stack still hung; BMC recovery "
-                    "is outside the stop."
+                    "Torque off at 42 ms = 30 + 1 + 1 + 10 (illustrative); "
+                    "standstill at 242 ms (estimate). AI stack still hung; "
+                    "BMC recovery is outside the stop."
                 ),
             ),
             camera=whole_map(anatomy),

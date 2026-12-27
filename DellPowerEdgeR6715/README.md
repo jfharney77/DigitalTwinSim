@@ -2,7 +2,7 @@
 
 A twin of Dell's 1U one-socket AMD EPYC 9005 server. Its one idea: **the second DIMM on a memory channel doubles the capacity that channel holds and lowers the speed the memory bus runs at.** The processor has twelve DDR5 channels and the board puts two slots on each. The trace fills the 24 slots in the order Dell's manual gives and shows capacity and the bandwidth ceiling rise together to twelve DIMMs and move against each other after it.
 
-Spec: `duet_claw_improvements/DCI-002-poweredge-r6715-twin.md`.
+Specs: `duet_claw_improvements/DCI-002-poweredge-r6715-twin.md`; the upgrade planner is `twin_improvements_2026-12/TI-101-*.md`.
 
 ## Start it
 
@@ -38,6 +38,56 @@ All of it is in `backend/app/engine.py::evaluate(slots, dimm_gb)`.
 - **Allowed by Dell** = the count is one Dell's table lists and the slots are the first n of Dell's list for it.
 
 What the model does not capture: real throughput (always below the ceiling, and dependent on the workload, the processor model, rank count and BIOS profile); latency; the cost of interleaving across unequal channels beyond the flag; power and price; processor models that cap the speed below 5,200 MT/s (Dell notes the maximum depends on the processor); the NUMA-per-socket settings.
+
+## The upgrade planner (`#upgrade`)
+
+The trace fills an empty board. The planner starts from a part-filled one (any allowed count of one module size) and lists every Dell-allowed build that holds at least a target, with the modules kept, bought, pulled and moved, the bus speed, the bandwidth ceiling and whether the module needs the HPR Silver fans. Mixing sizes stays refused, so a change of size keeps nothing. Order: highest ceiling, then fewest bought.
+
+- `GET /api/upgrades?count=12&dimm=64&target=1024` (`engine.upgrades`); without `target`, every build. A starting build Dell does not allow is a 404. A target above 6,144 GB returns an empty list and a sentence. Numbers only, so it takes no `level`; the page's prose is `GET /api/upgrade-notes?level=`.
+- From 12 x 64 GB: 16 x 64 GB is 1,024 GB at 256.0 GB/s (4 bought, 4 moved); 20 x 64 is 320.0; 24 x 64 is 384.0; 12 x 96 GB is 1,152 GB at 499.2 (12 bought, 12 pulled).
+- **Assumption:** the upgraded server is laid out in Dell's order for a fresh fill. The manual's installation guidelines (opened again 2026-12-12) state no rule for adding to a populated server, so "moved" is this twin's consequence of that assumption, not a Dell procedure.
+- The 16 and 20 DIMM layouts carry the same "twin's reading" label as in the trace. No price or availability. The ceiling is not application throughput.
+- `frontend/static.json` enumerates the 60 starting builds for static hosting; the page filters by the target itself, which `test_a_target_filters_the_full_list_without_reordering` keeps equal to the engine.
+
+## Channel lanes and the sweep time (DCI-366)
+
+The trace page's map draws a lane from the processor to each of the twelve
+channels' slot pairs, and a bar under it for the time one pass over all
+installed memory would take.
+
+- **A lane is one channel's share of the ceiling**: bus MT/s × 8 bytes, so
+  41.6 GB/s at 5,200 MT/s and 32.0 at 4,000, and a thin dashed trace when
+  the channel is empty. Its width follows that figure, the lanes add up to
+  `bandwidthGbps` on every step, and every lane below the fastest speed in
+  the trace turns the same grey. A ring marks a channel holding two DIMMs.
+- **The sweep is capacity over the ceiling**, on a fixed 0 to 5 second axis
+  with the twelve-DIMM build (1.54 s) as a tick. It is a ceiling like the
+  bandwidth it is built from, not a measurement, and the bar says so.
+
+| Step | DIMMs | Lanes (ringed) | Bus MT/s | Lane GB/s | Ceiling GB/s | Capacity GB | Sweep s |
+|---|---|---|---|---|---|---|---|
+| 1 to 7 | 1 to 12 × 64 GB | 1 to 12 (0) | 5,200 | 41.6 | 41.6 to 499.2 | 64 to 768 | 1.54 |
+| 8 odd | 13 | 12 (1) | 4,000 | 32.0 | 384.0 | 832 | 2.17 |
+| 9 | 16 | 8 (8), 4 empty | 4,000 | 32.0 | 256.0 | 1,024 | 4.00 |
+| 10 | 20 | 10 (10), 2 empty | 4,000 | 32.0 | 320.0 | 1,280 | 4.00 |
+| 11 | 24 | 12 (12) | 4,000 | 32.0 | 384.0 | 1,536 | 4.00 |
+| 12 | 12 × 128 GB | 12 (0) | 5,200 | 41.6 | 499.2 | 1,536 | 3.08 |
+
+On a balanced build the channel count cancels, so the sweep is the memory
+on one channel over one lane: 64 ÷ 41.6 at one DIMM per channel however many
+channels are filled, and 128 ÷ 32.0 = 4.00 s at two per channel whatever the
+count. The thirteenth DIMM adds 64 GB (8.3%) and takes 115.2 GB/s (23.1%)
+from twelve lanes, and one lane holds the cause.
+
+`/api/anatomy` now carries `channels` (channel to its two slot region ids,
+from Dell's channel table as the engine holds it) and `processorRegionId`.
+`engine.lane_gbps` and `engine.sweep_seconds` are the arithmetic, pinned in
+`tests/test_lanes.py`; no trace field changed. `frontend/src/channelLanes.ts`
+is the pure drawing helper; `npm test` checks it against
+`frontend/test/fixtures/lanes.json`, which the backend test keeps equal to
+the engine (`WRITE_FIXTURES=1 pytest DellPowerEdgeR6715` rewrites it). The
+lanes are behind `ServerView`'s optional `lanes` prop: the tour, the upgrade
+planner and the anatomy page do not pass it and draw as before.
 
 ## Invariants (pytest)
 

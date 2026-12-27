@@ -1,4 +1,10 @@
-import type { PowerOnPhase, PowerOnState, RackArithmetic } from "../types";
+import type {
+  FeedRack,
+  FeedState,
+  PowerOnPhase,
+  PowerOnState,
+  RackArithmetic,
+} from "../types";
 
 const PHASE_LABEL: Record<PowerOnPhase, string> = {
   off: "off — racked, hosed",
@@ -9,6 +15,9 @@ const PHASE_LABEL: Record<PowerOnPhase, string> = {
   fuse: "NVLink domain fused",
   fabric: "NICs training",
   load: "full load",
+  "feed-lost": "one feed lost",
+  capped: "GPUs capped",
+  "feed-restored": "feed restored",
 };
 
 function fmtWatts(w: number): string {
@@ -24,16 +33,19 @@ function fmtKw(w: number): string {
 export function PowerOnCounters({
   state,
   rack,
+  feedRack,
   stepIndex,
   stepCount,
 }: {
   state: PowerOnState | null;
   rack: RackArithmetic | null;
+  feedRack?: FeedRack | null;
   stepIndex: number;
   stepCount: number;
 }) {
   const share = state?.liquidSharePercent ?? 0;
   const powered = (state?.powerWatts ?? 0) > 0;
+  const feed = state && "psusLive" in state ? (state as FeedState) : null;
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
@@ -45,6 +57,32 @@ export function PowerOnCounters({
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
       </div>
+      {feed && (
+        <>
+          <div className="stat">
+            <span>feeds / supplies live</span>
+            <span>
+              {feed.feedsUp} of 2 / {feed.psusLive} of 6
+            </span>
+          </div>
+          <div className="stat">
+            <span>supplies can deliver</span>
+            <span>{feed.supplyCapacityWatts.toLocaleString("en-US")} W</span>
+          </div>
+          <div className="stat">
+            <span>parts ask of them</span>
+            <span>{feed.supplyOutputWatts.toLocaleString("en-US")} W</span>
+          </div>
+          <div className="stat">
+            <span>shortfall</span>
+            <span>{feed.shortfallWatts.toLocaleString("en-US")} W</span>
+          </div>
+          <div className="stat">
+            <span>each GPU{feed.phase === "capped" ? " (no more than)" : ""}</span>
+            <span>{feed.gpuWattsEach.toLocaleString("en-US")} W</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>server power</span>
         <span>{state ? fmtWatts(state.powerWatts) : "0 W"}</span>
@@ -96,6 +134,23 @@ export function PowerOnCounters({
         <span>elapsed (typical)</span>
         <span>{state ? `t+${state.elapsedSeconds}s` : "t+0s"}</span>
       </div>
+      {feedRack && (
+        <>
+          <h2 style={{ marginTop: 14 }}>Rack on one feed</h2>
+          <div className="stat">
+            <span>{feedRack.servers} servers, both feeds</span>
+            <span>{fmtKw(feedRack.fullWatts)}</span>
+          </div>
+          <div className="stat">
+            <span>{feedRack.servers} servers, GPUs capped</span>
+            <span>{fmtKw(feedRack.cappedWatts)}</span>
+          </div>
+          <div className="stat">
+            <span>of which the supplies deliver</span>
+            <span>{fmtKw(feedRack.cappedOutputWatts)}</span>
+          </div>
+        </>
+      )}
       {rack && (
         <>
           <h2 style={{ marginTop: 14 }}>One rack at full load</h2>

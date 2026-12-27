@@ -1,8 +1,8 @@
 # DCI-137 PowerEdge R770AP twin: twelve memory channels a socket at one DIMM each, so the "Advanced Performance" box buys bandwidth per socket while bandwidth per core stays where the R770 left it
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-08
 
@@ -177,3 +177,4 @@ the usual full-twin load.
 - 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

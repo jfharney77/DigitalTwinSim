@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
+import app.exchange  # noqa: F401  (the join panel's note)
+import app.joins  # noqa: F401  (the join-plan panel's note)
+import app.rewrite  # noqa: F401  (DCI-304: the rewritten trace and its notes)
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 from app.anatomy import ANATOMY

@@ -4,12 +4,15 @@ import type { Viz } from "@twinsim/twin-ui";
 import {
   BASELINE,
   fetchAnatomy,
+  fetchCages,
   fetchCellSite,
   fetchScenarios,
   fetchTour,
 } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
+import { FronthaulPanel } from "./components/FronthaulPanel";
+import { ReachPage } from "./components/ReachPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { SledView } from "./components/SledView";
 import { CellSiteControls } from "./components/CellSiteControls";
@@ -19,7 +22,9 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
+import { SECTOR_TINTS, SPARE_TINT, TRANSPORT_TINT } from "./cageGlyphs";
 import type {
+  CagesResponse,
   CellSiteState,
   ScenarioInfo,
   SiteArithmetic,
@@ -29,10 +34,17 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "cellsite" | "anatomy" | "components" | "usecases" | "tour";
+type Page =
+  | "cellsite"
+  | "reach"
+  | "anatomy"
+  | "components"
+  | "usecases"
+  | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
+  if (h.startsWith("#reach")) return "reach";
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
@@ -42,6 +54,7 @@ function pageFromHash(): Page {
 
 const PAGE_HASH: Record<Page, string> = {
   cellsite: "",
+  reach: "reach",
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
@@ -84,7 +97,7 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 }
 
 export function App() {
-  // Deep-linkable pages: /#anatomy, /#components, /#usecases.
+  // Deep-linkable pages: /#reach, /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
@@ -93,7 +106,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(reach|anatomy|components|usecases|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -114,6 +127,12 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  // DCI-311: each cage's job. Numbers only, so fetched once at any level;
+  // without it the map draws as it did before.
+  const [cages, setCages] = useState<CagesResponse | null>(null);
+  useEffect(() => {
+    fetchCages().then(setCages).catch(() => setCages(null));
+  }, []);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
   // The tour narrates the bring-up, so it always plays the baseline trace.
   const activeScenario = page === "tour" ? BASELINE : scenario;
@@ -271,6 +290,12 @@ export function App() {
             Cell-site bring-up
           </button>
           <button
+            className={page === "reach" ? "active" : ""}
+            onClick={() => setPage("reach")}
+          >
+            Distance to radios
+          </button>
+          <button
             className={page === "anatomy" ? "active" : ""}
             onClick={() => setPage("anatomy")}
           >
@@ -304,6 +329,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "reach" && <ReachPage />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
@@ -391,7 +417,36 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  cells={
+                    cages && state
+                      ? {
+                          cageJobs: cages.cageJobs,
+                          sectors: cages.sectors,
+                          transportLinksUp:
+                            cages.transportLinksUp[scenario]?.[cursor] ?? 0,
+                          state,
+                        }
+                      : undefined
+                  }
                 />
+              )}
+              {cages && (
+                <ul className="cage-legend" aria-label="What the port cages are for">
+                  {Array.from({ length: cages.sectors }, (_, i) => (
+                    <li key={i}>
+                      <span className="cage-swatch" style={{ background: SECTOR_TINTS[i % SECTOR_TINTS.length] }} />
+                      Sector {i + 1} fronthaul
+                    </li>
+                  ))}
+                  <li>
+                    <span className="cage-swatch" style={{ background: TRANSPORT_TINT }} />
+                    Transport and timing
+                  </li>
+                  <li>
+                    <span className="cage-swatch cage-swatch-spare" style={{ borderColor: SPARE_TINT }} />
+                    Spare
+                  </li>
+                </ul>
               )}
               {state && (
                 <div className="poweron-desc">
@@ -408,6 +463,11 @@ export function App() {
                 }}
               />
               <div className="mini an-hint">
+                Each small cell is one SFP28 cage, filled when its link is
+                up; four of the 24 stay empty on every step. Which cage does
+                which job is this twin&apos;s drawing choice, not a Dell port
+                map. The ring beside the timing block closes in two halves,
+                SyncE and then PTP, before any sector goes on air.
                 Highlighted blocks are the parts at work in this step. The
                 faint outline is the one processor package: the cores and,
                 inside it, the vRAN Boost accelerator that older builds
@@ -461,6 +521,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            {arithmetic && <FronthaulPanel arithmetic={arithmetic} />}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

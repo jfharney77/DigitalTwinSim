@@ -159,6 +159,9 @@ class PipelineResponse(CamelModel):
     viz: Viz | None = None
     # Which trace this is: "healthy" (the default) or a failure scenario id.
     scenario: str = "healthy"
+    # Data points one five-minute collection gathers (illustrative): the unit
+    # the map's waiting pile is drawn in (DCI-350). The trace is unchanged.
+    points_per_interval: int = Field(default=0, ge=0)
 
 
 class ScenarioInfo(CamelModel):
@@ -213,3 +216,165 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- capacity forecast (DCI-183): additive, beside the pipeline trace -------
+
+CapacitySeriesId = Literal["capacity-forecast", "growth-step"]
+
+
+class CapacityRequest(CamelModel):
+    series: CapacitySeriesId = "capacity-forecast"
+    lead_days: int = Field(default=45, ge=7, le=180)
+    alpha: float = Field(default=0.05, ge=0.01, le=0.5)
+
+
+class CapacityDay(CamelModel):
+    day: int
+    used_tb: float
+    # Predictive percentiles of the days still to go; None is past the horizon.
+    p10: float | None
+    p50: float | None
+    p90: float | None
+
+
+class CapacityForecast(CamelModel):
+    """The forecast on one day (``capacity.Forecast`` on the wire)."""
+
+    day: int
+    headroom_tb: float
+    mu_hat: float
+    sigma_hat: float
+    window_days: int
+    days_to_full_median: float | None
+    days_to_full_p10: float | None
+    days_to_full_p90: float | None
+    plain_days_to_full: float | None
+    p_full_within_lead: float
+    order_now: bool
+    regime_change_day: int | None
+
+
+class CapacityRule(CamelModel):
+    id: str
+    label: str
+    order_day: int | None  # on the drawn array
+    run_out: float  # share of simulated arrays that filled first
+    median_spare_days: float
+    median_order_day: float | None
+
+
+class CapacityOneDay(CamelModel):
+    headroom_tb: float
+    plain_days: float
+    known: float
+    n365: float
+    n90: float
+    n30: float
+
+
+class CapacityResponse(CamelModel):
+    series: CapacitySeriesId
+    title: str
+    intro: str
+    lead_days: int
+    alpha: float
+    capacity_tb: float
+    mu: float
+    sigma: float
+    mu_after: float | None
+    step_day: int | None
+    history_days: int
+    fill_day: int
+    alarm_day: int | None
+    order_day: int | None
+    days: list[CapacityDay]
+    forecast: CapacityForecast
+    rules: list[CapacityRule]
+    paths: int
+    one_day: list[CapacityOneDay]
+    alpha_note: str
+    cusum_note: str
+    honesty: str
+
+
+class AlarmRequest(CamelModel):
+    """The reader's fleet and rule (TI-049). Every field is an estimate."""
+
+    systems: int = Field(default=500, ge=1, le=10_000)
+    metrics: int = Field(default=10, ge=1, le=200)
+    sigma: float = Field(default=3.0, ge=1.5, le=6.0)
+    persist: int = Field(default=3, ge=1, le=12)
+    rho: float = Field(default=0.0, ge=0.0, le=0.95)
+    cycle: float = Field(default=0.0, ge=0.0, le=6.0)
+    shift: float = Field(default=2.0, ge=0.5, le=6.0)
+    spike: float = Field(default=5.0, ge=1.0, le=10.0)
+
+
+class AlarmPersistRow(CamelModel):
+    persist: int
+    flags_per_day: float
+    alarms_per_day: float
+    shift_delay_minutes: float
+    spike_delay_minutes: float
+    one_sample_spike_caught: float | None  # worked for independent samples only
+
+
+class AlarmSigmaRow(CamelModel):
+    sigma: float
+    flags_per_day: float
+    shift_delay_minutes: float
+
+
+class AlarmRhoRow(CamelModel):
+    rho: float
+    flags_per_day_single: float  # persist = 1
+    flags_per_day: float  # at the chosen persistence
+
+
+class AlarmCycle(CamelModel):
+    flat_flags_per_day: float
+    seasonal_flags_per_day: float
+    fitted_half_width: float  # a flat band whose sigma is fitted on the whole day
+    fitted_flat_flags_per_day: float
+
+
+class AlarmMarks(CamelModel):
+    outside: list[int]
+    flagged: list[int]
+
+
+class AlarmResponse(CamelModel):
+    systems: int
+    metrics: int
+    sigma: float
+    persist: int
+    rho: float
+    cycle: float
+    shift: float
+    spike: float
+    interval_seconds: int
+    samples_per_day: int
+    tail_probability: float
+    flags_per_day: float
+    alarms_per_day: float
+    persist_rows: list[AlarmPersistRow]
+    sigma_rows: list[AlarmSigmaRow]
+    rho_rows: list[AlarmRhoRow]
+    cycle_case: AlarmCycle | None
+    series: list[float]  # one value a sample, in noise sigmas
+    load: list[float]  # the daily swing under it
+    spike_slot: int
+    shift_slot: int
+    flat_marks: AlarmMarks
+    seasonal_marks: AlarmMarks
+    heading: str
+    intro: str
+    count_note: str
+    persist_note: str
+    rho_note: str
+    cycle_note: str
+    delay_note: str
+    honesty: str
+    dell_note: str
+    source: SourceLink

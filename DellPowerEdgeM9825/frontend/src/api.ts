@@ -1,6 +1,10 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  MarginResponse,
+  MarginsPage,
+  PackingPage,
+  PackingResponse,
   PowerOnResponse,
   RackAnatomy,
   UseCase,
@@ -44,5 +48,43 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchMargins(): Promise<MarginsPage> {
+  const r = await apiFetch(url("/margins"));
+  if (!r.ok) throw new Error(`margins ${r.status}`);
+  return r.json();
+}
+
+// The sliders: numbers only, so no reading level.
+export async function fetchMarginsAt(body: {
+  socketWatts: number;
+  flowLpm: number;
+  shelvesOn: number;
+}): Promise<MarginResponse> {
+  const r = await apiFetch(`${BASE}/margins`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`margins ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPacking(): Promise<PackingPage> {
+  const r = await apiFetch(url("/packing"));
+  if (!r.ok) throw new Error(`packing ${r.status}`);
+  return r.json();
+}
+
+// The slider: numbers only, so no reading level.
+export async function fetchPackingAt(busy: number): Promise<PackingResponse> {
+  const r = await apiFetch(`${BASE}/packing`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ busy }),
+  });
+  if (!r.ok) throw new Error(`packing ${r.status}`);
   return r.json();
 }

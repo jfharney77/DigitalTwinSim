@@ -26,9 +26,11 @@
   "url": "https://docs.nvidia.com/dgx/dgx-spark/spark-clustering.html",
   "label": "NVIDIA docs — Spark Stacking (QSFP ports capped at 200 Gb/s, Ethernet only, approved cables, two PCIe Gen5 x4 links, three direct or four through a switch)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Says nothing about link loss, reboot or auto-restart (TI-012's recovery behaviour is therefore an assumption)"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"

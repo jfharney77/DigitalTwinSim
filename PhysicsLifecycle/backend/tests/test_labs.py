@@ -78,16 +78,28 @@ def test_dark_sites_earn_no_subscribers():
 
 
 def test_a_recycled_laptop_stops_earning_work():
-    """Dead years count as zero: a sealed laptop recycled at year 3 of 8
-    delivers three eighths of its annual use."""
+    """Dead years count as zero, weighted by the odds: a sealed laptop (p =
+    0.35) handed back at year 3 of 8 is alive 3/8 of the window in 65% of
+    cases and all of it in 35%."""
     cfg = SEALED.model_copy(update={"first_owner_years": 3, "annual_kwh": 160})
     m = _metrics(Scenario(config=cfg, duration_d=2920))
-    assert m["deliveredKwhPerYear"] == 60.0
+    assert m["deliveredKwhPerYear"] == 95.0
     alive = _metrics(Scenario(
         config=SERVICEABLE.model_copy(update={"annual_kwh": 160}), duration_d=2920))
-    assert alive["deliveredKwhPerYear"] == 160.0
+    assert alive["deliveredKwhPerYear"] == 144.0       # p = 0.8, fo = 4
     # Work scales with use and is zero for the other product.
     assert _metrics(Scenario(config=BLOCKS, duration_d=30))["deliveredKwhPerYear"] == 0
+
+
+def test_the_drawn_outcome_is_not_a_lab_dial():
+    for lab_id, ref in REFERENCE_SOLUTIONS.items():
+        results = [
+            grade_scenario(lab_id, ref.model_copy(update={
+                "config": ref.config.model_copy(
+                    update={"second_life_outcome": outcome})}))
+            for outcome in ("likely", "yes", "no")
+        ]
+        assert results[0] == results[1] == results[2], lab_id
 
 
 def test_patch_then_grow_is_what_the_first_lab_turns_on():
@@ -134,10 +146,10 @@ def test_a_sealed_laptop_gets_worse_the_longer_it_is_kept():
         cfg = ref.config.model_copy(update={"first_owner_years": years})
         cpy.append(_metrics(Scenario(config=cfg, duration_d=2920))["carbonPerUsefulYear"])
     assert cpy[0] < cpy[1] < cpy[2]
-    assert cpy[0] <= 180 < cpy[1]
-    # And the best sealed result is still more than double the serviceable one.
+    assert cpy[0] <= 155 < cpy[1]
+    # And the best sealed result is still over 1.5 times the serviceable one.
     good = _metrics(REFERENCE_SOLUTIONS["crossover-window"])["carbonPerUsefulYear"]
-    assert cpy[0] > 2 * good
+    assert cpy[0] > 1.5 * good
 
 
 def test_score_agrees_with_passed():

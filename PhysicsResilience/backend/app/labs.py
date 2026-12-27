@@ -191,8 +191,10 @@ def _recovered() -> Criterion:
             standard=(
                 "A restore needs an intact copy to start from. The incident "
                 "corrupts every copy in the standard repository, because "
-                "production can reach it; only copies locked behind the "
-                "vault's air gap stay intact. No intact copy means no "
+                "production can reach it; a clean copy already locked "
+                "behind the vault's air gap cannot be touched, though "
+                "later syncs can push it out with corrupt ones unless "
+                "detection suspends them. No intact copy means no "
                 "recovery, whatever the restore pipe can do."
             ),
             novice=(
@@ -202,11 +204,13 @@ def _recovered() -> Criterion:
                 "corrupted, those copies are corrupted too. The Cyber Vault "
                 "is different: it is cut off from the network (an 'air gap') "
                 "except for a short, scheduled moment when it takes in a new "
-                "copy, and the copies inside are locked. Without an intact "
+                "copy, and the copies inside are locked. It does not check "
+                "what it takes in, so damaged copies can arrive later and, "
+                "given long enough, push the good ones out. Without an intact "
                 "copy somewhere, there is nothing to restore from and this "
                 "line fails."
             ),
-            expert="Needs ≥1 intact copy; repo copies fall with production, vault copies do not.",
+            expert="Needs ≥1 intact copy; repo falls with production; vault copies are immutable but age out behind corrupt ones.",
         ),
     )
 
@@ -564,8 +568,8 @@ BACK_WITHIN_A_DAY = Lab(
         L(standard="With the vault on, recovery works but takes 62 h. Open Explain mode on the RTO gauge: only one term in that equation is yours to change.",
           novice="Turn the Cyber Vault on and the restore works — but it takes 62 hours. Switch on Explain mode and look at the RTO gauge. The sum has three parts: decision time, the amount of data, and the speed of the restore connection. The lab fixes the first two. Raise the third (Restore pipe) until the total is 24 hours or less.",
           expert="Vault → recoverable at 62 h. RTO ≤ 24 needs ≥ 3.1 GB/s."),
-        L(standard="Now the RPO. The copy you restore from is the newest one inside the vault, so the vault's sync interval sets it — backing up hourly changes nothing if the gap still opens once a day.",
-          novice="Now make the backup fresher. The copy you restore from is the newest one that made it into the vault before the trouble began. The vault only takes in a new copy when its gap opens, so how often that happens (Vault sync) is what matters. Taking backups every hour does not help if the vault still only collects one a day. Shorten both.",
+        L(standard="Now the RPO. The copy you restore from is the newest clean one inside the vault, so the vault's sync interval sets it — backing up hourly changes nothing if the gap still opens once a day.",
+          novice="Now make the backup fresher. The copy you restore from is the newest good one, which made it into the vault before the trouble began. The vault only takes in a new copy when its gap opens, so how often that happens (Vault sync) is what matters. Taking backups every hour does not help if the vault still only collects one a day. Shorten both.",
           expert="RPO follows vault sync cadence, not backup cadence. Shorten both to 6 h."),
         L(standard="Every hour between containment and the restore is an hour added to the RPO. Put the restore at the hour of containment, not ten hours later.",
           novice="One more thing: the lab's script waits 10 hours after containment before it starts the restore, and every one of those hours makes the backup an hour older. In the Incident script panel each event shows its hour in a small box. Change the restore's hour from 290 to 280, the same hour as containment.",

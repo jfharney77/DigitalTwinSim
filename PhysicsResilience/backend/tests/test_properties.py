@@ -139,9 +139,6 @@ SIGNED = ("rpo_realised_h", "next_sync_in_h")
 COUNTERS = (
     "false_alarms_cum", "investigation_hours_cum", "failed_restores",
     "peak_blast_gb",
-    # Vault copies are locked: nothing in the trace can corrupt or drop an
-    # intact one (the oldest leaves only when a newer intact one arrives).
-    "vault_copies_intact",
 )
 # Flags that latch.
 LATCHES = ("detected", "contained", "recovered", "restore_failed")
@@ -176,6 +173,13 @@ def check_every_tick(scenario: Scenario) -> None:
     # The copy shelves and the gate the map draws (DCI-056).
     for s in trace:
         assert_shelves(s, cfg)
+    # Vault copies are locked: with no copy crossing the gap the shelf holds
+    # the same copies, one hour older.
+    for a, b in zip(trace, trace[1:]):
+        if not b.vault_copied:
+            assert [(c.age_h + 1, c.intact) for c in a.vault_shelf] == [
+                (c.age_h, c.intact) for c in b.vault_shelf
+            ], f"t_h={b.t_h}: the vault changed with the gap shut"
 
     detection_on = cfg.detection or cfg.product == "cyberdetect"
     month_alarms = int(C("false_alarms_per_month_per_sensitivity") * cfg.sensitivity)

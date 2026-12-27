@@ -1,0 +1,7 @@
+{
+  "params": {
+    "riser": ["rc5", "rc6"],
+    "nics": ["1", "2"],
+    "placement": ["striped", "aligned", "local"]
+  }
+}

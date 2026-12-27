@@ -1,8 +1,8 @@
 # DCI-179 What one update costs in DellPowerProtectOne: one click updates both halves in one longer window, a window is invisible to a policy only if it fits in the policy's RPO minus its job's run time, and a planner that places the window between job runs
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -137,3 +137,4 @@ short; if Dell gives no update time, the estimates stay.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

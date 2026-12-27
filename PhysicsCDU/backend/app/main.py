@@ -20,6 +20,8 @@ from .constants import (
     ECONOMIZER_CONSTANTS,
     INVENTORY_CONSTANTS,
     MANIFOLD_CONSTANTS,
+    NPSH_CONSTANTS,
+    STRAINER_CONSTANTS,
 )
 from .engine import simulate
 from .labs import LABS, LABS_BY_ID, grade_scenario
@@ -153,6 +155,26 @@ def get_manifold() -> dict[str, object]:
             "threePumpsPowerLaw": round(3 ** C("pump_parallel_exponent"), 3),
         },
     }
+
+
+@app.get("/api/strainer")
+def get_strainer() -> dict[str, object]:
+    """The strainer model's constants (TI-045), each with its source."""
+    return {"constants": _dump(STRAINER_CONSTANTS)}
+
+
+@app.get("/api/npsh")
+def get_npsh() -> dict[str, object]:
+    """Suction pressure and cavitation (DCI-318): the constants (estimates
+    except where a source is named) and the tables ``spec_npsh.md`` derives,
+    computed here from ``npsh.py``."""
+    from . import npsh
+    from . import strainer as st
+    from .constants import value as C
+
+    head = sum(st.drops(C("flow_nominal_lpm"), 1.0, 5))
+    return {"constants": _dump(NPSH_CONSTANTS),
+            **npsh.tables(head, C("loop_volume_l"))}
 
 
 @app.get("/api/economizer/stations")

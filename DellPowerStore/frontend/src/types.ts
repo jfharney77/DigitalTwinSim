@@ -239,3 +239,46 @@ export interface WriteBurstResponse {
   cases: BurstCase[];
   sources: SourceLink[];
 }
+
+// The drive failure tolerance planner (backend/app/resiliency.py).
+export interface ResiliencyChoice {
+  tolerance: number;
+  data: number;
+  parity: number;
+  width: string;
+  spareDrives: number;
+  parityEfficiency: number;
+  usableShare: number;
+  usableDrives: number;
+}
+
+export interface ResiliencyRow {
+  drives: number;
+  single: ResiliencyChoice;
+  double: ResiliencyChoice | null;
+  secondFailureCostDrives: number | null;
+}
+
+export interface ResiliencyRule {
+  tolerance: number;
+  minDrives: number;
+  width: string;
+  basis: string;
+}
+
+export interface ResiliencyResponse {
+  title: string;
+  explain: string[];
+  note: string;
+  excluded: string;
+  disagreement: string;
+  drives: number;
+  tolerance: number;
+  selected: ResiliencyChoice;
+  rows: ResiliencyRow[];
+  minDrivesSingle: number;
+  minDrivesDouble: number;
+  maxDrives: number;
+  rules: ResiliencyRule[];
+  sources: SourceLink[];
+}

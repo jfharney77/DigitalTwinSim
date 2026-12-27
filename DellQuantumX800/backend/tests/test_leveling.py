@@ -23,11 +23,15 @@ from app.leveling import (
     variant_for,
 )
 from app.models import FabricResponse
+from app.scenarios import SCENARIOS, scenario_infos, simulate_scenario
 
 # Registration happens at import time, but the engine builds its states in
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+for _id in SCENARIOS:
+    simulate_scenario(_id)
+scenario_infos()
 
 
 def test_levels_are_one_to_five():

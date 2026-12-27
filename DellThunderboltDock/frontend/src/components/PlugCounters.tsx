@@ -103,6 +103,28 @@ export function PlugCounters({
             {w(state.dockWatts)} dock = {w(state.adapterWatts)} from the adapter
           </div>
         )}
+        {state?.dpLanes !== undefined && (
+          <>
+            <div className="stat">
+              <span>DisplayPort lanes</span>
+              <span className="hero">{state.dpLanes}</span>
+            </div>
+            <div className="stat">
+              <span>screens reserve</span>
+              <span>
+                {state.dpLanes > 0
+                  ? `${(state.streamGbps ?? 0).toFixed(2)} of ${(state.streamBudgetGbps ?? 0).toFixed(2)} Gb/s`
+                  : "—"}
+              </span>
+            </div>
+            <div className="stat">
+              <span>USB and Ethernet</span>
+              <span>{g(state.usbGbps + state.ethernetGbps)} of 10 Gb/s</span>
+            </div>
+          </>
+        )}
+        {state?.dpLanes === undefined && (
+          <>
         <div className="stat">
           <span>link (to dock / to laptop)</span>
           <span>
@@ -136,6 +158,8 @@ export function PlugCounters({
             {g(state.tunnelledGbps)} Gb/s
           </div>
         )}
+          </>
+        )}
         <div className="stat">
           <span>displays lit</span>
           <span>{state ? `${state.displaysLit} / 4` : "0 / 4"}</span>
@@ -152,9 +176,12 @@ export function PlugCounters({
           Cables to host reaches one at the attach and never becomes two.
           The contract is what the handshake agreed and is a ceiling; the
           laptop draws what it needs beneath it. The ladder's voltages and
-          the 5 A limit are the USB standard's, the 240 W and 300 W figures
+          the 5 A limit are the USB standard's,{" "}
+          {state?.dpLanes === undefined
+            ? "the 240 W and 300 W figures"
+            : "the 100 W and 96 W figures"}{" "}
           and the {adapterRatingWatts} W adapter are Dell's, and the watts
-          drawn and stream rates are illustrative.
+          drawn and data rates are illustrative.
         </div>
       </div>
       {contracts.length > 0 && (
@@ -184,10 +211,9 @@ export function PlugCounters({
             </tbody>
           </table>
           <div className="mini" style={{ marginTop: 8 }}>
-            The same demand on every row. A laptop whose contract is smaller
-            than its demand covers the gap from its own battery or by slowing
-            down. The 300 W and 240 W rows are Dell's figures; the lower rows
-            are the USB Power Delivery ladder.
+            {state?.dpLanes === undefined
+              ? "The same demand on every row. A laptop whose contract is smaller than its demand covers the gap from its own battery or by slowing down. The 300 W and 240 W rows are Dell's figures; the lower rows are the USB Power Delivery ladder."
+              : "The same demand on both rows. Both figures are Dell's for the 130 W adapter."}
           </div>
         </div>
       )}

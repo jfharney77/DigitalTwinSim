@@ -1,0 +1,49 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-pro-7-webcam-4k-wb726/apd/319-bbmt",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Sony STARVIS CMOS sensor",
+   "Maximum 3840 x 2160 at 60 fps; 4K UHD, Full HD and HD at 30 or 60 fps",
+   "Field of view 90°; maximum aperture f/2.0",
+   "Smart DOL-HDR, Smart Auto Exposure, Smart AWB, Hyperspeed Autofocus, 4x digital zoom",
+   "USB-C host interface with a USB-A converter; Windows Hello compatible",
+   "Microphone pickup up to 3 m; 2 m cable; 8.48 oz; $199.99",
+   "Not stated: USB version, privacy shutter, sensor size, pixel figures, binning"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.teledynevisionsolutions.com/learn/learning-center/machine-vision/exmor-r--starvis/",
+  "label": null,
+  "publisher": "teledynevisionsolutions.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "STARVIS is a designation within Sony's Exmor R family for sensitivity of at least 2000 mV per 1 µm²",
+   "Exmor R sensors are back-illuminated"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://cdn.iceshop.nl/objects/mmo_148400045_1783011706_5326_3731819.pdf",
+  "label": "Dell Pro 7 Webcam 4K WB726 User's Guide, Rev. A00, April 2026 (reseller's copy)",
+  "publisher": "cdn.iceshop.nl",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "DDPM > Color and Image has an Anti Flicker toggle and a 50Hz / 60Hz choice, for flickering from LED or fluorescent light",
+   "Not stated: the setting's default, mains-frequency detection, any effect on exposure"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ }
+]

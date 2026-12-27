@@ -105,7 +105,9 @@ def test_topology_counts():
     assert len(kinds["spine"]) == 2, "two spines — multiple equal-cost paths"
     assert len(kinds["leaf"]) == 4
     assert len(kinds["endpoint"]) == 4
-    assert len(kinds["manager"]) == 1, "one brain per fabric"
+    assert kinds["manager"] == ["manager", "manager-standby"], (
+        "one acting brain and the one that waits for it (TI-064)"
+    )
     assert len(kinds["optics"]) == 1
     assert len(kinds["cooling"]) == 1
 

@@ -6,6 +6,8 @@ import { UseCasePage } from "./components/UseCasePage";
 import { RackView } from "./components/RackView";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
+import { FeedsPanel } from "./components/FeedsPanel";
+import { HoldPanel } from "./components/HoldPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -498,6 +500,8 @@ export function App() {
                 )}
               </div>
             </div>
+            {scenario !== "nominal" && <HoldPanel />}
+            <FeedsPanel />
           </div>
 
           <aside className="controls">

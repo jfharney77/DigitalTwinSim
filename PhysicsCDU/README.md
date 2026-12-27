@@ -92,6 +92,9 @@ Why reverse return (low-drop plates on thin headers: direct return starves
 the top bank, 36 L/min and 64.1 °C; reverse return moves the starved bank to
 the middle and halves the spread).
 
+One hides its fault (TI-045): Name the fault (`#scenario=which-fault`; a
+clogging strainer, a fouled exchanger or a failed pump, named on request).
+
 ## Companions in this repo
 
 - **`DellIR7000/`** (:8009/:5182) — the same loop's commissioning story
@@ -299,9 +302,89 @@ low-pressure alarm first on a cold restart: shutting down contracts the
 coolant by 1.31 L. Every tank, alarm and sensor figure is an **estimate**
 (Dell publishes none). It is an ungraded bench, not a fourth graded lab.
 
+## The strainer and three gauges (TI-045)
+
+The CDU's 60 kPa internal drop at 340 L/min is split into a strainer (10 kPa
+clean) and the rest (50 kPa), both going as flow squared
+(`backend/app/strainer.py`). `set-strainer` multiplies the strainer's
+resistance 1 to 20 times. Flow control raises pump speed to hold the
+setpoint until the pumps reach 100%, then flow falls. The model is opt-in
+(`scenario.strainer`, or any `set-strainer` event): without it a trace is
+byte-identical to before.
+
+Which gauges move, from the standard build at 17 °C water:
+
+| Fault | Moves | Holds |
+|---|---|---|
+| Clogging strainer | strainer drop, pump head, pump speed (flow only once the pumps are flat out) | exchanger drop, valve, approach |
+| Fouled exchanger | facility valve; approach only once the valve is wide open | all drops, pump speed |
+| One failed pump | pump speed, pumps alive (at 340 L/min two pumps fall about 3% short, so every drop dips) | drops, at a setpoint two pumps can reach |
+
+The TI-045 spec had fouling raise the approach at once. It does not here: a
+throttled valve holds the supply, so the approach stays at supply minus
+facility water until the valve runs out of travel.
+
+Estimates and assumptions: all three pressures, the 2× service threshold,
+and the gauges themselves (Dell publishes no C7000 pressure
+instrumentation). Fouling is thermal only, so the exchanger's drop does not
+move when it fouls; a real coated plate pack would likely raise it. The one
+published figure read is another maker's: Lenovo's RM100 in-rack CDU guide
+raises "filter dirty" at 0.2 bar across its secondary filter by default.
+
+## Suction pressure and cavitation (DCI-318)
+
+The loop had flows and pressure drops and no absolute pressure. With
+`scenario.loopPressure` (off by default; without it every trace is
+byte-identical) the engine works out the pressure at the pump inlet from the
+expansion tank, the site's altitude, the strainer and the coolant's vapour
+pressure, and compares NPSH available with what each running pump needs
+(`backend/app/npsh.py`, pure; derivation, proofs, tables and every place the
+DCI-318 spec's numbers did not hold in `spec_npsh.md`). The **Suction
+pressure** panel shows it; `GET /api/npsh` serves the worked tables.
+
+    NPSHa = (p_atm + p_tank − Δp_suction − p_vapour) / ρg
+
+What the guided scenario `lost-charge-at-altitude` shows at 1,600 m with
+55 °C coolant returning: charged, the pumps have 23.9 m against 2.0 m. The
+tank's charge is worth 18 m, more than every other term together. Lose it
+and the ratio is 2.8, with the top of the rack 25 kPa below the room, where
+vents draw air in. Load the strainer to 4× and it is 1.16. Then lose a pump:
+the two survivors each carry more flow and need 3.5 m, the ratio is 0.92,
+and they hold 303 L/min of the 311 they were asked for. At sea level the
+same three faults leave about 1.15, and the pumps do not cavitate.
+
+Events: `lose-tank-charge`, `restore-tank-charge`, and `load-strainer` /
+`clean-strainer` (the TI-045 strainer by another name).
+
+Read from sources: the definition of the pumps' need as the 3% head-drop
+point and the Hydraulic Institute's margin ratios
+([ANSI/HI 9.6.1-2017](https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.hi.9.6.1.2017.pdf),
+a public copy), water's vapour pressure (NIST), the coolant's density and
+composition (the Dow sheet above), and the shape of one measured NPSH curve
+([Fristam's curve book](https://inspectapedia.com/water/Centrifugal-Curvebook-2014-Fristan.pdf),
+page 40, read off the drawing). That curve is a floor plus a quadratic; the
+"need grows as flow squared" law the spec proposed misses it by a wide
+margin and is kept only as an upper bound, shown beside the twin's figure.
+
+**Estimates**, all of them: the pumps' need (2.0 m at the design point, the
+best-efficiency flow, the floor's share), the tank (150 kPa fill, 25 L of
+gas), the strainer and suction-pipe drops, the 1.3 warning line (HI's own
+ratio for general industrial pumps is 1.1; 1.3 is its figure for
+cooling-tower and small boiler-feed pumps), the vent, and the membrane's
+loss rate. Dell publishes no C7000 suction data. A cavitating pump is
+modelled as holding the flow at which need equals supply; noise, vane
+erosion and gas coming out of solution are not modelled. Local cavitation
+at fittings, air drawn in during a stop, and the years until a leaking
+precharge crosses the line are tables in `spec_npsh.md`, not engine
+behaviour.
+
+`tools/cdu_npsh_tables.py` is a second implementation sharing no code with
+the backend; `--check` compares it with the document, and
+`backend/tests/test_npsh.py` compares it with the backend.
+
 ## Graded labs
 
-Three labs (`#labs`, `#lab=<id>`) follow `docs/LAB_PATTERN.md`: a goal, the
+Four labs (`#labs`, `#lab=<id>`) follow `docs/LAB_PATTERN.md`: a goal, the
 ordinary controls, the pure engine, and a pure grader (`backend/app/labs.py`,
 shared scoring in `twinkit/labs.py`). Work is `workRateKw` — banks online ×
 40 kW × utilization × the IRC cap, averaged over the run; illustrative, zero at
@@ -312,6 +395,7 @@ idle, zero for a tripped bank. Every constraint is measured from the trace.
 | `full-rack-lean-pumps` | 1 | On 40 °C water through an exchanger fouled +340%, flow clears the cap and the cube law prices it: 370 L/min does what 400 does for 5.8 kW instead of 7.3. |
 | `ride-the-flow-loss` | 2 | The facility branch drops to 10% for 400 s: panic trips three banks; a fixed derate tops out near 233; coordinated capping gives 236, and pre-cooling the loop's 815 kJ/K (setpoint 20 °C) gives 238. |
 | `pump-down-warm-day` | 3 | On the same fouled 40 °C loop the spare pump makes it possible, a 285 L/min setpoint makes it affordable, and spreading load over six banks (94%, about 226) beats five flat out (200). |
+| `tank-on-discharge` | 3 | At 1,600 m with the tank filled to 50 kPa and piped to the pump discharge, the pump inlet sits a pump head below the tank and the pumps cavitate on every second (ratio 0.51) with the top of the rack 68 kPa below the room. Moving the tank to the suction makes the same fill a ratio of 6; 25 kPa still clears every line (2.55 with a pump failed) at a tank pressure of 32 kPa. |
 
 Reference solutions and named gaming attempts stay server-side and are pinned
 in `backend/tests/test_labs.py`. On the hosted static site grading runs in the

@@ -38,6 +38,7 @@ from twinkit.tour import (
     whole_map,
 )
 
+from .engine import NIC_GBITS, NVLINK_GBPS_BIDIR
 from .leveling import L
 from .models import ServerAnatomy
 
@@ -234,7 +235,7 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
                     "NVSwitch complex, switch silicon on the HGX baseboard that "
                     "cross-connects all eight GPUs over NVLink, NVIDIA's "
                     "GPU-to-GPU link, so any one can read or write any other's "
-                    "HBM, at 900 GB/s per GPU on H100 and H200 boards. Its "
+                    f"HBM, at {NVLINK_GBPS_BIDIR} GB/s per GPU on H100 and H200 boards. Its "
                     "placement is the traffic hierarchy drawn in space: GPUs on "
                     "its left, the eight scale-out network cards (NICs) at the "
                     "rear on its right. The "
@@ -243,7 +244,7 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
                     "it is a strip of chips on one board."
                 ),
                 expert=(
-                    "NVSwitch strip: all-to-all NVLink, 900 GB/s/GPU (H100/H200). Sits "
+                    f"NVSwitch strip: all-to-all NVLink, {NVLINK_GBPS_BIDIR} GB/s/GPU (H100/H200). Sits "
                     "between the GPU field and the NICs. XE9712 moves the same "
                     "role, a generation newer, into nine switch trays."
                 ),
@@ -383,7 +384,7 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
                 standard=(
                     "This is the idea the machine is built around. The NVSwitch "
                     "chips fuse the eight GPUs into one NVLink domain: every GPU "
-                    "can read and write every other's HBM directly (900 GB/s "
+                    f"can read and write every other's HBM directly ({NVLINK_GBPS_BIDIR} GB/s "
                     "per GPU on H100 and H200 boards), and software sees something close to one large "
                     "accelerator. The GPUs-in-domain counter snaps from zero to "
                     "eight atomically, so a partial domain never exists, and it "
@@ -393,7 +394,7 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
                 ),
                 expert=(
                     "NVSwitch fuse: gpusInDomain 0 to 8 atomically, never "
-                    "partial, never above 8. Board-trace NVLink (900 GB/s/GPU "
+                    f"partial, never above 8. Board-trace NVLink ({NVLINK_GBPS_BIDIR} GB/s/GPU "
                     "on H100/H200), bounded by the chassis."
                 ),
             ),
@@ -432,14 +433,14 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
                 standard=(
                     "Now the box reaches outward. Eight "
                     "ConnectX-class NICs, one dedicated to each GPU, train "
-                    "400 GbE links to the leaf switch, and the NICs-up counter "
+                    f"{NIC_GBITS} GbE links to the leaf switch, and the NICs-up counter "
                     "reaches eight. Each GPU has a private on-ramp: remote GPUs "
                     "do RDMA (remote direct memory access) into its memory "
                     "without the host CPU and without queueing behind seven "
                     "siblings. NVLink inside the box, Ethernet beyond it, and "
-                    "the units change with it: NVLink's 900 GB/s (H100 and "
+                    f"the units change with it: NVLink's {NVLINK_GBPS_BIDIR} GB/s (H100 and "
                     "H200 boards) is bytes, "
-                    "both directions summed, while 400 Gb/s is bits, about "
+                    f"both directions summed, while {NIC_GBITS} Gb/s is bits, about "
                     "50 GB/s each way. Past the wall a GPU has roughly one "
                     "ninth of what it has inside. The trace places this beat "
                     "after the fuse to show that hierarchy, not because one "
@@ -449,8 +450,8 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
                     "SN6000 twin's fabric takes over at the sheet metal."
                 ),
                 expert=(
-                    "Fabric: 8 NICs, 1:1 with GPUs, 400 GbE each, RDMA. "
-                    "100 GB/s bidir out vs 900 in (H100/H200), ~9:1. Order after the fuse "
+                    f"Fabric: 8 NICs, 1:1 with GPUs, {NIC_GBITS} GbE each, RDMA. "
+                    f"100 GB/s bidir out vs {NVLINK_GBPS_BIDIR} in (H100/H200), ~9:1. Order after the fuse "
                     "is illustrative. NVLink in-chassis, Ethernet out. Contrast "
                     "XE9712's 72-GPU domain; SN6000 carries scale-out."
                 ),

@@ -1,8 +1,8 @@
 # DCI-185 When to compact the Iceberg table in DellDataLakehouse: streaming writes leave small files that every query pays to plan and open, the best interval is a square-root rule (about 1.6 h in the worked case), and because new files land in the partition most queries read, pruning does not save you from them
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -140,3 +140,4 @@ in step 1 is short.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

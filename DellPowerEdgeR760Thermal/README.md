@@ -140,6 +140,29 @@ With this curve the break-even loads for 1400 W supplies are 115 W DC for a
 below the wake load. Tests: `backend/tests/test_hot_spare.py`,
 `backend/tests/test_frontend_fixture.py`, `frontend/test/hotSpare.test.ts`.
 
+## The power cap (TI-104)
+
+A cap on wall watts (`Scenario.powerCapW`, or a `set-power-cap` event; absent
+by default, and then every answer is what it was). While the wall is over the
+cap a clamp on **processor and GPU power only** steps down, never below their
+idle draw. Fans, drives and memory are never clamped, so the fans are paid
+first: at one cap, a warm aisle leaves the processors less. If the parts are
+already at idle and the wall is still over, the log says the cap cannot be met
+and by how much.
+
+- **Guided scenario `capped-in-july`** (Max CPU, HPC, cap 1,200 W, inlet
+  22 to 35 °C at t=300): processors 679 W to 595 W, fans 56 W to 150 W, wall
+  about 1,166 W and 1,176 W. Uncapped, the same run ends at 700 W of CPU and
+  1,286 W at the wall.
+- **UI.** A checkbox and slider in the Environment panel, a dashed cap line on
+  the wall-power chart, a bar of what the cap is spent on, and an Explain card.
+- **Labs** count the watts the cap takes as work not delivered.
+- How it works, what Dell says and what is assumed: [`MODEL.md`](MODEL.md).
+
+Read for it: Dell's iDRAC9 User's Guide, version 3.00.00.00, on a third-party
+mirror (https://www.forescout.com/wp-content/uploads/2019/02/iDRAC9-user-guide.pdf), and KB 000202926 (https://www.dell.com/support/kbdoc/en-us/000202926/poweredge-power-settings). Neither says what is throttled, how
+fast, or whether fans are touched.
+
 ## Where recirculation comes from (DCI-078)
 
 The Recirculation control has a second setting, **from a contained aisle**
@@ -206,3 +229,85 @@ margins and the scheduling rule are in
   `frontend/test/fanLoop.test.ts`.
 
 Under the playback controls, **Download CSV** saves the run on screen (one row per tick, units in the headers) and **Copy link to this moment** copies a `#run=` link that reopens this exact run at this tick.
+
+## When the cooling stops (DCI-283)
+
+The guided scenario `cooling-stops` and `POST /api/ridethrough` answer what
+an air-cooled room's operator asks after a power blip: how long until the
+inlets cross a line, and what has to be on the UPS to cover a chiller
+restart. A scenario may carry `environment.room` (volume, envelope, coil and
+loop water, what is on the UPS, when the cooling stops and restarts); without
+a `cooling-stop` event the engine ignores it and simulates exactly as it does
+without one.
+
+**Engine events (opt-in).** A run with a `cooling-stop` event (`index` 0, 1
+or 2: nothing, the cooling units' fans, or fans and pumps on the UPS; absent
+reads `room.on_ups`) and optionally a `cooling-start` ticks the same room
+inside the engine. Every tick then carries `roomAirC`, `metalC`,
+`coilWaterC`, `loopWaterC`, `cooling`, `coolingOnUps` and `rideThroughS`
+(`RoomSimState` and its seven combinations; never on `SimState`). From the
+stop the room's air is the inlet. In aisle mode the cooling units' fans
+stopping also stops the supply (`aisle_point_no_supply`): the row pulls all
+its air through the containment's gaps, at the default 0.03 m² 23.5 % of its
+free-air flow at any fan speed, so its fans go flat out and it throttles for
+608 of the lab run's 1,500 s, where the same outage in fixed mode throttles
+nothing. The engine's room matches the route's coupled run to
+0.05 K of air. The `ride-out-the-restart` lab (difficulty 3) grades it:
+fans only peaks at 32.1 °C whatever the loop (water behind stopped pumps is
+no buffer); fans and pumps with 0.12 m³ peaks at 26.90 °C and passes, 0.11
+m³ reaches 27.14 °C. While a run has a `cooling-stop`, the environment
+settings show what is on the UPS and the loop's water; the ride-through
+panel stays with the guided scenario, because it shows the outcome of every
+choice before a run.
+
+The room is five lumps (`twinkit/roomthermal.py`): air, server and rack
+metal, the water in the coils (coupled only while the cooling units' fans
+run), the water in the rest of the loop (only while the pumps run) and a
+conducting envelope. The row's heat is the engine's own wall watts times
+`row_servers`. The route runs it for nothing, fans, and fans and pumps on
+the UPS, feeds the room's air back to the engine as `set-inlet` events until
+the two agree, and serves the times to 27, 32, 35 and 55 °C, the servers'
+response, a one-at-a-time sensitivity sweep and the smallest loop that
+holds 27 °C through the restart.
+
+Balanced build under HPC, twenty servers (14.3 kW), 72 m³, cooling off for
+ten minutes:
+
+| On the UPS | 27 °C | 35 °C | Peak | 35 °C with no restart |
+|---|---|---|---|---|
+| nothing | 48 s | 6.4 min | 38.5 °C | 6.8 min |
+| cooling-unit fans | 4.6 min | not reached | 32.1 °C | 14.2 min |
+| fans and pumps (0.5 m³ loop) | not reached | not reached | 23.8 °C | 75.8 min |
+
+Invariants (`backend/tests/test_ridethrough.py`,
+`twinkit/tests/test_roomthermal.py`):
+
+- an environment with no room serializes as before, and the engine's trace
+  for a scenario with a room equals the trace without it;
+- the explicit step matches the exact modal solution within 1 % at every
+  line, and an independent integration (`tools/room_ridethrough_tables.py`:
+  rises instead of absolute temperatures, Runge-Kutta, a semi-infinite wall
+  by Duhamel's integral) matches both within 1 %;
+- energy is conserved when nothing leaves the room; the pre-event state is
+  a fixed point while the chiller removes the load;
+- each thing added to the UPS lengthens every time;
+- the room and the engine agree to 0.05 K when the passes stop;
+- (`backend/tests/test_room_events.py`) only a `cooling-stop` puts the room
+  in the trace; the engine's room is the route's room within 0.05 K in every
+  variant; energy balances; with the cooling units' fans stopped the aisle's
+  point solves `twinkit.aisle`'s own residual and the row breathes the
+  room's air; the lab's start fails only on the inlet, 0.12 m³
+  passes and 0.11 m³ fails only on the inlet, the route's `min_loop_m3`.
+
+Sourced, estimated, not modelled:
+
+| | |
+|---|---|
+| Sourced | Nothing new was read for this block. The 27 and 35 °C lines are the twin's existing ASHRAE constants; the 32 °C A1 line is quoted, not re-read. |
+| Estimates | Every room figure (`backend/app/room_constants.py`): volume, surface, film coefficient, metal per server, rack steel, metal-to-air coupling, coil and loop water, both water approaches, chiller capacity and ramp, concrete and plasterboard properties. The panel shows the range one moved estimate gives. |
+| Not modelled | Hot and cold sides of the room (one mixed air node, so fans-off times are an upper bound), a containment door opening, water transport delay, humidity. With the cooling units' fans stopped in aisle mode no air is taken to come back through the stopped units (estimate: dampers shut), the starved end of the range; `POST /api/ridethrough` keeps the aisle's supply flowing. The water sits a fixed 12 K and 17 K under the supply, so a supply under 17 °C puts the loop below 0 °C; a loop of 0 m³ gives the restarted chiller nothing to act on. |
+
+Derivation, the three routes to each number and the deviations from the
+catalog spec (its water rows are a one-lump limit; this model gives 75.8
+minutes where it prints 51, and 0.12 m³ where it prints 0.26):
+`spec_room_ride_through.md`.

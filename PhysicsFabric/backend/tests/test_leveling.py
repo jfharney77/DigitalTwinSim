@@ -6,6 +6,7 @@ narration."""
 from __future__ import annotations
 
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
+import app.lanehealth  # noqa: F401  (DCI-348: verdict and note prose)
 import app.presets  # noqa: F401
 from app.anatomy import MAPS
 from app.leveling import (

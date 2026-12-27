@@ -38,7 +38,7 @@ def test_tour_is_deterministic():
 
 def test_exterior_first_and_closed_at_the_end():
     steps = TOUR.steps
-    assert 6 <= len(steps) <= 9
+    assert 6 <= len(steps) <= 10  # ten since DCI-273 added the time-axis beat
     assert steps[0].layer_reveal == 0
     assert (steps[0].camera.w, steps[0].camera.h) == (ANATOMY.width, ANATOMY.height)
     assert steps[-1].layer_reveal == 0

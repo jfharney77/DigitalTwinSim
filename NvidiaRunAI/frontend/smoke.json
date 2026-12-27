@@ -182,6 +182,49 @@
       }
     },
     {
+      "hash": "#thrash=on",
+      "name": "thrash-nothing-saved",
+      "svg": true,
+      "visible": [
+        ".thrash-strip",
+        ".thrash-curve",
+        ".thrash-inputs select"
+      ],
+      "text": [
+        "An owner that keeps coming back",
+        "0 of 4,160 held"
+      ]
+    },
+    {
+      "hash": "#thrash=on&tk=15&tm=25&tg=2",
+      "name": "thrash-exit-save",
+      "svg": true,
+      "visible": [
+        ".thrash-strip",
+        ".thrash-write",
+        ".thrash-saved"
+      ],
+      "text": [
+        "The grace period covers the write"
+      ]
+    },
+    {
+      "hash": "",
+      "name": "thrash-switch",
+      "svg": true,
+      "visible": [
+        ".thrash-toggle"
+      ],
+      "text": [
+        "An owner that keeps coming back"
+      ],
+      "play": {
+        "click": ".thrash-toggle",
+        "watch": ".thrash",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=non-preemptible-over-quota",
       "name": "scenario-non-preemptible",
       "svg": true,

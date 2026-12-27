@@ -21,6 +21,77 @@
       }
     },
     {
+      "hash": "",
+      "name": "who-acted",
+      "svg": true,
+      "visible": [
+        ".actor-strip svg",
+        ".actor-chip[data-lane='site']",
+        ".actor-chip[data-lane='device']"
+      ],
+      "text": [
+        "Who acted, and for how long",
+        "Person at the site 2 min · The device 3 min · Orchestrator 7 min"
+      ],
+      "play": {
+        "click": ".actor-chip[data-step='4']",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=attestation-fails&phase=replace",
+      "name": "who-acted-replacement",
+      "svg": true,
+      "visible": [
+        ".actor-chip[data-lane='site'][data-step='9']",
+        ".actor-strip"
+      ],
+      "text": [
+        "3.0 days later",
+        "the second visit, to swap the failed unit"
+      ]
+    },
+    {
+      "hash": "#scenario=voucher-missing&phase=registered",
+      "name": "who-acted-voucher",
+      "svg": true,
+      "visible": [
+        ".actor-chip[data-lane='office']"
+      ],
+      "text": [
+        "3 h 47 min later",
+        "Person at head office"
+      ]
+    },
+    {
+      "hash": "",
+      "name": "bad-wan",
+      "svg": true,
+      "visible": [
+        ".wan-table tbody tr[data-link='50']"
+      ],
+      "text": [
+        "How long does provisioning take on a slow or failing link?",
+        "1 h 8 min",
+        "1 h 21 min"
+      ]
+    },
+    {
+      "hash": "",
+      "name": "availability",
+      "svg": true,
+      "visible": [
+        ".av-row[data-case='two-witness']",
+        ".av-table tbody tr[data-lever='link']"
+      ],
+      "text": [
+        "What if a server fails at a site nobody visits?",
+        "2,521 site-h",
+        "6.9 site-h"
+      ]
+    },
+    {
       "hash": "#phase=managed",
       "name": "deeplink-phase",
       "svg": true,
@@ -54,6 +125,29 @@
       }
     },
     {
+      "hash": "#scenario=voucher-missing&phase=waiting",
+      "name": "scenario-voucher-missing",
+      "svg": true,
+      "visible": [
+        ".poweron-desc",
+        ".region-waiting",
+        ".scenario-compare",
+        ".scenario-select"
+      ],
+      "text": [
+        "Three serving, one still asking",
+        "NO OWNER YET",
+        "3 / 4",
+        "central actions",
+        "Rendezvous"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
+    },
+    {
       "hash": "#architecture",
       "name": "architecture",
       "svg": true,
@@ -84,7 +178,8 @@
       "svg": true,
       "visible": [
         ".uc-tabs",
-        ".uc-build table"
+        ".uc-build table",
+        ".uc-availability"
       ],
       "text": [
         "Capabilities used",

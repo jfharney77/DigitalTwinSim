@@ -1,0 +1,215 @@
+{
+ "twin": "DellPowerEdgeXE9712",
+ "product": "Dell PowerEdge XE9712",
+ "anatomy": "xe9712",
+ "date": "2026-12-23",
+ "provider": "cerebras",
+ "model": "qwen-3.8-27b",
+ "tokens": {
+  "input": 5340,
+  "output": 5988
+ },
+ "cost_usd": null,
+ "photo": {
+  "url": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-enterprise-products/enterprise-systems/poweredge/xe9712/mg/server-pexe9712-silver-gallery-3.psd?fmt=pjpg&pscan=auto&scl=1&hei=402&wid=1013&qlt=100,1&resMode=sharp2&size=1013,402&chrss=full",
+  "page": "https://www.dell.com/en-us/shop/ipovw/poweredge-xe9712",
+  "source": "page",
+  "licence_class": "reference",
+  "licence": null,
+  "licence_family": null,
+  "author": null,
+  "commons": null,
+  "sha256": "2d3b43e036b5ce65897edf46f2c230b00cf046e92f72d47882c3d19cf214ef99",
+  "width": 1013,
+  "height": 402,
+  "judgement": {
+   "is_product": true,
+   "view": "front",
+   "shows_internals": false,
+   "quality": "good",
+   "reason": "The image shows the exterior front panel of a wide, multi-processor rack server chassis (silver metal faceplate with multiple fan modules, ventilation grilles, end latches, and a central connector block), which is consistent with the front of a high-core-count Dell PowerEdge XE-series machine such as the XE9712. No model label or badge is visible, so the exact model cannot be definitively confirmed, but the hardware is consistent with it. The chassis cover is on; no internal components are visible."
+  }
+ },
+ "region_ids": [
+  "power-shelf-a",
+  "mgmt",
+  "gpu-t1",
+  "cpu-t1",
+  "nic-t1",
+  "gpu-t2",
+  "cpu-t2",
+  "nic-t2",
+  "nvswitch-a",
+  "nvswitch-b",
+  "gpu-t3",
+  "cpu-t3",
+  "nic-t3",
+  "gpu-t4",
+  "cpu-t4",
+  "nic-t4",
+  "power-shelf-b",
+  "cdu",
+  "manifold"
+ ],
+ "unassessed": [],
+ "unknown_ids": [],
+ "result": {
+  "photo_shows_product": true,
+  "photo_view": "front",
+  "map_relation": "logical_diagram",
+  "regions": [
+   {
+    "id": "power-shelf-a",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The map is a logical rack diagram, but the photo is a close-up of a single compute tray, so the power shelf (a separate rack component) is entirely out of frame and cannot be checked."
+   },
+   {
+    "id": "mgmt",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The rack management switch sits elsewhere in the rack; only one compute tray is shown in the photo, so this area is not in the view."
+   },
+   {
+    "id": "gpu-t1",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The Blackwell GPUs are mounted deep inside a tray under cold plates; only the tray's outer bezel and fan grilles are visible, and the photo does not identify which of the four modelled trays it is."
+   },
+   {
+    "id": "cpu-t1",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The Grace CPUs are internal to the tray behind the enclosure/cold plates and cannot be seen from this external face."
+   },
+   {
+    "id": "nic-t1",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "NIC/DPU cards are internal (rear-side, near the cable-cartridge connectors) and are not visible on this external face of the tray."
+   },
+   {
+    "id": "gpu-t2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal GPUs under cold plates; the single tray shown exposes only its outer panel, so the GPU region cannot be verified."
+   },
+   {
+    "id": "cpu-t2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal Grace CPUs hidden inside the tray enclosure from this viewpoint."
+   },
+   {
+    "id": "nic-t2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal NIC/DPU region not visible from an external face-up view of one tray."
+   },
+   {
+    "id": "nvswitch-a",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "NVLink switch trays are separate physical trays at mid-rack; the photo shows only a compute tray, so the switch trays are out of frame."
+   },
+   {
+    "id": "nvswitch-b",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "As with nvswitch-a, the remaining switch trays are other rack units not present in this single-tray photo."
+   },
+   {
+    "id": "gpu-t3",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal GPUs under cold plates; not visible through the tray's sealed front panel."
+   },
+   {
+    "id": "cpu-t3",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal Grace CPUs hidden from this external viewpoint."
+   },
+   {
+    "id": "nic-t3",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal NIC/DPU area not visible from this face of the tray."
+   },
+   {
+    "id": "gpu-t4",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal GPUs under cold plates; the photo shows only the tray exterior, so placement/size cannot be judged."
+   },
+   {
+    "id": "cpu-t4",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal Grace CPUs hidden inside the tray."
+   },
+   {
+    "id": "nic-t4",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal NIC/DPU region not visible from this external view."
+   },
+   {
+    "id": "power-shelf-b",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The second power shelf group is a separate rack component, out of frame in this single-tray photo."
+   },
+   {
+    "id": "cdu",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The in-rack CDU is a separate chassis in the rack, not visible in a photo of one compute tray."
+   },
+   {
+    "id": "manifold",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The vertical coolant manifolds run along the rack (typically rear/side) and are not visible in this front-on single-tray shot."
+   }
+  ],
+  "unmodelled": [
+   {
+    "name": "Compute tray chassis / front bezel",
+    "photo_location": "entire horizontal silver band",
+    "note": "The 2U tray's steel enclosure that contains all the modelled tray components (GPUs, CPUs, NICs) has no region of its own in the map."
+   },
+   {
+    "name": "Fan modules (square intakes)",
+    "photo_location": "two groups left and right of center",
+    "note": "Roughly a dozen square fan grilles in pairs, the tray's air side; the map only mentions tray fans in prose, with no region."
+   },
+   {
+    "name": "Ventilation grille / air vents",
+    "photo_location": "grids of square holes between fan groups",
+    "note": "Punched-hole airflow grilles on the bezel, not modelled."
+   },
+   {
+    "name": "Central connector / latch",
+    "photo_location": "dead center of the tray face",
+    "note": "A protruding black multi-pin connector or service latch at the tray midline, not represented in the map."
+   },
+   {
+    "name": "UID / service buttons and status markers",
+    "photo_location": "small round buttons and triangle marks near center-left and center-right",
+    "note": "Small push buttons/LED alignment marks for service, not modelled."
+   },
+   {
+    "name": "Rack mounting ears",
+    "photo_location": "far left and right ends",
+    "note": "Silver end flanges with fastener holes for the rack rails, not modelled."
+   },
+   {
+    "name": "Circ. end shrouds / covers",
+    "photo_location": "large circular discs at both ends of the tray",
+    "note": "Round cover or fan shroud at each end of the bezel, not modelled."
+   }
+  ],
+  "summary": "The photo shows just one 2U GB200 compute tray from the front: a long silver bezel with pairs of square fan grilles, punched-hole vents, a protruding black connector/latch at midline, circular end shrouds, UID buttons, and rack ears. The twin's map is a logical block diagram of the whole NVL72 rack, not a view-matched drawing, so placement, size and count of its regions cannot be judged against this photo. All modelled regions are either internal to the tray (GPUs, Grace CPUs, NICs, hidden under cold plates/enclosure) or separate rack units entirely out of frame (power shelves, CDU, manifolds, mgmt, NVLink switch trays), so every region is scored not_visible. The tray chassis, fans, vents, central latch/connector, buttons and rack ears are clearly visible physical parts with no corresponding region."
+ }
+}

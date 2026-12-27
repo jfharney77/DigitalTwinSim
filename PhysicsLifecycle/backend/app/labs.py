@@ -33,7 +33,7 @@ from __future__ import annotations
 
 from twinkit.labs import Criterion, Lab, LabGoal, LabResult, Objective, grade
 
-from .engine import simulate
+from .engine import refurb_success, simulate
 from .leveling import L
 from .models import (
     LifecycleConfig,
@@ -95,7 +95,15 @@ def measure(
          if s.t_d > 0 and s.use_kg_cum > 0 and s.use_kg_cum >= s.embodied_kg_cum),
         None,
     )
-    alive_days = sum(1 for s in trace if s.device_alive) if not telecom else 0
+    # The hand-off is a chance, so the laptop figures weigh both branches by
+    # the refurbishment odds (TI-048). ``crossoverYear`` is a date on one
+    # ledger, not a ratio: it is read off the path the odds favor.
+    both = summary.second_life
+    p = refurb_success(cfg)
+    alive_days = (
+        p * both.refurbished.alive_days + (1.0 - p) * both.recycled.alive_days
+        if both else 0.0
+    )
 
     return {
         "durationD": float(last.t_d),
@@ -112,10 +120,11 @@ def measure(
         "mismatchEvents": float(summary.mismatch_events),
         # Circular Design.
         "deliveredKwhPerYear": round(cfg.annual_kwh * alive_days / n, 1),
-        "carbonPerUsefulYear": float(summary.carbon_per_useful_year),
+        "carbonPerUsefulYear": float(
+            summary.expected_carbon_per_useful_year or 0.0),
         "crossoverYear": round(cross_day / 365.0, 2) if cross_day is not None else NEVER,
         "disassemblyMinutes": float(last.disassembly_minutes) if not telecom else 0.0,
-        "usefulYears": float(last.useful_years) if not telecom else 0.0,
+        "usefulYears": float(summary.expected_useful_years or 0.0),
         "devicesConsumed": float(summary.devices_consumed),
     }
 
@@ -157,7 +166,8 @@ def _kwh_work(floor: int) -> Criterion:
             standard=(
                 f"Delivered work is the owner's annual electricity use, counted "
                 f"only on days the laptop is alive and averaged over the whole "
-                f"run; the floor is {floor} kWh/yr. A laptop nobody uses has a "
+                f"run, weighting the second-life and recycled outcomes by the "
+                f"refurbishment odds; the floor is {floor} kWh/yr. A laptop nobody uses has a "
                 "tiny use phase and teaches nothing, and a recycled laptop "
                 "delivers zero from that day on. Electricity used is an "
                 "illustrative stand-in for useful computing, not a benchmark."
@@ -167,14 +177,16 @@ def _kwh_work(floor: int) -> Criterion:
                 "kilowatt-hours of electricity a year, averaged over the whole "
                 "run. We only count days when the laptop is still working. "
                 "Once it has been sent for recycling it counts as zero for "
-                "every day after that. This closes the easy way out, which "
+                "every day after that. Whether it gets a second owner is a "
+                "matter of chance, so we average the two outcomes by how "
+                "likely each one is. This closes the easy way out, which "
                 "would be a laptop that sits in a drawer and so never uses "
                 "any electricity. Electricity used is a simple stand-in for "
                 "useful work done, not a real measurement of it."
             ),
             expert=(
-                f"Mean over all ticks of annual kWh × alive; dead ticks zero; "
-                f"floor {floor} kWh/yr. Illustrative proxy."
+                f"E[mean over all ticks of annual kWh × alive] over both "
+                f"hand-off branches; floor {floor} kWh/yr. Illustrative proxy."
             ),
         ),
     )
@@ -441,8 +453,8 @@ CROSSOVER_WINDOW = Lab(
                 "A brochure says a laptop's footprint is mostly the "
                 "electricity it uses. Build the 8-year lifecycle where that "
                 "is true by year 6, for a laptop that is genuinely used, "
-                "without carbon per useful-year going above 85 kg. Then push "
-                "carbon per useful-year as low as the window allows."
+                "without expected carbon per useful-year going above 85 kg. "
+                "Then push it as low as the window allows."
             ),
             novice=(
                 "A brochure claims that most of a laptop's carbon footprint "
@@ -451,22 +463,23 @@ CROSSOVER_WINDOW = Lab(
                 "by year 6 of an 8-year life, the carbon from electricity "
                 "(use-phase carbon) must have caught up with the carbon from "
                 "manufacturing (embodied carbon). The laptop must be properly "
-                "used, and its carbon per useful-year must stay at or below "
-                "85 kg. When you have found it, make carbon per useful-year "
-                "as low as you can."
+                "used, and its expected carbon per useful-year (the average "
+                "over the chance of a second owner) must stay at or below "
+                "85 kg. When you have found it, make that number as low as "
+                "you can."
             ),
             expert=(
                 "Use ≥ embodied by year 6 over 8 y, delivered use ≥ 100 kWh/yr, "
-                "carbon per useful-year ≤ 85 kg; then minimize it."
+                "expected carbon per useful-year ≤ 85 kg; then minimize it."
             ),
         ),
         constraints=[
             L(standard="Use-phase carbon overtakes embodied carbon by year 6.",
               novice="By the end of year 6, the carbon from electricity must be at least as big as the carbon from manufacturing and spare parts.",
               expert="crossoverYear ≤ 6."),
-            L(standard="Carbon per useful-year ends at 85 kg or less.",
-              novice="At the end of the 8 years, total carbon divided by the years the laptop was useful must be 85 kg or less.",
-              expert="carbonPerUsefulYear ≤ 85 kg."),
+            L(standard="Expected carbon per useful-year ends at 85 kg or less.",
+              novice="At the end of the 8 years, the average total carbon divided by the average years the laptop was useful must be 85 kg or less. The average counts a second owner and recycling by how likely each is.",
+              expert="E[carbon] ÷ E[useful-years] ≤ 85 kg."),
             L(standard="The run covers the full 2920 days (8 years).",
               novice="The run has to cover the full 2920 days, which is 8 years. The lab sets this for you.",
               expert="durationD ≥ 2920."),
@@ -501,7 +514,9 @@ CROSSOVER_WINDOW = Lab(
                     "everything embodied, including each spare part and each "
                     "replacement device. A sealed design adds a whole device "
                     "at every mid-life event, so its crossover never comes. "
-                    "A value of 99 means it never happened in the run."
+                    "It is a date on one ledger, so it is read off the "
+                    "outcome the odds favor. A value of 99 means it never "
+                    "happened in the run."
                 ),
                 novice=(
                     "Making the laptop releases a lump of carbon on day one. "
@@ -515,51 +530,56 @@ CROSSOVER_WINDOW = Lab(
                     "one sixth of the embodied carbon. Spare parts and "
                     "replacement laptops add to the lump, so a sealed design "
                     "that needs a whole new laptop at each failure never "
-                    "crosses over. If you see 99 here, it never happened."
+                    "crosses over. We date it on the more likely of the two "
+                    "stories: second owner or recycling. If you see 99 here, "
+                    "it never happened."
                 ),
-                expert="First day use ≥ embodied, ÷ 365; needs kWh × g ≥ Σ embodied ÷ 6. Replacement devices push it out of reach. 99 = never.",
+                expert="First day use ≥ embodied, ÷ 365, on the likelier hand-off branch; needs kWh × g ≥ Σ embodied ÷ 6. Replacement devices push it out of reach. 99 = never.",
             ),
         ),
         Criterion(
-            id="footprint", label="Carbon per useful-year at most 85 kg",
+            id="footprint", label="Expected carbon per useful-year at most 85 kg",
             metric="carbonPerUsefulYear", op="<=", threshold=85, unit="kg/y",
             weight=2.0, explain_id="carbon-ledger", equation=EQ_LEDGER,
             why=L(
                 standard=(
-                    "The headline is total carbon divided by useful years. "
-                    "The cheap way to an early crossover is a dirty grid and "
+                    "The headline is expected carbon divided by expected "
+                    "useful years, over both hand-off outcomes. The cheap way to an early crossover is a dirty grid and "
                     "heavy use, and the ledger charges for it: every kg/yr of "
-                    "use-phase lands in this number one for one. The cap of "
-                    "85 kg leaves room for an embodied share of about 34 kg/yr "
-                    "and a use-phase rate of about 51, and no more."
+                    "use-phase lands in this number one for one. With every "
+                    "serviceable choice (80% odds, 7.2 expected years) the "
+                    "cap of 85 kg leaves room for an embodied share of about "
+                    "38 kg/yr and a use-phase rate of about 47, and no more."
                 ),
                 novice=(
                     "The headline number is all the carbon, from making the "
                     "laptop and from using it, divided by the years it was "
-                    "useful. The easy way to make electricity the bigger share "
+                    "useful, averaged over the chance of a second owner. The "
+                    "easy way to make electricity the bigger share "
                     "is a dirty grid and lots of use, but every extra kg of "
                     "carbon from electricity also goes straight into this "
-                    "number. The limit of 85 kg leaves room for about 34 kg a "
-                    "year from manufacturing and parts, plus about 51 kg a "
-                    "year from electricity, and nothing more."
+                    "number. For the most repairable laptop, the limit of 85 kg "
+                    "leaves room for about 38 kg a year from manufacturing and "
+                    "parts, plus about 47 kg a year from electricity, and "
+                    "nothing more."
                 ),
-                expert="(Σ embodied + Σ use) ÷ useful-years ≤ 85: about 34 embodied + at most 51 use per year.",
+                expert="E[Σ embodied + Σ use] ÷ E[useful-years] ≤ 85: at p = 0.8, about 38 embodied + at most 47 use per year.",
             ),
         ),
         _full_run(2920, "carbon-ledger", EQ_LEDGER),
     ],
     objective=Objective(
-        label="Carbon per useful-year", metric="carbonPerUsefulYear",
-        direction="minimize", par=79.6, worst=85, unit="kg/y",
+        label="Expected carbon per useful-year", metric="carbonPerUsefulYear",
+        direction="minimize", par=82.3, worst=85, unit="kg/y",
         explain_id="carbon-ledger", equation=EQ_LEDGER,
     ),
     hints=[
         L(standard="Open Explain mode on the embodied-vs-use entry. The crossover year is a division, and you control three of its terms: what is embodied, the annual kWh, and the grid.",
           novice="Turn on Explain mode and read the entry about embodied versus use. The crossover year is one number divided by another. You control three things in it: how much carbon goes into making the laptop and its parts, how many kWh it uses a year, and which grid it is plugged into.",
           expert="crossover = embodied ÷ (kWh × g). Three of its terms are yours."),
-        L(standard="The two criteria squeeze the use-phase rate from both sides. It has to be at least embodied ÷ 6 to cross over in time, and at most 85 minus the embodied share to stay under the cap. A coal grid at 100 kWh overshoots; a clean grid never gets there.",
+        L(standard="The two criteria squeeze the use-phase rate from both sides. It has to be at least embodied ÷ 6 to cross over in time, and at most about 85 minus the embodied share to stay under the cap. A coal grid at 100 kWh overshoots; a clean grid never gets there.",
           novice="The two main criteria pull in opposite directions. To cross over by year 6, a year of electricity has to release at least one sixth of the embodied carbon. To stay under 85 kg, a year of electricity cannot release more than 85 minus the yearly share of embodied carbon. On a coal grid, 100 kWh a year is already too much. On a clean grid you never get enough. So it has to be the grid in the middle.",
-          expert="embodied ÷ 6 ≤ kWh × g ≤ 85 − embodied ÷ 8. Coal overshoots at 100 kWh; clean never crosses."),
+          expert="embodied ÷ 6 ≤ kWh × g ≲ 85 − embodied ÷ 7.2. Coal overshoots at 100 kWh; clean never crosses."),
         L(standard="Make the numerator small so the window opens: every serviceable choice and the recycled chassis, about 272 kg embodied over the life. Then 272 ÷ 6 is about 45 kg/yr, which on the mixed grid (0.35) is 130 kWh. Virgin aluminum moves the window past the cap.",
           novice="Make the embodied carbon as small as you can, because that lowers both walls of the window. Choose the replaceable battery, socketed RAM, modular ports and the recycled chassis. That comes to about 272 kg over the life. Divide by 6 years and you need about 45 kg a year from electricity. On the mixed grid (0.35 kg per kWh) that is 130 kWh a year. With a virgin aluminum chassis the embodied carbon is higher, and the use you would need pushes the total over 85.",
           expert="All serviceable + recycled: ~272 kg → ≥ 45 kg/yr → 130 kWh at 0.35. Virgin chassis closes the window."),
@@ -582,9 +602,9 @@ SEALED_FLEET = Lab(
                 "The laptops are already bought: glued battery, soldered RAM, "
                 "integrated ports. You still choose the chassis material, the "
                 "grid, how hard the laptop is used and how long the first "
-                "owner keeps it. Over an 8-year window, get carbon per "
-                "useful-year to 180 kg or less while delivering real use, "
-                "then lower it as far as it goes."
+                "owner keeps it. Over an 8-year window, get expected carbon "
+                "per useful-year to 155 kg or less while delivering real "
+                "use, then lower it as far as it goes."
             ),
             novice=(
                 "Your company has already bought sealed laptops. The battery "
@@ -594,12 +614,13 @@ SEALED_FLEET = Lab(
                 "still choose what the case is made of, which electricity "
                 "grid the laptop runs on, how much it is used, and how many "
                 "years the first owner keeps it. Looking at an 8-year window, "
-                "get carbon per useful-year down to 180 kg or less while the "
+                "get expected carbon per useful-year (the average over the "
+                "chance of a second owner) down to 155 kg or less while the "
                 "laptop is genuinely used. Then get it as low as it will go."
             ),
             expert=(
                 "Sealed design locked. 8-year window, delivered use ≥ 60 kWh/yr, "
-                "carbon per useful-year ≤ 180 kg; minimize."
+                "expected carbon per useful-year ≤ 155 kg; minimize."
             ),
         ),
         constraints=[
@@ -637,9 +658,9 @@ SEALED_FLEET = Lab(
                     "The purchase is the constraint, so it is measured: a "
                     "fully sealed design reads 45 minutes of disassembly in "
                     "the trace, and any serviceable choice lowers it. With "
-                    "zero serviceable choices the refurbishment odds are 35%, "
-                    "below the 50% needed for a second life, so the laptop is "
-                    "recycled when the first owner is done."
+                    "zero serviceable choices the refurbishment odds are 35%: "
+                    "of 100 such laptops about 35 get a second life and 65 "
+                    "are recycled when the first owner is done."
                 ),
                 novice=(
                     "This lab is about laptops you have already bought, so we "
@@ -647,60 +668,65 @@ SEALED_FLEET = Lab(
                     "A fully sealed laptop takes 45 minutes to take apart. Any "
                     "replaceable part makes that shorter and fails this line. "
                     "A sealed laptop has only a 35% chance of being "
-                    "refurbished for a second owner. The simulator needs 50%, "
-                    "so this laptop is recycled as soon as its first owner is "
-                    "finished with it."
+                    "refurbished for a second owner. Out of 100 of these "
+                    "laptops, about 35 find a second owner and 65 are "
+                    "recycled when the first owner is finished. The animation "
+                    "shows the more common story, recycling."
                 ),
-                expert="45 min ⇔ zero serviceable choices ⇒ refurb odds 35% < 50% ⇒ recycled at handoff.",
+                expert="45 min ⇔ zero serviceable choices ⇒ refurb odds p = 0.35.",
             ),
         ),
         Criterion(
-            id="footprint", label="Carbon per useful-year at most 180 kg",
-            metric="carbonPerUsefulYear", op="<=", threshold=180, unit="kg/y",
+            id="footprint", label="Expected carbon per useful-year at most 155 kg",
+            metric="carbonPerUsefulYear", op="<=", threshold=155, unit="kg/y",
             weight=2.0, explain_id="carbon-ledger", equation=EQ_LEDGER,
             why=L(
                 standard=(
-                    "Total carbon divided by useful years. On a sealed design "
-                    "each scheduled failure (port at day 912, battery at day "
-                    "1278, RAM at day 1642) adds a whole device to the top of "
-                    "the fraction, while keeping the laptop a year longer adds "
-                    "only one year to the bottom. Three years means 2 devices, "
-                    "four means 3, five means 4: about 164, 185 and 197 kg/yr "
-                    "of embodied carbon alone with a recycled chassis."
+                    "Expected carbon over expected useful years. On a sealed "
+                    "design each scheduled failure (port at day 912, battery "
+                    "at day 1278, RAM at day 1642) adds a whole device to the "
+                    "top of the fraction, while keeping the laptop a year "
+                    "longer adds at most one year to the bottom. By the first "
+                    "owner's last day, 3 years means 2 devices, four means 3, "
+                    "five means 4; a second life (35% of the time) goes on to "
+                    "4 devices whichever you chose. With a recycled chassis "
+                    "and a clean grid the three terms come to about 146, 158 "
+                    "and 167 kg per useful year."
                 ),
                 novice=(
                     "The headline number is all the carbon divided by the "
-                    "years the laptop was useful. Normally keeping a laptop "
-                    "longer makes this number better. On a sealed laptop it "
-                    "does not. The port fails around day 912, the battery "
-                    "wears out around day 1278 and the RAM runs short around "
-                    "day 1642, and each time the only fix is a whole new "
-                    "laptop. So keeping it 3 years uses 2 laptops, 4 years "
-                    "uses 3, and 5 years uses 4. With a recycled chassis "
-                    "that is about 164, 185 and 197 kg a year from "
-                    "manufacturing alone. Each extra year adds one year to "
-                    "the bottom of the fraction and a whole laptop to the top."
+                    "years the laptop was useful, averaged over the chance of "
+                    "a second owner. Normally keeping a laptop longer makes "
+                    "this number better. On a sealed laptop it does not. The "
+                    "port fails around day 912, the battery wears out around "
+                    "day 1278 and the RAM runs short around day 1642, and "
+                    "each time the only fix is a whole new laptop. So by the "
+                    "day the first owner is done, keeping it 3 years has used "
+                    "2 laptops, 4 years has used 3, and 5 years has used 4. "
+                    "With a recycled chassis and a clean grid the headline is "
+                    "about 146 kg a year for 3 years, 158 for 4 and 167 for "
+                    "5."
                 ),
-                expert="Sealed: devices = 1 + events before handoff. fo 3/4/5 y → 2/3/4 devices → ~164/185/197 kg/yr embodied (recycled chassis).",
+                expert="Sealed, p = 0.35: E[C]/E[Y] ≈ 146/158/167 kg/yr at fo = 3/4/5 (recycled chassis, clean grid).",
             ),
         ),
         _full_run(2920, "carbon-ledger", EQ_LEDGER),
     ],
     objective=Objective(
-        label="Carbon per useful-year", metric="carbonPerUsefulYear",
-        direction="minimize", par=172.3, worst=180, unit="kg/y",
+        label="Expected carbon per useful-year", metric="carbonPerUsefulYear",
+        direction="minimize", par=145.6, worst=155, unit="kg/y",
         explain_id="carbon-ledger", equation=EQ_LEDGER,
     ),
     hints=[
         L(standard="Run the start and read the event log. Count the whole-device replacements and note the day of each one against the day the first owner is done.",
           novice="Run the lab as it opens and read the event log. Count how many times it says a whole new device was needed, and write down the day of each. Compare those days with the day the first owner hands the laptop back.",
           expert="Count replacement events before the handoff day."),
-        L(standard="Keeping a sealed laptop longer is the instinct and it is wrong here: each extra first-owner year walks into the next scheduled failure. But a short life leaves dead years in the 8-year window, and they count as zero work.",
+        L(standard="Keeping a sealed laptop longer is the instinct and it is wrong here: each extra first-owner year walks into the next scheduled failure. But a short life leaves more dead years in the 8-year window when no second owner turns up, and they count as zero work.",
           novice="Your instinct is probably to keep the laptop longer. On a sealed laptop that backfires, because each extra year runs into the next part failure and costs a whole new laptop. But there is a catch in the other direction. If the laptop is recycled early, the rest of the 8 years count as zero work, so the years it is alive have to make up for them.",
           expert="Longer ownership adds devices faster than years; shorter ownership adds zero-work years."),
-        L(standard="First owner 3 years, recycled chassis, clean grid. Three live years out of eight means the use has to be 160 kWh/yr to average 60, and on a clean grid that costs only 8 kg/yr. The result, about 172, is still more than double what the serviceable laptop in the previous lab manages.",
-          novice="Set the first owner to 3 years, choose the recycled chassis and the clean grid. The laptop is then alive for 3 of the 8 years, so to average 60 kWh a year it has to use 160 kWh a year while it is alive. On the clean grid that only costs 8 kg of carbon a year. You end at about 172 kg per useful year. Notice that this best case is still more than double what the serviceable laptop in the previous lab manages. The real lever was the design.",
-          expert="fo = 3 y, recycled, clean, 160 kWh → 172.3 kg/yr; still > 2× the serviceable result. The lever was the design."),
+        L(standard="First owner 3 years, recycled chassis, clean grid. The laptop is alive for 3 of the 8 years, or all 8 in the 35% of cases that find a second owner, so about 59% of the window: use of 110 kWh/yr averages above 60, and on a clean grid that costs under 6 kg/yr. The result, about 146, is still more than one and a half times what the serviceable laptop in the previous lab manages.",
+          novice="Set the first owner to 3 years, choose the recycled chassis and the clean grid. The laptop is then alive for 3 of the 8 years, or for all 8 in the 35 cases out of 100 where it finds a second owner. On average that is about 59% of the window, so to average 60 kWh a year it has to use about 110 kWh a year while it is alive. On the clean grid that costs under 6 kg of carbon a year. You end at about 146 kg per useful year. That best case is still more than one and a half times what the serviceable laptop in the previous lab manages. The real lever was the design.",
+          expert="fo = 3 y, recycled, clean, 110 kWh → ~146 kg/yr; still > 1.5× the serviceable result. The lever was the design."),
     ],
     start=_SEALED_START.model_dump(by_alias=True),
 )
@@ -721,10 +747,12 @@ _PATCH_THEN_GROW = [
     SimEvent(at_d=90, action="bundle-update"),
 ]
 
-_WINDOW = SERVICEABLE.model_copy(update={"annual_kwh": 130})
+_WINDOW = SERVICEABLE.model_copy(update={
+    "annual_kwh": 130, "first_owner_years": 5,
+})
 _EARLY_CLEAN = SEALED.model_copy(update={
     "first_owner_years": 3, "chassis_recycled": True, "grid": "clean",
-    "annual_kwh": 160,
+    "annual_kwh": 110,
 })
 
 REFERENCE_SOLUTIONS: dict[str, Scenario] = {
@@ -796,6 +824,10 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
         "virgin chassis": Scenario(
             config=_cfg(SERVICEABLE, annual_kwh=140, chassis_recycled=False),
             duration_d=2920),
+        "force the second life on a virgin chassis": Scenario(
+            config=_cfg(SERVICEABLE, annual_kwh=140, chassis_recycled=False,
+                        second_life_outcome="yes"),
+            duration_d=2920),
         "sealed design": Scenario(
             config=_cfg(SEALED, annual_kwh=130, chassis_recycled=True),
             duration_d=2920),
@@ -807,6 +839,9 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
             config=_cfg(_EARLY_CLEAN, annual_kwh=20), duration_d=2920),
         "keep it longer": Scenario(
             config=_cfg(_EARLY_CLEAN, first_owner_years=5, annual_kwh=100),
+            duration_d=2920),
+        "force the second life": Scenario(
+            config=_cfg(SEALED, annual_kwh=110, second_life_outcome="yes"),
             duration_d=2920),
         "stop the run at the handoff": Scenario(config=_EARLY_CLEAN, duration_d=1095),
         "swap in one screw": Scenario(
@@ -832,6 +867,10 @@ def grade_scenario(lab_id: str, scenario: Scenario) -> LabResult:
     unknown lab id (``main.py`` turns that into a 404).
     """
     lab = LABS_BY_ID[lab_id]
+    # Which branch the animation draws is a viewing choice, never a dial: a
+    # lab always reads the likely path and the expectation.
+    scenario = scenario.model_copy(update={"config": scenario.config.model_copy(
+        update={"second_life_outcome": "likely"})})
     trace, _log, summary = simulate(scenario)
     metrics = measure(scenario, trace, summary, validate(scenario))
     return grade(lab, metrics)

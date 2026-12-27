@@ -44,6 +44,24 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/shop/laptop-computers/spd/alienware16auroraac16250",
+  "label": "Dell — Alienware 16 Aurora (AC16250) product page: adapters, batteries, 115 W / 85 W / 45 W limits",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "130 W and 180 W power adapters (weights 0.52 kg and 0.58 kg)",
+   "130 W adapter required with RTX 3050 and 4050; 180 W required with RTX 5070; nothing stated for RTX 5050 and 5060",
+   "3-cell 60 Whr battery on the RTX 4050 build; 6-cell 96 Whr on the RTX 5050, 5060 and 5070 builds (configuration pages ac16250_so_15, _fixed_73, _so_23, _so_26, _so_20)",
+   "Up to 115 W Total Performance Power (combined maximum of TGP and TDP), up to 85 W Total Graphics Power, up to 45 W CPU Thermal Design Power",
+   "Core 7 240H (Core 9 270H on the RTX 5070 build), two fans, three copper heat pipes, four vents, two SO-DIMM and two SSD slots, MT7925 Wi-Fi 7, port layout",
+   "Not on the page: per-build graphics power, adapter voltage, current and plug, battery voltage, charge rate"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/kbdoc/en-us/000123069/how-to-troubleshoot-dell-laptop-battery-issues",
   "label": "Dell KB 000123069 — How to troubleshoot Dell laptop battery issues (charge modes, charge thresholds, the BIOS AC Adapter line)",
   "publisher": "dell.com",
@@ -72,9 +90,12 @@
   "url": "https://www.dell.com/support/kbdoc/en-us/000143915/alienware-15-r3-15-r4-17-r4-17-r5-m15-m17-performance-issue-or-battery-drain-while-ac-adapter-is-connected",
   "label": "Dell KB — battery drain on AC is hybrid power by design",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Older Alienware models may show 5% of battery discharge per hour under extreme heavy loading with the adapter connected",
+   "Hybrid power is disabled below 20% battery capacity, and the system throttles under heavy load"
+  ],
   "citedIn": [
    "backend/app/anatomy.py",
    "backend/app/diagnostics.py",
@@ -189,6 +210,22 @@
   "howRead": "unrecorded",
   "dateAccessed": null,
   "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/241653/intel-core-7-processor-240h-24m-cache-up-to-5-20-ghz/specifications.html",
+  "label": "Intel — Core 7 240H specifications: 45 W base power, 115 W maximum turbo power",
+  "publisher": "intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Processor Base Power 45 W",
+   "Maximum Turbo Power 115 W",
+   "Minimum Assured Power 35 W",
+   "10 cores (6 performance), launched Q4'24"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

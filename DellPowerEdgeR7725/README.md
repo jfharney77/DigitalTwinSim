@@ -31,7 +31,7 @@ hold at all.
 
 ```
 backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
-frontend/  src/{api,types,level}.ts, App.tsx, components/{ServerView,AnatomyPage,
+frontend/  src/{api,types,level}.ts, App.tsx, components/{ServerView,AnatomyPage,BandwidthPanel,
            CatalogPage,UseCasePage,MemoryControls,MemoryCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
@@ -130,6 +130,7 @@ the twin draws.
 
 ## Sources (opened)
 
+- KIOXIA CM7-R E3.S product page (ready and active power, operating range; its table does not map values to capacities) — https://americas.kioxia.com/en-ca/business/ssd/enterprise-ssd/cm7-r-e3s.html
 - Dell, R7725 spec sheet — https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r7725-spec-sheet.pdf
 - Dell, R7725 Technical Guide Rev. A05 — https://www.delltechnologies.com/asset/en-in/products/servers/technical-support/poweredge-r7725-technical-guide.pdf
 - Dell, CXL Memory Expansion Add-In Card User's Guide, introduction — https://www.dell.com/support/manuals/en-us/poweredge-r7725/cxl_user_guide_amd/Introduction?guid=guid-f82c7eb5-7b85-4923-b237-276503cc7262&lang=en-us
@@ -167,3 +168,32 @@ regimes as a roofline).
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.
+
+## Latency or bandwidth (TI-112)
+
+The trace page asks what the program is limited by. "Latency" is the view above. "Bandwidth" (`#limit=bandwidth`) draws the `bandwidthCurve` block of `GET /api/memory`: the ceiling `min(dimm/(1-share), cxl/share)` against the share of traffic on CXL, from `engine.mixed_ceiling()`. From the twin's own peaks (DIMMs 1,228.8 GB/s, four x8 cards 128 GB/s): 768 GB/s after the spill (16.7% on CXL, below DIMMs alone), 1,260 GB/s after tiering (2.5%), 1,357 GB/s at 9.4%. Mean latency at that split is 119 ns against 105 ns after tiering. Linux weighted interleave weights of 24, 24, 5 ask for it. Trace steps are unchanged.
+
+- **A limit of the peak:** reading all 7,200 GB evenly puts at least 16.7% of traffic on CXL (1,200 GB does not fit the DIMMs), so its ceiling stays 768 GB/s. An even scan can sit at the peak only up to about 6,625 GB. The 2.5% point is the 90/10 access mix.
+- **Assumed:** PCIe Gen5 x8 at about 4 GB/s a lane, card DRAM not binding, one DRAM pool across both sockets (the open DCI-220 question). Arithmetic peaks, not measurements.
+- **Versions:** weighted interleave arrived in Linux 6.9; Dell's card guide lists Ubuntu 24.04.01 and does not mention it; Ubuntu 24.04 shipped kernel 6.8. Whether that distribution backports the policy was not checked.
+- **Not modelled:** interleave and tiering running together.
+- Sources: https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html , https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-kernel-mm-mempolicy-weighted-interleave , https://kernelnewbies.org/Linux_6.9 , https://ubuntu.com/about/release-cycle
+
+## Drives as a heat source (DCI-178)
+
+`GET /api/memory?scenario=drives-heat-the-processors-25c` (or `-35c`) is the same memory trace with a `thermal` block on every powered step, from `twinkit/nvme_thermal.py`: 40 E3.S drives in front of two 500 W processors, with the fans either raised for whichever part needs more air or held at the processors' need while the drives throttle. UI: `#scenario=drives-heat-the-processors-35c&phase=steady`. Without a scenario the answer is byte for byte what it was. Proofs: `twinkit/spec_nvme_thermal.md`.
+
+- **Sourced:** 40 E3.S bays and 500 W per socket (Dell); 5 W ready power for a KIOXIA CM7-R E3.S.
+- **Estimates:** every thermal resistance, airflow share, exponent, temperature limit and fan figure; 20 W of sustained write (the same KIOXIA page lists 21 to 25 W typical active); the watts each step asks of a drive. The same page gives operating ranges topping out at 73 and 76 °C composite and no throttle threshold, so 75 °C is an estimate. Each constant carries its basis in the response.
+- **Assumed:** drive throughput proportional to the active power range used.
+- **Not read:** Dell's R7725 thermal tables (refused), and no datasheet states WCTEMP or host thermal-management thresholds for these drives. The model does not say the build is supported at either temperature.
+- **Not robust:** with every estimate moved by up to 30%, the drives set the fans in 56 to 64% of draws at 20 W a drive.
+
+## An open question: two sockets (DCI-220)
+
+The latency figure is `twinkit/numa.py` over two tiers, DIMM and CXL, and every
+DIMM access counts as local although the server has two sockets. Splitting the
+DIMM tier with the R960's interleave rule and illustrative 1.7 ratio would give
+135 ns for DIMM, 162.5 ns at `spill` and 139.1 ns at `tier`, against 133 and 105
+today. `backend/tests/test_numa_question.py` holds that as a strict xfail until
+the owner decides.

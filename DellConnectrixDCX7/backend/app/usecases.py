@@ -351,6 +351,29 @@ USE_CASES: list[UseCase] = [
                 "inter-switch links so that the congestion controls work "
                 "across the whole fabric and not only inside one chassis."
             ),
+            L(
+                standard=(
+                    "Zone size is the other planning question. The zoning "
+                    "planner on the fabric page counts an example of 64 hosts "
+                    "and 4 array ports: one zone allows 2,278 port pairs and "
+                    "announces each flap to 67 ports, while one peer zone per "
+                    "array port allows 256 pairs and a host's flap reaches 4."
+                ),
+                novice=(
+                    "The company also has to decide how long each list of "
+                    "allowed devices should be. The zoning planner on the "
+                    "fabric page works an example with 64 servers and 4 "
+                    "storage ports. With everyone on one list, 2,278 pairs of "
+                    "devices may talk, and one loose cable sends a notice to "
+                    "67 devices. With one list for each storage port, led by "
+                    "that port, only 256 pairs may talk, and a loose server "
+                    "cable sends a notice to 4."
+                ),
+                expert=(
+                    "Planner, 64 hosts by 4 targets: flat zone 2,278 pairs, 67 "
+                    "RSCN recipients; peer zoning 256 pairs, 4 per host flap."
+                ),
+            ),
         ],
         config=[
             UseCaseItem(

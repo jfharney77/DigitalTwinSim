@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { fmtSpeed } from "./speed";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import {
@@ -53,7 +54,13 @@ function hashParams(): Record<string, string> {
   return out;
 }
 
-const SCENARIO_IDS = [DEFAULT_SCENARIO, "broken-reference"];
+const SCENARIO_IDS = [
+  DEFAULT_SCENARIO,
+  "broken-reference",
+  "variants-and-payloads",
+  "flattened-handoff",
+  "inherits-and-specializes",
+];
 
 function scenarioFromHash(): string {
   const s = hashParams().scenario;
@@ -407,7 +414,7 @@ export function App() {
                         Speed limit{" "}
                         {state.composedMaxSpeed === null
                           ? "—"
-                          : `${state.composedMaxSpeed.toFixed(1)} m/s`}{" "}
+                          : `${fmtSpeed(state.composedMaxSpeed)} m/s`}{" "}
                         · opinions on it {state.opinions.length} · files
                         changed by a non-owner{" "}
                         {state.sourceLayersModifiedByOthers} · by their owner{" "}
@@ -479,6 +486,19 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {state?.robots && (
+                <div className="mini an-hint classes-hint">
+                  On this trace the stage shows each robot with its speed
+                  limit and grip force, and under each value the file and the
+                  arc that supplied it. The class the robots inherit is drawn
+                  above them and the base their grippers specialize below:
+                  both are prims on the stage, not files in the stack, and
+                  safety.usda is listed in the ledger, not drawn as a row. A
+                  solid line means that opinion is the robot&rsquo;s value. A
+                  dashed line means it reaches the robot and a stronger
+                  opinion wins.
+                </div>
+              )}
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Files are stacked strongest first, and each one that has an

@@ -5,9 +5,11 @@ import { fetchAnatomy, fetchBringUp, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { PowerCapPage } from "./components/PowerCapPage";
 import { BlockView } from "./components/BlockView";
 import { BringUpControls } from "./components/BringUpControls";
 import { BringUpCounters } from "./components/BringUpCounters";
+import { BootRibbon } from "./components/BootRibbon";
 import { PrognosisCounters, PrognosisPanel } from "./components/PrognosisPanel";
 import { MemFaultCounters, MemFaultPanel } from "./components/MemFaultPanel";
 import { LevelControl } from "./components/LevelControl";
@@ -27,13 +29,20 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "bringup" | "anatomy" | "components" | "usecases" | "tour";
+type Page =
+  | "bringup"
+  | "anatomy"
+  | "components"
+  | "usecases"
+  | "powercap"
+  | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
+  if (h.startsWith("#powercap")) return "powercap";
   if (h.startsWith("#tour")) return "tour";
   return "bringup";
 }
@@ -112,6 +121,7 @@ const PAGE_HASH: Record<Page, string> = {
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
+  powercap: "powercap",
   tour: "tour",
 };
 
@@ -168,7 +178,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|powercap|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -391,6 +401,12 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "powercap" ? "active" : ""}
+            onClick={() => setPage("powercap")}
+          >
+            Power cap
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -413,6 +429,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "powercap" && <PowerCapPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -501,6 +518,14 @@ export function App() {
                   failedTag="B REJECTED"
                   selected={regionId}
                   onSelect={setRegionId}
+                />
+              )}
+              {anatomy && (
+                <BootRibbon
+                  trace={trace}
+                  cursor={cursor}
+                  regions={anatomy.regions}
+                  width={anatomy.width}
                 />
               )}
               {state && (

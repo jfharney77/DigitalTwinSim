@@ -41,8 +41,23 @@ export function BuildPanel({
     if (next.platform === "xr7620" && !XR7620_PSU_CAPACITIES.includes(next.psuCapacityW)) {
       next.psuCapacityW = 1400;
     }
+    // On the AC line the request carries no battery field at all.
+    if (next.feed === "ac") {
+      delete next.feed;
+      delete next.cableOhm;
+      delete next.batteryAh;
+      delete next.batteryStartPct;
+    }
+    // The linear airflow rule is the default, and the request says nothing.
+    if (next.airflowModel !== "network") {
+      delete next.airflowModel;
+      delete next.fanBackflow;
+      delete next.fanZoning;
+    }
+    if (next.fanZoning !== "zone-first") delete next.fanZoning;
     onChange(next);
   };
+  const dc = config.feed === "dc48";
   const xr7620 = config.platform === "xr7620";
   const psuSizes = xr7620 ? XR7620_PSU_CAPACITIES : PSU_CAPACITIES;
   const problems = validations.filter((v) => v.level !== "ok");
@@ -170,6 +185,78 @@ export function BuildPanel({
           {psuSizes.map((c) => <option key={c} value={c}>{c} W</option>)}
         </select>
       </Row>
+
+      <Row label="Airflow behind the fans">
+        <select
+          value={config.airflowModel ?? "linear"}
+          onChange={(e) => set({ airflowModel: e.target.value as "linear" | "network" })}
+        >
+          <option value="linear">One shared stream (simple rule)</option>
+          <option value="network">Ducts and back-flow (estimate)</option>
+        </select>
+      </Row>
+      {config.airflowModel === "network" && (
+        <Row label="A fan that stops">
+          <select
+            value={config.fanBackflow ?? "stopped"}
+            onChange={(e) => set({ fanBackflow: e.target.value as "stopped" | "flap" })}
+          >
+            <option value="stopped">Leaks back through its rotor</option>
+            <option value="flap">Has a back-flow flap</option>
+          </select>
+        </Row>
+      )}
+      {config.airflowModel === "network" && (
+        <Row label="Fan control">
+          <select
+            className="fan-zoning"
+            value={config.fanZoning ?? "common"}
+            onChange={(e) => set({ fanZoning: e.target.value as "common" | "zone-first" })}
+          >
+            <option value="common">One speed for every fan</option>
+            <option value="zone-first">Each duct on its own (zone-first)</option>
+          </select>
+        </Row>
+      )}
+
+      <Row label="Feed">
+        <select
+          value={config.feed ?? "ac"}
+          onChange={(e) => set(
+            e.target.value === "dc48"
+              ? { feed: "dc48", cableOhm: 0.2, batteryAh: 100, batteryStartPct: 100 }
+              : { feed: "ac" },
+          )}
+        >
+          <option value="ac">AC line (120 V)</option>
+          <option value="dc48">-48 V DC battery</option>
+        </select>
+      </Row>
+      {dc && (
+        <>
+          <Row label={`Cable loop (${(config.cableOhm ?? 0.2).toFixed(2)} Ω)`}>
+            <input
+              type="range" min={0} max={1} step={0.05}
+              value={config.cableOhm ?? 0.2}
+              onChange={(e) => set({ cableOhm: +e.target.value })}
+            />
+          </Row>
+          <Row label={`Battery (${config.batteryAh ?? 100} Ah)`}>
+            <input
+              type="range" min={5} max={400} step={5}
+              value={config.batteryAh ?? 100}
+              onChange={(e) => set({ batteryAh: +e.target.value })}
+            />
+          </Row>
+          <Row label={`Charge at start (${config.batteryStartPct ?? 100}%)`}>
+            <input
+              type="range" min={1} max={100}
+              value={config.batteryStartPct ?? 100}
+              onChange={(e) => set({ batteryStartPct: +e.target.value })}
+            />
+          </Row>
+        </>
+      )}
 
       <h2 style={{ marginTop: 12 }}>Configuration rules</h2>
       {ceiling && (

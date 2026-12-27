@@ -81,12 +81,27 @@ def _dwell_ticks(seconds: int) -> int:
     return _MAX_DWELL
 
 
-def simulate() -> list[PowerOnState]:
+COLD_BOOT = "cold-boot"
+WARM_REBOOT = "warm-reboot"
+DIMM_SWAP = "reboot-after-dimm-swap"
+
+
+def simulate(scenario: str | None = None) -> list[PowerOnState]:
     """The R760's journey from AC plug-in to a running OS, as pure data.
+
+    ``scenario`` selects a restart path instead (``WARM_REBOOT`` or
+    ``DIMM_SWAP``); ``None`` or ``COLD_BOOT`` is the cold power-on.
 
     ``cycle_cost`` is filled in here from each step's duration, so dwell and
     the on-screen clock agree by construction."""
-    states = _states()
+    if scenario is None or scenario == COLD_BOOT:
+        states = _states()
+    elif scenario == WARM_REBOOT:
+        states = _warm_states()
+    elif scenario == DIMM_SWAP:
+        states = _dimm_swap_states()
+    else:
+        raise ValueError(f"unknown scenario {scenario!r}")
     previous = 0
     out: list[PowerOnState] = []
     for state in states:
@@ -800,3 +815,462 @@ def _states() -> list[PowerOnState]:
             elapsed_seconds=290,
         ),
     ]
+
+
+# --- restart paths (TI-103) --------------------------------------------------
+#
+# A restart's clock starts when the restart is asked for, so its last stamp is
+# the time out of service. Every second below is an estimate. Hands-on time
+# with the case open is not counted: the clock only runs while the machine
+# itself is doing something (or having its cords pulled).
+
+_CPUS = ["cpu1", "cpu2"]
+
+
+def _step(
+    step: int,
+    phase: str,
+    label: str,
+    seconds: int,
+    regions: list[str],
+    watts: int,
+    fans: int,
+    description: str,
+) -> PowerOnState:
+    return PowerOnState(
+        step=step,
+        phase=phase,
+        label=label,
+        description=description,
+        active_regions=regions,
+        power_watts=watts,
+        fan_percent=fans,
+        elapsed_seconds=seconds,
+    )
+
+
+def _warm_states() -> list[PowerOnState]:
+    """A warm reboot: the host resets, the rails and iDRAC stay up.
+
+    iDRAC is in every step's regions because it never restarts on this path."""
+    return [
+        _step(
+            0, "shutdown", "Reboot requested", 0,
+            ["idrac"] + _CPUS + _DIMMS, 250, 25,
+            L(
+                novice=(
+                    "Someone asks the server to restart, usually after installing "
+                    "updates. The power cords stay in and the small management "
+                    "computer, iDRAC, carries on running. From this moment the "
+                    "server is counted as out of service, and the clock starts."
+                ),
+                plain=(
+                    "A restart is requested, typically to finish a software patch. "
+                    "AC stays connected and iDRAC, the management controller, is "
+                    "not restarted. The server counts as out of service from here, "
+                    "so the clock starts at zero."
+                ),
+                standard=(
+                    "A reboot is requested, typically to finish a patch. AC stays "
+                    "connected, the power supplies keep running and iDRAC is not "
+                    "touched. The out-of-service clock starts here."
+                ),
+                technical=(
+                    "Reboot requested with AC present, main rails up and iDRAC "
+                    "running. Out-of-service clock at zero."
+                ),
+                expert="Warm reboot requested; rails and iDRAC stay up. t = 0.",
+            ),
+        ),
+        _step(
+            1, "shutdown", "Operating system shuts down", 40,
+            ["idrac", "boss", "perc"] + _CPUS, 230, 25,
+            L(
+                novice=(
+                    "The operating system closes its programs, saves anything still "
+                    "held in memory to the drives and lets go of the hardware. How "
+                    "long this takes depends on what was running, so the 40 seconds "
+                    "here is only a guess. A busy database or a host full of virtual "
+                    "machines can take far longer."
+                ),
+                plain=(
+                    "The operating system stops its services, flushes unwritten data "
+                    "to the drives and releases the devices. The 40 seconds is an "
+                    "estimate that depends entirely on the workload: a host draining "
+                    "virtual machines can take many minutes."
+                ),
+                standard=(
+                    "The OS stops services, flushes caches to the drives and "
+                    "releases devices. The 40 s is an estimate and the most "
+                    "workload-dependent number on this path; draining VMs off a "
+                    "hypervisor can take far longer."
+                ),
+                technical=(
+                    "Service stop, cache flush, driver unbind. 40 s estimated; "
+                    "workload-dominated, and VM evacuation is not included."
+                ),
+                expert="OS teardown, 40 s (estimate, workload-bound, no evacuation).",
+            ),
+        ),
+        _step(
+            2, "poweron", "Processors reset · power stays on", 42,
+            ["idrac", "board"] + _CPUS, 200, 30,
+            L(
+                novice=(
+                    "The processors are told to start over from the beginning. The "
+                    "power stays on the whole time, so there is no standby stage, no "
+                    "waiting for the management computer and no second round of "
+                    "switching the main power on."
+                ),
+                plain=(
+                    "The processors are reset while the main power rails stay up. "
+                    "That skips the whole front of a cold start: standby power, "
+                    "iDRAC booting, the inventory walk and power sequencing."
+                ),
+                standard=(
+                    "The processors reset with the main rails still on. Standby "
+                    "bring-up, iDRAC boot, the pre-power inventory and rail "
+                    "sequencing are all skipped. This twin assumes the fans stay "
+                    "under iDRAC's control rather than jumping to full speed; that "
+                    "is not confirmed by a source."
+                ),
+                technical=(
+                    "Host reset with main rails up: no standby, BMC boot, inventory "
+                    "or VR bring-up. Fans assumed to stay under iDRAC control "
+                    "(unconfirmed)."
+                ),
+                expert="Host reset, rails up. Fan behaviour assumed, unconfirmed.",
+            ),
+        ),
+        _step(
+            3, "post", "UEFI starts again", 46,
+            ["idrac", "board"] + _CPUS, 220, 35,
+            L(
+                novice=(
+                    "The processors run the start-up software, called UEFI, again. "
+                    "It begins the self-test, known as POST (power-on self-test), "
+                    "exactly as it would after a cold start."
+                ),
+                plain=(
+                    "The processors fetch the UEFI firmware from the board's flash "
+                    "chip and POST, the power-on self-test, starts again."
+                ),
+                standard=(
+                    "CPU 1 fetches UEFI from SPI flash and POST starts again, with "
+                    "no usable memory until the memory controllers are set up."
+                ),
+                technical="Reset vector, UEFI from SPI flash, POST in cache-as-RAM.",
+                expert="UEFI from SPI; POST restarts.",
+            ),
+        ),
+        _step(
+            4, "post", "Saved memory settings reused", 51,
+            _CPUS + _DIMMS + ["idrac"], 250, 35,
+            L(
+                novice=(
+                    "This is where the time is saved. The first time a set of memory "
+                    "modules is used, the server spends a long while finding the "
+                    "right timing for each one. It wrote those results down, and "
+                    "because no module has changed it simply reads them back. This "
+                    "only happens while the BIOS memory training setting is on Fast."
+                ),
+                plain=(
+                    "With the Memory Training setting on Fast and the memory "
+                    "unchanged, the firmware applies the training results it saved "
+                    "last time instead of measuring every DIMM again. This is the "
+                    "stage that makes a warm reboot short."
+                ),
+                standard=(
+                    "Memory Training is on Fast and the memory configuration is "
+                    "unchanged, so the BIOS uses the previously saved training "
+                    "parameters, as Dell's R760 manual describes. The 5 s is an "
+                    "estimate, against 110 s for full training."
+                ),
+                technical=(
+                    "Fast mode, configuration unchanged: saved training parameters "
+                    "applied (Dell R760 manual). 5 s estimated against 110 s for a "
+                    "full sweep."
+                ),
+                expert="Fast: saved MRC parameters, ~5 s (est.) vs 110 s.",
+            ),
+        ),
+        _step(
+            5, "post", "PCIe enumeration", 66,
+            ["riser1", "riser2", "ocp", "perc", "boss", "idrac"], 280, 35,
+            L(
+                novice=(
+                    "The start-up software lists everything plugged into the "
+                    "server's expansion connectors again. A restart does not let it "
+                    "skip this: the list is rebuilt each time."
+                ),
+                plain=(
+                    "The firmware walks the PCIe fabric again and assigns every "
+                    "device its addresses. A warm reboot rebuilds this list too."
+                ),
+                standard=(
+                    "PCIe is walked again (risers, OCP NIC, PERC, BOSS-N1) and "
+                    "addresses are reassigned. The twin gives it the same estimate "
+                    "as on a cold start."
+                ),
+                technical="Full PCIe re-enumeration; same estimate as the cold path.",
+                expert="PCIe re-enumerated, same 15 s estimate.",
+            ),
+        ),
+        _step(
+            6, "post", "Storage controller restarts", 81,
+            ["perc", "backplane", "idrac"], 320, 35,
+            L(
+                novice=(
+                    "The storage controller restarts its own software and checks its "
+                    "sets of drives. The drives never lost power, so there is no "
+                    "need to start the spinning ones a few at a time."
+                ),
+                plain=(
+                    "The PERC storage controller restarts its firmware and checks "
+                    "its RAID volumes. The drives kept their power, so no staggered "
+                    "spin-up is needed."
+                ),
+                standard=(
+                    "PERC reinitialises and verifies its volumes. The drives stayed "
+                    "powered, so this twin assumes no staggered spin-up and takes "
+                    "5 s off the cold-start estimate."
+                ),
+                technical=(
+                    "PERC reinit and volume check; spindles assumed still spinning, "
+                    "so no staggered spin-up."
+                ),
+                expert="PERC reinit; no spin-up (assumed).",
+            ),
+        ),
+        _step(
+            7, "post", "POST complete", 91,
+            ["board", "idrac"], 250, 30,
+            L(
+                novice=(
+                    "The self-test passes and the server is ready to start its "
+                    "operating system."
+                ),
+                plain=(
+                    "The self-test passes, the setup prompt appears on the console "
+                    "and iDRAC logs the milestone."
+                ),
+                standard=(
+                    "POST completes and iDRAC logs it. Its log runs unbroken across "
+                    "the reboot, because iDRAC never restarted."
+                ),
+                technical="POST complete; iDRAC log continuous across the reset.",
+                expert="POST complete; iDRAC continuous.",
+            ),
+        ),
+        _step(
+            8, "boot", "UEFI boot manager", 96,
+            ["boss", "idrac"], 245, 28,
+            L(
+                novice=(
+                    "The start-up software picks the boot module, the pair of small "
+                    "drives that holds the operating system, and hands over to it."
+                ),
+                plain=(
+                    "The boot order is read and control passes to the mirrored "
+                    "BOSS-N1 boot module."
+                ),
+                standard="The boot manager hands off to the BOSS-N1 mirror.",
+                technical="Boot order resolves to BOSS-N1 (hardware RAID-1).",
+                expert="Hand-off to BOSS-N1.",
+            ),
+        ),
+        _step(
+            9, "boot", "Operating system loads", 126,
+            ["boss", "idrac"] + _CPUS + _DIMMS, 310, 32,
+            L(
+                novice=(
+                    "The operating system is read from the boot module into memory "
+                    "and starts, including whatever the patch changed."
+                ),
+                plain=(
+                    "The patched operating system or hypervisor loads from the boot "
+                    "module and attaches its drivers."
+                ),
+                standard=(
+                    "The kernel loads from BOSS-N1 and binds its drivers, the same "
+                    "30 s estimate as a cold start."
+                ),
+                technical="Kernel load and driver bind; 30 s estimate.",
+                expert="Kernel and drivers, 30 s (est.).",
+            ),
+        ),
+        _step(
+            10, "os", "Back in service", 156,
+            _CPUS + ["idrac"] + _FANS, 250, 25,
+            L(
+                novice=(
+                    "The server is working again. The total on the clock is how long "
+                    "it was unavailable, and every second in it is an estimate. Time "
+                    "a real restart on your own machine before planning around it."
+                ),
+                plain=(
+                    "Services are up and the server is back. The clock shows the "
+                    "time out of service; all of it is estimated, so measure your "
+                    "own host before sizing a maintenance window."
+                ),
+                standard=(
+                    "Services are up. The stamp is the time out of service, built "
+                    "entirely from estimates: compare it with the cold start as a "
+                    "ratio and measure your own host."
+                ),
+                technical=(
+                    "Back in service. All durations estimated; use the ratio to the "
+                    "cold path, then measure."
+                ),
+                expert="In service. Estimates throughout; measure.",
+            ),
+        ),
+    ]
+
+
+#: How long after the restart is requested the AC cords are back in, on the
+#: DIMM-swap path: the shift applied to every step of the cold trace.
+_SWAP_OFFSET = 45
+
+
+def _dimm_swap_states() -> list[PowerOnState]:
+    """Shut down, pull AC, change a DIMM, then the whole cold path."""
+    opening = [
+        _step(
+            0, "shutdown", "Shutdown requested", 0,
+            ["idrac"] + _CPUS + _DIMMS, 250, 25,
+            L(
+                novice=(
+                    "A memory module has to be changed, so the server must be "
+                    "switched off completely. The clock of time out of service "
+                    "starts now."
+                ),
+                plain=(
+                    "A DIMM is to be changed, so the operating system is asked to "
+                    "shut down rather than restart. The out-of-service clock starts."
+                ),
+                standard=(
+                    "A DIMM change needs the host off and the cords out, so this is "
+                    "a shutdown rather than a reboot. The out-of-service clock "
+                    "starts here."
+                ),
+                technical="Shutdown ahead of DIMM service. Clock at zero.",
+                expert="Shutdown for DIMM service. t = 0.",
+            ),
+        ),
+        _step(
+            1, "shutdown", "Operating system shuts down", 40,
+            ["idrac", "boss", "perc"] + _CPUS, 230, 25,
+            L(
+                novice=(
+                    "The operating system saves its work and switches the main "
+                    "server off. The 40 seconds is a guess; a busy server can take "
+                    "much longer."
+                ),
+                plain=(
+                    "Services stop, data is flushed to the drives and the host "
+                    "powers off. The 40 seconds is an estimate that depends on the "
+                    "workload."
+                ),
+                standard=(
+                    "The OS stops services, flushes caches and powers the host off. "
+                    "The 40 s is a workload-dependent estimate."
+                ),
+                technical="OS teardown to host power-off; 40 s estimated.",
+                expert="Host off, 40 s (est.).",
+            ),
+        ),
+        _step(
+            2, "off", "AC pulled · DIMM swapped", _SWAP_OFFSET,
+            _DIMMS, 0, 0,
+            L(
+                novice=(
+                    "Both power cords come out, so everything stops, including the "
+                    "small management computer. The technician opens the case and "
+                    "changes the memory module. The clock here counts only a few "
+                    "seconds for the cords: the time the technician spends working "
+                    "is not included, so add your own."
+                ),
+                plain=(
+                    "Both cords are pulled, which stops iDRAC too, and the DIMM is "
+                    "changed. The clock counts only the machine's time: add however "
+                    "long the hands-on work takes where you are."
+                ),
+                standard=(
+                    "AC is removed, iDRAC goes down with it, and the DIMM is "
+                    "swapped. The hands-on minutes are not on the clock; add your "
+                    "own. Everything from here is the cold path."
+                ),
+                technical=(
+                    "AC removed (BMC down), DIMM serviced. Hands-on time excluded "
+                    "from the clock."
+                ),
+                expert="AC out, DIMM swapped; hands-on time excluded.",
+            ),
+        ),
+    ]
+    cold = _states()[1:]  # step 0 is "AC connected"; the step above ends there
+    training = L(
+        novice=(
+            "The memory has changed, so the saved settings no longer fit. The "
+            "server notices this by itself and tunes every module again from "
+            "scratch, once. It is the longest part of the wait, about 110 seconds "
+            "on the counter, and much longer with every memory slot filled. A "
+            "restart after this one is quick again."
+        ),
+        plain=(
+            "Because the memory configuration changed, the BIOS turns on Retrain "
+            "at Next boot by itself and runs one full training pass, then goes "
+            "back to Fast. The ~110 s is an estimate for a mid-range fill."
+        ),
+        standard=(
+            "The memory configuration changed, so the BIOS automatically enables "
+            "Retrain at Next boot, forces one full training pass and then returns "
+            "to Fast, as Dell's R760 manual describes. The ~110 s is an estimate; "
+            "a fully loaded machine can take minutes."
+        ),
+        technical=(
+            "Configuration change auto-arms Retrain at Next boot: one full "
+            "training pass, then Fast again (Dell R760 manual). ~110 s estimated."
+        ),
+        expert="Config change forces one full train, then Fast. ~110 s (est.).",
+    )
+    tail = []
+    for index, state in enumerate(cold):
+        update = {
+            "step": len(opening) + index,
+            "elapsed_seconds": state.elapsed_seconds + _SWAP_OFFSET,
+        }
+        if state.label == TRAINING_LABEL:
+            update["description"] = training
+        tail.append(state.model_copy(update=update))
+    return opening + tail
+
+
+TRAINING_LABEL = "DDR5 memory training"
+
+#: Stage ids in the order a path goes through them.
+STAGES = ("shutdown", "off", "management", "power", "training", "post", "boot", "os")
+
+
+def _stage_of(state: PowerOnState) -> str:
+    if state.label == TRAINING_LABEL:
+        return "training"
+    if state.phase in ("standby", "bmc"):
+        return "management"
+    if state.phase == "poweron":
+        return "power"
+    return state.phase
+
+
+def stage_totals(trace: list[PowerOnState]) -> list[tuple[str, int]]:
+    """Seconds spent in each stage, from the stamps (a stamp ends its step).
+
+    Stages that take no time are left out, so the totals add to the last
+    stamp exactly."""
+    totals = dict.fromkeys(STAGES, 0)
+    previous = 0
+    for state in trace:
+        totals[_stage_of(state)] += state.elapsed_seconds - previous
+        previous = state.elapsed_seconds
+    return [(stage, seconds) for stage, seconds in totals.items() if seconds]

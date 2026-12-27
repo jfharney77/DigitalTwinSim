@@ -1,8 +1,8 @@
 # DCI-170 The price of a fixed ratio in DellPrivateCloud: five years of growth bought as hyperconverged nodes or as separate pools, and when the drive bays fill, 8,877 idle cores by year five
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-09
 
@@ -135,3 +135,4 @@ property tests and one panel.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

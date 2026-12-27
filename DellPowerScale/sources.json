@@ -1,5 +1,21 @@
 [
  {
+  "url": "http://www.unstructureddatatips.com/onefs-re-protection-and-cluster-expansion/",
+  "label": "Nick Trimbee, OneFS Re-protection and Cluster Expansion, 2020 (a Dell engineer's own blog, not a Dell page; read 2026-12-18)",
+  "publisher": "unstructureddatatips.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "restriper goal 'Reprotect': change the protection level to more closely match the policy if the current cluster state allows wider striping or more mirrors",
+   "restriper goal 'Rebalance': balance utilization, and also address all conditions implied by Reprotect"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/overhead.py",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://commons.wikimedia.org/wiki/File:Dell_PowerScale_F600_nodes_in_storage_cluster.jpg",
   "label": null,
   "publisher": "commons.wikimedia.org",
@@ -58,6 +74,20 @@
   ]
  },
  {
+  "url": "https://www.dell.com/community/en/conversations/isilon/space-calculation/647f50d6f4ccf8a8de9c65dd",
+  "label": "Dell Community: space calculation (forum answer, 2015)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "any file <= 128 KiB is mirrored",
+   "N+3 needs four copies of a small file"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/blog/dell-powerscale-with-pnfs-parallel-performance-for-ai/",
   "label": "Dell PowerScale with pNFS (Dell blog, November 2025)",
   "publisher": "dell.com",
@@ -66,6 +96,49 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices",
+  "label": "Dell PowerScale OneFS Best Practices (Dell Info Hub)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "files under 128 KB are essentially mirrored; 128 KB or larger are large files"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-data-reduction-and-storage-efficiency",
+  "label": "Dell PowerScale OneFS Data Reduction and Storage Efficiency (Dell Info Hub)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "a 24 KB file with two mirrors takes 72 KB",
+   "Small File Storage Efficiency is enabled by the administrator",
+   "files of 150 KB to 300 KB see around 50% utilization unpacked, 80% or better containerized",
+   "small-file data inlining, OneFS 9.3, 8 KB inode pools"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-technical-overview",
+  "label": "Dell PowerScale OneFS Technical Overview (Dell Info Hub)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "8 KB block size",
+   "stripe unit of 16 blocks, 128 KB"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {
@@ -85,6 +158,40 @@
   "citedIn": [
    "README.md",
    "backend/app/protection.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerscale-onefs-job-engine-1",
+  "label": "Dell Info Hub, PowerScale OneFS Job Engine (MultiScan and AutoBalance after a node joins; read 2026-12-18)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "MultiScan, which combines AutoBalance and Collect, runs automatically after a group change that adds a device",
+   "AutoBalance balances free space: file-level rebalancing, and full-array rebalancing to within a 5 percent delta across nodes",
+   "the paper does not say whether existing files are rewritten at a wider stripe after nodes join"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/overhead.py",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/unstructured-data-quick-tips-onefs-protection-overhead",
+  "label": "Dell Info Hub, Unstructured Data Quick Tips: OneFS Protection Overhead (the +2d:1n layouts and percentages; read 2026-12-18)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "+2d:1n is the recommended protection level for all current Gen6 configurations and is marked 'suggested' in the WebUI",
+   "+2d:1n layouts by node count: 4+2 at 3 nodes, 6+2 (25%) at 4, 8+2 (20%) at 5, 10+2 (17%) at 6, 12+2 at 7, 14+2 at 8, 16+2 (11%) from 9 to 30; rows published for 3-10, 12, 14, 16, 18, 20, 30",
+   "the overhead percentage is 'a very rough guide' that varies with quantities of small files"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/overhead.py",
+   "backend/app/scenarios.py"
   ]
  },
  {
@@ -129,6 +236,70 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "http://www.unstructureddatatips.com/onefs-protection-overhead/",
+  "label": "Nick Trimbee, OneFS Protection Overhead, 2021, updated 2026-01-13 (a Dell engineer's own blog, not a Dell page; read 2026-12-26)",
+  "publisher": "unstructureddatatips.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "'2x to 8x: Mirrored over 2 to 8 nodes, depending on configuration'",
+   "'OneFS also provides a variety of mirroring options ranging from 2x to 8x'",
+   "beyond its protection level OneFS 'will re-protect everything possible and report errors on the individual files affected'",
+   "a neighborhood is 'a fault domains within a node pool'"
+  ],
+  "citedIn": [
+   "MODEL.md",
+   "backend/app/durability_views.py"
+  ]
+ },
+ {
+  "url": "http://www.unstructureddatatips.com/onefs-neighborhoods/",
+  "label": "Nick Trimbee, OneFS Neighborhoods, 2022, updated 2026-09-17 (a Dell engineer's own blog, not a Dell page; read 2026-12-26)",
+  "publisher": "unstructureddatatips.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "each piece of data or metadata is 'fully contained within a single disk pool'",
+   "F-series neighborhood: smallest 3, ideal 20, maximum 39; split into two of twenty on the 40th node",
+   "H- and A-series (chassis) neighborhood: smallest 4, ideal 10, maximum 19; split on the 20th node",
+   "growth patterns '(39), (2, 20) .... (20, 39), (20, 20, 20)' and '(10, 10), (10, 11), (11, 11) .... (19, 20), (10, 10, 10, 10)'",
+   "from 20 nodes OneFS places partner nodes in different neighborhoods; at 40 each of a chassis's four nodes in a separate neighborhood"
+  ],
+  "citedIn": [
+   "MODEL.md",
+   "backend/app/durability_views.py"
+  ]
+ },
+ {
+  "url": "http://www.unstructureddatatips.com/powerscale-h-and-a-series-journal-mirroring-and-hardware-resilience/",
+  "label": "Nick Trimbee, PowerScale H and A-series Journal Mirroring and Hardware Resilience, 2025 (a Dell engineer's own blog, not a Dell page; read 2026-12-26)",
+  "publisher": "unstructureddatatips.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "after a persistent reset the node is rebooted; 'When back up again, the journal is marked as intact and no further repair action is needed'"
+  ],
+  "citedIn": [
+   "MODEL.md",
+   "backend/app/durability_views.py"
+  ]
+ },
+ {
+  "url": "http://www.unstructureddatatips.com/onefs-flexprotect/",
+  "label": "Nick Trimbee, OneFS FlexProtect, 2020, updated 2025-12-17 (a Dell engineer's own blog, not a Dell page; read 2026-12-26)",
+  "publisher": "unstructureddatatips.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "FlexProtect 'represents the Mean-Time-To-Repair (MTTR) of the cluster, which has an exponential impact on MTTDL'",
+   "a 'temporarily unavailable device' is treated apart from a smartfailed or dead device"
+  ],
+  "citedIn": [
+   "MODEL.md",
+   "backend/app/durability_views.py"
   ]
  }
 ]

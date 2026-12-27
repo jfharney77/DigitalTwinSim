@@ -1,6 +1,67 @@
 {
   "routes": [
     {
+      "hash": "#phase=low",
+      "name": "overdrive",
+      "svg": true,
+      "visible": [
+        ".od-curve",
+        ".od-bars"
+      ],
+      "text": [
+        "Overdrive against the hold time",
+        "Worst error over the whole run",
+        "Time constant (estimate)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".od-reading",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=low",
+      "name": "lc-response",
+      "svg": true,
+      "visible": [
+        ".lc-curve",
+        ".lc-matrix"
+      ],
+      "text": [
+        "Where the time constant comes from",
+        "118 ms",
+        "Read between three rates",
+        "none of the 4 from black does"
+      ]
+    },
+    {
+      "hash": "#phase=low",
+      "name": "lc-settle",
+      "svg": true,
+      "visible": [
+        ".settle-bars",
+        ".settle-reading"
+      ],
+      "text": [
+        "How long each frame's pixels take to settle",
+        "settles in 184 ms",
+        "No overdrive: 0 of 67 settle inside the hold"
+      ]
+    },
+    {
+      "hash": "#phase=low",
+      "name": "lc-fit",
+      "svg": true,
+      "visible": [
+        ".lc-fit-matrix"
+      ],
+      "text": [
+        "Checked against a measured cell",
+        "51 of 56 measured times matched within 25%",
+        "4.44 (4.61)"
+      ]
+    },
+    {
       "hash": "",
       "name": "frames",
       "svg": true,
@@ -85,6 +146,29 @@
       "text": [
         "Held at 30 frames a second: every frame shown twice",
         "13 repeat scans"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=blur-cliff&phase=straddle",
+      "name": "scenario-blur-cliff",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-note",
+        ".blur-strip svg"
+      ],
+      "text": [
+        "Watch: pixels of smear",
+        "Across the floor: the smear flips every frame",
+        "Smear on a moving picture, frame by frame",
+        "2.6 px",
+        "10.9 px"
       ],
       "play": {
         "click": "button:text-is('Step')",

@@ -607,3 +607,24 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Grant-lifetime planner, on the grant and breach steps. */
+.ttl { margin: 14px 0; }
+.ttl h3 { margin: 0 0 8px; font-size: 15px; color: var(--dell-text); }
+.ttl-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; }
+.ttl-slider, .ttl-check { display: grid; gap: 2px; font-size: 13px; color: var(--dell-text); }
+.ttl-check { display: flex; align-items: center; gap: 6px; }
+.ttl input { accent-color: var(--dell-blue); }
+.ttl-verdict { font-weight: 600; color: var(--dell-text); }
+.ttl table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--dell-text); }
+.ttl th, .ttl td { text-align: right; padding: 4px 6px; }
+.ttl th:first-child, .ttl td:first-child { text-align: left; }
+.ttl-chosen td { font-weight: 700; }
+.ttl .mini { color: var(--dell-muted); }
+
+.session-edges { margin-top: 8px; }
+.outage-notes h3 { font-size: 13px; margin: 14px 0 4px; }
+.outage-notes p { margin: 0; line-height: 1.55; }
+.scenario-panel button[aria-pressed="true"] { border: 2px solid var(--accent); font-weight: 700; }
+.scenario-panel .btnrow { flex-wrap: wrap; }
+.scenario-panel h2 + .btnrow + h2 { margin-top: 14px; }

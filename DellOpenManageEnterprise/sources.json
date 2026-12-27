@@ -49,11 +49,14 @@
   "url": "https://www.dell.com/support/kbdoc/en-bb/000412381/urgent-openmanage-enterprise-latest-update-catalog-carries-unsupported-firmware-that-can-cause-unintentional-server-restart?lang=en",
   "label": "Dell KB 000412381 — Server update catalog 26.01.05 carries unsupported firmware that causes an unintentional server restart",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "catalog 26.01.05 (January 2026): servers restart right after the compliance job finishes, though no component is marked as needing a reboot"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/canary.py"
   ]
  },
  {
@@ -122,6 +125,32 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-openmanage-enterprise/ome_4_5_online_help_user_guide/create-an-alert-policy",
+  "label": "OpenManage Enterprise 4.5 User's Guide: create an alert policy",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "alert actions: email, SNMP, syslog, ignore, SMS, power control, remote script, mobile notification; none takes an inventory"
+  ],
+  "citedIn": [
+   "backend/app/staleness.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-openmanage-enterprise/ome_p_38_users_guide/openmanage-enterprise-default-jobs-and-schedule",
+  "label": "OpenManage Enterprise 3.8 User's Guide: default jobs and schedule",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Default Inventory Task runs every day at 05:00"
+  ],
+  "citedIn": [
+   "backend/app/staleness.py"
   ]
  },
  {

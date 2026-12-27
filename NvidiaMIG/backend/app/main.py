@@ -15,18 +15,21 @@ from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     GpuAnatomy,
+    PowerResponse,
     ScenarioInfo,
     SliceResponse,
     UseCase,
 )
 from .scenarios import (
     DEFAULT_SCENARIO_ID,
+    POWER_SCENARIO_ID,
     SCENARIO_ID,
     SCENARIOS,
+    simulate_shared_power_cap,
     simulate_uncontained_error,
 )
 from .tour import TOUR_RESPONSE
-from .viz import VIZ
+from .viz import POWER_VIZ, VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -40,13 +43,24 @@ def get_anatomy(level: int = Level) -> GpuAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/slice", response_model=SliceResponse)
+@app.get("/api/slice", response_model=SliceResponse | PowerResponse)
 def get_slice(
     level: int = Level, scenario: str = DEFAULT_SCENARIO_ID
-) -> SliceResponse:
+) -> SliceResponse | PowerResponse:
     """The trace. With no ``scenario`` this is the GPU's story exactly as
     before; ``?scenario=uncontained-memory-error`` serves the failure trace,
-    derived by the same code."""
+    derived by the same code, as does ``?scenario=shared-power-cap``, whose
+    steps also carry the clock factor."""
+    if scenario == POWER_SCENARIO_ID:
+        return leveled(
+            PowerResponse(
+                trace=simulate_shared_power_cap(),
+                viz=POWER_VIZ,
+                intro_title=SLICE_INTRO_TITLE,
+                intro=SLICE_INTRO,
+            ),
+            level,
+        )
     if scenario == DEFAULT_SCENARIO_ID:
         trace = simulate()
     elif scenario == SCENARIO_ID:
@@ -69,7 +83,7 @@ def get_slice(
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
-    """The traces this twin can play: the happy path and its failure."""
+    """The traces this twin can play: the happy path and its two failures."""
     return leveled_all(SCENARIOS, level)
 
 

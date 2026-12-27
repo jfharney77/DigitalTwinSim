@@ -2,6 +2,7 @@ import { useId, useMemo } from "react";
 import type { LoopMap, LoopRegion, SimState } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 import { hxCrossNote, hxStreams } from "../hx";
+import { GAUGES_HEIGHT, PressureGauges } from "./PressureGauges";
 
 // Label ink: black or white, whichever contrasts more with the fill under it.
 // One of the two always reaches 4.58:1 on any opaque colour, so a label stays
@@ -57,6 +58,7 @@ export function tempColor(t: number): string {
 export function LoopView({
   anatomy,
   state,
+  start = null,
   deadPumps,
   installedPumps,
   facilityVolumeL = 0,
@@ -67,6 +69,8 @@ export function LoopView({
 }: {
   anatomy: LoopMap;
   state: SimState | null;
+  /** The run's first tick, marked on the pressure gauges. */
+  start?: SimState | null;
   deadPumps: Set<number>;
   installedPumps: number;
   /** Facility water that keeps circulating in an outage, and how it mixes. */
@@ -104,11 +108,14 @@ export function LoopView({
   const returnColor = tempColor(state?.secReturnC ?? T_MIN);
   const facColor = tempColor(state?.facSupplyC ?? T_MIN);
 
+  // The pressure gauges take their own strip under the legend.
+  const gauges = state?.strainerDpKpa != null;
+
   return (
     <MapFrame map={a11yMap}>
     <svg
       {...a11yMap.svgProps}
-      viewBox={`0 0 ${W} ${H + 12}`}
+      viewBox={`0 0 ${W} ${H + 12 + (gauges ? GAUGES_HEIGHT : 0)}`}
       aria-label={`${anatomy.name} loop map`}
       onClick={() => onSelect?.(null)}
     >
@@ -277,6 +284,9 @@ export function LoopView({
           FACILITY (left) ↔ RACK (right) · click a pump to fail it
         </text>
       </g>
+      {gauges && state && (
+        <PressureGauges x={MARGIN} y={H + 12} w={anatomy.width} state={state} start={start} />
+      )}
     </svg>
     </MapFrame>
   );

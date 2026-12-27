@@ -1,0 +1,32 @@
+{
+ "request": {
+  "mts": 5600,
+  "lines": 1024,
+  "shareOnA": 75
+ },
+ "burstNs": 2.857,
+ "subchannelGbs": 22.4,
+ "peakGbs": 44.8,
+ "channels": [
+  {
+   "id": "a",
+   "lines": 768,
+   "dataBytes": 49152,
+   "eccBytes": 12288,
+   "busyNs": 2194.3
+  },
+  {
+   "id": "b",
+   "lines": 256,
+   "dataBytes": 16384,
+   "eccBytes": 4096,
+   "busyNs": 731.4
+  }
+ ],
+ "finishNs": 2194.3,
+ "deliveredGbs": 29.9,
+ "ofPeak": 0.667,
+ "ddr4Gbs": 25.6,
+ "wideBusGbs": 44.8,
+ "note": "The busier subchannel carries 512 more lines than the other, and the stream waits for it."
+}

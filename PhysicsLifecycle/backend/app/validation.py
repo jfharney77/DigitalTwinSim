@@ -90,10 +90,11 @@ def validate(scenario: Scenario) -> list[Validation]:
             out.append(Validation(
                 rule_id="second-life", level="warning",
                 message=(
-                    f"Refurb odds {100 * refurb_success(cfg):.0f}%: at "
-                    "first-owner end this design goes to the shredder, "
-                    "not a second user — the carbon amortizes over "
-                    "fewer years."
+                    f"Refurb odds {100 * refurb_success(cfg):.0f}%: of 100 "
+                    "devices like this, about "
+                    f"{100 * refurb_success(cfg):.0f} get a second user and "
+                    "the rest are recycled at first-owner end, so the "
+                    "carbon is spread over fewer years."
                 ),
                 source="spec 08 — second-life mechanic",
             ))

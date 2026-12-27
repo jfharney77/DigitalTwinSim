@@ -4,6 +4,7 @@ import type {
   CatalogCategory,
   SessionResponse,
   MonitorAnatomy,
+  OfficeResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -51,5 +52,13 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchAging(): Promise<AgingResponse> {
   const r = await apiFetch(url("/aging"));
   if (!r.ok) throw new Error(`aging ${r.status}`);
+  return r.json();
+}
+
+// DCI-259. The static build snapshots the choices in frontend/static.json, so
+// keep the panel's options and that file the same.
+export async function fetchOffice(nits: number, page: number): Promise<OfficeResponse> {
+  const r = await apiFetch(`${BASE}/office?nits=${nits}&page=${page}`);
+  if (!r.ok) throw new Error(`office ${r.status}`);
   return r.json();
 }

@@ -1,0 +1,87 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r7625",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "18 EPYC 9004 processors and TDPs, 9124 200 W (default) to 9684X 400 W",
+   "Default build: 3.5\" Chassis with up to 12 SAS3/SATA Drives, 1CPU, LP Adapter PERC 11; Riser Config 9, 2 x8 FH + 1 x16 LP; 64 GB RDIMM; single 800 W supply",
+   "Chassis choices 8x2.5, 8x3.5, 12x3.5, 16x2.5, 24x2.5, EDSFF",
+   "Starting at $12,198.99"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7625/per7625_ism_pub/environmental-specifications?guid=guid-0646bcfd-195d-46a0-8164-5013cb2cddf0&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Tables 1 to 3: A2 10-35 °C reduced 1°C/300 m, A3 5-40 °C 1°C/175 m, A4 5-45 °C 1°C/125 m, above 900 m",
+   "Table 4: 3,048 m"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7625/per7625_ism_pub/expansion-card-installation-guidelines?guid=guid-cf7b2772-886e-4748-b563-04c143b91a71&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Table 1: each riser's slots and the processor they are wired to",
+   "Table 2: PCIe riser configurations 0 to 15, # of CPUs, rear storage, x8/x16 slots per processor",
+   "Tables 4 to 20: GPU rows (A2 and A40/A100/A800/A30/A16/MI210) with slot priority and maximum per configuration",
+   "Re-read 2026-12-12: Table 2 as before; no statement on changing risers in the field and no part numbers; half-length and full-length forms of Risers 1P, 1S, 3A and 4P"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7625/per7625_ism_pub/memory-specifications?guid=guid-0cc590c9-522e-407f-a4f4-1a2ae8c04399&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "24, 288-pin memory module sockets; 4800 MT/s; 3 TB single processor, 6 TB dual processor"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7625/per7625_ism_pub/thermal-air-restrictions?guid=guid-ba98f589-0db9-4b22-82b9-f6249c73d328&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "ASHRAE A3/A4: CPU TDP greater than 200W are not supported; Both SW and DW GPGPU/FPGA are not supported; DIMMs greater than 32 GB are not supported; Rear drives are not supported; Two PSUs are required in redundant mode"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r7625-technical-guide.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Returned HTTP 403 to the twin's reader; its 12 x 3.5-inch GPU line is quoted from DCI-122 only and shown as reading"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ }
+]

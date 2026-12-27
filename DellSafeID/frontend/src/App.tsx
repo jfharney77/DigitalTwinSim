@@ -4,8 +4,11 @@ import type { Viz } from "@twinsim/twin-ui";
 import { fetchAnatomy, fetchSignIn, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
+import { RetirePage } from "./components/RetirePage";
+import { PolicyPage } from "./components/PolicyPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { VaultView } from "./components/VaultView";
+import { tally } from "./linkGlyphs";
 import { SignInControls } from "./components/SignInControls";
 import { SignInCounters } from "./components/SignInCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -18,13 +21,15 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "day" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "day" | "anatomy" | "components" | "usecases" | "retire" | "policy" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
+  if (h.startsWith("#retire")) return "retire";
+  if (h.startsWith("#policy")) return "policy";
   if (h.startsWith("#tour")) return "tour";
   return "day";
 }
@@ -34,6 +39,8 @@ const PAGE_HASH: Record<Page, string> = {
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
+  retire: "retire",
+  policy: "policy",
   tour: "tour",
 };
 
@@ -68,7 +75,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|retire|policy|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -232,6 +239,18 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "retire" ? "active" : ""}
+            onClick={() => setPage("retire")}
+          >
+            Retire the laptop
+          </button>
+          <button
+            className={page === "policy" ? "active" : ""}
+            onClick={() => setPage("policy")}
+          >
+            Fingers and tries
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -252,6 +271,8 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "retire" && <RetirePage />}
+      {page === "policy" && <PolicyPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -339,6 +360,8 @@ export function App() {
                   onSelect={setRegionId}
                   holdings={state?.holdings}
                   compromised={state?.hostCompromised}
+                  crossings={state?.crossings}
+                  tally={state ? tally(trace, cursor) : undefined}
                 />
               )}
               {state && (
@@ -362,8 +385,11 @@ export function App() {
                 for credentials, grey for references such as a handle or an
                 answer, amber for the session token. Watch the red pills:
                 every one of them stays right of the thin USB link or in the
-                TPM, and the link is dark while the match is made. Click a
-                block to pin what it is.
+                TPM, and the link is dark while the match is made. The arrows
+                on the link are this step's messages, taller for more bytes,
+                and the card under the map counts everything that has crossed
+                so far; its credential row stays empty. Click a block to pin
+                what it is.
               </div>
             </div>
           </div>

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.presets  # noqa: F401
+import app.cleaning_presets  # noqa: F401  (DCI-294 narration)
 from app.anatomy import ANATOMY
 from app.leveling import (
     DEFAULT_LEVEL,

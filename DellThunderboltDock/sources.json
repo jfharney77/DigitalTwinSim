@@ -1,5 +1,20 @@
 [
  {
+  "url": "https://cdn.iceshop.nl/objects/mmo_137547123_1762348445_5719_108.pdf",
+  "label": null,
+  "publisher": "Dell Technologies (copy hosted by cdn.iceshop.nl)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "Table 4: DisplayPort HBR3 8.1 Gbps a lane, 6.4 effective; minimum bandwidth per resolution",
+   "Table 5: the WD25 display resolution table, HBR3 x 2 lanes - 12.9 Gbps, with and without DSC",
+   "Tables 6 and 7: 130 W adapter, 100 W Dell / 96 W non-Dell, port power budgets, 2.5 GbE, 0.9 m cable, up to four displays"
+  ],
+  "citedIn": [
+   "backend/app/wd25_extras.py"
+  ]
+ },
+ {
   "url": "https://commons.wikimedia.org/wiki/File:Dell_WD19_%28model_K20A%29-5809.jpg",
   "label": null,
   "publisher": "commons.wikimedia.org",
@@ -14,11 +29,28 @@
   "url": "https://intel.com/content/dam/www/central-libraries/us/en/documents/2023-09/thunderbolt-5-technology-brief.pdf",
   "label": "Intel — Thunderbolt 5 technology brief (80 Gb/s, 120 Gb/s Bandwidth Boost, 64 Gb/s PCIe, up to 240 W)",
   "publisher": "intel.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "80 Gb/s each way; Bandwidth Boost 120 Gb/s transmit and 40 Gb/s receive",
+   "PCIe: 64 Gbps (Figure 2, PC data requirements), the drive ceiling's PCIe limit (TI-025)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/usb4-design-details-and-general-requirements",
+  "label": null,
+  "publisher": "learn.microsoft.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "DisplayPort tunnel bandwidth is reserved from the adapters' capabilities; at most 90 percent of a USB4 link is explicitly allocated (not modelled)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/drive.py"
   ]
  },
  {
@@ -85,6 +117,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/electronics-and-accessories/briefs-summaries/Dell_Docking_Solutions_Family_Brochure.pdf.external",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [
+   "Four 1280 x 720 screens in the WD25 column: carried from DCI-202's reading, not re-read for this twin"
+  ],
+  "citedIn": [
+   "backend/app/wd25_extras.py"
   ]
  },
  {

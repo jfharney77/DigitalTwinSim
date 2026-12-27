@@ -1,0 +1,66 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r6615",
+  "label": "Dell US shop page: PowerEdge R6615 (configurator)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "On sale: the page shows an Add to Cart button",
+   "Processor lines read: 21 EPYC 9004 parts with cores and watts, every one DDR5-4800; EPYC 9224 selected; 9354 and 9654P No longer available; the list ends in a more link",
+   "Memory: 16 GB single rank, 32 GB and 64 GB dual rank RDIMMs at 5600 MT/s, with a 6400 MT/s option; 64 GB selected",
+   "High Performance Heatsink, V2 selected; High Performance Heatsink (CPU less than or equal to 240W)",
+   "4 Very High Performance Fan for 1 CPU, the only fan choice shown",
+   "Riser Config 1, 2 x8 LP + 1 x16 LP; chassis with up to 8 x 2.5-inch drives",
+   "Power supplies 700, 800, 1100, 1400 and 1800 W, 1+0 or 1+1; one 800 W selected"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-in/shop/ipovw/poweredge-r6615",
+  "label": "Dell India shop page: PowerEdge R6615 (full specification)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "One 4th generation AMD EPYC 9004 with up to 128 cores",
+   "12 DDR5 DIMM slot; RDIMM 3 TB; Up to 4800 MT/s",
+   "Front, rear and mid drive bays with their maximum capacities",
+   "Up to three PCIe slots (x16 connector)",
+   "Up to 4 hot plug fans; 1U rack server; 42.8 x 482 x 772.11 mm with bezel; 20.4 kg",
+   "CMA is not supported in Direct Liquid Cooling configuration"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-si/oth-r6615/r6615_ism/general-memory-module-installation-guidelines?guid=guid-e4f852f0-dbbe-48ef-bbd4-5524cfba3e72&lang=en-us",
+  "label": "R6615 Installation and Service Manual: general memory module installation guidelines",
+  "publisher": "dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Sockets A1 to A12 on a single-processor system; an odd number of DIMMs is allowed",
+   "Unbalanced or odd configurations lose performance, with no figure; populate all 12 channels equally for best performance"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/oth-r6615/r6615_ism/thermal-restriction-matrix?guid=guid-d0ae2e2f-8333-40c8-b1b7-bda5d0226263&lang=en-us",
+  "label": "R6615 Installation and Service Manual: thermal restriction matrix",
+  "publisher": "dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "That a matrix by processor and drive cage exists and that some 400 W entries read Require DLC. No cell is used: the excerpt ran its columns together"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ }
+]

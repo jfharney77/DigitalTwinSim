@@ -14,6 +14,11 @@ matter what the picture shows, so its lit fraction is pinned at 1.0 —
 which is why dark mode saves real watts on one panel class and almost
 none on the other.
 
+A backlight also has a ceiling (TI-032): ``drive = min(requested,
+ceiling / (max × lit))``. An HDR peak is therefore a figure for a window of
+a given size. With local dimming off the model holds HDR at the SDR
+full-field level: the model's choice, not a documented firmware behaviour.
+
 Acoustics: this product's fan curve is a flat line at zero. There are no
 fans, no pumps, and nothing to spin — the M12 module's degenerate case,
 recorded here as a sentence rather than pretending to be a gauge.
@@ -32,7 +37,10 @@ Identities asserted in the tests, house style:
 from __future__ import annotations
 
 from .als import als_brightness, lag_weight
+from .contrast import NITS_PER_LUX, reflected_nits, seen_contrast
 from .constants import value as C
+from .viewing import contrast as angle_contrast
+from .viewing import edge_angle, share_above
 from .models import (
     CarbonBreakdown,
     ContentProfile,
@@ -62,11 +70,13 @@ CLASS_KEYS: dict[str, dict[str, str]] = {
     "edge-27": {
         "electronics": "edge_electronics_w", "backlight": "edge_backlight_max_w",
         "hdr": "hdr_boost_edge", "hub": "hub_max_w", "standby": "standby_w",
+        "ceiling": "edge_backlight_ceiling_w", "nits": "edge_hdr_peak_nits",
         "embodied": "embodied_edge_kg",
     },
     "miniled-32": {
         "electronics": "mini_electronics_w", "backlight": "mini_backlight_max_w",
         "hdr": "hdr_boost", "hub": "hub_max_w", "standby": "standby_w",
+        "ceiling": "mini_backlight_ceiling_w", "nits": "mini_hdr_peak_nits",
         "embodied": "embodied_mini_kg",
     },
     # Embodied carbon: Dell's PCF datasheets for these two SKUs could not be
@@ -77,11 +87,36 @@ CLASS_KEYS: dict[str, dict[str, str]] = {
         "electronics": "u40_electronics_w", "backlight": "u40_backlight_max_w",
         "hdr": "ipsblack_hdr_boost", "hub": "u40_hub_max_w",
         "standby": "u40_standby_w", "embodied": "embodied_mini_kg",
+        "ceiling": "u40_backlight_ceiling_w", "nits": "ipsblack_hdr_peak_nits",
     },
     "ipsblack-27als": {
         "electronics": "als_electronics_w", "backlight": "als_backlight_max_w",
         "hdr": "ipsblack_hdr_boost", "hub": "als_hub_max_w",
         "standby": "als_standby_w", "embodied": "embodied_edge_kg",
+        "ceiling": "als_backlight_ceiling_w", "nits": "ipsblack_hdr_peak_nits",
+    },
+    # DCI-397: the U2724D. Dell's PCF datasheet for it was not read; the
+    # S2722QC (27-inch) is the nearest published class. "contrast" and "white"
+    # exist only where a Dell page read for this twin lists both figures.
+    "ipsblack-27qhd": {
+        "electronics": "qhd_electronics_w", "backlight": "qhd_backlight_max_w",
+        "hdr": "qhd_hdr_boost", "hub": "qhd_hub_max_w",
+        "standby": "qhd_standby_w", "embodied": "embodied_edge_kg",
+        "ceiling": "qhd_backlight_ceiling_w", "nits": "qhd_white_nits",
+        "contrast": "qhd_native_contrast", "white": "qhd_white_nits",
+    },
+    # DCI-312: the S3425DW, a curved VA panel. Dell's PCF datasheet for it was
+    # not read; the P3424WE (a 34-inch curved ultrawide) is the nearest
+    # published class. "width", "radius" and "phi_half" exist only where a
+    # Dell page read for this twin lists a curvature.
+    "va-34c": {
+        "electronics": "va_electronics_w", "backlight": "va_backlight_max_w",
+        "hdr": "va_hdr_boost", "hub": "va_hub_max_w",
+        "standby": "va_standby_w", "embodied": "embodied_mini_kg",
+        "ceiling": "va_backlight_ceiling_w", "nits": "va_white_nits",
+        "contrast": "va_native_contrast", "white": "va_white_nits",
+        "width": "va_panel_width_mm", "radius": "va_curve_radius_mm",
+        "phi_half": "va_phi_half_deg",
     },
 }
 
@@ -92,11 +127,26 @@ DOWNSTREAM_PORTS: dict[str, dict[str, str]] = {
     "ipsblack-40": {"tb4": "u40_downstream_tb_w", "usbc1": "u40_downstream_usbc_w",
                     "usbc2": "u40_downstream_usbc_w"},
     "ipsblack-27als": {"tb4": "als_downstream_tb_w"},
+    "ipsblack-27qhd": {"usbc1": "qhd_downstream_usbc_w"},
+    "va-34c": {"usbc1": "va_downstream_usbc_w", "usba-bc": "va_usba_bc_w",
+               "usba": "va_usba_w"},
 }
 
 # Classes whose Dell product page lists an ambient light sensor (DCI-132).
-ALS_CLASSES = ("ipsblack-40", "ipsblack-27als")
+ALS_CLASSES = ("ipsblack-40", "ipsblack-27als", "ipsblack-27qhd")
+# Classes Dell lists as not HDR ready (DCI-397): HDR content is shown at the
+# brightness setting and the HDR window curve leaves them out.
+NO_HDR_CLASSES = ("ipsblack-27qhd",)
+# Classes with a listed native contrast and white luminance (DCI-397): their
+# traces carry the room and the contrast the viewer sees.
+CONTRAST_CLASSES = tuple(m for m, keys in CLASS_KEYS.items() if "contrast" in keys)
 DEFAULT_LUX = 300.0  # an office, when the scenario names no room
+# Classes with a listed curvature (DCI-312): a scenario that names a seat gets
+# the edge's viewing angle and the contrast there.
+VIEWING_CLASSES = tuple(m for m, keys in CLASS_KEYS.items() if "radius" in keys)
+MM_PER_CM = 10.0
+SEAT_MIN_CM = 30.0
+SEAT_MAX_CM = 200.0
 
 
 def class_value(model: str, key: str) -> float:
@@ -117,27 +167,63 @@ def downstream_total_w(cfg: DisplayConfig) -> float:
     return total
 
 
+def held_drive(model: str, requested: float, lit: float) -> float:
+    """The drive the backlight can deliver over ``lit`` of the field without
+    passing the class's ceiling."""
+    return min(requested, class_value(model, "ceiling")
+               / (class_value(model, "backlight") * lit))
+
+
+def hdr_drive(model: str, lit: float, dimming: bool) -> float:
+    """HDR drive achieved, as a multiple of the SDR full-field maximum."""
+    requested = class_value(model, "hdr")
+    if model == "miniled-32" and not dimming:
+        # The model's choice: with every zone lit there is no highlight to
+        # spend the overdrive on, so HDR is held at the SDR ceiling.
+        requested = min(requested, 1.0)
+    return held_drive(model, requested, lit)
+
+
+def hdr_limit(model: str, lit: float, dimming: bool) -> tuple[float, bool]:
+    """(peak nits achieved, whether that falls short of the class's peak).
+    Nits are taken as proportional to LED power: the model's assumption."""
+    boost = class_value(model, "hdr")
+    drive = hdr_drive(model, lit, dimming)
+    return class_value(model, "nits") * drive / boost, drive < boost - 1e-9
+
+
+def _driven_lit(model: str, content: ContentProfile, dimming: bool) -> float:
+    """Share of the backlight field actually driven."""
+    if model == "miniled-32" and dimming:
+        return max(C("zone_floor_fraction"), _lit_fraction(content))
+    # One global strip (or dimming off): the whole field is driven.
+    return 1.0
+
+
 def backlight_w(cfg: DisplayConfig, content: ContentProfile,
                 brightness_pct: float, dimming: bool) -> tuple[float, float]:
     """(backlight watts, effective lit fraction) for the current frame."""
     mini = cfg.model == "miniled-32"
-    max_w = class_value(cfg.model, "backlight")
-    content_lit = _lit_fraction(content)
-
-    if mini and dimming:
-        lit = max(C("zone_floor_fraction"), content_lit)
-    else:
-        # One global strip (or dimming off): the whole field is driven.
-        lit = 1.0
-
-    drive = brightness_pct / 100.0
-    if content == "hdr":
+    lit = _driven_lit(cfg.model, content, dimming)
+    if content == "hdr" and cfg.model not in NO_HDR_CLASSES:
         # HDR overdrives whatever is lit, regardless of the SDR brightness
         # slider — highlights are mastered to the panel's peak.
-        drive = class_value(cfg.model, "hdr")
-        if not (mini and dimming):
-            lit = 1.0
-    return max_w * drive * lit, (content_lit if (mini and dimming) else 1.0)
+        drive = hdr_drive(cfg.model, lit, dimming)
+    else:
+        drive = held_drive(cfg.model, brightness_pct / 100.0, lit)
+    return (class_value(cfg.model, "backlight") * drive * lit,
+            (_lit_fraction(content) if (mini and dimming) else 1.0))
+
+
+def hdr_window(model: str, lit_pct: float, dimming: bool) -> tuple[float, float, bool]:
+    """(nits, backlight watts, limited) for an HDR window of ``lit_pct``
+    percent of the screen. An edge-lit strip lights the whole field whatever
+    the window's size."""
+    lit = (max(C("zone_floor_fraction"), lit_pct / 100.0)
+           if model == "miniled-32" and dimming else 1.0)
+    nits, limited = hdr_limit(model, lit, dimming)
+    watts = class_value(model, "backlight") * hdr_drive(model, lit, dimming) * lit
+    return nits, watts, limited
 
 
 def _electronics_w(cfg: DisplayConfig) -> float:
@@ -152,6 +238,34 @@ def uses_als(scenario: Scenario) -> bool:
             or cfg.als_range is not None
             or any(e.action in ("set-ambient", "set-auto-brightness")
                    for e in scenario.events))
+
+
+def uses_seat(scenario: Scenario) -> bool:
+    """True when the scenario names a seat (DCI-312)."""
+    return (scenario.config.seat_cm is not None
+            or any(e.action == "set-seat" for e in scenario.events))
+
+
+def viewing_fields(model: str, seat_cm: float) -> dict[str, float]:
+    """The edge of the screen from ``seat_cm`` on its axis: the angle off the
+    normal, the dark-room contrast the angle law gives there, and the share
+    of the width at the threshold or better; then the same for a flat panel
+    of the same width. Angles are exact geometry; contrasts are estimates."""
+    width = class_value(model, "width")
+    radius = class_value(model, "radius")
+    native = class_value(model, "contrast")
+    phi_half = class_value(model, "phi_half")
+    threshold = C("viewing_threshold_contrast")
+    seat = seat_cm * MM_PER_CM
+    out: dict[str, float] = {"seat_cm": round(seat_cm, 1)}
+    for prefix, r in (("", radius), ("flat_", None)):
+        phi = edge_angle(width, r, seat)
+        out[prefix + "edge_angle_deg"] = round(phi, 2)
+        out[prefix + "edge_contrast"] = round(
+            angle_contrast(phi, native, phi_half), 1)
+        out[prefix + "share_above_1500"] = round(
+            share_above(width, r, seat, native, phi_half, threshold), 4)
+    return out
 
 
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
@@ -170,7 +284,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     # The room and the sensor (DCI-132). The sensor's brightness follows its
     # target through a first-order lag, discretized backward-Euler so a
     # passing cloud does not step the backlight.
-    als_on_wire = uses_als(scenario)
+    # A class with a listed contrast always carries the room (DCI-397): what
+    # the viewer sees has no value without it.
+    sees = cfg.model in CONTRAST_CLASSES
+    als_on_wire = uses_als(scenario) or sees
     has_sensor = cfg.model in ALS_CLASSES
     lux = float(cfg.ambient_lux) if cfg.ambient_lux is not None else DEFAULT_LUX
     auto = bool(cfg.auto_brightness) and has_sensor
@@ -179,6 +296,12 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     # brightness percentage.
     alpha = lag_weight(DT, C("als_tau_s")) if has_sensor else 0.0
     sensor_pct = 0.0
+    # Where the viewer sits (DCI-312). The fields are constant between
+    # ``set-seat`` events, so they are recomputed only when the seat moves.
+    views = cfg.model in VIEWING_CLASSES and uses_seat(scenario)
+    seat = cfg.seat_cm
+    viewing: dict[str, float] = (viewing_fields(cfg.model, seat)
+                                 if views and seat is not None else {})
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
@@ -212,7 +335,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             elif e.action == "hub-plug" and e.value is not None:
                 hub_out = max(0.0, min(hub_max, e.value))
                 log.append(LogEntry(t=t, severity="info",
-                                    message=f"Laptop docked — {hub_out:.0f} W over USB-C"))
+                                    message=(f"Laptop docked — {hub_out:.0f} W over USB-C"
+                                             if hub_max > 0 else
+                                             "Laptop connected: this class's USB-C "
+                                             "upstream port carries data only, so "
+                                             "it delivers no power")))
             elif e.action == "hub-unplug":
                 hub_out = 0.0
                 log.append(LogEntry(t=t, severity="info",
@@ -236,6 +363,15 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                              "Auto Brightness off" if has_sensor else
                              "Auto Brightness ignored: this class has no "
                              "ambient light sensor")))
+            elif e.action == "set-seat" and e.value is not None:
+                seat = max(SEAT_MIN_CM, min(SEAT_MAX_CM, e.value))
+                if views:
+                    viewing = viewing_fields(cfg.model, seat)
+                log.append(LogEntry(
+                    t=t, severity="info",
+                    message=(f"Seat now {seat:.0f} cm from the screen" if views else
+                             "Seat ignored: this class has no listed curvature "
+                             "to work a viewing angle from")))
 
         # The sensor's brightness chases its target with a lag; at t = 0 it
         # starts settled.
@@ -257,11 +393,51 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             mini_dimming = cfg.model == "miniled-32" and dimming
             lit = max(C("zone_floor_fraction"), content_lit) if mini_dimming else 1.0
             zones_lit = round(zones * lit) if cfg.model == "miniled-32" else 0
+            nits, limited = (hdr_limit(cfg.model, lit, dimming)
+                             if content == "hdr" and cfg.model not in NO_HDR_CLASSES
+                             else (0.0, False))
         else:
             electronics = bl = out = ds = hub_loss = dc = 0.0
             ac = class_value(cfg.model, "standby")
             lit = 0.0
             zones_lit = 0
+            nits, limited = 0.0, False
+
+        # What the viewer sees (DCI-397). White follows the drive in
+        # proportion (the model's assumption); the room adds the same
+        # reflected luminance to white and to black.
+        seen: dict[str, float] = {}
+        if sees:
+            native = class_value(cfg.model, "contrast")
+            room = reflected_nits(lux, C("screen_reflectance"), NITS_PER_LUX)
+            if on:
+                white = class_value(cfg.model, "white") * (drive_pct / 100.0)
+                black = white / native + room
+
+                def at(reflectance: float, contrast: float = native) -> float:
+                    return seen_contrast(
+                        white, contrast,
+                        reflected_nits(lux, reflectance, NITS_PER_LUX))
+
+                seen = {
+                    "white_nits": round(white, 2),
+                    "reflected_nits": round(room, 4),
+                    "black_nits": round(black, 4),
+                    "contrast_seen": round(at(C("screen_reflectance")), 1),
+                    "contrast_seen_low": round(at(C("screen_reflectance_high")), 1),
+                    "contrast_seen_high": round(at(C("screen_reflectance_low")), 1),
+                    "contrast_ordinary_ips": round(
+                        at(C("screen_reflectance"), C("ordinary_ips_contrast")), 1),
+                }
+            else:
+                # Asleep, the panel emits nothing: the screen is the room's
+                # reflection and there is no picture to have a contrast.
+                seen = {
+                    "white_nits": 0.0, "reflected_nits": round(room, 4),
+                    "black_nits": round(room, 4), "contrast_seen": 1.0,
+                    "contrast_seen_low": 1.0, "contrast_seen_high": 1.0,
+                    "contrast_ordinary_ips": 1.0,
+                }
 
         cumulative_wh += ac * DT / 3600.0
         trace.append(SimState(
@@ -277,6 +453,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             ambient_lux=round(lux, 1) if als_on_wire else None,
             auto_brightness_pct=(round(drive_pct, 2)
                                  if als_on_wire and auto else None),
+            peak_nits=round(nits, 1) if limited else None,
+            limited=True if limited else None,
+            **seen,
+            **viewing,
         ))
 
     # --- Lifetime carbon, from the steady on-state of this scenario --------

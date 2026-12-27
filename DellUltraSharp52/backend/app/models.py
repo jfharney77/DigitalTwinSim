@@ -39,6 +39,7 @@ RegionKind = Literal[
     "hub",          # downstream USB ports
     "peripheral",   # the one keyboard and mouse
     "network",      # 2.5 Gb Ethernet
+    "sensor",       # the ambient light sensor (U3225QE)
     "power",        # the monitor's internal power supply
 ]
 
@@ -52,6 +53,7 @@ DeskPhase = Literal[
     "split",    # picture-by-picture: the panel becomes two regions
     "kvm",      # the keyboard and mouse move to the second computer
     "four",     # two more computers; the panel becomes four regions
+    "chain",    # U3225QE: a second screen on the Thunderbolt downstream port
     "roam",     # the keyboard moves again; power stays where it was
     "steady",   # a working desk: one monitor, no dock, one keyboard
 ]
@@ -160,9 +162,10 @@ class DeskState(CamelModel):
     active_regions: list[str] = camel("activeRegions")
 
     # The hero counters. A dock between a laptop and this desk, and a monitor
-    # beyond the one: both exist to be 0.
+    # beyond the one. On the 52-inch desk both exist to be 0; the 32-inch desk
+    # daisy-chains a second screen, and says so.
     docks_on_desk: int = camel("docksOnDesk", ge=0, le=0)
-    extra_monitors: int = camel("extraMonitors", ge=0, le=0)
+    extra_monitors: int = camel("extraMonitors", ge=0, le=1)
     keyboards_on_desk: int = camel("keyboardsOnDesk", ge=0, le=1)
 
     # What the same computers would need on a conventional desk: a monitor
@@ -237,6 +240,46 @@ class DeskResponse(CamelModel):
     intro: str = ""
 
 
+class PowerPart(CamelModel):
+    id: str
+    label: str
+    watts: float
+
+
+class MonitorFigure(CamelModel):
+    """One published figure and where it came from."""
+
+    field: str
+    says: str
+    source: str
+    url: str | None = None
+
+
+class MonitorInfo(CamelModel):
+    """One of the desks the twin can draw (``GET /api/monitors``)."""
+
+    id: str
+    name: str
+    short: str
+    diagonal_inches: float
+    width_px: int
+    height_px: int
+    refresh_hz: int
+    operating_watts: float
+    max_watts: float
+    standby_watts: float
+    pd_up_watts: float
+    pd_down_watts: float
+    watts_per_megapixel: float
+    max_over_typical: float
+    max_less_passed_on_watts: float
+    #: The maximum in four parts that sum to it exactly.
+    power_split: list[PowerPart]
+    active_gbps_full_panel: float
+    dp14_gbps: float
+    figures: list[MonitorFigure] = Field(default_factory=list)
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str
@@ -267,3 +310,66 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the viewer (TI-026): backend/app/viewing.py ------------------------------
+
+
+class EdgeView(CamelModel):
+    """The outermost column as the eye sees it."""
+
+    x_mm: float
+    z_mm: float
+    azimuth_deg: float
+    range_mm: float
+    incidence_deg: float
+    width_ratio: float
+    height_ratio: float
+
+
+class RegionView(CamelModel):
+    """One region's apparent character size, relative to the panel's centre."""
+
+    label: str
+    first_column_px: int
+    last_column_px: int
+    mean_width_ratio: float
+    mean_height_ratio: float
+    worst_width_ratio: float
+    worst_height_ratio: float
+    from_x_mm: float
+    from_z_mm: float
+    to_x_mm: float
+    to_z_mm: float
+
+
+class LayoutView(CamelModel):
+    layout: str
+    regions: list[RegionView]
+
+
+class ScreenView(CamelModel):
+    radius_mm: float | None
+    field_deg: float
+    edge: EdgeView
+    #: The panel from above, as (across, towards the viewer) points.
+    outline: list[list[float]]
+    layouts: list[LayoutView]
+
+
+class SeatView(CamelModel):
+    distance_mm: float
+    screen: ScreenView
+    flat: ScreenView | None
+
+
+class ViewingResponse(CamelModel):
+    monitor: str
+    default_distance_mm: int
+    width_mm: float
+    radius_is_assumed: bool
+    intro: str
+    shape_note: str
+    assumption: str
+    seat: SeatView
+    seats: list[SeatView]

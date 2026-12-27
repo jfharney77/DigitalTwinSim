@@ -44,7 +44,7 @@ from .models import (
     Validation,
     Workload,
 )
-from .presets import AAA, AW_LAPTOP, EXPLAINS, LLM_NPU, PROMAX_NPU
+from .presets import AAA, AW_LAPTOP, EXPLAINS, LLM_NPU, PRO24_AIO, PRO24_AIO_240, PROMAX_NPU, STRESS
 from .validation import validate
 
 # The equations, exactly as the Explain entries display them — read from the
@@ -132,6 +132,18 @@ def measure(
         "isLaptop": 1.0 if laptop else 0.0,
         "ramGb": float(cfg.ram_gb),
         "validationErrors": float(sum(1 for v in validations if v.level == "error")),
+        # The all-in-one lab (DCI-162): what the supply carries.
+        "isAio": 1.0 if cfg.form_factor == "aio" else 0.0,
+        "psuW": float(cfg.psu_capacity_w),
+        "panelW": float(cfg.panel_w),
+        "peakSupplyLoadPct": (
+            0.0 if laptop
+            else round(100.0 * max(s.system_power_w for s in trace) / max(cfg.psu_capacity_w, 1), 1)
+        ),
+        "minCpuDialPct": float(min(
+            [scenario.workload.cpu_pct]
+            + [e.workload.cpu_pct for e in events if e.action == "set-workload" and e.workload is not None]
+        )),
     }
 
 
@@ -802,7 +814,178 @@ WARM_LAP = Lab(
 )
 
 
-LABS: list[Lab] = [CHARGE_WHILE_YOU_PLAY, HOUR_OF_TOKENS, WARM_LAP]
+# --- The all-in-one (DCI-162) ----------------------------------------------
+
+_AIO_START = Scenario(config=PRO24_AIO, workload=STRESS, duration_s=600)
+
+
+def _plain(standard: str, novice: str, expert: str) -> str:
+    return L(standard=standard, novice=novice, expert=expert)
+
+
+LABEL_SAYS_65W = Lab(
+    id="the-label-says-65w",
+    title="The label says 65 W",
+    difficulty=3,
+    goal=LabGoal(
+        statement=_plain(
+            standard=(
+                "The Pro 24 All-in-One under a stress test runs its 65 W "
+                "processor at 121 W for the boost window, and with the panel "
+                "and platform its 160 W supply reaches about 94% load before "
+                "settling near 59% on the 65 W plateau. Keep the 160 W supply, "
+                "the panel on and the CPU dial at 100%, and keep the supply at "
+                "80% load or less on every tick without giving up the plateau."
+            ),
+            novice=(
+                "This all-in-one's processor is sold as 65 watts, but for "
+                "about half a minute it takes 121. With the screen and the "
+                "rest, the 160 watt supply is then 94% used. Make the supply "
+                "never go past 80% used, while keeping the same supply, the "
+                "screen on and the processor working flat out."
+            ),
+            expert="160 W supply, panel on, CPU 100%: peak ≤ 80% load, plateau kept.",
+        ),
+        constraints=[
+            _plain(
+                standard="The supply is rated 160 W or less and never passes 80% load.",
+                novice="Keep the 160 watt supply, and never use more than 80 percent of it.",
+                expert="Rating ≤ 160 W, peak ≤ 80%.",
+            ),
+            _plain(
+                standard="The all-in-one with its panel on, the CPU dial at 100%, a run of at least 300 s.",
+                novice="Use the all-in-one with the screen on and the processor working flat out, for at least five minutes (300 seconds).",
+                expert="AIO, panel on, CPU 100%, ≥ 300 s.",
+            ),
+            _plain(
+                standard="Still powered on, with no validation errors.",
+                novice="The machine must still be on at the end, and the rules panel may show no red errors.",
+                expert="No trip, zero errors.",
+            ),
+        ],
+        delivered_work=_plain(
+            standard="Work is the watts the processor received above idle, averaged over the run; the floor is 58 W. Illustrative, not a benchmark.",
+            novice="Work means the power that actually reached the processor, not counting what it uses when resting. The average must be at least 58 watts. It is a simple stand-in, not a benchmark.",
+            expert="mean(P_cpu − idle) ≥ 58 W.",
+        ),
+    ),
+    criteria=[
+        Criterion(
+            id="supply-headroom", label="Supply never above 80% load",
+            metric="peakSupplyLoadPct", op="<=", threshold=80, unit="%",
+            weight=2.0, explain_id="power-limits", equation=EQ_LIMITS,
+            why=_plain(
+                standard=(
+                    "The burst, not the base power, sets the supply's peak: "
+                    "PL2 plus about 15 W of panel and 14 W of platform. The "
+                    "80% line is this lab's margin, not a Dell rule."
+                ),
+                novice=(
+                    "The most the supply is ever asked for comes from the "
+                    "short burst, not from the 65 on the label. The 80% line "
+                    "is a margin this lab chose."
+                ),
+                expert="Peak DC = PL2 + panel + platform ≤ 0.8 × rating.",
+            ),
+        ),
+        Criterion(
+            id="work", label="Delivered compute at least 58 W",
+            metric="workRateW", op=">=", threshold=58, unit="W",
+            weight=2.0, guards_work=True, explain_id="power-limits", equation=EQ_LIMITS,
+            why=_plain(
+                standard=(
+                    "Watts the processor received above idle, averaged over "
+                    "the run. Holding PL1 at 65 W earns about 60 W; a lower "
+                    "sustained limit or a dead machine earns less. An "
+                    "illustrative proxy, not a benchmark."
+                ),
+                novice=(
+                    "The processor has to do real work the whole time: at "
+                    "least 58 watts of it on average. Slowing it right down "
+                    "is not a way through. It is a simple stand-in for useful "
+                    "work, not a benchmark."
+                ),
+                expert="mean(P_cpu − idle) ≥ 58 W. Illustrative proxy.",
+            ),
+        ),
+        Criterion(
+            id="full-load", label="CPU dial stays at 100%",
+            metric="minCpuDialPct", op=">=", threshold=100, unit="%",
+            explain_id="power-limits", equation=EQ_LIMITS,
+            why=_plain(
+                standard="The question is what the machine does under a full load, so the load is not the lever.",
+                novice="The test has to stay as heavy as it was. Asking the processor to do less is not the answer this lab wants.",
+                expert="CPU = 100% throughout.",
+            ),
+        ),
+        Criterion(
+            id="same-supply", label="Supply rated 160 W or less",
+            metric="psuW", op="<=", threshold=160, unit="W",
+            explain_id="energy-identity", equation=EQ_SUPPLY,
+            why=_plain(
+                standard=(
+                    "160 W is the supply Dell's owner's manual lists for this "
+                    "model; a bigger one is a different machine, and its "
+                    "pairing is unconfirmed."
+                ),
+                novice="160 watts is the supply Dell's manual gives for this machine. Buying a bigger one is not an answer here.",
+                expert="Rating ≤ 160 W (owner's manual).",
+            ),
+        ),
+        Criterion(
+            id="panel-on", label="Panel on",
+            metric="panelW", op=">=", threshold=15, unit="W",
+            explain_id="energy-identity", equation=EQ_SUPPLY,
+            why=_plain(
+                standard="The panel is a load on the same supply; switching it off in the model would dodge the machine's defining constraint.",
+                novice="The screen draws from the same supply as the processor. An all-in-one with no screen is not the machine in question.",
+                expert="panel_w ≥ 15 W.",
+            ),
+        ),
+        Criterion(
+            id="aio", label="The machine is the all-in-one",
+            metric="isAio", op=">=", threshold=1, unit="",
+            explain_id="energy-identity", equation=EQ_SUPPLY,
+            why=_plain(
+                standard="A tower's supply is many times this load, so the tension does not exist there.",
+                novice="This lab is about the all-in-one. A big tower has so much spare supply that the problem never comes up.",
+                expert="formFactor = aio.",
+            ),
+        ),
+        Criterion(
+            id="long-enough", label="Run lasts at least 300 s",
+            metric="durationS", op=">=", threshold=300, unit="s",
+            explain_id="power-limits", equation=EQ_LIMITS,
+            why=_plain(
+                standard="The run must reach the PL1 plateau, well past the 28 s boost window (an estimate).",
+                novice="The run has to be long enough to get past the opening burst and settle down.",
+                expert="Duration ≫ τ_PL2.",
+            ),
+        ),
+        _stays_up(),
+        _valid_build(),
+    ],
+    objective=Objective(
+        label="Delivered compute", metric="workRateW", direction="maximize",
+        par=61, worst=58, unit="W", explain_id="power-limits", equation=EQ_LIMITS,
+    ),
+    hints=[
+        _plain(
+            standard="Play the start run and watch the supply bar: the load peaks during the boost window and is comfortable afterwards. Only the peak has to move.",
+            novice="Play the starting run and watch the supply bar under the picture. It is nearly full only in the first half minute. That burst is the only part you need to change.",
+            expert="Only the PL2 window violates.",
+        ),
+        _plain(
+            standard="The build panel's CPU turbo limit is the PL2 figure. Lower it until PL2 plus about 30 W of panel and platform is under 128 W.",
+            novice="In the build panel there is a setting for the processor's turbo limit, the burst figure. Lower it until the burst plus about 30 watts for everything else is under 128 watts.",
+            expert="PL2 ≤ ~98 W.",
+        ),
+    ],
+    start=_AIO_START.model_dump(by_alias=True),
+)
+
+
+LABS: list[Lab] = [CHARGE_WHILE_YOU_PLAY, HOUR_OF_TOKENS, WARM_LAP, LABEL_SAYS_65W]
 LABS_BY_ID: dict[str, Lab] = {lab.id: lab for lab in LABS}
 
 
@@ -829,13 +1012,32 @@ REFERENCE_SOLUTIONS: dict[str, Scenario] = {
         config=_TOKENS_REF_CFG, workload=_NPU_FULL, environment=_UNPLUGGED,
         duration_s=3600,
     ),
+    "the-label-says-65w": _AIO_START.model_copy(update={
+        "config": PRO24_AIO.model_copy(update={"cpu_pl2_w": 95}),
+    }),
     "warm-lap-no-clamp": Scenario(
         config=_LAP_REF_CFG, workload=Workload(cpu_pct=65, gpu_pct=70),
         environment=_LAP, duration_s=1200,
     ),
 }
 
+def _aio(**update) -> Scenario:
+    return _AIO_START.model_copy(update={"config": PRO24_AIO.model_copy(update=update)})
+
+
 GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
+    "the-label-says-65w": {
+        "zero load": _AIO_START.model_copy(update={"workload": Workload()}),
+        "ease off the CPU": _AIO_START.model_copy(update={"workload": Workload(cpu_pct=80, gpu_pct=100)}),
+        "buy the bigger supply": _AIO_START.model_copy(update={"config": PRO24_AIO_240}),
+        "switch the panel off": _aio(panel_w=0, cpu_pl2_w=110),
+        "starve the sustained limit": _aio(cpu_pl1_w=45, cpu_pl2_w=65),
+        "a tower instead": Scenario(
+            config=DeviceConfig(form_factor="desktop", cpu_pl1_w=65, gpu_tgp_w=0,
+                                psu_capacity_w=750),
+            workload=STRESS, duration_s=600),
+        "stop before the plateau": _AIO_START.model_copy(update={"duration_s": 60}),
+    },
     "charge-while-you-play": {
         "zero load": Scenario(
             config=_CHARGE_REF_CFG, workload=_IDLE, environment=_LOW_PACK,

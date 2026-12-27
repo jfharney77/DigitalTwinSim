@@ -141,3 +141,113 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// Another build (DCI-217) and the cold shift (DCI-218).
+export interface BuildFact {
+  label: string;
+  value: string;
+  provenance: "Dell" | "reported" | "estimate" | "illustrative";
+  url: string | null;
+  read: string | null;
+}
+
+export interface BuildShiftResponse extends ShiftResponse {
+  model: string;
+  secondBay: string;
+  panelLabel: string;
+  powerLostAtSeconds: number | null;
+  unservedWhTotal: number;
+  facts: BuildFact[];
+}
+
+export interface ColdShiftState extends ShiftState {
+  leftBayTempC: number | null;
+  rightBayTempC: number | null;
+  leftBayAvailW: number | null;
+  rightBayAvailW: number | null;
+  powered: boolean;
+  offSeconds: number;
+  chargeNote: string;
+}
+
+export interface ColdCase {
+  id: string;
+  label: string;
+  powerInterruptions: number;
+  powerLostAtSeconds: number | null;
+  deliveredWh: number;
+  unservedWh: number;
+  offSeconds: number;
+}
+
+export interface ColdShiftResponse extends ShiftResponse {
+  trace: ColdShiftState[];
+  model: string;
+  spare: string;
+  bootWatts: number;
+  bootThresholdC: number;
+  cases: ColdCase[];
+  caveats: string[];
+  provenance: BuildFact[];
+}
+
+// The spare pool (TI-023), GET or POST /api/pool.
+export interface PoolInputs {
+  laptops: number;
+  shifts: number;
+  bays: number;
+  packs: number;
+  chargeH: number;
+  outdoorW: number;
+  cabW: number;
+}
+
+export interface PoolPack {
+  id: number;
+  where: "laptop" | "shelf" | "queue" | "bay";
+  holder: number | null;
+  percent: number;
+}
+
+export interface PoolFrame {
+  hour: number;
+  onShift: boolean;
+  packs: PoolPack[];
+  darkLaptops: number[];
+}
+
+export interface PoolTracePull {
+  pack: string;
+  atSeconds: number;
+  whLeft: number;
+  socPercent: number;
+}
+
+export interface PoolResponse {
+  inputs: PoolInputs;
+  introTitle: string;
+  intro: string;
+  outcome: "steady" | "on_stock" | "short";
+  verdict: string;
+  assumptions: string[];
+  days: number;
+  shiftHours: number;
+  shiftWh: number;
+  dailyWh: number;
+  fullPacksPerDay: number;
+  bayWhPerDay: number;
+  laptopsPerBay: number;
+  bayBound: number;
+  baysNeededAtLeast: number;
+  minBays: number | null;
+  minPacks: number | null;
+  firstNoFullSeconds: number | null;
+  firstDarkSeconds: number | null;
+  swaps: number;
+  chargeSessions: number;
+  peakPacksChargingOrWaiting: number;
+  cyclesPerPackPerYear: number;
+  unservedWh: number;
+  tracePulls: PoolTracePull[];
+  frames: PoolFrame[];
+}

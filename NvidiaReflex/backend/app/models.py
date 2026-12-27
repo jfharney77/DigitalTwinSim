@@ -54,7 +54,7 @@ ClickPhase = Literal[
 ]
 
 Mode = Literal["off", "driver-ultra", "reflex"]
-Bottleneck = Literal["gpu-bound", "cpu-bound"]
+Bottleneck = Literal["gpu-bound", "cpu-bound", "display-bound"]
 
 
 class Photo(CamelModel):
@@ -167,6 +167,16 @@ class ClickState(CamelModel):
     cycle_cost: int = 1
 
 
+class StageSpan(CamelModel):
+    """One stage of one setting's click, on the same clock as the trace."""
+
+    stage: str
+    start_ms: float = camel("startMs", ge=0)
+    end_ms: float = camel("endMs", ge=0)
+    # How long this stage runs alongside the stage before it.
+    overlap_ms: float = camel("overlapMs", default=0.0, ge=0)
+
+
 class ModeRow(CamelModel):
     """The same click under one setting and one bottleneck, from the same model."""
 
@@ -191,6 +201,9 @@ class ModeRow(CamelModel):
     # Against Reflex off under the same bottleneck.
     saved_ms: float = camel("savedMs")
     basis: str
+    # Every stage's start and end under this setting, in stage order; the
+    # clock strip draws these.
+    spans_ms: list[StageSpan] = camel("spansMs", default_factory=list)
 
 
 class ClickResponse(CamelModel):
@@ -228,6 +241,159 @@ class ScenarioClickResponse(ClickResponse):
     """``GET /api/click?scenario=<id>``: the same shape, plus which scenario."""
 
     scenario: ScenarioInfo
+
+
+class JitterPoint(CamelModel):
+    """The frame loop with wobbling times, at one safety margin."""
+
+    margin_ms: float = camel("marginMs", ge=0)
+    mean_latency_ms: float = camel("meanLatencyMs")
+    p99_latency_ms: float = camel("p99LatencyMs")
+    # Share of GPU time spent idle: counted in the simulation, and from the
+    # normal loss function.
+    gpu_idle_pct: float = camel("gpuIdlePct")
+    closed_form_idle_pct: float = camel("closedFormIdlePct")
+    # Chance that a given frame finds the GPU idle, from the closed form.
+    idle_frame_pct: float = camel("idleFramePct")
+
+
+class JitterQuantile(CamelModel):
+    """The margin at which a chosen share of frames leaves the GPU waiting."""
+
+    idle_frame_pct: float = camel("idleFramePct")
+    margin_ms: float = camel("marginMs")
+
+
+class JitterStudy(CamelModel):
+    """``jitter.py``'s results. Every input is an estimate of this twin's."""
+
+    sigma_cpu_ms: float = camel("sigmaCpuMs")
+    sigma_gpu_ms: float = camel("sigmaGpuMs")
+    sigma_ms: float = camel("sigmaMs")
+    cpu_ms: float = camel("cpuMs")
+    gpu_ms: float = camel("gpuMs")
+    frames: int
+    seed: int
+    predictor: str
+    # w / k: what a millisecond of latency is worth against a millisecond of
+    # GPU idle. The best margin is where the idle-frame chance equals it.
+    latency_weight: float = camel("latencyWeight")
+    best: JitterPoint
+    # Sample to end of GPU render with exact frame times: Reflex on, and off.
+    exact_latency_ms: float = camel("exactLatencyMs")
+    off_latency_ms: float = camel("offLatencyMs")
+    points: list[JitterPoint]
+    quantiles: list[JitterQuantile]
+    summary: str
+    model_note: str = camel("modelNote")
+
+
+class JitterClickResponse(ScenarioClickResponse):
+    """``?scenario=jitter``: the exact-times click plus the jitter study."""
+
+    jitter: JitterStudy
+
+
+class CapRow(CamelModel):
+    """One refresh rate on the ceiling scenario's machine: V-SYNC on with no
+    pacing against Reflex and its cap."""
+
+    refresh_hz: int = camel("refreshHz")
+    cap_fps: int = camel("capFps")
+    vsync_fps: float = camel("vsyncFps")
+    reflex_fps: float = camel("reflexFps")
+    frames_given_up: float = camel("framesGivenUp")
+    # Back pressure plus queue wait without pacing; 0 with the cap.
+    wait_removed_ms: float = camel("waitRemovedMs", ge=0)
+    # Click to photons, unpaced less capped. Negative when the machine never
+    # reaches the display's ceiling, so there was no wait to remove.
+    saved_ms: float = camel("savedMs")
+
+
+class CeilingStudy(CamelModel):
+    """``?scenario=refresh-ceiling``: the display as the thing that is full."""
+
+    refresh_hz: int = camel("refreshHz")
+    refresh_period_ms: float = camel("refreshPeriodMs")
+    cap_fps: int = camel("capFps")
+    cap_rule: str = camel("capRule")
+    rows: list[CapRow]
+    summary: str
+    model_note: str = camel("modelNote")
+    range_note: str = camel("rangeNote")
+
+
+class CeilingClickResponse(ScenarioClickResponse):
+    """``?scenario=refresh-ceiling``: the capped click plus the cap table."""
+
+    ceiling: CeilingStudy
+
+
+class MonitorRow(CamelModel):
+    """One monitor's scanout, and the click with only that stage changed."""
+
+    id: str
+    label: str
+    #: "constant", "reduced blanking" or "tightest fit".
+    basis: str
+    note: str
+    #: 0 for the trace's constant, which has no timing.
+    refresh_hz: int = camel("refreshHz", ge=0)
+    v_total: int = camel("vTotal", ge=0)
+    line_time_us: float = camel("lineTimeUs", ge=0)
+    scanout_ms: float = camel("scanoutMs", ge=0)
+    end_to_end_ms: float = camel("endToEndMs", ge=0)
+    cf_end_to_end_ms: float = camel("cfEndToEndMs", ge=0)
+    #: Against the trace's 2 ms constant, at this response's mouse rate.
+    change_ms: float = camel("changeMs")
+
+
+class LedgerStage(CamelModel):
+    """One stage of the recomputed click, Reflex on beside Reflex off."""
+
+    stage: str
+    ms: float = Field(ge=0)
+    cf_ms: float = camel("cfMs", ge=0)
+    start_ms: float = camel("startMs", ge=0)
+    end_ms: float = camel("endMs", ge=0)
+    cf_start_ms: float = camel("cfStartMs", ge=0)
+    cf_end_ms: float = camel("cfEndMs", ge=0)
+    #: True where the what-if changed this stage's duration.
+    changed: bool = False
+
+
+class LedgerResponse(CamelModel):
+    """The click's ledger with the monitor and the mouse chosen (DCI-339,
+    DCI-347). With neither chosen it is the trace's own ledger."""
+
+    monitor: MonitorRow
+    monitors: list[MonitorRow]
+    mouse_rate_hz: int = camel("mouseRateHz", gt=0)
+    default_mouse_rate_hz: int = camel("defaultMouseRateHz", gt=0)
+    #: Average wait for the next report at that rate, and with the mouse's
+    #: own 1 ms the peripheral stage.
+    poll_wait_ms: float = camel("pollWaitMs", ge=0)
+    worst_poll_wait_ms: float = camel("worstPollWaitMs", ge=0)
+    peripheral_ms: float = camel("peripheralMs", ge=0)
+    stages: list[LedgerStage]
+    end_to_end_ms: float = camel("endToEndMs", ge=0)
+    cf_end_to_end_ms: float = camel("cfEndToEndMs", ge=0)
+    saved_ms: float = camel("savedMs")
+    stage_sum_ms: float = camel("stageSumMs", ge=0)
+    #: Against the trace's click (23.5 ms): negative is sooner.
+    change_ms: float = camel("changeMs")
+    #: The trace's own figures, for the comparison.
+    trace_end_to_end_ms: float = camel("traceEndToEndMs", ge=0)
+    trace_cf_end_to_end_ms: float = camel("traceCfEndToEndMs", ge=0)
+    #: Slowest monitor's scanout less the fastest's: what the monitor can buy.
+    monitor_spread_ms: float = camel("monitorSpreadMs", ge=0)
+    #: What going from the default mouse rate to this one takes off the wait.
+    mouse_saved_ms: float = camel("mouseSavedMs")
+    aim_age_ms_with_frame_warp: float = camel("aimAgeMsWithFrameWarp", ge=0)
+    summary: str
+    scan_note: str = camel("scanNote")
+    mouse_note: str = camel("mouseNote")
+    model_note: str = camel("modelNote")
 
 
 class CatalogOption(CamelModel):

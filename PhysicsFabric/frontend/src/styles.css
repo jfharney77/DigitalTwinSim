@@ -641,6 +641,98 @@ label.field.cfg-row { flex-direction: row; }
   margin-top: 6px;
 }
 
+/* DCI-348: the lane table under the link-health charts. Chrome, so tokens
+   only; the sparkline takes its colour from the row. */
+.link-health .lane-health {
+  margin-top: 14px;
+}
+.link-health .lane-health h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dell-text);
+}
+.link-health .lane-list {
+  list-style: none;
+  margin: 8px 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.link-health .lane-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name spark" "verdict action";
+  gap: 2px 10px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--dell-track);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dell-muted);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.link-health .lane-row:hover,
+.link-health .lane-row.open {
+  border-color: var(--dell-blue);
+}
+.link-health .lane-row.open {
+  background: var(--dell-wash);
+}
+.link-health .lane-row:focus-visible {
+  outline: 2px solid var(--dell-blue);
+  outline-offset: 1px;
+}
+.link-health .lane-detail .stat span:last-child {
+  white-space: nowrap;
+}
+.link-health .lane-name {
+  grid-area: name;
+  color: var(--dell-text);
+}
+.link-health .lane-row .lane-spark {
+  grid-area: spark;
+  justify-self: end;
+  width: 96px;
+  height: 22px;
+  margin: 0;
+}
+.link-health .lane-verdict {
+  grid-area: verdict;
+  font-weight: 600;
+  color: var(--dell-text);
+}
+.link-health .lane-action {
+  grid-area: action;
+  text-align: right;
+  white-space: nowrap;
+}
+.link-health .lane-row[data-cause="rapid"],
+.link-health .lane-row[data-cause="past_headroom"] {
+  color: var(--dell-error);
+}
+.link-health .lane-row[data-cause="wearing"],
+.link-health .lane-row[data-cause="path_loss"],
+.link-health .lane-row[data-cause="receiver"],
+.link-health .lane-row[data-cause="unexplained"] {
+  color: var(--dell-warning);
+}
+.link-health .lane-row[data-cause="healthy"] {
+  color: var(--dell-ok);
+}
+.link-health .lane-detail {
+  margin-bottom: 8px;
+}
+.link-health .lane-health .mini + .mini,
+.link-health .lane-detail .mini {
+  margin-top: 6px;
+}
+
 /* DCI-139: buffer sharing. The chart is a diagram and stays dark. */
 .buffer-sharing svg {
   display: block;

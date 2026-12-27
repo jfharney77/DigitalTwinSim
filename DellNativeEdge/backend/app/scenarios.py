@@ -1,4 +1,7 @@
-"""Failure scenarios for the NativeEdge twin: a second pure trace.
+"""Scenarios for the NativeEdge twin: further pure traces.
+
+``voucher-missing`` (nothing fails, a record is missing) lives in
+``voucher.py``; this module lists it and dispatches to it.
 
 Same purity rule as ``engine.py`` (no FastAPI, no IO, no timers, no
 randomness; AST-checked in ``tests/test_scenarios.py``). The happy path in
@@ -36,6 +39,7 @@ from __future__ import annotations
 from .engine import ENDPOINTS, simulate
 from .leveling import L
 from .models import ScenarioInfo, ScenarioState, SourceLink
+from .voucher import VOUCHER_INFO, VOUCHER_MISSING, simulate_voucher_missing
 
 ATTESTATION_FAILS = "attestation-fails"
 
@@ -249,6 +253,7 @@ SCENARIOS = [
             "one step are illustrative."
         ),
     ),
+    VOUCHER_INFO,
 ]
 
 
@@ -679,4 +684,6 @@ def simulate_scenario(scenario_id: str) -> list[ScenarioState] | None:
     or names the happy path (which ``engine.simulate()`` owns)."""
     if scenario_id == ATTESTATION_FAILS:
         return simulate_attestation_fails()
+    if scenario_id == VOUCHER_MISSING:
+        return simulate_voucher_missing()
     return None

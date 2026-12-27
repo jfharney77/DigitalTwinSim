@@ -5,6 +5,10 @@ import type {
   CatalogCategory,
   FrontierResponse,
   GenerateResponse,
+  PrefillAttempt,
+  PrefillOutcome,
+  PrefillResponse,
+  ShapesResponse,
   BatchResponse,
   PipelineAnatomy,
   RunResponse,
@@ -13,6 +17,8 @@ import type {
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
+import type { Explain } from "./types";
+import type { Lab, LabResult } from "./labs";
 
 const BASE = "/api";
 
@@ -95,10 +101,61 @@ export async function runBatch(scenario: Scenario): Promise<RunResponse> {
   return r.json();
 }
 
+// Inputs of different shapes: the panel under the comparison rows (TI-076).
+export async function fetchShapes(): Promise<ShapesResponse> {
+  const r = await apiFetch(url("/shapes"));
+  if (!r.ok) throw new Error(`shapes ${r.status}`);
+  return r.json();
+}
+
 // In-flight batching for a model that generates (DCI-119): every run on the
 // #generate page in one answer.
 export async function fetchGenerate(): Promise<GenerateResponse> {
   const r = await apiFetch(url("/generate"));
   if (!r.ok) throw new Error(`generate ${r.status}`);
+  return r.json();
+}
+
+// Prefill beside in-flight decode (DCI-303): the panel under the KV table on
+// #generate. Estimates from a roofline model, with the simulation that
+// checks them.
+export async function fetchPrefill(): Promise<PrefillResponse> {
+  const r = await apiFetch(url("/prefill"));
+  if (!r.ok) throw new Error(`prefill ${r.status}`);
+  return r.json();
+}
+
+// The prefill lab and the utilisation control (DCI-303): one configuration
+// priced on the same roofline, and the lab that grades it. Its own routes,
+// so /api/labs and /api/explain are the batching labs' alone.
+export async function postPrefillAttempt(a: PrefillAttempt): Promise<PrefillOutcome> {
+  const r = await apiFetch(`${BASE}/prefill/attempt`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(a),
+  });
+  if (!r.ok) throw new Error(`prefill attempt ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPrefillLabs(): Promise<Lab<PrefillAttempt>[]> {
+  const r = await apiFetch(url("/prefill/labs"));
+  if (!r.ok) throw new Error(`prefill labs ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPrefillExplain(): Promise<Explain[]> {
+  const r = await apiFetch(url("/prefill/explain"));
+  if (!r.ok) throw new Error(`prefill explain ${r.status}`);
+  return r.json();
+}
+
+export async function gradePrefillLab(id: string, a: PrefillAttempt): Promise<LabResult> {
+  const r = await apiFetch(`${BASE}/prefill/labs/${encodeURIComponent(id)}/grade?level=${getLevel()}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(a),
+  });
+  if (!r.ok) throw new Error(`prefill grade ${r.status}`);
   return r.json();
 }

@@ -1,5 +1,8 @@
 import { getLevel } from "./level";
 import type {
+  CapPlan,
+  Capacity,
+  Overlap,
   CatalogCategory,
   Counterfactual,
   NodeAnatomy,
@@ -69,5 +72,17 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchCounterfactual(): Promise<Counterfactual> {
   const r = await apiFetch(url("/counterfactual"));
   if (!r.ok) throw new Error(`counterfactual ${r.status}`);
+  return r.json();
+}
+
+export async function fetchCapPlan(overlap: Overlap, m: string): Promise<CapPlan> {
+  const r = await apiFetch(`${url("/capplan")}&overlap=${overlap}&m=${m}`);
+  if (!r.ok) throw new Error(`capplan ${r.status}`);
+  return r.json();
+}
+
+export async function fetchCapacity(dimmGb: string, wPerGb: string): Promise<Capacity> {
+  const r = await apiFetch(`${url("/capacity")}&dimmGb=${dimmGb}&wPerGb=${wPerGb}`);
+  if (!r.ok) throw new Error(`capacity ${r.status}`);
   return r.json();
 }

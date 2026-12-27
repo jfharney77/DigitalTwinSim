@@ -1,0 +1,127 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/learn/products/lp/audio-headset-buying-guide",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "The line: WL327 500 mAh, up to 75 hours, replaceable; WL527 750 mAh, up to 95 hours, replaceable; WL727 750 mAh, up to 115 hours, replaceable",
+   "WL727: Coming soon Feb 2027; up to 115 hours of listening time, no ANC mode given",
+   "Replaceable batteries and ear cushions, which extend fleet life and reduce replacements (what IT should confirm)",
+   "Adaptive ANC re-tunes more than 1,000 times per second; WL527 and WL727 use Adaptive ANC, WL327 uses ANC",
+   "Bluetooth 6.0 with multipoint: up to eight devices paired, two connected at once; USB-C wireless audio receiver",
+   "AI-based noise-cancelling microphone trained on more than 500 million voice samples",
+   "3-Year Limited Hardware Warranty with Advanced Exchange; Dell Device Management Console",
+   "Read in full as text (curl); the footnote behind the asterisk on replaceable batteries was not captured"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/pack.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-3-wireless-anc-headset-wl327/jgvr2/-",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "WL327 tech specs: Lithium Polymer, 500 mAh, Battery Replaceable Yes",
+   "Talk time 20 h (ANC on) and 35 h (ANC off); listening time 45 h (ANC on) and 75 h (ANC off)",
+   "Fast charging 15 mins = up to 25 hrs; maximum recharge time 90 min; charging power 2.50 W",
+   "Footnote: based on Dell analysis (ANC off mode), August 2026",
+   "Price $139.99 (also on Dell's US shop search page)",
+   "Read as text (curl); tech specs read in full"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/pack.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-5-wireless-anc-headset-wl527/5dkng/-",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Product name Dell Pro 5 Wireless ANC Headset - WL527; Dell price $209.99, estimated value $229.99, marked New",
+   "Battery: Lithium Polymer (Li-Polymer), 750 mAh, Battery Rechargeable Yes, Battery Replaceable Yes",
+   "Talk time 35 h (ANC on) and 55 h (ANC off); listening time 60 h (ANC on) and 95 h (ANC off)",
+   "Headline up to 95 hours, footnote: based on Dell analysis (ANC off mode), August 2026",
+   "Fast charging 15 mins = up to 25 hrs (mode not stated); maximum recharge time 105 min; charging power 2.50 W minimum and maximum; USB Type-C; charger not included",
+   "Compatibility: ear cushions HE527, audio receiver HR024, charging stand HC527, battery Dell 750mAh Lithium Ion Replacement Battery for Select Peripherals HB727",
+   "3 Year Limited Hardware with Advanced Exchange Service",
+   "Bluetooth 6.0; 8 paired devices, 2 simultaneous connections; wireless operating distance 98.4 ft; 5 microphones; 40 mm drivers, 32 ohm; 7.48 oz; Teams (Open Office) and Zoom certified",
+   "Adaptive ANC; discreet boom, 130 degree rotation, flip to mute; Dell Display and Peripheral Manager, Dell Audio app, Dell Device Management Console",
+   "Read as text (curl), tech specs and feature copy in full; product images not viewed"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/pack.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/search/hb727",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Dell's US shop search for HB727 returned no listing for the replacement battery, so no price is stated",
+   "Read as text (curl); a search page, so absence here is not proof the part is unlisted elsewhere"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/search/hc527",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Dell Pro 5 Wireless Headset Charging Stand - HC527, Dell price $39.99, marked New",
+   "Read as text (curl)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/product-details/en-us/product/dell-wl527-headset/resources/search",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Dell's support site titles the WL527 Dell Pro Plus Wireless ANC Headset WL527, the WL5024's product name",
+   "Only the page frame loaded; the documents and manuals pages returned 403 and were not read"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/electronics-and-accessories/technical-support/dell-pro-wireless-anc-headset-wl5024-datasheet.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Dell Pro Plus Wireless ANC Headset WL5024 datasheet, v.4 02/2025, 8 pages, read in full",
+   "Headset battery capacity 750 mAh; battery charge time 2.5 hours to full; input power 2.5 W",
+   "Talk up to 34 h (ANC and busy light off) and 20 h (ANC and busy light on); listening up to 78 h (ANC and busy light off) and 50 h (ANC on, busy light off)",
+   "Fast charging 15 min = approx. 12 h (listening, ANC and busy light off)",
+   "Part replacement and accessories: charging stand HC524, ear cushions HE524, wireless audio receiver HR024; no battery listed",
+   "Bluetooth 5.3, 8 devices and 2 simultaneous, 219 g, Hybrid ANC, 3-year warranty with Advanced Exchange",
+   "The URL redirects to delltechnologies.com/assetlink/doc/en-us/dell-pro-wireless-anc-headset-wl5024-datasheet-en-dl1losh-original.pdf"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/pack.py"
+  ]
+ }
+]

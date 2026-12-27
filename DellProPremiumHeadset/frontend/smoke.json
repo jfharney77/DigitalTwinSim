@@ -1,0 +1,162 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "day",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".modes-table",
+        ".costs-table",
+        ".quick-table",
+        ".days-table",
+        ".line-table",
+        ".figures-table",
+        ".estimates-table",
+        ".plan-panel",
+        ".pack-gauge"
+      ],
+      "text": [
+        "Telemetry",
+        "08:00, off the dock: 750 mAh and Dell's four run times",
+        "ledger gap",
+        "Four run times, four currents",
+        "What each feature costs",
+        "Fifteen minutes on the dock",
+        "Whose numbers these are",
+        "consistent within rounding"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#plan",
+      "name": "plan",
+      "visible": [
+        ".plan-panel",
+        ".battery-bar"
+      ],
+      "text": [
+        "A day of your own on the ledger",
+        "the twin's estimate",
+        "About 165.4 mAh a day, so about 4.5 days per charge"
+      ],
+      "play": {
+        "click": "button:text-is('Support desk: 8 h of calls')",
+        "watch": ".plan-result",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=first-call",
+      "name": "phase-first-call",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pack-link-flow"
+      ],
+      "text": [
+        "A one-hour call takes 28.8 mAh where music took 12.5",
+        "Dell does not publish how the draw divides between them"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=dock",
+      "name": "phase-dock",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pack-link-flow"
+      ],
+      "text": [
+        "Fifteen minutes on the dock: 112.5 mAh back",
+        "busy light and ANC off"
+      ]
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "17:00, eight hours worn: 165.4 mAh used"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Pro Premium Wireless ANC Headset · WL7024",
+        "Sources",
+        "Not published"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get",
+        "A support desk: calls for all eight hours"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One battery, 80 hours or 26",
+        "A one-hour call takes 28.8 mAh where music took 12.5"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/the-call-costs-more-than-the-quiet",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "A one-hour call takes 28.8 mAh where music took 12.5"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

@@ -340,6 +340,59 @@ def build_tour(anatomy: StackAnatomy) -> Tour:
             layer_reveal=_KEPT,
             trace_cursor=4,
             duration_ms=30_000,
+            # The fleet case (DCI-264); the panel beside this trace step has
+            # the numbers, and tests/test_fleet.py pins them.
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "Now imagine sixteen servers like this one, all starting at the "
+                        "same moment on a site with one 10 gigabit internet connection. "
+                        "Why would even the first one to finish take longer than 240 "
+                        "seconds to download?"
+                    ),
+                    standard=(
+                        "Sixteen hosts like this one start at once behind a 10 Gb/s "
+                        "uplink. Why does even the first download take longer than 240 s?"
+                    ),
+                    expert="Sixteen cold hosts, 10 Gb/s uplink: why is each pull over 240 s?",
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice="Each server has to fetch a bigger set of files",
+                        standard="Each host needs a larger profile",
+                        expert="Larger profile per host",
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice="They all share the site's one connection to the internet",
+                        standard="The hosts split the site's uplink between them",
+                        expert="Uplink share falls below the host link",
+                    )),
+                    TourChoice(text=L(
+                        novice="The graphics processors slow each other down",
+                        standard="The GPUs load the weights more slowly",
+                        expert="Slower weight load",
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "Sixteen servers could take in 16 gigabits a second between them, "
+                        "but the connection carries 10. Each gets a sixteenth of it, and "
+                        "the download takes 384 seconds. Fetching the files once into a "
+                        "storage server on the site and copying them from there takes 264 "
+                        "seconds. These speeds are examples."
+                    ),
+                    standard=(
+                        "Sixteen 1 Gb/s links ask for 16 Gb/s and the uplink has 10, so "
+                        "each host gets 0.625 Gb/s and 30 GB takes 384 s. One pull into a "
+                        "shared cache, then local reads, takes 264 s and sends 30 GB "
+                        "across the uplink instead of 480. The rates are illustrative."
+                    ),
+                    expert=(
+                        "10/16 = 0.625 Gb/s each: 384 s, 480 GB egress. Shared cache: "
+                        "264 s, 30 GB. Illustrative rates."
+                    ),
+                ),
+            ),
         ),
         TourStep(
             id="loaded-then-ready",

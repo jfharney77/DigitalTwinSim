@@ -147,3 +147,90 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+export interface FactoryRow {
+  ratePerWeek: number;
+  testBusyPercent: number;
+  integrationBusyPercent: number;
+  stationWaitHours: number | null;
+  integrationWaitHours: number | null;
+  testWaitHours: number | null;
+  leadTimeHours: number | null;
+  method: string;
+}
+
+export interface Factory {
+  ratePerWeek: number;
+  testBays: number;
+  retestPercent: number;
+  arrivals: string;
+  stages: { id: string; label: string; hours: number }[];
+  meanTestHours: number;
+  integrationBaysNeeded: number;
+  testBaysNeeded: number;
+  maxRacksPerWeek: number;
+  selected: FactoryRow;
+  table: FactoryRow[];
+  lineNote: string;
+  stationNote: string;
+  labelsNote: string;
+}
+
+export interface FactoryRequest {
+  ratePerWeek: number;
+  testBays: number;
+  retestPct: number;
+  arrivals: "random" | "scheduled";
+  level: number;
+}
+
+// The failure scenario (TI-081): /api/delivery?scenario=loose-in-transit.
+export type ScenarioPhase =
+  | Exclude<DeliveryPhase, "verify">
+  | "verify-fails"
+  | "two-online"
+  | "reseat"
+  | "reverify";
+
+export interface ScenarioState extends Omit<DeliveryState, "phase"> {
+  phase: ScenarioPhase;
+  heldRacks: RackId[];
+  failedConnections: string[];
+  remadeConnections: string[];
+}
+
+export interface ScenarioClock {
+  id: string;
+  label: string;
+  whatIf: boolean;
+  linksTested: number;
+  searchHours: number;
+  siteHours: number;
+  hoursOverClaim: number;
+}
+
+export interface ScenarioResponse {
+  scenario: string;
+  trace: ScenarioState[];
+  viz?: Viz | null;
+  introTitle: string;
+  intro: string;
+  failedLinkLabel: string;
+  claimHours: number;
+  clocks: ScenarioClock[];
+  clockNote: string;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+// What the map and the counters draw: a step of either trace.
+export type AnyState = Omit<DeliveryState, "phase"> & {
+  phase: DeliveryPhase | ScenarioPhase;
+  heldRacks?: RackId[];
+  failedConnections?: string[];
+  remadeConnections?: string[];
+};

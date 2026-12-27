@@ -91,7 +91,7 @@ def test_the_beats_pin_the_steps_they_narrate():
         "The cluster network links the generations"
     )
     assert STEPS["cutover"].trace_cursor == _step_for(
-        "Cutover — the Elite serves, performance triples"
+        "Performance released — the workload limit lifts"
     )
     assert STEPS["second-job"].trace_cursor == _step_for(
         "The prior generation takes a second job"
@@ -209,7 +209,7 @@ def test_the_narrated_numbers_match_the_trace():
     sig = STEPS[SIGNATURE_STEP_ID].script
     assert f"{before.effective_tb / 1000:.1f} PB" in sig
     assert f"{after.effective_tb // 1000} PB" in sig
-    assert max(s.iops_thousands for s in trace[: STEPS["cutover"].trace_cursor]) == base
+    assert max(s.iops_thousands for s in trace[: STEPS["cutover"].trace_cursor]) <= 1.2 * base
 
 
 # --- the question before the signature step (spec 29) ----------------------

@@ -48,7 +48,7 @@ JoinPhase = Literal[
     "join",       # Elite joins the existing cluster — generations become 2
     "mesh",       # the Ethernet cluster network links the appliances
     "rebalance",  # volumes migrate live across the mesh (the longest stage)
-    "cutover",    # Elite becomes the primary server — performance triples
+    "cutover",    # everything has moved: the workload limit lifts, performance triples
     "repurpose",  # the prior array takes a second role instead of a skip
     "elite",      # steady state on Elite, mixed-generation cluster intact
 ]
@@ -137,10 +137,18 @@ class JoinState(CamelModel):
             "illustrative clock, not a measured migration."
         ),
     )
-    # Which appliance's front-end ports the production hosts are served
-    # through. It changes once, at cutover, and never changes back: the prior
-    # array's ports lighting again in its second job is not hosts returning.
-    serving_front_end: Literal["prior", "elite"]
+    # Share of the estate's volumes served through the Elite's front-end
+    # ports, 0 to 100. A volume is served by the appliance that holds it and
+    # its host paths switch when its own migration ends, so this equals
+    # data_on_elite_pct on every step.
+    served_by_elite_pct: int = Field(
+        ge=0,
+        le=100,
+        description=(
+            "Percent of the estate's volumes served by the Elite. Equals "
+            "dataOnElitePct: host paths move volume by volume."
+        ),
+    )
     # UI dwell ticks; long stages (the live rebalance) get more.
     cycle_cost: int = 1
 
@@ -149,6 +157,105 @@ class JoinResponse(CamelModel):
     trace: list[JoinState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Additive; the trace is unchanged.
+    viz: Viz | None = None
+
+
+class PaceRow(CamelModel):
+    """One copy share on the pace table (DCI-314). Every figure is the
+    shared-server estimate in ``pace.py``, not a measurement."""
+
+    copy_share_pct: int
+    # Hosts on the prior array, thousands of IOPS and percent of baseline.
+    host_iops_thousands: float
+    host_share_pct: float
+    copy_rate_mb_per_s: float
+    # Hours to move the estate if the copy sends reduced data, and if not.
+    reduced_hours: float
+    unreduced_hours: float
+
+
+class PaceWindow(CamelModel):
+    """What the trace's own copy window would ask of the prior array."""
+
+    moved_tb: float
+    needs_rate_mb_per_s: float
+    needs_share_pct: float
+    fits: bool
+
+
+class PaceConstant(CamelModel):
+    name: str
+    value: str
+    estimated: bool
+    source: str
+    url: str | None = None
+
+
+class PaceResponse(CamelModel):
+    """``GET /api/pace``: how fast the rebalance may copy under the service
+    floor. An estimate beside the trace; the trace does not read it."""
+
+    title: str
+    intro: str
+    verdict: str
+    trace_note: str
+    model_note: str
+    floor_pct: int
+    cap_pct: int
+    base_iops_thousands: int
+    estate_tb: int
+    reduction: float
+    reduced_tb: float
+    window_seconds: int
+    window_hours: float
+    window_reduced: PaceWindow
+    window_unreduced: PaceWindow
+    rows: list[PaceRow]
+    constants: list[PaceConstant]
+
+
+class ScenarioInfo(CamelModel):
+    """One trace ``GET /api/join`` can serve (``?scenario=<id>``)."""
+
+    id: str
+    name: str
+    summary: str
+    # The one number the scenario is about, in the UI's words.
+    hero_metric: str
+    # What is sourced and what is not.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class PacedPlan(CamelModel):
+    """The pace the ``paced-copy`` scenario runs at (DCI-314): the pace
+    model's estimates, not measurements."""
+
+    copy_share_pct: int
+    # The largest share the floor allows.
+    cap_pct: int
+    floor_pct: int
+    # What hosts still on the prior array are served, thousands of IOPS.
+    prior_hosts_iops_thousands: float
+    copy_rate_mb_per_s: float
+    moved_tb: int
+    reduction: float
+    copy_seconds: int
+    copy_hours: float
+    copy_end_seconds: int
+    # The default trace's copy window, for comparison.
+    default_copy_hours: float
+    # How far every step after the copy moves against the default trace.
+    shift_seconds: int
+
+
+class PacedJoinResponse(CamelModel):
+    """``GET /api/join?scenario=paced-copy``: the join with the copy paced
+    from the service floor. The default answer is ``JoinResponse``."""
+
+    scenario: ScenarioInfo
+    pace: PacedPlan
+    trace: list[JoinState]
     viz: Viz | None = None
 
 

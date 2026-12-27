@@ -8,6 +8,7 @@ import {
   type ProductMediaWire,
   fetchAnatomy,
   fetchConfigPresets,
+  fetchDevices,
   fetchExplain,
   fetchIntro,
   fetchScenarios,
@@ -15,22 +16,26 @@ import {
   simulate,
 } from "./api";
 import { BrandMapPage } from "./components/BrandMapPage";
-import { BuildPanel } from "./components/BuildPanel";
+import { BuildPanel, withProduct } from "./components/BuildPanel";
 import { ProductGallery } from "./components/ProductGallery";
 import { DeviceView } from "./components/DeviceView";
 import { Instruments } from "./components/Instruments";
 import { ComparePanel } from "./components/ComparePanel";
+import { DevicePanel } from "./components/DevicePanel";
+import { sheetFor } from "./deviceRows";
 import { LegTable } from "./components/LegTable";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { Timeline, bandsWhere } from "./components/Timeline";
 import { useLevel } from "./level";
+import { dustAt, dustCostPhrase } from "./dust";
 import { powerGlyphs, traceDomain } from "./powerGlyphs";
 import type {
   ConfigPreset,
   DeviceConfig,
   DeviceMap,
+  DeviceSheet,
   Environment,
   Explain,
   GuidedScenario,
@@ -68,6 +73,7 @@ const PL_SHORT: Record<string, string> = {
   "pl1": "sustained limits",
   "skin-limited": "skin-limited",
   "budget-limited": "budget-limited",
+  "adapter-limited": "adapter-limited",
 };
 
 function sameWorkload(a: Workload, b: Workload): boolean {
@@ -125,6 +131,12 @@ return () => window.removeEventListener("hashchange", onHash);
   const [workload, setWorkload] = useState<Workload>(DEFAULT_WORKLOAD);
   const [environment, setEnvironment] = useState<Environment>(DEFAULT_ENV);
   const [events, setEvents] = useState<SimEvent[]>([]);
+  // Sheets for the added products (DCI-317, DCI-292, DCI-287). The page works
+  // without them: a failed fetch only hides the product's own panel.
+  const [deviceSheets, setDeviceSheets] = useState<DeviceSheet[]>([]);
+  useEffect(() => {
+    fetchDevices().then((r) => setDeviceSheets(r.devices)).catch(() => setDeviceSheets([]));
+  }, []);
   const [durationS, setDurationS] = useState(1200);
 
   const [result, setResult] = useState<SimResponse | null>(null);
@@ -238,6 +250,14 @@ return () => window.removeEventListener("hashchange", onHash);
     return () => clearInterval(id);
   }, [running, speed, trace.length]);
 
+  // Dust still on the fins at the cursor (TI-031).
+  const dustNow = dustAt(environment.dustPct ?? 0, events, state?.t ?? 0);
+  const setDust = (pct: number) => {
+    const { dustPct: _old, ...rest } = environment;
+    setEnvironment(pct > 0 ? { ...rest, dustPct: pct } : rest);
+    dropEvents("clean-filter");
+  };
+
   // The workload in force at the cursor: the dials' setting until a timed
   // set-workload event overrules it. The panel shows this, so it never
   // contradicts the run on screen.
@@ -257,6 +277,14 @@ return () => window.removeEventListener("hashchange", onHash);
         ? "gpu"
         : "cpu"
     : null;
+
+  // The added product on screen, if any, and the charger in force at the
+  // cursor (a timed set-charger overrules the build's).
+  const deviceSheet = sheetFor(config, deviceSheets, configPresets);
+  const chargerNowW = [...events]
+    .filter((e) => e.action === "set-charger" && e.value != null && e.atS <= (state?.t ?? 0))
+    .sort((a, b) => a.atS - b.atS)
+    .pop()?.value ?? config.chargerW;
 
   const nowEvent = (e: Omit<SimEvent, "atS">) => {
     setEvents((evs) => [...evs, { atS: state?.t ?? 0, ...e }]);
@@ -509,13 +537,7 @@ return () => window.removeEventListener("hashchange", onHash);
           <ProductGallery
             media={media}
             selected={config.product}
-            onSelect={(p) =>
-              setConfig({
-                ...config,
-                product: p as DeviceConfig["product"],
-                ...(p === "promax" ? { formFactor: "laptop" as const } : { npu: false }),
-              })
-            }
+            onSelect={(p) => setConfig(withProduct(config, p as DeviceConfig["product"]))}
           />
           <BuildPanel
             config={config}
@@ -527,6 +549,11 @@ return () => window.removeEventListener("hashchange", onHash);
             }}
             onPreset={(p) => {
               setConfig(p.config);
+              // A posture belongs to the run that set it; a clamshell has none.
+              if (environment.posture != null && !p.config.convertible) {
+                const { posture: _posture, ...rest } = environment;
+                setEnvironment(rest);
+              }
               setEvents([]);
               setActiveScenario(null);
               setComparePresetId(p.comparePresetId ?? "");
@@ -575,6 +602,7 @@ return () => window.removeEventListener("hashchange", onHash);
                 underlay={underlay}
                 xray={underlay ? xray : "schematic"}
                 power={power}
+                dustPct={dustNow}
                 capMode={ran?.config.skinCapMode ?? "surface"}
               />
               {underlay && (
@@ -638,6 +666,19 @@ return () => window.removeEventListener("hashchange", onHash);
               </div>
             )}
           </div>
+          {deviceSheet && (
+            <DevicePanel
+              sheet={deviceSheet}
+              config={config}
+              state={state}
+              ghost={ghost?.trace[cursor] ?? null}
+              ghostName={configPresets.find((p) => p.id === comparePresetId)?.name ?? null}
+              chargerNowW={chargerNowW}
+              roomC={scenario.environment.ambientC}
+              onPosture={(p) => nowEvent({ action: "set-posture", posture: p })}
+              onCharger={(w) => nowEvent({ action: "set-charger", value: w })}
+            />
+          )}
           <div className="an-panel">
             <h2>Event log</h2>
             <div className="event-log">
@@ -738,14 +779,44 @@ return () => window.removeEventListener("hashchange", onHash);
                 <option value={35}>Open office in use, 35 dB(A)</option>
               </select>
             </label>
+            <label className="field dust-field">
+              Dust on vents and fins: {environment.dustPct ?? 0}% of airflow lost
+              <input
+                type="range" min={0} max={60} value={environment.dustPct ?? 0}
+                aria-label="Share of airflow lost to dust"
+                onChange={(e) => setDust(+e.target.value)}
+              />
+            </label>
+            {(environment.dustPct ?? 0) > 0 && (
+              <>
+                <div className="btnrow">
+                  <button disabled={dustNow === 0} onClick={() => nowEvent({ action: "clean-filter" })}>
+                    Clean vents now
+                  </button>
+                </div>
+                {result?.summary.extraNoiseDb != null && result.summary.sustainedLostW != null && (
+                  <div className="mini dust-cost">
+                    {dustCostPhrase(
+                      result.summary.extraNoiseDb,
+                      result.summary.sustainedLostW,
+                      !!ran?.events.some((e) => e.action === "clean-filter"),
+                    )}
+                  </div>
+                )}
+              </>
+            )}
             {config.formFactor === "laptop" && (
               <div className="btnrow">
-                <button onClick={() => nowEvent({ action: "set-on-lap", value: 1 })}>
-                  Move on-lap now
-                </button>
-                <button onClick={() => nowEvent({ action: "set-on-lap", value: 0 })}>
-                  Back on desk
-                </button>
+                {!config.convertible && (
+                  <>
+                    <button onClick={() => nowEvent({ action: "set-on-lap", value: 1 })}>
+                      Move on-lap now
+                    </button>
+                    <button onClick={() => nowEvent({ action: "set-on-lap", value: 0 })}>
+                      Back on desk
+                    </button>
+                  </>
+                )}
                 <button onClick={() => nowEvent({ action: "unplug" })}>
                   Unplug now
                 </button>
@@ -760,6 +831,7 @@ return () => window.removeEventListener("hashchange", onHash);
             explains={explains}
             explainOn={explainOn}
             hasBattery={config.formFactor === "laptop"}
+            batteryReading={ran?.config.fanCount != null}
             requestedEngine={requestedEngine}
             roomDba={result?.roomDba ?? 20}
             capMode={ran?.config.skinCapMode ?? "surface"}
@@ -789,6 +861,15 @@ return () => window.removeEventListener("hashchange", onHash);
                   b: Math.max(...ghost.trace.map((s) => s.skinTempC)),
                   unit: "°C",
                 },
+                // DCI-292: only where both builds state a GPU core count.
+                ...(state?.renderRatePct != null && ghost.trace[cursor]?.renderRatePct != null
+                  ? [{
+                      label: "render rate now",
+                      a: state.renderRatePct,
+                      b: ghost.trace[cursor].renderRatePct as number,
+                      unit: "",
+                    }]
+                  : []),
               ]}
             />
           )}

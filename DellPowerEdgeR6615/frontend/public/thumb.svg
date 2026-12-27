@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerEdgeR6615 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="14" y="35.8" width="292" height="128.5" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="16.9" y="38.7" width="38" height="122.6" rx="2" fill="#e3c24c"/>
+<rect x="107.4" y="81" width="81.8" height="38" rx="2" fill="#70bbfb"/>
+<rect x="262.2" y="38.7" width="40.9" height="59.9" rx="2" fill="#f25751"/>
+<rect x="262.2" y="101.5" width="40.9" height="59.9" rx="2" fill="#f25751"/>
+<rect x="206.7" y="38.7" width="43.8" height="38.8" rx="2" fill="#59626e"/>
+<rect x="206.7" y="80.5" width="43.8" height="38.8" rx="2" fill="#59626e"/>
+<rect x="206.7" y="122.4" width="43.8" height="38.8" rx="2" fill="#59626e"/>
+<rect x="63.6" y="38.7" width="26.3" height="28.5" rx="2" fill="#a0e2fc"/>
+<rect x="63.6" y="70.1" width="26.3" height="28.5" rx="2" fill="#a0e2fc"/>
+<rect x="63.6" y="101.5" width="26.3" height="28.5" rx="2" fill="#a0e2fc"/>
+<rect x="63.6" y="132.9" width="26.3" height="28.5" rx="2" fill="#a0e2fc"/>
+<rect x="107.4" y="38.7" width="81.8" height="5.8" rx="1.5" fill="#a76ff6"/>
+<rect x="107.4" y="45.1" width="81.8" height="5.8" rx="1.5" fill="#a76ff6"/>
+<rect x="107.4" y="51.5" width="81.8" height="5.8" rx="1.5" fill="#a76ff6"/>
+<rect x="107.4" y="58" width="81.8" height="5.8" rx="1.5" fill="#a76ff6"/>
+<rect x="107.4" y="64.4" width="81.8" height="5.8" rx="1.5" fill="#a76ff6"/>
+<rect x="107.4" y="70.8" width="81.8" height="5.8" rx="1.5" fill="#a76ff6"/>
+<rect x="107.4" y="123.4" width="81.8" height="5.8" rx="1.5" fill="#a76ff6"/>
+<rect x="107.4" y="129.8" width="81.8" height="5.8" rx="1.5" fill="#a76ff6"/>
+<rect x="107.4" y="136.2" width="81.8" height="5.8" rx="1.5" fill="#a76ff6"/>
+<rect x="107.4" y="142.6" width="81.8" height="5.8" rx="1.5" fill="#a76ff6"/>
+<rect x="107.4" y="149.1" width="81.8" height="5.8" rx="1.5" fill="#a76ff6"/>
+<rect x="107.4" y="155.5" width="81.8" height="5.8" rx="1.5" fill="#a76ff6"/>
+</g>
+</svg>

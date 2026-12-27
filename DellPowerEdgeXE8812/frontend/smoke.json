@@ -45,11 +45,51 @@
       "name": "step-9",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        "[data-room-range]"
       ],
       "text": [
-        "Steady state — still no fans"
+        "Steady state — still no fans",
+        "to the room (estimate)",
+        "0.5 to 8.6 kW",
+        "fans in the trays",
+        "4 drawn boards stand for 36 NVL4 domains",
+        "Branch width: the board's watts, now 8,330 W"
       ]
+    },
+    {
+      "hash": "#step=3",
+      "name": "step-3-heat",
+      "svg": true,
+      "visible": [
+        ".heat-overlay",
+        ".heat-legend"
+      ],
+      "text": [
+        "now 80 W"
+      ]
+    },
+    {
+      "hash": "#scenario=board-leak&phase=boardoff",
+      "name": "board-leak",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-picker",
+        ".scenario-comparison",
+        ".region-failed"
+      ],
+      "text": [
+        "The board is powered off: four GPUs gone, 35 domains carry on",
+        "35 of 36 NVL4 domains in service",
+        "140 / 144",
+        "XE9712 coolant fault"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
     },
     {
       "hash": "#anatomy",

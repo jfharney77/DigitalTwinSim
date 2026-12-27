@@ -1,9 +1,11 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  DataPathData,
   TenantResponse,
   DpuAnatomy,
   Scenario,
+  SlowPathData,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -30,6 +32,18 @@ export async function fetchTenant(scenario = "healthy"): Promise<TenantResponse>
   const q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
   const r = await apiFetch(url("/tenant") + q);
   if (!r.ok) throw new Error(`tenant ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSlowPath(): Promise<SlowPathData> {
+  const r = await apiFetch(url("/slowpath"));
+  if (!r.ok) throw new Error(`slowpath ${r.status}`);
+  return r.json();
+}
+
+export async function fetchDataPath(): Promise<DataPathData> {
+  const r = await apiFetch(url("/datapath"));
+  if (!r.ok) throw new Error(`datapath ${r.status}`);
   return r.json();
 }
 

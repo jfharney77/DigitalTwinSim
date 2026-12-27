@@ -32,7 +32,7 @@ community runbook's measurements, which is calibration, not validation.
 from __future__ import annotations
 
 from .leveling import L
-from .models import PairState
+from .models import PairState, PeerState, TokenSegment, TokenSegments, TokenStrip
 
 # Published figures.
 UNIT_MEMORY_GB = 128      # LPDDR5X per unit, shared by CPU and GPU
@@ -71,14 +71,28 @@ def fits(model_gb: float, units: int) -> bool:
     return model_gb + RESERVE_GB_PER_UNIT * units <= UNIT_MEMORY_GB * units
 
 
-def seconds_per_token(read_gb_per_unit: list[float], crossings: int) -> float:
-    """Time for one generated token, memory-bound: each unit reads its share
-    of the weights at its own memory's achieved bandwidth, one unit after
-    the other, and each cable crossing costs its bytes over the port rate
-    plus a fixed software overhead. Pure arithmetic."""
-    memory = sum(gb / (MEMORY_BW_GBPS * ACHIEVED_FRACTION) for gb in read_gb_per_unit)
+def token_segments(read_gb_per_unit: list[float], crossings: int) -> list[TokenSegment]:
+    """One token's time in order (DCI-266): each unit reads its share of the
+    weights at its own memory's achieved bandwidth, one unit after the other,
+    with a cable crossing after each unit. One or two units; a crossing costs
+    its bytes over the port rate plus a fixed software overhead."""
+    units = len(read_gb_per_unit)
+    if units not in (1, 2) or crossings not in (0, units):
+        raise ValueError("one or two units, with no crossing or one after each unit")
     wire = ACTIVATION_KB * 1e3 * 8 / (PORT_GBPS * 1e9)
-    return memory + crossings * (wire + CROSSING_OVERHEAD_S)
+    segments: list[TokenSegment] = []
+    for who, gb in zip(("a", "b"), read_gb_per_unit):
+        read_s = gb / (MEMORY_BW_GBPS * ACHIEVED_FRACTION)
+        segments.append(TokenSegment(who=who, ms=read_s * 1e3))
+        if crossings:
+            segments.append(TokenSegment(who="cable", ms=(wire + CROSSING_OVERHEAD_S) * 1e3))
+    return segments
+
+
+def seconds_per_token(read_gb_per_unit: list[float], crossings: int) -> float:
+    """Time for one generated token: the sum of ``token_segments``, so the
+    turn strip and the rate counter cannot disagree."""
+    return sum(s.ms for s in token_segments(read_gb_per_unit, crossings)) / 1e3
 
 
 def token_rate(read_gb_per_unit: list[float], crossings: int) -> float:
@@ -101,6 +115,31 @@ BIG_READ_GB = [6.0, 6.0]
 
 SINGLE_TPS = token_rate(SMALL_READ_GB, 0)
 PAIR_TPS = token_rate(BIG_READ_GB, CROSSINGS_PER_TOKEN)
+
+
+def _strip(model_gb: int, read_gb_per_unit: list[float], crossings: int) -> TokenStrip:
+    return TokenStrip(
+        model_gb=model_gb,
+        read_gb_per_unit=read_gb_per_unit,
+        segments=[
+            TokenSegment(who=s.who, ms=round(s.ms, 4))
+            for s in token_segments(read_gb_per_unit, crossings)
+        ],
+        token_ms=round(seconds_per_token(read_gb_per_unit, crossings) * 1e3, 4),
+        tokens_per_second=token_rate(read_gb_per_unit, crossings),
+    )
+
+
+def token_turns() -> TokenSegments:
+    """Both of the trace's token costs as strips: one box with the model that
+    fits, and the pair with the model that does not."""
+    return TokenSegments(
+        single=_strip(SMALL_GB, SMALL_READ_GB, 0),
+        pair=_strip(BIG_GB, BIG_READ_GB, CROSSINGS_PER_TOKEN),
+        unit_memory_gb=UNIT_MEMORY_GB,
+        reserve_gb_per_unit=RESERVE_GB_PER_UNIT,
+    )
+
 
 CABLE_KB_PER_TOKEN = ACTIVATION_KB * CROSSINGS_PER_TOKEN
 # Wire rate in decode: kilobytes per token, at the token rate, in Gb/s.
@@ -899,5 +938,395 @@ def simulate() -> list[PairState]:
             power_watts=150,
             elapsed_seconds=3842,
             cycle_cost=2,
+        ),
+    ]
+
+
+# --- the second box drops out (TI-012) --------------------------------------
+
+PEER_LOST = "peer-lost"
+#: Illustrative: how long the pair runs on after the steady step before the
+#: second unit drops, and how long after recovering it drops a second time.
+_UNTIL_DROP_S = 1
+_UNTIL_SECOND_DROP_S = 600
+#: Illustrative: how long after the drop the next request is seen to fail.
+_REQUEST_FAILS_AFTER_S = 2
+
+
+def recovery_seconds() -> tuple[int, int, int]:
+    """``(boot, link training, split load)`` in seconds, read off the default
+    trace's own clock."""
+    at = {s.phase: s.elapsed_seconds for s in simulate()}
+    return (
+        at["boot"] - at["power"],
+        at["linktrain"] - at["cable"],
+        at["split"] - at["linktrain"],
+    )
+
+
+def tokens_not_produced(seconds: int) -> int:
+    return round(seconds * PAIR_TPS)
+
+
+def simulate_peer_lost() -> list[PeerState]:
+    """The pair from steady state: the second unit drops, comes back, and the
+    model is loaded again; then it drops for good and a smaller model is
+    served. The serving software is assumed (see the response's
+    ``assumptions``); ``fits`` and the token rates are the trace's own."""
+    boot_s, train_s, load_s = recovery_seconds()
+    outage = boot_s + train_s + load_s
+    cable_only = train_s + load_s
+    fallback_read_s = int(SMALL_GB / NVME_GBYTES_PER_S)
+
+    steady = simulate()[-1]
+    t0 = steady.elapsed_seconds
+    drop = t0 + _UNTIL_DROP_S
+    second_drop = drop + outage + 1 + _UNTIL_SECOND_DROP_S
+    read_so_far = steady.storage_read_gb
+    reread = read_so_far + BIG_GB
+
+    def state(step: int, phase: str, label: str, description: str, *, out_s: int,
+              **changes) -> PeerState:
+        base = steady.model_dump()
+        base.update(step=step, phase=phase, label=label, description=description,
+                    cycle_cost=2, outage_seconds=out_s,
+                    tokens_lost=tokens_not_produced(out_s), **changes)
+        return PeerState(**base)
+
+    # One unit, its half still resident, nothing on the cable.
+    alone = dict(
+        units_powered=1, link_up=False, memory_pool_gb=_pool(1, False),
+        address_spaces=1, weights_second_gb=0, cable_kb_per_token=0,
+        cable_gbps=0, tokens_per_second=0, units_able_to_serve=0,
+        partial_model_gb=BIG_FIRST_GB,
+    )
+    survivor = ["power-a", "cpu-a", "memory-a"]
+
+    return [
+        state(
+            0, "steady", "Steady — both boxes generating",
+            L(
+                novice=(
+                    "This is where the pairing story ended: two boxes, one "
+                    "cable, a big model cut in half between them, and answers "
+                    f"arriving at about {PAIR_TPS:g} word-pieces (tokens) a "
+                    "second. Each box holds only its own half. Nothing is kept "
+                    "twice. That was fine while both were there, and it is the "
+                    "reason for everything that happens next."
+                ),
+                plain=(
+                    f"The pair is generating at {PAIR_TPS:g} tokens a second "
+                    f"(illustrative). The first unit holds {BIG_FIRST_GB} GB "
+                    f"of the {BIG_GB} GB model and the second holds the other "
+                    f"{BIG_SECOND_GB} GB. There is one copy of each half."
+                ),
+                standard=(
+                    f"Steady state, as the pairing trace left it: {BIG_GB} GB "
+                    f"split {BIG_FIRST_GB} / {BIG_SECOND_GB} GB by layer, "
+                    f"{PAIR_TPS:g} tokens a second (illustrative), one cable, "
+                    "no switch. A layer split keeps one copy of each half and "
+                    "no spare. A token needs every layer, so the two boxes are "
+                    "one node and also one failure domain."
+                ),
+                technical=(
+                    f"Baseline: layer split {BIG_FIRST_GB} / {BIG_SECOND_GB} "
+                    f"GB, {PAIR_TPS:g} tok/s, one replica of each half, one "
+                    "link. No redundancy at any layer of this topology."
+                ),
+                expert=f"Split {BIG_FIRST_GB}/{BIG_SECOND_GB}, {PAIR_TPS:g} tok/s, no replica.",
+            ),
+            out_s=0, units_able_to_serve=2, partial_model_gb=0,
+        ),
+        state(
+            1, "peerlost",
+            f"The second box drops off — {BIG_FIRST_GB} GB of a {BIG_GB} GB model is left",
+            L(
+                novice=(
+                    "The second box restarts, taking its end of the cable with "
+                    "it. A pulled cable or a tripped power brick would look "
+                    "the same from here. The first box is perfectly healthy "
+                    f"and still has its {BIG_FIRST_GB} gigabytes of the model "
+                    "in memory. That is half a model, and half a model cannot "
+                    "write a single word: every word has to pass through all "
+                    "the floors of the building, and the upper floors just "
+                    "left."
+                ),
+                plain=(
+                    "The second unit restarts, so its half of the model and "
+                    "the cable go with it. The first unit keeps "
+                    f"{BIG_FIRST_GB} GB of the {BIG_GB} GB in memory and can "
+                    "generate nothing with it. The memory a model can use is "
+                    "back to 128 GB."
+                ),
+                standard=(
+                    "The second unit restarts and the link goes down with it. "
+                    "The pool falls from 256 GB to 128 and the address spaces "
+                    f"from 2 to 1. The survivor holds {BIG_FIRST_GB} GB of "
+                    f"layers out of {BIG_GB} GB: the first half of every "
+                    "token's path and none of the second. It serves nothing. "
+                    "A switch between the two would not have helped, because "
+                    "a switch adds a path and no copy of the weights. There "
+                    "was no second path here either."
+                ),
+                technical=(
+                    "Peer restart; link down. memoryPoolGb 256 → 128, "
+                    f"addressSpaces 2 → 1. {BIG_FIRST_GB} GB of layers "
+                    "resident and unservable. A switched fabric would add a "
+                    "path, not a replica."
+                ),
+                expert=f"Peer gone. {BIG_FIRST_GB}/{BIG_GB} GB resident, unservable.",
+            ),
+            out_s=0, active_regions=survivor, elapsed_seconds=drop,
+            power_watts=45, **alone,
+        ),
+        state(
+            2, "failed", "The request fails — no half can serve alone",
+            L(
+                novice=(
+                    "The answer that was being written stops in the middle, "
+                    "and the next question gets an error instead of an answer. "
+                    "The first box does not slow down or give a worse answer. "
+                    "It gives none. A counter starts: the words that would "
+                    f"have been written, about {PAIR_TPS:g} of them every "
+                    "second, and are not."
+                ),
+                plain=(
+                    "The reply in progress stops and new requests fail. There "
+                    "is no slower mode with one box: the token rate is zero. "
+                    "The counter of tokens not produced starts climbing at "
+                    f"{PAIR_TPS:g} a second."
+                ),
+                standard=(
+                    "The reply in flight is lost and new requests fail. A "
+                    "layer split does not degrade to half speed: with one "
+                    "half missing the token rate is zero. The tokens not "
+                    f"produced are counted against the healthy {PAIR_TPS:g} a "
+                    "second. This assumes the serving software cannot go on "
+                    "without its peer, which is the claim that holds for any "
+                    "runtime: no half can serve alone."
+                ),
+                technical=(
+                    "In-flight generation lost; new requests error. Rate 0, "
+                    f"not {PAIR_TPS / 2:g}: the split has no degraded mode. "
+                    f"Loss accrues at {PAIR_TPS:g} tok/s."
+                ),
+                expert=f"Requests fail. 0 tok/s; loss accrues at {PAIR_TPS:g}/s.",
+            ),
+            out_s=_REQUEST_FAILS_AFTER_S, active_regions=survivor,
+            elapsed_seconds=drop + _REQUEST_FAILS_AFTER_S, power_watts=45,
+            **alone,
+        ),
+        state(
+            3, "rejoin", "The second box boots again — the pool is still 128 GB",
+            L(
+                novice=(
+                    "The second box starts itself up again, which takes about "
+                    f"{boot_s} seconds. It comes back with empty memory, "
+                    "because memory forgets everything when the power or the "
+                    "system restarts. The two boxes are not talking yet, so "
+                    "the first one still has half a model and still cannot "
+                    "use it."
+                ),
+                plain=(
+                    f"The second unit is booted again after about {boot_s} "
+                    "seconds, with nothing of the model in its memory. The "
+                    "link has not trained, so the pool is still 128 GB and "
+                    "nothing is answering."
+                ),
+                standard=(
+                    f"The second unit has booted, about {boot_s} seconds "
+                    "after the drop, the same boot the pairing trace shows. "
+                    "Its memory is empty. The cable is in place but the link "
+                    "is not up, so the pool is 128 GB and there are two "
+                    f"address spaces again. The survivor's {BIG_FIRST_GB} GB "
+                    "is still resident and still useless."
+                ),
+                technical=(
+                    f"Peer booted (+{boot_s} s, trace boot duration), DRAM "
+                    "cold, link untrained. memoryPoolGb 128, addressSpaces 2."
+                ),
+                expert=f"Peer up at +{boot_s} s, cold. Link down.",
+            ),
+            out_s=boot_s, units_powered=2, link_up=False,
+            memory_pool_gb=_pool(2, False), address_spaces=2,
+            weights_second_gb=0, cable_kb_per_token=0, cable_gbps=0,
+            tokens_per_second=0, units_able_to_serve=0,
+            partial_model_gb=BIG_FIRST_GB,
+            active_regions=survivor + ["power-b", "cpu-b", "memory-b", "nvme-b"],
+            elapsed_seconds=drop + boot_s, power_watts=90,
+        ),
+        state(
+            4, "retrain", "The link retrains — 256 GB again, and still no answers",
+            L(
+                novice=(
+                    "The network chips at the two ends of the cable find each "
+                    "other again and agree a speed, which takes about "
+                    f"{train_s} seconds. Nobody has to do anything. The memory "
+                    "counter goes back to 256 gigabytes. But room for a model "
+                    "is not the same as having one loaded, so there are still "
+                    "no answers."
+                ),
+                plain=(
+                    f"The link comes up again about {train_s} seconds after "
+                    "the boot, on its own. The pool is 256 GB. The model has "
+                    "not been loaded yet, so the token rate is still zero."
+                ),
+                standard=(
+                    f"The link retrains, {train_s} seconds more, and the pool "
+                    "reads 256 GB. The boot and the link come back by "
+                    "themselves. A model does not: something has to start the "
+                    "server again. The trace assumes a supervisor does that "
+                    "at once and that the server loads both halves afresh, "
+                    "the survivor's included."
+                ),
+                technical=(
+                    f"Link up (+{train_s} s). Pool 256 GB. Server restart and "
+                    "reload of both halves assumed, supervisor latency zero."
+                ),
+                expert=f"Link up +{train_s} s. Model not loaded.",
+            ),
+            out_s=boot_s + train_s, units_powered=2, link_up=True,
+            memory_pool_gb=_pool(2, True), address_spaces=2,
+            weights_second_gb=0, cable_kb_per_token=0, cable_gbps=0,
+            tokens_per_second=0, units_able_to_serve=0,
+            partial_model_gb=BIG_FIRST_GB,
+            active_regions=survivor + ["nic-a", "cable", "nic-b", "memory-b", "cpu-b", "power-b"],
+            elapsed_seconds=drop + boot_s + train_s, power_watts=95,
+        ),
+        state(
+            5, "reload", "The model is read and split again — both halves",
+            L(
+                novice=(
+                    f"The whole {BIG_GB} gigabyte model is read from the first "
+                    f"box's drive again and {BIG_SECOND_GB} gigabytes are sent "
+                    "over the cable again, exactly as the first time. It takes "
+                    f"about {load_s} seconds. Added to the restart and the "
+                    f"link, the pair has been silent for about {outage} "
+                    "seconds, around a minute and a half."
+                ),
+                plain=(
+                    f"Both halves are loaded again: {BIG_GB} GB from the "
+                    f"drive, {BIG_SECOND_GB} GB of it across the cable, about "
+                    f"{load_s} seconds. The whole outage is about {outage} "
+                    f"seconds, or {tokens_not_produced(outage):,} tokens not "
+                    "produced."
+                ),
+                standard=(
+                    f"The split load again: {BIG_GB} GB from NVMe, "
+                    f"{BIG_SECOND_GB} GB across the cable, {load_s} seconds. "
+                    f"Boot {boot_s} s, link {train_s} s and load {load_s} s "
+                    f"make {outage} seconds with nothing answering, and "
+                    f"{tokens_not_produced(outage):,} tokens not produced at "
+                    f"{PAIR_TPS:g} a second. Had only the cable been pulled, "
+                    "the second unit would not need to boot and the wait "
+                    f"would be {cable_only} seconds. These are the trace's "
+                    "illustrative durations, and they leave out the time it "
+                    "takes anyone to notice."
+                ),
+                technical=(
+                    f"Reload {BIG_FIRST_GB} + {BIG_SECOND_GB} GB, NVMe-bound, "
+                    f"{load_s} s. Outage {boot_s} + {train_s} + {load_s} = "
+                    f"{outage} s ⇒ {tokens_not_produced(outage):,} tok. "
+                    f"Cable-only fault: {cable_only} s. Detection time excluded."
+                ),
+                expert=f"Reload {load_s} s. Outage {outage} s, {tokens_not_produced(outage):,} tok.",
+            ),
+            out_s=outage, units_powered=2, link_up=True,
+            memory_pool_gb=_pool(2, True), address_spaces=2,
+            cable_kb_per_token=0, cable_gbps=SPLIT_CABLE_GBPS,
+            tokens_per_second=0, units_able_to_serve=0, partial_model_gb=0,
+            storage_read_gb=reread,
+            cable_transferred_gb=2 * BIG_SECOND_GB,
+            active_regions=[
+                "power-a", "nvme-a", "cpu-a", "memory-a", "nic-a", "cable",
+                "nic-b", "memory-b", "cpu-b", "power-b",
+            ],
+            elapsed_seconds=drop + outage, power_watts=130,
+        ).model_copy(update={"cycle_cost": 6}),
+        state(
+            6, "recovered", "Steady again — same split, same rate, the same single copy",
+            L(
+                novice=(
+                    "Answers are flowing again at the same speed as before. "
+                    "The words that were not written during the outage are not "
+                    "made up later. And nothing has been made safer: there is "
+                    "still exactly one copy of each half, so the next restart "
+                    "of either box does the same thing."
+                ),
+                plain=(
+                    f"The pair is back at {PAIR_TPS:g} tokens a second. The "
+                    "lost tokens stay lost, and the arrangement is as fragile "
+                    "as before: one copy of each half."
+                ),
+                standard=(
+                    f"Back to {PAIR_TPS:g} tokens a second on the same "
+                    f"{BIG_FIRST_GB} / {BIG_SECOND_GB} GB split. The loss "
+                    f"counter stops at {tokens_not_produced(outage):,}. Nothing "
+                    "about the pair has changed: either unit going away stops "
+                    "the big model again."
+                ),
+                technical=(
+                    f"Recovered: {PAIR_TPS:g} tok/s, split unchanged, "
+                    "cableTransferredGb doubled. Failure domain unchanged."
+                ),
+                expert=f"Recovered at {PAIR_TPS:g} tok/s. Same failure domain.",
+            ),
+            out_s=outage, units_able_to_serve=2, partial_model_gb=0,
+            storage_read_gb=reread, cable_transferred_gb=2 * BIG_SECOND_GB,
+            elapsed_seconds=drop + outage + 1,
+        ),
+        state(
+            7, "fallback",
+            f"Lost again, for good — serve the {SMALL_GB} GB model on this box",
+            L(
+                novice=(
+                    "Ten minutes later the second box drops out again, and "
+                    "this time it does not come back. There is a choice. Wait "
+                    "with nothing, or load the smaller model from the start of "
+                    "the story, which fits in one box. Reading it takes about "
+                    f"{fallback_read_s} seconds, and then answers arrive at "
+                    f"about {SINGLE_TPS:g} a second, faster than the pair. But "
+                    "be clear about what was given up: it is a different, "
+                    "smaller model, not the one that was asked for. Its "
+                    "answers are not the big model's answers."
+                ),
+                plain=(
+                    "The second unit is lost again and stays away. The first "
+                    f"unit drops its {BIG_FIRST_GB} GB half, reads the "
+                    f"{SMALL_GB} GB model in about {fallback_read_s} seconds "
+                    f"and serves it at {SINGLE_TPS:g} tokens a second. It is "
+                    "faster and it is a different, smaller model."
+                ),
+                standard=(
+                    "The other way out, when the second unit stays away: give "
+                    "up the half that serves nothing and load a model one box "
+                    f"holds. The same check as before passes ({SMALL_GB} + 8 "
+                    f"≤ 128), the drive read takes about {fallback_read_s} "
+                    f"seconds, and the unit generates at {SINGLE_TPS:g} tokens "
+                    "a second, the single-box rate. It is a different model. "
+                    f"The {BIG_GB} GB one stays unavailable until there are "
+                    "two units again. Nothing here does this by itself: it is "
+                    "a choice somebody makes in advance."
+                ),
+                technical=(
+                    f"Fallback: fits({SMALL_GB}, 1); {fallback_read_s} s NVMe "
+                    f"read; {SINGLE_TPS:g} tok/s. Model substitution, not "
+                    "degraded service of the requested model. Manual or "
+                    "pre-scripted."
+                ),
+                expert=f"Fallback to {SMALL_GB} GB, {fallback_read_s} s, {SINGLE_TPS:g} tok/s. Different model.",
+            ),
+            out_s=outage + fallback_read_s,
+            units_powered=1, link_up=False, memory_pool_gb=_pool(1, False),
+            address_spaces=1, requested_model_gb=SMALL_GB,
+            load_refused=not fits(SMALL_GB, 1),
+            weights_first_gb=SMALL_GB, weights_second_gb=0,
+            storage_read_gb=reread + SMALL_GB,
+            cable_transferred_gb=2 * BIG_SECOND_GB,
+            cable_kb_per_token=0, cable_gbps=0,
+            tokens_per_second=SINGLE_TPS, units_able_to_serve=1,
+            partial_model_gb=0,
+            active_regions=["power-a", "nvme-a", "cpu-a", "gpu-a", "memory-a"],
+            elapsed_seconds=second_drop + fallback_read_s, power_watts=110,
         ),
     ]

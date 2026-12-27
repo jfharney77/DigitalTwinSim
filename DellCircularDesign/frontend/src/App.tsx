@@ -4,6 +4,8 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { LoopView } from "./components/LoopView";
+import { LeversPanel } from "./components/LeversPanel";
+import { MATERIALS_PANEL_ID, MaterialsPanel } from "./components/MaterialsPanel";
 import { LifecycleControls } from "./components/LifecycleControls";
 import {
   LifecycleCounters,
@@ -372,6 +374,18 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {(state?.phase === "recover" || state?.phase === "sort") && (
+                <button
+                  className="materials-link"
+                  onClick={() => {
+                    const panel = document.getElementById(MATERIALS_PANEL_ID);
+                    panel?.scrollIntoView({ block: "start" });
+                    panel?.focus({ preventScroll: true });
+                  }}
+                >
+                  See these kilograms by material
+                </button>
+              )}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -391,6 +405,8 @@ export function App() {
                 exactly how much. Click a block to pin what it is; the full
                 tour lives under The loop itself.
               </div>
+              <MaterialsPanel />
+              <LeversPanel />
             </div>
           </div>
 

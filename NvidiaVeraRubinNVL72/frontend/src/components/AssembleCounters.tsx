@@ -18,6 +18,12 @@ const PHASE_LABEL: Record<AssemblePhase, string> = {
   held: "held on the bench",
   reseat: "reseating the module",
   retest: "verifying every mate again",
+  drain: "draining the tray",
+  remove: "out of the rack",
+  strip: "modules pulled",
+  "swap-assembly": "assembly out",
+  repopulate: "reassembling",
+  return: "back in service",
 };
 
 const CHECK_LABEL = {
@@ -50,7 +56,10 @@ export function AssembleCounters({
   stepCount,
   arithmetic,
   rackMates,
+  assemblyFault = false,
 }: {
+  // The midplane-fault scenario: the service rows are the assembly swap's.
+  assemblyFault?: boolean;
   // The engine's own totals and constants; nothing here is typed in.
   arithmetic?: Arithmetic | null;
   // Tray-to-rack blind mates in the anatomy's ledger.
@@ -138,18 +147,18 @@ export function AssembleCounters({
         <span>{state ? fmt(state.cfAssemblySeconds) : "0 s"}</span>
       </div>
       <div className="stat">
-        <span>module swap, hands-on</span>
+        <span>{assemblyFault ? "assembly swap, hands-on" : "module swap, hands-on"}</span>
         <span>{state ? fmt(state.serviceSeconds) : "0 s"}</span>
       </div>
       <div className="stat">
-        <span>module swap, cabled</span>
+        <span>{assemblyFault ? "same fault, cabled (one cable)" : "module swap, cabled"}</span>
         <span>{state ? fmt(state.cfServiceSeconds) : "0 s"}</span>
       </div>
       <div className="stat">
         <span>joins disturbed by the swap</span>
         <span>
           {state
-            ? `${state.matesDisturbed} mates vs ${state.cfCablesDisturbed} cables, ${state.cfHosesDisturbed ?? 0} hoses`
+            ? `${state.matesDisturbed} mates vs ${state.cfCablesDisturbed} cable${state.cfCablesDisturbed === 1 ? "" : "s"}, ${state.cfHosesDisturbed ?? 0} hoses`
             : "—"}
         </span>
       </div>

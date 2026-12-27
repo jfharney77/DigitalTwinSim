@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
+import app.secondnode  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 import app.usecases  # noqa: F401
 from app.anatomy import ANATOMY
@@ -28,6 +29,8 @@ from app.models import ClusterResponse
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+for _fill in app.secondnode.capacity.FILLS:
+    app.secondnode.capacity_for(_fill)
 
 
 def test_levels_are_one_to_five():

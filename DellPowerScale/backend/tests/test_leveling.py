@@ -9,6 +9,7 @@ from __future__ import annotations
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.protection  # noqa: F401
+import app.scenarios  # noqa: F401  (DCI-394: scenario and overhead prose)
 import app.tour  # noqa: F401
 import app.usecases  # noqa: F401
 from app.anatomy import ANATOMY
@@ -29,6 +30,7 @@ from app.models import NamespaceResponse
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+simulate(reprotect_after_expand=True)
 
 
 def test_levels_are_one_to_five():

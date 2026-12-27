@@ -89,6 +89,17 @@ class Stat(CamelModel):
     value: str
 
 
+class LinkClass(CamelModel):
+    """The cable between two tiers of the map (DCI-250). The length is an
+    estimate, not a surveyed run; it sets how many credits the link holds."""
+
+    a: RegionKind
+    b: RegionKind
+    label: str
+    length_m: float = Field(gt=0)
+    basis: str = "estimate"
+
+
 class FabricAnatomy(CamelModel):
     """The leaf/spine topology map. ``width``/``height`` set the viewBox."""
 
@@ -107,6 +118,7 @@ class FabricAnatomy(CamelModel):
     photo: Photo | None = None
     # Where traffic travels on the map (twinkit.flow); the rate is a trace field.
     flow_paths: list[FlowPath] = Field(default_factory=list)
+    link_classes: list[LinkClass] = Field(default_factory=list)
 
 
 class LinkState(CamelModel):
@@ -134,6 +146,152 @@ class LinkState(CamelModel):
     # The sender at a holds data and has no credit to send it against. Only
     # ever true where credit_fill is 0, and only under the incast burst.
     waiting: bool = False
+
+
+class CreditLoopConstant(CamelModel):
+    label: str
+    value: float
+    unit: str
+    basis: Literal["sourced", "physics", "estimate"]
+
+
+class CreditLoopRow(CamelModel):
+    """One cable length at full load (app/creditloop.py)."""
+
+    length_m: float
+    round_trip_ns: float
+    # Share of the round trip that is processing and not cable.
+    processing_percent: float
+    # Credits the link must have outstanding to stay busy.
+    in_flight_kib: float
+    # The same as a share of the buffer; above 1 the buffer is too small.
+    held_share: float
+    # The most the link can carry, percent of line rate.
+    ceiling_percent: float
+
+
+class CreditLoopResponse(CamelModel):
+    constants: list[CreditLoopConstant]
+    rows: list[CreditLoopRow]
+    note: str
+
+
+# --- When SHARP pays, and who gets a tree (DCI-358, app/collective.py) --------
+
+CollectiveAlgorithm = Literal["ring", "rhd", "sharp"]
+
+
+class CollectiveConstant(CamelModel):
+    label: str
+    value: float
+    unit: str
+    basis: Literal["sourced", "assumption", "estimate"]
+    # Where a sourced value was read, or why an estimate has this size.
+    note: str
+
+
+class CollectiveCost(CamelModel):
+    """One all-reduce of ``bytes`` among ``p`` endpoints, three ways."""
+
+    p: int
+    bytes: int
+    ring_us: float
+    # None unless p is a power of two.
+    rhd_us: float | None
+    sharp_us: float
+    # The cheaper of the two the endpoints can run by themselves.
+    host: Literal["ring", "rhd"]
+    chosen: CollectiveAlgorithm
+    ring_over_sharp: float
+    rhd_over_sharp: float | None
+    # Best host algorithm over SHARP: what a tree is worth at this size.
+    speedup: float
+    # Payload reduced per second at one port.
+    host_gbps: float
+    sharp_gbps: float
+    # Larger than one streaming-aggregation message (NVIDIA's limit).
+    over_sat_max: bool
+
+
+class CollectiveSweep(CamelModel):
+    p: int
+    rows: list[CollectiveCost]
+
+
+class CollectiveLimit(CamelModel):
+    """The two lemmas at one job size."""
+
+    p: int
+    hops: int
+    tree_depth: int
+    # Host time over SHARP time as the message grows without bound.
+    limit_ratio: float
+    # Message size at which latency equals the per-byte cost.
+    ring_half_bytes: float
+    rhd_half_bytes: float | None
+    sharp_half_bytes: float
+
+
+class TraceFit(CamelModel):
+    """A job at which the model gives the trace's 2,900 / 1,600."""
+
+    p: int
+    against: Literal["ring", "rhd"]
+    bytes: float
+    # Ports in parallel needed for the model to reach the trace's Gb/s.
+    ports: float
+
+
+class TraceReading(CamelModel):
+    host_gbps: int
+    sharp_gbps: int
+    ratio: float
+    fits: list[TraceFit]
+    # The reading the twin adopts, and what the model gives for it.
+    endpoints: int
+    bucket_bytes: int
+    rails: int
+    model_host_gbps: float
+    model_sharp_gbps: float
+    unit: str
+
+
+class SharpJob(CamelModel):
+    id: str
+    endpoints: int
+    bucket_bytes: int
+    per_step: int
+    footprint: list[str]
+    saving_ms_per_step: float
+    saving_per_slot_ms: float
+
+
+class SharpAllocation(CamelModel):
+    id: str
+    title: str
+    capacity: dict[str, int]
+    jobs: list[SharpJob]
+    chosen: list[str]
+    saved_ms_per_step: float
+    greedy_chosen: list[str]
+    greedy_saved_ms: float
+    ratio_chosen: list[str]
+    ratio_saved_ms: float
+    # The exact answer over the worse of the two rules, percent.
+    gain_percent: float
+    summary: str
+
+
+class CollectiveResponse(CamelModel):
+    constants: list[CollectiveConstant]
+    unit: str
+    table: list[CollectiveCost]
+    sweeps: list[CollectiveSweep]
+    limits: list[CollectiveLimit]
+    trace: TraceReading
+    allocations: list[SharpAllocation]
+    capacity_note: str
+    note: str
 
 
 class FabricState(CamelModel):
@@ -218,3 +376,60 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- Failure scenarios (TI-064) ---------------------------------------------
+# A scenario's step is a fabric step plus what only a failure has. The extra
+# fields live on a subclass so that the default trace serves exactly the bytes
+# it served before (tests/test_trace_pin.py).
+
+ScenarioPhase = Literal[
+    "steady",        # the healthy training loop, where every scenario starts
+    "sm-lost",       # the subnet manager is gone; nothing changes
+    "link-down",     # a spine link dies; flows programmed over it wait
+    "local-repair",  # the switches move traffic off it by themselves
+    "port-waiting",  # a port returns and no manager can activate it
+    "takeover",      # the standby declares the master dead and takes its place
+    "sweep",         # the new master sweeps, computes and installs
+    "repaired",      # routes avoid the dead link; the job runs again
+    "stalled",       # no standby: the job stays hung
+]
+
+
+class Route(CamelModel):
+    """One rack-to-rack flow in the installed forwarding tables: the leaf it
+    leaves, the leaf it is bound for and the spine the tables send it over.
+    Illustrative: twelve flows stand for the job's traffic."""
+
+    src: str
+    dst: str
+    via: str
+
+
+class ScenarioState(FabricState):
+    phase: ScenarioPhase
+    # False once the original subnet manager has died.
+    manager_up: bool = True
+    # A second subnet manager is installed (idle, or acting as master).
+    standby_up: bool = True
+    # Dead links as "upstream>downstream" region ids, as LinkState names them.
+    dead_links: list[str] = Field(default_factory=list)
+    # Rack-to-rack flows that cannot complete, out of twelve.
+    flows_stranded: int = Field(default=0, ge=0)
+    # Flows the switches are sending somewhere other than the table says.
+    flows_detoured: int = Field(default=0, ge=0)
+    # Region ids with a port that is up but not activated.
+    inactive_ports: list[str] = Field(default_factory=list)
+    routes: list[Route] = Field(default_factory=list)
+
+
+class ScenarioResponse(CamelModel):
+    trace: list[ScenarioState]
+    viz: Viz | None = None
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    title: str
+    summary: str
+    has_standby: bool

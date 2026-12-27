@@ -627,3 +627,127 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+.monitor-chips {
+  margin-bottom: 8px;
+}
+.app.dell .monitor-chips button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+.split-row {
+  margin-bottom: 12px;
+}
+.split-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 4px 0;
+}
+.split-bar span {
+  flex-basis: 0;
+}
+.split-key {
+  display: inline-block;
+  margin-right: 10px;
+}
+.split-key i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+}
+
+/* --- The panel from the seat (SeatView) --- */
+.seat-view {
+  margin-top: 16px;
+}
+.seat-view p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.seat-view p.mini {
+  font-size: 12px;
+}
+.seat-view .btnrow {
+  margin-top: 8px;
+}
+.app.dell .seat-view .btnrow button.active {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.seat-view svg.seat-top {
+  max-width: 440px;
+  margin: 12px auto;
+}
+.seat-top polyline,
+.seat-top line {
+  fill: none;
+}
+.seat-panel {
+  stroke: var(--dell-blue);
+  stroke-width: 18;
+}
+.seat-ghostline {
+  stroke: var(--dell-muted);
+  stroke-width: 6;
+  stroke-dasharray: 24 18;
+}
+.seat-sight {
+  stroke: var(--dell-muted);
+  stroke-width: 4;
+}
+.seat-centre {
+  stroke: var(--dell-muted);
+  stroke-width: 4;
+  stroke-dasharray: 16 16;
+}
+.seat-scale {
+  stroke: var(--dell-text);
+  stroke-width: 8;
+}
+.seat-eye {
+  fill: var(--dell-text);
+}
+.seat-top text {
+  fill: var(--dell-text);
+  font-family: system-ui, sans-serif;
+  font-size: 44px;
+}
+.seat-regions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+.seat-pair {
+  display: flex;
+  gap: 12px;
+}
+.seat-sample {
+  margin: 6px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.seat-view .seat-sample svg {
+  width: 72px;
+  margin: 0 auto;
+}
+.seat-sample text {
+  font-family: system-ui, sans-serif;
+  font-size: 50px;
+}
+.seat-ghost {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 0.8;
+}
+.seat-char {
+  fill: var(--dell-text);
+}

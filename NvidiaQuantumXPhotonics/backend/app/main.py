@@ -11,18 +11,22 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, LIGHTPATH_INTRO, LIGHTPATH_INTRO_TITLE
 from .catalog import CATALOG
+from .diagnosis import CAUSE_IDS, DIAGNOSIS
 from .engine import ARITHMETIC, simulate
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
+    DiagnosisResponse,
     LightpathResponse,
     ResiliencyResponse,
+    RingLockResponse,
     Scenario,
     SwitchAnatomy,
     UseCase,
 )
 from .resiliency import RESILIENCY
-from .scenarios import HEALTHY, SCENARIO_TITLES, SCENARIOS, TRACES
+from .ringlock import RING_LOCK
+from .scenarios import HEALTHY, ONE_PORT_DARK, SCENARIO_TITLES, SCENARIOS, TRACES
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -42,6 +46,7 @@ def get_anatomy(level: int = Level) -> SwitchAnatomy:
 def get_lightpath(
     level: int = Level,
     scenario: str = Query(HEALTHY, description="A scenario id from /api/scenarios"),
+    cause: str = Query("", description="one-port-dark only: a cause id from /api/diagnosis"),
 ) -> LightpathResponse:
     """The light-path trace. Without ``?scenario=`` this is the happy path,
     exactly as before; ``?scenario=laser-source-fails`` is the failure trace
@@ -52,6 +57,14 @@ def get_lightpath(
             status_code=404,
             detail=f"unknown scenario {scenario!r}; see /api/scenarios",
         )
+    if cause:
+        if scenario != ONE_PORT_DARK or cause not in CAUSE_IDS:
+            raise HTTPException(
+                status_code=404,
+                detail=f"unknown cause {cause!r} for {scenario!r}; see /api/diagnosis",
+            )
+        hunt = produce
+        produce = lambda: hunt(cause)  # noqa: E731
     chosen = next(s for s in SCENARIOS if s.id == scenario)
     return leveled(
         LightpathResponse(
@@ -64,6 +77,13 @@ def get_lightpath(
         ),
         level,
     )
+
+
+@app.get("/api/diagnosis", response_model=DiagnosisResponse)
+def get_diagnosis(level: int = Level) -> DiagnosisResponse:
+    """The dark-port decision table, the causes the one-port-dark scenario can
+    be given, and both builds' sequences (``app/diagnosis.py``)."""
+    return leveled(DIAGNOSIS, level)
 
 
 @app.get("/api/scenarios", response_model=list[Scenario])
@@ -89,6 +109,14 @@ def get_resiliency(level: int = Level) -> ResiliencyResponse:
     (``app/availability.py``): the estimated rates, the part counts, the
     result at the defaults and the break-even table."""
     return leveled(RESILIENCY, level)
+
+
+@app.get("/api/ring-lock", response_model=RingLockResponse)
+def get_ring_lock(level: int = Level) -> RingLockResponse:
+    """Why liquid, asked of a micro-ring lock model (``app/ringlock.py``):
+    three mechanisms against their limits for three rings, the sweep, and
+    every constant with its range and source."""
+    return leveled(RING_LOCK, level)
 
 
 @app.get("/api/tour", response_model=TourResponse)

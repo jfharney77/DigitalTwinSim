@@ -1,6 +1,6 @@
 """The narrated tour of the Dell Data Lakehouse — pure data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats that
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: ten beats that
 follow one federated query from the client, through the coordinator's plan,
 out to three sources and back. The frontend player owns the clock; nothing
 here knows about time, IO or the web (AST-checked in ``tests/test_tour.py``,
@@ -290,6 +290,47 @@ def build_tour(anatomy: LakehouseAnatomy) -> Tour:
             layer_reveal=_DATA,
             trace_cursor=6,
             duration_ms=30_000,
+        ),
+        TourStep(
+            id="fix-the-source-once",
+            title="Fix the source once",
+            script=L(
+                novice=(
+                    "There is a repair for this, and it is not copying "
+                    "everything into a warehouse. It is tidying this one "
+                    "pile of text into an organised table, once, sorted by "
+                    "the reason for the return. After that the same "
+                    "question takes about half a gigabyte from the returns "
+                    "where it took 90, and the whole query drops from about "
+                    "70 seconds to about 28. The tidying costs a little "
+                    "more than one query saves, so it has paid for itself "
+                    "by the second time the question is asked. These are "
+                    "estimates, and the query page has a switch that shows "
+                    "them."
+                ),
+                standard=(
+                    "The fix is at the source, once. Rewritten as an "
+                    "Iceberg table partitioned by reason, the returns send "
+                    "about 0.48 GB where the CSV files sent 90 GB, the "
+                    "query moves 48.8 GB where it moved 138.32 GB, and it "
+                    "ends at about 27.6 s where it ended at 70.5 s. The "
+                    "rewrite reads the 90 GB once and writes about 18 GB "
+                    "into the lake, about 52 s, so it is paid back during "
+                    "the second run. It is a copy of one table inside the "
+                    "lake, not a warehouse load. These are estimates; the "
+                    "switch on the query page plays that trace."
+                ),
+                expert=(
+                    "Rewrite returns as Iceberg by reason: 0.48 GB moved, "
+                    "48.8 GB total, 27.6 s; 52 s once, payback 1.21 "
+                    "queries (estimates)."
+                ),
+            ),
+            camera=frame(*_WORKERS, "network", "src-db", "src-files"),
+            region_ids=["src-files", "object-store"],
+            layer_reveal=_DATA,
+            trace_cursor=6,
+            duration_ms=24_000,
         ),
         TourStep(
             id="join-at-the-engine",

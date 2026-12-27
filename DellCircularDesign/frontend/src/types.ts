@@ -127,3 +127,62 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+export interface LeverRow {
+  id: string;
+  label: string;
+  recycledPercent: number;
+  firstLifeYears: number;
+  secondLifeYears: number | null;
+  virginKg: number;
+  changePercent: number;
+  single: boolean;
+}
+
+export interface Levers {
+  repairedYears: number;
+  secondLifeYears: number;
+  feedstockYield: number;
+  refurbishedDevices: number;
+  nextRecycledPercent: number;
+  carryOverNextPercent: number;
+  carryOverAfterPercent: number;
+  rows: LeverRow[];
+  ranking: string[];
+  notes: string[];
+}
+
+export interface LeverRequest {
+  repairedYears: number;
+  secondLifeYears: number;
+  feedstockYield: number;
+  level: number;
+}
+
+export interface MaterialRow {
+  id: string;
+  label: string;
+  inputGrams: number;
+  reusedGrams: number;
+  reclaimedGrams: number;
+  lostGrams: number;
+  yieldPercent: number;
+  recoveryPercent: number;
+  critical: boolean;
+  massBasis: string;
+  yieldBasis: string;
+}
+
+export interface MaterialLedger {
+  cohortGrams: number;
+  reusedGrams: number;
+  reclaimedGrams: number;
+  lostGrams: number;
+  massRatePercent: number;
+  lowestCriticalId: string;
+  lowestCriticalPercent: number;
+  rows: MaterialRow[];
+  notes: string[];
+  sourceLabel: string;
+  sourceUrl: string;
+}

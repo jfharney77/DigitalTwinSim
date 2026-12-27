@@ -76,10 +76,18 @@ export type YearPhase =
   | "drivefail"
   | "driveswap"
   | "rebuild"
-  | "yearend";
+  | "yearend"
+  // The power-cut scenario.
+  | "working"
+  | "cut"
+  | "onbattery"
+  | "cleanshutdown"
+  | "dead"
+  | "powerreturns"
+  | "recovered";
 
 export type ServerState = "off" | "standby" | "running" | "down";
-export type ArrayState = "none" | "optimal" | "degraded" | "rebuilding" | "failed";
+export type ArrayState = "none" | "optimal" | "degraded" | "rebuilding" | "failed" | "unknown";
 export type Outage = "none" | "unplanned" | "planned";
 
 export interface OfficeState {
@@ -92,6 +100,9 @@ export interface OfficeState {
   // Ledger 1: parts whose single failure stops the server.
   exposedSinglePoints: number;
   exposed: string[];
+  // The same parts as region ids, and the part that fails on this step.
+  exposedRegions: string[];
+  failedRegions: string[];
   exposedOneDrive: number;
   // Ledger 2: hours of outage so far; the two parts sum to the total.
   downtimeHours: number;
@@ -149,6 +160,8 @@ export interface BuildRow {
   psuFaultHours: number;
   driveFaultHours: number;
   downtimeHours: number;
+  unplannedDowntimeHours: number;
+  plannedDowntimeHours: number;
   yearKwh: number;
   closetHeadroomC: number;
   closetInSpec: boolean;
@@ -210,6 +223,54 @@ export interface OfficeResponse {
   viz?: Viz | null;
 }
 
+export type CutOutcome = "rode-through" | "shut-down-cleanly" | "stopped-hard";
+export type Restart = "last" | "on";
+
+export interface CutSummary {
+  cutMinutes: number;
+  upsWh: number;
+  restart: Restart;
+  wallWatts: number;
+  rideMinutes: number;
+  outcome: CutOutcome;
+  downtimeMinutes: number;
+}
+
+export interface CutRow {
+  id: string;
+  name: string;
+  upsWh: number;
+  shortOutcome: CutOutcome;
+  shortDowntimeHours: number;
+  longOutcome: CutOutcome;
+  longDowntimeHours: number;
+}
+
+// GET /api/office?scenario=power-cut
+export interface CutResponse extends OfficeResponse {
+  scenario: string;
+  cut: CutSummary;
+  cutRows: CutRow[];
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
+  cutMinutesChoices: number[];
+  upsWhChoices: number[];
+  restartChoices: Restart[];
+}
+
+// The reader's choice. The defaults are the backend's.
+export interface CutChoice {
+  cut: number;
+  ups: number;
+  restart: Restart;
+}
+
+export const DEFAULT_CUT: CutChoice = { cut: 240, ups: 0, restart: "last" };
+
 export interface CatalogOption {
   id: string;
   name: string;
@@ -240,4 +301,135 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// DCI-369: the fitted loss curve below 20% load (GET /api/losscurve).
+export interface LossResidual {
+  loadPercent: number;
+  dcWatts: number;
+  publishedPercent: number;
+  fittedPercent: number;
+  gapPoints: number;
+}
+
+export interface LossLoad {
+  id: string;
+  name: string;
+  dcWatts: number;
+  loadPercent: number;
+  published: boolean;
+  holdEfficiencyPercent: number;
+  holdWallWatts: number;
+  fittedEfficiencyPercent: number;
+  fittedWallWatts: number;
+}
+
+export interface LossCurveRow {
+  id: string;
+  name: string;
+  efficiencyClass: string;
+  ratedWatts: number;
+  fixedWatts: number;
+  proportionalPercent: number;
+  squarePerKilowatt: number;
+  exact: boolean;
+  heldAtZero: string[];
+  peakEfficiencyWatts: number;
+  residuals: LossResidual[];
+  loads: LossLoad[];
+  yearKwhHold: number;
+  yearKwhFitted: number;
+  yearKwhHoldUnrounded: number;
+  yearKwhFittedUnrounded: number;
+}
+
+export interface LossCurveResponse {
+  introTitle: string;
+  intro: string;
+  supplies: LossCurveRow[];
+  savingKwhHold: number;
+  savingKwhFitted: number;
+  savingKwhHoldUnrounded: number;
+  savingKwhFittedUnrounded: number;
+  worstGapPoints: number;
+  notes: string[];
+  constants: Constant[];
+}
+
+// DCI-368: the odds behind the scripted year (GET /api/odds).
+export interface OddsWait {
+  id: string;
+  name: string;
+  meanHours: number;
+  medianHours: number;
+  minHours: number;
+  maxHours: number;
+  shareOverScriptedPercent: number;
+  shareOverTwoDaysPercent: number;
+  shareOverADayPercent: number;
+}
+
+export interface OddsWeekHour {
+  hour: number;
+  day: string;
+  hourOfDay: number;
+  nbdWaitHours: number;
+  onSiteWaitHours: number;
+}
+
+export interface OddsPartRow {
+  part: string;
+  failuresPerYearPercent: number;
+  temperatureFactor: number;
+  meanOutageHours: number;
+  shareLongPercent: number;
+  expectedHours: number;
+}
+
+export interface OddsBuildRow {
+  id: string;
+  name: string;
+  repair: string;
+  singlePoints: string[];
+  eventsPerYear: number;
+  expectedUnplannedHours: number;
+  expectedPlannedHours: number;
+  longOutageOneYearPercent: number;
+  longOutageFiveYearPercent: number;
+  twoOrMoreEventsPercent: number;
+  scriptedUnplannedHours: number;
+  traced: boolean;
+  rank: number;
+}
+
+export interface OddsUreRow {
+  capacityTb: number;
+  driveClass: string;
+  unreadablePercent: number;
+  perYearPercent: number;
+}
+
+export interface OddsMirror {
+  windowHours: number;
+  firstFailuresPerYearPercent: number;
+  secondFailurePerMillion: number;
+  secondFailurePerYearPerMillion: number;
+  defaultCapacityTb: number;
+  unreadable: OddsUreRow[];
+  note: string;
+}
+
+export interface OddsResponse {
+  introTitle: string;
+  intro: string;
+  longOutageHours: number;
+  scriptedWaitHours: number;
+  scriptNote: string;
+  rankNote: string;
+  waits: OddsWait[];
+  week: OddsWeekHour[];
+  parts: OddsPartRow[];
+  builds: OddsBuildRow[];
+  mirror: OddsMirror;
+  constants: Constant[];
 }

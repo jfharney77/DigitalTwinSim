@@ -11,8 +11,9 @@ defensive architecture only. The "attack" is an abstract scripted event
 detail, no offensive realism. `test_scope_boundary_is_stated_and_abstract`
 and `test_scenarios_stay_inside_the_scope_boundary` keep it that way.
 
-- **PowerProtect** — the incident corrupts every repository copy and no
-  vault copy (the air gap holds, asserted); RTO = decision hours +
+- **PowerProtect** — the incident corrupts every repository copy and
+  cannot touch a copy already in the vault (asserted), but the sync does
+  not inspect what it takes in (see below); RTO = decision hours +
   TB ÷ restore-throughput — 200 TB at 1 GB/s is a days-scale affair,
   computed by the validation panel before anything goes wrong.
 - **Cyber Detect** — the ROC knob: latency = base ÷ sensitivity, false
@@ -27,22 +28,40 @@ and `test_scenarios_stay_inside_the_scope_boundary` keep it that way.
   priced (9 vs 1 checks/session) and least privilege decays without
   reviews.
 
+## The vault copies what it is given (TI-092)
+
+An air gap isolates copies; it does not inspect them.
+
+- At each sync the vault takes the newest repository copy, clean or not, and
+  only if it is newer than the vault's newest. No shelf holds a copy twice.
+- An incident unnoticed for longer than `retention × max(sync, backup)` hours
+  leaves no clean vault copy. The validation panel states that number of days.
+- When detection fires, the sync is suspended (logged, `syncSuspended`) until
+  recovery, and then resumes with copies made after it. **This is a modelling
+  choice of this simulator**, not a documented product behaviour. A manual
+  Contain does not suspend it.
+- A blind restore pulls the newest vault copy, which may be corrupt, and pays
+  the failed-restore penalty.
+- **Not confirmed from a source:** that replication into a real cyber vault
+  carries whatever production wrote and that analysis runs inside the vault
+  afterwards. A web search summary agrees; the Dell pages returned 403 and
+  were not read, so none is cited.
+
 ## The map: copies on shelves, and a gate (DCI-056)
 
 The repository and the vault each draw one tile per retained copy, on a
 shelf with one slot per `retention_copies`, newest at the right: solid
 when clean, hatched with a cross when corrupt, a dashed outline for a
-slot not yet filled. Under each shelf is the age of its newest clean
+slot not yet filled. A corrupt tile can appear on the vault's shelf. Under each shelf is the age of its newest clean
 copy, which is the RPO a restore from that side would realise. The air
 gap is a gate whose two leaves part only in a vault-sync hour, with a
-ring that empties as the next sync approaches; in a sync hour that has a
-clean repository copy to take, an arrow runs from that tile to the
-vault's shelf. With no vault there is no gate.
+ring that empties as the next sync approaches; in an hour when a copy
+crosses, an arrow runs from the newest repository tile to the vault's
+shelf. With no vault there is no gate.
 
 The engine emits what the drawing needs and nothing else changes:
 `repo_shelf` and `vault_shelf` (lists of `{age_h, intact}`, oldest
-first), `next_sync_in_h` (0 in the sync hour, -1 with no vault) and
-`retention_copies`. `backend/tests/test_shelves.py` holds them to the
+first), `next_sync_in_h` (0 in the sync hour, -1 with no vault), `retention_copies`, `sync_suspended` and `vault_copied`. `backend/tests/test_shelves.py` holds them to the
 counts, the retention bound and the `gap` load on every tick of every
 preset and guided scenario, and the property tests assert the same on
 generated scenarios. The geometry is `frontend/src/shelf.ts`, pure and

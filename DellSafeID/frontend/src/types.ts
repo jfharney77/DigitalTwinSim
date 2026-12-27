@@ -140,6 +140,56 @@ export interface SignInResponse {
   intro: string;
 }
 
+// The retirement planner (backend/app/retire.py).
+export type SourceState = "read" | "reading" | "excerpt";
+
+export interface RetireEffect {
+  holdingId: string;
+  state: SourceState;
+  basis: string;
+}
+
+export interface RetireAction {
+  id: string;
+  label: string;
+  summary: string;
+  removes: RetireEffect[];
+  leaves: string;
+  leavesState: SourceState;
+}
+
+export interface RetireKept {
+  holdingId: string;
+  removableBy: string[];
+  reason: string;
+  state: SourceState;
+}
+
+export interface RetireResponse {
+  actions: RetireAction[];
+  applied: string[];
+  start: Holding[];
+  remaining: Holding[];
+  kept: RetireKept[];
+  credentialBytesRemaining: number;
+  userCredentialBytes: number;
+  factoryKeyBytes: number;
+  sessionBytesRemaining: number;
+  credentialBytesOnHost: number;
+  implant: {
+    label: string;
+    regionId: string;
+    removableBy: string[];
+    note: string;
+    state: SourceState;
+    fixedVersions: string;
+  };
+  order: { actionId: string | null; title: string; why: string; state: SourceState }[];
+  intro: string;
+  orderNote: string;
+  sources: SourceLink[];
+}
+
 export interface CatalogOption {
   id: string;
   name: string;
@@ -170,4 +220,49 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// --- fingers, tries and the false-accept budget (backend/app/biometrics_panel.py) ---
+
+export interface FleetCase {
+  id: string;
+  label: string;
+  frrGood: number;
+  frrBad: number;
+  badDay: number;
+  averageFrr: number;
+  firstTryFailures: number;
+  fallbacksClustered: number;
+  fallbacksIndependent: number;
+  ratio: number;
+}
+
+export interface PinRow {
+  digits: number;
+  tries: number;
+  probability: number;
+  oneIn: number;
+}
+
+export interface BiometricsResponse {
+  sensors: { id: string; label: string; definition: string; farLimit: number; frrLimit: number }[];
+  defaultSensor: string;
+  defaultFingers: number;
+  defaultTries: number;
+  maxFingers: number;
+  maxTries: number;
+  impostor: { sensor: string; fingers: number; tries: number; probability: number; oneIn: number }[];
+  pins: PinRow[];
+  tpmLockFailures: number;
+  tpmForgetMinutes: number;
+  pinChallengeAfter: number;
+  tpmBurst: PinRow;
+  users: number;
+  signinsPerDay: number;
+  fleet: FleetCase[];
+  finding: string;
+  floor: string;
+  lockout: string;
+  fleetNote: string;
+  sources: { label: string; url: string; supports: string }[];
 }

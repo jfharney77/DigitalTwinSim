@@ -1,6 +1,6 @@
-import type { DeliveryPhase, DeliveryState } from "../types";
+import type { AnyState, DeliveryState } from "../types";
 
-const PHASE_LABEL: Record<DeliveryPhase, string> = {
+const PHASE_LABEL: Record<AnyState["phase"], string> = {
   order: "ordered",
   integrate: "factory integration",
   burnin: "factory end-to-end test",
@@ -11,6 +11,10 @@ const PHASE_LABEL: Record<DeliveryPhase, string> = {
   uplinks: "plugging in uplinks",
   verify: "rechecking each rack",
   online: "online",
+  "verify-fails": "one recheck fails",
+  "two-online": "two racks online",
+  reseat: "reseating a cable",
+  reverify: "rechecking the held rack",
 };
 
 const LOCATION_LABEL: Record<DeliveryState["location"], string> = {
@@ -24,7 +28,7 @@ export function DeliveryCounters({
   stepIndex,
   stepCount,
 }: {
-  state: DeliveryState | null;
+  state: AnyState | null;
   stepIndex: number;
   stepCount: number;
 }) {
@@ -55,6 +59,12 @@ export function DeliveryCounters({
         <span>in-rack connections made on site</span>
         <span>{state ? state.inRackConnectionsMadeOnSite : 0}</span>
       </div>
+      {state?.remadeConnections && (
+        <div className="stat">
+          <span>connections remade on site</span>
+          <span>{state.remadeConnections.length}</span>
+        </div>
+      )}
       <div className="stat">
         <span>site landings remaining</span>
         <span>{state ? state.siteConnectionsRemaining : "—"}</span>
@@ -81,7 +91,9 @@ export function DeliveryCounters({
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         In-rack connections made on site is counted from the engine's
-        connection ledger and is zero on every step. The 70 and 8 are this
+        connection ledger{state?.remadeConnections
+          ? ". One remade link ends the zero; it is counted again as work on site, not as a new connection"
+          : " and is zero on every step"}. The 70 and 8 are this
         drawing's counts; Dell has not published cable counts. Six and a
         half hours from delivery to live workloads is Dell's claim, and
         the split between site steps is illustrative, as is every factory

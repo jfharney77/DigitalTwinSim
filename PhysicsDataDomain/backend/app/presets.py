@@ -649,4 +649,55 @@ EXPLAINS = [
             ),
         ),
     ),
+    Explain(
+        id="restore-time",
+        title="Getting it all back (modelled)",
+        equation="restore hours = logical TB ÷ min(container reads/s × "
+                 "logical MB per read, DD Boost maximum)",
+        inputs=["containers the backup is spread over", "MB per container read",
+                "disk restore ceiling", "DD Boost maximum", "restore hours"],
+        explanation=L(
+            novice=(
+                "A backup is only useful if you can get it back. To rebuild "
+                "tonight's backup the appliance has to fetch every piece of "
+                "it, and the pieces sit in boxes of about 4 MB that were "
+                "written on many different days. A fresh full backup is "
+                "packed in order, so one box hands back a lot. After weeks "
+                "of changes the pieces are scattered, each box holds only a "
+                "few that are still wanted, and the drives spend their time "
+                "jumping between boxes. These hours are this simulator's "
+                "own estimate, not Dell's. A real appliance reads ahead and "
+                "tidies its boxes, which would help; it also has to share "
+                "its drives, its network and the machine being restored, "
+                "which would hurt. So the real figure can be higher or "
+                "lower. Dell's own test of the all-flash box restored up to "
+                "51 TB an hour, well under half of what this simulator "
+                "allows that box."
+            ),
+            standard=(
+                "A restore reads every chunk of the chosen backup. Each "
+                "container it lives in is loaded once, at one seek plus a "
+                "4 MiB transfer, on every data drive at once; the logical "
+                "data one load returns is the chunk size over containers "
+                "per chunk, and it shrinks as the image fragments across "
+                "the log. The result is capped at Dell's DD Boost maximum, "
+                "a backup figure reused here as the appliance's ceiling. "
+                "Every restore figure is modelled. It leaves out "
+                "read-ahead, restore caches and cleaning's copy-forward "
+                "(which speed a real restore up) and stream count, "
+                "network, client and RAID overhead (which slow it down), "
+                "so it is not a bound in either direction. It differs "
+                "widely from what Dell publishes for flash: a Dell and "
+                "Commvault test of the DD9910F reports up to 51 TB/hr "
+                "restoring, against the 130 TB/hr cap used here."
+            ),
+            expert=(
+                "t = L ÷ min(D/(t_seek + C/W_r) × S/χ, G_boost), χ = "
+                "containers per live chunk over all log segments, depth 0 "
+                "at 1/K. Large restore cache, no prefetch or copy-forward, "
+                "all spindles busy. Modelled; not a bound. DD9910F "
+                "published: ≤ 51 TB/hr (Dell/Commvault), model cap 130."
+            ),
+        ),
+    ),
 ]

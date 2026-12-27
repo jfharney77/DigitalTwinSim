@@ -61,6 +61,24 @@ export interface Environment {
   rowServers?: number;
   supplyRatio?: number;
   leakAreaM2?: number;
+  // The room and one loss of cooling (DCI-283). Absent: no room. Read by
+  // POST /api/ridethrough, and by the engine only in a run with a
+  // "cooling-stop" event (its sizes and onUps; the events give the times).
+  room?: RoomSettings | null;
+}
+
+export type OnUps = "none" | "fans" | "fans-and-pumps";
+export type EnvelopeKind = "concrete" | "gypsum" | "fixed" | "none";
+
+export interface RoomSettings {
+  volumeM3: number;
+  envelopeM2: number;
+  envelope: EnvelopeKind;
+  coilWaterL: number;
+  loopWaterM3: number;
+  onUps: OnUps;
+  stopAtS: number;
+  restartAfterS: number | null;
 }
 
 export type EventAction =
@@ -72,7 +90,10 @@ export type EventAction =
   | "set-recirculation"
   | "set-blocked-intake"
   | "set-supply-ratio"
-  | "set-leak-area";
+  | "set-leak-area"
+  | "set-power-cap"
+  | "cooling-stop"
+  | "cooling-start";
 
 export interface SimEvent {
   atS: number;
@@ -88,6 +109,8 @@ export interface Scenario {
   environment: Environment;
   durationS: number;
   events: SimEvent[];
+  // A cap on wall watts (TI-104). Absent when there is none.
+  powerCapW?: number;
 }
 
 export type RuleLevel = "ok" | "warning" | "error";
@@ -133,6 +156,11 @@ export interface SimState {
   gpuThrottling: boolean;
   perfLostPct: number;
   regionTemps: Record<string, number>;
+  // Present only on a run with a power cap (TI-104).
+  powerCapW?: number | null;
+  capClampPct?: number;
+  capHeadroomW?: number | null;
+  capUnmet?: boolean;
   // Present only on a hot-spare build's trace: [PSU 1, PSU 2].
   spareAwake?: boolean;
   psuLoadsPct?: number[];
@@ -146,6 +174,14 @@ export interface SimState {
   aisleSupplyM3S?: number;
   aisleServerM3S?: number;
   aisleBistable?: boolean;
+  // Present only on a run with a cooling-stop event (DCI-283).
+  roomAirC?: number;
+  metalC?: number;
+  coilWaterC?: number;
+  loopWaterC?: number;
+  cooling?: "running" | "stopped" | "restarted";
+  coolingOnUps?: OnUps;
+  rideThroughS?: number | null;
 }
 
 export interface LogEntry {
@@ -315,5 +351,87 @@ export interface FanLoopResponse {
   scenario: Scenario;
   runs: FanLoopRun[];
   prediction: FanLoopPrediction;
+  note: string;
+}
+
+// --- When the cooling stops (DCI-283) ---------------------------------------
+
+export interface RoomNumbers {
+  racks: number;
+  airKjPerK: number;
+  metalKjPerK: number;
+  metalWPerK: number;
+  coilKjPerK: number;
+  loopKjPerK: number;
+  coilWPerK: number;
+  pumpWPerK: number;
+  envelopeWPerK: number;
+  coilWaterC: number;
+  loopWaterC: number;
+}
+
+export interface RoomLine {
+  id: string;
+  label: string;
+  tempC: number;
+}
+
+export interface RoomCrossing {
+  line: string;
+  afterS: number | null;
+}
+
+export interface RoomServerResponse {
+  throttleAfterS: number | null;
+  shutdownAfterS: number | null;
+  shutdownReason: string;
+  peakFanRpmPct: number;
+  peakRowHeatW: number;
+}
+
+export interface RideThroughVariant {
+  onUps: OnUps;
+  airC: number[];
+  metalC: number[];
+  coilWaterC: number[];
+  loopWaterC: number[];
+  rowHeatW: number[];
+  rideThroughS: (number | null)[];
+  peakAirC: number;
+  peakAfterS: number;
+  crossings: RoomCrossing[];
+  unbroken: RoomCrossing[];
+  server: RoomServerResponse;
+  couplingResidualK: number;
+}
+
+export interface RoomSensitivity {
+  id: string;
+  label: string;
+  low: string;
+  high: string;
+  lowS: number | null;
+  highS: number | null;
+}
+
+export interface RideThroughResponse {
+  scenario: Scenario;
+  settings: RoomSettings;
+  rowServers: number;
+  serverHeatW: number;
+  rowHeatW: number;
+  supplyC: number;
+  stopAtS: number;
+  restartAtS: number | null;
+  room: RoomNumbers;
+  lines: RoomLine[];
+  variants: RideThroughVariant[];
+  baseS: number | null;
+  shortestS: number | null;
+  longestS: number | null;
+  sensitivity: RoomSensitivity[];
+  minLoopM3: number | null;
+  coupledScenario: Scenario;
+  constants: Record<string, ConstantInfo>;
   note: string;
 }

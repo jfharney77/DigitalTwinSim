@@ -1,0 +1,14 @@
+/* SlowDrainPanel.tsx: Dell clean design, one accent for the derived figure. */
+.slowdrain-panel { margin: 16px 0; }
+.slowdrain-panel h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--dell-text, var(--txt)); }
+.slowdrain-controls { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.85rem; margin-bottom: 8px; }
+.slowdrain-controls label { display: flex; align-items: center; gap: 6px; }
+.slowdrain-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 8px 0 12px; }
+.slowdrain-totals > div { display: flex; flex-direction: column; gap: 2px; }
+.slowdrain-totals span { font-size: 0.8rem; color: var(--dell-muted, var(--txt-dim)); }
+.slowdrain-totals strong { font-size: 1.2rem; }
+.slowdrain-totals strong.slowdrain-result { color: var(--dell-blue, var(--accent)); }
+.slowdrain-ports { border-collapse: collapse; font-size: 0.85rem; margin-bottom: 8px; }
+.slowdrain-ports caption { text-align: left; font-size: 0.8rem; color: var(--dell-muted, var(--txt-dim)); padding-bottom: 4px; }
+.slowdrain-ports th, .slowdrain-ports td { padding: 2px 12px 2px 0; text-align: left; }
+.slowdrain-desc { font-size: 0.9rem; max-width: 72ch; }

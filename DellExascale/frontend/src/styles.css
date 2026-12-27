@@ -617,3 +617,172 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* File size against throughput (DCI-269) */
+.smallfiles {
+  /* The page's own tokens: the plain ones are the dark die's colours, and
+     this chart sits on the page. */
+  --sf-accent: var(--dell-blue);
+  --sf-line: var(--dell-border);
+  --sf-dim: var(--txt-dim);
+  font-size: 14px;
+  margin: 20px 0;
+}
+.smallfiles h2 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+.smallfiles p {
+  line-height: 1.5;
+  max-width: 78ch;
+}
+.smallfiles svg {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+}
+.smallfiles svg text {
+  fill: currentColor;
+  font-size: 12px;
+}
+.sf-grid {
+  stroke: var(--sf-line);
+  stroke-width: 1;
+}
+.sf-cross {
+  stroke: var(--sf-dim);
+  stroke-dasharray: 4 4;
+}
+.sf-line {
+  fill: none;
+  stroke: var(--sf-accent);
+  stroke-width: 3;
+}
+.sf-dot {
+  fill: var(--sf-accent);
+}
+.sf-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+.sf-control input {
+  width: 260px;
+}
+.sf-rate {
+  font-variant-numeric: tabular-nums;
+  min-width: 5.5em;
+}
+.smallfiles table {
+  border-collapse: collapse;
+  margin: 10px 0;
+}
+.smallfiles th,
+.smallfiles td {
+  text-align: left;
+  padding: 4px 18px 4px 0;
+}
+
+/* DCI-356: the one question and the four pipes. The token goes to the
+   metadata server and back once on the layout step, then rests in the badge
+   on the client block. Its waypoints are custom properties set by
+   StripeLayer, in the map's own units. Nothing here repeats. */
+.stripe-token {
+  transform: translate(var(--qx0), var(--qy0));
+}
+.stripe-token-asking {
+  animation: stripe-ask 2.6s ease-in-out 0.2s 1 both;
+}
+@keyframes stripe-ask {
+  0% {
+    transform: translate(var(--qx0), var(--qy0));
+  }
+  22% {
+    transform: translate(var(--qx1), var(--qy1));
+  }
+  40% {
+    transform: translate(var(--qx2), var(--qy2));
+  }
+  46%,
+  54% {
+    transform: translate(var(--qx3), var(--qy3));
+  }
+  60% {
+    transform: translate(var(--qx2), var(--qy2));
+  }
+  78% {
+    transform: translate(var(--qx1), var(--qy1));
+  }
+  100% {
+    transform: translate(var(--qx0), var(--qy0));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stripe-token-asking {
+    animation: none;
+  }
+}
+
+/* The pipes added up, against Dell's read figure. */
+.app.dell .sumbar {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-text);
+}
+.app.dell .sumbar-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.app.dell .sumbar-head span {
+  color: var(--dell-muted);
+}
+.app.dell .sumbar-track {
+  position: relative;
+  height: 14px;
+  margin: 6px 0 4px;
+  border-radius: 3px;
+  background: var(--dell-border);
+}
+.app.dell .sumbar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--dell-blue);
+  transition: width 0.3s ease;
+}
+/* A write or a move inside the rack is not a read: outlined, not solid. */
+.app.dell .sumbar-write,
+.app.dell .sumbar-tier {
+  background: transparent;
+  border: 2px solid var(--dell-blue);
+}
+.app.dell .sumbar-mark {
+  position: absolute;
+  right: 0;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--dell-text);
+}
+.app.dell .sumbar-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--dell-muted);
+}
+.app.dell .sumbar-scale span:last-child {
+  text-align: right;
+}
+.app.dell .sumbar .mini {
+  margin-top: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app.dell .sumbar-fill {
+    transition: none;
+  }
+}

@@ -32,16 +32,21 @@
   "label": "NVIDIA — DLSS Frame Generation SDK Programming Guide, version 310.7.0 (June 2026: frame generation's inputs, the held-back rendered frame and presentation order, execution times, 598 MB at 4K)",
   "publisher": "github.com",
   "howRead": "opened",
-  "dateAccessed": "2026-12-05",
+  "dateAccessed": "2026-12-18",
   "supports": [
    "frame generation is interpolation; the later rendered frame 'is essentially held back'",
    "Multi Frame Generation paces 'three generated frames followed by one rendered frame'; added latency 'minimal'",
    "inputs: current and previous colour buffers, depth, motion vectors, camera matrices, optional UI hints, predicted optical flow",
    "VRAM estimate 598 MB at 4K, not significantly different for multi-frame generation (engine constant 598)",
-   "execution time at 4K: RTX 5090 1.72 ms (2x) / 3.32 ms (4x); RTX 5080 2.84 / 5.25 ms. Re-read 2026-12-05; since the trace decision of that day the RTX 5090 row is the engine's frame generation cost (engine constants 1,720 and 3,320 us)"
+   "execution time at 4K: RTX 5090 1.72 ms (2x) / 3.32 ms (4x); RTX 5080 2.84 / 5.25 ms. Re-read 2026-12-05; since the trace decision of that day the RTX 5090 row is the engine's frame generation cost (engine constants 1,720 and 3,320 us)",
+   "re-read 2026-12-18 (PDF from raw.githubusercontent.com, text by mutool) for DCI-353: RTX 5090 at 4k still 1.72 ms (2x) and 3.32 ms (4x)",
+   "'must be presented with roughly equal temporal spacing'; 'Aim for roughly equal temporal spacing between all presented frames (generated and rendered)'",
+   "the first generated frame: 'present this frame immediately to minimize latency' (the pacing model shows a batch's first frame at once)",
+   "'The DLSS-FG feature itself does not handle timing or presentation; this is the responsibility of your application'; no predictor, plan margin or latency figure is given"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/pacing.py"
   ]
  },
  {
@@ -49,16 +54,18 @@
   "label": "NVIDIA — DLSS Super Resolution Programming Guide, revision 310.6.0 (March 2026: the scaling ratio of each mode, the required inputs and sub-pixel jitter, motion vector definition, execution times and video memory per preset)",
   "publisher": "github.com",
   "howRead": "opened",
-  "dateAccessed": "2026-12-05",
+  "dateAccessed": "2026-12-18",
   "supports": [
    "scaling ratio per mode: 3.0 Ultra Performance, 2.0 Performance, 1.724 Balanced, 1.5 Quality",
    "inputs on every frame: colour, motion vectors, depth; sub-pixel jitter",
    "motion vectors map a pixel to its position in the previous frame",
    "video memory: Preset M at 3840x2160 on RTX 40/50, 456.02 MB (engine constant 456)",
-   "execution times at 4K, Preset M: 1.05 ms RTX 5090, 1.74 ms RTX 5080, 2.98 ms RTX 5070, 11.10 ms RTX 3060; Preset K 5.05 ms RTX 3060. Re-read 2026-12-05; the RTX 5090 figure is the engine's Super Resolution cost (engine constant 1,050 us)"
+   "execution times at 4K, Preset M: 1.05 ms RTX 5090, 1.74 ms RTX 5080, 2.98 ms RTX 5070, 11.10 ms RTX 3060; Preset K 5.05 ms RTX 3060. Re-read 2026-12-05; the RTX 5090 figure is the engine's Super Resolution cost (engine constant 1,050 us)",
+   "re-read 2026-12-18 for DCI-353: RTX 5090, Preset M, 3840x2160 still 1.05 ms (the pacing model's mean interval is 12.5 + 1.05 + 3.32 ms)"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/pacing.py"
   ]
  },
  {
@@ -159,14 +166,15 @@
   "label": "NVIDIA — DLSS 4 introduces Multi Frame Generation (January 2025: '15 out of every 16 pixels', up to three generated frames per rendered frame, up to 8X, the frame generation model's speed and memory figures, flip metering, transformer models, GPU support)",
   "publisher": "nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-18",
   "supports": [
    "'generate 15 out of every 16 pixels' (verbatim)",
    "up to three additional frames per rendered frame; up to 8X over brute-force rendering",
    "frame generation model 40% faster, 30% less VRAM, runs once per rendered frame to generate multiple frames",
    "hardware optical flow replaced by an AI model",
    "hardware Flip Metering in the display engine, twice the pixel processing capability",
-   "transformer with double the parameters of the CNN; up to 2.5X more AI processing performance"
+   "transformer with double the parameters of the CNN; up to 2.5X more AI processing performance",
+   "re-read 2026-12-18 for DCI-353: 'hardware Flip Metering, which shifts the frame pacing logic to the display engine'; DLSS 3 'used CPU-based pacing with variability that can compound with additional frames'; no figure for either"
   ],
   "citedIn": [
    "backend/app/anatomy.py"
@@ -198,6 +206,22 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA-RTX/Streamline/blob/main/docs/ProgrammingGuideDLSS_G.md",
+  "label": "NVIDIA — Streamline DLSS-G programming guide (V-Sync with frame generation, the Reflex frame rate limiter, high latency at high multipliers on 60 and 75 Hz panels)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "V-Sync is supported with frame generation; Dynamic MFG is designed to work with the Reflex frame limiter",
+   "no statement found that a fixed multiplier limits the rendered rate to the refresh rate divided by the multiplier, so the ladder's cap is labelled an assumption",
+   "re-read 2026-12-18 for DCI-353: 'an asynchronous presentation mechanism called the \"SL pacer\"'; FrameView's MsBetweenDisplayChange is the measure of pacing quality",
+   "with V-Sync on a low refresh rate monitor 'frames are generated faster than the display can present them, causing frame queue backup'; no pacing predictor or latency figure is given"
+  ],
+  "citedIn": [
+   "backend/app/engine.py"
   ]
  }
 ]

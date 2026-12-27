@@ -120,6 +120,10 @@ class FabricState(CamelModel):
     # Distinct network-OS versions running in the domain: 0, 1, or 2 while
     # the upgrade is half done.
     versions_in_domain: int = Field(ge=0, le=2)
+    # The network-OS image installed on each leaf, by leaf id: 1 before the
+    # upgrade, 2 after it. The running leaves' versions are what
+    # ``versions_in_domain`` counts.
+    leaf_versions: dict[str, int]
     # Member links up in each server's bond: 0, 1 or 2. Computed from
     # ``leaves_forwarding``; the same for every server, because every server
     # is cabled the same way.
@@ -171,6 +175,69 @@ class FabricResponse(CamelModel):
     # in the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+
+
+# --- the failure scenarios (app/scenarios.py, TI-060) ------------------------
+# Subclasses, so the default upgrade trace carries none of these fields.
+
+FailurePhase = Literal[
+    "traffic",   # the healthy pair, before anything fails
+    "fault",     # the link or links fail; neither leaf has reacted yet
+    "detect",    # the heartbeat answers: the peer is alive
+    "holddown",  # the secondary shuts its server-facing ports
+    "split",     # no answer on either path: both leaves claim primary
+    "drift",     # both forward, and their tables are no longer shared
+    "recover",   # the interconnect is back; delay-restore holds ports down
+    "restore",   # ports up, heartbeat answering
+    "steady",    # the same counters as before the fault
+]
+
+
+class FailureState(FabricState):
+    """One step of a failure trace: the upgrade trace's counters, plus the
+    two links between the leaves and what each leaf believes."""
+
+    phase: FailurePhase  # type: ignore[assignment]
+    # The VLT interconnect, and the heartbeat over the backup path.
+    vlti_up: bool = True
+    heartbeat_up: bool = True
+    # False while two leaves forward server traffic without sharing tables.
+    pair_consistent: bool = True
+    # Leaves acting as primary: 1 in a working domain, 2 in a split brain.
+    leaves_claiming_primary: int = Field(default=1, ge=0, le=2)
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str
+    # What is sourced and what is not.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class BuildChoice(CamelModel):
+    """One answer to "where does the heartbeat run?", with what the trace
+    computes when the interconnect then fails."""
+
+    scenario_id: str
+    label: str
+    outcome: str
+    # Read from that scenario's trace, at the step where the fault has played out.
+    leaves_claiming_primary: int
+    capacity_percent: int
+    bonds_down: int
+    pair_consistent: bool
+
+
+class PairScenarioResponse(CamelModel):
+    scenario: ScenarioInfo
+    trace: list[FailureState]
+    viz: Viz | None = None
+    arithmetic: Arithmetic
+    intro_title: str = ""
+    intro: str = ""
+    builds: list[BuildChoice] = Field(default_factory=list)
 
 
 class CatalogOption(CamelModel):

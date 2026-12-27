@@ -62,6 +62,13 @@ OnboardPhase = Literal[
     "quarantine",  # a device fails attestation and is refused
     "replace",     # the failed unit is swapped — a second human action
     "recovered",   # the replacement attests and the site is whole
+    # The voucher-missing scenario (app/voucher.py): nothing fails, one
+    # device has no owner registered for it yet.
+    "looking",     # the devices ask the rendezvous server for their owner
+    "waiting",     # the others serve while one keeps asking
+    "registered",  # head office loads the missing voucher
+    "proving",     # the late device attests
+    "claimed",     # the late device joins the estate
 ]
 
 
@@ -202,6 +209,34 @@ class ScenarioResponse(CamelModel):
     trace: list[ScenarioState]
 
 
+class VoucherState(ScenarioState):
+    """A step of the voucher-missing scenario. A separate shape so the other
+    scenario's bytes do not change."""
+
+    # Devices powered and connected with no owner claiming them.
+    waiting_endpoints: list[str] = Field(default_factory=list)
+    # Head-office actions this site needed during the bring-up.
+    central_actions: int = Field(default=0, ge=0)
+    # Illustrative seconds the late device has been asking for its owner;
+    # frozen once it is claimed.
+    waiting_seconds: int = Field(default=0, ge=0)
+
+
+class ComparisonRow(CamelModel):
+    case: str
+    wrong: str
+    acts: str
+    goes_back: str
+
+
+class VoucherResponse(CamelModel):
+    scenario: ScenarioInfo
+    trace: list[VoucherState]
+    # Map blocks drawn for this scenario only, on top of the anatomy.
+    extra_regions: list[PlatformRegion]
+    comparison: list[ComparisonRow]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str
@@ -236,3 +271,92 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class AvailabilityCase(CamelModel):
+    """Downtime of one configuration, or of one cause (DCI-210)."""
+
+    id: str
+    label: str
+    down_fraction: float
+    hours_per_site: float
+    site_hours: float  # across the fleet, per year
+
+
+class AvailabilityLever(CamelModel):
+    id: str
+    label: str
+    mtbf_hours: float
+    repair_hours: float
+    witness_availability: float
+    site_hours: float
+
+
+class Availability(CamelModel):
+    mtbf_hours: float
+    repair_hours: float
+    witness_availability: float
+    witness_outage_hours: float
+    sites: int
+    cases: list[AvailabilityCase]
+    causes: list[AvailabilityCase]  # of the two-nodes-and-witness case
+    first_order_down: float
+    repair_visits_per_year: float
+    exposed_site_hours: float
+    levers: list[AvailabilityLever]
+    quorum_rule: str
+    visits_note: str
+    use_case_note: str
+    sources: list[SourceLink]
+
+
+class AvailabilityRequest(CamelModel):
+    mtbf_hours: float = Field(default=100_000, ge=1_000, le=1_000_000)
+    repair_hours: float = Field(default=72, ge=1, le=720)
+    witness_availability: float = Field(default=0.999, ge=0.9, le=0.999999)
+    witness_outage_hours: float = Field(default=4, ge=0.1, le=168)
+    sites: int = Field(default=400, ge=1, le=100_000)
+    level: int = Field(default=3, ge=1, le=5)
+
+
+# --- Provisioning over a slow or failing WAN (DCI-265, app/wan.py) ---------
+
+
+class WanRequest(CamelModel):
+    """Every default is illustrative."""
+
+    endpoints: int = Field(default=4, ge=1, le=16)
+    image_gb: float = Field(default=6.0, ge=0.5, le=50)
+    link_mbps: float = Field(default=1000.0, ge=10, le=10_000)
+    up_min: float = Field(default=190.0, ge=30, le=100_000)
+    down_min: float = Field(default=10.0, ge=0, le=1_440)
+    reconnect_s: float = Field(default=30.0, ge=0, le=600)
+    install_s: float = Field(default=48.0, ge=0, le=200)
+    level: int = Field(default=3, ge=1, le=5)
+
+
+class WanInput(CamelModel):
+    id: str
+    label: str
+    value: float
+    unit: str
+    basis: str  # "illustrative": no Dell figure was used
+
+
+class WanRow(CamelModel):
+    link_mbps: float
+    clean_min: float  # no outages
+    resume_min: float  # expected, progress kept
+    restart_min: float  # expected, progress lost at every outage
+    expected_outages: float  # during the transfer, when it resumes
+
+
+class WanProvision(CamelModel):
+    inputs: list[WanInput]
+    total_gb: float
+    trace_provision_s: float
+    implied_link_mbps: float  # the outage-free link the trace's step assumes
+    link_up_fraction: float
+    selected: WanRow
+    rows: list[WanRow]
+    lesson: str

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchAnatomy, fetchCatalog, fetchUseCases } from "../api";
 import { useLevel } from "../level";
 import { StackView } from "./StackView";
+import { FiveYearPanel } from "./FiveYearPanel";
 import type {
   CatalogCategory,
   CloudAnatomy,
@@ -125,6 +126,7 @@ export function UseCasePage() {
             </table>
           </div>
         )}
+        <FiveYearPanel />
       </div>
 
       <aside className="controls">

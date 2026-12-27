@@ -17,13 +17,16 @@ from .models import (
     ClusterAnatomy,
     FirstRunResponse,
     Scenario,
+    UpgradeRequest,
+    UpgradeResponse,
     UseCase,
 )
-from . import maintenance
+from . import maintenance, twonode
+from .upgrade import upgrade
 from .nodeadd import SCENARIOS as NODE_ADD_SCENARIOS, simulate_node_add
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .viz import TWO_NODE_VIZ, VIZ
 
 app = make_app(
     title="VxRail Inside",
@@ -39,16 +42,17 @@ TRACES = {
     DEFAULT_SCENARIO: simulate,
     "node-add-mismatch": simulate_node_add,
     **maintenance.TRACES,
+    **twonode.TRACES,
 }
 
-# Listed in the order they were added; the first two are unchanged.
-SCENARIOS = [*NODE_ADD_SCENARIOS, *maintenance.SCENARIOS]
+# Listed in the order they were added; the earlier entries are unchanged.
+SCENARIOS = [*NODE_ADD_SCENARIOS, *maintenance.SCENARIOS, *twonode.SCENARIOS]
 
 ScenarioParam = Query(
     DEFAULT_SCENARIO,
     description=(
         "Which trace: first-run (default), node-add-mismatch, maintenance, "
-        "too-full or maintenance-six-hosts."
+        "too-full, maintenance-six-hosts, two-node or two-node-node-first."
     ),
 )
 
@@ -79,7 +83,9 @@ def get_firstrun(level: int = Level, scenario: str = ScenarioParam) -> dict:
     # Returned as the already-dumped dict (None fields dropped) so the static
     # snapshot builder, which calls this function directly, writes exactly what
     # FastAPI's response_model_exclude_none path serves. See docs/STATIC_HOSTING.md.
-    return leveled(FirstRunResponse(trace=TRACES[_known(scenario)](), viz=VIZ), level).model_dump(
+    trace = TRACES[_known(scenario)]()
+    viz = TWO_NODE_VIZ if scenario in twonode.TRACES else VIZ
+    return leveled(FirstRunResponse(trace=trace, viz=viz), level).model_dump(
         mode="json", by_alias=True, exclude_none=True
     )
 
@@ -100,6 +106,30 @@ def get_drainline(level: int = Level) -> dict:
         "relayoutHours": maintenance.ADAPTIVE_RELAYOUT_H,
         "rows": maintenance.drain_table(),
     }
+
+
+@app.get("/api/twonode")
+def get_twonode(level: int = Level) -> dict:
+    """The eight up/down combinations of node A, node B and the witness, before
+    vSAN recounts any votes, computed by ``twonode.available``. Numbers only."""
+    return {"rows": twonode.truth_table()}
+
+
+# Where a rolling upgrade's hours go (DCI-285). One GET: the page fetches the
+# defaults once and moves its sliders with the same arithmetic in the browser
+# (frontend/src/upgrade.ts, pinned to this model by a fixture), so the hosted
+# site needs nothing but the snapshot.
+@app.get("/api/upgrade", response_model=UpgradeResponse)
+def get_upgrade(
+    level: int = Level,
+    hosts: int = Query(4, ge=3, le=64),
+    ram: int = Query(512, ge=64, le=4096),
+    link: int = Query(25, ge=1, le=400),
+    dirty: float = Query(0.5, ge=0.0, le=20.0),
+    reboot: int = Query(15, ge=1, le=240),
+) -> UpgradeResponse:
+    request = UpgradeRequest(hosts=hosts, ram=ram, link=link, dirty=dirty, reboot=reboot)
+    return leveled(upgrade(request), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

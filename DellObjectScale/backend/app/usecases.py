@@ -8,11 +8,18 @@ from __future__ import annotations
 from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 from .rebalance import plan as _rebalance_plan
+from .reclaim import FORMER_THRESHOLD as _FORMER, reclaim as _reclaim
 
 # The rebalance step's duration and orders (DCI-124), computed, so the last
 # card cannot drift from the engine.
 _JOB = _rebalance_plan()
 _BY = {o.id: o for o in _JOB.orders}
+
+# A quarter of the lake deleted (TI-130), computed for the same reason.
+_RAND = _reclaim(0.25, "random")
+_RAND_OLD = _reclaim(0.25, "random", _FORMER)
+_HALF = _reclaim(0.5, "random")
+_AGED = _reclaim(0.25, "oldest-first")
 
 USE_CASES: list[UseCase] = [
     UseCase(
@@ -559,6 +566,124 @@ USE_CASES: list[UseCase] = [
                 ),
             ),
             Stat(label="Keys changed", value="0"),
+        ],
+    ),
+    UseCase(
+        id="deleting-a-quarter",
+        title="Deleting a quarter of the lake",
+        summary=(
+            "A perception team deletes a quarter of its frames to make room. "
+            "How much room comes back depends on which quarter. The bucket is "
+            "the trace's own. Representative, not a named customer."
+        ),
+        narrative=[
+            L(
+                standard=(
+                    "A chunk is 128 MB and holds 32 of these 4 MB frames. A "
+                    "delete removes the frame's key at once, but its bytes "
+                    "stay until the chunk is reclaimed: either every frame in "
+                    "it is dead, or enough of it is dead that the survivors "
+                    "are copied into a new chunk. Dell gives that threshold "
+                    "as 50 % from ObjectScale 4.0 and two thirds before."
+                ),
+                novice=(
+                    "The storage does not keep each picture on its own. It "
+                    "packs them into boxes of 32, called chunks. Deleting a "
+                    "picture forgets its name straight away, but the box "
+                    "still takes up the same room. The room comes back only "
+                    "when the whole box is rubbish, or when so much of it is "
+                    "rubbish that the pictures still wanted are moved to a "
+                    "new box. Dell says the usual line for that is half the "
+                    "box, in current releases."
+                ),
+                expert=(
+                    "32 frames per 128 MB chunk. Space returns on a wholly "
+                    "dead chunk, or by partial GC merge at the threshold: "
+                    "50 % from 4.0, 66.6 % before."
+                ),
+            ),
+            L(
+                standard=(
+                    "Delete a quarter at random and each chunk loses about "
+                    "eight of its 32 frames. No chunk dies whole. At the 50 % "
+                    f"threshold {_RAND.merged_chunks:,} chunks qualify for a "
+                    f"merge and {_RAND.raw_freed_tb} TB of the "
+                    f"{_RAND.deleted_raw_tb:.0f} TB deleted comes back. At "
+                    f"two thirds only {_RAND_OLD.merged_chunks:,} chunk does, "
+                    "which is next to nothing. "
+                    "Delete the oldest quarter instead and whole chunks die: "
+                    f"all {_AGED.raw_freed_tb:.0f} TB returns and nothing is "
+                    "copied, because frames written together were deleted "
+                    "together."
+                ),
+                novice=(
+                    "Delete a quarter of the pictures picked at random and "
+                    "almost every box loses about 8 of its 32 pictures. Not "
+                    "one box becomes completely empty. Only the unlucky few "
+                    "that lose half or more are tidied up, so about "
+                    f"{_RAND.raw_freed_tb} terabytes come back out of "
+                    f"{_RAND.deleted_raw_tb:.0f}. Delete the oldest quarter "
+                    "instead and whole boxes empty out, because pictures "
+                    "saved together are in the same boxes. Then all "
+                    f"{_AGED.raw_freed_tb:.0f} terabytes come back with "
+                    "nothing to move."
+                ),
+                expert=(
+                    f"25 % random: Bin(32, 0.25), 0 empty chunks, "
+                    f"{_RAND.raw_freed_tb} TB freed at 50 %, "
+                    f"{_RAND_OLD.raw_freed_tb:.0f} TB at 66.6 %. 25 % "
+                    f"oldest-first: {_AGED.raw_freed_tb:.0f} TB, 0 copied."
+                ),
+            ),
+            L(
+                standard=(
+                    "Delete half at random and most chunks cross the line. "
+                    f"{_HALF.raw_freed_tb:.0f} TB of "
+                    f"{_HALF.deleted_raw_tb:.0f} TB comes back, after "
+                    f"{_HALF.copied_tb:.0f} TB of survivors are copied: "
+                    f"about {_HALF.copy_hours:.0f} hours at an illustrative "
+                    "rate. Real deletions fall between random and oldest "
+                    "first, and lifecycle rules that delete by age sit at "
+                    "the good end. Versioning and Object Lock keep deleted "
+                    "objects alive, and neither is assumed here."
+                ),
+                novice=(
+                    "Delete half at random and most boxes are now at least "
+                    "half rubbish, so the storage starts moving the pictures "
+                    f"you kept: {_HALF.copied_tb:.0f} terabytes of copying, "
+                    f"about {_HALF.copy_hours:.0f} hours at an example speed, "
+                    f"to get back {_HALF.raw_freed_tb:.0f} of "
+                    f"{_HALF.deleted_raw_tb:.0f} terabytes. In real life "
+                    "deleting is somewhere between random and oldest first. "
+                    "This also assumes the storage is not set to keep old "
+                    "copies or to lock files, which would stop them going."
+                ),
+                expert=(
+                    f"50 % random: {_HALF.raw_freed_tb:.0f} of "
+                    f"{_HALF.deleted_raw_tb:.0f} TB, {_HALF.copied_tb:.0f} "
+                    f"TB copied, {_HALF.copy_hours:.0f} h (rate "
+                    "illustrative). No versioning, no Object Lock."
+                ),
+            ),
+        ],
+        config=[
+            UseCaseItem(
+                category_id="namespace", option_id="flat-keys", qty=1,
+                rationale="A delete removes one index entry at once, long before any space returns.",
+            ),
+            UseCaseItem(
+                category_id="protection", option_id="mirror-then-ec", qty=1,
+                rationale="Frames share sealed chunks, so one frame's space cannot be taken back alone.",
+            ),
+            UseCaseItem(
+                category_id="protection", option_id="ec-12-4", qty=1,
+                rationale="Each logical terabyte reclaimed returns four thirds of a terabyte of raw space.",
+            ),
+        ],
+        outcomes=[
+            Stat(label="Quarter deleted at random", value=f"{_RAND.raw_freed_tb} TB of {_RAND.deleted_raw_tb:.0f} TB raw returns"),
+            Stat(label="Oldest quarter deleted", value=f"{_AGED.raw_freed_tb:.0f} TB of {_AGED.deleted_raw_tb:.0f} TB raw returns"),
+            Stat(label="Copied for the oldest quarter", value=f"{_AGED.copied_tb:.0f} TB"),
         ],
     ),
 ]

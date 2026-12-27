@@ -9,10 +9,20 @@ const PHASE_LABEL: Record<PowerOnPhase, string> = {
   nvlink: "NVLink domain up",
   ports: "on-board ports training",
   ready: "accepting jobs",
+  "link-lost": "a port is down",
+  aborted: "job aborted",
+  rerouted: "fixed split over NVLink",
+  resplit: "even split over seven",
+  repaired: "repaired",
 };
 
 function fmtWatts(w: number): string {
   return w >= 10_000 ? `${Math.round(w / 100) / 10} kW` : `${w.toLocaleString("en-US")} W`;
+}
+
+function fmtShare(v: number | null | undefined): string {
+  if (v === null || v === undefined) return "not running";
+  return Number.isInteger(v) ? String(v) : v.toFixed(2);
 }
 
 export function PowerOnCounters({
@@ -51,6 +61,18 @@ export function PowerOnCounters({
           {state ? `${state.gpuFabricPortsUp} of 8` : "0 of 8"}
         </span>
       </div>
+      {state && state.deadRegions !== undefined && (
+        <>
+          <div className="stat">
+            <span>shares on the busiest port</span>
+            <span>{fmtShare(state.sharesOnBusiestPort)}</span>
+          </div>
+          <div className="stat">
+            <span>cross-server phase time (healthy = 1)</span>
+            <span>{fmtShare(state.crossTimeFactor)}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>GPUs in the NVLink domain</span>
         <span>{state ? `${state.gpusInDomain} / 8` : "0 / 8"}</span>
@@ -75,7 +97,11 @@ export function PowerOnCounters({
       </div>
       <div className="stat">
         <span>elapsed (typical)</span>
-        <span>{state ? `t+${state.elapsedSeconds}s` : "t+0s"}</span>
+        <span>
+          {state?.deadRegions !== undefined
+            ? "order only"
+            : state ? `t+${state.elapsedSeconds}s` : "t+0s"}
+        </span>
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         The slot counter is computed from the map: it follows each GPU to its

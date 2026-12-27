@@ -6,6 +6,8 @@ export type Phase =
   | "compute"
   | "writeback"
   | "exchange" // spec_27: the all-gather over the die-to-die link
+  | "upload" // TI-001: A and B crossing the host link
+  | "download" // TI-001: C crossing back
   | "done";
 export type CoreState = "idle" | "loading" | "computing" | "wrote" | "mma"; // spec_23
 export type DType = "fp32" | "fp16" | "bf16" | "int8" | "fp8" | "fp4"; // spec_04 + 23
@@ -196,9 +198,45 @@ export interface Workload {
   pdn?: boolean;
   pdnRampNs?: number;
   pdnStretch?: "off" | "naive" | "hysteresis";
+  // TI-001: "host" adds the upload and download steps (matmul, one die).
+  operands?: "resident" | "host";
+  reuseCount?: number; // multiplies sharing one copy of B (1 to 1000)
   // DCI-133: the silicon wear-out ledger over the thermal run.
   wear?: boolean;
   designLifeYears?: number;
+}
+
+/** TI-001: one row of GET /api/host-links. */
+export interface HostLinkEntry {
+  profile: string;
+  label: string;
+  ratioToMemory: number;
+  linkGbS: number;
+  memoryGbS: number;
+  fp32Tmacs: number | null;
+  source: string;
+}
+
+/** TI-001: Summary.host, present only when the operands start on the host. */
+export interface HostTransfer {
+  label: string;
+  source: string;
+  bytesPerCycle: number;
+  upBytes: number;
+  downBytes: number;
+  uploadCycles: number;
+  downloadCycles: number;
+  linkCycles: number;
+  serialTotalCycles: number;
+  pipelinedTotalCycles: number;
+  reuseCount: number;
+  bytesPerMultiply: number;
+  linkCyclesPerMultiply: number;
+  intensity: number;
+  ridgePoint: number;
+  regime: "link" | "device";
+  crossoverN: number;
+  crossoverNReal: number | null;
 }
 
 export interface SimState {
@@ -399,6 +437,7 @@ export interface Summary {
   speculative?: SpecInfo | null; // DCI-045
   thermal?: ThermalInfo | null; // DCI-001
   pdn?: PdnInfo | null; // DCI-118
+  host?: HostTransfer | null; // TI-001
 }
 
 // DCI-118: the power-delivery ladder (every constant illustrative).
@@ -812,4 +851,177 @@ export interface PipelineInfo {
   bubbleFraction: number;
   stashBytes: number;
   timeline: PipelineOp[];
+}
+
+// --- DCI-208: a mixture-of-experts layer on the two dies (POST /api/moe) ---
+
+export interface MoeParams {
+  topK: number;
+  skew: number;
+  capacityFactor: number;
+  mode: "padded" | "dropless";
+  placement: "index" | "round_robin" | "lpt";
+  routerSeed?: number;
+}
+
+export interface MoeOp {
+  op: "gate" | "dispatch" | "expert" | "combine";
+  die: number | null;
+  expert: number | null;
+  rows: number;
+  start: number;
+  end: number;
+  firstState: number;
+  lastState: number;
+}
+
+export interface MoeExpert {
+  expert: number;
+  die: number;
+  routed: number;
+  processed: number;
+  dropped: number;
+  rowsRun: number;
+  cycles: number;
+}
+
+export interface MoeScaleRow {
+  skew: number;
+  hottestOverFair: number;
+  dropCf100: number;
+  dropCf125: number;
+  dropCf150: number;
+  dropCf200: number;
+  cfForOnePercent: number;
+  busiestIndex: number;
+  busiestRoundRobin: number;
+  busiestLpt: number;
+  busiestLptEqual: number;
+  maxExpertsOnAGpuLpt: number;
+  paddedOverLpt: number;
+  onePerGpuHottest: number;
+  replicasHottest: number;
+  expertCopies: number;
+}
+
+export interface MoeInfo {
+  experts: number;
+  tokens: number;
+  hidden: number;
+  capacity: number | null;
+  routed: number;
+  processed: number;
+  dropped: number;
+  picks: number[][];
+  expertRows: MoeExpert[];
+  dieCycles: number[];
+  gateCycles: number[];
+  transferCycles: number[];
+  transferBytes: number[];
+  stepCycles: number;
+  oneDieCycles: number;
+  speedup: number;
+  paddedRows: number;
+  timeline: MoeOp[];
+  scale: MoeScaleRow[];
+  scaleAllToAllBytes: number;
+  notes: string[];
+}
+
+export interface MoeResponse {
+  macTotal: number;
+  trace: SimState[];
+  info: MoeInfo;
+}
+
+// DCI-388: accumulator precision and summation order (POST /api/numerics,
+// GET /api/numerics/study). Mirrors backend/app/models.py.
+export type AccDType = "fp32" | "fp16" | "bf16";
+
+export interface NumericsParams {
+  accDtype: AccDType;
+  chunkSum: boolean;
+  splitK: number;
+}
+
+export interface NumericsCell {
+  i: number;
+  j: number;
+  exact: number;
+  rounded: number;
+  relErr: number;
+}
+
+export interface NumericsResponse {
+  inputDtype: AccDType;
+  accDtype: AccDType;
+  chunkSum: boolean;
+  order: "running" | "chunked";
+  m: number;
+  k: number;
+  n: number;
+  tileSize: number;
+  states: number;
+  maxStepRanks: number;
+  cExact: number[][];
+  cRounded: number[][];
+  chunkEnds: number[];
+  partials: number[][][];
+  maxRelErr: number[];
+  wrongCells: number[];
+  stalledAdds: number[];
+  cells: number;
+  wrongCellsFinal: number;
+  stalledAddsTotal: number;
+  worstRelErr: number;
+  worstCell: NumericsCell | null;
+  productsRounded: number;
+  termsAreIntegers: boolean;
+  largestExact: number;
+  integersExactTo: number;
+  bound: {
+    order: "running" | "chunked";
+    additions: number;
+    unitRoundoff: number;
+    value: number | null;
+  };
+  stall: { term: number; what: "smallest" | "mean" | "largest"; fromValue: number }[];
+  split: { workers: number; wrongCells: number; maxRelErr: number } | null;
+  digest: string;
+}
+
+export interface NumericsStudyRow {
+  k: number;
+  fp32Running: number;
+  fp16Running: number;
+  bf16Running: number;
+  fp16Blocked16: number;
+  fp16BlockedSqrt: number;
+  fp16Chunk16Fp32: number;
+  fp16Split16: number;
+}
+
+export interface NumericsStudy {
+  seed: number;
+  trials: number;
+  positive: NumericsStudyRow[];
+  centred: NumericsStudyRow[];
+  bounds: {
+    k: number;
+    fp16Running: number | null;
+    fp16BlockedSqrt: number | null;
+    fp16Chunk16Fp32: number | null;
+    bf16Running: number | null;
+    fp32Running: number | null;
+  }[];
+  stagnation: {
+    acc: AccDType;
+    fromValue: number;
+    toValue: number;
+    spacing: number;
+    lost: number;
+    mean: number;
+    shortfall: number;
+  }[];
+  drift: { acc: AccDType; k: number; exactMean: number; modelEnd: number; measuredLow: number }[];
 }

@@ -86,6 +86,26 @@
       }
     },
     {
+      "hash": "#phase=steady",
+      "name": "policy-bet",
+      "svg": true,
+      "visible": [
+        ".policy-bet .bet-chart",
+        ".policy-bet .bet-out"
+      ],
+      "text": [
+        "The policy is a bet on the read curve",
+        "Long tail: 40.9 h of extra waiting",
+        "Exponential: 3.2 h",
+        "About day 253"
+      ],
+      "play": {
+        "click": ".policy-bet .sweep-buttons button:not(.active) >> nth=0",
+        "watch": ".bet-out",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -163,6 +183,18 @@
       ]
     },
     {
+      "hash": "#usecases/archive-threshold",
+      "name": "usecases-archive-threshold",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr"
+      ],
+      "text": [
+        "Should archive be 180 days or 90?",
+        "not within three years"
+      ]
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,
@@ -208,6 +240,94 @@
       "text": [
         "Three ceilings, and the lowest one wins"
       ]
+    },
+    {
+      "hash": "#scenario=atime-off",
+      "name": "atime-off",
+      "svg": true,
+      "visible": [
+        ".atime-toggle",
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Access time tracking is off, so a busy file looks cold",
+        "The same file is written; access time tracking is off",
+        "days since last read, recorded",
+        "1 / 7"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=atime-off&phase=policy-a",
+      "name": "atime-off-policy-a",
+      "svg": true,
+      "visible": [
+        ".atime-toggle",
+        ".recorded-days"
+      ],
+      "text": [
+        "5 / 7",
+        "The job moves a busy file to the A310 pool",
+        "8,000 MB/s",
+        "the processors"
+      ],
+      "play": {
+        "click": ".atime-toggle button:text-is('on')",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#disks",
+      "name": "disks-fan-tones",
+      "svg": true,
+      "visible": [
+        ".fan-tone .fan-chart",
+        ".fan-out tbody tr",
+        ".fan-verdict"
+      ],
+      "text": [
+        "Sixty disks in one box",
+        "Do the fans slow the disks?",
+        "No fan speed takes writes below 90% of the bench rate",
+        "These are estimates, not Dell figures"
+      ],
+      "play": {
+        "click": ".fan-tone .sweep-buttons button:text-is('No vibration feed-forward')",
+        "watch": ".fan-verdict",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#disks/health",
+      "name": "disks-drive-health",
+      "svg": true,
+      "visible": [
+        ".drive-health .health-grid",
+        ".health-policies tbody tr",
+        ".health-decisions tbody tr",
+        ".health-exposure tbody tr",
+        ".health-backtest[data-quarter='Q3 2026'] .health-backtest-table tr[data-row='split']"
+      ],
+      "text": [
+        "Which drives to retire before they fail",
+        "from 0.39% to 22.6%",
+        "only automatically",
+        "Durability is not the reason",
+        "SmartFail starts day 13",
+        "Checked against Backblaze's data",
+        "363,169 drives"
+      ],
+      "play": {
+        "click": ".health-day .sweep-buttons button:text-is('20')",
+        "watch": ".health-day label",
+        "times": 1
+      }
     }
   ]
 }

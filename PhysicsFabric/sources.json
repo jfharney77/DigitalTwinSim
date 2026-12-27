@@ -1,5 +1,21 @@
 [
  {
+  "url": "https://arxiv.org/pdf/2203.14762",
+  "label": "Abdelli, Rafique, Grießer and Pachnicke, Lifetime Prediction of 1550 nm DFB Laser using Machine learning Techniques (2020)",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Laser reliability is characterised by the rise in operating current or the fall in optical power, with accelerated ageing per Telcordia GR-468",
+   "Twenty-five 1.55 µm DFB lasers aged 5,000 hours at constant 10 mW and 70 °C; failure time by linear extrapolation of the operating-current change to 50%",
+   "Lognormal fit: median life 1.8e5 hours with sigma 0.4, which the twin scales to about 47 years at 50 °C on 0.4 eV"
+  ],
+  "citedIn": [
+   "backend/app/constants.py",
+   "backend/app/lanehealth.py"
+  ]
+ },
+ {
   "url": "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p523.pdf",
   "label": null,
   "publisher": "conferences.sigcomm.org",
@@ -11,6 +27,21 @@
   ]
  },
  {
+  "url": "https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-515/Layer-3/Routing/Equal-Cost-Multipath-Load-Sharing/",
+  "label": "NVIDIA Cumulus Linux 5.15, Equal Cost Multipath Load Sharing",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "A unique hash seed per switch is offered to prevent hash polarization; range 0 to 4294967295, random by default",
+   "One ecmp_hash_seed setting covers ECMP entries and the custom ECMP and LAG hash",
+   "The page does not say how the seed enters the hash function, so the twin does not call it affine or not"
+  ],
+  "citedIn": [
+   "backend/app/polarization.py"
+  ]
+ },
+ {
   "url": "https://grouper.ieee.org/groups/802/3/ck/public/19_05/nicholl_3ck_01b_0519.pdf",
   "label": null,
   "publisher": "grouper.ieee.org",
@@ -19,6 +50,54 @@
   "supports": [],
   "citedIn": [
    "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://members.snia.org/document/dl/25916",
+  "label": "SNIA SFF-8472 Rev 12.5a (2026-01-16), Management Interface for SFP+",
+  "publisher": "members.snia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Tx bias: 16-bit, LSB 2 µA, accuracy vendor specific but better than +/-10% of nominal",
+   "Tx and Rx optical power: LSB 0.1 µW, accuracy better than +/-3 dB",
+   "Temperature: 1/256 °C increments, accuracy better than +/-3 °C",
+   "Nothing about how stable a monitor is over time"
+  ],
+  "citedIn": [
+   "backend/app/lanehealth.py"
+  ]
+ },
+ {
+  "url": "https://members.snia.org/document/dl/26418",
+  "label": "SNIA SFF-8636 Rev 2.12 (2026-04-29), Management Interface for 4-lane Modules and Cables",
+  "publisher": "members.snia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Per-channel Tx bias, Tx power and Rx power monitors for four lanes, optional for separable modules",
+   "Tx bias LSB 2 µA; Rx power accuracy better than +/-3 dB; temperature better than +/-3 °C",
+   "Measurement accuracy is referred to the module's own product specification"
+  ],
+  "citedIn": [
+   "backend/app/lanehealth.py"
+  ]
+ },
+ {
+  "url": "https://modulight.com/pdf/Reliability_analysis_of_AlGaInAs_lasers_at_1.3_m.pdf",
+  "label": "Vilokkinen, Savolainen and Sipilä, Reliability analysis of AlGaInAs lasers at 1.3 µm, Electronics Letters 40(23), 2004",
+  "publisher": "modulight.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Life test under automatic power control at 85 °C; end of life is a 50% increase in threshold current; linear extrapolation; lognormal failures",
+   "Telcordia default activation energy of 0.4 eV, citing GR-468-CORE Issue 1 (1998)",
+   "Characteristic temperature T0 of 81 K (2.5 Gbit/s) and 92 K (10 Gbit/s) between 25 and 85 °C",
+   "Predicted median life 180 to 204 years at 85 °C, far longer than the twin's 20 years at 50 °C"
+  ],
+  "citedIn": [
+   "backend/app/constants.py",
+   "backend/app/lanehealth.py"
   ]
  },
  {
@@ -41,6 +120,35 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/sonic-net/SONiC/master/doc/hash/hash-design.md",
+  "label": "SONiC generic hash high-level design (hash-design.md)",
+  "publisher": "github.com/sonic-net",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "ECMP and LAG hash algorithms are configured separately: CRC, XOR, RANDOM, CRC_32LO, CRC_32HI, CRC_CCITT, CRC_XOR",
+   "Hash seed configuration is out of the document's scope; the algorithms are named, not defined"
+  ],
+  "citedIn": [
+   "backend/app/polarization.py"
+  ]
+ },
+ {
+  "url": "https://www.cisco.com/c/en/us/support/docs/ip/express-forwarding-cef/116376-technote-cef-00.html",
+  "label": "Cisco, CEF Polarization, document 116376 (2013, Catalyst 6500)",
+  "publisher": "cisco.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Polarization defined as the same hash algorithm on the same input choosing one path at each layer",
+   "The per-router unique ID does not work for an even number of equal-cost paths and works for an odd number, on that platform",
+   "Advice to alternate even and odd numbers of ECMP links between layers"
+  ],
+  "citedIn": [
+   "backend/app/polarization.py"
   ]
  },
  {
@@ -129,6 +237,22 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.oiforum.com/wp-content/uploads/OIF-CMIS-05.2.pdf",
+  "label": "OIF Common Management Interface Specification (CMIS) Rev 5.2",
+  "publisher": "oiforum.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Media lane monitors on page 11h: Tx laser bias (LSB 2 µA times an advertised multiplier), Tx optical power and Rx input power (LSB 0.1 µW)",
+   "Bias accuracy better than +/-10% of nominal; optical power better than +/-3 dB",
+   "Module and laser temperature in 1/256 °C increments",
+   "No requirement on a monitor's stability or drift over time was found"
+  ],
+  "citedIn": [
+   "backend/app/lanehealth.py"
   ]
  }
 ]

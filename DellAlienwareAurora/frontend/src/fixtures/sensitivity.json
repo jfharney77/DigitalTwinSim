@@ -1,0 +1,56 @@
+[
+ {
+  "dcLoadWatts": 424,
+  "headroomWatts": 76,
+  "restWatts": 30,
+  "vrmEfficiencyPercent": 85
+ },
+ {
+  "dcLoadWatts": 434,
+  "headroomWatts": 66,
+  "restWatts": 40,
+  "vrmEfficiencyPercent": 85
+ },
+ {
+  "dcLoadWatts": 454,
+  "headroomWatts": 46,
+  "restWatts": 60,
+  "vrmEfficiencyPercent": 85
+ },
+ {
+  "dcLoadWatts": 412,
+  "headroomWatts": 88,
+  "restWatts": 30,
+  "vrmEfficiencyPercent": 90
+ },
+ {
+  "dcLoadWatts": 422,
+  "headroomWatts": 78,
+  "restWatts": 40,
+  "vrmEfficiencyPercent": 90
+ },
+ {
+  "dcLoadWatts": 442,
+  "headroomWatts": 58,
+  "restWatts": 60,
+  "vrmEfficiencyPercent": 90
+ },
+ {
+  "dcLoadWatts": 402,
+  "headroomWatts": 98,
+  "restWatts": 30,
+  "vrmEfficiencyPercent": 95
+ },
+ {
+  "dcLoadWatts": 412,
+  "headroomWatts": 88,
+  "restWatts": 40,
+  "vrmEfficiencyPercent": 95
+ },
+ {
+  "dcLoadWatts": 432,
+  "headroomWatts": 68,
+  "restWatts": 60,
+  "vrmEfficiencyPercent": 95
+ }
+]

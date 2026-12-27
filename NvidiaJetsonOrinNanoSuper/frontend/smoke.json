@@ -46,11 +46,23 @@
         ".watt-bucket .bucket-rim-label:text-is('25 W')",
         ".watt-bucket .bucket-segment-gpu[data-watts='14.0']",
         ".watt-bucket .bucket-headroom[data-watts='1.0']",
-        ".clock-bars-lit[data-mode='mode-25w'] .clock-bar-cpu[data-mhz='1344']"
+        ".clock-bars-lit[data-mode='mode-25w'] .clock-bar-cpu[data-mhz='1344']",
+        ".rate-roof .roof-ceiling[data-mode='super-25w'][data-tok='51.2']",
+        ".rate-roof .roof-ceiling[data-mode='super-15w'][data-tok='34.1']",
+        ".rate-roof .roof-estimate-memory",
+        ".rate-roof .roof-caption",
+        ".decode-split .decode-bar-lit[data-mode='super-25w'][data-rate='41.6']",
+        ".decode-split .decode-bar[data-mode='super-15w'][data-rate='27.8']",
+        ".decode-split .decode-segment-memory[data-ms='17.66']",
+        ".decode-split .decode-segment-gpu[data-ms='6.36']",
+        ".decode-split .decode-context input[type='range']"
       ],
       "text": [
         "25 W mode — the same model on the same parts, 1.4 times the rate",
-        "module 24.0 of 25 W · headroom 1.0 W"
+        "module 24.0 of 25 W · headroom 1.0 W",
+        "Where a token's time goes: memory and GPU clock",
+        "GPU 6.4 = 24.0 ms",
+        "the session's line: 39.2 tokens/s"
       ]
     },
     {
@@ -107,6 +119,49 @@
         "25 W mode: the same model, the same 1.2 GB too big",
         "9.2 of 8 GB",
         "1.2 GB",
+        "25W (nvpmodel -m 1)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=fan-stops",
+      "name": "scenario-fan-stops",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-picker"
+      ],
+      "text": [
+        "1 / 5",
+        "The fan stops: a budget the module keeps and cannot stay at",
+        "25 W mode, fan running: settled at 70.6 C",
+        "Sources for this scenario"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=fan-stops&phase=trip",
+      "name": "scenario-fan-stops-trip",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".stat-bad",
+        ".watt-bucket[data-budget='25'] .bucket-rim"
+      ],
+      "text": [
+        "4 / 5",
+        "4.7 minutes: 99 C, throttled, held to 21.7 W of a 25 W budget",
+        "99.0 °C · yes",
+        "module 21.7 of 25 W · headroom 3.3 W",
         "25W (nvpmodel -m 1)"
       ],
       "play": {

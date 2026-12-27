@@ -627,3 +627,91 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+/* --- DCI-202: the dock picker and the lane table ----------------------- */
+.app.dell .dock-picker {
+  margin-bottom: 10px;
+}
+.app.dell .lane-table {
+  overflow-x: auto;
+}
+
+/* --- What the link leaves for a drive (TI-025) --- */
+.link-bars {
+  margin-top: 18px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.link-bars h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.link-bars p {
+  margin: 8px 0;
+}
+.link-bar {
+  margin-top: 10px;
+}
+.link-bar svg {
+  margin-top: 4px;
+}
+.link-frame {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 2;
+}
+.link-hatch-line {
+  fill: var(--wire);
+}
+.link-seg-display {
+  fill: var(--accent);
+  background: var(--accent);
+}
+.link-seg-usb {
+  fill: var(--txt);
+  background: var(--txt);
+}
+.link-seg-eth {
+  fill: var(--txt-dim);
+  background: var(--txt-dim);
+}
+.link-seg-pcie,
+.link-seg-back {
+  fill: var(--mem-active);
+  background: var(--mem-active);
+}
+.link-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+  font-size: 11px;
+}
+.link-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+}
+.link-swatch-free {
+  background: repeating-linear-gradient(45deg, var(--wire) 0 2px, transparent 2px 5px);
+  outline: 1px solid var(--wire);
+}
+.link-preview-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.app.dell .link-preview-buttons button[aria-pressed="true"] {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+
+/* The cable's two budgets on the map (DCI-276). */
+.lane-chevron { transform-box: fill-box; transform-origin: center; transition: transform 0.6s ease; }
+.budget-key-item { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; }
+.budget-key-item i { width: 10px; height: 10px; border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .lane-chevron { transition: none; } }

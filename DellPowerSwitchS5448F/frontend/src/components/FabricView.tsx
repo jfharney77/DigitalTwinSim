@@ -1,4 +1,5 @@
-import type { FabricAnatomy, FabricRegion, RegionKind } from "../types";
+import type { Arithmetic, FabricAnatomy, FabricRegion, FabricState, RegionKind } from "../types";
+import { FabricGlyphs } from "./FabricGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven rack renderer: draws whatever regions the backend sends, so a
@@ -25,6 +26,7 @@ export function FabricView({
   forwarding,
   camera: tourCamera,
   regionLook,
+  glyphs,
 }: {
   anatomy: FabricAnatomy;
   active?: Set<string>;
@@ -40,6 +42,9 @@ export function FabricView({
   // map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // The trace and the cursor: draws the upgrade's pips, clock, version badges
+  // and capacity bar. Undefined (anatomy and catalog pages) draws none.
+  glyphs?: { trace: FabricState[]; cursor: number; arithmetic: Arithmetic };
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -219,6 +224,10 @@ export function FabricView({
       </g>
 
       {anatomy.regions.map(renderRegion)}
+
+      {glyphs && (
+        <FabricGlyphs anatomy={anatomy} margin={MARGIN} regionLook={regionLook} {...glyphs} />
+      )}
 
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         ROUTED ABOVE THE LEAVES ↑

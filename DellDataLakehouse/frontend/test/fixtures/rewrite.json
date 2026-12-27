@@ -1,0 +1,219 @@
+{
+ "rewrite": {
+  "readGb": 90.0,
+  "writeGb": 18.0,
+  "readS": 43.0,
+  "writeS": 9.0,
+  "seconds": 52.0,
+  "crossingGb": 108.0,
+  "savedGbPerQuery": 89.52,
+  "savedSPerQuery": 42.916,
+  "paybackQueries": 1.21,
+  "paybackQueriesByBytes": 1.21,
+  "paysBackOnRun": 2,
+  "dailyAppendRows": 547945,
+  "dailyAppendReadGb": 0.082,
+  "dailyAppendWriteGb": 0.016
+ },
+ "ledger": [
+  {
+   "id": "orders",
+   "name": "lakehouse.sales.orders",
+   "regionId": "src-lake",
+   "rowsM": 24000,
+   "atRestGb": 4800,
+   "movedGb": 48.0
+  },
+  {
+   "id": "customers",
+   "name": "crm.public.customers",
+   "regionId": "src-db",
+   "rowsM": 40,
+   "atRestGb": 20,
+   "movedGb": 0.32
+  },
+  {
+   "id": "returns",
+   "name": "lakehouse.sales.returns",
+   "regionId": "src-returns",
+   "rowsM": 600,
+   "atRestGb": 18,
+   "movedGb": 0.48
+  }
+ ],
+ "trace": [
+  {
+   "step": 0,
+   "phase": "idle",
+   "activeRegions": [],
+   "rowsLeftAtSourceM": 0,
+   "rowsMovedToEngineM": 0,
+   "movedToEngineGb": 0.0,
+   "copiedToWarehouseGb": 0,
+   "elapsedMs": 0
+  },
+  {
+   "step": 1,
+   "phase": "parse",
+   "activeRegions": [
+    "client",
+    "coordinator",
+    "catalog"
+   ],
+   "rowsLeftAtSourceM": 0,
+   "rowsMovedToEngineM": 0,
+   "movedToEngineGb": 0.0,
+   "copiedToWarehouseGb": 0,
+   "elapsedMs": 40
+  },
+  {
+   "step": 2,
+   "phase": "plan",
+   "activeRegions": [
+    "coordinator",
+    "catalog"
+   ],
+   "rowsLeftAtSourceM": 0,
+   "rowsMovedToEngineM": 0,
+   "movedToEngineGb": 0.0,
+   "copiedToWarehouseGb": 0,
+   "elapsedMs": 400
+  },
+  {
+   "step": 3,
+   "phase": "pushdown",
+   "activeRegions": [
+    "coordinator",
+    "catalog",
+    "src-lake",
+    "src-db",
+    "src-returns"
+   ],
+   "rowsLeftAtSourceM": 0,
+   "rowsMovedToEngineM": 0,
+   "movedToEngineGb": 0.0,
+   "copiedToWarehouseGb": 0,
+   "elapsedMs": 600
+  },
+  {
+   "step": 4,
+   "phase": "scan",
+   "activeRegions": [
+    "coordinator",
+    "worker-w1",
+    "worker-w2",
+    "worker-w3",
+    "worker-w4",
+    "network",
+    "src-lake",
+    "object-store"
+   ],
+   "rowsLeftAtSourceM": 22000,
+   "rowsMovedToEngineM": 2000,
+   "movedToEngineGb": 48.0,
+   "copiedToWarehouseGb": 0,
+   "elapsedMs": 9000
+  },
+  {
+   "step": 5,
+   "phase": "scan",
+   "activeRegions": [
+    "coordinator",
+    "worker-w1",
+    "worker-w2",
+    "worker-w3",
+    "worker-w4",
+    "network",
+    "src-db"
+   ],
+   "rowsLeftAtSourceM": 22032,
+   "rowsMovedToEngineM": 2008,
+   "movedToEngineGb": 48.32,
+   "copiedToWarehouseGb": 0,
+   "elapsedMs": 12000
+  },
+  {
+   "step": 6,
+   "phase": "scan",
+   "activeRegions": [
+    "coordinator",
+    "worker-w1",
+    "worker-w2",
+    "worker-w3",
+    "worker-w4",
+    "network",
+    "src-returns",
+    "object-store"
+   ],
+   "rowsLeftAtSourceM": 22572,
+   "rowsMovedToEngineM": 2068,
+   "movedToEngineGb": 48.8,
+   "copiedToWarehouseGb": 0,
+   "elapsedMs": 12084
+  },
+  {
+   "step": 7,
+   "phase": "join",
+   "activeRegions": [
+    "coordinator",
+    "worker-w1",
+    "worker-w2",
+    "worker-w3",
+    "worker-w4"
+   ],
+   "rowsLeftAtSourceM": 22572,
+   "rowsMovedToEngineM": 2068,
+   "movedToEngineGb": 48.8,
+   "copiedToWarehouseGb": 0,
+   "elapsedMs": 25084
+  },
+  {
+   "step": 8,
+   "phase": "result",
+   "activeRegions": [
+    "client",
+    "coordinator",
+    "worker-w1",
+    "worker-w2",
+    "worker-w3",
+    "worker-w4"
+   ],
+   "rowsLeftAtSourceM": 22572,
+   "rowsMovedToEngineM": 2068,
+   "movedToEngineGb": 48.8,
+   "copiedToWarehouseGb": 0,
+   "elapsedMs": 27084
+  },
+  {
+   "step": 9,
+   "phase": "done",
+   "activeRegions": [
+    "client",
+    "src-lake",
+    "object-store",
+    "src-db",
+    "src-returns"
+   ],
+   "rowsLeftAtSourceM": 22572,
+   "rowsMovedToEngineM": 2068,
+   "movedToEngineGb": 48.8,
+   "copiedToWarehouseGb": 0,
+   "elapsedMs": 27584
+  }
+ ],
+ "regionIds": [
+  "client",
+  "coordinator",
+  "catalog",
+  "worker-w1",
+  "worker-w2",
+  "worker-w3",
+  "worker-w4",
+  "warehouse-copy",
+  "network",
+  "src-lake",
+  "object-store",
+  "src-db",
+  "src-returns"
+ ]
+}

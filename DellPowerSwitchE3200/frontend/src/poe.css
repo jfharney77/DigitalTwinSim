@@ -1,0 +1,115 @@
+/* PoE planner and lab. Dell clean-design: no dividers, eyebrows or numbering. */
+.app.dell .poe-presets {
+  margin-top: 14px;
+}
+.app.dell .poe-presets button.active {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.app.dell .stage .an-card {
+  margin-bottom: 16px;
+}
+.app.dell .stage .an-card h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.app.dell .poe-result svg text {
+  font-size: 11px;
+  fill: var(--dell-text);
+}
+.poe-free {
+  fill: var(--dell-border);
+}
+.poe-devices {
+  fill: var(--dell-blue);
+}
+.poe-cable {
+  fill: var(--core-hot);
+}
+.poe-band {
+  fill: var(--dell-blue);
+  opacity: 0.28;
+}
+.poe-core {
+  fill: var(--dell-blue);
+}
+.poe-rating {
+  fill: var(--core-hot);
+}
+.poe-bundle {
+  margin-bottom: 10px;
+}
+.poe-bundle-text,
+.app.dell .poe-cut,
+.app.dell .poe-explain p,
+.app.dell .poe-lab-goal p,
+.app.dell .lab-results p,
+.app.dell .lab-results summary {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dell-text);
+}
+.app.dell .poe-result p.mini {
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.poe-port rect {
+  fill: var(--dell-surface);
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+}
+.poe-port.c8 rect {
+  stroke: var(--dell-blue);
+  stroke-width: 3;
+}
+.poe-port.c6 rect {
+  stroke: var(--dell-blue);
+  stroke-width: 1.5;
+}
+.poe-port.c0 rect {
+  fill: var(--dell-border);
+}
+.poe-port.cut rect {
+  stroke-dasharray: 3 2;
+}
+.app.dell .poe-explain h4 {
+  margin: 12px 0 4px;
+  font-size: 14px;
+  color: var(--dell-text);
+}
+.poe-explain code,
+.lab-results code {
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.app.dell .lab-results details {
+  margin-top: 8px;
+}
+.poe-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.poe-form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.poe-form legend {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--dell-text);
+}
+.app.dell .poe-figures .stat {
+  border-bottom: none;
+}
+.poe-note {
+  margin: 10px 0 0;
+}

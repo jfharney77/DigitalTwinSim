@@ -92,6 +92,52 @@
       ]
     },
     {
+      "hash": "#step=5",
+      "name": "namespace-protection-cost-addnode",
+      "svg": true,
+      "visible": [
+        ".oh-card[data-scenario='expand']",
+        ".oh-table tr.oh-here[data-nodes='6']",
+        ".ns-gauge-fec[data-fec-pct='25']",
+        "[data-cost='usable']",
+        "[data-cost='stale']"
+      ],
+      "text": [
+        "What protection costs",
+        "500 TB (10 + 2)",
+        "holds 473 TB as laid out",
+        "291.6 TB",
+        "48.6%",
+        "about 40.5 h"
+      ],
+      "play": {
+        "click": "[data-scenario-button='reprotect']",
+        "watch": ".oh-summary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=reprotect&step=7",
+      "name": "namespace-scenario-reprotect",
+      "svg": true,
+      "visible": [
+        ".oh-card[data-scenario='reprotect']",
+        ".ns-gauge[data-gauge-node='node-1'][data-gauge-pct='52']",
+        ".ns-gauge-fec[data-fec-pct='16.7']"
+      ],
+      "text": [
+        "8 / 8",
+        "the same files take less space",
+        "309.6 TB: 258 files, 51.6 protection",
+        "Six nodes, same data: why did the cluster get emptier?"
+      ],
+      "play": {
+        "click": "[data-scenario-button='expand']",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -188,6 +234,51 @@
       "play": {
         "click": "summary:text-is('Inputs and where they come from')",
         "watch": ".pr-constants",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#protection",
+      "name": "protection-small-files",
+      "svg": true,
+      "visible": [
+        ".fs-blocks svg .fs-copy rect.on",
+        ".fs-curve polyline",
+        ".fs-summary[data-efficiency='16.7']",
+        ".fs-usable"
+      ],
+      "text": [
+        "Small files are mirrored",
+        "A 4 KiB file under +2d:1n takes 24 KiB on disk",
+        "without small-file packing",
+        "294 TB"
+      ],
+      "play": {
+        "click": ".fs-size input",
+        "watch": ".fs-summary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#protection",
+      "name": "protection-durability",
+      "visible": [
+        ".du-mirrors tr[data-policy='3x']",
+        ".du-mirrors tr[data-policy='7x']",
+        ".du-hoods[data-split='false'][data-sizes='6']",
+        ".du-transient tr[data-policy='+2d:1n'] .du-ends",
+        ".du-styles button[aria-pressed='true']"
+      ],
+      "text": [
+        "Mirroring, neighborhoods and outages that end",
+        "3x mirror",
+        "one neighborhood of 6 nodes",
+        "Node outages that end",
+        "Not on this pool: needs at least 7 nodes"
+      ],
+      "play": {
+        "click": "button:text-is('Chassis nodes (H- and A-series)')",
+        "watch": ".du-summary",
         "times": 1
       }
     },

@@ -177,6 +177,10 @@ class SimState(CamelModel):
     vault_shelf: list[CopyMark] = Field(default_factory=list)
     next_sync_in_h: int = -1          # hours to the next vault sync; 0 in the sync hour; -1 = no vault
     retention_copies: int = 0         # slots per shelf, for the drawing
+    # A detector that has fired holds the gap shut until recovery, and a
+    # sync hour with nothing newer than the vault's newest copy takes none.
+    sync_suspended: bool = False
+    vault_copied: bool = False        # a copy crossed the gap on this tick
     # Detection.
     corruption_score: float           # 0–100, what a scanner would read
     detected: bool

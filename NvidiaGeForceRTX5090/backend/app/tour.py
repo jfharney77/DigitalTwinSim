@@ -405,7 +405,8 @@ def build_tour(anatomy: CardAnatomy) -> Tour:
                     "Full power: 575 watts. Twelve come through the slot "
                     "and 563 through the one plug. The ceiling is 600, so "
                     "the card is 37 watts under it and the counter of "
-                    "watts above the limit reads zero. If this had been a "
+                    "sustained watts above the limit, averaged over a "
+                    "second, reads zero. If this had been a "
                     "450 watt cable, a card that ignored the sense pins "
                     "would be 113 watts over. Testers report that RTX "
                     "5090 cards from other makers hold themselves to 450 "
@@ -414,7 +415,7 @@ def build_tour(anatomy: CardAnatomy) -> Tour:
                 standard=(
                     "The card reaches NVIDIA's 575 W: 12 W from the slot "
                     "and 563 W through the connector, 37 W under the "
-                    "600 W limit, zero above it. The counter is a "
+                    "600 W limit, zero sustained above it. The counter is a "
                     "subtraction, and against a 450 W sense code the same "
                     "563 W would be 113 W over. ComputerBase's tests of "
                     "two partner cards found an RTX 5090 on a 450 W cable "
@@ -423,7 +424,7 @@ def build_tour(anatomy: CardAnatomy) -> Tour:
                 ),
                 expert=(
                     "575 = slot 12 + connector 563; limit 600, headroom "
-                    "37, above 0. Ignoring a 450 W strap: +113."
+                    "37, sustained above 0. Ignoring a 450 W strap: +113."
                 ),
             ),
             camera=frame("input-plane", "vrm", "gpu", "gddr7", "outputs", "cooler", *_PINS),
@@ -455,7 +456,7 @@ def build_tour(anatomy: CardAnatomy) -> Tour:
                 ),
                 standard=(
                     "Three hours at 563 W on the connector: 46.92 A, zero "
-                    "above the limit throughout. This is the longest "
+                    "sustained above the limit throughout. This is the longest "
                     "stage because it is where the cost sits. On an even "
                     "share each pin carries 7.82 A against a 9.2 A "
                     "rating, a margin of 1.18, and evenness is assumed. "
@@ -469,7 +470,7 @@ def build_tour(anatomy: CardAnatomy) -> Tour:
                     "share."
                 ),
                 expert=(
-                    "3 h, 46.92 A, above 0. 7.82 A/pin even vs 9.2 A "
+                    "3 h, 46.92 A, sustained above 0. 7.82 A/pin even vs 9.2 A "
                     "(1.18). FE merges pins before measuring: 0 of 6 "
                     "observed."
                 ),
@@ -487,8 +488,8 @@ def build_tour(anatomy: CardAnatomy) -> Tour:
                 novice=(
                     "The game ends and the card rests. Look back over the "
                     "whole story. The card learned its ceiling before it "
-                    "took anything through the cable, and it never went "
-                    "above it. That is what the two small pins are for, "
+                    "took anything through the cable, and averaged over a "
+                    "second it never went above it. That is what the two small pins are for, "
                     "and they did their job. What they cannot do is watch "
                     "the six power pins one by one. That part is left to "
                     "a well-made cable, pushed all the way in."
@@ -497,14 +498,15 @@ def build_tour(anatomy: CardAnatomy) -> Tour:
                     "Back to idle. Across the trace the card's power was "
                     "always slot plus connector, the limit was known "
                     "before the first connector watt, headroom never fell "
-                    "below 37 W and the counter never left zero. The "
+                    "below 37 W and the counter of sustained excess never "
+                    "left zero. The "
                     "number of pins measured individually was also zero, "
                     "which is the limit of the idea: one connector, one "
                     "stated total, and a share between six contacts that "
                     "this card takes on trust."
                 ),
                 expert=(
-                    "Idle. Above 0 throughout, min headroom 37 W. Per-pin "
+                    "Idle. Sustained above 0 throughout, min headroom 37 W. Per-pin "
                     "share never observed."
                 ),
             ),

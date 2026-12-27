@@ -245,6 +245,47 @@
       ]
     },
     {
+      "hash": "#upgrade",
+      "name": "upgrade",
+      "svg": true,
+      "visible": [
+        ".up-chart",
+        ".up-seg-reboot",
+        ".up-seg-evacuate",
+        ".up-stages tr[data-stage='resync']",
+        ".up-rows tbody tr",
+        ".up-inputs"
+      ],
+      "text": [
+        "Where a rolling upgrade's hours go",
+        "87.1 min for 4 hosts, 21.8 min a host",
+        "read from VMware",
+        "estimate",
+        "The reboot is 69%"
+      ],
+      "play": {
+        "click": "button:text-is('10 GbE, 1.0 GB/s dirtied')",
+        "watch": ".up-total",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#upgrade",
+      "name": "upgrade-question",
+      "svg": true,
+      "visible": [
+        ".up-question .up-choices button"
+      ],
+      "text": [
+        "Will a 100 GbE vMotion network halve the upgrade window?"
+      ],
+      "play": {
+        "click": "button:text-is('It saves about a tenth')",
+        "watch": ".up-question",
+        "times": 1
+      }
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,
@@ -276,6 +317,64 @@
       "play": {
         "click": "button:text-is('Previous')",
         "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=two-node",
+      "name": "scenario-two-node",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".vote-table",
+        ".scenario-note a"
+      ],
+      "text": [
+        "Two nodes and a witness, all reachable",
+        "3 of 3",
+        "Node A"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=two-node&phase=node-lost",
+      "name": "scenario-two-node-node-lost",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".region-failed",
+        ".stat-failed"
+      ],
+      "text": [
+        "Node A fails: every VM stops",
+        "1 of 3"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=two-node-node-first&phase=witness-lost",
+      "name": "scenario-two-node-control",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".region-failed"
+      ],
+      "text": [
+        "the VMs keep running",
+        "3 of 5"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
         "times": 1
       }
     }

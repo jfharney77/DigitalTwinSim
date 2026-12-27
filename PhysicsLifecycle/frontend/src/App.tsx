@@ -11,6 +11,7 @@ import {
 } from "./api";
 import { BuildPanel } from "./components/BuildPanel";
 import { ComparePanel } from "./components/ComparePanel";
+import { ExpectedPanel } from "./components/ExpectedPanel";
 import { ReplacePanel } from "./components/ReplacePanel";
 import { ProductGallery } from "./components/ProductGallery";
 import { Instruments } from "./components/Instruments";
@@ -40,7 +41,7 @@ const DEFAULT_CONFIG: LifecycleConfig = {
   extendedTemp: true, spareCapacity: true, remoteRemediation: true,
   subscribersPerSiteK: 20, batteryReplaceable: true, ramSocketed: true,
   chassisRecycled: true, portsModular: true, grid: "average",
-  firstOwnerYears: 4, annualKwh: 60,
+  firstOwnerYears: 4, annualKwh: 60, secondLifeOutcome: "likely",
 };
 
 const DEFAULT_EVENTS: SimEvent[] = [
@@ -378,7 +379,7 @@ return () => {
           {state
             ? telecom
               ? `day ${state.tD} · coverage ${state.coveragePct.toFixed(0)}%`
-              : `day ${state.tD} · ${state.carbonPerUsefulYear.toFixed(0)} kg/useful-yr`
+              : `expected ${result?.summary.expectedCarbonPerUsefulYear?.toFixed(0) ?? "—"} kg/useful-yr`
             : "—"}
         </span>
         <LevelControl />
@@ -591,6 +592,12 @@ return () => {
               </div>
             </div>
           )}
+          {!telecom && result?.summary.secondLife && (
+            <ExpectedPanel
+              summary={result.summary}
+              firstOwnerYears={config.firstOwnerYears}
+            />
+          )}
           <Instruments
             state={state}
             explains={explains}
@@ -622,7 +629,7 @@ return () => {
                     ]
                   : [
                       { label: "total carbon", a: result.summary.totalCarbonKg, b: ghost.summary.totalCarbonKg, unit: "kgCO2e" },
-                      { label: "carbon per useful-year", a: result.summary.carbonPerUsefulYear, b: ghost.summary.carbonPerUsefulYear, unit: "kg/y" },
+                      { label: "expected carbon per useful-year", a: result.summary.expectedCarbonPerUsefulYear ?? 0, b: ghost.summary.expectedCarbonPerUsefulYear ?? 0, unit: "kg/y" },
                       { label: "devices consumed", a: result.summary.devicesConsumed, b: ghost.summary.devicesConsumed, unit: "" },
                       { label: "e-waste", a: result.summary.ewasteKg, b: ghost.summary.ewasteKg, unit: "kg" },
                     ]

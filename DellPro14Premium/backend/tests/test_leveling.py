@@ -9,6 +9,8 @@ from __future__ import annotations
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
+import app.fleet  # noqa: F401  (the fleet page's prose, DCI-194)
+import app.models_view  # noqa: F401  (the picker's notes, DCI-222)
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 from app.anatomy import ANATOMY
 from app.engine import simulate

@@ -1,3 +1,4 @@
+import { LossStrip, STRIP_BAND, type Incident } from "./LossStrip";
 import type { PlatformAnatomy, PlatformRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
@@ -30,6 +31,7 @@ export function ClusterView({
   access,
   denied,
   suspect,
+  incident,
 }: {
   anatomy: PlatformAnatomy;
   active?: Set<string>;
@@ -49,6 +51,9 @@ export function ClusterView({
   denied?: Set<string>;
   // The identity the detector has an event open against (not yet denied).
   suspect?: string | null;
+  // The incident so far, for the file-loss strip above the map (DCI-226).
+  // Only the trace page passes it; without it the map draws exactly as before.
+  incident?: Incident;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -93,7 +98,12 @@ export function ClusterView({
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
         camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : incident
+      ? `0 ${-STRIP_BAND} ${W} ${H + 4 + STRIP_BAND}`
+      : `0 0 ${W} ${H + 4}`;
+  // The band above the map that the strip is drawn in.
+  const band = incident ? STRIP_BAND : 0;
+  const stripUser = incident ? byId.get(incident.compromised) : undefined;
 
   const renderRegion = (r: PlatformRegion) => {
     const style = KIND_STYLE[r.kind];
@@ -214,9 +224,9 @@ export function ClusterView({
     >
       <rect
         x={0.5}
-        y={0.5}
+        y={0.5 - band}
         width={W - 1}
-        height={H - 1}
+        height={H - 1 + band}
         rx={1.5}
         fill="#0d1420"
         stroke="#1f2935"
@@ -367,6 +377,18 @@ export function ClusterView({
       )}
 
       {anatomy.regions.map(renderRegion)}
+
+      {incident && stripUser && (
+        <LossStrip
+          incident={incident}
+          user={stripUser}
+          snapshots={snapshots}
+          margin={MARGIN}
+          lossColor={DENIED}
+          cleanFill={KIND_ACTIVE_FILL.share}
+          cleanStroke={KIND_STYLE.share.text}
+        />
+      )}
 
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         DATA PATH ↓ identities, shares, cluster — the detector reads beside it

@@ -52,7 +52,7 @@ LIVE = ("reference", "built", "partial")
 
 # Test directories that are not components. Each is listed only if it exists,
 # and comes before the components, as it did in the hand-written list.
-EXTRA_PYTEST_SHARDS = ["twinkit", "CustomerSetup", "Learn", "scenarios"]
+EXTRA_PYTEST_SHARDS = ["twinkit", "CustomerSetup", "Learn", "scenarios", "scripts"]
 
 # About this many frontends per job: a build is a typecheck plus a bundle, a
 # few seconds each, so a shard is a couple of minutes after `npm ci`.

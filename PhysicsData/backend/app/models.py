@@ -152,8 +152,9 @@ class SimState(CamelModel):
     token_latency_tax_pct: float
     analytics_scan_rate_tbh: float
     # CloudIQ.
-    health_score_worst: float
-    health_score_mean: float
+    health_score_worst: float   # lowest component score; weights ignored
+    health_score_mean: float    # 100 - weighted mean risk
+    health_components: dict[str, float]  # capacity, performance, config
     anomalies_flagged_cum: int
     true_positives_cum: int
     false_positives_cum: int

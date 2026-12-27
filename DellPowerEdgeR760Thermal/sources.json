@@ -25,8 +25,7 @@
    "Two foam strips over the main leakage paths cut rack bypass by 54 to 62% over 10 to 23 Pa, not to zero"
   ],
   "citedIn": [
-   "backend/app/constants.py",
-   "MODEL.md"
+   "backend/app/constants.py"
   ]
  },
  {
@@ -92,9 +91,11 @@
    "Hot spare lets one or more PSUs be set as standby in a low-power state until needed for failover (KB 000202926, last modified 10 Feb 2025, lists the R760 as an affected product)",
    "A Primary PSU setting picks which PSU is active; it applies only when hot spare is enabled",
    "To split load evenly among the PSUs, disable hot spare",
-   "Gives no thresholds, no default state and no figure for the sleeping PSU's draw"
+   "Gives no thresholds, no default state and no figure for the sleeping PSU's draw",
+   "The power cap policy limits the AC load; the server adjusts its performance to stay below it and can temporarily exceed it (read 2026-12-12; it names no throttled part, minimum or response time)"
   ],
   "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  },
@@ -162,6 +163,21 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.forescout.com/wp-content/uploads/2019/02/iDRAC9-user-guide.pdf",
+  "label": null,
+  "publisher": "forescout.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Dell iDRAC9 User's Guide 3.00.00.00, Power capping: thresholds cover AC and DC consumption; a licensed feature",
+   "With the cap policy enabled, performance is adjusted to keep consumption close to the threshold",
+   "Below the minimum recommended threshold iDRAC may not be able to maintain the cap"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  }
 ]

@@ -10,6 +10,11 @@ import pytest
 from app.anatomy import ANATOMY
 from app.engine import (
     CLASS_OF,
+    MAX_WIDENING_NODES,
+    next_node_usable_tb,
+    node_count_table,
+    pool_usable_tb,
+    stripe_units,
     F600_DRIVE_TB,
     F600_DRIVES,
     F600_NODES,
@@ -276,3 +281,49 @@ def test_the_prose_quotes_the_numbers_the_state_carries(produce):
             assert f"{s.used_f910_tb} TB" in s.description
         if s.phase == "stranded":
             assert f"{s.usable_tb} TB" in s.description
+
+
+# --- the stripe, and what the next node buys (TI-136) -------------------------
+
+
+@pytest.mark.parametrize("produce", BOTH)
+def test_the_stripe_is_the_usable_fraction(produce):
+    for s in produce():
+        for p in s.node_pools:
+            total = p.stripe_data_units + p.stripe_parity_units
+            if not p.provisioned:
+                assert total == 0 and p.next_node_usable_tb is None
+                continue
+            assert total == 2 * len(p.node_ids), "two cells per node"
+            assert p.stripe_parity_units == 2
+            assert p.stripe_data_units / total == pytest.approx(p.usable_tb / p.raw_tb)
+
+
+def test_the_next_node_is_the_difference_of_two_pools():
+    last = simulate()[-1]
+    pools = {p.id: p for p in last.node_pools}
+    assert pools[POOL_F910].next_node_usable_tb == 368.64
+    assert pools[POOL_F600].next_node_usable_tb == 61.44
+    for p in pools.values():
+        n = len(p.node_ids)
+        assert p.next_node_usable_tb == round(
+            pool_usable_tb(n + 1, p.drives_per_node, p.drive_tb) - p.usable_tb, 2
+        )
+    assert (pools[POOL_F910].stripe_data_units, pools[POOL_F600].stripe_data_units) == (4, 6)
+
+
+def test_the_stripe_is_not_extrapolated():
+    assert stripe_units(2) is None
+    assert stripe_units(3) == (4, 2) and stripe_units(4) == (6, 2)
+    assert stripe_units(MAX_WIDENING_NODES) == (16, 2)
+    assert stripe_units(MAX_WIDENING_NODES + 1) is None
+    assert next_node_usable_tb(MAX_WIDENING_NODES, F910_DRIVES, F910_DRIVE_TB) is None
+
+
+def test_the_node_count_table():
+    rows = node_count_table()
+    assert [r.nodes for r in rows] == [3, 4, 5, 6]
+    assert [r.raw_per_usable for r in rows] == [1.5, 1.33, 1.25, 1.2]
+    assert (rows[0].raw_tb, rows[0].usable_tb) == (1105.92, 737.28)
+    for a, b in zip(rows, rows[1:]):
+        assert round(b.usable_tb - a.usable_tb, 2) == 368.64

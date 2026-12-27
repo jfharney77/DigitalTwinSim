@@ -1075,6 +1075,36 @@ CATALOG: list[CatalogCategory] = [
                 ),
             ),
             CatalogOption(
+                id="sw-metro-witness",
+                name="SRDF/Metro witness (vWitness or third array)",
+                summary="A third party that decides which SRDF/Metro side keeps serving after a failure.",
+                details=L(
+                    standard=(
+                        "An array that loses contact with its SRDF/Metro "
+                        "partner cannot tell a cut link from a lost site. The "
+                        "witness, either a virtual appliance (vWitness) or a "
+                        "third array, grants one side the right to keep "
+                        "serving. It belongs in a failure domain apart from "
+                        "both sites; without one, the pair falls back to a "
+                        "fixed preference called bias."
+                    ),
+                    novice=(
+                        "When the two storage systems stop hearing from each "
+                        "other, neither can know whether a cable broke or the "
+                        "other site was lost. The witness is a referee in a "
+                        "third place that says which one may carry on. It can "
+                        "be a small program on a separate computer or a third "
+                        "storage system. Without it, a rule fixed beforehand "
+                        "decides, and that rule can stop the only survivor."
+                    ),
+                    expert=(
+                        "vWitness or Array Witness, third fault domain. "
+                        "Arbitrates partition versus site loss; fallback is "
+                        "device bias."
+                    ),
+                ),
+            ),
+            CatalogOption(
                 id="sw-service-levels",
                 name="Service-level provisioning",
                 summary="Assign a performance target per storage group, not per drive.",

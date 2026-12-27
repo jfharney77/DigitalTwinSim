@@ -23,12 +23,14 @@ from app.leveling import (
     resolve,
     variant_for,
 )
+from app.load import load_response
 from app.models import InferenceResponse
 
 # Registration happens at import time, but the engine builds its states in
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+load_response(simulate())  # DCI-279: the load panel's copy registers when built
 
 
 def test_levels_are_one_to_five():

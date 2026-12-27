@@ -1,6 +1,6 @@
 """The narrated tour of the iDRAC9 service processor — pure data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats that
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: ten beats that
 move a camera across the BMC block diagram, peel it from the parts you can
 reach from outside to the Root of Trust underneath, pin the bring-up trace at
 the moments that carry the story, and narrate each one. The frontend player
@@ -513,6 +513,59 @@ def build_tour(anatomy: SubsystemMap) -> Tour:
             layer_reveal=_TRUST,
             trace_cursor=13,
             duration_ms=40_000,
+        ),
+        # DCI-284: the same watch, streamed. Every figure is telemetry.py's:
+        # Dell's floors and recommendation (read), the twin's 400 values at
+        # 250 bytes and the 48-server 1 GbE switch (estimates).
+        TourStep(
+            id="how-often-to-listen",
+            title="How often to listen",
+            script=L(
+                novice=(
+                    "The iDRAC can also send what it watches to a collector "
+                    "somewhere else, as a steady stream of reports. How often "
+                    "is a setting. This twin's wear scenario, where a fan and "
+                    "a power supply slowly wear out, needs only one reading a "
+                    "day. The iDRAC will not report more often than once "
+                    "every 10 seconds, by Dell's 2021 guide (an earlier Dell "
+                    "guide says 5), which is 8,640 reports a day. For the big "
+                    "reports Dell suggests once a minute, 1,440 a day. Using "
+                    "the twin's own guesses for the size of a report, every "
+                    "10 seconds is about 0.08 megabits a second from each "
+                    "server, under half of one percent of a rack switch's "
+                    "link for 48 servers. The network is the last thing to "
+                    "run out. The computer collecting the reports from 1,000 "
+                    "servers meets 0.864 terabytes of text a day first. The "
+                    "Telemetry budget on the Capabilities page lets you try "
+                    "other settings."
+                ),
+                standard=(
+                    "The same watch can be streamed. The predictive-failure "
+                    "scenario fits one fan and one supply record a day. "
+                    "Telemetry streaming will not report faster than every "
+                    "10 s (Dell's 2021 custom-reports paper; its 2020 paper "
+                    "says 5 s), 8,640 reports a day, and Dell recommends "
+                    "60 s, 1,440 a day, for the large reports. On the twin's "
+                    "estimates of 400 values a server at 250 bytes each, 10 s "
+                    "is 0.08 Mb/s a server, 0.384 % of a 48-server switch's "
+                    "1 GbE uplink. The network is the last limit to break: "
+                    "for 1,000 servers the collector meets 0.864 TB of JSON a "
+                    "day first. The Telemetry budget under Capabilities & "
+                    "options varies the interval and the fleet."
+                ),
+                expert=(
+                    "Streaming floor 10 s (2021; 5 s in 2020), 60 s "
+                    "recommended. Daily wear fit oversampled 8,640x at the "
+                    "floor. Estimated 0.08 Mb/s a server, 0.384 % of 1 GbE "
+                    "for 48; 0.864 TB JSON a day for 1,000. Network breaks "
+                    "last."
+                ),
+            ),
+            camera=frame("soc", "monitor", "nic", pad=2.0),
+            region_ids=["monitor", "nic"],
+            layer_reveal=_TRUST,
+            trace_cursor=13,
+            duration_ms=30_000,
         ),
         TourStep(
             id="reassemble",

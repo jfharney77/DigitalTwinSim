@@ -298,3 +298,92 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- Power cap (TI-050), mirrors backend models.py ---------------------------
+
+export interface PowerCapInputs {
+  cap: number;
+  load: number;
+  servers: number;
+  circuitW: number;
+}
+
+export interface PowerCapPart {
+  id: string;
+  name: string;
+  watts: number;
+  cappable: boolean;
+}
+
+export interface PowerCapResponse {
+  request: PowerCapInputs & { level: number };
+  server: {
+    uncappedW: number;
+    floorW: number;
+    hardwareFloorW: number;
+    deliveredW: number;
+    capMet: boolean;
+    performancePct: number;
+    parts: PowerCapPart[];
+  };
+  rack: {
+    budgetW: number;
+    deliveredW: number;
+    floorSumW: number;
+    uncappedW: number;
+    circuitW: number;
+    budgetBelowFloor: boolean;
+    budgetFitsCircuit: boolean;
+    drawFitsCircuit: boolean;
+    peakFitsCircuit: boolean;
+    serversByCap: number;
+    serversByDraw: number;
+  };
+  timeline: { second: number; watts: number; phase: string }[];
+  intro: string;
+  verdict: string;
+  rackVerdict: string;
+  breakerNote: string;
+  timelineNote: string;
+  license: string;
+  basis: string;
+  sources: { label: string; url: string }[];
+}
+
+// --- Telemetry streaming budget (DCI-284) ---
+
+export interface TelemetryInput {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  basis: string;
+  note: string;
+}
+
+export interface TelemetryFloor {
+  id: string;
+  seconds: number;
+  what: string;
+  source: { label: string; url: string };
+}
+
+export interface TelemetryResponse {
+  request: { interval: number; fleet: number; poll: number | null; level: number };
+  budget: import("./telemetry").Budget;
+  rows: import("./telemetry").Budget[];
+  intervals: number[];
+  fleets: number[];
+  inputs: TelemetryInput[];
+  floors: TelemetryFloor[];
+  metricIdsListed: number;
+  reportsListed: number;
+  dailyModelIntervalS: number;
+  intro: string;
+  verdicts: { id: string; text: string }[];
+  pollNote: string;
+  dailyNote: string;
+  license: string;
+  basis: string;
+  sources: { label: string; url: string }[];
+}

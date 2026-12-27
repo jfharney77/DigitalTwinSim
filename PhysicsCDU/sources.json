@@ -1,15 +1,81 @@
 [
  {
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=1.35&longitude=103.82&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,dew_point_2m&models=era5&timezone=GMT",
+  "label": null,
+  "publisher": "Open-Meteo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "climate_bins Singapore: 8760 hourly dry-bulb and dew-point values for 2023, binned at 1 K"
+  ],
+  "citedIn": [
+   "backend/app/climate_bins.py"
+  ]
+ },
+ {
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=33.45&longitude=-112.07&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,dew_point_2m&models=era5&timezone=GMT",
+  "label": null,
+  "publisher": "Open-Meteo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "climate_bins Phoenix: 8760 hourly dry-bulb and dew-point values for 2023, binned at 1 K"
+  ],
+  "citedIn": [
+   "backend/app/climate_bins.py"
+  ]
+ },
+ {
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=51.51&longitude=-0.13&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,dew_point_2m&models=era5&timezone=GMT",
+  "label": null,
+  "publisher": "Open-Meteo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "climate_bins London: 8760 hourly dry-bulb and dew-point values for 2023, binned at 1 K"
+  ],
+  "citedIn": [
+   "backend/app/climate_bins.py"
+  ]
+ },
+ {
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=59.33&longitude=18.07&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,dew_point_2m&models=era5&timezone=GMT",
+  "label": null,
+  "publisher": "Open-Meteo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "climate_bins Stockholm: 8760 hourly dry-bulb and dew-point values for 2023, binned at 1 K"
+  ],
+  "citedIn": [
+   "backend/app/climate_bins.py"
+  ]
+ },
+ {
   "url": "https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf",
   "label": null,
   "publisher": "Dow (copy hosted on a distributor's cdn.shopify.com store)",
   "howRead": "mirror",
   "dateAccessed": "2026-12-10",
   "supports": [
-   "The comparison beside rho_pg25 and cp_pg25, through twinkit/fluids.py DOWFROST_30V: page 3, 'Saturation Properties of DOWFROST Heat Transfer Fluid at 30% Propylene Glycol Concentration by Volume', rows at 10, 40, 65, 90 and 120 \u00b0C (range 10 to 120 \u00b0C); 40 \u00b0C: 1019.56 kg/m\u00b3, 3.903 kJ/(kg\u00b7K). Typical properties, not specifications; 30 % by volume, not PG25. The twin's own two figures are NOT from this table: they are a labelled estimate (PG25_ESTIMATE_PHYSICS_CDU)."
+   "The comparison beside rho_pg25 and cp_pg25, through twinkit/fluids.py DOWFROST_30V: page 3, 'Saturation Properties of DOWFROST Heat Transfer Fluid at 30% Propylene Glycol Concentration by Volume', rows at 10, 40, 65, 90 and 120 °C (range 10 to 120 °C); 40 °C: 1019.56 kg/m³, 3.903 kJ/(kg·K). Typical properties, not specifications; 30 % by volume, not PG25. The twin's own two figures are NOT from this table: they are a labelled estimate (PG25_ESTIMATE_PHYSICS_CDU).",
+   "spec_npsh.md section 2 and NPSH_CONSTANTS water_mass_fraction / water_activity_gain (read 2026-12-19, pages 2 to 3): the freezing- and boiling-point table gives 30.0 % by weight as 29.4 % by volume and 35.0 % as 34.4 %, boiling points 216 °F (102.2 °C) and 217 °F at 101 kPa. The sheet has no vapour-pressure column for the 30 % solution's NPSH use; the activity coefficient of about 1.02 is the twin's arithmetic on the printed boiling point."
   ],
   "citedIn": [
    "README.md"
+  ]
+ },
+ {
+  "url": "https://chemicalprocessing.com/articles/2020/speak-the-language-of-refrigeration",
+  "label": null,
+  "publisher": "Chemical Processing (Rossiter)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "ECONOMIZER_CONSTANTS chiller_carnot_fraction: real chillers reach 50% or less of Carnot"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
   ]
  },
  {
@@ -19,7 +85,7 @@
   "howRead": "search-excerpt",
   "dateAccessed": "2026-11-27",
   "supports": [
-   "chip_trip_c: 'Nvidia's thermal throttle limit (~87 \u00b0C)', as reported from an Accelsius test; the page returned 403 and was not opened"
+   "chip_trip_c: 'Nvidia's thermal throttle limit (~87 °C)', as reported from an Accelsius test; the page returned 403 and was not opened"
   ],
   "citedIn": [
    "backend/app/constants.py"
@@ -32,7 +98,7 @@
   "howRead": "summarised",
   "dateAccessed": "2026-12-05",
   "supports": [
-   "hx_ua0_kw_per_k: SuperCDU-1200 rating rows, 1200 kW at a 5 \u00b0C approach (1200 L/min secondary, 1200 L/min primary), 1050 kW at 4.5 \u00b0C (1260 L/min), 900 kW at 4 \u00b0C (1350 L/min); 25% PG secondary, water primary at 17 \u00b0C",
+   "hx_ua0_kw_per_k: SuperCDU-1200 rating rows, 1200 kW at a 5 °C approach (1200 L/min secondary, 1200 L/min primary), 1050 kW at 4.5 °C (1260 L/min), 900 kW at 4 °C (1350 L/min); 25% PG secondary, water primary at 17 °C",
    "tests/test_hx.py: the three rows are the independent check of the model's flow law"
   ],
   "citedIn": [
@@ -46,7 +112,91 @@
   "howRead": "opened",
   "dateAccessed": "2026-12-09",
   "supports": [
-   "chiller_restart_s: the sheet's restart chart marks first compressor started at 56 s, second at 158 s, third at 265 s and fourth at 362 s after a complete power loss ends; its text says other manufacturers' chillers 'can take up to 15 minutes to restart \u2013 four to six minutes at best'. The twin's 600 s default is an estimate between those figures, not a number from the sheet"
+   "chiller_restart_s: the sheet's restart chart marks first compressor started at 56 s, second at 158 s, third at 265 s and fourth at 362 s after a complete power loss ends; its text says other manufacturers' chillers 'can take up to 15 minutes to restart – four to six minutes at best'. The twin's 600 s default is an estimate between those figures, not a number from the sheet"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://inspectapedia.com/water/Centrifugal-Curvebook-2014-Fristan.pdf",
+  "label": "Fristam Centrifugal Curve Book (2014)",
+  "publisher": "Fristam Pumps (copy hosted by InspectAPedia)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Page 40, model 722 at 3,500 rpm, 145 mm impeller: the NPSH REQUIRED curve, read off the drawing at eleven flows from 21 to 127 gpm (2.36 to 7.92 ft). The readings are the twin's, taken from a 390 dpi rendering; the fit 2.21 ft + 3.51e-4 Q² and the floor share 0.410 at an estimated 95 gpm best-efficiency flow are the twin's arithmetic, not Fristam's figures. Not a CDU pump: it supports the shape only (npshr_floor_share)."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.hi.9.6.1.2017.pdf",
+  "label": "ANSI/HI 9.6.1-2017, Rotodynamic Pumps: Guideline for NPSH Margin",
+  "publisher": "Hydraulic Institute (copy published by Public.Resource.Org)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "NPSH3 is the NPSH at which first-stage head has fallen 3 % (section 9.6.1.2); head_drop_at_npsh3",
+   "NPSH margin ratio is NPSHA divided by NPSH3 (section 9.6.1.2)",
+   "Table 9.6.1.5.10, general industrial pumps: margin ratio 1.05 in the preferred operating region and 1.1 in the allowable region, with least margins of 0.6 m and 1.0 m; hi_margin_ratio and hi_margin_min_m",
+   "Table 9.6.1.5.3: 1.3 is the allowable-region ratio for cooling tower and small boiler feed pumps, which is why the twin's 1.3 line is labelled its own",
+   "Section 9.6.1.5.7, building services: NPSH is generally not a concern in closed systems, which are typically filled to 30 to 70 kPa (4 to 10 psig); the tank-on-discharge lab's 50 kPa fill"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://open-meteo.com/en/docs/historical-weather-api",
+  "label": null,
+  "publisher": "Open-Meteo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "climate_bins: ERA5 reanalysis via the Historical Weather API, hourly temperature_2m and dew_point_2m"
+  ],
+  "citedIn": [
+   "backend/app/climate_bins.py"
+  ]
+ },
+ {
+  "url": "https://open-meteo.com/en/licence",
+  "label": null,
+  "publisher": "Open-Meteo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "climate_bins: data licensed CC BY 4.0, attribution 'Weather data by Open-Meteo.com'"
+  ],
+  "citedIn": [
+   "backend/app/climate_bins.py"
+  ]
+ },
+ {
+  "url": "https://pubs.lenovo.com/hdc_rackcabinet/rm100_user_guide.pdf",
+  "label": null,
+  "publisher": "Lenovo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Comparison beside strainer_service_ratio (TI-045): the Neptune DWC RM100 in-rack CDU Operating & Maintenance Guide measures a secondary filter differential between pressure sensors PS1 and PS2 and raises 'Secondary Filter Dirty' above 0.2 bar by default (setting P504, range 0.2 to 1.0 bar). Text extracted from the PDF by script; another maker's smaller CDU, not the C7000."
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=SatP&Digits=5&THigh=100&TLow=10&TInc=5&RefState=DEF&TUnit=C&PUnit=kPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=uPa*s&STUnit=N%2Fm",
+  "label": "Saturation properties for water, 10 to 100 °C",
+  "publisher": "NIST Chemistry WebBook",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "npsh.WATER_SATURATION_KPA: the saturation pressure of water at 10 to 100 °C in 5 K steps (1.2282 kPa at 10 °C, 15.762 kPa at 55 °C, 101.42 kPa at 100 °C)"
   ],
   "citedIn": [
    "backend/app/constants.py"
@@ -109,34 +259,6 @@
   ]
  },
  {
-  "url": "https://www.storagereview.com/review/msi-xpertstation-ws300-thermals-why-a-1300w-gb300-does-not-throttle-on-a-desk",
-  "label": null,
-  "publisher": "storagereview.com",
-  "howRead": "summarised",
-  "dateAccessed": "2026-11-27",
-  "supports": [
-   "r_chip_k_per_kw: MSI bench curves for a GB300 GPU cold plate, 0.031 / 0.017 / 0.012 \u00b0C/W at 0.3 / 1.5 / 3 L/min",
-   "r_chip_k_per_kw: ~995 W die at 60 \u00b0C on coolant entering at 37 \u00b0C and leaving at 47 \u00b0C",
-   "chip_trip_c: clocks hold until the die is 'well into the 80s' (unsourced general statement in the review)"
-  ],
-  "citedIn": [
-   "backend/app/constants.py"
-  ]
- },
- {
-  "url": "https://www.staubli.com/content/dam/fcs/brochures/products/uqd/uqd-thermal-management-standard-staubli-en.pdf",
-  "label": null,
-  "publisher": "St\u00e4ubli",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-10",
-  "supports": [
-   "MANIFOLD_CONSTANTS branch_dp_kpa: UQD08 Cv 3.65, so a coupling pair at 60 L/min costs a few kPa; the 50 kPa branch is an estimate dominated by plates and hoses"
-  ],
-  "citedIn": [
-   "backend/app/constants.py"
-  ]
- },
- {
   "url": "https://www.opencompute.org/documents/oai-system-liquid-cooling-guidelines-in-ocp-template-mar-3-2023-update-pdf",
   "label": null,
   "publisher": "Open Compute Project",
@@ -163,94 +285,31 @@
   ]
  },
  {
-  "url": "https://chemicalprocessing.com/articles/2020/speak-the-language-of-refrigeration",
+  "url": "https://www.staubli.com/content/dam/fcs/brochures/products/uqd/uqd-thermal-management-standard-staubli-en.pdf",
   "label": null,
-  "publisher": "Chemical Processing (Rossiter)",
+  "publisher": "Stäubli",
   "howRead": "summarised",
   "dateAccessed": "2026-12-10",
   "supports": [
-   "ECONOMIZER_CONSTANTS chiller_carnot_fraction: real chillers reach 50% or less of Carnot"
+   "MANIFOLD_CONSTANTS branch_dp_kpa: UQD08 Cv 3.65, so a coupling pair at 60 L/min costs a few kPa; the 50 kPa branch is an estimate dominated by plates and hoses"
   ],
   "citedIn": [
    "backend/app/constants.py"
   ]
  },
  {
-  "url": "https://open-meteo.com/en/docs/historical-weather-api",
+  "url": "https://www.storagereview.com/review/msi-xpertstation-ws300-thermals-why-a-1300w-gb300-does-not-throttle-on-a-desk",
   "label": null,
-  "publisher": "Open-Meteo",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-10",
+  "publisher": "storagereview.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-11-27",
   "supports": [
-   "climate_bins: ERA5 reanalysis via the Historical Weather API, hourly temperature_2m and dew_point_2m"
+   "r_chip_k_per_kw: MSI bench curves for a GB300 GPU cold plate, 0.031 / 0.017 / 0.012 °C/W at 0.3 / 1.5 / 3 L/min",
+   "r_chip_k_per_kw: ~995 W die at 60 °C on coolant entering at 37 °C and leaving at 47 °C",
+   "chip_trip_c: clocks hold until the die is 'well into the 80s' (unsourced general statement in the review)"
   ],
   "citedIn": [
-   "backend/app/climate_bins.py"
-  ]
- },
- {
-  "url": "https://open-meteo.com/en/licence",
-  "label": null,
-  "publisher": "Open-Meteo",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-10",
-  "supports": [
-   "climate_bins: data licensed CC BY 4.0, attribution 'Weather data by Open-Meteo.com'"
-  ],
-  "citedIn": [
-   "backend/app/climate_bins.py"
-  ]
- },
- {
-  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=1.35&longitude=103.82&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,dew_point_2m&models=era5&timezone=GMT",
-  "label": null,
-  "publisher": "Open-Meteo",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-10",
-  "supports": [
-   "climate_bins Singapore: 8760 hourly dry-bulb and dew-point values for 2023, binned at 1 K"
-  ],
-  "citedIn": [
-   "backend/app/climate_bins.py"
-  ]
- },
- {
-  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=33.45&longitude=-112.07&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,dew_point_2m&models=era5&timezone=GMT",
-  "label": null,
-  "publisher": "Open-Meteo",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-10",
-  "supports": [
-   "climate_bins Phoenix: 8760 hourly dry-bulb and dew-point values for 2023, binned at 1 K"
-  ],
-  "citedIn": [
-   "backend/app/climate_bins.py"
-  ]
- },
- {
-  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=51.51&longitude=-0.13&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,dew_point_2m&models=era5&timezone=GMT",
-  "label": null,
-  "publisher": "Open-Meteo",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-10",
-  "supports": [
-   "climate_bins London: 8760 hourly dry-bulb and dew-point values for 2023, binned at 1 K"
-  ],
-  "citedIn": [
-   "backend/app/climate_bins.py"
-  ]
- },
- {
-  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=59.33&longitude=18.07&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,dew_point_2m&models=era5&timezone=GMT",
-  "label": null,
-  "publisher": "Open-Meteo",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-10",
-  "supports": [
-   "climate_bins Stockholm: 8760 hourly dry-bulb and dew-point values for 2023, binned at 1 K"
-  ],
-  "citedIn": [
-   "backend/app/climate_bins.py"
+   "backend/app/constants.py"
   ]
  },
  {
@@ -260,7 +319,7 @@
   "howRead": "summarised",
   "dateAccessed": "2026-12-10",
   "supports": [
-   "ECONOMIZER_CONSTANTS dry_cooler_approach_k: drycoolers selected around a 25 \u00b0F (about 14 K) initial temperature difference; the 6 K leaving-water approach is an estimate"
+   "ECONOMIZER_CONSTANTS dry_cooler_approach_k: drycoolers selected around a 25 °F (about 14 K) initial temperature difference; the 6 K leaving-water approach is an estimate"
   ],
   "citedIn": [
    "backend/app/constants.py"

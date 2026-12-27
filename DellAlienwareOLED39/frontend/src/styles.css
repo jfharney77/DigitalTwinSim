@@ -628,6 +628,49 @@ select:hover {
 .aging-slider input {
   width: 100%;
 }
+.aging-power {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.aging-strip-title {
+  font-size: 13px;
+  margin: 0 0 4px;
+}
+.aging-curve {
+  width: 100%;
+  height: auto;
+  margin: 6px 0;
+}
+.aging-curve text {
+  font-size: 9px;
+  fill: var(--dell-text);
+}
+.aging-curve path,
+.aging-curve polyline {
+  fill: none;
+}
+.aging-axis {
+  stroke: var(--dell-muted);
+  stroke-width: 0.8;
+}
+.aging-threshold {
+  stroke: var(--dell-muted);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 3;
+}
+.aging-line-on {
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+.aging-line-off {
+  stroke: #c8281e;
+  stroke-width: 2;
+}
+.aging-cursor {
+  fill: #c8281e;
+}
 .aging-step {
   font-size: 12px;
   margin: 2px 0 6px;
@@ -646,4 +689,46 @@ select:hover {
 .aging-table td {
   text-align: right;
   padding: 1px 4px;
+}
+
+/* DCI-259: an office day, light theme against dark */
+.office-panel {
+  margin-top: 28px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dell-text);
+}
+.office-panel h2 {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+.office-panel h3 {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+.office-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 12px 0 16px;
+}
+.office-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+.office-monitor {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.office-track {
+  height: 8px;
+  margin: 2px 0 8px;
+}
+.office-track div {
+  height: 100%;
+  background: var(--dell-blue);
 }

@@ -31,6 +31,7 @@ from app.scenarios import (
     GRAY_LINK,
     GRAY_LINK_PHASES,
     HEALTHY_STEADY_TBPS,
+    LANE,
     SCENARIOS,
     SICK_LEAF,
     SICK_LINK,
@@ -368,7 +369,7 @@ def test_the_scenario_endpoint_and_listing():
     assert body["trace"][3]["description"] != simulate_gray_link()[3].description
     assert client.get("/api/fabric?scenario=nope").status_code == 404
     listing = client.get("/api/scenarios").json()
-    assert [s["id"] for s in listing] == ["healthy", "gray-link"]
+    assert [s["id"] for s in listing] == ["healthy", "gray-link", "pause-storm"]
     assert listing[1]["sources"]
 
 
@@ -377,8 +378,33 @@ def test_the_scenario_endpoint_and_listing():
 
 def _health(margin_db):
     return linkphy.link_health(
-        margin_db, frame_bytes=FRAME_BYTES, window_frames=WINDOW_FRAMES
+        margin_db, LANE, frame_bytes=FRAME_BYTES, window_frames=WINDOW_FRAMES
     )
+
+
+def test_the_port_runs_on_four_200g_lanes():
+    """Spectrum-6's lane rate (DCI-033, 2026-12-26): an 800 Gb/s port is
+    four 200 Gb/s PAM4 lanes under RS(544,514) alone."""
+    assert LANE is linkphy.LANE_200G
+    assert PORT_LANES == 4
+    assert LANE.line_rate_gbps == 212.5
+
+
+def test_four_200g_lanes_count_what_eight_100g_lanes_did():
+    """The move from 8 x 100G to 4 x 200G left every served count where it
+    was: under independent errors the cliff in margin does not depend on the
+    lane rate, and half the lanes at twice the codewords each is the same
+    port. Checked on every step's counters, so the trace is byte-identical."""
+    for s in simulate_gray_link():
+        if s.link_margin_db is None:
+            continue
+        old = linkphy.link_health(
+            s.link_margin_db, linkphy.LANE_100G,
+            frame_bytes=FRAME_BYTES, window_frames=WINDOW_FRAMES,
+        )
+        assert s.symbol_errors_per_sec == round(8 * old.corrected_symbols_per_s)
+        assert s.uncorrectable_codewords_per_sec == round(8 * old.hist_per_s[-1])
+        assert s.fec_histogram_per_sec == [float(f"{8 * v:.3g}") for v in old.hist_per_s]
 
 
 def test_every_count_on_a_live_link_comes_from_its_margin():

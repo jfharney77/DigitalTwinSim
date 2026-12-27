@@ -1,4 +1,9 @@
-import type { IntentPhase, IntentState, ValidationStatus } from "../types";
+import type {
+  DriftState,
+  IntentPhase,
+  IntentState,
+  ValidationStatus,
+} from "../types";
 
 const PHASE_LABEL: Record<IntentPhase, string> = {
   racked: "racked and cabled",
@@ -27,6 +32,58 @@ function fmtElapsed(m: number): string {
 }
 
 const orDash = (x: number | null | undefined) => (x == null ? "—" : String(x));
+
+// The hand-fix scenario's telemetry (TI-053).
+export function DriftCounters({
+  state,
+  stepIndex,
+  stepCount,
+  note,
+}: {
+  state: DriftState | null;
+  stepIndex: number;
+  stepCount: number;
+  note: string;
+}) {
+  const rows: [string, string | number][] = state
+    ? [
+        ["switches configured by hand", state.switchesConfiguredByHand],
+        ["intent revision", state.intentRevision],
+        ["revisions live on switches", state.intentRevisionsLive],
+        ["switches held from pushes", state.heldSwitches.map((s) => s.replace("-", " ")).join(", ") || "none"],
+        ["leaf 2 port to spine 1", state.portState],
+        ["links carrying traffic", `${state.linksCarryingTraffic} / ${state.links.length}`],
+        ["leaves one spine failure from isolation", state.leavesOneFailureFromIsolation],
+        ["when (illustrative)", state.when],
+      ]
+    : [];
+  return (
+    <div className="an-panel drift-counters">
+      <h2>Telemetry</h2>
+      <div className="stat">
+        <span>step</span>
+        <span>{state ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
+      </div>
+      <div className="stat hero-stat">
+        <span>lines drifted (on the switches)</span>
+        <span>{state ? state.linesDrifted : "—"}</span>
+      </div>
+      <div className="stat hero-stat">
+        <span>lines drifted (manager's last reading)</span>
+        <span>{state ? state.linesDriftKnown : "—"}</span>
+      </div>
+      {rows.map(([k, v]) => (
+        <div className="stat" key={k}>
+          <span>{k}</span>
+          <span>{v}</span>
+        </div>
+      ))}
+      <div className="mini" style={{ marginTop: 8 }}>
+        {note}
+      </div>
+    </div>
+  );
+}
 
 export function IntentCounters({
   state,

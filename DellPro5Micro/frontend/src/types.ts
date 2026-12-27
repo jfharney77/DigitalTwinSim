@@ -116,6 +116,74 @@ export interface WorkdayResponse {
   intro: string;
 }
 
+export interface SourceStep {
+  step: number;
+  phase: DayPhase;
+  label: string;
+  systemWatts: number;
+  headroomWatts: number;
+  overWatts: number;
+  portsAllowedWatts: number;
+}
+
+export interface SourceColumn {
+  sourceWatts: number;
+  acceptance: "dell-names-it" | "unpublished";
+  acceptanceNote: string;
+  steps: SourceStep[];
+}
+
+export interface MonitorExample {
+  name: string;
+  sourceWatts: number;
+  basis: string;
+  directory: string;
+  devPort: number;
+}
+
+export interface SourcesResponse {
+  title: string;
+  intro: string;
+  caveat: string;
+  sources: SourceColumn[];
+  examples: MonitorExample[];
+}
+
+export interface SupplyStep {
+  step: number;
+  phase: DayPhase;
+  headroomWatts: number;
+  overWatts: number;
+  headroomLowWatts: number;
+  overLowWatts: number;
+  sourceWatts: number | null;
+  cableLossWatts: number | null;
+  wallWatts: number | null;
+  adapterLossWatts: number | null;
+}
+
+export interface Supply {
+  id: string;
+  name: string;
+  sourceRatingWatts: number;
+  cableAmps: number | null;
+  contractAmps: number | null;
+  cableOhms: number | null;
+  boardMaxWatts: number;
+  boardMaxLowWatts: number;
+  steps: SupplyStep[];
+}
+
+export interface SuppliesResponse {
+  title: string;
+  intro: string;
+  caveat: string;
+  nominalVolts: number;
+  lowVolts: number;
+  figures: { label: string; value: string; basis: string }[];
+  supplies: Supply[];
+}
+
 export interface CatalogOption {
   id: string;
   name: string;

@@ -4,6 +4,7 @@ import { getLevel } from "./level";
 import type {
   Anatomy,
   LaptopProfile,
+  ProfileCoverage,
   Scenario,
   SimulateResponse,
   TraceScenario,
@@ -36,6 +37,14 @@ export async function fetchDefaultProfile(): Promise<LaptopProfile> {
   return r.json();
 }
 
+// Which adapter covers each machine: one entry per catalog profile. A
+// query-only GET, so the static-hosted build snapshots it.
+export async function fetchCoverage(): Promise<ProfileCoverage[]> {
+  const r = await apiFetch(`${BASE}/coverage${lv()}`);
+  if (!r.ok) throw new Error(`coverage ${r.status}`);
+  return r.json();
+}
+
 export async function fetchAnatomies(): Promise<Anatomy[]> {
   const r = await apiFetch(`${BASE}/anatomy${lv()}`);
   if (!r.ok) throw new Error(`anatomy ${r.status}`);
@@ -62,6 +71,9 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 // The plug-in trace is the endpoint with no scenario parameter, as it always
 // was; a failure trace is the same endpoint with ?scenario=<id>.
 export const BASELINE_TRACE = "plug-in";
+export const DIAGNOSTICS_TRACE = "charge-taper-diagnostics";
+// The clocked full-load run (backend/app/endurance.py): a fixed script.
+export const ENDURANCE_TRACE = "hybrid-endurance";
 
 export async function simulate(
   scenario: Scenario,

@@ -8,12 +8,17 @@
         ".phase",
         ".poweron-desc",
         ".tw-traceviz .tw-tl",
-        ".tw-traceviz .tw-charts"
+        ".tw-traceviz .tw-charts",
+        ".address-card[data-slot='1'][data-look='presented']",
+        ".address-panel",
+        ".address-tie"
       ],
       "text": [
         "Telemetry",
         "Four sleds running, a profile attached to every slot",
-        "identities changed"
+        "identities changed",
+        "Addresses each slot keeps",
+        "02:4d:58:00:03:01"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -26,10 +31,13 @@
       "name": "phase-pulled",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".address-card[data-slot='3'][data-look='held']"
       ],
       "text": [
-        "The dead sled is pulled; the slot keeps its profile"
+        "The dead sled is pulled; the slot keeps its profile",
+        "held by the slot",
+        "20:00:02:4d:58:00:03:02"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -42,10 +50,13 @@
       "name": "phase-deploy",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".address-ghost[data-tag='MXB2077']",
+        ".address-card[data-slot='3'][data-look='held']"
       ],
       "text": [
-        "The slot's profile is deployed to the new sled"
+        "The slot's profile is deployed to the new sled",
+        "f4:02:70:06:46:01"
       ]
     },
     {
@@ -53,10 +64,40 @@
       "name": "step-8",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".address-card[data-slot='3'][data-look='presented']"
       ],
       "text": [
-        "Four sleds running again; one service tag changed"
+        "Four sleds running again; one service tag changed",
+        "02:4d:58:00:03:01"
+      ]
+    },
+    {
+      "hash": "#scenario=test-by-swapping&phase=tested",
+      "name": "swap-tested",
+      "svg": true,
+      "visible": [
+        ".swap-workloads",
+        ".sled-chip"
+      ],
+      "text": [
+        "It boots volume 3; nobody is running volume 4",
+        "sleds wearing another identity",
+        "MXA1004"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=test-by-swapping&phase=borrowed",
+      "name": "swap-borrowed",
+      "svg": true,
+      "text": [
+        "MXA1004 in hand",
+        "The healthy sled in slot 4 is shut down and pulled"
       ]
     },
     {
@@ -65,7 +106,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "PowerEdge MX7000 · slots, sleds and fabrics",
+        "PowerEdge MX7000 \u00b7 slots, sleds and fabrics",
         "Sources"
       ]
     },
@@ -109,7 +150,8 @@
       "svg": true,
       "visible": [
         ".tour-caption",
-        ".tour-step-current"
+        ".tour-step-current",
+        ".address-card[data-slot='3']"
       ],
       "text": [
         "The new sled logs in with the slot's addresses",

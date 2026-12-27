@@ -9,6 +9,7 @@ import { MonitorView } from "./components/MonitorView";
 import { SessionControls } from "./components/SessionControls";
 import { SessionCounters } from "./components/SessionCounters";
 import { AgingPanel } from "./components/AgingPanel";
+import { OfficePanel } from "./components/OfficePanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -384,6 +385,7 @@ export function App() {
                 backlight is drawn because there is none. Click a block to pin
                 what it is.
               </div>
+              <OfficePanel />
             </div>
           </div>
 

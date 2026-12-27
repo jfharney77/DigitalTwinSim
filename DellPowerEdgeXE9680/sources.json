@@ -108,5 +108,44 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.dokmeha.com/wp-content/uploads/2025/02/poweredge-xe9680-technical-guide_Dokmeha.pdf",
+  "label": "Dell PowerEdge XE9680 Technical Guide, Rev. A07, February 2025 (third-party mirror; Dell's copy returned 403)",
+  "publisher": "dokmeha.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "power supply options and redundancy policies"
+  ],
+  "citedIn": [
+   "backend/app/psu.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-ca/poweredge-xe9680/xe9680_ism_pub/psu-specifications?guid=guid-276c1120-86cd-46f1-94ac-30187636b996&lang=en-us",
+  "label": "Dell XE9680 Installation and Service Manual, PSU specifications (GPU power brake)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "power supply options and redundancy policies"
+  ],
+  "citedIn": [
+   "backend/app/psu.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/poweredge-xe9680-rack-integration",
+  "label": "Dell InfoHub, XE9680 rack integration (about 11.5 kW maximum with H100)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "power supply options and redundancy policies"
+  ],
+  "citedIn": [
+   "backend/app/psu.py"
+  ]
  }
 ]

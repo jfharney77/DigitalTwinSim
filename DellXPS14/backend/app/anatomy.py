@@ -712,3 +712,27 @@ DAY_INTRO = L(
         "Ledger closes; runtime = Wh / W."
     ),
 )
+
+# The day page's introduction when the reader picks the XPS 13 (DCI-182).
+XPS13_INTRO_TITLE = "The same day on the XPS 13"
+XPS13_INTRO = L(
+    standard=(
+        "A smaller, cheaper XPS on a 52 Wh pack with Intel's Core 5 320. The "
+        "board drawing below is the XPS 14's; blocks the XPS 13's chip does "
+        "not have are faded. Dell's claims make it draw more while streaming "
+        "than the XPS 14, and the claim ledger shows how little of that can "
+        "be explained."
+    ),
+    novice=(
+        "This is the smaller, cheaper XPS, with a 52 watt-hour battery and a "
+        "simpler Intel processor called the Core 5 320. The drawing below was "
+        "made for the XPS 14, so the parts this chip does not have are shown "
+        "faded. Going by Dell's own battery claims, this laptop uses more "
+        "power while streaming than the bigger one. The claim ledger page "
+        "shows how much of that difference anyone can explain."
+    ),
+    expert=(
+        "DX13260: 52 Wh, Core 5 320. Map is DA14260's, absent blocks faded. "
+        "Higher claimed streaming draw than the XPS 14; see the ledger."
+    ),
+)

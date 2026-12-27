@@ -24,13 +24,20 @@ from app.leveling import (
 )
 from app.engine import simulate_single_node
 from app.models import ExpandResponse
-from app.scenarios import DEFAULT
+from app.heal import heal_report
+from app.move_plan import move_plan
+from app.scenarios import DEFAULT, DEFAULT_ID, SINGLE_NODE_ID
 
 # Registration happens at import time, but the engine builds its states in
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
 simulate_single_node()
+# The heal line and the move planner build their readings per request.
+heal_report(DEFAULT_ID, simulate())
+heal_report(SINGLE_NODE_ID, simulate_single_node())
+for _target in (4.0, 5.0, 8.0):
+    move_plan(22, _target)
 
 
 def _response() -> ExpandResponse:

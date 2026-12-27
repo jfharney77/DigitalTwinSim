@@ -67,7 +67,15 @@ export type PairPhase =
   | "split"
   | "prefill"
   | "decode"
-  | "steady";
+  | "steady"
+  // The peer-lost scenario only.
+  | "peerlost"
+  | "failed"
+  | "rejoin"
+  | "retrain"
+  | "reload"
+  | "recovered"
+  | "fallback";
 
 export interface PairState {
   step: number;
@@ -93,6 +101,31 @@ export interface PairState {
   powerWatts: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Present only on the peer-lost scenario's steps (backend PeerState).
+  outageSeconds?: number;
+  tokensLost?: number;
+  unitsAbleToServe?: number;
+  partialModelGb?: number;
+}
+
+export interface TokenSegment {
+  who: "a" | "b" | "cable";
+  ms: number;
+}
+
+export interface TokenStrip {
+  modelGb: number;
+  readGbPerUnit: number[];
+  segments: TokenSegment[];
+  tokenMs: number;
+  tokensPerSecond: number;
+}
+
+export interface TokenSegments {
+  single: TokenStrip;
+  pair: TokenStrip;
+  unitMemoryGb: number;
+  reserveGbPerUnit: number;
 }
 
 export interface PairResponse {
@@ -101,6 +134,18 @@ export interface PairResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // One token's time on one box and on the pair (DCI-266); the pairing trace
+  // only.
+  tokenSegments?: TokenSegments | null;
+  // The peer-lost scenario only.
+  scenario?: string;
+  assumptions?: string[];
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
 }
 
 export interface CatalogOption {

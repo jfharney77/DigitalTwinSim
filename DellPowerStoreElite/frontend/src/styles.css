@@ -589,3 +589,68 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- Copy pace (DCI-314): an estimate under the trace, never part of it --- */
+.app.dell .pace-panel {
+  margin-top: 28px;
+  max-width: 760px;
+}
+.app.dell .pace-panel h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dell-text);
+  margin: 0 0 8px;
+}
+.app.dell .pace-panel .pace-intro,
+.app.dell .pace-panel .pace-verdict {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--dell-text);
+  margin: 0 0 12px;
+}
+.app.dell .pace-panel .pace-verdict {
+  margin-top: 14px;
+}
+.app.dell .pace-panel .pace-slider {
+  display: block;
+  font-size: 13px;
+  color: var(--dell-text);
+  margin-bottom: 8px;
+}
+.app.dell .pace-panel .pace-slider span {
+  display: block;
+  margin-bottom: 4px;
+}
+.app.dell .pace-panel .stat {
+  font-size: 13px;
+}
+.app.dell .pace-panel .mini {
+  font-size: 12px;
+  color: var(--dell-muted);
+  margin: 0 0 8px;
+}
+.app.dell .pace-panel .pace-constants {
+  padding-left: 18px;
+}
+
+/* ---- Paced-copy scenario (DCI-314) ------------------------------------- */
+.app.dell .scenario-note {
+  display: block;
+  margin-top: 8px;
+}
+.app.dell .scenario-note a {
+  display: block;
+  margin-top: 4px;
+}
+.app.dell .scenario-banner {
+  font-size: 14px;
+  color: var(--dell-text);
+  margin: 0 0 10px;
+}
+.app.dell .pace-panel .pace-play {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+  margin: 0 0 12px;
+}

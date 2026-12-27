@@ -600,3 +600,121 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Seats per link (DCI-225) and the turbo view (DCI-173). */
+.seats,
+.turbo-section {
+  margin-top: 24px;
+}
+.seats h3,
+.seats p {
+  margin: 0 0 8px;
+}
+.seats-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.seats svg {
+  width: 100%;
+  max-width: 420px;
+}
+.seats svg text {
+  fill: var(--dell-muted);
+  font-size: 9px;
+}
+.seats-bar {
+  fill: var(--dell-blue);
+}
+.seats-bar.over {
+  fill: var(--dell-error);
+}
+.seats table {
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.seats th,
+.seats td {
+  text-align: left;
+  padding: 2px 16px 2px 0;
+  font-weight: 400;
+}
+.seats thead th {
+  color: var(--dell-muted);
+}
+.seats-note {
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+
+/* How many machines one rack carries (TI-021). */
+.rackfit {
+  grid-column: 1 / -1;
+  padding: 16px 24px 32px;
+  max-width: 900px;
+}
+.rackfit h2,
+.rackfit p {
+  margin: 0 0 10px;
+}
+.rackfit-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 16px 0;
+}
+.rackfit-picks select {
+  max-width: 100%;
+}
+.rackfit-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+}
+.rack-column {
+  width: 180px;
+  flex: none;
+}
+.rack-frame {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1.5;
+}
+.rack-unit {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 0.6;
+}
+.rack-unit.filled {
+  fill: var(--dell-blue);
+  stroke: var(--dell-blue);
+}
+.rackfit-text {
+  flex: 1;
+  min-width: 280px;
+}
+.rackfit-answer {
+  font-size: 20px;
+}
+.rackfit table {
+  border-collapse: collapse;
+  margin: 8px 0 14px;
+}
+.rackfit th,
+.rackfit td {
+  text-align: left;
+  padding: 3px 20px 3px 0;
+  font-weight: 400;
+}
+.rackfit th {
+  color: var(--dell-muted);
+}
+.rackfit-warning {
+  color: var(--dell-error);
+}
+.rackfit a {
+  color: var(--dell-blue);
+}

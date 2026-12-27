@@ -219,10 +219,9 @@ USE_CASES: list[UseCase] = [
                     "because the structure was never retyped. A pipeline "
                     "can drive the same steps through the REST API, which "
                     "is where this twin meets the idea in the unbuilt "
-                    "DellAutomationStudio spec: that twin would ask what "
-                    "happens when a running estate drifts from its "
-                    "description, and this one stops at the first faithful "
-                    "build."
+                    "DellAutomationStudio spec: that twin would reconcile a "
+                    "whole running estate with its description, and this "
+                    "one only follows one line typed on one switch."
                 ),
                 novice=(
                     "The sites still differ where they ought to: in their "
@@ -232,16 +231,16 @@ USE_CASES: list[UseCase] = [
                     "automated system can carry out the same steps through the "
                     "manager's interface for programs. That is where this twin "
                     "touches the idea in this repo's unbuilt DellAutomationStudio "
-                    "spec. That twin would ask what happens when a running "
-                    "network drifts away from its description. This one stops at "
-                    "the first accurate build."
+                    "spec. That twin would bring a whole running network back into "
+                    "line with its description. This one only follows a single "
+                    "line typed on a single switch."
                 ),
                 expert=(
                     "Sites differ in addresses, names and AS numbers, not in "
                     "structure, which was never retyped. A pipeline can drive the "
                     "steps over the REST API; the DellAutomationStudio spec would "
-                    "take up drift, where this twin stops at the first faithful "
-                    "build."
+                    "reconcile a whole estate, where this twin follows one typed "
+                    "line."
                 ),
             ),
         ],

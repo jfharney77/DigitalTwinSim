@@ -1,8 +1,8 @@
 # DCI-164 How much context fits beside Llama 4 Scout on DellProMaxPlus's 64 GB card: the 3 GB left over holds about 15,000 tokens if every layer keeps its full cache, about 36,000 with Scout's chunked layers capped at 8,192, and decode slows from 22 to about 17 tokens/s at 32k
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-09
 
@@ -128,3 +128,4 @@ counters. The open facts are two lookups, not modelling work.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -640,6 +640,65 @@ export function Counters({
               </div>
             </>
           )}
+          {summary.host && (() => {
+            const h = summary.host;
+            const num = (v: number) => Math.round(v).toLocaleString();
+            return (
+              <div className="host-counters">
+                <div className="stat">
+                  <span>bytes over the host link, up · down</span>
+                  <span>{num(h.upBytes)} · {num(h.downBytes)}</span>
+                </div>
+                <div className="stat host-link-cycles" data-cycles={h.linkCycles}>
+                  <span>link cycles, this multiply</span>
+                  <span>{num(h.linkCycles)}</span>
+                </div>
+                <div className="stat">
+                  <span>link cycles per multiply over {h.reuseCount}</span>
+                  <span>{num(h.linkCyclesPerMultiply)}</span>
+                </div>
+                <div className="stat">
+                  <span>total with the link: serial · double-buffered</span>
+                  <span>{num(h.serialTotalCycles)} · {num(h.pipelinedTotalCycles)}</span>
+                </div>
+                <div className="stat">
+                  <span>square N where compute catches the link (sim units)</span>
+                  <span>{num(h.crossoverN)}</span>
+                </div>
+                {h.crossoverNReal !== null && (
+                  <div className="stat">
+                    <span>the same in real units (datasheet rates)</span>
+                    <span>{num(h.crossoverNReal)}</span>
+                  </div>
+                )}
+                <Leveled
+                  novice={
+                    <div className="mini">
+                      Move data once, use it many times. Sending the numbers to
+                      the GPU is slow, so it pays to send B once and multiply by
+                      it again and again. Matrices this small spend far longer
+                      travelling than being multiplied. The time it takes just to
+                      start a job on a GPU also counts, and is left out here.
+                    </div>
+                  }
+                  standard={
+                    <div className="mini">
+                      Move data once, use it many times. The page stops at N = 8
+                      and the simulator at 64, far below the crossover, so every
+                      offload here is bound by the link. Launch latency also matters for
+                      tiny matrices and is not modelled.
+                    </div>
+                  }
+                  expert={
+                    <div className="mini">
+                      Amortize the copy. Launch latency not modelled; measured
+                      copy rates sit below line rate.
+                    </div>
+                  }
+                />
+              </div>
+            );
+          })()}
           <div className="stat">
             <span>serial cycles</span>
             <span>{summary.serialCycles}</span>

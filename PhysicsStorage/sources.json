@@ -42,7 +42,7 @@
   "dateAccessed": "2026-12-10",
   "supports": [
    "'30TB QLC drives' for the 3200Q (read live)",
-   "'the same ultra-fast NVMe performance, sub-millisecond latency ... as TLC models' with up to 15% lower TCO (read live) \u2014 why qlc uses the NVMe latency",
+   "'the same ultra-fast NVMe performance, sub-millisecond latency ... as TLC models' with up to 15% lower TCO (read live) — why qlc uses the NVMe latency",
    "'up to 2PBe of data in just 2U' and 'power efficiency by up to 23%' (read live); the footnotes (5:1 DRR assumed; 30 TB vs 15 TB QLC in a full 3200Q; vs equivalent-capacity 3200T) came back only as a summary"
   ],
   "citedIn": [
@@ -78,7 +78,7 @@
   "howRead": "opened",
   "dateAccessed": "2026-12-10",
   "supports": [
-   "Max drives: 93 per appliance, 372 per cluster (read live) \u2014 the validation limit",
+   "Max drives: 93 per appliance, 372 per cluster (read live) — the validation limit",
    "Up to 5.90 PBe per appliance; 23.60 PBe per cluster; 4 Intel Xeon CPUs, 64 cores, 2.1 GHz; 768 GB (read live)",
    "15.36 TB and 30.72 TB NVMe QLC drives, 25-slot base enclosure, ENS24 expansion up to three, 5:1 DRR guarantee: from the part of the page the fetch summarised, not read verbatim"
   ],
@@ -104,7 +104,7 @@
   "howRead": "opened",
   "dateAccessed": "2026-12-10",
   "supports": [
-   "'Up to 0.57 DWPD (8K RW)', 'Up to 31.93 PBW', 30.72 TB capacity, fourth-generation QLC NAND, 5-year warranty (read live) \u2014 the basis of the flash_pe_cycles_qlc estimate (another maker's drive, a proxy)"
+   "'Up to 0.57 DWPD (8K RW)', 'Up to 31.93 PBW', 30.72 TB capacity, fourth-generation QLC NAND, 5-year warranty (read live) — the basis of the flash_pe_cycles_qlc estimate (another maker's drive, a proxy)"
   ],
   "citedIn": [
    "backend/app/constants.py"
@@ -119,6 +119,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/vplex/single-roundtrip-for-remote-transfers/647f2991f4ccf8a8dee4f37d",
+  "label": "Single roundtrip for remote transfers (Dell community)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "SiRT (Single RoundTrip) on SRDF/S, introduced in Enginuity 5772, 'eliminates the transfer-ready IO by locally acknowledging the transfer-ready IO' on Fibre Channel (old, Enginuity-era; current PowerMax behaviour not confirmed) — why one round trip per sync write is stated as an assumption"
+  ],
+  "citedIn": [
+   "backend/app/closedloop.py"
   ]
  }
 ]

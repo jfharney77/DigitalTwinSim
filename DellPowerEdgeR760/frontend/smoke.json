@@ -90,6 +90,62 @@
       "svg": true,
       "visible": [".iso-switch"],
       "play": { "click": "button:text-is('Isometric')", "watch": ".an-card", "times": 1 }
+    },
+    {
+      "hash": "",
+      "name": "reboot-compare",
+      "svg": true,
+      "visible": [
+        ".reboot-compare",
+        ".reboot-bar >> nth=2"
+      ],
+      "text": [
+        "Time out of service",
+        "Hosts, one at a time",
+        "Warm reboot after a patch"
+      ],
+      "play": {
+        "click": "button:text-is('Warm reboot after a patch')",
+        "watch": ".an-hero h2",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=warm-reboot",
+      "name": "scenario-warm-reboot",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-note a >> nth=0"
+      ],
+      "text": [
+        "1 / 11",
+        "Reboot requested"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=reboot-after-dimm-swap&phase=post",
+      "name": "scenario-dimm-swap-post",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "/ 17",
+        "POST"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     }
   ]
 }

@@ -105,8 +105,8 @@ def test_data_servers_light_in_lockstep_in_the_tour():
             assert MEDIA <= lit, step.id
 
 
-def test_the_longest_stage_gets_a_beat():
-    """The checkpoint burst is the trace's longest stage; the tour stops on it."""
+def test_the_longest_dwell_gets_a_beat():
+    """The trace dwells longest on the checkpoint burst; the tour stops on it."""
     trace = simulate()
     longest = max(range(len(trace)), key=lambda i: trace[i].cycle_cost)
     assert trace[longest].phase == "checkpoint"

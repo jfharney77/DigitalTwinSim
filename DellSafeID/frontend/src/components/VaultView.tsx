@@ -1,4 +1,5 @@
-import type { Holding, HoldingClass, RegionKind, SafeIdAnatomy, VaultRegion } from "../types";
+import type { Crossing, Holding, HoldingClass, RegionKind, SafeIdAnatomy, VaultRegion } from "../types";
+import { linkLane, packetGlyphs, type Count, type Packet, type Tally } from "../linkGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven credential map: draws whatever regions the backend sends, so
@@ -45,10 +46,14 @@ const EDGE_COLOR: Record<EdgePath, string> = {
   vault: "#5ab585",
 };
 
-const CLASS_STYLE: Record<HoldingClass, { fill: string; stroke: string; text: string }> = {
+// "implant" is drawn only by the retirement page, when the reader supposes one.
+export type MapHolding = Holding | (Omit<Holding, "klass"> & { klass: "implant" });
+
+const CLASS_STYLE: Record<HoldingClass | "implant", { fill: string; stroke: string; text: string }> = {
   credential: { fill: "#4a1f2a", stroke: "#d0607a", text: "#f0b0c0" },
   reference: { fill: "#262c36", stroke: "#6a7688", text: "#b4bfce" },
   session: { fill: "#40330f", stroke: "#c9a94f", text: "#ecd58a" },
+  implant: { fill: "#4a1f2a", stroke: "#ff8a5c", text: "#ffd0bd" },
 };
 
 const HOLDING_SHORT: Record<string, string> = {
@@ -60,6 +65,15 @@ const HOLDING_SHORT: Record<string, string> = {
   "session-handle": "session handle",
   "match-result": "result",
   "session-token": "session token",
+  implant: "implant?",
+};
+
+// DCI-186: the strip under the map for the tally card, in anatomy units.
+const TALLY_STRIP = 12.5;
+const PACKET_FILL: Record<Crossing["klass"], string> = {
+  command: EDGE_COLOR.cross,
+  reference: CLASS_STYLE.reference.stroke,
+  credential: CLASS_STYLE.credential.stroke, // the trace never uses it
 };
 
 function connectors(regions: VaultRegion[]) {
@@ -121,6 +135,9 @@ export function VaultView({
   regionLook,
   holdings,
   compromised,
+  crossings,
+  tally,
+  smallCaptions,
 }: {
   anatomy: SafeIdAnatomy;
   active?: Set<string>;
@@ -133,9 +150,15 @@ export function VaultView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // The trace's ledger at the current step: what data sits in which region.
-  holdings?: Holding[];
+  holdings?: MapHolding[];
   // True while the trace says malware holds full host privileges.
   compromised?: boolean;
+  // DCI-186: this step's messages, drawn as arrows on the link.
+  crossings?: Crossing[];
+  // What has crossed so far, drawn as a card under the map.
+  tally?: Tally;
+  // The smaller captions under the map, without the tally card.
+  smallCaptions?: boolean;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -158,13 +181,15 @@ export function VaultView({
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: VaultRegion) => r.x + MARGIN;
   const ry = (r: VaultRegion) => r.y + MARGIN;
+  const strip = tally ? TALLY_STRIP : 0;
+  const lane = crossings ? linkLane(anatomy.regions) : null;
   const viewBox = camera
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
-        camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
+        camera.h + (2 * MARGIN + 4 + strip) * (camera.h / anatomy.height)
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : `0 0 ${W} ${H + 4 + strip}`;
 
-  const held = new Map<string, Holding[]>();
+  const held = new Map<string, MapHolding[]>();
   for (const h of holdings ?? []) {
     held.set(h.regionId, [...(held.get(h.regionId) ?? []), h]);
   }
@@ -312,7 +337,9 @@ export function VaultView({
               const py = ry(r) + r.h - 0.7 - (pills.length - i) * (ph + 0.3) + 0.3;
               return (
                 <g key={h.id} className={`holding holding-${h.klass}`}>
-                  <title>{`${h.label}: ${h.sizeBytes.toLocaleString()} bytes (${h.klass})`}</title>
+                  <title>
+                    {h.klass === "implant" ? h.label : `${h.label}: ${h.sizeBytes.toLocaleString()} bytes (${h.klass})`}
+                  </title>
                   <rect
                     x={rx(r) + 0.7}
                     y={py}
@@ -338,7 +365,40 @@ export function VaultView({
           </g>
         );
       })}
-      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
+      {lane && crossings && crossings.length > 0 && (
+        <g className="link-packets" pointerEvents="none">
+          {compromised && (
+            <defs>
+              <pattern id="hostile-hatch" width={1.2} height={1.2} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width={0.45} height={1.2} fill={CLASS_STYLE.credential.stroke} />
+              </pattern>
+            </defs>
+          )}
+          {packetGlyphs(crossings, lane).map((p) => packet(p, !!compromised && p.toVault))}
+        </g>
+      )}
+      {tally && (
+        <>
+          {zoneBoxes(anatomy.regions)
+            .filter(([zone]) => zone === "vault")
+            .map(([zone, b]) => (
+              <text
+                key={zone}
+                x={b.x1 + MARGIN + ZONE_PAD}
+                y={b.y0 + MARGIN - ZONE_PAD - 0.4}
+                textAnchor="end"
+                fill="#f0b0c0"
+                fontSize={1.4}
+              >
+                {`held in the chip: ${tally.heldInVault.toLocaleString("en-US")} bytes`}
+              </text>
+            ))}
+          {tallyCard(tally, H + 4.2, W)}
+        </>
+      )}
+      {/* The two captions run into each other at 1.7; the trace page, which
+          passes the tally, sets them smaller. */}
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={tally || smallCaptions ? 1.45 : 1.7} letterSpacing={tally || smallCaptions ? 0.1 : 0.3}>
         HOST — what software on the laptop can read
       </text>
       <text
@@ -346,12 +406,86 @@ export function VaultView({
         y={H + 2.6}
         textAnchor="end"
         fill="#8494aa"
-        fontSize={1.7}
-        letterSpacing={0.3}
+        fontSize={tally || smallCaptions ? 1.45 : 1.7}
+        letterSpacing={tally || smallCaptions ? 0.1 : 0.3}
       >
         CONTROLVAULT — its own processor, firmware and storage
       </text>
     </svg>
     </MapFrame>
+  );
+}
+
+// DCI-186: one message as a block arrow across the link, its size above it.
+// Commands sent by a compromised host take the rose, dashed treatment of the
+// compromised host's own outline.
+function packet(p: Packet, hostile: boolean) {
+  const dir = p.toVault ? 1 : -1;
+  const x1 = p.x1 + MARGIN;
+  const x2 = p.x2 + MARGIN;
+  const y = p.y + MARGIN;
+  const neck = x2 - dir * p.h * 0.8;
+  const half = p.h / 2;
+  const points = [
+    [x1, y - half * 0.6],
+    [neck, y - half * 0.6],
+    [neck, y - half],
+    [x2, y],
+    [neck, y + half],
+    [neck, y + half * 0.6],
+    [x1, y + half * 0.6],
+  ]
+    .map((q) => q.join(","))
+    .join(" ");
+  return (
+    <g key={p.label} data-packet={p.toVault ? "to-vault" : "to-host"} data-hostile={hostile || undefined}>
+      <title>{`${p.label}: ${p.bytes} bytes (${p.klass})`}</title>
+      <polygon points={points} fill={PACKET_FILL[p.klass]} />
+      {hostile && (
+        <polygon points={points} fill="url(#hostile-hatch)" stroke="#d0607a" strokeWidth={0.4} strokeDasharray="1 0.6" />
+      )}
+      <rect x={(x1 + x2) / 2 - 3.2} y={y - half - 2} width={6.4} height={1.8} rx={0.4} fill="#0d1420" />
+      <text x={(x1 + x2) / 2} y={y - half - 0.6} textAnchor="middle" fill="#cdd6e3" fontSize={1.3}>
+        {`${p.bytes} B`}
+      </text>
+    </g>
+  );
+}
+
+// Three rows under the map: what has crossed so far. The credential row is
+// drawn even though it stays empty, so the zero is a visible absence.
+function tallyCard(t: Tally, top: number, width: number) {
+  const x = 22;
+  const w = width - 2 * x;
+  const barX = x + 34;
+  const barW = w - 35.5;
+  const most = 196; // the trace's largest total, commands in, sets the scale
+  const rows: [string, Count, string][] = [
+    ["commands in", t.commandsIn, PACKET_FILL.command],
+    ["answers out", t.answersOut, PACKET_FILL.reference],
+    ["credentials out", t.credentialsOut, PACKET_FILL.credential],
+  ];
+  return (
+    <g className="link-tally" pointerEvents="none">
+      <rect x={x} y={top} width={w} height={11.6} rx={0.8} fill="#111a28" stroke="#34465e" strokeWidth={0.3} />
+      <text x={x + 1.2} y={top + 2.2} fill="#cdd6e3" fontSize={1.4}>
+        Crossed the link so far (byte counts illustrative)
+      </text>
+      {rows.map(([name, c, color], i) => {
+        const y = top + 3.6 + i * 2.6;
+        const empty = c.bytes === 0;
+        return (
+          <g key={name}>
+            <text x={x + 1.2} y={y + 1.4} fill={name === "credentials out" ? "#f0b0c0" : "#cdd6e3"} fontSize={1.4}>
+              {`${name} · ${c.messages} ${c.messages === 1 ? "message" : "messages"} · ${c.bytes} B`}
+            </text>
+            <rect x={barX} y={y} width={barW} height={1.8} rx={0.3} fill="none" stroke={name === "credentials out" ? color : "#3a4a60"} strokeWidth={0.2} />
+            {!empty && (
+              <rect data-tally-bar={name} x={barX} y={y} width={barW * Math.min(1, c.bytes / most)} height={1.8} rx={0.3} fill={color} />
+            )}
+          </g>
+        );
+      })}
+    </g>
   );
 }

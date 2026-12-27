@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/networking-s5232f-on",
+  "label": "Dell — PowerSwitch S5232F-ON product page, US (read 2026-12-19): 32-port 100GbE spine/leaf switch, 1RU fixed ports, 4.8 Bpps, 100-240 VAC, 0-45 °C, 10-85% RH, Contact Sales",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "High-performance, open networking 32-port 100GbE multi-rate spine/leaf switch",
+   "S5232F-ON 1RU Fixed ports",
+   "S5232F-ON: 4.8 Bpps",
+   "100 - 240 VAC 50/60 Hz",
+   "Operating temperature 0 to 45 °C; operating humidity 10 to 85% RH non-condensing",
+   "no price listed (Contact Sales)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/cty/sf/networking-data-center-switches",
+  "label": "Dell — data-centre switches comparison page, US (read 2026-12-19): S5232F-ON 32 x 100 GbE QSFP28 + 2 x 10 GbE SFP+, Trident3-X7, 3.2 Tbps, 2.4 Bpps, 32 MB, 877 ns; S5248F-ON 48 x 25 GbE + 4 x 100 GbE + 2 x 200 GbE",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "PowerSwitch S5232F-ON: Broadcom Trident3-X7, 3.2 Tbps, 2.4 Bpps, 32 MB, 877 ns",
+   "S5232F-ON: 32x 100 GbE QSFP28, 2x 10 GbE SFP+",
+   "S5248F-ON: 48x 25 GbE SFP28, 4x 100 GbE QSFP28, 2x 200 GbE QSFP28-DD"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/networking-s-series-25-100gbe",
+  "label": "Dell — PowerSwitch S Series 25/100GbE overview, US (read 2026-12-19): S5296F-ON & S5232F-ON 4.8 Bpps",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "S5296F-ON & S5232F-ON: 4.8 Bpps",
+   "S5448F-ON, S5224F-ON, S5232F-ON, S5248F-ON: 1RU Fixed ports"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ca/shop/ipovw/networking-s-series-25-100gbe",
+  "label": "Dell — PowerSwitch S Series 25/100GbE overview, Canada (read 2026-12-19): S5296F-ON & S5232F-ON 1.5 Bpps",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "S5296F-ON & S5232F-ON: 1.5 Bpps",
+   "S5224F-ON, S5232F-ON, S5248F-ON: 1RU Fixed ports"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/dell_emc_networking-s5200_on_spec_sheet.pdf",
+  "label": "Dell — PowerSwitch S5200-ON series spec sheet (refused 403 on 2026-12-19; its watts, supplies, fans and airflow are quoted from DCI-232, not re-read)",
+  "publisher": "Dell Technologies (delltechnologies.com)",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

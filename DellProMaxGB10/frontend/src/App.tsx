@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchPair, fetchTour } from "./api";
+import { fetchAnatomy, fetchPair, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { PairView } from "./components/PairView";
-import type { CableTraffic } from "./components/PairView";
+import type { CableTraffic, Outage } from "./components/PairView";
 import { PairControls } from "./components/PairControls";
 import { PairCounters } from "./components/PairCounters";
 import { SplitChoice } from "./components/SplitChoice";
+import { MemoryBars } from "./components/MemoryBars";
+import { TurnStrip } from "./components/TurnStrip";
+import { barsShown, stripRow } from "./turnStrip";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -15,7 +18,7 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { PairState, PairAnatomy, } from "./types";
+import type { PairState, PairAnatomy, ScenarioInfo, TokenSegments } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -39,22 +42,42 @@ const PAGE_HASH: Record<Page, string> = {
   tour: "tour",
 };
 
+// Only the peer-lost steps carry the fields the outage drawing needs.
+function outageOf(state: PairState | null): Outage | undefined {
+  if (!state || state.partialModelGb === undefined) return undefined;
+  return {
+    unitDown: state.unitsPowered < 2,
+    cableDown: !state.linkUp,
+    halfGb: state.partialModelGb,
+    modelGb: state.requestedModelGb,
+    poolGb: 128,
+  };
+}
+
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
 function tourStepFromHash(): string | null {
   const m = window.location.hash.match(/^#tour\/([a-z0-9-]+)$/i);
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// #scenario=peer-lost plays the loss of the second unit; no scenario is the
+// pairing trace.
+const PEER_LOST = "peer-lost";
+function scenarioFromHash(): string {
+  const want = new URLSearchParams(window.location.hash.slice(1)).get("scenario");
+  return want === PEER_LOST ? want : "";
+}
+
+// #step=N / #phase=<name> deep-links start playback at a chosen step, alone or
+// after #scenario=<id>&; all fall through pageFromHash() to the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const step = params.get("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = params.get("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -64,7 +87,7 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 // each token's activations, or nothing.
 function trafficOf(state: PairState | null): CableTraffic {
   if (!state) return "none";
-  if (state.phase === "split") return "weights";
+  if (state.phase === "split" || state.phase === "reload") return "weights";
   return state.cableKbPerToken > 0 ? "tokens" : "none";
 }
 
@@ -86,6 +109,11 @@ export function App() {
   const [anatomy, setAnatomy] = useState<PairAnatomy | null>(null);
   const [trace, setTrace] = useState<PairState[]>([]);
   const [viz, setViz] = useState<Viz | null>(null);
+  const [scenario, setScenario] = useState(scenarioFromHash);
+  const scenarioRef = useRef(scenario);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [assumptions, setAssumptions] = useState<string[]>([]);
+  const [turns, setTurns] = useState<TokenSegments | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -120,8 +148,13 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchPair()])
+    // A slow answer for a scenario the reader has left must not land.
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchPair(scenario)])
       .then(([an, po]) => {
+        if (stale) return;
+        setAssumptions(po.assumptions ?? []);
+        setTurns(po.tokenSegments ?? null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -132,6 +165,15 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
+      .catch((e) => setError(String(e)));
+    return () => {
+      stale = true;
+    };
+  }, [level, scenario]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -146,6 +188,7 @@ export function App() {
   }, [level, tourWanted]);
 
   const state = trace[cursor] ?? null;
+  const litRow = state ? stripRow(state.phase) : null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -190,6 +233,17 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const wanted = scenarioFromHash();
+      if (wanted !== scenarioRef.current) {
+        // A new trace starts from its first step, or from the one the hash
+        // names once it has arrived.
+        scenarioRef.current = wanted;
+        setScenario(wanted);
+        hashApplied.current = false;
+        stop();
+        if (pageFromHash() === "pair") setCursor(0);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -342,7 +396,12 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   traffic={trafficOf(state)}
+                  outage={outageOf(state)}
                 />
+              )}
+              {turns && litRow && <TurnStrip turns={turns} lit={litRow} />}
+              {turns && state && barsShown(state.phase) && (
+                <MemoryBars state={state} turns={turns} />
               )}
               {state && (
                 <div className="poweron-desc">
@@ -364,20 +423,48 @@ export function App() {
                 }}
               />
               <div className="mini an-hint">
-                Highlighted blocks are the parts doing work at this step.
-                Watch switches between the units: it reads zero on every
-                step, because one cable is the whole network. Memory a model
-                can use doubles when the link comes up; address spaces does
-                not go back to one. The solid line is half the model
-                crossing the cable, once; the dashed line is each token's
-                activations crossing it, a few kilobytes at a time. Click a
-                block to pin what it is; the full tour lives under Guided
-                tour.
+                {scenario ? (
+                  "A dashed, empty block has dropped out. The hatched patch is the half of the model the first unit holds and cannot use. Watch tokens not produced, and units able to serve."
+                ) : (
+                  <>
+                    Highlighted blocks are the parts doing work at this step.
+                    Watch switches between the units: it reads zero on every
+                    step, because one cable is the whole network. Memory a model
+                    can use doubles when the link comes up; address spaces does
+                    not go back to one. The solid line is half the model
+                    crossing the cable, once; the dashed line is each token's
+                    activations crossing it, a few kilobytes at a time. Click a
+                    block to pin what it is; the full tour lives under Guided
+                    tour.
+                  </>
+                )}
               </div>
             </div>
           </div>
 
           <aside className="controls">
+            <section className="an-panel scenario-panel">
+              <h2>Scenario</h2>
+              <select
+                aria-label="Scenario"
+                value={scenario}
+                onChange={(e) => {
+                  window.location.hash = e.target.value
+                    ? `scenario=${e.target.value}`
+                    : "";
+                }}
+              >
+                <option value="">Pairing two boxes</option>
+                {scenarios.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
+              </select>
+              <p className="mini">
+                {scenarios.find((s) => s.id === scenario)?.summary}
+              </p>
+            </section>
             <PairControls
               speed={speed}
               running={running}
@@ -394,7 +481,18 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
-            <SplitChoice />
+            {scenario ? (
+              <section className="an-panel assumptions">
+                <h2>What this assumes</h2>
+                {assumptions.map((a) => (
+                  <p className="mini" key={a}>
+                    {a}
+                  </p>
+                ))}
+              </section>
+            ) : (
+              <SplitChoice />
+            )}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

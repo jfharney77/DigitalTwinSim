@@ -251,8 +251,9 @@ ANATOMY = EarbudAnatomy(
                 "pairing when held for three seconds, and the guide shows "
                 "the receiver as one of its parts. Dell gives up to 8 hours "
                 "of playback and 5 hours of talk for the earbuds alone. The "
-                "twin models no battery: the day in the trace is far "
-                "shorter than either figure and no step depends on charge."
+                "trace models no battery: its day is far shorter than "
+                "either figure and no step depends on charge. The planner "
+                "on the day page adds the two up for a longer day."
             ),
         ),
     ],

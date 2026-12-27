@@ -600,3 +600,215 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Sub-NUMA clustering (DCI-219). */
+.snc-modes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.snc-slider {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.snc-slider input {
+  display: block;
+  width: 100%;
+}
+.snc-even {
+  position: relative;
+  height: 12px;
+  margin: 0 8px;
+  font-size: 9px;
+}
+.snc-even span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+/* What the zero is worth (TI-115). */
+.yardstick-panel {
+  margin-top: 16px;
+}
+.yardstick-panel h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.yardstick-pinning {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.yardstick-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.yardstick-readout {
+  margin: 10px 0;
+  font-size: 12px;
+}
+.yardstick-panel svg {
+  max-width: 640px;
+  margin-bottom: 8px;
+}
+.yardstick-panel svg text {
+  fill: var(--dell-text);
+  font-size: 11px;
+}
+.yardstick-panel polyline {
+  fill: none;
+  stroke-width: 2.5;
+}
+.yardstick-moved polyline {
+  stroke: var(--dell-blue);
+  stroke-dasharray: 7 4;
+}
+.yardstick-pinned polyline {
+  stroke: var(--dell-muted);
+}
+.yardstick-one polyline {
+  stroke: var(--dell-text);
+}
+.yardstick-moved circle {
+  fill: var(--dell-blue);
+}
+.yardstick-pinned circle {
+  fill: var(--dell-muted);
+}
+.yardstick-one circle {
+  fill: var(--dell-text);
+}
+.yardstick-key {
+  display: inline-block;
+  width: 18px;
+  margin-right: 8px;
+  vertical-align: middle;
+  border-top: 3px solid var(--dell-text);
+}
+.yardstick-key.yardstick-moved {
+  border-top: 3px dashed var(--dell-blue);
+}
+.yardstick-key.yardstick-pinned {
+  border-color: var(--dell-muted);
+}
+
+/* --- Bandwidth per core and loaded latency (DCI-385) --- */
+.bandwidth-panel {
+  margin-top: 16px;
+}
+.bandwidth-panel h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.bandwidth-verdict,
+.bandwidth-saturation {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.bandwidth-row {
+  margin-bottom: 10px;
+}
+.bandwidth-name {
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.bandwidth-row svg {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: 22px;
+}
+.bandwidth-peak {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+}
+.bandwidth-demand.bandwidth-r9810 {
+  fill: var(--dell-blue);
+}
+.bandwidth-demand.bandwidth-r770 {
+  fill: var(--dell-muted);
+}
+.bandwidth-ceiling {
+  stroke: var(--dell-text);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+.bandwidth-legend {
+  margin-top: 2px;
+}
+.bandwidth-key {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin: 0 6px 0 12px;
+  vertical-align: middle;
+}
+.bandwidth-key:first-child {
+  margin-left: 0;
+}
+.bandwidth-key-peak {
+  border: 1px solid var(--dell-muted);
+}
+.bandwidth-key-demand {
+  background: var(--dell-blue);
+}
+.bandwidth-key-ceiling {
+  width: 0;
+  height: 14px;
+  border-left: 2px dashed var(--dell-text);
+}
+.bandwidth-readout {
+  margin: 10px 0;
+  font-size: 12px;
+}
+.bandwidth-curve {
+  max-width: 640px;
+  margin-bottom: 8px;
+}
+.bandwidth-curve text {
+  fill: var(--dell-text);
+  font-size: 11px;
+}
+.bandwidth-curve polyline {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 2;
+}
+.bandwidth-point.bandwidth-r9810 circle {
+  fill: var(--dell-blue);
+}
+.bandwidth-point.bandwidth-r770 circle {
+  fill: var(--dell-muted);
+}
+.bandwidth-sums {
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+.bandwidth-sums summary {
+  cursor: pointer;
+  color: var(--dell-blue);
+}
+.bandwidth-sums table {
+  width: 100%;
+  margin: 8px 0;
+  border-collapse: collapse;
+}
+.bandwidth-sums th,
+.bandwidth-sums td {
+  padding: 3px 8px 3px 0;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+}
+.bandwidth-sums td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.bandwidth-panel .mini + .mini {
+  margin-top: 6px;
+}

@@ -3,7 +3,9 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
-from fastapi import Query
+from typing import Literal
+
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -12,8 +14,16 @@ from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, ClusterAnatomy, ClusterResponse, ProtectionResponse, UseCase
+from .models import (
+    CatalogCategory,
+    ClusterAnatomy,
+    ClusterResponse,
+    ProtectionResponse,
+    Scenario,
+    UseCase,
+)
 from .protection import COMPARE_NODES, response as protection_response
+from .secondnode import SCENARIOS, capacity_for, simulate_second_node
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -29,9 +39,29 @@ def get_anatomy(level: int = Level) -> ClusterAnatomy:
     return leveled(ANATOMY, level)
 
 
+# ``node-loss`` is the default: it answers exactly what /api/cluster answered
+# before scenarios existed. (The decorator stays on one line:
+# scripts/gen_components.py finds the trace route by scanning for it.)
 @app.get("/api/cluster", response_model=ClusterResponse)
-def get_cluster(level: int = Level) -> ClusterResponse:
+def get_cluster(
+    level: int = Level,
+    scenario: str = Query("node-loss", description="node-loss (default) or second-node"),
+    fill: Literal["70", "90"] = Query(
+        "90", description="second-node only: percent of usable capacity written"),
+) -> ClusterResponse:
+    if scenario not in {s.id for s in SCENARIOS}:
+        raise HTTPException(
+            status_code=404, detail=f"unknown scenario {scenario!r}; see /api/scenarios")
+    if scenario == "second-node":
+        return leveled(ClusterResponse(
+            viz=VIZ, trace=simulate_second_node(int(fill)),
+            capacity=capacity_for(int(fill))), level)
     return leveled(ClusterResponse(viz=VIZ, trace=simulate()), level)
+
+
+@app.get("/api/scenarios", response_model=list[Scenario])
+def get_scenarios(level: int = Level) -> list[Scenario]:
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/protection", response_model=ProtectionResponse)

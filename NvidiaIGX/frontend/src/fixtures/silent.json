@@ -1,0 +1,156 @@
+{
+ "frameLedger": [
+  {
+   "id": "capture",
+   "label": "Sensor exposure and readout",
+   "ms": 8,
+   "phase": "capture"
+  },
+  {
+   "id": "ingest",
+   "label": "Sensor Bridge, Ethernet, RDMA into memory",
+   "ms": 3,
+   "phase": "ingest"
+  },
+  {
+   "id": "preprocess",
+   "label": "Format conversion and resize on the GPU",
+   "ms": 3,
+   "phase": "preprocess"
+  },
+  {
+   "id": "infer",
+   "label": "Model inference",
+   "ms": 14,
+   "phase": "infer"
+  },
+  {
+   "id": "render",
+   "label": "Overlay composited by Holoviz",
+   "ms": 4,
+   "phase": "render"
+  },
+  {
+   "id": "display",
+   "label": "Scan-out and panel response",
+   "ms": 14,
+   "phase": "display"
+  }
+ ],
+ "stopLedger": [
+  {
+   "id": "lapse",
+   "label": "Run permit lapses: three refreshes missed",
+   "ms": 30,
+   "phase": "lapse"
+  },
+  {
+   "id": "actuate",
+   "label": "Drive removes torque",
+   "ms": 10,
+   "phase": "safe"
+  }
+ ],
+ "trace": [
+  {
+   "step": 0,
+   "phase": "running",
+   "label": "Running: a frame on the display, the run permit fresh",
+   "activeRegions": [
+    "dgpu",
+    "display",
+    "fsi",
+    "smcu",
+    "safe-stop",
+    "machine",
+    "power"
+   ],
+   "hungRegions": [],
+   "stageMs": 46,
+   "glassToGlassMs": 46,
+   "stopLatencyMs": 0,
+   "elapsedMs": 46
+  },
+  {
+   "step": 1,
+   "phase": "silent",
+   "label": "The safety MCU goes silent: the first refresh is missed",
+   "activeRegions": [
+    "sensor-bridge",
+    "connectx",
+    "memory",
+    "fsi",
+    "safe-stop",
+    "machine",
+    "power"
+   ],
+   "hungRegions": [
+    "smcu"
+   ],
+   "stageMs": 10,
+   "glassToGlassMs": 10,
+   "stopLatencyMs": 10,
+   "elapsedMs": 56
+  },
+  {
+   "step": 2,
+   "phase": "lapse",
+   "label": "Three refreshes missed: the run permit lapses",
+   "activeRegions": [
+    "ccplex",
+    "dgpu",
+    "fsi",
+    "safe-stop",
+    "power"
+   ],
+   "hungRegions": [
+    "smcu"
+   ],
+   "stageMs": 20,
+   "glassToGlassMs": 30,
+   "stopLatencyMs": 30,
+   "elapsedMs": 76
+  },
+  {
+   "step": 3,
+   "phase": "safe",
+   "label": "Torque removed; the AI stack never noticed",
+   "activeRegions": [
+    "dgpu",
+    "display",
+    "fsi",
+    "safe-stop",
+    "machine",
+    "bmc",
+    "power"
+   ],
+   "hungRegions": [
+    "smcu"
+   ],
+   "stageMs": 10,
+   "glassToGlassMs": 40,
+   "stopLatencyMs": 40,
+   "elapsedMs": 86
+  },
+  {
+   "step": 4,
+   "phase": "display",
+   "label": "The frame reaches the display: the AI stack is still healthy",
+   "activeRegions": [
+    "dgpu",
+    "display",
+    "fsi",
+    "safe-stop",
+    "bmc",
+    "power"
+   ],
+   "hungRegions": [
+    "smcu"
+   ],
+   "stageMs": 6,
+   "glassToGlassMs": 46,
+   "stopLatencyMs": 40,
+   "elapsedMs": 92
+  }
+ ]
+}

@@ -69,3 +69,39 @@ CLEANING_VIZ = Viz(
     ],
     timeline=TimelineSpec(),
 )
+
+
+# The encrypted-backups scenario: what the stored space is made of.
+ENCRYPTED_VIZ = Viz(
+    ledgers=[
+        LedgerFlowSpec(
+            id="stored",
+            title="What the stored space is",
+            unit="TB",
+            rows=[
+                LedgerRowSpec(source=STORED, sink="Locked restore points", field="lockedTb"),
+                LedgerRowSpec(source=STORED, sink="Ciphertext since the attack", field="encryptedTb"),
+                LedgerRowSpec(source=STORED, sink="Ordinary new data", field="newTb"),
+            ],
+            totals=[LedgerTotalSpec(node=STORED, side="source", field="storedTb")],
+        ),
+    ],
+    charts=[
+        ChartSpec(fields=["storedTb", "capacityTb"], unit="TB", labels=["stored", "usable capacity"]),
+        ChartSpec(fields=["ratio"], unit=":1", labels=["dedupe ratio"]),
+        ChartSpec(fields=["logicalTb"], unit="TB", labels=["data protected"]),
+    ],
+    timeline=TimelineSpec(),
+)
+
+
+# The replication-window scenarios (DCI-395): how long the gap was open at
+# the latest sync, and where the vault's copy stands against production's.
+WINDOW_VIZ = Viz(
+    charts=[
+        ChartSpec(fields=["gapOpenHours"], unit="h", labels=["gap open at the latest sync"]),
+        ChartSpec(fields=["storedTb", "vaultTb"], unit="TB", labels=["stored on production", "held in the vault"]),
+        ChartSpec(fields=["waitingTb", "windowCarriesTb"], unit="TB", labels=["waiting to cross", "one window carries"]),
+    ],
+    timeline=TimelineSpec(),
+)

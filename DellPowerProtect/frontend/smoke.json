@@ -120,6 +120,126 @@
       }
     },
     {
+      "hash": "#scenario=encrypted-nightly",
+      "name": "scenario-encrypted",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        "input[aria-label='Estate encrypted, percent']",
+        ".tw-traceviz",
+        ".tw-ledgerflow"
+      ],
+      "text": [
+        "Encrypted backups fill the appliance",
+        "1 / 5",
+        "full, if never paused",
+        "Ransomware encrypts 25 TB"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=encrypted-nightly&again=1&step=3",
+      "name": "scenario-encrypted-full",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".region-failed",
+        ".an-alert"
+      ],
+      "text": [
+        "4 / 4",
+        "the appliance is full",
+        "100/100 TB"
+      ]
+    },
+    {
+      "hash": "#phase=replicate",
+      "name": "lifecycle-replicate-path",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".site-hop-lit[data-hop='replicate']",
+        ".site-stack[data-stack='dd-vault'] rect",
+        ".site-gap-note"
+      ],
+      "text": [
+        "4 / 9",
+        "The air gap opens"
+      ]
+    },
+    {
+      "hash": "#phase=airgap",
+      "name": "lifecycle-airgap-lock",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".site-lock",
+        ".site-stack[data-stack='dd-prod'] rect"
+      ],
+      "text": [
+        "5 / 9",
+        "Retention Lock makes the copy immutable"
+      ]
+    },
+    {
+      "hash": "#scenario=ten-gig-vault",
+      "name": "scenario-window",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        "select[aria-label='Replication link']",
+        ".tw-traceviz",
+        ".site-gap-note"
+      ],
+      "text": [
+        "How long the gap stays open",
+        "1 / 5",
+        "Gap open 6.3 h for the first copy, then 20 min a day",
+        "one window carries"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=ten-gig-vault&step=1",
+      "name": "scenario-window-first-copy",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".site-hop-lit[data-hop='replicate']"
+      ],
+      "text": [
+        "2 / 5",
+        "The first copy: the gap is open 6.3 hours",
+        "26.1%"
+      ]
+    },
+    {
+      "hash": "#scenario=big-change&overrun=stop&step=2",
+      "name": "scenario-big-change-stopped",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".stat-failed",
+        "select[aria-label='A sync that does not fit the window']"
+      ],
+      "text": [
+        "3 / 7",
+        "stopped at the window",
+        "7.29 TB",
+        "A big change meets the window"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

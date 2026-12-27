@@ -5,6 +5,7 @@ HTTP layer."""
 from __future__ import annotations
 
 from app.anatomy import ANATOMY
+import app.engine as engine
 from app.engine import BULK_PHASES, DATA_SERVERS, simulate
 from twinkit.testing import (
     TraceProfile,
@@ -102,13 +103,54 @@ def test_peak_throughput_reaches_rack_scale():
     assert trace[0].throughput_gbps == 0, "starts idle with no job attached"
 
 
-def test_checkpoint_is_the_longest_stage():
-    """The checkpoint burst is the single longest stage — pure overhead
-    while it runs, and the thing that bounds how much work a failure can
-    destroy. The UI dwells here."""
+def test_checkpoint_dwells_longest():
+    """The UI dwells longest on the checkpoint burst: pure overhead while it
+    runs, and the thing that bounds how much work a failure can destroy.
+    Dwell ticks, not seconds."""
     trace = simulate()
     ckpt = [s for s in trace if s.phase == "checkpoint"]
     assert ckpt, "no checkpoint step in the trace"
     max_cost = max(s.cycle_cost for s in trace)
     assert ckpt[0].cycle_cost == max_cost
     assert sum(1 for s in trace if s.cycle_cost == max_cost) == 1
+
+
+def test_checkpoint_bytes_over_bandwidth_is_its_duration():
+    """The write lasts exactly long enough to move the state at the stated
+    rate: enough, and less than one second of writing to spare."""
+    trace = simulate()
+    i = next(i for i, s in enumerate(trace) if s.phase == "checkpoint")
+    ckpt = trace[i]
+    stage = trace[i + 1].elapsed_seconds - ckpt.elapsed_seconds
+    assert stage == ckpt.checkpoint_seconds
+    write_seconds = stage - engine.CHECKPOINT_COMMIT_SECONDS
+    tb_per_s = ckpt.throughput_gbps / 8 / 1000
+    assert tb_per_s * write_seconds >= ckpt.checkpoint_tb
+    assert tb_per_s * write_seconds - ckpt.checkpoint_tb < tb_per_s
+    assert ckpt.checkpoint_compare_gbps < ckpt.throughput_gbps
+
+
+def test_checkpoint_fields_are_on_that_step_only():
+    for s in simulate():
+        fields = (s.checkpoint_tb, s.checkpoint_seconds, s.checkpoint_compare_gbps)
+        if s.phase == "checkpoint":
+            assert None not in fields
+        else:
+            assert fields == (None, None, None)
+
+
+def test_checkpoint_size_moves_only_its_duration_and_later_clocks(monkeypatch):
+    before = [s.model_dump() for s in simulate()]
+    monkeypatch.setattr(engine, "CHECKPOINT_TB", engine.CHECKPOINT_TB * 4)
+    after = [s.model_dump() for s in simulate()]
+    shift = after[5]["checkpoint_seconds"] - before[5]["checkpoint_seconds"]
+    assert shift > 0
+    for i, (a, b) in enumerate(zip(before, after)):
+        changed = {k for k in a if a[k] != b[k]}
+        if i < 5:
+            assert changed == set()
+        elif i == 5:
+            assert changed == {"checkpoint_tb", "checkpoint_seconds"}
+        else:
+            assert changed == {"elapsed_seconds"}
+            assert b["elapsed_seconds"] - a["elapsed_seconds"] == shift

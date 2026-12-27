@@ -1,0 +1,39 @@
+[
+ {
+  "url": "https://edshop.edsystem.cz/fileshare/products/datasheet/del/poweredge-t360-technical-guide(757281",
+  "label": null,
+  "publisher": "edshop.edsystem.cz",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://cdn.standards.iteh.ai/samples/32303/8ea201c50df44f6fb43136fc6ab198ff/ISO-9296-2017.pdf",
+  "label": "ISO 9296:2017, publisher's sample pages: 3.2.8 and 3.3.6 (K v)",
+  "publisher": "cdn.standards.iteh.ai",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "K v is a positive adder to the declared mean, not an uncertainty"
+  ],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://ecma-international.org/wp-content/uploads/ECMA-109_11th_edition_june_2025.pdf",
+  "label": "ECMA-109, 11th edition, June 2025: 3.3.6 (K v)",
+  "publisher": "ecma-international.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "K v is a positive adder to the declared mean, not an uncertainty"
+  ],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ }
+]

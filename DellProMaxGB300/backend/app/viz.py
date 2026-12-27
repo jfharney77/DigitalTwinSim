@@ -37,7 +37,7 @@ CHARTS = [
         title="Model weights, by the memory that holds them",
         labels=["in GPU memory", "in CPU memory"],
     ),
-    ChartSpec(fields=["powerWatts"], unit="W", labels=["system power"]),
+    ChartSpec(fields=["powerWatts"], unit="W", labels=["power from the supply"]),
     ChartSpec(fields=["c2cGbps"], unit="GB/s", labels=["traffic on the CPU-to-GPU link"]),
     ChartSpec(fields=["tokensPerSecond"], unit="tokens/s", labels=["tokens generated"]),
     ChartSpec(fields=["coherentMemoryGb"], unit="GB", labels=["memory in the one address space"]),

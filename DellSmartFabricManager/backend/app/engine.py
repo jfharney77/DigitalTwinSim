@@ -97,7 +97,7 @@ def hostname(switch_id: str) -> str:
     return f"{FABRIC_NAME}-{switch_id}"
 
 
-def derive_config(switch_id: str) -> list[str]:
+def derive_config(switch_id: str, ntp: str = NTP) -> list[str]:
     """The configuration lines for one switch, computed from the intent and
     the blueprint's wiring plan and from nothing else.
 
@@ -119,7 +119,7 @@ def derive_config(switch_id: str) -> list[str]:
         f"loopback {loopback}/32",
         f"bgp as {asn}",
         f"bgp router-id {loopback}",
-        f"ntp server {NTP}",
+        f"ntp server {ntp}",
         f"dns server {DNS}",
         # Dell's spec sheet: SFM configures these for a GPU fabric by default.
         "qos: RoCEv2 lossless class",

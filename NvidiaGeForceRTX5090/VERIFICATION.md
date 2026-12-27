@@ -26,6 +26,10 @@ claim stands), `corrected` (the source was read and the twin was changed),
 | LanOC review (was a search summary) | confirmed | 2026-11-25 | https://lanoc.org/review/video-cards/nvidia-rtx-5090-founders-edition?start=8 | 613 W average, 648 W peak, slot included. |
 | Current price and availability | still unavailable | 2026-11-25 | https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/ (placeholder "$XXX.00"); NVIDIA's marketplace page timed out; Guru3D's 2026 pricing story returned 403 | Nothing in the twin's copy quotes a price. Launch price $2,000 is in Gamers Nexus's review. Search summaries (not opened) say $1,999 is unchanged and Founders Edition stock is sporadic. |
 | Internet Archive copies of the 403 pages | still unavailable | 2026-11-25 | none (web.archive.org cannot be fetched from this environment) | — |
+| Connector requirements for the contact model (DCI-168) | confirmed | 2026-12-11 | https://cdrdv2-public.intel.com/336521/336521_Rev2p1a.pdf (text extracted; pages 59, 61 and 65) | 9.2 A with at most 30 K rise, all twelve contacts energized; tin-plated copper alloy; 16 AWG on all twelve pins; rise by EIA 364-70; contact resistance under 6 mOhm new and after 30 insertions, no pin more than 50% from its group's average; temperature life at 65 °C after 50 insertions. |
+| 16 AWG resistance (DCI-168) | confirmed | 2026-12-11 | https://www.powerstream.com/Wire_Size.htm | 13.17248 ohm per km; 22 A chassis-wiring rating. |
+| Terminal maker's datasheet (DCI-168) | still unavailable | 2026-12-11 | Amphenol's specification returned 403; Molex's and Mouser's pages did not answer | No plating or contact figure is taken from a terminal maker. |
+| Activation energy of contact creep (DCI-168) | still unavailable | 2026-12-11 | Searched; no source for this terminal found | 0.5 to 0.9 eV stays an estimate. |
 
 ## What changed in the twin
 
@@ -41,3 +45,23 @@ claim stands), `corrected` (the source was read and the twin was changed),
   header and two footnotes. `frontend/smoke.json` needed no change: none of
   its text assertions quote a changed string.
 - `leveling.py` is untouched.
+
+## 2026-12-12 (supply scenarios, TI-029)
+
+| Source | URL read | What it settled |
+|---|---|---|
+| Intel ATX 3.1 guide, rev. 2.1a, sections 3.1 to 3.2 | https://cdrdv2-public.intel.com/336521/336521_Rev2p1a.pdf | Sustained power is the average in any 1 s window. Card excursions (total, over 75 W cards): 3x to 100 us, 4 - 0.2171 ln(T) to 1 s. Supply excursions (over 450 W with 12V-2x6): 200% 100 us, 180% 1 ms, 160% 10 ms, 120% 100 ms. 55 A RMS over 1 s at 600 W. |
+| SlashGear | https://www.slashgear.com/1902896/rtx-5090-how-much-power-can-pull-nvidia-geforce-gpu | 901.1 W under 1 ms and 738 W up to 10 ms, attributed to Igor's Lab. |
+| Igor's Lab, power page | not re-read: HTTP 403 | The 900 W figure rests on the 2026-11-25 reading. |
+| TechPowerUp's write-up of the same | not read: HTTP 403 | Nothing is taken from it. |
+
+## 2026-12-18 (per-pin current panel, DCI-364)
+
+| Source | URL read | What it settled |
+|---|---|---|
+| Intel ATX 3.1 guide, rev. 2.1a, section 5.2.2.4.3 | https://cdrdv2-public.intel.com/336521/336521_Rev2p1a.pdf (downloaded, text extracted) | "Power Pin Current Rating: (Excluding sideband contacts) 9.2 A per pin/position with a limit of a 30 °C T-Rise", the figure the panel's tick is drawn at. |
+| Hackaday | https://hackaday.com/2025/02/24/the-importance-of-current-balancing-with-multi-wire-power-inputs | der8auer's pattern as the sharing table's basis line states it: over 22 A in two of the six 12 V wires, around 2 A in the others, 150 °C at the supply end. |
+
+Nothing in the engine changed. The panel draws `sharing_table()`'s amps; the
+heat ratios (6.44, 0.053, 2.18) are this twin's arithmetic on them and are
+labelled so on the page.

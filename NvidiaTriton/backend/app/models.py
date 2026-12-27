@@ -24,7 +24,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from twinkit.models import CamelModel
+from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
 
 RegionKind = Literal[
@@ -177,7 +177,8 @@ class BatchRecord(CamelModel):
     exec_us: int
     # How long the oldest request in the batch had been queued at dispatch.
     oldest_wait_us: int
-    # Why the batch left when it did: "delay", "full" or "instance-free".
+    # Why the batch left when it did: "delay", "full" or "instance-free",
+    # or "shape" in a run with mixed input shapes (the next request differed).
     reason: str
 
 
@@ -206,6 +207,9 @@ class BatchResponse(CamelModel):
     viz: Viz | None = None
     settings: ModelSettings
     batches: list[BatchRecord]
+    # The same arrivals with batching off, one execution per request
+    # (DCI-281: the executions strip draws both lanes).
+    single_batches: list[BatchRecord] = []
     comparison: list[ComparisonRow]
     # The model configuration the trace runs, as text.
     config_text: str
@@ -526,3 +530,213 @@ class GenerateResponse(CamelModel):
     open_loop: list[GenerateRun]
     kv: list[KvRun]
     strips: list[SlotStrip]
+
+
+# --- inputs of different shapes (app/shapes.py) --------------------------------
+
+
+class ShapeBatch(CamelModel):
+    """One execution: the input lengths, in tokens, of the requests in it."""
+
+    lengths: list[int]
+    reason: str
+
+
+class ShapeRow(CamelModel):
+    """One traffic mix over the trace's own arrivals."""
+
+    id: str
+    name: str
+    description: str
+    # The length every input is padded to, or None where nothing is padded.
+    padded_length: int | None = None
+    padding_factor: float
+    requests_served: int
+    # Hero counter carried over: requests in none of the ledger's places.
+    requests_dropped: int = Field(ge=0, le=0)
+    executions: int
+    mean_batch: float
+    gpu_us: int
+    p99_us: int
+    batches: list[ShapeBatch]
+
+
+class Remedy(CamelModel):
+    name: str
+    text: str
+
+
+class ShapesResponse(CamelModel):
+    """``GET /api/shapes``: the four mixes, the rule, and what to do."""
+
+    title: str
+    intro: str
+    rule: str
+    remedies: list[Remedy]
+    cost_note: str
+    # The input lengths the mixes draw from, in tokens, shortest first.
+    shape_lengths: list[int]
+    rows: list[ShapeRow]
+
+
+# --- prefill beside in-flight decode (DCI-303, app/prefill.py) ------------------
+
+
+class PrefillConfig(CamelModel):
+    """The roofline's inputs. ``hbm_bytes_per_s``, ``listed_flops`` (BFLOAT16
+    "with sparsity") and ``nvlink_bytes_per_s`` are NVIDIA's H100 SXM figures;
+    everything else is an estimate, ``dense_flops`` and ``mfu`` above all."""
+
+    params: int
+    flop_per_param: int
+    listed_flops: float
+    dense_flops: float
+    mfu: float
+    layers: int
+    d_model: int
+    batch: int
+    mean_reply: float
+    kv_bytes_per_token: int
+    hbm_bytes_per_s: int
+    kv_link_bytes_per_s: float
+    nvlink_bytes_per_s: float
+    # The longest prompt whose steady-state chunk hides under the memory
+    # time at full decode load, and the same with the memory time wrongly
+    # held at its 512-token value.
+    hidden_limit_tokens: float
+    hidden_limit_frozen_tokens: float
+    sim_requests: int
+    sim_load: float
+
+
+class PrefillRow(CamelModel):
+    """One prompt length at full decode load, closed form. Estimates."""
+
+    prompt_tokens: int
+    need_tokens_per_step: float
+    free_tokens_per_step: float
+    memory_ms: float
+    chunked_step_ms: float
+    # The other bound: memory time plus compute time, no overlap.
+    additive_step_ms: float
+    compute_bound: bool
+    chunked_requests_per_s: float
+    # A step that carries one whole prompt: what every decoding user waits.
+    whole_step_ms: float
+    # The split pool's decode step: the memory time unless decode alone is
+    # compute-bound.
+    split_step_ms: float
+    split_prefill_ms: float
+    prefill_gpus_per_decode_gpu: float
+    split_requests_per_s_per_gpu: float
+    kv_bytes: int
+    kv_link_ms: float
+    kv_nvlink_ms: float
+
+
+class PrefillSensitivity(CamelModel):
+    """How far the answer moves with the one compute estimate."""
+
+    mfu: float
+    free_tokens_at_512: float = camel("freeTokensAt512")
+    hidden_limit_tokens: float
+    chunked_step_ms_at_4096: float = camel("chunkedStepMsAt4096")
+    chunked_requests_per_s_at_4096: float = camel("chunkedRequestsPerSAt4096")
+    split_requests_per_s_per_gpu_at_4096: float = camel("splitRequestsPerSPerGpuAt4096")
+
+
+class PrefillRun(CamelModel):
+    """One seeded event simulation beside the closed form it checks.
+    ``load`` 1.0 is saturated; time-to-first-token fields are None there."""
+
+    mode: str
+    prompt_tokens: int
+    load: float
+    requests: int
+    decode_gpus: int
+    prefill_gpus: int
+    # Mean prompt tokens a step, and the fixed budget (None: what fits under
+    # the step's memory time, or the steady-state need if that is larger).
+    chunk_tokens: float
+    chunk_budget: int | None = None
+    mean_live_sequences: float
+    requests_per_s_per_gpu: float
+    closed_requests_per_s_per_gpu: float
+    # Saturated: requests served a second per GPU. Below that: the arrival
+    # rate the seed drew, beside the nominal one.
+    tpot_ms: float
+    p99_gap_ms: float
+    # None where no closed form is offered (a whole prompt in one step).
+    closed_tpot_ms: float | None = None
+    mean_ttft_ms: float | None = None
+    p99_ttft_ms: float | None = None
+    closed_mean_ttft_ms: float | None = None
+    requests_unfinished: int = Field(ge=0, le=0)
+
+
+class PrefillResume(CamelModel):
+    """What ``max_utilization``'s pauses cost once a resume is a prefill."""
+
+    batch_scheduler_policy: str
+    pauses: int
+    recomputed_tokens: int
+    mean_context_tokens: float
+    resume_ms: float
+    total_s: float
+    share_of_run: float
+
+
+class PrefillResponse(CamelModel):
+    """``GET /api/prefill``."""
+
+    note: str
+    finding: str
+    config: PrefillConfig
+    rows: list[PrefillRow]
+    sensitivity: list[PrefillSensitivity]
+    runs: list[PrefillRun]
+    resume: PrefillResume
+
+
+# --- the prefill lab and the utilisation control (DCI-303, app/prefill_lab.py) --
+
+
+class PrefillAttempt(CamelModel):
+    """One way to run prompts beside decode: the body of ``POST
+    /api/prefill/attempt`` and of the prefill lab's grade route. ``mfu`` is
+    the utilisation estimate the reader may move; the twin's own value is
+    0.6 and nothing sources it. ``chunk_tokens`` (chunked only): ``None`` is
+    the scheduler's rule, the larger of what fits under the memory time and
+    the steady-state need."""
+
+    mode: Literal["whole", "chunked", "split"] = "chunked"
+    prompt_tokens: int = Field(4_096, ge=128, le=16_384)
+    batch: int = Field(32, ge=0, le=128)
+    chunk_tokens: int | None = Field(None, ge=1, le=16_384)
+    decode_gpus: int = Field(1, ge=0, le=16)
+    prefill_gpus: int = Field(0, ge=0, le=16)
+    mfu: float = Field(0.6, ge=0.2, le=0.9)
+
+
+class PrefillOutcome(CamelModel):
+    """What the roofline makes of one attempt, at full decode load. Every
+    figure is an estimate. ``slowest_gap_ms`` is the step that carries a
+    full prompt budget; ``mean_gap_ms`` averages it with the steps that
+    carry none, weighted by how often each happens in steady state."""
+
+    attempt: PrefillAttempt
+    gpus: int
+    memory_ms: float
+    need_tokens_per_step: float
+    free_tokens_per_step: float
+    budget_tokens_per_step: float
+    prompt_tokens_per_step: float
+    hidden_limit_tokens: float
+    compute_bound: bool
+    mean_gap_ms: float
+    slowest_gap_ms: float
+    requests_per_s: float
+    requests_per_s_per_gpu: float
+    prefill_ms: float
+    lone_first_token_ms: float
+    limited_by: str

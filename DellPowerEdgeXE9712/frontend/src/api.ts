@@ -1,8 +1,10 @@
+import type { HoldResponse } from "./holdLedger";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  FeedsResponse,
   PowerOnResponse,
   ScenarioId,
   ScenarioInfo,
@@ -39,6 +41,22 @@ export async function fetchPowerOn(
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+// One answer holds every shelf count and split the panel offers, so the
+// panel never asks again as the reader changes them.
+export async function fetchFeeds(): Promise<FeedsResponse> {
+  const r = await apiFetch(url("/feeds"));
+  if (!r.ok) throw new Error(`feeds ${r.status}`);
+  return r.json();
+}
+
+// DCI-374. One answer holds every job size and move-back time the panel
+// offers, so the panel never asks again as the reader changes them.
+export async function fetchHold(): Promise<HoldResponse> {
+  const r = await apiFetch(url("/hold"));
+  if (!r.ok) throw new Error(`hold ${r.status}`);
   return r.json();
 }
 

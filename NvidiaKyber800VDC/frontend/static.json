@@ -1,5 +1,6 @@
 {
   "params": {
-    "preset": ["training-step", "checkpoint", "step-and-checkpoint"]
+    "preset": ["training-step", "checkpoint", "step-and-checkpoint"],
+    "inductanceUh": ["0.5", "2", "10"]
   }
 }

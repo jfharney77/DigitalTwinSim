@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerSwitchS5232F anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="47.9" y="26" width="224.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="54.6" y="151.6" width="210.8" height="13.5" rx="2" fill="#70bbfb"/>
+<rect x="54.6" y="35" width="46" height="31.4" rx="2" fill="#87e8a2"/>
+<rect x="109.5" y="35" width="46" height="31.4" rx="2" fill="#87e8a2"/>
+<rect x="164.5" y="35" width="46" height="31.4" rx="2" fill="#87e8a2"/>
+<rect x="219.4" y="35" width="46" height="31.4" rx="2" fill="#87e8a2"/>
+<rect x="54.6" y="95.5" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="81.3" y="95.5" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="108" y="95.5" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="134.7" y="95.5" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="161.3" y="95.5" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="188" y="95.5" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="214.7" y="95.5" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="241.4" y="95.5" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="54.6" y="121.3" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="81.3" y="121.3" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="108" y="121.3" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="134.7" y="121.3" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="161.3" y="121.3" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="188" y="121.3" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="214.7" y="121.3" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+<rect x="241.4" y="121.3" width="24" height="19.1" rx="2" fill="#87e8a2"/>
+</g>
+</svg>

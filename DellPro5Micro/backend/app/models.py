@@ -172,6 +172,98 @@ class WorkdayResponse(CamelModel):
     intro: str = ""
 
 
+class SourceStep(CamelModel):
+    """One step of the day against one source rating. Pure arithmetic."""
+
+    step: int
+    phase: DayPhase
+    label: str
+    system_watts: float = Field(ge=0)
+    # Source rating minus draw; negative when the step asks more.
+    headroom_watts: float
+    over_watts: float = Field(ge=0)
+    # Source rating less every load except the ports; may be negative.
+    ports_allowed_watts: float
+
+
+class SourceColumn(CamelModel):
+    """The whole day against one USB-C source rating."""
+
+    source_watts: float = Field(gt=0)
+    # "dell-names-it" or "unpublished": whether Dell states this machine
+    # accepts a USB-C source of this rating.
+    acceptance: Literal["dell-names-it", "unpublished"]
+    acceptance_note: str
+    steps: list[SourceStep]
+
+
+class MonitorExample(CamelModel):
+    """A monitor twin in this repo whose USB-C port offers a given rating."""
+
+    name: str
+    source_watts: float
+    basis: str
+    directory: str
+    dev_port: int
+
+
+class SourcesResponse(CamelModel):
+    title: str
+    intro: str
+    caveat: str
+    sources: list[SourceColumn]
+    examples: list[MonitorExample]
+
+
+class SupplyStep(CamelModel):
+    """One step of the day on one supply, counted at the board (DCI-249)."""
+
+    step: int
+    phase: DayPhase
+    # At the supply's nominal voltage, then at the low end of its tolerance.
+    headroom_watts: float
+    over_watts: float = Field(ge=0)
+    headroom_low_watts: float
+    over_low_watts: float = Field(ge=0)
+    # None when the step asks more than the board can get: what would flow
+    # then is not known. The cable is also None for the barrel adapter.
+    source_watts: float | None = None
+    cable_loss_watts: float | None = None
+    wall_watts: float | None = None
+    adapter_loss_watts: float | None = None
+
+
+class Supply(CamelModel):
+    """A supply and its cable, and the whole day on them."""
+
+    id: str
+    name: str
+    source_rating_watts: float = Field(gt=0)
+    # None for the barrel adapter, whose rating is taken at the plug.
+    cable_amps: float | None = None
+    contract_amps: float | None = None
+    cable_ohms: float | None = None
+    board_max_watts: float = Field(gt=0)
+    board_max_low_watts: float = Field(gt=0)
+    steps: list[SupplyStep]
+
+
+class CableFigure(CamelModel):
+    label: str
+    value: str
+    basis: str
+
+
+class SuppliesResponse(CamelModel):
+    title: str
+    intro: str
+    caveat: str
+    nominal_volts: float
+    low_volts: float
+    figures: list[CableFigure]
+    supplies: list[Supply]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

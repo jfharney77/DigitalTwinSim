@@ -1,0 +1,151 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "pair",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-charts",
+        ".tw-hero-counter"
+      ],
+      "text": [
+        "Telemetry",
+        "Two half-width switches in one tandem tray, dark",
+        "Pair-link width"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "",
+      "name": "buffer-planner",
+      "svg": true,
+      "visible": [
+        ".buffer-planner",
+        ".buffer-verdict"
+      ],
+      "text": [
+        "Buffer planner: one burst into one port",
+        "not modelled"
+      ],
+      "play": {
+        "click": "button:text-is('11 servers and two uplinks')",
+        "watch": ".buffer-dropped",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=vlt",
+      "name": "phase-vlt",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cage-link"
+      ],
+      "text": [
+        "The pair link takes 1 QSFP28 port per switch: 1.5:1"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "A fan fails on switch B; the whole switch has to go"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".open-questions"
+      ],
+      "text": [
+        "Overview",
+        "PowerSwitch S5212F-ON · two in a tandem tray",
+        "Open question: the packet rate",
+        "Open question: switching capacity against the port sum",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Pair-link width",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One tray, two switches, and the arithmetic on the front",
+        "Two half-width switches in one rack unit"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/non-blocking-on-the-faceplate",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "One switch alone: 300 Gb/s down, 300 Gb/s up, 1:1",
+        "non-blocking"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/the-whole-switch-is-the-part",
+      "name": "tour-fan",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A fan fails, and the whole switch has to go"
+      ]
+    }
+  ]
+}

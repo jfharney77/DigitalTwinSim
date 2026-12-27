@@ -1,5 +1,23 @@
 [
  {
+  "url": "https://infohub.delltechnologies.com/en-us/l/dell-powerstore-clustering-and-high-availability/migration-11/",
+  "label": "Dell Info Hub — PowerStore: Clustering and High Availability (H18157.12, PowerStoreOS 5.0), migration",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "\"the storage resource and its data are transferred to the new appliance within the cluster by using asynchronous replication technology.\"",
+   "\"After the data transfer is complete, the host switches paths automatically to the destination appliance and the migration job is complete.\"",
+   "\"Administrators can pause, resume, or delete any active migration sessions through PowerStore Manager, REST API, or PSTCLI.\" Table 7: \"Synchronizing: Background data copy is in progress\".",
+   "Revision history: \"July 2026 H18157.12 PowerStoreOS 5.0 updates PowerStore Gen 3 (1500, 5500, and 9500) Clustering updates\"; \"A cluster must be running PowerStoreOS 5.0 or later to support PowerStore Gen 3 appliances.\"",
+   "Finding (DCI-314): the page text contains no throttle, rate, QoS or priority setting for a migration, and does not say whether the copy sends reduced or rehydrated data. pace.py therefore shows both cases, and its copy-share slider is the model's, not a PowerStore control.",
+   "How read: curl of the Info Hub URL returned HTTP 200 on 2026-12-19 (the whole paper on one page); text extracted from the HTML and searched. The delltechnologies.com PDF of the same paper and the dell.com support manual page for migrating storage resources returned HTTP 403 and were not read."
+  ],
+  "citedIn": [
+   "backend/app/pace.py"
+  ]
+ },
+ {
   "url": "https://www.datacenterdynamics.com/en/news/dell-announces-powerstore-elite-storage-platform-unveils-18th-generation-of-poweredge-servers/",
   "label": "DCD — Dell announces PowerStore Elite storage platform",
   "publisher": "datacenterdynamics.com",
@@ -14,11 +32,17 @@
   "url": "https://www.dell.com/en-us/blog/introducing-powerstore-elite-built-to-lead-in-an-unpredictable-world/",
   "label": "Dell blog — Introducing PowerStore Elite (100 GbE, 2x ports)",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "\"The same platform improvements also raise our industry-leading data reduction guarantee from 5:1 to 6:1\"; footnote 5 compares \"PowerStore 9500 assuming a 6:1 data reduction rate (DRR) versus PowerStore 9200T assuming a 5:1 DRR\".",
+   "\"up to: 3x the IOPS\", \"3x the throughput\", \"3x the density\"; \"up to 5.8 PB of effective capacity in a single 3U appliance\".",
+   "Finding (DCI-314): the guarantee for the generation before Elite is 5:1, not the 4:1 the catalog item assumed. pace.py uses 5:1 for the moved data; that this estate reduces at the guaranteed rate is the twin's assumption.",
+   "How read: curl of the Dell URL returned HTTP 200 on 2026-12-19; text extracted from the HTML."
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/pace.py"
   ]
  },
  {
@@ -36,9 +60,16 @@
   "url": "https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h18157-dell-powerstore-clustering-high-availability.pdf",
   "label": "Dell white paper H18157 — PowerStore clustering and high availability (cluster networks)",
   "publisher": "delltechnologies.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Sec. 2.7.1: \"when volumes or volume groups are created, they are only placed on a single appliance and do not span multiple appliances in the cluster.\"",
+   "Sec. 2.7.3: \"After the data transfer is complete, the host will switch paths automatically to the destination appliance and the migration job is complete.\"",
+   "Sec. 2.7.3, before a migration: \"Ensure that the host has connectivity to the source and destination appliances with iSCSI or FC protocol.\"",
+   "Table 1, Cutting_Over: \"A final portion of the copy is performed in this state, and the ownership of the storage resource is transferred to the new appliance.\"",
+   "Finding (TI-140): each volume migration ends in its own path switch. That one appliance does not forward I/O for a volume held by another is an inference from the sentences above; the paper does not say it in those words. Nothing read says whether Elite's announced rebalance differs from this migration.",
+   "How read: Dell URL returned HTTP 403 on 2026-12-12. Text read from a third-party copy of the paper (manuals.plus mirror of usermanual.wiki), a revision dated 9/21/2020; not compared with a later revision."
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

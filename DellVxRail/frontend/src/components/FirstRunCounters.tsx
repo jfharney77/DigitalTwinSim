@@ -3,6 +3,7 @@ import type {
   FirstRunState,
   MaintenancePhase,
   NodeAddPhase,
+  TwoNodePhase,
 } from "../types";
 
 const MAINTENANCE_LABEL: Record<MaintenancePhase, string> = {
@@ -15,6 +16,17 @@ const MAINTENANCE_LABEL: Record<MaintenancePhase, string> = {
   return: "host returns",
   rebalance: "rebalancing",
   restored: "restored",
+};
+
+const TWO_NODE_LABEL: Record<TwoNodePhase, string> = {
+  healthy: "all three reachable",
+  "witness-lost": "witness link lost",
+  "node-lost": "node A lost",
+  recount: "votes recounted",
+  "witness-back": "witness link back",
+  restart: "VMs restarting on B",
+  "node-back": "node A resynchronizing",
+  restored: "healthy again",
 };
 
 const num = (v: number | undefined) =>
@@ -61,6 +73,53 @@ export function FirstRunCounters({
   stepIndex: number;
   stepCount: number;
 }) {
+  // The two-node scenarios count votes; their presence switches the panel.
+  if (state && state.votesReachable !== undefined) {
+    const stopped = state.vmsRunning === 0;
+    return (
+      <div className="an-panel">
+        <h2>Telemetry</h2>
+        <div className={stopped ? "stat stat-failed" : "stat"}>
+          <span>phase</span>
+          <span>{TWO_NODE_LABEL[state.phase as TwoNodePhase]}</span>
+        </div>
+        <div className="stat">
+          <span>step</span>
+          <span>{`${stepIndex + 1} / ${stepCount}`}</span>
+        </div>
+        <div className={stopped ? "stat stat-hero stat-failed" : "stat stat-hero"}>
+          <span>votes reachable</span>
+          <span>{`${state.votesReachable} of ${state.votesTotal}`}</span>
+        </div>
+        <div className="stat">
+          <span>votes needed</span>
+          <span>{state.votesNeeded}</span>
+        </div>
+        <div className="stat stat-hero">
+          <span>current data copies</span>
+          <span>{state.dataCopiesHealthy}</span>
+        </div>
+        <div className={stopped ? "stat stat-failed" : "stat"}>
+          <span>VMs running</span>
+          <span>{state.vmsRunning}</span>
+        </div>
+        <div className="stat">
+          <span>site and switch power</span>
+          <span>{state.powerWatts} W</span>
+        </div>
+        <div className="stat">
+          <span>stage starts (illustrative)</span>
+          <span>{clockLabel(state.elapsedSeconds)}</span>
+        </div>
+        <div className="mini" style={{ marginTop: 8 }}>
+          An object is usable while the votes reachable are at least the votes
+          needed and one full copy is among them. VM count, watts and timings
+          are illustrative.
+        </div>
+      </div>
+    );
+  }
+
   // The maintenance scenarios carry the drain line; its presence switches the
   // panel to capacity.
   if (state && state.drainLinePct !== undefined) {

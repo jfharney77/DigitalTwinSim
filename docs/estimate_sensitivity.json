@@ -85,7 +85,9 @@
  "nearMiss": 0.01,
  "notSwept": {
   "DellAlienware": "has graded labs but no constants registry (constants live in the engine)",
+  "DellPowerSwitchE3200": "has graded labs but no constants registry (constants live in the engine)",
   "DellPro7Webcam": "has graded labs but no constants registry (constants live in the engine)",
+  "DellThinClient": "has graded labs but no constants registry (constants live in the engine)",
   "NvidiaGSync": "has graded labs but no constants registry (constants live in the engine)",
   "NvidiaKyber800VDC": "has graded labs but no constants registry (constants live in the engine)",
   "NvidiaMIG": "has graded labs but no constants registry (constants live in the engine)",
@@ -17186,6 +17188,33 @@
   },
   "PhysicsClient": {
    "baselineGuided": {
+    "adapter-in-the-box": {
+     "signature": {
+      "summary.fpsMinute15>0": true,
+      "summary.fpsMinute1>0": true,
+      "summary.minBatteryPct>0": true,
+      "summary.peakSystemW>0": true,
+      "summary.shutdown": false,
+      "summary.steadySystemW>0": true,
+      "summary.throttleSeconds>0": true,
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       true,
+       true
+      ],
+      "trace.onLap": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
     "benchmark-lie": {
      "headlines": {
       "fps at minute 1 beats fps at minute 15": true,
@@ -17205,6 +17234,33 @@
       ],
       "trace.gpuThrottling": [
        true,
+       true
+      ],
+      "trace.onLap": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "label-says-65w": {
+     "signature": {
+      "summary.fpsMinute15>0": false,
+      "summary.fpsMinute1>0": false,
+      "summary.minBatteryPct>0": true,
+      "summary.peakSystemW>0": true,
+      "summary.shutdown": false,
+      "summary.steadySystemW>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
        true
       ],
       "trace.onLap": [
@@ -17564,6 +17620,56 @@
      ],
      "passed": false
     },
+    "the-label-says-65w|a tower instead": {
+     "failing": [
+      "aio",
+      "panel-on",
+      "same-supply"
+     ],
+     "passed": false
+    },
+    "the-label-says-65w|buy the bigger supply": {
+     "failing": [
+      "same-supply"
+     ],
+     "passed": false
+    },
+    "the-label-says-65w|ease off the CPU": {
+     "failing": [
+      "full-load"
+     ],
+     "passed": false
+    },
+    "the-label-says-65w|reference": {
+     "failing": [],
+     "passed": true
+    },
+    "the-label-says-65w|starve the sustained limit": {
+     "failing": [
+      "work"
+     ],
+     "passed": false
+    },
+    "the-label-says-65w|stop before the plateau": {
+     "failing": [
+      "long-enough",
+      "supply-headroom"
+     ],
+     "passed": false
+    },
+    "the-label-says-65w|switch the panel off": {
+     "failing": [
+      "panel-on"
+     ],
+     "passed": false
+    },
+    "the-label-says-65w|zero load": {
+     "failing": [
+      "full-load",
+      "work"
+     ],
+     "passed": false
+    },
     "warm-lap-no-clamp|back on the desk": {
      "failing": [
       "on-lap"
@@ -17643,6 +17749,87 @@
     }
    },
    "constants": {
+    "aio_panel_preheat_r": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.1
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.16
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.25
+      },
+      "2.0": {
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
+        }
+       ],
+       "value": 0.4
+      }
+     },
+     "unit": "K/W",
+     "value": 0.2
+    },
+    "base_aio_w": {
+     "class": "moderate",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 4.5
+      },
+      "0.8": {
+       "moved": true,
+       "value": 7.2
+      },
+      "1.25": {
+       "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "supply-headroom",
+         "margin": [
+          0.02,
+          0.00125
+         ],
+         "pair": "the-label-says-65w|reference"
+        }
+       ],
+       "value": 11.25
+      },
+      "2.0": {
+       "labFlips": [
+        {
+         "criteria": {
+          "supply-headroom": [
+           0.02,
+           -0.05125
+          ]
+         },
+         "pair": "the-label-says-65w|reference",
+         "to": "fail"
+        }
+       ],
+       "moved": true,
+       "value": 18.0
+      }
+     },
+     "unit": "W",
+     "value": 9.0
+    },
     "base_desktop_w": {
      "class": "inert",
      "estimated": true,
@@ -18398,6 +18585,16 @@
         },
         {
          "criteria": {
+          "work": [
+           0.05517,
+           -0.02069
+          ]
+         },
+         "pair": "the-label-says-65w|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
           "no-throttle": [
            0.0,
            -650.0
@@ -18471,6 +18668,49 @@
      "unit": "K/W",
      "value": 0.35
     },
+    "cpu_r_th_aio": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.275
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.44
+      },
+      "1.25": {
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
+        }
+       ],
+       "value": 0.6875
+      },
+      "2.0": {
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
+        }
+       ],
+       "value": 1.1
+      }
+     },
+     "unit": "K/W",
+     "value": 0.55
+    },
     "cpu_r_th_desktop": {
      "class": "inert",
      "estimated": true,
@@ -18497,24 +18737,42 @@
      "value": 0.22
     },
     "cpu_target_c": {
-     "class": "unread",
+     "class": "inert",
      "estimated": true,
      "mode": "offset-K",
      "steps": {
       "0.5": {
-       "moved": false,
+       "moved": true,
        "value": 80.0
       },
       "0.8": {
-       "moved": false,
+       "moved": true,
        "value": 83.0
       },
       "1.25": {
-       "moved": false,
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
+        }
+       ],
        "value": 87.0
       },
       "2.0": {
-       "moved": false,
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
+        }
+       ],
        "value": 90.0
       }
      },
@@ -18528,10 +18786,28 @@
      "steps": {
       "0.5": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
+        }
+       ],
        "value": 7.5
       },
       "0.8": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
+        }
+       ],
        "value": 12.0
       },
       "1.25": {
@@ -18547,16 +18823,34 @@
      "value": 15.0
     },
     "cpu_throttle_c": {
-     "class": "unread",
+     "class": "inert",
      "estimated": true,
      "mode": "offset-K",
      "steps": {
       "0.5": {
-       "moved": false,
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
+        }
+       ],
        "value": 95.0
       },
       "0.8": {
-       "moved": false,
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
+        }
+       ],
        "value": 98.0
       },
       "1.25": {
@@ -18788,6 +19082,41 @@
      "unit": "fraction",
      "value": 0.92
     },
+    "fan_count_aio": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.5
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.8
+      },
+      "1.25": {
+       "moved": false,
+       "value": 1.25
+      },
+      "2.0": {
+       "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "supply-headroom",
+         "margin": [
+          0.02,
+          0.00375
+         ],
+         "pair": "the-label-says-65w|reference"
+        }
+       ],
+       "value": 2.0
+      }
+     },
+     "unit": "fans",
+     "value": 1.0
+    },
     "fan_count_desktop": {
      "class": "inert",
      "estimated": true,
@@ -18928,6 +19257,13 @@
           "trace.gpuThrottling"
          ],
          "scenario": "meeting-room"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
         }
        ],
        "value": 11.11
@@ -18941,6 +19277,15 @@
          "pin": 5,
          "rel": 0.0002623,
          "to": 0.3813
+        }
+       ],
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
         }
        ],
        "value": 16.67
@@ -19107,12 +19452,28 @@
           "trace.gpuThrottling"
          ],
          "scenario": "meeting-room"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
         }
        ],
        "value": 0.6
       },
       "0.8": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "label-says-65w"
+        }
+       ],
        "value": 0.96
       },
       "1.25": {
@@ -19349,6 +19710,41 @@
       }
      },
      "unit": "×",
+     "value": 2.0
+    },
+    "fan_pmax_aio_w": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 1.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 1.6
+      },
+      "1.25": {
+       "moved": true,
+       "value": 2.5
+      },
+      "2.0": {
+       "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "supply-headroom",
+         "margin": [
+          0.02,
+          0.00375
+         ],
+         "pair": "the-label-says-65w|reference"
+        }
+       ],
+       "value": 4.0
+      }
+     },
+     "unit": "W",
      "value": 2.0
     },
     "fan_pmax_desktop_w": {
@@ -19988,6 +20384,14 @@
          "pin": 2,
          "rel": 0.004725,
          "to": 0.2977
+        }
+       ],
+       "storyChanges": [
+        {
+         "events": [
+          "trace.gpuThrottling"
+         ],
+         "scenario": "adapter-in-the-box"
         }
        ],
        "value": 0.18
@@ -20919,6 +21323,16 @@
         },
         {
          "criteria": {
+          "supply-headroom": [
+           0.02,
+           -0.00375
+          ]
+         },
+         "pair": "the-label-says-65w|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
           "no-throttle": [
            0.0,
            -712.0
@@ -21356,6 +21770,16 @@
         }
        ],
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "supply-headroom",
+         "margin": [
+          0.02,
+          0.0075
+         ],
+         "pair": "the-label-says-65w|reference"
+        }
+       ],
        "pinMoves": [
         {
          "from": 0.2963,
@@ -21702,6 +22126,31 @@
      },
      "unit": "K/W",
      "value": 0.1
+    },
+    "skin_r_th_aio": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.04
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.064
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.1
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.16
+      }
+     },
+     "unit": "K/W",
+     "value": 0.08
     },
     "skin_r_th_desktop": {
      "class": "inert",
@@ -22154,12 +22603,13 @@
      "value": 30.0
     }
    },
-   "constantsTotal": 62,
-   "estimatedTotal": 61,
+   "constantsTotal": 68,
+   "estimatedTotal": 67,
    "importTimeReads": [],
    "labTitles": {
     "charge-while-you-play": "Charge while you play",
     "hour-of-tokens": "An hour of tokens on a worn pack",
+    "the-label-says-65w": "The label says 65 W",
     "warm-lap-no-clamp": "Warm lap, no clamp"
    },
    "neverReadByName": [],

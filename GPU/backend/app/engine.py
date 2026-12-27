@@ -17,10 +17,12 @@ import functools
 import math
 
 from .mapping import tile_aware_core
+from .profiles import HOST_LINKS
 from .models import (
     DTYPE_BITS,
     CoreState,
     GpuProfile,
+    HostTransfer,
     Power,
     RooflinePoint,
     SimState,
@@ -394,7 +396,15 @@ def analyze(profile: GpuProfile, workload: Workload) -> Summary:
             profile, workload, m_dim, k_dim, n, t, eff_macs, load_side, first_load
         )
 
+    host = None
+    if workload.operands == "host":  # TI-001
+        host = host_transfer(
+            profile, workload,
+            serial_cycles=serial_cycles, pipelined_cycles=pipelined_cycles,
+        )
+
     return Summary(
+        host=host,
         l2=l2_info,
         waves=wave,
         smem=smem_info,
@@ -707,7 +717,90 @@ def simulate(profile: GpuProfile, workload: Workload) -> list[SimState]:
     if workload.gpus == 2 and profile.link is not None:
         return _simulate_scaleup(profile, workload)
     m_dim, k_dim, n = resolve_dims(workload)
-    return _build(profile, workload, m_dim, k_dim, n)
+    trace = _build(profile, workload, m_dim, k_dim, n)
+    if workload.operands == "host":  # TI-001; linkless dies keep the plain trace
+        trace = _with_host_copies(profile, workload, trace)
+    return trace
+
+
+def host_transfer(
+    profile: GpuProfile, workload: Workload, *,
+    serial_cycles: int = 0, pipelined_cycles: int = 0,
+) -> HostTransfer | None:
+    """TI-001: the host link's closed forms. A and B go up, C comes down, at
+    bytes_per_cycle x ratio_to_memory. None when the die has no host link.
+
+    Per multiply over reuse_count multiplies sharing B: bytes = A + C + B/r.
+    For square N the link moves (2 + 1/r) N^2 elements while the die does N^3
+    MACs, so the two take equally long at N = (2 + 1/r) x bytes per element x
+    effective MACs per cycle / link bytes per cycle."""
+    link = HOST_LINKS.get(profile.name)
+    if link is None:
+        return None
+    m_dim, k_dim, n = resolve_dims(workload)
+    bits = DTYPE_BITS[workload.dtype]
+    a_bytes, b_bytes, c_bytes = (
+        math.ceil(cells * bits / 8)
+        for cells in (m_dim * k_dim, k_dim * n, m_dim * n)
+    )
+    rate = profile.bandwidth.bytes_per_cycle * link.ratio_to_memory
+    up = a_bytes + b_bytes
+    upload, download = math.ceil(up / rate), math.ceil(c_bytes / rate)
+    reuse = workload.reuse_count
+    per_multiply = a_bytes + c_bytes + b_bytes / reuse
+    mac_total = m_dim * k_dim * n
+    eff_macs = effective_macs_per_cycle(profile, workload)
+    intensity = mac_total / per_multiply
+    ridge = eff_macs / rate
+    elements = (2 + 1 / reuse) * bits / 8
+    real = None
+    if link.fp32_tmacs and workload.dtype == "fp32" and workload.execution == "cuda":
+        real = elements * link.fp32_tmacs * 1e12 / (link.link_gb_s * 1e9)
+    return HostTransfer(
+        label=link.label,
+        source=link.source,
+        bytes_per_cycle=rate,
+        up_bytes=up,
+        down_bytes=c_bytes,
+        upload_cycles=upload,
+        download_cycles=download,
+        link_cycles=upload + download,
+        serial_total_cycles=serial_cycles + upload + download,
+        pipelined_total_cycles=pipelined_cycles + upload + download,
+        reuse_count=reuse,
+        bytes_per_multiply=per_multiply,
+        link_cycles_per_multiply=per_multiply / rate,
+        intensity=intensity,
+        ridge_point=ridge,
+        regime="link" if intensity < ridge else "device",
+        crossover_n=elements * eff_macs / rate,
+        crossover_n_real=real,
+    )
+
+
+def _with_host_copies(
+    profile: GpuProfile, workload: Workload, trace: list[SimState]
+) -> list[SimState]:
+    """TI-001: the same trace with an upload state after idle and a download
+    state before done. No lane works and HBM is not billed; the link moves the
+    bytes, so the watts are the idle floor plus byte_w at the link's rate."""
+    host = host_transfer(profile, workload)
+    if host is None:
+        return trace
+    watts = profile.power.idle_w + profile.power.byte_w * host.bytes_per_cycle
+    bookend = {
+        "stalled": True, "mem_active": False, "tile_row": None,
+        "tile_col": None, "k_tile": None, "power_watts": watts,
+    }
+    upload = trace[0].model_copy(
+        update={**bookend, "phase": "upload", "cycle_cost": max(1, host.upload_cycles)}
+    )
+    download = trace[-1].model_copy(
+        update={**bookend, "phase": "download",
+                "cycle_cost": max(1, host.download_cycles)}
+    )
+    out = [trace[0], upload, *trace[1:-1], download, trace[-1]]
+    return [s.model_copy(update={"cycle": i}) for i, s in enumerate(out)]
 
 
 def _build(

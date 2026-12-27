@@ -58,7 +58,7 @@ export function Instruments({
       )}
       {s && !telecom && (
         <div className="gauge-row">
-          <Gauge label="kg CO2e / useful-year" unit="" value={s.carbonPerUsefulYear} min={0} max={200}
+          <Gauge label="kg / useful-year, drawn" unit="" value={s.carbonPerUsefulYear} min={0} max={200}
             bands={[{ to: 60, color: "#7fbf5a" }, { to: 100, color: "#e8c33d" }, { to: 200, color: "#c8281e" }]}
             ticks={[]} format={(v) => `${v.toFixed(0)}`} />
           <Gauge label="devices consumed" unit="" value={s.devicesConsumed} min={0} max={5}
@@ -96,7 +96,7 @@ export function Instruments({
             <div className="mini rule-ok">↻ SECOND LIFE — carbon amortizing</div>
           )}
           <div className="stat">
-            <span>carbon per useful-year</span>
+            <span>per useful-year, this outcome</span>
             <span className="fan-overhead">{s ? `${s.carbonPerUsefulYear.toFixed(0)} kg/y` : "—"}</span>
           </div>
           <Info id="carbon-ledger" />

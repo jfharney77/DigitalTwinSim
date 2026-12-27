@@ -1,0 +1,88 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "airflow",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".tw-traceviz", ".rules-panel", ".tw-controls-bar"],
+      "text": ["The build: 24 disks in front of two 125 W processors", "What sets the fans", "a rear disk · 87"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=fans-settle",
+      "name": "phase-fans-settle",
+      "svg": true,
+      "visible": [".phase", ".air-path"],
+      "text": ["A disk sets the fans"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [".phase", ".air-path"],
+      "text": ["Heat in equals heat out"]
+    },
+    {
+      "hash": "#build=185/cfg2/1/none/64/none/2/45",
+      "name": "build-refused",
+      "svg": true,
+      "visible": [".verdict-not-supported", ".rules-panel"],
+      "text": ["Refused by Dell's tables", "CPU TDP equal or greater than 185 W are not supported"]
+    },
+    {
+      "hash": "#build=150/cfg3/1/a2/64/none/2/30",
+      "name": "build-gpu",
+      "svg": true,
+      "visible": [".rules-panel"],
+      "text": ["set by the NVIDIA A2 GPU"]
+    },
+    {
+      "hash": "#fail=1",
+      "name": "fan-failed",
+      "svg": true,
+      "visible": [".fan-failure-marks", ".fan-dead", ".part-over", ".fan-panel"],
+      "text": ["No margin left", "one fan out: over a limit at full speed", "Rear module fitted: with one fan out", "up to a 33 °C room"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#build=125/cfg1-4x35/0/none/64/none/2/35&fail=1",
+      "name": "fan-failed-no-rear",
+      "svg": true,
+      "visible": [".fan-panel"],
+      "text": ["Absorbed: five fans settle"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Dell Technologies · 2U two-socket storage server", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Configurations and rear storage", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get", "Play this build"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["A box built around its disks"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/a-disk-sets-the-fans",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["A disk sets the fans"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

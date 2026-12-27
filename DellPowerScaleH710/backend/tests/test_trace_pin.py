@@ -12,7 +12,7 @@ import json
 
 from app.engine import simulate
 
-ENGINE_PIN = "f995a4d2907a0f84ed34a2bf11442a5ce570871e69e3a8d944638fce056a4b0d"
+ENGINE_PIN = "a4fb69e10712cd7c99312d076bf7bae6c40f3361149034f677c905eabb257d6c"
 
 
 def test_default_trace_is_pinned():

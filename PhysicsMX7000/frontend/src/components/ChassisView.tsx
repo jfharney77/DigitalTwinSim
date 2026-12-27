@@ -79,6 +79,7 @@ export function ChassisView({
   deadFans,
   emptyBays,
   storageBays,
+  openBays,
   selected,
   onSelect,
   onToggleFan,
@@ -98,6 +99,8 @@ export function ChassisView({
   deadFans: Set<number>;
   emptyBays: Set<number>;
   storageBays: Set<number>;
+  /** Empty bays with no blank: drawn as holes. */
+  openBays: Set<number>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   onToggleFan?: (index: number) => void;
@@ -132,7 +135,10 @@ export function ChassisView({
     const i = Number(r.id.split("-")[1]);
     if (r.kind === "bay") {
       const slot = i - 1;
-      if (emptyBays.has(slot)) return "empty bay, no fan bill";
+      if (openBays.has(slot)) {
+        return `open bay with no blank, ${(state.bypassPct ?? 0).toFixed(1)} % of the fans' air leaves through open bays (an estimate), no fan bill`;
+      }
+      if (emptyBays.has(slot)) return "empty bay with a blank fitted, no fan bill";
       const need = state.sledFanNeedPct[slot] ?? 0;
       const w = bill[slot] ?? 0;
       return `needs ${need.toFixed(0)} % fan speed, pays ${w.toFixed(w < 10 ? 2 : 0)} W of ${state.fanPowerW.toFixed(0)} W fan power (${billName}: the simulator's own allocation, not a measurement and not a Dell billing method)`;
@@ -270,6 +276,7 @@ export function ChassisView({
         const isBay = r.kind === "bay";
         const bayIdx = isBay ? Number(r.id.split("-")[1]) - 1 : -1;
         const empty = isBay && emptyBays.has(bayIdx);
+        const open = empty && openBays.has(bayIdx);
         const isPsu = r.kind === "power";
         const psuIdx = isPsu ? Number(r.id.split("-")[1]) : -1;
         const psuEmpty = isPsu && !populatedPsus.has(psuIdx);
@@ -279,7 +286,10 @@ export function ChassisView({
         const need = isBay && !empty && state ? state.sledFanNeedPct[bayIdx] ?? 0 : 0;
         const note = live(r);
         const h = rh(r);
-        const fill = dead || empty || psuEmpty ? "#20242a" : tempColor(temp);
+        // An open bay is a hole (black); a blank is a plain grey filler.
+        const fill = open ? "#000000"
+          : empty ? "#3a424f"
+          : dead || psuEmpty ? "#20242a" : tempColor(temp);
         const ink = inkFor(fill);
         const hot = state?.hottestSlot === bayIdx + 1 && isBay && !empty;
         return (
@@ -301,11 +311,14 @@ export function ChassisView({
                 isSel ? "var(--accent)"
                 : dead ? "#c8281e"
                 : hot ? "#e8c33d"
+                : open ? "#e07b28"
                 : empty || psuEmpty ? "#5a6b82"
                 : "#0d1420"
               }
-              strokeWidth={isSel || hot ? 0.6 : 0.3}
-              strokeDasharray={empty || psuEmpty ? "1.5 1" : undefined}
+              strokeWidth={isSel || hot || open ? 0.6 : 0.3}
+              strokeDasharray={psuEmpty ? "1.5 1" : undefined}
+              className={open ? "open-bay" : empty ? "blank-bay" : undefined}
+              data-bypass={open && state ? (state.bypassPct ?? 0).toFixed(1) : undefined}
               opacity={dead || (isPsu && psuDark) ? 0.85 : 1}
             />
             {/* Bay labels rotated vertical (tall thin slots). */}
@@ -314,17 +327,46 @@ export function ChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + h / 2}
                 textAnchor="middle"
-                fill={empty ? "#8494aa" : ink}
+                fill={empty ? "#dbe3ee" : ink}
                 fontSize={2.2}
                 fontWeight={600}
                 transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + h / 2})`}
               >
                 {empty
-                  ? `Bay ${bayIdx + 1} · empty`
+                  ? `Bay ${bayIdx + 1} · ${open ? "open" : "blank"}`
                   : storageBays.has(bayIdx)
                     ? `Sled ${bayIdx + 1} · storage`
                     : r.label}
               </text>
+            )}
+            {open && state && powered && (
+              <>
+                {/* Air running straight through the hole, cooling nothing. */}
+                <g
+                  className={flowClass}
+                  stroke={tempColor(state.inletC)}
+                  strokeWidth={0.45}
+                  strokeDasharray="2.5 2"
+                  aria-hidden="true"
+                >
+                  {[1.6, r.w - 1.6].map((dx) => (
+                    <line key={dx} x1={rx(r) + dx} y1={ry(r) + 1} x2={rx(r) + dx} y2={ry(r) + h} />
+                  ))}
+                </g>
+                {/* Every open bay's share together, as the trace reports it. */}
+                <text
+                  className="bypass-label"
+                  x={rx(r) + r.w / 2}
+                  textAnchor="middle"
+                  fill="#ffffff"
+                  fontWeight={700}
+                >
+                  <tspan x={rx(r) + r.w / 2} y={ry(r) + 2.6} fontSize={1.5}>bypass</tspan>
+                  <tspan x={rx(r) + r.w / 2} y={ry(r) + 4.8} fontSize={1.9}>
+                    {`${(state.bypassPct ?? 0).toFixed(0)} %`}
+                  </tspan>
+                </text>
+              </>
             )}
             {isBay && !empty && state && (
               <text

@@ -6,8 +6,20 @@ not reported customer builds."""
 
 from __future__ import annotations
 
+from . import fronthaul as fh
+from .engine import SITE, SLED, cores_needed, ports_needed, servers_needed
 from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
+
+# DCI-239: sectors of 16-stream radios, at two compression widths.
+_WIDE9 = {**SITE, "radios_per_sector": 3, "streams_per_radio": 16}
+_WIDE7 = {**_WIDE9, "bfp_bits": 7}
+_SIX9 = {**SITE, "streams_per_radio": 16}
+_SIX7 = {**_SIX9, "bfp_bits": 7}
+_G9 = f"{fh.radio_gbps(16, bfp_bits=9):.1f}"
+_G7 = f"{fh.radio_gbps(16, bfp_bits=7):.1f}"
+_SECTOR9 = 3 * fh.ports_for(fh.radio_gbps(16, bfp_bits=9))
+_SECTOR7 = 3 * fh.ports_for(fh.radio_gbps(16, bfp_bits=7))
 
 USE_CASES: list[UseCase] = [
     UseCase(
@@ -406,6 +418,112 @@ USE_CASES: list[UseCase] = [
             Stat(label="Sites", value="400 (representative)"),
             Stat(label="Servers per site", value="1"),
             Stat(label="Visits after installation", value="None planned; bring-up is remote"),
+        ],
+    ),
+    UseCase(
+        id="massive-mimo-sector",
+        title="A massive-MIMO sector",
+        summary=(
+            "Three 16-stream radios in a sector: one port no longer carries "
+            "one radio, unless the samples are compressed harder."
+        ),
+        narrative=[
+            L(
+                standard=(
+                    f"A massive-MIMO radio sends many signals at once over the "
+                    f"same airwaves. With 16 streams on a 100 MHz carrier, one "
+                    f"radio needs an estimated {_G9} Gb/s at 9-bit compression, "
+                    f"more than a 25 GbE port carries, so it takes two ports. "
+                    f"Three such radios take {_SECTOR9} ports. At 7 bits each "
+                    f"needs {_G7} Gb/s, just inside the 90% ceiling this twin "
+                    f"sets, and the sector takes {_SECTOR7}. The narrower width "
+                    f"costs signal quality, which the twin does not calculate."
+                ),
+                novice=(
+                    f"Some radios have large antennas that send many separate "
+                    f"signals over the same airwaves at once. This is called "
+                    f"massive MIMO, and each signal is a stream. A radio with 16 "
+                    f"streams needs an estimated {_G9} billion bits a second, and "
+                    f"one port on the sled carries 25, so the radio needs two "
+                    f"ports. Three of these radios need {_SECTOR9}. The samples "
+                    f"can be rounded from 9 bits to 7, which brings each radio "
+                    f"down to {_G7} and the sector to {_SECTOR7} ports. The "
+                    f"rounding makes the signal less exact. This twin does not "
+                    f"work out by how much."
+                ),
+                expert=(
+                    f"16 streams, 100 MHz, 30 kHz spacing: an estimated {_G9} Gb/s "
+                    f"at 9-bit BFP (two ports), {_G7} at 7-bit (one, just under "
+                    f"the 90% ceiling). {_SECTOR9} or {_SECTOR7} ports for three "
+                    f"radios. The EVM cost is not modelled."
+                ),
+            ),
+            L(
+                standard=(
+                    f"Three such sectors need {ports_needed(_WIDE9)} of the "
+                    f"sled's {SLED['ports']} ports at 9 bits and "
+                    f"{ports_needed(_WIDE7)} at 7, transport included. One sled "
+                    f"holds either. With six of these radios in each sector, "
+                    f"the width decides: {ports_needed(_SIX9)} ports and "
+                    f"{servers_needed(_SIX9, SLED)} sleds at 9 bits, "
+                    f"{ports_needed(_SIX7)} ports and "
+                    f"{servers_needed(_SIX7, SLED)} sled at 7. The core count is "
+                    f"held at {cores_needed(SITE)} in all four, which is "
+                    f"generous: more streams need more processing, and the twin "
+                    f"has no figure for it."
+                ),
+                novice=(
+                    f"A site with three of these sectors needs "
+                    f"{ports_needed(_WIDE9)} ports at 9 bits or "
+                    f"{ports_needed(_WIDE7)} at 7, counting the two links to the "
+                    f"rest of the network. The sled has {SLED['ports']}, so one is "
+                    f"enough either way. If each sector had six of these radios, "
+                    f"9 bits would need {ports_needed(_SIX9)} ports and "
+                    f"{servers_needed(_SIX9, SLED)} sleds, and 7 bits would need "
+                    f"{ports_needed(_SIX7)} ports and "
+                    f"{servers_needed(_SIX7, SLED)} sled. These counts assume the "
+                    f"processor has no extra work to do. In practice more streams "
+                    f"mean more work, and the twin has no figure for that."
+                ),
+                expert=(
+                    f"Three sectors: {ports_needed(_WIDE9)} ports at 9 bits, "
+                    f"{ports_needed(_WIDE7)} at 7, one sled both ways. Six radios "
+                    f"a sector: {ports_needed(_SIX9)} ports, "
+                    f"{servers_needed(_SIX9, SLED)} sleds, against "
+                    f"{ports_needed(_SIX7)} and {servers_needed(_SIX7, SLED)}. "
+                    f"Cores held at {cores_needed(SITE)}, so the layer-1 load of "
+                    f"the extra streams is not counted."
+                ),
+            ),
+        ],
+        config=[
+            UseCaseItem(
+                category_id="build", option_id="network-optimized", qty=1,
+                rationale="The build with 24 SFP28 ports.",
+            ),
+            UseCaseItem(
+                category_id="processor", option_id="xcc-72", qty=1,
+                rationale="More streams mean more layer-1 work.",
+            ),
+            UseCaseItem(
+                category_id="fronthaul", option_id="ocp-e830", qty=2,
+                rationale="Sixteen ports beside the embedded eight.",
+            ),
+        ],
+        outcomes=[
+            Stat(label="One radio at 9 bits", value=f"{_G9} Gb/s, 2 ports (estimate)"),
+            Stat(label="One radio at 7 bits", value=f"{_G7} Gb/s, 1 port (estimate)"),
+            Stat(
+                label="Sleds, three sectors of three radios",
+                value=f"{servers_needed(_WIDE9, SLED)} at either width",
+            ),
+            Stat(
+                label="Sleds, three sectors of six radios",
+                value=(
+                    f"{servers_needed(_SIX9, SLED)} at 9 bits, "
+                    f"{servers_needed(_SIX7, SLED)} at 7"
+                ),
+            ),
         ],
     ),
 ]

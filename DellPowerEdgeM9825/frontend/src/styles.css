@@ -600,3 +600,76 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Margin panel (DCI-204); the packing panel (TI-078) shares its bars. */
+.margin-panel h3,
+.packing-panel h3 {
+  margin: 18px 0 6px;
+  font-size: 15px;
+}
+.margin-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.margin-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  flex: 1 1 180px;
+}
+.margin-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.margin-track {
+  position: relative;
+  height: 10px;
+  background: var(--dell-border);
+  border-radius: 2px;
+}
+.margin-fill {
+  height: 100%;
+  background: var(--dell-muted);
+  border-radius: 2px;
+}
+.margin-bar.binding .margin-fill {
+  background: var(--dell-blue);
+}
+.margin-bar.uncounted .margin-fill {
+  opacity: 0.5;
+}
+.margin-need {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 16px;
+  background: var(--dell-text);
+}
+.margin-table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 12px 0;
+}
+.margin-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 4px;
+}
+.margin-table th,
+.margin-table td {
+  text-align: right;
+  padding: 3px 14px 3px 0;
+}
+
+/* Numbers stay whole on a narrow screen; the table scrolls instead. */
+.packing-panel td {
+  white-space: nowrap;
+}

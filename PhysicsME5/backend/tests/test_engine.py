@@ -5,9 +5,11 @@ ledger and the exact capacity arithmetic."""
 
 from __future__ import annotations
 
+import pytest
+
 from app.anatomy import ANATOMY
 from app.constants import value as C
-from app.engine import capacity_ledger, simulate
+from app.engine import capacity_ledger, simulate, write_cache_step
 from app.models import ArrayConfig, Scenario, SimEvent, Workload
 from app.presets import ALL_FLASH, ENTRY, OLTP, R6_CAPACITY, R10_PERF
 from twinkit.testing import (
@@ -582,3 +584,85 @@ def test_a_queued_rebuild_starts_when_the_running_target_fails():
     st = run(s)[0][-1]
     assert st.rebuilding and st.rebuild_target == "drive-23"
     assert st.drives_failed == 2
+
+
+# --- TI-141: the write cache ----------------------------------------------------
+
+def _at(trace, t):
+    return next(st for st in trace if st.t == t)
+
+
+def test_write_back_answers_writes_before_reads_on_spindles():
+    trace, _, _ = run(_guided("controller-failover"))
+    s = _at(trace, 60)
+    assert s.write_cache_mode == "write-back" and not s.saturated
+    assert s.write_latency_ms == C("cache_ack_ms") < s.read_latency_ms
+    assert s.cache_dirty_pct == 0
+
+
+def test_losing_a_controller_costs_writes_far_more_than_reads():
+    trace, _, _ = run(_guided("controller-failover"))
+    before, after = _at(trace, 119), _at(trace, 121)
+    assert after.write_cache_mode == "write-through"
+    assert after.write_latency_ms - before.write_latency_ms > C("failover_latency_ms")
+    assert after.read_latency_ms - before.read_latency_ms == pytest.approx(
+        C("failover_latency_ms"), abs=0.011)
+    # The figures the scenario text and Learn quote.
+    assert (before.write_latency_ms, after.write_latency_ms) == (0.3, 30.19)
+    assert (before.read_latency_ms, after.read_latency_ms) == (29.69, 30.19)
+    assert after.backend_disk_kiops == before.backend_disk_kiops
+
+
+@pytest.mark.parametrize("level, rounds", [("10", 1), ("6", 2)])
+def test_sustained_overload_fills_the_cache_and_converges_to_write_through(level, rounds):
+    def pure_write(controllers):
+        return Scenario(
+            config=R10_PERF.model_copy(update={"raid_level": level, "controllers": controllers}),
+            workload=Workload(offered_kiops=6.0, read_pct=0, block_kb=8),
+            duration_min=30,
+        )
+
+    back, _, _ = run(pure_write(2))
+    through, _, _ = run(pure_write(1))
+    assert back[0].write_latency_ms == C("cache_ack_ms")
+    assert 0 < back[0].cache_dirty_pct < back[1].cache_dirty_pct <= 100
+    assert back[-1].cache_dirty_pct == 100
+    assert back[-1].write_latency_ms == through[-1].write_latency_ms
+    assert through[0].write_cache_mode == "write-through"
+    disk = back[-1].read_latency_ms - C("ctrl_overhead_ms")
+    assert back[-1].write_latency_ms == pytest.approx(
+        rounds * disk + C("ctrl_overhead_ms"), abs=0.02)
+    # Caching moves when the host is told, never how much the drives do.
+    assert [s.backend_disk_kiops for s in back] == [s.backend_disk_kiops for s in through]
+
+
+def test_the_cache_drains_when_the_load_falls():
+    s = Scenario(
+        config=R10_PERF, workload=Workload(offered_kiops=6.0, read_pct=0, block_kb=8),
+        duration_min=60, events=[SimEvent(at_min=20, action="set-offered", value=0.5)],
+    )
+    trace, _, _ = run(s)
+    assert _at(trace, 19).cache_dirty_pct == 100
+    assert trace[-1].cache_dirty_pct == 0
+    assert trace[-1].write_latency_ms == C("cache_ack_ms")
+
+
+def test_restoring_the_controller_returns_to_write_back():
+    s = Scenario(
+        config=R10_PERF, workload=OLTP, duration_min=60,
+        events=[
+            SimEvent(at_min=20, action="fail-controller"),
+            SimEvent(at_min=40, action="restore-controller"),
+        ],
+    )
+    trace, _, _ = run(s)
+    assert [_at(trace, t).write_cache_mode for t in (19, 20, 39, 40)] == [
+        "write-back", "write-through", "write-through", "write-back"]
+    assert _at(trace, 40).write_latency_ms == C("cache_ack_ms")
+
+
+def test_the_write_cache_step_counts_the_share_of_the_tick_it_was_full():
+    assert write_cache_step(0, 100, 1, 50) == (50, 0.0)
+    assert write_cache_step(50, 100, 1, 200) == (100, 0.75)
+    assert write_cache_step(100, 100, 0, 60) == (100, 1.0)
+    assert write_cache_step(100, 100, -10, 60) == (0.0, 0.0)

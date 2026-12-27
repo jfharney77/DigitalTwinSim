@@ -62,10 +62,25 @@ Modelled, correctly:
   `/Cell/Robot/Gripper`), and the target's own layer stack is resolved
   recursively by the same rule.
 - **Layer muting**: a muted layer is skipped when the layer stack is built.
+- **Variant sets (the V)**: the selection is taken from the strongest site
+  that states one and used in every layer stack below; the selected variant
+  sits beneath the authoring stack's local opinions and above references.
+- **Payloads (the P)**: references, weaker than references, that the stage may
+  leave unloaded.
+- **Inherits (the I)**: a prim takes the opinions authored on its class,
+  beneath its own local ones and above everything a reference brings. The arc
+  is implied in every layer stack that references the one that authored it,
+  with the class path mapped through the reference.
+- **Specializes (the S)**: the same reach, and weaker than every opinion that
+  arrives any other way, at every level of referencing.
 
-Omitted, and said so in the engine, the catalog and the overview: inherits,
-variant sets, relocates, payloads, specializes; list-editing of reference
-lists (prepend/append/delete); time samples and value clips; layer offsets;
+The happy path uses only L and R; V and P are shown by the
+`variants-and-payloads` scenario and I and S by `inherits-and-specializes`.
+
+Omitted, and said so in the engine, the catalog and the overview:
+relocates; arcs or selections authored inside a variant;
+application fallback selections; list-editing of reference, inherit and
+specialize lists (prepend/append/delete); time samples and value clips; layer offsets;
 instancing; the session layer; metadata resolution. Reference lists are
 explicit lists: a stronger layer's list replaces a weaker layer's, which is
 OpenUSD's rule for an explicit list. Where a prim's own reference and an
@@ -74,7 +89,7 @@ documented rule (glossary, "Direct Opinion"; AOUSD Core Specification,
 "Strength Ordering"), not a simplification. Values are default values:
 strongest wins, nothing merges.
 
-## Invariants (`backend/tests/`, 85 tests)
+## Invariants (`backend/tests/`)
 
 Shared: `assert_trace_invariants` with a real `TraceProfile` (phase order,
 all nine phases reached, advancing clock, only real regions lit),
@@ -127,9 +142,164 @@ tool level with the file it owns (owner map imported from the engine);
 authors, then files, then composition, then the stage; only the stage and
 the composition step span every layer; runtime above and storage below.
 
+Inherits and specializes (`test_classes.py`): the new `PrimSpec` fields
+default empty and no earlier layer uses them; the happy path's speed limits,
+site counts and arcs are what they were; each row of the scenario's table,
+with the rule it rests on quoted in the test; the class rule reaches 2 robots
+and wins on 1, whatever the sublayer order; the Core Specification's worked
+examples come out in its order; every step lists the opinions OpenUSD 26.11
+listed, in its order; a cycle of inherits ends.
+
 Tour (`test_tour.py`): signature step pins `resolve` by label; it is the
 longest beat and pins the longest stage; no beat lights a file that does
 not exist yet; scripts at levels 1/3/5 with no code identifiers.
+
+## Scenario: `variants-and-payloads`
+
+`GET /api/compose?scenario=variants-and-payloads` (`backend/app/variants.py`,
+`#scenario=variants-and-payloads`). The asset gains a `mode` variant set and a
+geometry payload (`robot_geom.usdc`, drawn on the composed stage, not a map
+region).
+
+| Step | Phase | Selection | Speed limit | Mass | Prims |
+|---|---|---|---|---|---|
+| 0 | stock | standard (asset) | 0.5 from review.usda | 250 kg | 7 |
+| 1 | select | collaborative (layout.usda) | 0.5 from review.usda | 250 kg | 7 |
+| 2 | unmask | collaborative | 2.0: the asset's local opinion beats its variant | 250 kg | 6 |
+| 3 | variant | collaborative | 0.25 from the variant | 250 kg | 6 |
+| 4 | unload | collaborative | 0.25 | none (payload only) | 4 |
+| 5 | deselect | standard (asset) | 2.0 from the standard variant | none | 3 |
+
+The ledger closes with two more terms: authored = resolved + shadowed +
+ignored + unselected + unloaded. In this scenario `cell.usda` holds the
+reference, not `layout.usda`, so muting the layer that holds the selection
+leaves the robot on the stage. Its files are written as real `.usda`
+(`engine.to_usda`; the happy path keeps its flat reading form, so its digests
+did not move). `tests/test_usd_parity.py` compares the resolver with OpenUSD's
+on every step and on 400 random stacks. It needs `pip install usd-core`, which
+is not a requirement of this backend, so it is skipped without it; run on
+12 December 2026 against usd-core 26.11, it passed. Rules read the same day
+from the OpenUSD glossary and the AOUSD Core Specification 1.1.0 are quoted
+beside the tests in `tests/test_variants.py`.
+
+## Scenario: `inherits-and-specializes`, one rule for every robot
+
+`GET /api/compose?scenario=inherits-and-specializes` (`backend/app/classes.py`,
+`#scenario=inherits-and-specializes`, DCI-399). The cell gains a second robot
+that references the same `robot.usd`, and a fifth author, a safety officer,
+whose `safety.usda` holds one opinion: a speed limit of 1.0 m/s on
+`/_class_Robot`, a class the asset's robot inherits. The trace starts where
+the happy path stands at `mute`.
+
+| Step | Phase | What is written | `/Cell/Robot` speed | `/Cell/Robot2` speed | Grip force, both |
+|---|---|---|---|---|---|
+| 0 | one-robot | the happy path at `mute` | 1.5, sim.usda, local | not on the stage | 140, robot.usd, reference |
+| 1 | second-robot | layout.usda references the asset again | 1.5, local | 2.0, robot.usd, reference | 140, reference |
+| 2 | class | robot.usd: empty `class "_class_Robot"`, `/Robot` inherits it | 1.5 | 2.0 | 140 |
+| 3 | safety | safety.usda, listed first: 1.0 on the class | **1.5**, local beats inherited | **1.0**, safety.usda, inherited beats reference | 140 |
+| 4 | mute-safety | nothing (safety.usda muted) | 1.5 | 2.0 again | 140 |
+| 5 | default | robot.usd: `class "_spec_Gripper"` with 100, the gripper specializes it | 1.5 | 2.0 | 140, the asset's own value beats the default |
+| 6 | strip | robot.usd drops its own grip force | 1.5 | 2.0 | 100, robot.usd, specialized |
+
+Why each value, by LIVERPS:
+
+- **Robot2 reads 1.0 at `safety`.** No layer of the cell has a local opinion
+  on `/Cell/Robot2`. The inherit arc is authored in `robot.usd`, and the Core
+  Specification says each inherit arc "implies the presence of an inherit arc
+  in all upstream layer stacks that introduced the original layer stack ... up
+  to and including the root layer stack". The class path lies outside the
+  referenced `/Robot`, and inherit arcs map "all other paths to themselves", so
+  the cell's own stack is read at `/_class_Robot`, where `safety.usda` says
+  1.0. Inherits come before references, so the asset's 2.0 is shadowed. The
+  OpenUSD glossary's own example ends the same way: "even though the
+  referenced /TreeB had specified its own primvars:displayColor ... the
+  reddish color override in /class_Tree wins."
+- **Robot still reads 1.5.** `sim.usda` has an opinion on `/Cell/Robot`
+  itself. Glossary: "inherited opinions are weaker than direct opinions on
+  prims that inherit the opinions. This allows us to always create exceptions
+  to the broadcast behavior". `safety.usda` is the strongest sublayer and
+  loses anyway: sublayer order ranks opinions at one spec path, and these are
+  at two. A class-wide rule holds on every robot except those the cell
+  already overrides directly.
+- **The default loses at `default` and shows at `strip`.** Glossary: "any
+  opinion expressed directly on the specialized prim will always be stronger
+  than any opinion expressed on the base prim, in any referencing context."
+  Core Specification: "opinions introduced by specializes arcs are *globally*
+  weaker than other opinions." NVIDIA's Learn OpenUSD: the base's spec "is
+  applied to all specializes destination prims if there isn't another authored
+  opinion for that spec."
+
+Counters, all counted from the resolver: `classRuleReaches` and
+`classRuleWinsOn` (2 and 1 at `safety`), `defaultReaches` and `defaultWinsOn`
+(2 and 0 at `default`, 2 and 2 at `strip`), `robotsChanged` (1, 1, 0, 1, 1, 0,
+2 across the steps). With two prims on one asset a value count no longer
+equals an opinion count, so this trace's ledger closes on opinions: authored =
+winning + shadowed + ignored. Composing the stage consults 41 layer sites
+before the class exists and 73 after, with no value changed; the glossary
+calls this "a runtime cost to keeping inherits live".
+
+**Checked against OpenUSD itself.** The seven steps were written as `.usda`,
+opened with usd-core 26.11 on 17 December 2026, and every opinion on the four
+watched attributes compared in order (`UsdProperty::GetPropertyStack`): no
+difference. `tools/omniverse_class_rule_oracle.py` prints that comparison;
+its output is pinned as `OPENUSD_READS` in `tests/test_classes.py`, so the
+check runs without OpenUSD. `tests/test_usd_parity.py` repeats it live and on
+400 random stacks of classes, implied arcs through a reference and a payload,
+a class of a class and a specialized base that inherits (3,000 were run once;
+all agreed, in order). It is skipped where `usd-core` is absent.
+
+**Where OpenUSD and a plain reading of the specification part.** Between two
+specializes arcs the Core Specification's general rule would put one authored
+on the prim itself ahead of one that arrives through its reference. OpenUSD
+26.11 does the opposite: the arc met inside the reference comes first. The
+resolver follows OpenUSD, and the engine's docstring says which is which.
+
+**What the resolver still does not model:** relocates; an inherit, specialize,
+reference, payload or selection authored inside a variant; list-editing of
+the inherit and specialize lists (they are explicit lists here, as reference
+lists are); the composition errors OpenUSD raises for an inherit whose target
+has no spec in the authoring layer stack and for a cycle; instancing; time
+samples and value clips; layer offsets; the session layer; metadata other
+than variant selections. Inherits combined with variant sets were not part
+of the random comparison. `flatten.py` has not been compared with OpenUSD on
+a stage that uses these two arcs.
+
+**Illustrative:** the second robot, the safety officer and `safety.usda`, the
+1.0 m/s rule, the grip forces (unitless in this twin), every time. The map
+does not draw `safety.usda` as a row: the class it writes on is drawn on the
+composed stage, above the robots, and the specialized base below them.
+
+## Scenario: `flattened-handoff`
+
+`GET /api/compose?scenario=flattened-handoff` (`backend/app/flatten.py`,
+`#scenario=flattened-handoff`). `flatten(disk, root, muted)` writes every prim
+on the composed stage, at the values the stage reads, into one layer with no
+sublayers, references, payloads or variant sets. The scenario hands that file
+off and repeats the trace's last two moves against both.
+
+| Step | Phase | Layered speed / mass | Flat file speed / mass | Opinions discarded |
+|---|---|---|---|---|
+| 0 | resolve (the main trace's state) | 0.5 m/s, 250 kg | not written | 0 |
+| 1 | flatten | 0.5 m/s, 250 kg | 0.5 m/s, 250 kg | 4 |
+| 2 | mute | 1.5 m/s, 250 kg | 0.5 m/s, 250 kg | 4 |
+| 3 | update | 1.5 m/s, 262 kg | 0.5 m/s, 250 kg | 4 |
+
+`opinionsDiscarded` is the opinions authored about the composed prims minus
+the values the flat file keeps. The last step says when flattening is the
+right choice: a frozen delivery. `tests/test_flatten.py` checks that the flat
+copy agrees with the stage on 400 random stacks, and `test_usd_parity.py`
+compares it with OpenUSD's `Stage.Flatten()` (passed on 12 December 2026 with
+usd-core 26.11; skipped where the package is absent).
+
+**Sourced:** what `Flatten` returns, that it removes most composition metadata
+and keeps only selected variants (OpenUSD `UsdStage` API, read as downloaded
+page text on 12 December 2026); that USD Composer offers "Save Flattened As"
+(https://docs-prod.omniverse.nvidia.com/composer/latest/menu_file.html).
+**Tried, not documented on that page:** muted layers and unloaded payloads are
+not carried (usd-core 26.11). **Not modelled or not checked:** instancing and time samples; flattening a
+stage that uses inherits or specializes; how other Omniverse applications
+expose flattening; what Composer's command does with materials or meshes.
+**Illustrative:** the file name `cell_flat.usda`, who runs it, the times.
 
 ## Run
 
@@ -272,6 +442,10 @@ row per source and `sources.json` the machine-readable record.
 - GitHub, ovstorage — https://github.com/NVIDIA-Omniverse/ovstorage
 - NVIDIA Learn OpenUSD, What is LIVERPS? —
   https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/strength-ordering/what-is-liverps.html
+- NVIDIA Learn OpenUSD, What are inherit arcs? (read 17 December 2026) —
+  https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/inherits-specializes/what-is-inherits.html
+- NVIDIA Learn OpenUSD, What are specialize arcs? (read 17 December 2026) —
+  https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/inherits-specializes/what-is-specializes.html
 - NVIDIA Learn OpenUSD, Edit Targets and Layer Muting —
   https://docs.nvidia.com/learn-openusd/latest/beyond-basics/edit-targets-layer-muting.html
 - Omniverse Kit, `omni.kit.usd.layers` overview (page shows extension 2.4.4) —

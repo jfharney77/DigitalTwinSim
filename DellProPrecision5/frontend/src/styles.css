@@ -600,3 +600,76 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- What fits, and its ceiling (TI-020). No rules between rows. --- */
+.fit {
+  margin-top: 24px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--txt);
+}
+.fit h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.fit p {
+  margin: 0 0 10px;
+}
+.fit-scroll {
+  overflow-x: auto;
+}
+.fit-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.fit-table th,
+.fit-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 14px 6px 0;
+}
+.fit-table thead th,
+.fit-table span,
+.fit p.fit-note,
+.fit p.fit-peak {
+  color: var(--txt-dim);
+}
+.fit-table span {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+.fit-table tbody th {
+  font-weight: 400;
+}
+.fit-table tr.fit-own th,
+.fit-table tr.fit-own td {
+  font-weight: 700;
+}
+/* Speed against paging (DCI-330): three small tables in the same dress. */
+.memspeed .fit-scroll {
+  margin-bottom: 14px;
+}
+.memspeed caption {
+  text-align: left;
+  padding: 0 0 2px;
+  color: var(--txt);
+  font-weight: 600;
+}
+.app.dell .memspeed caption {
+  color: var(--dell-text);
+}
+.app.dell .fit {
+  color: var(--dell-text);
+  font-size: 14px;
+}
+.app.dell .fit h3 {
+  font-size: 20px;
+  font-weight: 500;
+}
+.app.dell .fit-table thead th,
+.app.dell .fit-table span,
+.app.dell .fit p.fit-note,
+.app.dell .fit p.fit-peak {
+  color: var(--dell-muted);
+}

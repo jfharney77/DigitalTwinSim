@@ -9,6 +9,7 @@ from __future__ import annotations
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.tour  # noqa: F401
+import app.upgrade  # noqa: F401
 import app.usecases  # noqa: F401
 from app.anatomy import ANATOMY
 from app.engine import simulate
@@ -30,6 +31,8 @@ from app.models import FirstRunResponse
 simulate()
 for _trace in __import__("app.maintenance", fromlist=["TRACES"]).TRACES.values():
     _trace()  # the maintenance scenarios register their prose the same way
+for _trace in __import__("app.twonode", fromlist=["TRACES"]).TRACES.values():
+    _trace()
 
 
 def test_levels_are_one_to_five():

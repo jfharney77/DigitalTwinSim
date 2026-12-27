@@ -131,7 +131,7 @@ def build_tour(anatomy: ChassisAnatomy) -> Tour:
                 ),
                 standard=(
                     "AC is applied, and this is the whole of the shared "
-                    "plant: four hot-swap fans, two hot-swap power supplies, "
+                    "plant: four fans, two hot-swap power supplies, "
                     "the midplanes and power distribution board that carry "
                     "power to the sleds, and the chassis management board "
                     "above them. Dell's guide lists that board without "

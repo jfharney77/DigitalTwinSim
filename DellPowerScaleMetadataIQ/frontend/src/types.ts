@@ -75,11 +75,34 @@ export type IndexPhase =
   | "drift"
   | "query"
   | "answer"
-  | "steady";
+  | "steady"
+  // Index-lost scenarios only (backend/app/indexhost.py, DCI-245).
+  | "whole"
+  | "host-lost"
+  | "fallback"
+  | "recover"
+  | "back"
+  | "caught-up"
+  // The bulk permission change only (backend/app/cadence.py, DCI-328).
+  | "burst"
+  | "long-cycle"
+  | "others-land"
+  | "skipped"
+  | "stale"
+  | "landed"
+  | "catch-up"
+  | "recovered";
 
 export interface IndexState {
   step: number;
   phase: IndexPhase;
+  // Complete copies of the index; index-lost scenarios only.
+  indexCopies?: number;
+  // The bulk permission change only: distinct entries that differ from the
+  // index, ticks that found the export job busy, and each cluster's part.
+  uniqueChangesNotInIndexK?: number;
+  skippedTicks?: number;
+  parts?: ClusterPart[];
   label: string;
   description: string;
   activeRegions: string[];
@@ -127,6 +150,136 @@ export interface IndexResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // Present only on an index-lost scenario.
+  scenario?: ScenarioInfo;
+  indexHost?: HostRisk;
+  // Present only on the bulk permission change.
+  cadence?: CadencePlan;
+}
+
+// One cluster's part of the index at one step of the bulk permission change.
+export interface ClusterPart {
+  id: string;
+  name: string;
+  ageMinutes: number;
+  rateTimesAgeK: number;
+  uniqueK: number;
+  busy: boolean;
+  skippedTicks: number;
+}
+
+// GET/POST /api/cadence: the export-cadence planner. Minutes are fractions.
+export interface CadenceInputs {
+  period: number;
+  beta: number;
+  w: number;
+}
+
+export interface CadenceCluster {
+  id: string;
+  name: string;
+  changesPerMinuteK: number;
+  hotShare: number;
+  hotEntriesK: number;
+  uniqueK: number;
+  uniqueRatio: number;
+  cycleMinutes: number;
+  meanAgeMinutes: number;
+  worstAgeMinutes: number;
+  jobShare: number;
+  minPeriodMinutes: number;
+  bestPeriodMinutes: number;
+}
+
+export interface CadencePeriodRow {
+  period: number;
+  cycleLow: number;
+  cycleHigh: number;
+  meanAgeLow: number;
+  meanAgeHigh: number;
+  worstAgeLow: number;
+  worstAgeHigh: number;
+  jobShareLow: number;
+  jobShareHigh: number;
+}
+
+export type Alignment = "aligned" | "independent" | "staggered";
+
+export interface FleetAge {
+  id: Alignment;
+  label: string;
+  meanAgeMinutes: number;
+  worstAgeMinutes: number;
+  youngestAgeMinutes: number;
+  note: string;
+}
+
+export interface HostLoad {
+  arrivingK: number;
+  ingestKPerMinute: number;
+  minutes: number;
+  ratio: number;
+  threshold: number;
+  align: boolean;
+}
+
+export interface BurstOutcome {
+  rule: "skip" | "queue";
+  label: string;
+  changelistK: number;
+  cycleMinutes: number;
+  landsAt: number;
+  worstAgeMinutes: number;
+  ticksMissed: number[];
+  recoveredAt: number;
+}
+
+export interface CadencePlan {
+  inputs: CadenceInputs;
+  clusters: CadenceCluster[];
+  periodRows: CadencePeriodRow[];
+  floorMinutes: number;
+  weightClosedFormMinutes: number;
+  fleet: FleetAge[];
+  host: HostLoad;
+  burst: BurstOutcome[];
+  burstEntriesK: number;
+  burstMissingK: number;
+  burstRateTimesAgeK: number;
+  burstTimesTooLow: number;
+  intro: string;
+  floorNote: string;
+  fleetNote: string;
+  burstNote: string;
+  estimateNote: string;
+  assumptions: { name: string; value: string; basis: string }[];
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  basis: string;
+}
+
+export interface HostRiskRow {
+  id: string;
+  label: string;
+  unit: "bytes" | "count" | "minutes";
+  low: number;
+  used: number;
+  high: number;
+  basis: string;
+}
+
+export interface HostRisk {
+  documents: number;
+  bytesPerDocumentLow: number;
+  bytesPerDocumentUsed: number;
+  bytesPerDocumentHigh: number;
+  rows: HostRiskRow[];
+  note: string;
 }
 
 export interface CatalogOption {
@@ -170,4 +323,54 @@ export interface Counterfactual {
   captions: string[];
   anatomy: IndexAnatomy;
   litWith: Record<string, string[]>;
+}
+
+// GET/POST /api/sizing: the index sizing planner. Byte counts are bytes.
+export interface SizingInputs {
+  documents: number;
+  bytesPerDocument: number;
+  replicas: number;
+  targetShardGb: number;
+  headroomPercent: number;
+}
+
+export interface ShardLayout {
+  label: string;
+  shards: number;
+  documentsPerShard: number;
+  bytesPerShard: number;
+  overDocumentGuide: boolean;
+  overTargetSize: boolean;
+}
+
+export interface SizingRange {
+  bytesPerDocument: number;
+  primaryBytes: number;
+  totalDiskBytes: number;
+  primaryShards: number;
+}
+
+export interface SizingPlan {
+  inputs: SizingInputs;
+  primaryBytes: number;
+  totalDiskBytes: number;
+  primaryShards: number;
+  shardsForDocumentGuide: number;
+  documentGuidePerShard: number;
+  layouts: ShardLayout[];
+  ranges: SizingRange[];
+  dataNodesMin: number;
+  diskPerNodeBytes: number;
+  shardDocumentCap: number;
+  singleShardCapPercent: number;
+  paperDiskBytes: number;
+  paperDiskBytesPerDocument: number;
+  rebuildMinutes: number;
+  intro: string;
+  estimateNote: string;
+  capNote: string;
+  guideNote: string;
+  hostsNote: string;
+  rebuildNote: string;
+  assumptions: { name: string; value: string; basis: string }[];
 }

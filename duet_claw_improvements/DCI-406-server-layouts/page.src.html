@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerEdge layouts compared</title>
+<meta name="claude:search" content="A to-scale comparison of four 2U rack servers, the PowerEdge R740, R750, R760 and R770, seen from above. Pick a part to light it up in all four plans and read its length and width in mm and inches, open one server with every size written on it, compare the gaps between parts, or lay one server over another. White technical drawings on a cobalt title strip. Also a server floor plan, chassis layout or blueprint comparison.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b1020,#eef1fb);--dim:light-dark(#4a5270,#a9b2d0);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#8791b3,#66719a);--hair:light-dark(#d3daf0,#2a3354);--blue:light-dark(#1240e0,#7f9dff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#142a86);--part:light-dark(#fff,#1d2541);--gap:light-dark(#ffb020,#ffc04d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+p{margin:0;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.in{max-width:1240px;margin:0 auto;display:grid;gap:20px}
+.strip{background:var(--strip);color:#fff;padding-block:clamp(22px,3vw,36px)}.strip p{margin-top:10px;max-width:74ch}
+.zone{background:var(--zone)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on)}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gap);outline-offset:2px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px}
+figure{margin:0}svg{display:block;width:100%;height:auto;overflow:visible}
+figcaption{padding-top:8px;font-size:15px;line-height:1.4}figcaption b{font:600 20px/1.2 "Space Grotesk",Inter,sans-serif;display:block}
+.sz{font-weight:600;font-size:17px;white-space:nowrap}.in2{color:var(--dim);font-size:14px;display:block}
+.t{color:var(--dim);font-size:13px;white-space:nowrap}
+.say{font-size:17px;padding:14px 16px;background:var(--zone);border-radius:4px;max-width:none}
+svg text{font-family:Inter,system-ui,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--dim)}
+.finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.finds .big{font-size:clamp(32px,3.4vw,42px);white-space:nowrap;color:var(--blue)}.finds .u{font-size:.45em}
+.finds p{margin-top:8px}
+.det{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:32px;align-items:start}
+.bar{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:8px;font-weight:600}
+.bar+.bar{margin-top:6px}.bar div{display:flex;height:46px;position:relative}
+.bar i{font-style:normal;font-size:13px;font-weight:500;display:grid;place-items:center;overflow:hidden;line-height:1.1;text-align:center;border:1px solid var(--line);background:var(--part);border-right-width:0}
+.bar i:last-child{border-right-width:1px}
+.bar i.g{background:repeating-linear-gradient(135deg,var(--gap) 0 2px,transparent 2px 7px);border-color:var(--gap)}
+.bar i.g span{background:var(--bg);padding:1px 3px;font-weight:600}.zone .bar i.g span{background:var(--zone)}
+.names{display:flex;margin-left:66px;font-size:13px;color:var(--dim)}
+.gaps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 48px}
+.gaps ul{list-style:none;margin:8px 0 0;padding:0;font-size:15px}.gaps li{display:grid;grid-template-columns:48px minmax(0,1fr) 118px;gap:8px;align-items:center;min-height:24px}
+.gaps li s{display:block;height:12px;background:var(--gap);min-width:2px;text-decoration:none}.gaps li b{font-weight:600}.gaps li em{font-style:normal;color:var(--dim);font-size:13px}
+.gaps p{color:var(--dim);font-size:15px}
+.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:center}select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font-weight:600;vertical-align:top}td{vertical-align:top}th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--hair)}
+td .in2{font-size:13px}
+a{color:var(--blue)}.src li{margin-bottom:6px}.src{padding-left:20px;margin:0;font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+@media(max-width:860px){.det,.cols,.gaps{grid-template-columns:minmax(0,1fr)}.finds{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:640px){.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.gaps li{grid-template-columns:46px minmax(0,1fr) 108px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--hair)}.stack th,.stack td{border:0;padding:3px 0}.stack th{font-size:17px}.stack td{display:grid;grid-template-columns:58px minmax(0,1fr)}.stack td::before{content:attr(data-l);font-weight:600}}
+</style></head><body>
+<header class="band strip"><div class="in" style="gap:0"><h1>R740 to R770, drawn to one scale</h1>
+<p>Four generations of Dell’s two-socket 2U server, seen from above with the front at the bottom. The body never gets wider than 434 mm. Everything inside it moves.</p></div></header>
+<main>
+<section class="band" style="padding-top:20px"><div class="in">
+<div class="chips" id="chips" role="group" aria-label="Part to show"></div>
+<div class="four" id="four"></div>
+<p class="say" id="say" aria-live="polite"></p>
+<div class="key" id="key"></div>
+</div></section>
+
+<section class="band zone"><div class="in"><h2>Three changes stand out from the R740 to the R770</h2><div class="finds" id="finds"></div></div></section>
+
+<section class="band"><div class="in"><h2>One server with its sizes written on it</h2>
+<div class="chips" id="one" role="group" aria-label="Server"></div>
+<div class="det"><figure id="big"></figure><div><h3 id="bigh"></h3><p id="bigp" style="margin:10px 0 14px"></p><table id="bigt"></table></div></div>
+</div></section>
+
+<section class="band zone"><div class="in"><h2>Front to rear, where the length goes</h2>
+<p>A line from the front edge to the rear wall, through the left memory bank and the left power supply. Hatched stretches are empty space. All sizes are in mm.</p>
+<div id="dep"></div>
+<h2 style="margin-top:18px">Side to side, at the processors</h2>
+<p>The same 434 mm in every server, cut across the memory and the two processors. The gaps are too thin to label here, so the next section lists them.</p>
+<div id="wid"></div></div></section>
+
+<section class="band"><div class="in"><h2>Every gap, compared</h2>
+<p>These come from the measured positions, except the last one, which Dell publishes.</p><div class="gaps" id="gaps"></div></div></section>
+
+<section class="band zone"><div class="in"><h2>Lay one server over another</h2>
+<div class="pick"><label for="a">Outline</label><select id="a"></select><label for="b">over filled</label><select id="b"></select></div>
+<div class="det"><figure id="over"></figure><div><h3 id="ovh"></h3><p style="margin:8px 0 6px">Both are lined up at the rack ears, where a server bolts to the rack.</p><table id="ovt"></table></div></div></div></section>
+
+<section class="band"><div class="in"><h2>All the sizes</h2>
+<p>Width runs side to side and length runs front to rear. Inches are under each size. Where a server has several of a part, the size is for the left one.</p>
+<table class="stack" id="all"></table></div></section>
+
+<section class="band zone"><div class="in"><h2>Where the numbers come from</h2>
+<div class="cols"><div><p>Dell publishes the outside of each chassis and the width class of the power supplies. It does not publish the size or position of the other parts inside. Those were measured for this page on the top-view pictures in Dell’s own service manuals, scaled to the published chassis size.</p>
+<p id="cnt" style="margin-top:12px"></p>
+<p style="margin-top:12px"><b>Trust measured sizes to about 5 mm.</b> The scale across and the scale along each picture agree within 1 %. In the R740, R750 and R770, the distance between the processors comes out within 2 mm from two separate pictures. The R760’s second picture had to be scaled from its first, so it has no such check. The R770’s power supply measures 76 × 186 mm, against a standard 73.5 × 185 mm.</p></div>
+<div><p><b>What each server is fitted with.</b></p><ul class="src" id="fit" style="margin-top:8px"></ul>
+<p style="margin-top:12px"><b>Two cautions.</b> The R760 picture shows its memory latches open, which makes the slots look 158 mm long. The standard 142 mm is used here. The R750’s drive bay is hidden under a cover, so its rear edge is taken from the R740 and R760.</p></div></div>
+<h3>Sources, read on December 22, 2026</h3><ul class="src" id="src"></ul></div></section>
+</main>
+<script>{
+const D=/*DATA*/[];
+const $=i=>document.getElementById(i),inch=(m,d=1)=>(m/25.4).toFixed(d),K={};
+const B={published:'●',standard:'◆',measured:'○',estimate:'△'};
+const KIND={psus:'Power supplies',memory:'Memory',cpus:'Processors',fans:'Fans',drives:'Drive bay',risers:'Risers',board:'System board',network:'Network card',mgmt:'Rear I/O',boot:'Boot drives',raid:'RAID card',backplane:'Backplane'};
+const SHORT={psus:'PSU',memory:'Mem',cpus:'CPU',fans:'Fans',drives:'Drives',network:'Net'};
+const get=(s,k)=>s.parts.filter(p=>p.kind===k),S=Object.fromEntries(D.map(s=>[s.name,s]));
+const n1=v=>Number.isInteger(v)?''+v:v.toFixed(1);
+const mid=(s,k)=>{const p=get(s,k)[0];return Math.round((p.x0+p.x1)/2)};
+const g=(s,k)=>S[s].gaps[k];
+const SAY={
+psus:`The R740 puts both supplies side by side on the left, ${g('R740','psu_psu')} mm apart. From the R750 there is one in each rear corner, with ${g('R750','psu_psu')} to ${g('R770','psu_psu')} mm between them.`,
+memory:`The R740 has 24 slots about ${g('R740','mem_pitch')} mm apart. The later three have 32, and the spacing tightens to ${g('R770','mem_pitch')} mm so that they fit between the same side walls.`,
+cpus:`The sizes here are for the socket frame. The processor package inside it is 56.5 × 76.0 mm in the R740 and 56.5 × 77.5 mm in the other three (Intel). The processors sit ${g('R740','cpu_cpu')} mm apart in the R740 and ${g('R770','cpu_cpu')} mm apart in the R770, centre to centre.`,
+fans:`Every server has six fans at nearly the same spacing. They get about ${get(S.R750,'fans')[0].l-get(S.R740,'fans')[0].l} mm deeper after the R740.`,
+drives:`The bay ends 114 to 117 mm behind the rack ears in all four, so the fans start in nearly the same place. Length is without the bezel.`,
+risers:`Risers hold the expansion cards above the board. From the R750, the outer two sit on top of the power supplies. In the R740 only riser 3 does.`,
+board:`The R740’s board is L-shaped, because both supplies take one corner. From the R750 it is a T, with a supply on each side of the stem.`,
+network:`The R740 uses Dell’s own daughter card. The R750 and R760 have a standard OCP 3.0 card right of centre, and the R770 moves it about ${mid(S.R760,'network')-mid(S.R770,'network')} mm to the left.`,
+mgmt:`These ports are part of the system board in the R740. The R750 and R760 use a separate card on the left, and in the R770 it is a management card on the right.`,
+boot:`The R750 and R760 have a slot for the boot drives between risers 3 and 1. The R740 and R770 pictures show no such bay, so there is no size to give.`,
+raid:`The R740’s RAID card sits behind its right-hand processor. In the R760 it is up front, behind the drives. The R750 and R770 pictures don't show one.`,
+backplane:`This is the board that the drives plug into. It is hidden in the R750 picture, and in the R770 only the part behind the bay shows.`};
+let kind='psus',one='R770';
+const outline=(p,c)=>p.poly?`<polygon points="${p.poly.map(q=>q[0]+','+-q[1])}" ${c}/>`:`<rect x="${p.x0}" y="${-p.y1}" width="${p.x1-p.x0}" height="${p.y1-p.y0}" ${c}/>`;
+const est=p=>p.bw==='estimate'||p.bl==='estimate';
+const HANDLE=s=>get(s,'psus').map(p=>`<path d="M${p.x0+14} ${-s.Zb}V${-s.Zc}H${p.x1-14}V${-s.Zb}" fill="none" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')+`<path d="M-217 ${s.Za}V${-s.Zb}H217V${s.Za}Z" fill="var(--part)" stroke="var(--ink)" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="M-217 0H-241V${s.Za}H241V0H217" fill="var(--part)" stroke="var(--ink)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+const ORDER=['board','drives','backplane','raid','fans','memory','cpus','network','mgmt','boot','psus'];
+const slots=(p,c)=>Array.from({length:p.n-1},(_,i)=>{const x=p.x0+(p.x1-p.x0)*(i+1)/p.n;return`<path d="M${x} ${-p.y0-4}V${-p.y1+4}" stroke="${c}" stroke-width=".7" vector-effect="non-scaling-stroke"/>`}).join('');
+const plan=(s,px,sel)=>{ // px per mm
+ const f=v=>v/px;let o=HANDLE(s);
+ for(const k of [...ORDER.filter(k=>k!==sel),...(sel?[sel]:[])])for(const p of get(s,k)){const on=k===sel;
+  o+=outline(p,`fill="${on?'var(--blue)':k==='board'?'var(--zone)':'var(--part)'}" ${on&&k==='board'?'fill-opacity=".9"':''} stroke="${on?'var(--blue)':'var(--line)'}" stroke-width="1" vector-effect="non-scaling-stroke" ${est(p)?'stroke-dasharray="3 3"':''}`);
+  if(k==='memory')o+=slots(p,on?'var(--on)':'var(--line)');
+  if(k==='cpus'){const[w,h]=s.pkg,cx=(p.x0+p.x1)/2,cy=(p.y0+p.y1)/2;o+=`<rect x="${cx-w/2}" y="${-cy-h/2}" width="${w}" height="${h}" fill="none" stroke="${on?'var(--on)':'var(--line)'}" stroke-width="1" vector-effect="non-scaling-stroke"/>`}
+ }
+ for(const k of Object.keys(SHORT))get(s,k).forEach((p,i)=>{if(k==='fans'&&i)return;let x=(p.x0+p.x1)/2,y=-(p.y0+p.y1)/2,w=p.x1-p.x0;if(k==='fans'){x=0;w=400}
+  if(k==='memory'&&i!==1)return;if(sel==='board'&&k!=='psus'&&k!=='drives'||sel==='risers'&&(k==='psus'||k==='network'))return;const t=SHORT[k],fs=13;if(t.length*fs*.58>w*px)return;
+  const on=k===sel,bw=f(t.length*fs*.62+4);
+  o+=(k==='memory'||k==='fans')?`<rect x="${x-bw/2}" y="${y-f(9)}" width="${bw}" height="${f(18)}" fill="${on?'var(--blue)':'var(--part)'}"/>`:'';
+  o+=`<text x="${x}" y="${y}" font-size="${f(fs)}" ${on?'style="fill:var(--on);font-weight:600"':''}>${t}</text>`});
+ return o};
+const VB='-245 -776 490 812';
+const size=p=>`<span class="sz">${n1(p.w)} × ${n1(p.l)} mm</span><span class="in2">${inch(p.w)} × ${inch(p.l)} in</span>`;
+const tag=p=>p.bw===p.bl?`<span class="t">${B[p.bw]} ${p.bw}</span>`:`<span class="t">${B[p.bw]} width ${p.bw}</span><br><span class="t">${B[p.bl]} length ${p.bl}</span>`;
+const sizes=ps=>{const u=[];for(const p of ps)if(!u.some(q=>q.w===p.w&&q.l===p.l))u.push(p);return u};
+const cap=(s,k)=>{const ps=get(s,k);if(!ps.length)return k==='mgmt'&&s.name==='R740'?'On the system board':'Not shown in Dell\u2019s picture';
+ const u=k==='memory'?[ps[0],ps[1]]:k==='cpus'||k==='fans'||k==='backplane'?[ps[0]]:sizes(ps);
+ return u.map(p=>(k==='memory'?`<span class="t">${p.n}-slot bank</span><br>`:k==='risers'?`<span class="t">${ps.filter(q=>q.w===p.w&&q.l===p.l).map(q=>q.label).join(', ')}</span><br>`:'')+size(p)).join('')+tag(ps[0])};
+const four=()=>{const w=$('four').clientWidth,c=innerWidth<=640?2:4,px=((w-(c===2?14:60))/c)/490;
+ $('four').innerHTML=D.map(s=>`<figure><svg viewBox="${VB}" role="img" aria-label="${s.name} from above, ${KIND[kind].toLowerCase()} highlighted">${plan(s,px,kind)}</svg><figcaption><b>${s.name}</b>${cap(s,kind)}</figcaption></figure>`).join('');
+ $('say').textContent=SAY[kind]};
+$('chips').innerHTML=Object.entries(KIND).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===kind}">${v}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;for(const x of $('chips').children)x.setAttribute('aria-pressed',x===b);four()};
+$('key').innerHTML=[['published','Dell prints it'],['standard','fixed by an industry standard'],['measured','taken off Dell\u2019s picture'],['estimate','partly hidden, drawn dashed']].map(([k,v])=>`<span>${B[k]} <b>${k[0].toUpperCase()+k.slice(1)}</b> ${v}</span>`).join('');
+// findings
+$('finds').innerHTML=[
+[`${g('R740','psu_psu')} to ${g('R770','psu_psu')} <span class="u">mm</span>`,'The space between the two power supplies. They were a pair in one corner and are now one in each, so the board has a clear stem down the middle.'],
+[`${g('R740','mem_pitch')} to ${g('R770','mem_pitch')} <span class="u">mm</span>`,'The distance from one memory slot to the next. It is how 32 slots fit in a body that held 24, and it leaves less room for air between modules.'],
+[`${(S.R740.Za+S.R740.Zc).toFixed(1)} to ${(S.R770.Za+S.R770.Zc).toFixed(1)} <span class="u">mm</span>`,`Front edge to power supply handle, without a bezel. The rear wall moved back ${(S.R750.Zb-S.R740.Zb).toFixed(1)} mm with the R750. Most of the rest is the R770\u2019s longer supply handles. Dell publishes both.`]
+].map(([a,b])=>`<div><div class="big">${a}</div><p>${b}</p></div>`).join('');
+// one server
+const big=()=>{const s=S[one],w=Math.min($('big').clientWidth,640),px=w/560,f=v=>v/px;let o=plan(s,px,null).replace(/<text[^]*?<\/text>/g,'');
+ const T=(x,y,ls,rot,b)=>{const L=Array.isArray(ls)?ls:[ls],fs=f(12.5),wd=Math.max(...L.map(t=>t.length))*fs*.56,h=fs*1.25*L.length;return`<g transform="translate(${x} ${y})${rot?' rotate(-90)':''}">${b?`<rect x="${-wd/2}" y="${-h/2}" width="${wd}" height="${h}" fill="var(--part)"/>`:''}${L.map((t,i)=>`<text y="${(i-(L.length-1)/2)*fs*1.25}" font-size="${fs}" ${i===L.length-1?'font-weight="600"':''}>${t}</text>`).join('')}</g>`};
+ const z=p=>`${n1(p.w)} × ${n1(p.l)}`,c=p=>[(p.x0+p.x1)/2,-(p.y0+p.y1)/2];
+ let p=get(s,'drives')[0];o+=T(0,-(p.y0+p.y1)/2,['Drive bay',z(p)]);
+ p=get(s,'fans');o+=T(0,-(p[0].y0+p[0].y1)/2,`Six fans, ${z(p[0])} each`,0,1);
+ get(s,'memory').forEach(p=>{o+=T(...c(p),[`${p.n} slots`,z(p)],p.x1-p.x0<100,1)});
+ get(s,'cpus').forEach(p=>{o+=T(...c(p),[p.label,z(p)],0,1)});
+ get(s,'psus').forEach(p=>{o+=T(...c(p),[p.label,z(p)],(p.x1-p.x0)*px<76)});
+ get(s,'backplane').forEach(p=>{if(p.l>20)o+=T(...c(p),['Backplane',z(p)],0,1)});
+ for(const k of ['network','mgmt','boot'])get(s,k).forEach(p=>{o+=T(...c(p),[({network:s.name==='R740'?'Network':'OCP 3.0',mgmt:s.name==='R770'?'Mgmt':'Rear I/O',boot:'Boot'})[k],z(p)],1,1)});
+ get(s,'raid').forEach(p=>{o+=T(...c(p),['RAID card',z(p)],0,1)});
+ const mx=(s.parts.find(p=>p.id==='mem0').x0+s.parts.find(p=>p.id==='mem0').x1)/2+(s.name==='R740'?0:0);
+ for(const[t,l,a,b]of s.depth)if(t==='gap'){const y=-(a+b)/2;o+=`<path d="M${mx} ${-a}V${-b}" stroke="var(--gap)" stroke-width="3" vector-effect="non-scaling-stroke"/>`+T(mx+f(s.name==='R760'&&l&&a<200?-16:16),y,`${b-a}`,0,1)}
+ const L=(d,x,y,t,r)=>`<path d="${d}" stroke="var(--dim)" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>`+T(x,y,t,r);
+ o+=L(`M-217 ${-s.Zc-14}H217M-217 ${-s.Zc-22}v16M217 ${-s.Zc-22}v16`,0,-s.Zc-14-f(12),`${s.Xb} body`)+L(`M-241 ${s.Za+14}H241M-241 ${s.Za+6}v16M241 ${s.Za+6}v16`,0,s.Za+14+f(12),`${s.Xa} across the rack ears`)
+  +L(`M258 0V${-s.Zb}M250 0h16M250 ${-s.Zb}h16`,258+f(11),-s.Zb/2,`${s.Zb} rack ear to rear wall`,1);
+ $('big').innerHTML=`<svg viewBox="-250 ${-s.Zc-48} 560 ${s.Zc+s.Za+108}" role="img" aria-label="${s.name} from above with the size of each part in millimetres">${o}</svg>`;
+ $('bigh').textContent=`${s.name}, ${s.year}`;$('bigp').textContent=`Drawn with ${s.fit}. ${s.dimms} ${s.ddr} slots, ${s.cpu}. Sizes on the drawing are width × length in mm, and the thick yellow lines are gaps. The tabs past the rear wall are the supply handles: Dell publishes how far they reach, and their width is only a sketch. Risers sit above this level and are left off.`;
+ const R=(a,b,d=2)=>`<tr><th>${a}</th><td><span style="white-space:nowrap">${b} mm</span> <span class="in2">${inch(b,d)} in</span></td></tr>`;
+ $('bigt').innerHTML=R('Width across rack ears',s.Xa)+R('Body width',s.Xb)+R('Height',s.Y)+R('Front edge to rear wall, no bezel',+(s.Za+s.Zb).toFixed(2))+R('Front edge to supply handle, no bezel',+(s.Za+s.Zc).toFixed(2))+R('Bezel to supply handle',+(s.Zab+s.Zc).toFixed(2));
+};
+$('one').innerHTML=D.map(s=>`<button aria-pressed="${s.name===one}">${s.name}</button>`).join('');
+$('one').onclick=e=>{const b=e.target.closest('button');if(!b)return;one=b.textContent;for(const x of $('one').children)x.setAttribute('aria-pressed',x===b);big()};
+// bars
+const bars=(id,key,max)=>{const w=$(id).clientWidth-66;$(id).innerHTML=D.map(s=>{const tot=s[key].reduce((a,q)=>a+q[3]-q[2],0);return`<div class="bar">${s.name}<div style="width:${100*tot/max}%" role="img" aria-label="${s[key].map(q=>`${q[1]} ${q[3]-q[2]}`).join(', ')} mm">${s[key].map(q=>{const v=q[3]-q[2],p=v/max*w,nm=({'Power supply':'Supply','Drive bay':'Drives'})[q[1]]||q[1];return`<i class="${q[0]==='gap'?'g':''}" style="flex:${v} 0 0">${p<16?'':q[0]==='gap'?`<span>${v}</span>`:p>nm.length*7+4?`<span>${nm}<br><b>${v}</b></span>`:`<b>${v}</b>`}</i>`}).join('')}</div></div>`}).join('')};
+// gaps
+const G=[['drives_fans','Drive bay to fans','Cable space. In the R770 the backplane module sticks 48 mm into it.'],['fans_mem','Fans to memory','Room for the air to spread out before it reaches the memory.'],['mem_psu','Memory to power supply','Large in the R740 and R770, about half that in the two between.'],['psu_psu','Between the power supplies','Side by side in the R740, then one in each corner.'],['mem_pitch','Slot to slot','Centre of one memory slot to the centre of the next.'],['cpu_cpu','Processor to processor','Centre to centre.'],['cpu_mem','Processor frame to memory','The average of the four gaps. Under 3 mm in the later three, which is finer than this method can rank.'],['side','Side wall to memory','The average of left and right, to the outside of the 434 mm body.'],['fan_mid','Fan 3 to fan 4','The gap in the middle of the fan row.'],['psu_handle','Rear wall to supply handle','Published by Dell. The part that sticks out of the back.']];
+$('gaps').innerHTML=G.map(([k,t,d])=>{const m=Math.max(...D.map(s=>s.gaps[k]));return`<div><h3>${t}</h3><p>${d}</p><ul>${D.map(s=>{const v=s.gaps[k];return`<li>${s.name}<s style="width:${100*v/m}%"></s><span><b>${n1(v)} mm</b> <em>${inch(v,v<30?2:1)} in</em></span></li>`}).join('')}</ul></div>`}).join('');
+// overlay
+const opt=D.map(s=>`<option>${s.name}</option>`).join('');$('a').innerHTML=opt;$('b').innerHTML=opt;$('a').value='R770';$('b').value='R740';
+const over=()=>{const a=S[$('a').value],b=S[$('b').value];const ks=['drives','fans','memory','cpus','network','psus'];
+ let o=HANDLE(b);for(const k of ks)for(const p of get(b,k))o+=outline(p,'fill="var(--hair)" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"');
+ o+=`<path d="M-217 ${a.Za}V${-a.Zb}H217V${a.Za}Z" fill="none" stroke="var(--blue)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;for(const k of ks)for(const p of get(a,k))o+=outline(p,'fill="none" stroke="var(--blue)" stroke-width="2" vector-effect="non-scaling-stroke"');
+ $('over').innerHTML=`<svg viewBox="-245 -712 490 748" role="img" aria-label="${a.name} outlined over ${b.name}">${o}</svg>`;
+ $('ovh').textContent=a===b?`${a.name} twice. Pick two different servers`:`${a.name} in blue, ${b.name} in grey`;
+ const sg=v=>Math.abs(v)<.05?'same':(v>0?'+':'−')+n1(Math.abs(Math.round(v*10)/10));
+ $('ovt').innerHTML=`<thead><tr><th>${a.name} against ${b.name}</th><th>Front edge, mm</th><th>Width, mm</th><th>Length, mm</th></tr></thead>`+['fans','memory','cpus','psus','network'].map(k=>{const p=get(a,k)[0],q=get(b,k)[0];const tw=x=>k==='memory'?get(x,k).reduce((t,m)=>t+m.w,0):get(x,k)[0].w;return`<tr><th>${KIND[k]}</th><td>${sg(p.y0-q.y0)}</td><td>${sg(tw(a)-tw(b))}</td><td>${sg(p.l-q.l)}</td></tr>`}).join('')+`<tr><td colspan="4" class="t" style="white-space:normal">Front edge: + is further from the front. Memory width is all three banks added up. Differences under about 5 mm may be measuring error.</td></tr>`};
+$('a').onchange=$('b').onchange=over;
+// table
+const cnt={published:0,standard:0,measured:0,estimate:0};
+const cell=(s,k,i)=>{const p=get(s,k)[i];if(!p)return'<span class="t">'+(k==='mgmt'&&s.name==='R740'?'On the board':k==='risers'||k==='psus'?'':'Not shown')+'</span>';cnt[p.bw]++;cnt[p.bl]++;return`${k==='risers'?`<span class="t">${p.label}</span><br>`:''}<span class="sz" style="font-size:15px">${n1(p.w)} × ${n1(p.l)}</span><span class="in2">${inch(p.w)} × ${inch(p.l)} in</span>${tag(p)}`};
+const rows=[['drives',0,'Drive bay'],['backplane',0,'Backplane'],['raid',0,'RAID card'],['fans',0,'Fan, one of six'],['board',0,'System board'],['cpus',0,'Processor socket frame'],['pkg',0,'Processor package'],['memory',0,'Outer memory bank'],['memory',1,'Middle memory bank'],['risers',0,'Left riser'],['risers',1,'Middle riser'],['risers',2,'Right riser'],['network',0,'Network card'],['mgmt',0,'Rear I/O or management card'],['boot',0,'Boot drive slot (BOSS)'],['psus',0,'Power supply, one of two']];
+$('all').innerHTML=`<thead><tr><th>Width × length, mm</th>${D.map(s=>`<th>${s.name}</th>`).join('')}</tr></thead><tbody>`+rows.map(([k,i,t])=>`<tr><th>${t}</th>${D.map(s=>{let c;if(k==='pkg'){cnt.standard+=2;const[w,h]=s.pkg;c=`<span class="sz" style="font-size:15px">${w} × ${h.toFixed(1)}</span><span class="in2">${inch(w)} × ${inch(h)} in</span><span class="t">${B.standard} standard</span>`}else c=cell(s,k,i);return`<td data-l="${s.name}"><span>${c}</span></td>`}).join('')}</tr>`).join('')+'</tbody>';
+cnt.published+=0;const tot=Object.values(cnt).reduce((a,b)=>a+b);
+$('cnt').innerHTML=`Of the ${tot} part widths and lengths in the table, <b>${cnt.published} are published by Dell, ${cnt.standard} come from a standard, ${cnt.measured} are measured and ${cnt.estimate} are estimates.</b> All 28 chassis dimensions are published.`;
+$('fit').innerHTML=D.map(s=>`<li><b>${s.name}:</b> ${s.fit}.</li>`).join('');
+const M='https://www.dell.com/support/manuals/en-us/';
+$('src').innerHTML=[
+['Dell R740 owner\u2019s manual, chassis dimensions','https://downloads.dell.com/topicspdf/poweredge-r740_Owners-Manual2_en-us.pdf'],
+['Dell R740 service manual, inside view',M+'poweredge-r740/per740_ism_pub/inside-the-system?guid=guid-f95c16ad-8559-4dbe-96aa-f2c61da09fe0&lang=en-us'],
+['Dell R740 service manual, system board',M+'poweredge-r740/per740_ism_pub/system-board-jumpers-and-connectors?guid=guid-7233c18e-b255-4620-be3d-c1a348083558&lang=en-us'],
+['Dell R740 service manual, back view (supply and riser widths)',M+'poweredge-r740/per740_ism_pub/back-view-of-the-system?guid=guid-bee3e90b-23bd-49b1-aec4-5dfe990215ef&lang=en-us'],
+['Dell R750 technical guide, chassis and supply sizes','https://i.dell.com/sites/csdocuments/product_docs/en/poweredge-r750-technical-guide.pdf'],
+['Dell R750 service manual, inside view',M+'poweredge-r750/per750_ism_pub/inside-the-system?guid=guid-86215914-c63d-48ee-9978-9eb22ee2149c&lang=en-us'],
+['Dell R750 service manual, system board',M+'poweredge-r750/per750_ism_pub/system-board-connectors?guid=guid-f1535fb9-217b-498a-86eb-cb07394c704e&lang=en-us'],
+['Dell R760 technical guide, chassis and supply sizes','https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r760-technical-guide.pdf'],
+['Dell R760 service manual, inside view',M+'poweredge-r760/per760_ism_pub/inside-the-system?guid=guid-043d9f52-a16e-4494-a65a-128c47fd4ea4&lang=en-us'],
+['Dell R760 service manual, system board',M+'poweredge-r760/per760_ism_pub/system-board-jumpers-and-connectors?guid=guid-b4217ed5-a742-4733-92bc-a58a6a25cbc8&lang=en-us'],
+['Dell R770 service manual, chassis dimensions',M+'poweredge-r770/r770_ism_pub/chassis-dimensions?guid=guid-d0d91829-2483-4a5a-a4bd-8c0de309610e&lang=en-us'],
+['Dell R770 technical guide, supply sizes','https://delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r770-technical-guide.pdf'],
+['Dell R770 service manual, inside view',M+'poweredge-r770/r770_ism_pub/system-configurations-inside-view-for-poweredge-r770-system?guid=guid-553209fb-79c0-4720-8f1b-bb07ce1bf3de&lang=en-us'],
+['Dell R770 service manual, system board',M+'poweredge-r770/r770_ism_pub/system-board-connectors-and-dip-switches?guid=guid-c7bf0ba3-8947-4f90-bd81-824972fdb05a&lang=en-us'],
+['Amphenol, DDR4 and DDR5 memory sockets (142 mm)','https://cdn.amphenol-cs.com/media/wysiwyg/files/documentation/customerpresentation/ddr5_productpresentation.pdf'],
+['Open Compute Project, OCP NIC 3.0 (76 × 115 mm)','https://www.opencompute.org/documents/ocp-nic-3-0-r1v00-20191219a-tn-no-cb-pdf/'],
+['Open Compute Project, M-CRPS power supply (73.5 × 185 mm)','https://www.opencompute.org/documents/m-crps-r1-v1p0-rc4-pdf/'],
+['Intel, processor package sizes: LGA3647','https://www.intel.com/content/www/us/en/products/sku/193391/intel-xeon-gold-5215-processor-13-75m-cache-2-50-ghz/specifications.html'],
+['Intel, LGA4189','https://www.intel.com/content/www/us/en/products/sku/212458/intel-xeon-gold-6330-processor-42m-cache-2-00-ghz/specifications.html'],
+['Intel, LGA4677','https://www.intel.com/content/www/us/en/products/sku/231737/intel-xeon-gold-6430-processor-60m-cache-2-10-ghz/specifications.html'],
+['Intel, LGA4710','https://www.intel.com/content/www/us/en/products/sku/241836/intel-xeon-6760p-processor-320m-cache-2-20-ghz/specifications.html']
+].map(([t,u])=>`<li><a href="${u.replace(/&/g,'&amp;')}">${t}</a></li>`).join('');
+const draw=()=>{four();big();bars('dep','depth',731);bars('wid','width',434);over()};
+let W=0;const ro=new ResizeObserver(()=>{if(innerWidth!==W){W=innerWidth;draw()}});ro.observe(document.body);
+}</script></body></html>

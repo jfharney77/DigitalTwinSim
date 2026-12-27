@@ -20,9 +20,11 @@ from .models import (
     UseCase,
 )
 from . import restore as restore_model
+from .scenario_flood import SNAPSHOT_FLOOD, simulate_snapshot_flood
+from .scenario_intermittent import INTERMITTENT, intermittent_panel, intermittent_tables
 from .scenarios import BASELINE, SCENARIOS, SLOW_START, restore_panel, simulate_scenario
 from .tour import TOUR_RESPONSE
-from .viz import VIZ
+from .viz import VIZ, VIZ_INTERMITTENT
 from .usecases import USE_CASES
 
 app = make_app(
@@ -40,6 +42,7 @@ def get_anatomy(level: int = Level) -> DetectAnatomy:
 def get_detect(
     level: int = Level,
     scenario: str = Query(BASELINE),
+    locked: bool = Query(False),
 ) -> DetectResponse:
     # ?scenario= selects a failure trace; without it this is the original
     # incident, unchanged. GET /api/scenarios lists the ids.
@@ -47,12 +50,25 @@ def get_detect(
         trace = simulate_scenario(scenario)
     except KeyError:
         raise HTTPException(404, f"unknown scenario {scenario!r}") from None
+    # ?locked=true is snapshot-flood's second branch; other scenarios ignore it.
+    lock = None
+    if scenario == SNAPSHOT_FLOOD:
+        lock = locked
+        trace = simulate_snapshot_flood(locked)
     # slow-start runs the "posterior" verdict model (DCI-153) and carries the
     # restore-point panel; every other scenario is the "fixed" model and its
     # answer is unchanged.
     panel = restore_panel() if scenario == SLOW_START else None
+    # intermittent (DCI-223) carries the scan-policy panel and draws two more
+    # fields; no other scenario's answer changes.
+    scans = intermittent_panel() if scenario == INTERMITTENT else None
+    viz = VIZ_INTERMITTENT if scenario == INTERMITTENT else VIZ
     return leveled(
-        DetectResponse(trace=trace, scenario=scenario, viz=VIZ, restore=panel), level
+        DetectResponse(
+            trace=trace, scenario=scenario, viz=viz, restore=panel, intermittent=scans,
+            locked=lock,
+        ),
+        level,
     )
 
 
@@ -103,6 +119,13 @@ def get_restore() -> dict:
             }
         )
     return _RESTORE_TABLES
+
+
+@app.get("/api/intermittent")
+def get_intermittent() -> dict:
+    """DCI-223's tables: mixture entropy, alarm lines, attacked files needed
+    by sample size and pattern, and the sweeps."""
+    return intermittent_tables()
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

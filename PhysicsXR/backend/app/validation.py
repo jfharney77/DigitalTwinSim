@@ -166,6 +166,9 @@ def _xr7620_rules(scenario: Scenario) -> list[Validation]:
                 f"On this model's 120 V feed a {cfg.psu_capacity_w} W supply "
                 f"delivers {effective_psu_w(cfg):.0f} W. The 1800 W unit needs "
                 "200 to 240 V and is not offered here."
+                if cfg.feed == "ac" else
+                f"On the battery feed a {cfg.psu_capacity_w} W supply is taken "
+                "at its rating, with no low-line derate."
             ),
             source=XR7620_SOURCE.format(table="PSU specifications"),
         ))
@@ -338,6 +341,24 @@ def validate(scenario: Scenario) -> list[Validation]:
             source="modeled worst-case draw",
         ))
 
+    # The -48 V battery feed (TI-042): what is Dell's and what is assumed.
+    if cfg.feed == "dc48":
+        listed = cfg.platform == "xr8000"
+        out.append(Validation(
+            rule_id="dc-feed", level="ok" if listed else "warning",
+            message=(
+                "Dell lists 800, 1100 and 1400 W -48 V DC supplies for the "
+                "XR8000. The dropout voltage, the battery curve, the cable "
+                "and the disconnect setting are assumptions."
+                if listed else
+                f"The twin has not checked a -48 V supply for the "
+                f"{cfg.platform.upper()}. The run uses the XR8000's battery "
+                "feed model, and every electrical limit in it is an assumption."
+            ),
+            source="Dell XR8000 spec sheet, -48 to -60 V DC options (read "
+                   "from a reseller's copy); limits are estimates",
+        ))
+
     # Rule 7 — altitude derating advisory.
     if is_xr7620(cfg):
         # The XR7620's altitude rule is per class and lives in its ceiling.
@@ -377,6 +398,74 @@ def validate(scenario: Scenario) -> list[Validation]:
             ),
             source="Dell XR8000 Technical Guide — operational altitude "
                    "de-rating, NEBS3 and NEBS3-H classes",
+        ))
+
+    # --- Opt-in models: nothing is added while they are off ----------------
+    if cfg.airflow_model == "network":
+        out.append(Validation(
+            rule_id="airflow-network", level="warning",
+            message=(
+                "Network airflow model: a dead fan lets air run backwards "
+                "through its opening, and the duct behind it is starved. Its "
+                "fan curve, chassis resistances and reverse-flow losses are "
+                "estimates; no Dell fan curve was read."
+            ),
+            source="estimate — twinkit.fannetwork, spec_fan_network.md",
+        ))
+    if cfg.fan_zoning == "zone-first":
+        if cfg.airflow_model != "network":
+            message = (
+                "Zone-first fan control needs the network airflow model: the "
+                "linear rule has one airflow for the whole box, so the "
+                "setting is ignored."
+            )
+        elif cfg.fan_controller != "integral":
+            message = (
+                "Zone-first fan control runs the default integral law in each "
+                "duct; the PI setting is ignored while it is on. Each duct's "
+                "fans answer the part that duct cools, an estimate of how a "
+                "zoned controller behaves, not Dell's fan tables."
+            )
+        else:
+            message = (
+                "Zone-first fan control: each duct's fans answer the part "
+                "that duct cools, so a dead fan's neighbours speed up first. "
+                "An estimate of how a zoned controller behaves, not Dell's "
+                "fan tables."
+            )
+        out.append(Validation(
+            rule_id="fan-zoning", level="warning", message=message,
+            source="estimate — twinkit.fannetwork, spec_fan_network.md",
+        ))
+    if env.air_model == "ideal-gas":
+        out.append(Validation(
+            rule_id="air-ideal-gas", level="ok",
+            message=(
+                "Air density from the site's standard pressure and the inlet's "
+                "own temperature (dry air, ideal gas): denser air carries more "
+                "heat per CFM on a cold day, thinner air less on a hot or high "
+                "one. The default uses one figure, 1.2 kg/m³ less 9% per "
+                "1,000 m, for every inlet."
+            ),
+            source="U.S. Standard Atmosphere 1976 (troposphere) and R = 287.05 "
+                   "J/(kg·K), as twinkit.air cites them",
+        ))
+    if env.rh_pct is not None:
+        wet = env.rh_pct >= 60
+        out.append(Validation(
+            rule_id="site-air", level="warning" if wet else "ok",
+            message=(
+                f"Inlet air at {env.rh_pct:g}% relative humidity. "
+                + (
+                    "That is at or above 60%, where settled dust can go wet: "
+                    "a server left switched off here sits in that air. "
+                    if wet else
+                    "That is below the 60% line where settled dust can go wet. "
+                )
+                + "Lifetimes from the site-air model are illustrative."
+            ),
+            source="ASHRAE TC 9.9, 2011 Gaseous and Particulate Contamination "
+                   "Guidelines for Data Centers — relative humidity below 60%",
         ))
 
     return out

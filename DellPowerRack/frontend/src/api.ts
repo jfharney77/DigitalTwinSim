@@ -2,7 +2,11 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   DeliveryResponse,
+  Factory,
+  FactoryRequest,
   RackAnatomy,
+  ScenarioInfo,
+  ScenarioResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -29,6 +33,18 @@ export async function fetchDelivery(): Promise<DeliveryResponse> {
   return r.json();
 }
 
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenario(id: string): Promise<ScenarioResponse> {
+  const r = await apiFetch(`${url("/delivery")}&scenario=${encodeURIComponent(id)}`);
+  if (!r.ok) throw new Error(`delivery ${r.status}`);
+  return r.json();
+}
+
 export async function fetchCatalog(): Promise<CatalogCategory[]> {
   const r = await apiFetch(url("/catalog"));
   if (!r.ok) throw new Error(`catalog ${r.status}`);
@@ -44,5 +60,17 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// Lead time when the factory is busy. A POST, so the hosted build answers any
+// control position with the same code; the default body is prebaked.
+export async function fetchFactory(req: FactoryRequest): Promise<Factory> {
+  const r = await apiFetch(`${BASE}/factory`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!r.ok) throw new Error(`factory ${r.status}`);
   return r.json();
 }

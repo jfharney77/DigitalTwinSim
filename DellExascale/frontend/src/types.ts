@@ -78,6 +78,10 @@ export interface DataState {
   layoutHeld: boolean;
   elapsedSeconds: number;
   cycleCost: number;
+  // Set on the checkpoint step only.
+  checkpointTb: number | null;
+  checkpointSeconds: number | null;
+  checkpointCompareGbps: number | null;
 }
 
 export interface DataResponse {
@@ -115,4 +119,35 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// File size against throughput (DCI-269), from backend/app/smallfiles.py.
+export interface SmallFileRow {
+  label: string;
+  note: string;
+  fileBytes: number;
+  throughputBytesPerS: number;
+  share: number;
+  bound: "metadata" | "data";
+}
+
+export interface SmallFileEpoch {
+  files: number;
+  totalBytes: number;
+  openSeconds: number;
+  readSeconds: number;
+  epochSeconds: number;
+  bound: "metadata" | "data";
+}
+
+export interface SmallFilesResponse {
+  metaFilesPerS: number;
+  defaultMetaFilesPerS: number;
+  dataBytesPerS: number;
+  crossoverBytes: number;
+  crossovers: { metaFilesPerS: number; crossoverBytes: number }[];
+  rows: SmallFileRow[];
+  curve: { fileBytes: number; throughputBytesPerS: number }[];
+  loose: SmallFileEpoch;
+  packed: SmallFileEpoch;
 }

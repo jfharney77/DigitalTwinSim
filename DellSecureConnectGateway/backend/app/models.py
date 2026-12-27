@@ -76,7 +76,7 @@ SupportPhase = Literal[
 
 CaseStatus = Literal["none", "open", "closed"]
 PartStatus = Literal["none", "dispatched", "installed"]
-SessionStatus = Literal["none", "requested", "approved", "open", "ended"]
+SessionStatus = Literal["none", "requested", "approved", "open", "ended", "denied"]
 
 
 class Photo(CamelModel):
@@ -230,3 +230,37 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class RestartState(SupportState):
+    """A step of ``drive-fails-during-gateway-restart`` (restart.py). The
+    usual trace carries none of these fields."""
+
+    alerts_sent: int = Field(ge=0)
+    alerts_received: int = Field(ge=0)
+    alerts_lost: int = Field(ge=0)
+    # Minutes the server has been degraded with no report at Dell.
+    minutes_degraded_unreported: float = Field(ge=0)
+    gateway_restarting: bool
+
+
+class RestartResponse(CamelModel):
+    scenario: str
+    transport: str
+    outage_seconds: int
+    retry_window_seconds: int
+    trace: list[RestartState]
+    viz: Viz | None = None
+    intro_title: str = ""
+    intro: str = ""
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str
+    # Shown beside the fault step of the usual trace, which stays unchanged.
+    fault_step_note: str
+    hero_metric: str
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)

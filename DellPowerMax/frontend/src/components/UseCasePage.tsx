@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchAnatomy, fetchCatalog, fetchUseCases } from "../api";
 import { useLevel } from "../level";
 import { ChassisView } from "./ChassisView";
+import { MetroPanel } from "./MetroPanel";
 import type {
   CatalogCategory,
   ChassisAnatomy,
@@ -46,7 +47,10 @@ export function UseCasePage() {
   }, [level]);
 
   useEffect(() => {
-    if (caseId) window.location.hash = `usecases/${caseId}`;
+    // Leave a longer link (the metro panel's choices) as it is.
+    if (caseId && window.location.hash.split("/")[1] !== caseId) {
+      window.location.hash = `usecases/${caseId}`;
+    }
   }, [caseId]);
 
   const uc = useCases.find((u) => u.id === caseId) ?? null;
@@ -94,6 +98,7 @@ export function UseCasePage() {
             ))}
           </div>
         )}
+        {uc?.id === "mission-critical-metro" && <MetroPanel />}
         {uc && rows.length > 0 && (
           <div className="an-card uc-build">
             <h3>Build sheet</h3>

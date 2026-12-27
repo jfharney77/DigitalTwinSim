@@ -642,3 +642,106 @@ select:hover {
 .app.dell .drain-table th {
   font-weight: 500;
 }
+
+/* Rolling upgrade page (DCI-285). */
+.app.dell .up-card {
+  color: var(--dell-text);
+}
+.app.dell .up-verdict,
+.app.dell .up-note,
+.app.dell .up-answer {
+  margin: 8px 0;
+}
+.app.dell .up-bad {
+  color: var(--dell-error);
+}
+.app.dell .up-chart {
+  max-width: 760px;
+  margin: 10px 0 6px;
+}
+.app.dell .up-axis {
+  fill: var(--dell-muted);
+  font-size: 11px;
+}
+.app.dell .up-tick {
+  stroke: var(--dell-muted);
+}
+.app.dell .up-seg {
+  stroke: var(--dell-surface);
+  stroke-width: 0.5;
+}
+.app.dell .up-seg-evacuate {
+  fill: var(--dell-blue);
+  background: var(--dell-blue);
+}
+.app.dell .up-seg-reboot {
+  fill: var(--dell-text);
+  background: var(--dell-text);
+}
+.app.dell .up-seg-rejoin {
+  fill: var(--dell-muted);
+  background: var(--dell-muted);
+}
+.app.dell .up-seg-resync {
+  fill: var(--dell-blue);
+  fill-opacity: 0.45;
+  background: color-mix(in srgb, var(--dell-blue) 45%, transparent);
+}
+.app.dell .up-seg-checks {
+  fill: var(--dell-border);
+  background: var(--dell-border);
+}
+.app.dell .up-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -1px;
+}
+.app.dell .up-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.app.dell .up-table th,
+.app.dell .up-table td {
+  padding: 3px 18px 3px 0;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+}
+.app.dell .up-table thead th {
+  font-weight: 500;
+}
+.app.dell .up-inputs td:last-child {
+  max-width: 380px;
+}
+.app.dell .up-head {
+  margin: 20px 0 6px;
+  font-size: 15px;
+}
+.app.dell .up-choices,
+.app.dell .up-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app.dell .up-choices button[aria-pressed="true"] {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+}
+.app.dell .up-slider {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 13px;
+  color: var(--dell-text);
+}
+.app.dell .up-slider input {
+  width: 100%;
+}
+.app.dell .up-presets {
+  margin-top: 10px;
+}
+.app.dell .up-sources {
+  padding-left: 18px;
+}

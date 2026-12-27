@@ -10,6 +10,11 @@ const PHASE_LABEL: Record<PowerOnPhase, string> = {
   service: "sled 3 pulled",
   rejoin: "replacement booting alone",
   steady: "four servers again",
+  "supply-fault": "one supply down",
+  "supply-restored": "supply replaced, sleds running",
+  "board-fault": "power board down: all four dark",
+  "board-service": "powered off, board out",
+  "board-restored": "new board in, still off",
 };
 
 const SLED_LABEL: Record<SledPhase, string> = {
@@ -30,6 +35,7 @@ export function PowerOnCounters({
   stepIndex: number;
   stepCount: number;
 }) {
+  const down = state?.serversDownForOneRepair;
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
@@ -41,6 +47,12 @@ export function PowerOnCounters({
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
       </div>
+      {down !== undefined && (
+        <div className="stat hero-stat repair-stat">
+          <span>servers down for one repair</span>
+          <span>{down}</span>
+        </div>
+      )}
       <div className="stat hero-stat">
         <span>shared beyond power and cooling</span>
         <span>{state ? state.sharedBeyondPlant : 0}</span>
@@ -80,8 +92,10 @@ export function PowerOnCounters({
         <span>{state ? `${state.bmcsUp} / 4` : "0 / 4"}</span>
       </div>
       <div className="stat">
-        <span>elapsed (illustrative)</span>
-        <span>{state ? `t+${state.elapsedSeconds}s` : "t+0s"}</span>
+        <span>{down === undefined ? "elapsed (illustrative)" : "clock"}</span>
+        <span>
+          {down !== undefined ? "order only" : state ? `t+${state.elapsedSeconds}s` : "t+0s"}
+        </span>
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         The two counters at the top exist to be zero. The first is counted

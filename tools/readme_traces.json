@@ -1,0 +1,454 @@
+{
+ "about": "DCI-325: how tools/check_readme_traces.py reads each twin's '## The trace' table. One key per twin; the format is documented at the top of that script. A column is compared with an engine field or skipped with a reason. 'allow' holds known disagreements with a reason and fails when one stops disagreeing.",
+ "twins": {
+  "DellPowerScaleH710": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Phase",
+    "by": "phase"
+   },
+   "complete": true,
+   "columns": {
+    "Day": {
+     "field": "elapsed_days"
+    },
+    "Pool": {
+     "field": "file_pool"
+    },
+    "Read ceiling": {
+     "field": "read_mbps"
+    },
+    "Bound by": {
+     "field": "read_limiter"
+    }
+   }
+  },
+  "DellPowerEdgeR6715": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Step",
+    "by": "step"
+   },
+   "complete": true,
+   "columns": {
+    "Build": {
+     "skip": "prose"
+    },
+    "Capacity": {
+     "field": "capacity_gb"
+    },
+    "Bus": {
+     "field": "bus_mts",
+     "map": {
+      "none": 0
+     }
+    },
+    "Ceiling": {
+     "field": "bandwidth_gbps"
+    }
+   }
+  },
+  "NvidiaRunAI": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Step",
+    "by": "step"
+   },
+   "complete": true,
+   "columns": {
+    "Clock": {
+     "field": "clock"
+    },
+    "What happens": {
+     "skip": "prose"
+    },
+    "Allocated / idle": {
+     "fields": [
+      "gpus_allocated",
+      "gpus_idle"
+     ],
+     "split": " / "
+    },
+    "Borrowed": {
+     "field": "gpus_borrowed"
+    }
+   }
+  },
+  "NvidiaMIG": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Step",
+    "by": "phase"
+   },
+   "complete": false,
+   "columns": {
+    "Demand": {
+     "field": "demand_units",
+     "split": " / ",
+     "ignore": [
+      "–"
+     ]
+    },
+    "MIG delivers": {
+     "field": "delivered_units",
+     "split": " / ",
+     "same_as": {
+      "all": "demand_units"
+     }
+    },
+    "Time-slicing delivers": {
+     "field": "cf_delivered_units",
+     "split": " / ",
+     "same_as": {
+      "all": "demand_units"
+     }
+    },
+    "Disturbed (MIG / TS)": {
+     "fields": [
+      "neighbours_disturbed",
+      "cf_neighbours_disturbed"
+     ],
+     "split": " / "
+    },
+    "Stranded": {
+     "field": "idle_capacity_stranded_percent"
+    }
+   }
+  },
+  "DellPowerEdgeR770AP": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Step",
+    "by": "step"
+   },
+   "complete": true,
+   "columns": {
+    "Phase": {
+     "field": "phase"
+    },
+    "What happens": {
+     "skip": "prose"
+    },
+    "Ceiling a socket": {
+     "field": "peak_gbps_per_socket"
+    },
+    "Delivered (socket 1)": {
+     "field": "delivered_gbps"
+    }
+   }
+  },
+  "DellPowerEdgeR670": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Step",
+    "by": "step"
+   },
+   "complete": true,
+   "columns": {
+    "Phase": {
+     "field": "phase"
+    },
+    "Order": {
+     "skip": "prose"
+    },
+    "Lanes (demand / supply)": {
+     "fields": [
+      "lanes_demand",
+      "lanes_supply"
+     ],
+     "split": " / ",
+     "map": {
+      "none": 0
+     }
+    },
+    "Per processor": {
+     "field": "loads.*.demand",
+     "split": ", "
+    },
+    "Read": {
+     "skip": "prose with three figures"
+    }
+   }
+  },
+  "DellPowerEdgeR470": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Step",
+    "by": "step"
+   },
+   "complete": true,
+   "columns": {
+    "Phase": {
+     "field": "phase"
+    },
+    "Build": {
+     "skip": "prose"
+    },
+    "Verdict": {
+     "field": "verdict.status",
+     "map": {
+      "not supported": "not_supported"
+     }
+    },
+    "Deciding rule": {
+     "field": "verdict.rule",
+     "map": {
+      "fan note": "fan",
+      "heat sink": "heatsink",
+      "tables disagree": "tables-disagree",
+      "not listed": "not-listed"
+     }
+    },
+    "Limit, spare": {
+     "fields": [
+      "verdict.limit_w",
+      "verdict.headroom_w"
+     ],
+     "split": ", ",
+     "prefix": true,
+     "negative_suffix": "over"
+    }
+   }
+  },
+  "DellPowerEdgeHS5610": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Step",
+    "by": "step"
+   },
+   "complete": true,
+   "columns": {
+    "Phase": {
+     "field": "phase"
+    },
+    "Rear-I/O build": {
+     "skip": "prose"
+    },
+    "Cold-aisle build": {
+     "skip": "prose"
+    },
+    "Entries (rear / cold)": {
+     "fields": [
+      "rear_entries",
+      "cold_entries"
+     ],
+     "split": " / "
+    }
+   }
+  },
+  "DellPowerSwitchN2248PX": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Step",
+    "by": "phase"
+   },
+   "complete": true,
+   "columns": {
+    "Budget": {
+     "field": "poe_budget_w"
+    },
+    "What happens": {
+     "skip": "prose"
+    }
+   },
+   "except": [
+    "off"
+   ]
+  },
+  "DellPowerEdgeR760xs": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Phase",
+    "by": "phase"
+   },
+   "complete": true,
+   "columns": {
+    "Build": {
+     "skip": "prose"
+    },
+    "Room limit": {
+     "field": "limit_c",
+     "map": {
+      "not allowed": 0.0
+     }
+    },
+    "Set by": {
+     "skip": "prose"
+    }
+   }
+  },
+  "DellPowerEdgeR360": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Phase",
+    "by": "phase"
+   },
+   "complete": true,
+   "columns": {
+    "What happens": {
+     "skip": "prose"
+    }
+   }
+  },
+  "DellPowerEdgeR6725": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Phase",
+    "by": "phase"
+   },
+   "complete": true,
+   "columns": {
+    "What happens": {
+     "skip": "prose"
+    }
+   }
+  },
+  "DellPowerEdgeR760xd2": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Phase",
+    "by": "phase"
+   },
+   "complete": true,
+   "columns": {
+    "What happens": {
+     "skip": "prose"
+    }
+   }
+  },
+  "DellPowerEdgeR7615": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Phase",
+    "by": "phase"
+   },
+   "complete": true,
+   "columns": {
+    "What happens": {
+     "skip": "prose"
+    }
+   }
+  },
+  "DellPowerEdgeR960": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Step",
+    "by": "step"
+   },
+   "complete": true,
+   "columns": {
+    "Phase": {
+     "field": "phase"
+    },
+    "What happens": {
+     "skip": "prose"
+    }
+   }
+  },
+  "DellPowerEdgeXR5610": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Step",
+    "by": "step"
+   },
+   "complete": true,
+   "columns": {
+    "Phase": {
+     "field": "phase"
+    },
+    "What happens": {
+     "skip": "prose"
+    }
+   }
+  },
+  "DellPowerEdgeR7625": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Step",
+    "by": "step"
+   },
+   "complete": true,
+   "columns": {
+    "Phase": {
+     "field": "phase"
+    },
+    "What happens (from the default)": {
+     "skip": "prose"
+    }
+   }
+  },
+  "DellPowerEdgeR660xs": {
+   "call": {
+    "function": "simulate",
+    "kwargs": {}
+   },
+   "row_key": {
+    "column": "Step",
+    "by": "step"
+   },
+   "complete": true,
+   "columns": {
+    "Phase": {
+     "field": "phase"
+    },
+    "Default build (8 x 2.5-inch SAS3, 150 W, rated to A3)": {
+     "skip": "prose"
+    }
+   }
+  },
+  "Dell15Laptop": {
+   "unchecked": "each row is a scenario, not a step of one trace; the figures are pinned by the twin's own tests"
+  }
+ }
+}

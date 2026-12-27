@@ -1,0 +1,74 @@
+[
+ {
+  "phase": "off",
+  "supplyAWatts": 0,
+  "supplyBWatts": 0,
+  "wallWatts": 0,
+  "wallAmps": 0.0,
+  "circuitHeadroomAmps": 12.0
+ },
+ {
+  "phase": "standby",
+  "supplyAWatts": 6,
+  "supplyBWatts": 7,
+  "wallWatts": 13,
+  "wallAmps": 0.11,
+  "circuitHeadroomAmps": 11.89
+ },
+ {
+  "phase": "poweron",
+  "supplyAWatts": 88,
+  "supplyBWatts": 88,
+  "wallWatts": 176,
+  "wallAmps": 1.47,
+  "circuitHeadroomAmps": 10.53
+ },
+ {
+  "phase": "post",
+  "supplyAWatts": 137,
+  "supplyBWatts": 137,
+  "wallWatts": 274,
+  "wallAmps": 2.28,
+  "circuitHeadroomAmps": 9.72
+ },
+ {
+  "phase": "idle",
+  "supplyAWatts": 77,
+  "supplyBWatts": 77,
+  "wallWatts": 154,
+  "wallAmps": 1.28,
+  "circuitHeadroomAmps": 10.72
+ },
+ {
+  "phase": "work",
+  "supplyAWatts": 142,
+  "supplyBWatts": 143,
+  "wallWatts": 285,
+  "wallAmps": 2.38,
+  "circuitHeadroomAmps": 9.62
+ },
+ {
+  "phase": "warm",
+  "supplyAWatts": 82,
+  "supplyBWatts": 83,
+  "wallWatts": 165,
+  "wallAmps": 1.38,
+  "circuitHeadroomAmps": 10.62
+ },
+ {
+  "phase": "cordpull",
+  "supplyAWatts": 0,
+  "supplyBWatts": 165,
+  "wallWatts": 165,
+  "wallAmps": 1.38,
+  "circuitHeadroomAmps": 10.62
+ },
+ {
+  "phase": "settled",
+  "supplyAWatts": 77,
+  "supplyBWatts": 77,
+  "wallWatts": 154,
+  "wallAmps": 1.28,
+  "circuitHeadroomAmps": 10.72
+ }
+]

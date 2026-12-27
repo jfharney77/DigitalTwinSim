@@ -65,10 +65,20 @@ YearPhase = Literal[
     "driveswap",    # a planned shutdown to change the cabled drive
     "rebuild",      # the mirror rebuilds onto the new drive
     "yearend",      # the year's ledger
+    # The power-cut scenario (powercut.py), not part of the year.
+    "working",      # office hours, the moment before
+    "cut",          # the mains fails
+    "onbattery",    # a UPS battery carries the server
+    "cleanshutdown",# the UPS has the server shut down in order
+    "dead",         # no power, no server
+    "powerreturns", # the mains is back
+    "recovered",    # services back
 ]
 
 ServerState = Literal["off", "standby", "running", "down"]
-ArrayState = Literal["none", "optimal", "degraded", "rebuilding", "failed"]
+# "unknown": after a hard stop, where no Dell document read for this twin
+# says what S160 leaves behind.
+ArrayState = Literal["none", "optimal", "degraded", "rebuilding", "failed", "unknown"]
 Outage = Literal["none", "unplanned", "planned"]
 
 PsuId = Literal["300W", "500W"]
@@ -162,6 +172,10 @@ class OfficeState(CamelModel):
     # for the same box bought with one drive and no RAID.
     exposed_single_points: int = Field(ge=0)
     exposed: list[str] = Field(default_factory=list)
+    # The same parts as region ids, one per entry of ``exposed``, and the
+    # part that fails on this step, if one does (DCI-231).
+    exposed_regions: list[str] = Field(default_factory=list)
+    failed_regions: list[str] = Field(default_factory=list)
     exposed_one_drive: int = Field(ge=0)
     # Ledger 2: hours the server has been unavailable so far this year.
     # The two parts sum to the total.
@@ -259,6 +273,8 @@ class BuildRow(CamelModel):
     psu_fault_hours: float
     drive_fault_hours: float
     downtime_hours: float
+    unplanned_downtime_hours: float
+    planned_downtime_hours: float
     year_kwh: int
     closet_headroom_c: int
     closet_in_spec: bool
@@ -290,6 +306,197 @@ class OfficeResponse(CamelModel):
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Names fields; holds no numbers.
     viz: Viz | None = None
+
+
+class LossResidual(CamelModel):
+    """The fitted loss curve against one of Dell's published targets."""
+
+    load_percent: float
+    dc_watts: float
+    published_percent: float
+    fitted_percent: float
+    # fitted minus published, in percentage points.
+    gap_points: float
+
+
+class LossLoad(CamelModel):
+    """One of the twin's loads through one supply, both ways below 20%."""
+
+    id: str
+    name: str
+    dc_watts: int
+    load_percent: float
+    # False below 20% load, where Dell's table is blank.
+    published: bool
+    hold_efficiency_percent: float
+    hold_wall_watts: float
+    fitted_efficiency_percent: float
+    fitted_wall_watts: float
+
+
+class LossCurveRow(CamelModel):
+    """One supply's fitted loss curve L(P) = a + bP + cP² (DCI-369). The
+    coefficients are this twin's fit to Dell's three targets, not Dell's."""
+
+    id: str
+    name: str
+    efficiency_class: str
+    rated_watts: int
+    fixed_watts: float              # a
+    proportional_percent: float     # b, as a percentage of output
+    square_per_kilowatt: float      # c × 1000: watts lost per (W × kW)
+    # True when the curve passes through all three targets; False when a
+    # coefficient would have been negative and was held at zero.
+    exact: bool
+    held_at_zero: list[str] = Field(default_factory=list)
+    peak_efficiency_watts: float
+    residuals: list[LossResidual]
+    loads: list[LossLoad]
+    # Whole-watt convention, as in ``PsuRow.year_kwh``.
+    year_kwh_hold: int
+    year_kwh_fitted: int
+    # The same year from unrounded watts.
+    year_kwh_hold_unrounded: float
+    year_kwh_fitted_unrounded: float
+
+
+class LossCurveResponse(CamelModel):
+    intro_title: str = ""
+    intro: str = ""
+    supplies: list[LossCurveRow]
+    # What the larger supply saves in the year, each way.
+    saving_kwh_hold: int
+    saving_kwh_fitted: int
+    saving_kwh_hold_unrounded: float
+    saving_kwh_fitted_unrounded: float
+    worst_gap_points: float
+    notes: list[str] = Field(default_factory=list)
+    constants: list[Constant] = Field(default_factory=list)
+
+
+class OddsWait(CamelModel):
+    """How long a fault waits under one clock, over every moment of the
+    week (DCI-368). Exact figures, rounded for the wire."""
+
+    id: str
+    name: str
+    mean_hours: float
+    median_hours: float
+    min_hours: float
+    max_hours: float
+    share_over_scripted_percent: float
+    share_over_two_days_percent: float
+    share_over_a_day_percent: float
+
+
+class OddsWeekHour(CamelModel):
+    hour: int
+    day: str
+    hour_of_day: int
+    nbd_wait_hours: float
+    on_site_wait_hours: float
+
+
+class OddsPartRow(CamelModel):
+    part: str
+    failures_per_year_percent: float
+    temperature_factor: float
+    mean_outage_hours: float
+    share_long_percent: float
+    expected_hours: float
+
+
+class OddsBuildRow(CamelModel):
+    id: str
+    name: str
+    repair: str
+    single_points: list[str]
+    events_per_year: float
+    expected_unplanned_hours: float
+    expected_planned_hours: float
+    long_outage_one_year_percent: float
+    long_outage_five_year_percent: float
+    # The chance of two or more faults in a year: the ceiling on what
+    # overlapping outages, which the model leaves out, could add.
+    two_or_more_events_percent: float
+    # The same build's unplanned hours in the scripted year, for contrast.
+    scripted_unplanned_hours: float
+    traced: bool = False
+    rank: int
+
+
+class OddsUreRow(CamelModel):
+    capacity_tb: int
+    drive_class: str
+    unreadable_percent: float
+    per_year_percent: float
+
+
+class OddsMirror(CamelModel):
+    window_hours: float
+    first_failures_per_year_percent: float
+    second_failure_per_million: float
+    second_failure_per_year_per_million: float
+    default_capacity_tb: int
+    unreadable: list[OddsUreRow]
+    note: str
+
+
+class OddsResponse(CamelModel):
+    intro_title: str = ""
+    intro: str = ""
+    long_outage_hours: int
+    scripted_wait_hours: float
+    script_note: str
+    rank_note: str
+    waits: list[OddsWait]
+    week: list[OddsWeekHour]
+    parts: list[OddsPartRow]
+    builds: list[OddsBuildRow]
+    mirror: OddsMirror
+    constants: list[Constant] = Field(default_factory=list)
+
+
+class CutSummary(CamelModel):
+    """The chosen power cut and how it ended."""
+
+    cut_minutes: int
+    ups_wh: int
+    restart: str
+    wall_watts: int
+    ride_minutes: float
+    outcome: str
+    downtime_minutes: float
+
+
+class CutRow(CamelModel):
+    """One build through the two cut lengths."""
+
+    id: str
+    name: str
+    ups_wh: int
+    short_outcome: str
+    short_downtime_hours: float
+    long_outcome: str
+    long_downtime_hours: float
+
+
+class CutResponse(OfficeResponse):
+    """``/api/office?scenario=power-cut``. A subclass so the default answer
+    keeps exactly the keys it had."""
+
+    scenario: str
+    cut: CutSummary
+    cut_rows: list[CutRow] = Field(default_factory=list)
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    title: str
+    summary: str
+    cut_minutes_choices: list[int]
+    ups_wh_choices: list[int]
+    restart_choices: list[str]
 
 
 class CatalogOption(CamelModel):

@@ -100,10 +100,13 @@
         ".scenario-list button.active",
         ".scenario-narration",
         ".scenario-question",
-        ".monitor-view"
+        ".monitor-view",
+        ".hdr-window .hdr-window-curve"
       ],
       "text": [
         "The HDR burst",
+        "HDR peak by window size",
+        "estimate: backlight ceiling",
         "Wall power"
       ],
       "play": {
@@ -201,6 +204,65 @@
       }
     },
     {
+      "hash": "#scenario=office-vs-dark-room",
+      "name": "scenario-office-vs-dark-room",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".monitor-view",
+        ".contrast-chart .contrast-curve",
+        ".contrast-chart .contrast-band",
+        ".contrast-readout",
+        ".room-chip"
+      ],
+      "text": [
+        "Dell's 2,000:1 is a dark-room number",
+        "Contrast you see",
+        "Contrast you see by room light",
+        "Dell lists 2,000:1, measured in the dark.",
+        "estimate: screen reflectance 1%, band 0.5% to 2%",
+        "27\" QHD IPS Black"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=lean-back",
+      "name": "scenario-lean-back",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".monitor-view",
+        ".monitor-view .bezel-curved",
+        ".viewing-strip .viewing-curved .viewing-cell",
+        ".viewing-strip .viewing-flat .viewing-cell",
+        ".viewing-strip .viewing-panel",
+        ".viewing-strip .viewing-seat",
+        ".viewing-instr",
+        ".contrast-chart .contrast-curve"
+      ],
+      "text": [
+        "Lean back: the curve keeps the edges facing you",
+        "Contrast across the screen from your seat",
+        "estimate: contrast halves 25° off the normal (not a Dell figure); the angles are exact",
+        "seat 50 cm",
+        "Contrast at the edge",
+        "Dell lists 3,000:1, measured in the dark.",
+        "Curved 34\" VA, USB-C 65 W",
+        "21:9, 1800R (face-on)"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
       "hash": "#labs",
       "name": "labs",
       "svg": true,
@@ -268,6 +330,25 @@
       "play": {
         "click": ".run-share",
         "watch": ".run-tools",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=lean-back",
+      "name": "response-matrix",
+      "visible": [
+        ".response-matrix .response-table",
+        ".response-matrix .btnrow button.active"
+      ],
+      "text": [
+        "Response time is a matrix, not a number",
+        "Dell: 1ms GTG (Extreme Mode)",
+        "14 of 20 on target when the first 120 Hz frame ends",
+        "read 2026-12-26"
+      ],
+      "play": {
+        "click": ".response-matrix button:text-is('Fast (3 ms)')",
+        "watch": ".response-summary",
         "times": 1
       }
     }

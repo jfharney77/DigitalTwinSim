@@ -56,7 +56,16 @@ export interface FabricAnatomy {
   photo: Photo | null;
 }
 
+export type FailurePhase =
+  | "fault"
+  | "detect"
+  | "holddown"
+  | "split"
+  | "drift"
+  | "recover";
+
 export type FabricPhase =
+  | FailurePhase
   | "off"
   | "boot"
   | "pair"
@@ -79,6 +88,8 @@ export interface FabricState {
   primaryLeaf: string;
   pairFormed: boolean;
   versionsInDomain: number;
+  // Image installed on each leaf, by leaf id (1 old, 2 upgraded).
+  leafVersions: Record<string, number>;
   bondMembersUp: number;
   bondsUp: number;
   bondsDown: number;
@@ -88,6 +99,11 @@ export interface FabricState {
   capacityPercent: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Only the failure traces (#scenario=) carry these.
+  vltiUp?: boolean;
+  heartbeatUp?: boolean;
+  pairConsistent?: boolean;
+  leavesClaimingPrimary?: number;
 }
 
 export interface Arithmetic {
@@ -105,7 +121,27 @@ export interface Arithmetic {
   heartbeatSeconds: number;
 }
 
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  basis: string;
+  sources: SourceLink[];
+}
+
+export interface BuildChoice {
+  scenarioId: string;
+  label: string;
+  outcome: string;
+  leavesClaimingPrimary: number;
+  capacityPercent: number;
+  bondsDown: number;
+  pairConsistent: boolean;
+}
+
 export interface FabricResponse {
+  scenario?: ScenarioInfo;
+  builds?: BuildChoice[];
   trace: FabricState[];
   viz?: Viz | null;
   arithmetic: Arithmetic;
@@ -144,4 +180,85 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// DCI-378: the upgrade window (GET /api/plan). Every figure but the 90 s
+// default and the port speeds is an estimate, and `basis` says which.
+export type Clamp = "none" | "floor" | "ceiling";
+
+export interface PlanConstant {
+  id: string;
+  label: string;
+  value: string;
+  basis: "engine" | "dell" | "estimate";
+  why: string;
+}
+
+export interface UpgradePlan {
+  hour: number;
+  demandTbps: number;
+  excessGbps: number;
+  targetP: number;
+  delayRestoreS: number;
+  clamp: Clamp;
+  balanceS: number | null;
+  pBlackhole: number;
+  deferredTb: number;
+  blackholedTb: number;
+  weightedCost: number;
+  defaultDeferredTb: number;
+  defaultBlackholedTb: number;
+  defaultCost: number;
+  savingPercent: number;
+}
+
+export interface LeafPair {
+  hourB: number;
+  hourA: number;
+  hoursApart: number;
+  weightedCost: number;
+}
+
+export interface KappaRow {
+  kappa: number;
+  peakDelayS: number;
+  peakClamp: Clamp;
+  peakCost: number;
+  bestHour: number;
+  bestCost: number;
+}
+
+export interface MedianRow {
+  medianS: number;
+  defaultPBlackhole: number;
+  defaultBlackholeS: number;
+  peakDelayS: number;
+  peakClamp: Clamp;
+}
+
+export interface PlanResponse {
+  title: string;
+  note: string;
+  constants: PlanConstant[];
+  demand: { hours: number[]; cv: number; source: string };
+  readiness: { medianS: number; logSd: number; meanS: number; source: string };
+  kappa: number;
+  oneLeafTbps: number;
+  fixedSingleLeafS: number;
+  defaultDelayS: number;
+  delayMinS: number;
+  delayMaxS: number;
+  defaultPBlackhole: number;
+  defaultBlackholeS: number;
+  rows: UpgradePlan[];
+  bestHour: number;
+  peakHour: number;
+  peakOverBest: number;
+  peakOverBestAtDefault: number;
+  defaultOptimalKappaAtPeak: number | null;
+  soakHours: number;
+  sameNight: LeafPair;
+  nextDay: LeafPair;
+  kappaStrip: KappaRow[];
+  medianStrip: MedianRow[];
 }

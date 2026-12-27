@@ -626,3 +626,151 @@ select:hover {
     transition: none;
   }
 }
+
+/* Share panel (DCI-209). */
+.share-panel h3 {
+  margin: 18px 0 6px;
+  font-size: 15px;
+}
+.share-model {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.share-panel .share-tick {
+  fill: var(--dell-text);
+  font-size: 11px;
+}
+.share-dell {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.share-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.share-key span {
+  border-bottom: 3px solid;
+  padding-bottom: 1px;
+}
+.share-key .share-key-dell {
+  border-bottom: 2px dashed var(--dell-text);
+}
+.share-table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 10px 0;
+}
+.share-table th,
+.share-table td {
+  text-align: right;
+  padding: 3px 14px 3px 0;
+}
+
+/* Supply-water panel (DCI-383). */
+.supply-panel h3 {
+  margin: 22px 0 6px;
+  font-size: 15px;
+}
+.supply-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 8px;
+}
+.supply-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 260px;
+  font-size: 13px;
+}
+.supply-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.supply-panel .supply-tick {
+  fill: var(--dell-text);
+  font-size: 11px;
+}
+.supply-panel .supply-label {
+  fill: var(--dell-text);
+  font-size: 12px;
+}
+.supply-grid {
+  stroke: var(--dell-border);
+  stroke-width: 1;
+}
+.supply-ref {
+  stroke: var(--dell-text);
+  stroke-width: 2;
+}
+.supply-clock {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 3;
+}
+.supply-first {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+.supply-limit {
+  stroke: var(--dell-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.supply-runaway {
+  stroke: var(--core-hot);
+  stroke-width: 2;
+  stroke-dasharray: 10 3 2 3;
+}
+.supply-now {
+  fill: var(--dell-surface);
+  stroke: var(--dell-blue);
+  stroke-width: 3;
+}
+.supply-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.supply-key span {
+  border-bottom: 3px solid var(--dell-blue);
+  padding-bottom: 1px;
+}
+.supply-key .supply-key-first {
+  border-bottom: 2px dotted var(--dell-blue);
+}
+.supply-key .supply-key-limit {
+  border-bottom: 2px dashed var(--dell-text);
+}
+.supply-key .supply-key-runaway {
+  border-bottom: 2px dashed var(--core-hot);
+}
+.supply-readout p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.supply-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 8px 0 4px;
+}
+.supply-table th:first-child,
+.supply-table th:nth-child(4),
+.supply-table td:nth-child(4) {
+  text-align: left;
+}
+.supply-table td:nth-child(4) {
+  white-space: normal;
+  min-width: 220px;
+}

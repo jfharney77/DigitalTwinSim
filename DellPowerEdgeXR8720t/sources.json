@@ -36,6 +36,19 @@
   ]
  },
  {
+  "url": "https://csmedia.corning.com/media/worldwide/coc/documents/Fiber/product-information-sheets/PI-1424-AEN.pdf",
+  "label": "Corning SMF-28 Ultra product information: group index about 1.468 (seen in a search excerpt only)",
+  "publisher": "csmedia.corning.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Effective group index 1.4676 at 1310 nm and 1.4682 at 1550 nm, hence about 4.9 us per km (TI-036); the sheet itself could not be fetched"
+  ],
+  "citedIn": [
+   "backend/app/reach.py"
+  ]
+ },
+ {
   "url": "https://intel.com/content/www/us/en/newsroom/news/intel-xeon-6-soc-enables-single-server-footprint.html",
   "label": null,
   "publisher": "intel.com",
@@ -77,6 +90,19 @@
   "supports": [],
   "citedIn": [
    "README.md"
+  ]
+ },
+ {
+  "url": "https://www.cpri.info/downloads/Requirements_for_the_eCPRI_Transport_Network_V1_2_2018_06_25.pdf",
+  "label": "Requirements for the eCPRI Transport Network V1.2 (2018-06-25): the one-way delay classes, fibre and switching included",
+  "publisher": "cpri.info",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Latency classes High25/100/200/500 are maximum one-way frame delays of 25/100/200/500 us, including fibre propagation and switching delay (TI-036)"
+  ],
+  "citedIn": [
+   "backend/app/reach.py"
   ]
  },
  {
@@ -138,6 +164,34 @@
   ]
  },
  {
+  "url": "https://www.etsi.org/deliver/etsi_ts/103800_103899/103859/12.00.01_60/ts_103859v120001p.pdf",
+  "label": "O-RAN fronthaul CUS-plane v12.01, Table 8.3.3.15-1: one compression octet per block",
+  "publisher": "etsi.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-15",
+  "supports": [
+   "Table 8.3.3.15-1 and Annex D: block floating point carries a one-octet compression parameter (4 reserved bits, 4-bit exponent) per resource block (DCI-239)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/fronthaul.py"
+  ]
+ },
+ {
+  "url": "https://www.etsi.org/deliver/etsi_ts/138100_138199/13810101/17.05.00_60/ts_13810101v170500p.pdf",
+  "label": "3GPP TS 38.101-1 V17.5.0, Table 5.3.2-1: resource blocks by carrier",
+  "publisher": "etsi.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-15",
+  "supports": [
+   "Table 5.3.2-1, maximum resource blocks by channel bandwidth and subcarrier spacing; 273 at 100 MHz and 30 kHz (DCI-239)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/fronthaul.py"
+  ]
+ },
+ {
   "url": "https://www.intel.com/content/dam/www/central-libraries/us/en/documents/2025-02/vran-xeon6-soc-p-cores-solution-brief-final.pdf",
   "label": null,
   "publisher": "intel.com",
@@ -171,6 +225,19 @@
   "citedIn": [
    "backend/app/anatomy.py",
    "backend/app/holdover.py"
+  ]
+ },
+ {
+  "url": "https://www.slideshare.net/slideshow/low-latency-for-dci-and-mobile-applications/180675082",
+  "label": "ADVA, Low latency for DCI and mobile applications (2019): a few us per network element, 5 us per km of fibre",
+  "publisher": "slideshare.net",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A few us per network element; 5 us per km of fibre; the estimate behind the twin's 3 us per switch (TI-036)"
+  ],
+  "citedIn": [
+   "backend/app/reach.py"
   ]
  },
  {

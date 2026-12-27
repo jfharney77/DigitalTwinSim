@@ -11,6 +11,8 @@ changes behavior without touching engine code (spec §9.5).
 
 from __future__ import annotations
 
+from twinkit import air, eightyplus
+
 from .models import Constant
 
 CONSTANTS: dict[str, Constant] = {
@@ -289,13 +291,15 @@ CONSTANTS: dict[str, Constant] = {
         source="specific heat of air — physical constant", estimated=False,
         blurb="Specific heat capacity of air at constant pressure.",
     ),
+    # The constant-mode figures live in twinkit.air (DCI-320); the served
+    # values are unchanged, bit for bit.
     "air_density_sl": Constant(
-        value=1.2, unit="kg/m³",
+        value=air.CONSTANT_DENSITY, unit="kg/m³",
         source="air density at sea level, ~20 °C — physical constant", estimated=False,
         blurb="Air density at sea level.",
     ),
     "altitude_density_per_km": Constant(
-        value=0.09, unit="fraction/1000 m",
+        value=air.CONSTANT_LAPSE_PER_KM, unit="fraction/1000 m",
         source="≈9% density loss per 1000 m — standard atmosphere approx.",
         estimated=False,
         blurb="Air-density derate per 1000 m of altitude.",
@@ -364,6 +368,52 @@ CONSTANTS: dict[str, Constant] = {
         ),
         estimated=False,
         blurb="Load on each active PSU below which one goes back to sleep.",
+    ),
+    "power_cap_step_down": Constant(
+        value=0.02, unit="fraction",
+        source=(
+            "estimate — how much of the processor and GPU power the cap takes "
+            "off each second while the wall is over it; Dell publishes no "
+            "response time for iDRAC power capping"
+        ),
+        estimated=True,
+        blurb="Power cap: clamp step down per second while over the cap.",
+    ),
+    "power_cap_step_up": Constant(
+        value=0.002, unit="fraction",
+        source="estimate — this model's recovery step; no published figure",
+        estimated=True,
+        blurb="Power cap: clamp step back up per second when there is room.",
+    ),
+    "power_cap_hysteresis_w": Constant(
+        value=20.0, unit="W",
+        source=(
+            "estimate — chosen larger than the wall watts one step up can add "
+            "(under 17 W in any build), so the clamp cannot hunt; not a Dell "
+            "figure"
+        ),
+        estimated=True,
+        blurb="Power cap: wall watts of room needed before power is given back.",
+    ),
+    "power_cap_release_s": Constant(
+        value=30.0, unit="s",
+        source=(
+            "estimate — longer than the fan loop's ring (about 20 s here), so "
+            "the cap and the fan controller cannot hunt against each other; "
+            "not a Dell figure"
+        ),
+        estimated=True,
+        blurb="Power cap: seconds of room needed before power is given back.",
+    ),
+    "power_cap_guard_w": Constant(
+        value=15.0, unit="W",
+        source=(
+            "estimate — how far under the cap the clamp aims once it is "
+            "holding something back, so the fan loop's ripple stays below the "
+            "cap; not a Dell figure"
+        ),
+        estimated=True,
+        blurb="Power cap: wall watts aimed under the cap while capping.",
     ),
     "psu_sleep_w": Constant(
         value=0.0, unit="W",
@@ -461,13 +511,15 @@ CONSTANTS: dict[str, Constant] = {
 # R760 with both Titanium (700/1100/1800/2800 W) and Platinum (800/1400/
 # 2400 W) supplies; the model applies the one Titanium curve to every
 # capacity — a labeled simplification.
-PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = [
-    (0.0, 0.85),
-    (0.10, 0.90),
-    (0.20, 0.94),
-    (0.50, 0.96),
-    (1.00, 0.91),
-]
+# The certified points are read from twinkit's 80 PLUS table (DCI-275), not
+# typed here; the list is the same five points as before.
+PSU_SUPPLY = eightyplus.SupplyCurve(
+    grade="titanium", input="230v-redundant",
+    light_load=((0.0, 0.85),),
+    light_load_source="estimate: the programme certifies nothing below 10 % load",
+    light_load_estimated=True,
+)
+PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = eightyplus.points(PSU_SUPPLY)
 
 PSU_CURVE_SOURCE = (
     "estimate — 80 PLUS Titanium 230 V redundant minimums (90/94/96/91% at "

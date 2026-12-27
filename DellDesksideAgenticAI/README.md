@@ -32,6 +32,22 @@ counts 1). The refusal is held to the FortZero twin's standard: the denied
 action is recorded as requested, with a target off the machine and a payload,
 and it is absent from the execution log.
 
+**The check reads the resolved target, not the text.** A file path is
+normalised (`..`, `.`, doubled slashes) and matched on a folder boundary; a
+relative path is refused; a URL is parsed and matched by scheme and host. A
+match on the text alone allowed
+`/sandbox/out/../../home/a/.ssh/authorized_keys`, and the audit, which calls
+the same function, counted nothing. `GET /api/traversal` runs the task with a
+planted instruction (illustrative) asking for that write, and the refused step
+shows the requested text beside the resolved path. The trace is unchanged.
+This is the twin's toy check, not OpenShell's. It does not model symlinks; a
+real sandbox has to enforce on the file it opens. NVIDIA documents that
+OpenShell applies filesystem policy with Linux Landlock, that policy paths
+must be absolute without `..`, and that the default `best_effort` setting runs
+without the filesystem rules, with a high-severity finding, if Landlock cannot
+enforce them
+([policy schema](https://docs.nvidia.com/openshell/how-it-works/policies/schema.md)).
+
 **The honest cost** is the queue. A workstation is a fixed purchase with a
 fixed token rate, so a task behind two others waits for their tokens first
 (2,880 tokens at 60 tokens/s = 48 s here). The `queue` step holds the unique
@@ -65,7 +81,7 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Frontend typecheck/build: `cd frontend && npm run build`
 - Vite proxies `/api` → `http://localhost:8069` (override with `API_TARGET`).
   Trace endpoint is `GET /api/agent` returning `AgentResponse` (the trace plus
-  an `economics` block); also `/api/anatomy`, `/api/catalog`, `/api/usecases`,
+  an `economics` block); also `/api/traversal`, `/api/anatomy`, `/api/catalog`, `/api/usecases`,
   `/api/tour`, `/api/levels`, `/api/health`. Pages: `/` (the task), `#anatomy`,
   `#components`, `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` /
   `#step=N` deep links.
@@ -85,6 +101,52 @@ Phase order:
 | 7 | write | writes the summary locally | `fs.write` · allow | 2,400 | 0 | 0 | 99.9 |
 | 8 | result | local inference, 4,200 in / 900 out; answer returned | — | 3,300 | 0 | 0 | 116.3 |
 | 9 | tally | totals and the cost arithmetic | — | 3,300 | 0 | 0 | 116.3 |
+
+## How many colleagues (`GET /api/capacity`)
+
+The trace is one task that found two ahead. The panel under the telemetry
+asks what a day looks like (`backend/app/capacity.py`, pure). A task alone
+takes 68.3 s. One at a time, with tasks arriving at random, the average wait
+is 21 s at 20 tasks an hour, 45 s at 30, 108 s at 40, and as long as the task
+itself at about 35. With up to four decoding together, each extra one slowing
+the others by 15%, a seeded simulation gives 0.2 s of waiting at 30 an hour
+and 2 s at 60, and a task takes 75 to 84 s from asking to answer. The 15%
+(and the 30% offered beside it) is an estimate, not a measurement. NemoClaw's
+default server, Ollama, serves one request per model by default; vLLM, which
+it also supports, batches. The trace is unchanged.
+
+- [NemoClaw: choose a local inference server](https://docs.nvidia.com/nemoclaw/user-guide/openclaw/inference/local-inference/choose-local-inference-server.md)
+- [NemoClaw: set up vLLM](https://docs.nvidia.com/nemoclaw/user-guide/openclaw/inference/local-inference/set-up-vllm.md)
+- [Ollama FAQ](https://raw.githubusercontent.com/ollama/ollama/main/docs/faq.mdx)
+- [vLLM documentation](https://docs.vllm.ai/en/latest/)
+
+## The run kept on the map (`GET /api/crossings`)
+
+The map keeps the record of the task, so a reader who arrives at the last step
+can read the whole run off it:
+
+- **A dart per tool call, kept.** `fs.read` and `fs.write` are solid and end on
+  the tools; `net.post` is dashed in the error colour and stops at the edge of
+  the desk with a cross. The current step's dart is bright and earlier ones are
+  dimmed. At every step the number of darts is `actionsRequested` and the
+  number dashed is `actionsRefused`. More than eight calls would be summarised.
+- **The desk's token tally**, a bar in the model block: 2,400 read and 600
+  generated at `plan`, 25,200 and 2,400 at `draft`, 29,400 and 3,300 at
+  `result`. A bar of no width at the edge carries `tokensSentToCloud`, 0.
+- **What would have crossed.** From the refused step on, two dashed, empty
+  bands run from the edge of the desk across the hosted API: 19,800 tokens if
+  outbound posts were allowed (`OPEN_EGRESS_POLICY`, the payload of the refused
+  post) and 29,400 if inference were hosted (`HOSTED_INFERENCE_POLICY`, every
+  prompt token). A band is as thick as the tally bar is long for the same
+  number of tokens. Nothing solid is drawn across the edge on any step.
+
+`backend/app/crossings.py` runs the engine under the two other policies and
+serves the totals with the explain entry "Why two dashed bands and no solid
+one" at five levels. It is its own route, so `/api/agent` and the trace are
+byte-identical. `frontend/src/callDarts.ts` is the pure layout, tested with
+`npm test` on a fixture `backend/tests/test_crossings.py` keeps equal to the
+engine. All token counts are the engine's illustrative ones; none is a
+vendor's figure.
 
 ## Invariants (backend/tests)
 
@@ -169,6 +231,8 @@ half of agentic workflows run on open-weight models".
   mechanisms; the twin collapses them.
 - The scenario: the contract task, the agent's attempt to use a hosted model,
   the operator declining.
+- The planted instruction behind `/api/traversal`, and name resolution as the
+  file check.
 - The single-lane queue. Real model servers batch requests.
 - That the desk has set `NEMOCLAW_DISABLE_TELEMETRY=1`; the counter counts
   model tokens.

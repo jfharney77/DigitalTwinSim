@@ -1,8 +1,8 @@
 # DCI-172 Dell Pro Max Slim (FCS1250) twin: the Tower T2's processors in a 95 mm-wide box, where the half-height slot picks the card, the cooler picks the sustained watts, and the 360 W supply's 18 A rails may not feed a 250 W turbo
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -157,3 +157,4 @@ the rails, cooler pairings and card watts is most of the second.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

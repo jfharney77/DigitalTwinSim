@@ -17,7 +17,9 @@ adapter) to say what the supply and cable are good for: 600, 450, 300 or 150 W, 
 
 The idea is carried three ways:
 
-- **Hero counter** `wattsDrawnAboveSensedLimit`, which exists to be 0. It is
+- **Hero counter** `wattsDrawnAboveSensedLimit`, shown as "sustained watts
+  above the sensed limit", which exists to be 0. The limit is a one-second
+  average. It is
   `max(0, connector − limit in force)`, constrained to 0 in the wire model
   and computed positive for a card that ignores a smaller sense code.
 - **Geometry**: one cable spans six identical 12 V pins and two shorter
@@ -34,6 +36,32 @@ is 0 on every step, and there zero is a limitation. The `sharing` table runs
 a current divider over even and uneven contacts: same total, same counter,
 two pins at 19.85 A. The longest stage of the trace is the hours at full
 power, because that is where this cost is paid.
+
+**Each pin's current, drawn (DCI-364).** Under the map on the trace page,
+`PinCurrentPanel` draws the `sharing` rows as six bars on a 20 A scale with a
+tick at the 9.2 A rating, a wire under each bar coloured by its heating, and
+the card's one reading beside them. A two-way toggle switches between even
+and uneven contacts: the bars move (7.82 A on each pin; 19.85 A on two and
+1.80 A on four) and the reading stays at 46.92 A. On the `full` and
+`sustained` steps the same marks appear on the map, a bar at each pin's foot
+and a wire down to the cable. Before any current flows the bars are empty and
+the panel says the sense pins set the limit first; on steps that carry less
+than full load the bars are outlines of the full-load figures.
+
+- Every amp value is the API's (`sharing[*].pinAmps`); `src/pinGlyphs.ts`
+  recomputes none. Its unit tests (`npm test`, Node's runner) read
+  `test/fixtures/sharing.json`, which `backend/tests/test_frontend_fixture.py`
+  keeps equal to `sharing_table()`.
+- Wire heat is the twin's arithmetic: each wire's current squared over the
+  even share's, assuming six equal wire resistances. A hot wire makes 6.44
+  times the even share's heat, a cold one 0.053 times, and the six together
+  2.18 times. The contacts themselves heat less when uneven (0.93 W against
+  2.20 W on the illustrative resistances), because the two that carry the
+  current are the good ones.
+- The resistances are illustrative, the panel says so, and for the uneven
+  case it also quotes the connector model's answer for the same contacts with
+  the wire in the path (10.7 A and 6.4 A).
+- The tour's map does not draw the marks, and no served answer changed.
 
 ## Run
 
@@ -92,6 +120,32 @@ against the engine (`test_catalog.py`); the tour meets
 (`test_tour.py`); reading levels are authored at all five on the overview
 and every trace step, and at 1/3/5 on the tour (`test_leveling.py`).
 
+## The six pins over time (`app/contact.py`)
+
+`GET /api/connector`, shown as "Pins over time" on the use-case page, beside
+an unchanged trace. It replaces the single divider with six paths (card
+contact, wire, supply contact), lumped temperatures and heat-driven contact
+wear. The derivations, tables and sources are in
+[`spec_contact.md`](spec_contact.md); `tools/rtx5090_contact_tables.py`
+recomputes them. The wire's resistance is from PowerStream's table
+(https://www.powerstream.com/Wire_Size.htm).
+
+What it finds, under estimated constants:
+
+- With the wire in the path, the sharing table's 1 and 11 mΩ contacts give
+  10.7 A on the good pins, not 19.85 A. 22 A needs four contacts that barely
+  touch.
+- One worsening contact's own heat peaks (17.9 mΩ here); all six wearing
+  together reach a point with no steady temperature.
+- "Wear evens the pins out" and "the last wire runs away with five open" hold
+  at the estimates but not across their ranges.
+- At the estimates the model's rise at 9.2 A is 33 K, over the design guide's
+  30 K limit.
+
+The aging rate is not calibrated: model years are not a forecast. The sharing
+table's uneven case is outside the guide's contact limit (under 6 mΩ); the
+"honest half" above has not been reworded.
+
 ## Where research changed the brief
 
 - **Each sense code has two limits, not one.** The specification gives a
@@ -111,7 +165,7 @@ and every trace step, and at 1/3/5 on the tour (`test_leveling.py`).
 - **"575 W" is NVIDIA's rating, not a ceiling reviewers observe.** Published
   whole-card averages run from about 560 W to a little over 600 W by
   workload, with millisecond excursions far higher. The trace plays NVIDIA's
-  figure and does not model excursions; the copy says so.
+  figure; the two supply scenarios below model one excursion.
 - **A smaller sense code is honoured in practice.** ComputerBase's tests of
   two partner cards on three of four 8-pin leads found a 450 W cap. That is
   not confirmed for the Founders Edition.
@@ -245,6 +299,29 @@ Looked at and declined (also under `declined` in `images.json`):
 
 - "Nvidia RTX 5080 5090 FE PCB.png": A frame from a CC BY YouTube review (licence reviewed on Commons) that shows cut-out pictures of the Founders Edition boards on a white card. Nothing on the page establishes that the board pictures inside the frame are the channel's own photographs and not NVIDIA press material, which the channel's licence could not cover.
 - "RTX 5090 - duża wydajność dużym kosztem (2160p 30fps VP9 LQ-96kbit AAC)-00.00.38.268.png": A frame of a Founders Edition card from a YouTube video said to be CC BY 3.0, but the file is still in Commons' 'License review needed' category: no reviewer has confirmed the video carried that licence. The same holds for the other frames from this video.
+
+## The peak on the supply: `psu-rides-through` and `psu-trip`
+
+`GET /api/power?scenario=psu-rides-through` or `psu-trip` (`app/psu.py`, pure)
+plays the trace to full power, then one `peak` step of 1,000 µs with the card
+at 900 W (888 W through the connector, 563 W as a one-second average), then
+`ride` or `trip`. The two differ only in the supply, both rated 950 W (the
+next 50 W step above the 925 W average): one follows Intel's excursion table
+(1,710 W for 1 ms), one is an assumed older unit that trips above 130%
+(1,235 W) and so switches off at 1,250 W, by 15 W. A 1,000 W older unit rides
+through on the same estimates. The response carries `psuTable`, five ratings
+against both kinds.
+
+- Sourced: the excursion tables and the one-second definition of sustained
+  power (Intel's ATX 3.1 guide, Tables 3-1 and 3-3, re-read 2026-12-12);
+  900 W (Igor's Lab, read 2026-11-25; the site answered 403 on 2026-12-12) and
+  the 901 W / 738 W bins (SlashGear, read 2026-12-12).
+- Estimated or assumed: 250 W processor, 100 W rest, their landing on the same
+  millisecond as the card's peak, the older unit and its 130% trip, the 1 ms
+  length, and that a compliant supply trips just outside its table (the guide
+  says what must be ridden through, not where a unit trips).
+- The sum is a bad case. SlashGear reports a reviewer's whole-system peak of
+  856 W.
 
 ## Failure scenario: `half-seated-connector`
 

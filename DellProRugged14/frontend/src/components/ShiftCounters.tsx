@@ -44,12 +44,17 @@ export function ShiftCounters({
   stepCount,
   packWhFull,
   installedWhAtStart,
+  phaseText,
+  note,
 }: {
   state: ShiftState | null;
   stepIndex: number;
   stepCount: number;
   packWhFull: number;
   installedWhAtStart: number;
+  // For another build or the cold, where the default wording does not apply.
+  phaseText?: string;
+  note?: string;
 }) {
   const supplyingWh = state
     ? state.supplyingBay === "left"
@@ -66,7 +71,7 @@ export function ShiftCounters({
       <h2>Telemetry</h2>
       <div className="stat">
         <span>phase</span>
-        <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+        <span>{state ? (phaseText ?? PHASE_LABEL[state.phase]) : "—"}</span>
       </div>
       <div className="stat">
         <span>step</span>
@@ -135,12 +140,15 @@ export function ShiftCounters({
         <span>{state ? `+${fmtClock(state.elapsedSeconds)}` : "+0:00"}</span>
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        Power interruptions is computed at every step: it counts any stretch
-        in which no seated pack could cover the load. Batteries present goes
-        2, 1, 2 around each swap. Each pack holds {packWhFull} Wh (Dell); the
-        watts, the durations and the one-pack-at-a-time discharge are the
-        twin's illustrative reading, and no Dell battery-life figure is
-        quoted.
+        {note ?? (
+          <>
+            Power interruptions is computed at every step: it counts each time
+            no seated pack could cover the load. Batteries present goes 2, 1, 2
+            around each swap. Each pack holds {packWhFull} Wh (Dell); the watts,
+            the durations and the one-pack-at-a-time discharge are the twin's
+            illustrative reading, and no Dell battery-life figure is quoted.
+          </>
+        )}
       </div>
     </div>
   );

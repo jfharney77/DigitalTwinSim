@@ -1,0 +1,554 @@
+{
+ "title": "The cutovers, wave by wave",
+ "explanation": "The downtime counter reads zero only if no two instances of one service are cut over in the same wave, and each wave waits for the one before it to finish. Instance one of every service goes in wave one, instance two in wave two, and so on, so the fewest waves is the largest service's instance count. This illustrative tranche of 40 virtual machines (14 redundant pairs, 3 triplets, 3 singletons) moves in 3 waves and about 109 minutes at 4 cutovers at a time, inside one 4-hour window. Service downtime, read off the schedule, is 0. The 3 single-instance machines take 43 minutes of planned restarts between them, which the counter leaves out and this panel shows beside it. Every size, delta and rate is an estimate.",
+ "naiveText": "The naive plan, the first 20 machines this weekend and the rest the next, puts every instance of 10 services into the first batch and of 7 into the second, because inventories list machines service by service. Whether the instances then overlap depends on luck in the lane order. As this list falls on 4 lanes, 9 services lose every instance at once, for 62 minutes in total; the worst is File services at 14 minutes. The planner removes the luck.",
+ "scope": "The planner models one constraint: instances of a service are never down together. Licences, address changes, guest tools and the order between tiers are out of scope. A pair behind a single load balancer is not redundant, so the load balancer is counted as a singleton and its restart is the longest. The plan's minutes are the cutovers only; replication, conversion and testing fill the rest of this step's 300 minutes.",
+ "vms": 40,
+ "services": 20,
+ "pairs": 14,
+ "triplets": 3,
+ "singletons": 3,
+ "plan": {
+  "lanes": 4,
+  "windowMin": 240,
+  "method": "cliques",
+  "waves": [
+   {
+    "wave": 1,
+    "vms": 17,
+    "cutoverMinutes": 159.0,
+    "makespanMin": 44.0,
+    "lowerBoundMin": 39.75,
+    "startMin": 0.0,
+    "endMin": 44.0,
+    "window": 1
+   },
+   {
+    "wave": 2,
+    "vms": 17,
+    "cutoverMinutes": 150.0,
+    "makespanMin": 40.0,
+    "lowerBoundMin": 37.5,
+    "startMin": 44.0,
+    "endMin": 84.0,
+    "window": 1
+   },
+   {
+    "wave": 3,
+    "vms": 6,
+    "cutoverMinutes": 78.0,
+    "makespanMin": 25.0,
+    "lowerBoundMin": 25.0,
+    "startMin": 84.0,
+    "endMin": 109.0,
+    "window": 1
+   }
+  ],
+  "slots": [
+   {
+    "vm": "fil-1",
+    "service": "File services",
+    "code": "fil",
+    "instances": 2,
+    "wave": 1,
+    "lane": 1,
+    "startMin": 0.0,
+    "endMin": 17.0,
+    "minutes": 17.0
+   },
+   {
+    "vm": "odb-1",
+    "service": "Orders database",
+    "code": "odb",
+    "instances": 3,
+    "wave": 1,
+    "lane": 2,
+    "startMin": 0.0,
+    "endMin": 14.0,
+    "minutes": 14.0
+   },
+   {
+    "vm": "mon-1",
+    "service": "Monitoring",
+    "code": "mon",
+    "instances": 2,
+    "wave": 1,
+    "lane": 3,
+    "startMin": 0.0,
+    "endMin": 13.0,
+    "minutes": 13.0
+   },
+   {
+    "vm": "sch-1",
+    "service": "Search",
+    "code": "sch",
+    "instances": 3,
+    "wave": 1,
+    "lane": 4,
+    "startMin": 0.0,
+    "endMin": 12.0,
+    "minutes": 12.0
+   },
+   {
+    "vm": "bld-1",
+    "service": "Build runners",
+    "code": "bld",
+    "instances": 2,
+    "wave": 1,
+    "lane": 4,
+    "startMin": 12.0,
+    "endMin": 23.0,
+    "minutes": 11.0
+   },
+   {
+    "vm": "rpt-1",
+    "service": "Reporting",
+    "code": "rpt",
+    "instances": 2,
+    "wave": 1,
+    "lane": 3,
+    "startMin": 13.0,
+    "endMin": 23.0,
+    "minutes": 10.0
+   },
+   {
+    "vm": "dir-1",
+    "service": "Directory",
+    "code": "dir",
+    "instances": 2,
+    "wave": 1,
+    "lane": 2,
+    "startMin": 14.0,
+    "endMin": 23.0,
+    "minutes": 9.0
+   },
+   {
+    "vm": "mq-1",
+    "service": "Message queue",
+    "code": "mq",
+    "instances": 2,
+    "wave": 1,
+    "lane": 1,
+    "startMin": 17.0,
+    "endMin": 26.0,
+    "minutes": 9.0
+   },
+   {
+    "vm": "mta-1",
+    "service": "Mail relay",
+    "code": "mta",
+    "instances": 2,
+    "wave": 1,
+    "lane": 2,
+    "startMin": 23.0,
+    "endMin": 31.0,
+    "minutes": 8.0
+   },
+   {
+    "vm": "pay-1",
+    "service": "Payments application",
+    "code": "pay",
+    "instances": 2,
+    "wave": 1,
+    "lane": 3,
+    "startMin": 23.0,
+    "endMin": 31.0,
+    "minutes": 8.0
+   },
+   {
+    "vm": "por-1",
+    "service": "Customer portal",
+    "code": "por",
+    "instances": 2,
+    "wave": 1,
+    "lane": 4,
+    "startMin": 23.0,
+    "endMin": 31.0,
+    "minutes": 8.0
+   },
+   {
+    "vm": "api-1",
+    "service": "API gateway",
+    "code": "api",
+    "instances": 2,
+    "wave": 1,
+    "lane": 1,
+    "startMin": 26.0,
+    "endMin": 33.0,
+    "minutes": 7.0
+   },
+   {
+    "vm": "cch-1",
+    "service": "Cache",
+    "code": "cch",
+    "instances": 2,
+    "wave": 1,
+    "lane": 2,
+    "startMin": 31.0,
+    "endMin": 38.0,
+    "minutes": 7.0
+   },
+   {
+    "vm": "cfg-1",
+    "service": "Configuration store",
+    "code": "cfg",
+    "instances": 3,
+    "wave": 1,
+    "lane": 3,
+    "startMin": 31.0,
+    "endMin": 38.0,
+    "minutes": 7.0
+   },
+   {
+    "vm": "web-1",
+    "service": "Intranet web",
+    "code": "web",
+    "instances": 2,
+    "wave": 1,
+    "lane": 4,
+    "startMin": 31.0,
+    "endMin": 38.0,
+    "minutes": 7.0
+   },
+   {
+    "vm": "dns-1",
+    "service": "DNS",
+    "code": "dns",
+    "instances": 2,
+    "wave": 1,
+    "lane": 1,
+    "startMin": 33.0,
+    "endMin": 39.0,
+    "minutes": 6.0
+   },
+   {
+    "vm": "prt-1",
+    "service": "Print",
+    "code": "prt",
+    "instances": 2,
+    "wave": 1,
+    "lane": 2,
+    "startMin": 38.0,
+    "endMin": 44.0,
+    "minutes": 6.0
+   },
+   {
+    "vm": "bld-2",
+    "service": "Build runners",
+    "code": "bld",
+    "instances": 2,
+    "wave": 2,
+    "lane": 1,
+    "startMin": 44.0,
+    "endMin": 60.0,
+    "minutes": 16.0
+   },
+   {
+    "vm": "fil-2",
+    "service": "File services",
+    "code": "fil",
+    "instances": 2,
+    "wave": 2,
+    "lane": 2,
+    "startMin": 44.0,
+    "endMin": 58.0,
+    "minutes": 14.0
+   },
+   {
+    "vm": "mon-2",
+    "service": "Monitoring",
+    "code": "mon",
+    "instances": 2,
+    "wave": 2,
+    "lane": 3,
+    "startMin": 44.0,
+    "endMin": 55.0,
+    "minutes": 11.0
+   },
+   {
+    "vm": "odb-2",
+    "service": "Orders database",
+    "code": "odb",
+    "instances": 3,
+    "wave": 2,
+    "lane": 4,
+    "startMin": 44.0,
+    "endMin": 55.0,
+    "minutes": 11.0
+   },
+   {
+    "vm": "sch-2",
+    "service": "Search",
+    "code": "sch",
+    "instances": 3,
+    "wave": 2,
+    "lane": 3,
+    "startMin": 55.0,
+    "endMin": 66.0,
+    "minutes": 11.0
+   },
+   {
+    "vm": "mq-2",
+    "service": "Message queue",
+    "code": "mq",
+    "instances": 2,
+    "wave": 2,
+    "lane": 4,
+    "startMin": 55.0,
+    "endMin": 64.0,
+    "minutes": 9.0
+   },
+   {
+    "vm": "rpt-2",
+    "service": "Reporting",
+    "code": "rpt",
+    "instances": 2,
+    "wave": 2,
+    "lane": 2,
+    "startMin": 58.0,
+    "endMin": 67.0,
+    "minutes": 9.0
+   },
+   {
+    "vm": "cch-2",
+    "service": "Cache",
+    "code": "cch",
+    "instances": 2,
+    "wave": 2,
+    "lane": 1,
+    "startMin": 60.0,
+    "endMin": 68.0,
+    "minutes": 8.0
+   },
+   {
+    "vm": "dir-2",
+    "service": "Directory",
+    "code": "dir",
+    "instances": 2,
+    "wave": 2,
+    "lane": 4,
+    "startMin": 64.0,
+    "endMin": 72.0,
+    "minutes": 8.0
+   },
+   {
+    "vm": "pay-2",
+    "service": "Payments application",
+    "code": "pay",
+    "instances": 2,
+    "wave": 2,
+    "lane": 3,
+    "startMin": 66.0,
+    "endMin": 74.0,
+    "minutes": 8.0
+   },
+   {
+    "vm": "por-2",
+    "service": "Customer portal",
+    "code": "por",
+    "instances": 2,
+    "wave": 2,
+    "lane": 2,
+    "startMin": 67.0,
+    "endMin": 75.0,
+    "minutes": 8.0
+   },
+   {
+    "vm": "cfg-2",
+    "service": "Configuration store",
+    "code": "cfg",
+    "instances": 3,
+    "wave": 2,
+    "lane": 1,
+    "startMin": 68.0,
+    "endMin": 75.0,
+    "minutes": 7.0
+   },
+   {
+    "vm": "api-2",
+    "service": "API gateway",
+    "code": "api",
+    "instances": 2,
+    "wave": 2,
+    "lane": 4,
+    "startMin": 72.0,
+    "endMin": 78.0,
+    "minutes": 6.0
+   },
+   {
+    "vm": "dns-2",
+    "service": "DNS",
+    "code": "dns",
+    "instances": 2,
+    "wave": 2,
+    "lane": 3,
+    "startMin": 74.0,
+    "endMin": 80.0,
+    "minutes": 6.0
+   },
+   {
+    "vm": "mta-2",
+    "service": "Mail relay",
+    "code": "mta",
+    "instances": 2,
+    "wave": 2,
+    "lane": 1,
+    "startMin": 75.0,
+    "endMin": 81.0,
+    "minutes": 6.0
+   },
+   {
+    "vm": "prt-2",
+    "service": "Print",
+    "code": "prt",
+    "instances": 2,
+    "wave": 2,
+    "lane": 2,
+    "startMin": 75.0,
+    "endMin": 81.0,
+    "minutes": 6.0
+   },
+   {
+    "vm": "web-2",
+    "service": "Intranet web",
+    "code": "web",
+    "instances": 2,
+    "wave": 2,
+    "lane": 4,
+    "startMin": 78.0,
+    "endMin": 84.0,
+    "minutes": 6.0
+   },
+   {
+    "vm": "lb-1",
+    "service": "Load balancer",
+    "code": "lb",
+    "instances": 1,
+    "wave": 3,
+    "lane": 1,
+    "startMin": 84.0,
+    "endMin": 109.0,
+    "minutes": 25.0
+   },
+   {
+    "vm": "odb-3",
+    "service": "Orders database",
+    "code": "odb",
+    "instances": 3,
+    "wave": 3,
+    "lane": 2,
+    "startMin": 84.0,
+    "endMin": 98.0,
+    "minutes": 14.0
+   },
+   {
+    "vm": "sch-3",
+    "service": "Search",
+    "code": "sch",
+    "instances": 3,
+    "wave": 3,
+    "lane": 3,
+    "startMin": 84.0,
+    "endMin": 97.0,
+    "minutes": 13.0
+   },
+   {
+    "vm": "lic-1",
+    "service": "Licence server",
+    "code": "lic",
+    "instances": 1,
+    "wave": 3,
+    "lane": 4,
+    "startMin": 84.0,
+    "endMin": 94.0,
+    "minutes": 10.0
+   },
+   {
+    "vm": "bat-1",
+    "service": "Legacy batch host",
+    "code": "bat",
+    "instances": 1,
+    "wave": 3,
+    "lane": 4,
+    "startMin": 94.0,
+    "endMin": 102.0,
+    "minutes": 8.0
+   },
+   {
+    "vm": "cfg-3",
+    "service": "Configuration store",
+    "code": "cfg",
+    "instances": 3,
+    "wave": 3,
+    "lane": 3,
+    "startMin": 97.0,
+    "endMin": 105.0,
+    "minutes": 8.0
+   }
+  ],
+  "totalMin": 109.0,
+  "windows": 1,
+  "fitsOneWindow": true,
+  "everyWaveFitsAWindow": true
+ },
+ "serviceDowntimeSeconds": 0,
+ "plannedRestartSeconds": 2580,
+ "plannedRestarts": [
+  {
+   "service": "Load balancer",
+   "vm": "lb-1",
+   "minutes": 25.0,
+   "note": "single instance; everything behind it waits"
+  },
+  {
+   "service": "Licence server",
+   "vm": "lic-1",
+   "minutes": 10.0,
+   "note": "single instance"
+  },
+  {
+   "service": "Legacy batch host",
+   "vm": "bat-1",
+   "minutes": 8.0,
+   "note": "single instance"
+  }
+ ],
+ "naive": {
+  "batch": 20,
+  "batchSizes": [
+   20,
+   20
+  ],
+  "servicesWholePerBatch": [
+   10,
+   7
+  ],
+  "servicesWholeTotal": 17,
+  "serviceDowntimeSeconds": 3720,
+  "servicesDark": 9,
+  "worstService": "File services",
+  "worstMinutes": 14.0
+ },
+ "assumptions": [
+  {
+   "label": "Fixed time per cutover",
+   "value": "5 minutes"
+  },
+  {
+   "label": "Final sync",
+   "value": "1 GB a minute of change since the last replication pass"
+  },
+  {
+   "label": "Cutovers at once",
+   "value": "4"
+  },
+  {
+   "label": "Maintenance window",
+   "value": "240 minutes"
+  },
+  {
+   "label": "Tranche",
+   "value": "40 virtual machines in 20 services, with 187 GB of final change between them"
+  }
+ ]
+}

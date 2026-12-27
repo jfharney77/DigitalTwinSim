@@ -175,7 +175,9 @@ export function PhotoKey({
           </div>
         )}
         <div className="pk-frame">
-          <img key={shown.url} src={assetUrl(shown.url)} alt={shown.alt} />
+          {/* A live picture (LiveCompare) is on the vendor's server; do not tell it which page asked. */}
+          <img key={shown.url} src={assetUrl(shown.url)} alt={shown.alt}
+               referrerPolicy={/^https?:/.test(shown.url) ? "no-referrer" : undefined} />
           {spots.length > 0 && (
             <svg
               className="pk-overlay"

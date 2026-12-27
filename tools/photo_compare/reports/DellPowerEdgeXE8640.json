@@ -1,0 +1,193 @@
+{
+ "twin": "DellPowerEdgeXE8640",
+ "product": "Dell PowerEdge XE8640",
+ "anatomy": "poweredge-xe8640",
+ "date": "2026-12-23",
+ "provider": "cerebras",
+ "model": "qwen-3.8-27b",
+ "tokens": {
+  "input": 5007,
+  "output": 16633
+ },
+ "cost_usd": null,
+ "photo": {
+  "url": "https://www.ithome.com.tw/sites/default/files/images/05_DELL_XE8640_20230303%20by%20iThome.jpg",
+  "page": "https://www.ithome.com.tw/review/157554",
+  "source": "chosen-page",
+  "licence_class": "reference",
+  "licence": null,
+  "licence_family": null,
+  "author": null,
+  "commons": null,
+  "sha256": "57e627603363c075fd5971e309e8b7190d422f6d05a8449e27a6a2d3bc089cbd",
+  "width": 1280,
+  "height": 720,
+  "judgement": {
+   "is_product": true,
+   "view": "front",
+   "shows_internals": true,
+   "quality": "good",
+   "reason": "The image shows a Dell server (consistent with the PowerEdge XE8640) with its front access cover removed, exposing internal components such as dual CPU sockets, multiple RAM slots, riser cards, and power supply/cable management areas. The front of the unit (with the drive bay structure and access door labels) faces the camera, and the shot is clear and well-lit against a Dell Technologies backdrop."
+  }
+ },
+ "region_ids": [
+  "drive-bay",
+  "radiator",
+  "front-fans",
+  "gpu-g1",
+  "gpu-g2",
+  "gpu-g3",
+  "gpu-g4",
+  "pump-g1",
+  "pump-g2",
+  "pump-g3",
+  "pump-g4",
+  "mid-fans",
+  "host-cpus",
+  "dimms",
+  "pcie-nics",
+  "idrac",
+  "psu-bank",
+  "facility-water"
+ ],
+ "unassessed": [],
+ "unknown_ids": [],
+ "result": {
+  "photo_shows_product": true,
+  "photo_view": "side",
+  "map_relation": "different_view",
+  "regions": [
+   {
+    "id": "drive-bay",
+    "verdict": "match",
+    "photo_location": "right side of photo, front face with orange release handles",
+    "note": "The NVMe drive cage is at the front as the map implies (front is on the right in this photo, i.e. mirrored vs the map). Six empty 2.5-inch bays with orange latches are visible, which is within the map's 'up to eight' allowance; no drives installed."
+   },
+   {
+    "id": "radiator",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal liquid radiator behind the front fan/drive area is not visible in this view."
+   },
+   {
+    "id": "front-fans",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Front fan tray is hidden inside the chassis behind the drive cage; no fan blades or frame visible."
+   },
+   {
+    "id": "gpu-g1",
+    "verdict": "absent",
+    "photo_location": "central baseboard area",
+    "note": "The area where the H100 modules should sit is visible as an empty board section; no GPU module or cold plate 1 present."
+   },
+   {
+    "id": "gpu-g2",
+    "verdict": "absent",
+    "photo_location": "central baseboard area",
+    "note": "No GPU module or cold plate 2 present; the board area is bare."
+   },
+   {
+    "id": "gpu-g3",
+    "verdict": "absent",
+    "photo_location": "central baseboard area",
+    "note": "No GPU module or cold plate 3 present."
+   },
+   {
+    "id": "gpu-g4",
+    "verdict": "absent",
+    "photo_location": "central baseboard area",
+    "note": "No GPU module or cold plate 4 present; no liquid connectors or hoses are seen anywhere either."
+   },
+   {
+    "id": "pump-g1",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "No pump or loop hardware visible anywhere in the photo."
+   },
+   {
+    "id": "pump-g2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "No pump or loop hardware visible anywhere in the photo."
+   },
+   {
+    "id": "pump-g3",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "No pump or loop hardware visible anywhere in the photo."
+   },
+   {
+    "id": "pump-g4",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "No pump or loop hardware visible anywhere in the photo."
+   },
+   {
+    "id": "mid-fans",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Mid fan tray would sit between the GPU zone and the CPU area but is not visible from this side."
+   },
+   {
+    "id": "host-cpus",
+    "verdict": "absent",
+    "photo_location": "center of chassis, two square empty socket frames",
+    "note": "Two LGA socket frames with retention brackets are visible, but no Xeon processors (no heat spreaders or air coolers) are installed."
+   },
+   {
+    "id": "dimms",
+    "verdict": "match",
+    "photo_location": "combs of empty white slots around the two sockets and along the board edge",
+    "note": "The DDR5 slot banks are clearly present in the expected arrangement around the CPUs, but all slots are empty; the region models the slots, so placement matches."
+   },
+   {
+    "id": "pcie-nics",
+    "verdict": "absent",
+    "photo_location": "left of chassis, under the metal riser covers",
+    "note": "The rear PCIe slot area is visible (riser covers labelled RISER 1 and RISER 4), but no network cards are installed in the slots."
+   },
+   {
+    "id": "idrac",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The management controller board is not identifiable in this view; no iDRAC label or card is visible."
+   },
+   {
+    "id": "psu-bank",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The far rear where PSUs would be is mostly out of frame/hidden by the chassis edge; no PSU modules with fans or labels can be confirmed."
+   },
+   {
+    "id": "facility-water",
+    "verdict": "not_physical",
+    "photo_location": "",
+    "note": "External facility-water connection zone; the server is air-in/liquid-closed-loop and has no facility water fittings, so nothing physical is modelled here."
+   }
+  ],
+  "unmodelled": [
+   {
+    "name": "PCIe riser cover assemblies (labelled RISER 1 and RISER 4)",
+    "photo_location": "left-center, black and silver covers with finger notches",
+    "note": "The metal riser covers over the empty slots are prominent; the map only models the NIC slots/cards beneath them."
+   },
+   {
+    "name": "Front service/instruction label panel",
+    "photo_location": "right edge, white panel with orange drive diagrams",
+    "note": "Large 'Installation and Service Instructions' panel on the bezel side is not represented in the map."
+   },
+   {
+    "name": "Rack mounting rails and mounting ears",
+    "photo_location": "top-right and bottom-right corners, and left edge",
+    "note": "Rack rail hardware and chassis ears visible but not modelled."
+   },
+   {
+    "name": "Small module with white ribbon cable",
+    "photo_location": "bottom-left, under the lower riser cover",
+    "note": "A small board/filler with a ribbon cable is visible at the rear-left; no region corresponds to it."
+   }
+  ],
+  "summary": "The photo shows the XE8640 opened from the opposite side (front with drive cage on the right, so the map is mirrored relative to the photo). It is largely an empty platform: the drive cage (six empty bays) and the DDR5 slot banks match, but the four H100 GPUs, both CPUs, and all PCIe NICs are not installed, and the radiators, fan trays, pumps and PSU bank are not visible from this viewpoint. The facility-water region is a non-physical zone."
+ }
+}

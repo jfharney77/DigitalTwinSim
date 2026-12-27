@@ -1,8 +1,8 @@
 # DCI-223 Intermittent encryption against DellCyberDetect, worked out: encrypting one 4 KiB block in each 1 MiB file is 256 times less work, moves whole-file entropy from 5.00 to 5.04 bits per byte, and needs 1,812 ruined files before an 8-block sample raises the alarm, while scanning only the blocks that changed since the last snapshot catches every pattern by the 11th file with 25 times fewer reads than that sample
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-11
 
@@ -226,3 +226,4 @@ scenario so it does not overstate what the product does. About 3 days.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

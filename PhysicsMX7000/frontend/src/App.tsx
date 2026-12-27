@@ -8,6 +8,7 @@ import {
   fetchWorkloadPresets,
   simulate,
 } from "./api";
+import { baysAt } from "./bays";
 import { BuildPanel } from "./components/BuildPanel";
 import { ChassisView } from "./components/ChassisView";
 import { Instruments } from "./components/Instruments";
@@ -57,7 +58,7 @@ const SPEEDS = [1, 10, 60];
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: noisy-neighbor, grid-feed-loss, nplus1-feed-loss, fan-bill,
-// composability, power-cap). Returns null when the hash names no scenario.
+// composability, power-cap, pulled-without-a-blank). Returns null when the hash names no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_+-]+)(?:&t=\d+)?$/i);
   return m ? m[1] : null;
@@ -110,6 +111,8 @@ export function App() {
   const [billMode, setBillMode] = useState<"need" | "power">("need");
   // The PSU efficiency curve the engine uses, for the map's sparkline.
   const [psuCurve, setPsuCurve] = useState<[number, number][]>([]);
+  // The estimate the engine uses for an open bay, quoted where one is shown.
+  const [openBayG, setOpenBayG] = useState<number | null>(null);
   // A #scenario=<id>&t=<seconds> link waiting for that scenario's trace.
   const pendingSeek = useRef<{ config: ChassisConfig; t: number } | null>(null);
   const level = useLevel();
@@ -151,7 +154,10 @@ export function App() {
       .catch((e) => setError(String(e)));
     // The map draws without the sparkline if the constants cannot be read.
     fetchConstants()
-      .then((c) => setPsuCurve(c.psuEfficiencyCurve))
+      .then((c) => {
+        setPsuCurve(c.psuEfficiencyCurve);
+        setOpenBayG(c.constants.open_bay_conductance?.value ?? null);
+      })
       .catch(() => setPsuCurve([]));
   }, []);
 
@@ -211,13 +217,31 @@ export function App() {
     return dead;
   }, [events, state]);
 
+  // What is in each bay at the cursor: pulls and inserts replayed.
+  const bays = useMemo(
+    () => baysAt(config.sleds, events, state?.t ?? 0),
+    [config, events, state],
+  );
   const emptyBays = useMemo(
-    () => new Set(config.sleds.flatMap((s, i) => (s.kind === "empty" ? [i] : []))),
-    [config],
+    () => new Set(bays.flatMap((b, i) => (b.kind === "empty" ? [i] : []))),
+    [bays],
+  );
+  const openBays = useMemo(
+    () => new Set(bays.flatMap((b, i) => (b.open ? [i] : []))),
+    [bays],
   );
   const storageBays = useMemo(
-    () => new Set(config.sleds.flatMap((s, i) => (s.kind === "storage" ? [i] : []))),
-    [config],
+    () => new Set(bays.flatMap((b, i) => (b.kind === "storage" ? [i] : []))),
+    [bays],
+  );
+  // The CSV takes its columns from the first tick, and bypassPct is only
+  // sent when non-zero: fill the zeros when the run has any.
+  const csvTrace = useMemo(
+    () =>
+      trace.some((s) => s.bypassPct)
+        ? trace.map((s) => ({ ...s, bypassPct: s.bypassPct ?? 0 }))
+        : trace,
+    [result],
   );
 
   const toggleFan = useCallback(
@@ -481,6 +505,7 @@ export function App() {
                 deadFans={deadFans}
                 emptyBays={emptyBays}
                 storageBays={storageBays}
+                openBays={openBays}
                 selected={regionId}
                 onSelect={selectRegion}
                 redundancy={config.redundancy}
@@ -521,7 +546,7 @@ export function App() {
               twin="PhysicsMX7000"
               scenarioId={activeScenarioId}
               scenario={scenario}
-              trace={trace}
+              trace={csvTrace}
               cursor={cursor}
               sel={regionId}
               level={level}
@@ -538,6 +563,42 @@ export function App() {
                 Kill a PSU now
               </button>
             </div>
+            <div className="btnrow bay-actions">
+              {bays[loadSlot].kind !== "empty" ? (
+                <>
+                  <button onClick={() => addEvent({ action: "pull-sled", index: loadSlot, value: 0 })}>
+                    Pull sled {loadSlot + 1}, no blank
+                  </button>
+                  <button onClick={() => addEvent({ action: "pull-sled", index: loadSlot, value: 1 })}>
+                    Pull sled {loadSlot + 1}, fit a blank
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() =>
+                      addEvent({ action: "pull-sled", index: loadSlot, value: bays[loadSlot].open ? 1 : 0 })
+                    }
+                  >
+                    {bays[loadSlot].open ? "Fit a blank in" : "Remove the blank from"} bay {loadSlot + 1}
+                  </button>
+                  {bays[loadSlot].pulled && (
+                    <button onClick={() => addEvent({ action: "insert-sled", index: loadSlot })}>
+                      Put sled {loadSlot + 1} back
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+            {!!state?.bypassPct && (
+              <div className="mini rule-warning bypass-note">
+                {state.bypassPct.toFixed(1)} % of the fans' air is leaving through{" "}
+                {openBays.size > 1 ? "open bays" : "the open bay"} and cooling nothing.
+                The figure rests on this simulator's estimate that an open bay passes{" "}
+                {openBayG ?? "several"} times the air of a filled one. Dell requires a
+                blank in every empty bay and publishes no airflow figure.
+              </div>
+            )}
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>
@@ -630,13 +691,15 @@ export function App() {
             )}
             <div className="mini">
               Sled {loadSlot + 1}:{" "}
-              {config.sleds[loadSlot]?.kind === "compute"
+              {bays[loadSlot].kind === "compute"
                 ? `compute, ${state ? state.sledPowerW[loadSlot].toFixed(0) : "—"} W`
-                : config.sleds[loadSlot]?.kind === "storage"
+                : bays[loadSlot].kind === "storage"
                   ? config.sleds[loadSlot]?.ownerSlot != null
                     ? `storage — follows sled ${config.sleds[loadSlot]?.ownerSlot}'s storage dial`
                     : "storage — no owner, so no workload to follow"
-                  : "empty bay"}
+                  : bays[loadSlot].open
+                    ? "open bay, no blank"
+                    : "empty bay, blank fitted"}
             </div>
           </div>
           <div className="an-panel">
@@ -665,7 +728,8 @@ export function App() {
             state={state}
             explains={explains}
             explainOn={explainOn}
-            sledKinds={config.sleds.map((x) => x.kind)}
+            sledKinds={bays.map((b) => b.kind)}
+            openBays={openBays}
             selectedSlot={loadSlot}
             onSelectSlot={setLoadSlot}
             summary={result?.summary ?? null}

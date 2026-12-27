@@ -248,6 +248,156 @@ class ScenarioLoopResponse(CamelModel):
     intro: str = ""
 
 
+class SyncMissRow(CamelModel):
+    """Synchronous loop: the chance one tick is missed at spread ``sigma``."""
+
+    sigma: float
+    miss_probability: float
+
+
+class ChunkPlan(CamelModel):
+    """Re-plan every ``h`` ticks. The age and power fields are absent when
+    the plan does not run (calls overlap, or the buffer empties)."""
+
+    h: int
+    # h intervals are longer than the call, so calls do not overlap.
+    feasible: bool
+    # At the median time the next chunk lands after the buffer has emptied.
+    runs_dry: bool
+    gpu_duty: float
+    underrun_probability: float
+    overlap_probability: float
+    delay_ticks: int | None = None
+    mean_age_ms: float | None = None
+    max_age_ms: float | None = None
+    average_watts: float | None = None
+
+
+class ChunkMode(CamelModel):
+    """One inference time (a power mode, or a slower build)."""
+
+    id: str
+    label: str
+    inference_ms: float
+    horizon: int
+    basis: str
+    sync_misses: list[SyncMissRow]
+    max_replan_interval: int
+    plans: list[ChunkPlan]
+
+
+class BufferSetup(CamelModel):
+    """The dry condition under another chunk length or action rate."""
+
+    label: str
+    horizon: int
+    actions_per_second: int
+    max_h_maxn: int = camel("maxHMaxn")
+    max_h_70w: int = camel("maxH70w")
+    basis: str
+
+
+class CorrelatedMisses(CamelModel):
+    """Synchronous misses when the module's slow spells persist."""
+
+    persistence: float
+    miss_probability: float
+    two_in_a_row_probability: float
+    mean_run_ticks: float
+    pairs_per_hour: float
+
+
+class ChunkingResponse(CamelModel):
+    """``GET /api/chunking`` (DCI-203): deadline or buffer."""
+
+    period_ms: float
+    horizon: int
+    sync_limit_ms: float
+    sigma: float
+    # NVIDIA's printed standard deviation over its mean, 20 calls.
+    sigma_from_nvidia_spread: float
+    eval_default_horizon: int
+    realtime_horizon: int
+    intro: str
+    assumptions: str
+    age_note: str
+    modes: list[ChunkMode]
+    buffers: list[BufferSetup]
+    correlation: list[CorrelatedMisses]
+    sources: list[SourceLink]
+
+
+class SharingBlock(CamelModel):
+    """One bar on the two-tick timeline (TI-040)."""
+
+    lane: Literal["policy", "second"]
+    # policy lane: "stage" or "call"; second lane: "alone", "shared" or
+    # "blocking".
+    kind: Literal["stage", "call", "alone", "shared", "blocking"]
+    start_us: int
+    end_us: int
+    # Past the first tick's deadline.
+    late: bool = False
+
+
+class SharingSchedule(CamelModel):
+    """One way of giving a second model the GPU."""
+
+    id: Literal["time-slice", "run-to-completion", "chunked"]
+    setting: str
+    call_us: int
+    # What the call waits for before it starts.
+    wait_us: int
+    work_us: int
+    missed: bool
+    missed_deadlines: int
+    over_us: int
+    # The next three are filled for the chunked schedule only.
+    horizon: int | None = None
+    runs_dry: bool = False
+    free_gpu_us: int | None = None
+    longest_gap_us: int | None = None
+    blocks: list[SharingBlock]
+
+
+class PartitionRow(CamelModel):
+    """Multi-Instance GPU: shown, not computed."""
+
+    label: str
+    computable: bool
+    text: str
+
+
+class SharingResponse(CamelModel):
+    """``GET /api/sharing`` (TI-040): a second model beside the policy."""
+
+    period_us: int
+    window_us: int
+    work_us: int
+    slack_us: int
+    call_us: int
+    break_even_share_permille: int
+    max_kernel_us: int
+    max_share_permille: int
+    max_kernel_input_us: int
+    max_horizon: int
+    time_slice: SharingSchedule
+    run_to_completion: SharingSchedule
+    chunked: SharingSchedule
+    share_choices: list[SharingSchedule]
+    kernel_choices: list[SharingSchedule]
+    horizon_choices: list[SharingSchedule]
+    partition: PartitionRow
+    intro: str
+    assumption: str
+    limits: str
+    scheduling: str
+    time_slice_note: str
+    run_to_completion_note: str
+    chunked_note: str
+    sources: list[SourceLink]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

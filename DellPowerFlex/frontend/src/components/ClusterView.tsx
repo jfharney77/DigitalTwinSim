@@ -1,5 +1,8 @@
 import type { ClusterAnatomy, ClusterRegion, RegionKind } from "../types";
+import { useMemo } from "react";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
+import { SHELF_SLOTS, moveDone, shelfWords } from "../chunkShelf";
+import type { Shelves, SlotState } from "../chunkShelf";
 
 // Data-driven pool renderer: draws whatever regions the backend sends, so a
 // bigger pool is data (anatomy.py), not code — same principle as the other
@@ -19,6 +22,22 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
+// DCI-326: the chunk shelf inside a node block, six slots by two.
+const SHELF_COLS = 6;
+const SHELF_GAP = 0.3;
+// Below this block width the squares are too small to read, so none are drawn.
+const SHELF_MIN_WIDTH = 10;
+// A copy the rebuild made, on the map's dark ground (the amber accent is the
+// "only copy" ring).
+const REBUILT = "var(--code-txt)";
+const USED_BEFORE = 10; // slots filled on every node before the failure
+
+function shelfBox(r: ClusterRegion) {
+  const sq = Math.min(1.7, (r.w - 2.4) / SHELF_COLS - SHELF_GAP);
+  const width = SHELF_COLS * sq + (SHELF_COLS - 1) * SHELF_GAP;
+  return { sq, x0: r.x + MARGIN + (r.w - width) / 2, y0: r.y + MARGIN + Math.min(3.9, r.h * 0.22) };
+}
+
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
 const KINDS: readonly RegionKind[] = ["client", "network", "coordinator", "node", "protection", "management"];
 const KIND_STYLE = kindStyles(KINDS);
@@ -36,6 +55,7 @@ export function ClusterView({
   camera: tourCamera,
   regionLook,
   overlay,
+  shelves,
 }: {
   anatomy: ClusterAnatomy;
   active?: Set<string>;
@@ -52,6 +72,9 @@ export function ClusterView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
   overlay?: React.ReactNode;
+  // DCI-326: the chunk copies on every node at this step (chunkShelf.ts).
+  // Absent or null, the map draws exactly as it did without them.
+  shelves?: Shelves | null;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -62,9 +85,19 @@ export function ClusterView({
     tourCamera,
   });
   const camera = tourCamera ?? panZoom.camera;
+  // A screen reader hears the shelf with the node's name.
+  const namedRegions = useMemo(
+    () =>
+      shelves
+        ? anatomy.regions.map((r) =>
+            shelves.slots[r.id] ? { ...r, label: `${r.label}, ${shelfWords(shelves.slots[r.id])}` } : r,
+          )
+        : anatomy.regions,
+    [anatomy.regions, shelves],
+  );
   const a11yMap = useAccessibleMap({
     name: anatomy.name,
-    regions: anatomy.regions,
+    regions: namedRegions,
     active,
     selected,
     onSelect,
@@ -80,6 +113,8 @@ export function ClusterView({
   const nodes = anatomy.regions.filter((r) => r.kind === "node");
   // Only nodes still in play take part in the meshes.
   const live = active ? nodes.filter((n) => active.has(n.id)) : nodes;
+  // With shelves, the rebuild mesh is drawn as the layout's ten directed moves.
+  const directed = !!shelves && shelves.rebuilding && shelves.moves.length > 0;
 
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
@@ -230,7 +265,7 @@ export function ClusterView({
           the node blocks as arcs through their lower halves — node centres
           share one row, so straight lines would collapse onto a single
           hidden edge. */}
-      {rebuilding && (
+      {rebuilding && !directed && (
         <g
           stroke="var(--accent)"
           strokeWidth={0.35}
@@ -250,6 +285,140 @@ export function ClusterView({
               );
             }),
           )}
+        </g>
+      )}
+      {/* DCI-326: the same arcs with a direction. Each is the one move between
+          its two survivors: solid once the copy has landed, dashed while it
+          is in flight. */}
+      {rebuilding && directed && shelves && (
+        <g fill="none" pointerEvents="none" className="chunk-moves">
+          {shelves.moves.map((m, i) => {
+            const a = nodes.find((n) => n.id === m.from);
+            const b = nodes.find((n) => n.id === m.to);
+            if (!a || !b) return null;
+            const done = moveDone(shelves, i);
+            const y = ry(a) + a.h * 0.5;
+            const sag = Math.min(a.h * 0.42, 1.5 + Math.abs(mid(b) - mid(a)) * 0.12);
+            const cx = (mid(a) + mid(b)) / 2;
+            const cy = y + 2 * sag;
+            // The arrowhead follows the arc's tangent where it arrives.
+            const tx = mid(b) - cx;
+            const ty = y - cy;
+            const len = Math.hypot(tx, ty) || 1;
+            const ux = tx / len;
+            const uy = ty / len;
+            const tipX = mid(b);
+            const tipY = y;
+            const backX = tipX - ux * 1.3;
+            const backY = tipY - uy * 1.3;
+            const head = `${tipX},${tipY} ${backX - uy * 0.55},${backY + ux * 0.55} ${backX + uy * 0.55},${backY - ux * 0.55}`;
+            return (
+              <g
+                key={`m-${m.chunk}`}
+                className="chunk-move"
+                data-done={done ? "true" : "false"}
+                stroke="var(--accent)"
+                opacity={done ? 0.9 : 0.75}
+              >
+                <path
+                  d={`M ${mid(a)} ${y} Q ${cx} ${cy} ${mid(b)} ${y}`}
+                  strokeWidth={0.35}
+                  strokeDasharray={done ? undefined : "0.9 0.7"}
+                />
+                <polygon points={head} fill="var(--accent)" strokeWidth={0.1} />
+                <circle
+                  cx={cx}
+                  cy={y + sag}
+                  r={0.45}
+                  strokeWidth={0.2}
+                  fill={done ? "var(--accent)" : "var(--die)"}
+                />
+              </g>
+            );
+          })}
+        </g>
+      )}
+      {/* DCI-326: twelve slots in every node, and what each holds. */}
+      {shelves && (
+        <g pointerEvents="none" className="chunk-shelves">
+          <defs>
+            <pattern id="chunk-lost" width={0.5} height={0.5} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1={0} y1={0} x2={0} y2={0.5} stroke="#8494aa" strokeWidth={0.22} />
+            </pattern>
+          </defs>
+          {nodes.map((n) => {
+            const slots = shelves.slots[n.id];
+            if (!slots || n.w < SHELF_MIN_WIDTH) return null;
+            const { sq, x0, y0 } = shelfBox(n);
+            const ink = KIND_STYLE[n.kind].stroke;
+            return (
+              <g key={`shelf-${n.id}`} className="chunk-shelf" data-node={n.id}>
+                {slots.map((state: SlotState, i) => {
+                  const x = x0 + (i % SHELF_COLS) * (sq + SHELF_GAP);
+                  const y = y0 + Math.floor(i / SHELF_COLS) * (sq + SHELF_GAP);
+                  const fill =
+                    state === "copy" || state === "only"
+                      ? ink
+                      : state === "rebuilt"
+                        ? REBUILT
+                        : state === "lost"
+                          ? "url(#chunk-lost)"
+                          : "none";
+                  return (
+                    <g key={i} className="chunk-slot" data-state={state}>
+                      <rect
+                        x={x}
+                        y={y}
+                        width={sq}
+                        height={sq}
+                        rx={0.2}
+                        fill={fill}
+                        stroke={state === "incoming" || state === "rebuilt" ? REBUILT : state === "lost" ? "#8494aa" : ink}
+                        strokeWidth={0.12}
+                        strokeDasharray={state === "incoming" ? "0.35 0.25" : undefined}
+                        strokeOpacity={state === "empty" ? 0.55 : 1}
+                      />
+                      {state === "only" && (
+                        <rect
+                          x={x - 0.02}
+                          y={y - 0.02}
+                          width={sq + 0.04}
+                          height={sq + 0.04}
+                          rx={0.25}
+                          fill="none"
+                          stroke="var(--accent)"
+                          strokeWidth={0.34}
+                        />
+                      )}
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+          {/* What every node had free before the failure: 2 slots in 12. */}
+          {nodes.map((n) => {
+            if (n.w < SHELF_MIN_WIDTH) return null;
+            const cell = n.w / SHELF_SLOTS;
+            const ink = KIND_STYLE[n.kind].stroke;
+            return (
+              <g key={`spare-${n.id}`} className="spare-bar" data-node={n.id}>
+                {Array.from({ length: SHELF_SLOTS }, (_, i) => (
+                  <rect
+                    key={i}
+                    x={rx(n) + i * cell + 0.08}
+                    y={ry(n) + n.h + 0.75}
+                    width={cell - 0.16}
+                    height={0.8}
+                    fill={i < USED_BEFORE ? ink : "none"}
+                    fillOpacity={0.7}
+                    stroke={i < USED_BEFORE ? "none" : REBUILT}
+                    strokeWidth={0.14}
+                  />
+                ))}
+              </g>
+            );
+          })}
         </g>
       )}
       {overlay}

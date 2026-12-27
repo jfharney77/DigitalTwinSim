@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://www.dell.com/en-uk/shop/laptops-2-in-1-pcs/dell-pro-rugged-12-tablet/spd/dell-pro-ra02260-rugged-tablet/xcto_ra02260_emea",
+  "label": "Dell UK: Dell Pro Rugged 12 Tablet (RA02260) product page",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Intel Core Ultra 5 236V vPro, 8 cores, up to 4.7 GHz, 40 TOPS NPU; Core Ultra 7 266V option listed at 17 W",
+   "12-inch FHD+ touch, WVA, 60 Hz, 1,200 nits, anti-glare, stylus",
+   "2-cell 35.6 Wh battery; secondary 2-cell 35.6 Wh battery option",
+   "29.60 x 301.00 x 208.00 mm; from 1.31 kg",
+   "Two Thunderbolt 4, one USB 3.2 Gen 1 with PowerShare, optional top and side bays",
+   "The page does not list the IP rating, MIL-STD, drop height, operating temperature or cooling"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/240959/intel-core-ultra-5-processor-236v-8m-cache-up-to-4-70-ghz/specifications.html",
+  "label": "Intel: Core Ultra 5 processor 236V specifications",
+  "publisher": "intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Processor base power 17 W, maximum turbo power 37 W, minimum assured power 8 W",
+   "Performance-core base frequency 2.1 GHz, max turbo 4.7 GHz",
+   "Max operating temperature 100 °C"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/dell-pro-rugged-12-tablet-review-the-resilient-road-warrior/",
+  "label": "ServeTheHome: Dell Pro Rugged 12 Tablet review",
+  "publisher": "servethehome.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "A blower fan sealed off from the rest of the system",
+   "IP66, MIL-STD-810H, drops from 4 feet",
+   "-29 to 63 °C operating",
+   "Two 35.6 Wh hot-swappable batteries",
+   "1,200-nit panel; 1.31 kg"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-pro-rugged-10-12-review-purpose-built-tablets-for-harsh-edge-environments",
+  "label": "StorageReview: Dell Pro Rugged 10 and 12 review",
+  "publisher": "storagereview.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "12.0-inch 1920 x 1200, 1,200 nits",
+   "Dual 35.6 Wh hot-swappable, 71.2 Wh",
+   "IP66, MIL-STD-810H, -29 to 63 °C",
+   "13 h 14 min in PCMark 10 Modern Office"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

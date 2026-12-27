@@ -36,10 +36,30 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer, model_validator
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
+
+
+class _OmitsAbsent(CamelModel):
+    """Leaves every field that defaults to None off the wire while it is None.
+
+    A serializer does it, not ``Field(exclude_if=...)``: the pydantic that
+    ships with Pyodide has no ``exclude_if``, so the hosted page served these
+    fields as null (found 2026-12-19; PhysicsDisplay's fix, the same code).
+    Only the three models that used ``exclude_if`` inherit it; on them every
+    field that defaults to None is one of those.
+    """
+
+    @model_serializer(mode="wrap")
+    def _omit_absent(self, handler):
+        data = handler(self)
+        for name, field in type(self).model_fields.items():
+            if field.default is None and getattr(self, name) is None:
+                data.pop(name, None)
+                data.pop(field.alias, None)
+        return data
 
 RegionKind = Literal[
     "node",          # a PowerScale node: compute + memory + network + drives
@@ -120,7 +140,7 @@ class ClusterAnatomy(CamelModel):
     photo: Photo | None = None
 
 
-class NamespaceState(CamelModel):
+class NamespaceState(_OmitsAbsent):
     """One step in the life of a cluster; pure data the renderer consumes.
 
     ``namespaces`` is the field this twin exists for. On a conventional NAS
@@ -166,6 +186,20 @@ class NamespaceState(CamelModel):
     # Raw capacity of each node, same keys. Sums to capacity_tb. The gauges
     # divide by this, so no per-node size lives in the frontend.
     node_capacity_tb: dict[str, float] = Field(default_factory=dict)
+    # What protection costs (DCI-394). All seven are left off the wire when
+    # unset, and the default trace never sets them, so it reads exactly as it
+    # did before they existed. The ``reprotect`` scenario sets them from
+    # ``overhead.ledger``: the level, the pool's layout at this node count,
+    # raw x that layout's usable share, the file data held, the raw space it
+    # takes as laid out (unrounded; ``used_percent`` is this, rounded), and
+    # whether every file sits at the pool's layout.
+    protection: str | None = None
+    layout_data: int | None = None
+    layout_fec: int | None = None
+    usable_tb: float | None = None
+    file_tb: float | None = None
+    on_disk_tb: float | None = None
+    reprotected: bool | None = None
 
 
 class NamespaceResponse(CamelModel):
@@ -214,7 +248,18 @@ class UseCase(CamelModel):
 # --- Protection explorer (DCI-008) --------------------------------------------
 
 
-class ProtectionQuery(CamelModel):
+PolicyId = Literal[
+    "+1n", "+2d:1n", "+2n", "+3d:1n", "+3d:1n1d", "+3n", "+4d:1n", "+4d:2n", "+4n"]
+
+
+class SizeClass(CamelModel):
+    """One class of a file mix: a file size and its share of the logical bytes."""
+
+    file_kib: int = Field(ge=1, le=1_048_576)
+    share_pct: float = Field(ge=0.0, le=100.0)
+
+
+class ProtectionQuery(_OmitsAbsent):
     """One node pool to price: the explorer's inputs. The defaults are the
     trace's final state: six nodes, 600 TB raw, 57% used."""
 
@@ -226,6 +271,19 @@ class ProtectionQuery(CamelModel):
     # them (protection.CONSTANTS carries their defaults and why).
     node_afr_pct: float = Field(2.0, ge=0.0, le=20.0)
     reprotect_mbps_per_drive: float = Field(5.0, ge=0.5, le=100.0)
+    # The file-size view (TI-134). All three are left off the wire when unset,
+    # so a query without them answers exactly as it did before they existed.
+    file_kib: int | None = Field(None, ge=1, le=1_048_576)
+    policy: PolicyId | None = None
+    mix: list[SizeClass] | None = Field(None, min_length=2, max_length=3)
+
+    @model_validator(mode="after")
+    def _file_view(self) -> "ProtectionQuery":
+        if self.file_kib is None and (self.policy is not None or self.mix is not None):
+            raise ValueError("policy and mix need fileKib")
+        if self.mix is not None and abs(sum(c.share_pct for c in self.mix) - 100.0) > 0.01:
+            raise ValueError("the mix's shares must add to 100")
+        return self
 
 
 class ProtectionConstant(CamelModel):
@@ -264,7 +322,70 @@ class ProtectionRow(CamelModel):
     dominant_text: str | None = None
 
 
-class ProtectionResponse(CamelModel):
+class FileTile(CamelModel):
+    """One 128 KiB stripe unit, or one mirror copy, of the drawn file."""
+
+    node: int
+    stripe: int
+    kind: Literal["copy", "data", "parity"]
+    blocks: int
+
+
+class SizePoint(CamelModel):
+    file_kib: int
+    efficiency_pct: float
+    mirrored: bool
+
+
+class PolicyAtSize(CamelModel):
+    id: str
+    copies: int
+    disk_kib: int | None = None
+    efficiency_pct: float | None = None
+
+
+class MixRow(CamelModel):
+    file_kib: int
+    share_pct: float
+    efficiency_pct: float
+
+
+class MixResult(CamelModel):
+    """A blend of size classes on the pool: logical TB the raw space holds."""
+
+    classes: list[MixRow]
+    efficiency_pct: float
+    usable_tb: float
+    large_file_efficiency_pct: float
+    large_file_usable_tb: float
+
+
+class FileAtSize(CamelModel):
+    """One file of one size on the pool, without small-file packing (TI-134).
+
+    ``why_not`` is set, and the footprint fields are empty, when the policy
+    cannot be built on this pool."""
+
+    file_kib: int
+    policy: str
+    why_not: str | None = None
+    mirrored: bool
+    copies: int
+    efficiency_at_size_pct: float | None = None
+    disk_kib: int | None = None
+    data_blocks: int
+    stripes: int = 0
+    stripes_drawn: int = 0
+    tiles: list[FileTile] = Field(default_factory=list)
+    curve: list[SizePoint] = Field(default_factory=list)
+    by_policy: list[PolicyAtSize] = Field(default_factory=list)
+    mix: MixResult | None = None
+    summary: str
+    note: str
+    packing_note: str
+
+
+class ProtectionResponse(_OmitsAbsent):
     scenario: ProtectionQuery
     intro: str
     raw_tb: float
@@ -276,3 +397,180 @@ class ProtectionResponse(CamelModel):
     comparison: ProtectionRow
     constants: list[ProtectionConstant]
     caveat: str
+    at_size: FileAtSize | None = None
+
+
+# --- Mirroring, neighborhoods and outages that end (DCI-008, 2026-12-26) -----
+
+NodeStyle = Literal["stand-alone", "chassis"]
+
+
+class DurabilityQuery(CamelModel):
+    """One node pool for ``/api/durability``. The pool fields and their
+    defaults are the protection explorer's; the last three are this view's."""
+
+    nodes: int = Field(6, ge=3, le=40)
+    drives_per_node: int = Field(20, ge=1, le=60)
+    drive_tb: float = Field(5.0, ge=0.5, le=32.0)
+    fill_pct: float = Field(57.0, ge=5.0, le=100.0)
+    node_afr_pct: float = Field(2.0, ge=0.0, le=20.0)
+    reprotect_mbps_per_drive: float = Field(5.0, ge=0.5, le=100.0)
+    # The twin draws F600 nodes, which are stand-alone.
+    node_style: NodeStyle = "stand-alone"
+    permanent_share_pct: float = Field(10.0, ge=1.0, le=100.0)
+    return_hours: float = Field(24.0, ge=0.5, le=720.0)
+
+    @model_validator(mode="after")
+    def _chassis_pool(self) -> "DurabilityQuery":
+        if self.node_style == "chassis" and self.nodes < 4:
+            raise ValueError("a chassis pool needs at least 4 nodes")
+        return self
+
+
+class NeighborhoodRow(CamelModel):
+    """One policy on the pool split into neighborhoods, beside one group."""
+
+    id: str
+    supported: bool
+    why_not: str | None = None
+    data_units: int | None = None
+    mttdl_years: float | None = None
+    mttdl_years_no_ure: float | None = None
+    p_loss_five_years: float | None = None
+    one_group_mttdl_years: float | None = None
+    one_group_mttdl_years_no_ure: float | None = None
+
+
+class NeighborhoodView(CamelModel):
+    node_style: NodeStyle
+    sizes: list[int]
+    split: bool
+    ideal_size: int
+    maximum_size: int
+    # How many of one chassis's four nodes share a neighborhood; None for
+    # stand-alone nodes.
+    chassis_nodes_together: int | None = None
+    note: str
+    rows: list[NeighborhoodRow]
+
+
+class TransientRow(CamelModel):
+    """One policy with node outages split into permanent and ones that end,
+    beside the permanent-only answer (the protection explorer's)."""
+
+    id: str
+    supported: bool
+    why_not: str | None = None
+    mttdl_years: float | None = None
+    mttdl_years_no_ure: float | None = None
+    p_loss_five_years: float | None = None
+    p_loss_five_years_no_ure: float | None = None
+    permanent_mttdl_years: float | None = None
+    permanent_mttdl_years_no_ure: float | None = None
+    # Expected hours a year in which some stripe cannot be read because nodes
+    # are out, before any loss.
+    unavailable_hours_per_year: float | None = None
+    dominant: Literal["ure", "node", "drive"] | None = None
+    dominant_text: str | None = None
+
+
+class TransientView(CamelModel):
+    permanent_share_pct: float
+    return_hours: float
+    note: str
+    rows: list[TransientRow]
+
+
+class DurabilityResponse(CamelModel):
+    scenario: DurabilityQuery
+    intro: str
+    default_policy: str
+    mirror_note: str
+    mirrors: list[ProtectionRow]
+    neighborhoods: NeighborhoodView
+    transient: TransientView
+    constants: list[ProtectionConstant]
+    caveat: str
+
+
+# --- What protection costs (DCI-394) ------------------------------------------
+
+
+class Scenario(CamelModel):
+    """One selectable trace. ``expand`` is the default trace."""
+
+    id: str
+    title: str
+    kind: Literal["happy", "what-if"]
+    summary: str
+    hero: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class OverheadTableRow(CamelModel):
+    """One published row of Dell's +2d:1n column. ``dell_overhead`` is
+    Dell's own rounding; the shares are data / (data + fec)."""
+
+    nodes: int
+    data_units: int
+    fec_units: int
+    dell_overhead: str
+    usable_share_pct: float
+
+
+class OverheadLedgerRow(CamelModel):
+    """One trace step priced: raw, usable, file data and protection."""
+
+    step: int
+    nodes: int
+    raw_tb: float
+    layout_data: int | None = None
+    layout_fec: int | None = None
+    usable_tb: float
+    file_tb: float
+    on_disk_tb: float
+    used_percent: float
+    protection_tb: float
+    stale_file_tb: float
+    holds_as_laid_out_tb: float
+    reprotected: bool
+
+
+class OverheadExpansion(CamelModel):
+    """The four-to-six expansion priced both ways. Terabytes are the twin's
+    arithmetic; the hours are estimates on ``assumed_gb_per_s``."""
+
+    old_nodes: int
+    new_nodes: int
+    old_layout: str
+    new_layout: str
+    raw_before_tb: float
+    raw_after_tb: float
+    usable_before_tb: float
+    usable_after_tb: float
+    usable_if_layout_stayed_tb: float
+    file_tb: float
+    kept_on_disk_tb: float
+    kept_percent: float
+    reprotected_on_disk_tb: float
+    reprotected_percent: float
+    freed_tb: float
+    moved_tb: float
+    rewritten_tb: float
+    write_ratio: float
+    moved_hours: float
+    rewritten_hours: float
+    assumed_gb_per_s: float
+
+
+class OverheadResponse(CamelModel):
+    protection: str
+    intro: str
+    guide_note: str
+    restripe_note: str
+    hours_note: str
+    table: list[OverheadTableRow]
+    # Keyed by scenario id: the same eight steps priced under each outcome.
+    ledgers: dict[str, list[OverheadLedgerRow]]
+    expansion: OverheadExpansion
+    sources: list[SourceLink]

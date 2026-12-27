@@ -76,15 +76,50 @@ XR8000's dust filter is an optional chassis bezel (otherwise Dell asks the
 cabinet to filter); its two PSUs live in the chassis and feed up to four
 sleds; and its AC supplies are 1400 W (1050 W at 100–120 V) and 1800 W
 (200–240 V only) — the 800 W and 1100 W units are −48 V DC. The sim keeps
-one sled, one AC feed, and PSU sizes as classes.
+one sled, one feed (AC or a battery), and PSU sizes as classes.
 
 **What we don't model:** CFD; per-core DVFS; cold starts (Dell's guide
 gives the CPU, chipset, and DIMMs 0 °C minimums and forbids a cold start
 below +5 °C without Heater Manager — the real reason the lower rating
-exists); condensation;
-corrosion; filter media chemistry; the −48 V DC telecom feed (the sag
-model is single-phase AC); acoustics. Correct relationships and orders
+exists); liquid water after it has condensed (the optional site-air model
+flags the dew point and estimates corrosion, below); filter media chemistry; on the −48 V battery feed, temperature,
+hysteresis, supply restart and battery ageing; acoustics. Correct relationships and orders
 of magnitude, not a service manual.
+
+## The -48 V battery and the long cable (TI-042)
+
+`config.feed="dc48"` swaps the AC line for a battery behind a cable, with
+`cableOhm` (loop resistance, 0 to 1, default 0.2), `batteryAh` (default 100)
+and `batteryStartPct` (charge at t=0, default 100). The default `ac` answers
+are unchanged, and none of the new fields is sent for them.
+
+Each tick the supply takes constant power `P`, so its input voltage is the
+larger root `V = (V_batt + sqrt(V_batt^2 - 4PR)) / 2` and the current is
+`P / V`. Battery watts equal supply watts plus `I^2 R`. Three things end a
+run, each with its own log line: the supply's input reaches 40 V; the
+battery reaches 42 V and the site's disconnect opens; or `P > V_batt^2 / 4R`
+and the cable cannot deliver the load. The first two are measured at
+different places. At 800 W and 0.2 ohm the supply stops with the battery at
+44 V, and the charge between 44 and 42 V is never used.
+
+The guided scenario `long-cable` runs the cell-site build at full load on
+12% charge behind 0.3 ohm: the supply drops out near t+970 s with the battery
+at 44.4 V and about 6% of the charge stranded. At 0.15 ohm it lasts to about
+t+2450 s; at 0 the disconnect ends it near t+2680 s.
+
+What is Dell's: the XR8000's 800, 1100 and 1400 W DC supplies rated -48 to
+-60 V ([spec sheet, read from a reseller's copy](https://static1.squarespace.com/static/658db969e8a5d40ba59d6974/t/6591c22431959123a24a5f77/1736461474170/poweredge-xr8000-spec-sheet.pdf); the
+[technical guide](https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr8000-technical-guide.pdf) refused the request with HTTP 403). Everything else
+is an assumption: the 40 V dropout (Dell's is not in anything read; another
+maker's 800 W unit, the [Bel PET800-12-074xD](https://belfuse.com/resources/datasheets/powersolutions/ds-bps-pet800-12-074xd.pdf), operates from -40 to
+-72 V and turns off at -37 to -41 V), the 42 V disconnect setting, the
+discharge curve, the cable, and the AC efficiency curve reused for the DC
+supply. The dropout sits below Dell's rated range, so a real unit below 48 V
+is outside its rating. The supply is taken as latched off; a real one may
+restart and drop again. A line-sag event does nothing on this feed, the labs
+stay on AC, and the XR4000 and XR7620 run the same feed model with a warning
+that their supplies were not checked. The battery is deliberately simple:
+`PhysicsRackPower` models one in detail (DCI-093).
 
 ## PowerEdge XR7620: who sets the ceiling (DCI-107)
 
@@ -335,3 +370,66 @@ every existing trace and golden digest is unchanged. `mountain-site` rings 8 tim
 constants are estimates and nothing here describes vendor firmware. The
 option is reachable through the API only; this app's build panel has no
 selector yet. Tests: `backend/tests/test_fan_loop.py`.
+
+## The fan wall as a network (DCI-298)
+
+Opt-in with `airflow_model: "network"` (Build panel, "Airflow behind the
+fans"). A stopped fan is then a hole in a pressurised wall: air runs back
+through it, the duct behind it loses far more than its share, and pulling
+the dead fan makes it worse until a blank is fitted. The guided scenario
+"Leave the dead fan in" walks through all three. Solver:
+`twinkit/fannetwork.py`; second implementation and tables:
+`python3 tools/fan_network_tables.py`; derivation, results and every
+difference from the catalog item: [`spec_fan_network.md`](spec_fan_network.md).
+
+Every constant in it (fan curve shape, duct resistances, what a dead fan
+lets through) is an estimate. One fan page was read for scale:
+https://products.sanyodenki.com/en/sanace/dc/dc-fan/9HV0412P3K001/ (18.3 W,
+29.3 CFM free air, 1,100 Pa shut-off). The order of outcomes holds across
+the swept range; the percentages are not measurements.
+
+Zone-first fan control (`fan_zoning: "zone-first"`, Build panel "Fan
+control", network model only) gives each duct its own speed and its own
+integral loop on the part it cools; the Fan wall panel then shows each
+duct's speed. The graded lab "One fan down at 46 °C" turns on it: one speed
+for every fan throttles the processor at 56 W of fans, zone-first holds it
+at 30 W, an estimate like every other number here.
+
+## Humidity, corrosion and the server left off (DCI-288)
+
+Opt-in with `rh_pct` on the environment ("Model the site's humidity and
+corrosive gases"). A running server warms its air and so dries it; the same
+server switched off sits in the site's humidity. The summary's `siteAir`
+gives the ISA-71.04 class, the humidity at the board, a copper and a silver
+corrosion rate, and a five-year loss estimate. Model: `twinkit/corrosion.py`,
+applied after the engine by `backend/app/siteair.py`; second implementation
+and tables: `python3 tools/corrosion_tables.py`; full account:
+[`spec_corrosion.md`](spec_corrosion.md).
+
+Read: the Magnus constants (https://en.wikipedia.org/wiki/Dew_point), the
+steam-table rows they are checked against
+(https://en.wikipedia.org/wiki/Vapour_pressure_of_water), and ASHRAE TC 9.9's
+2011 white paper for the copper classes, the 200 and 300 Å/month limits and
+the 60% line
+(https://www.ashrae.org/File%20Library/Technical%20Resources/Publication%20Errata%20and%20Updates/2011-Gaseous-and-Particulate-Guidelines.pdf).
+Estimated: every constant in the rate law and the life distribution. The
+lifetimes in years are illustrative; quote the ratios. No Dell figure is
+used: Dell's environmental tables could not be opened. The graded lab "Cold
+spare or running spare?" asks for a five-year loss of 0.5% or less with no
+chemical filter and at least 150 W-TDP averaged over the day (hours off count
+as zero), on the least wall power. Its reference powers the spare 60% of the
+time; off half the day still loses about 1%.
+
+## Air density (DCI-320) and the supply's curve (DCI-275)
+
+`Environment.air_model: "ideal-gas"` takes the air's density from the site's
+standard pressure and the inlet's own temperature (`twinkit.air.density`).
+The default, `"constant"`, is 1.2 kg/m³ less 9% per 1,000 m at every inlet,
+and nothing served by default moves. At the same power and fan speed the
+exhaust rise is 11.6% larger at 55 °C and 15.6% smaller at −25 °C on the
+ideal gas.
+
+The supply's efficiency points are read from twinkit's 80 PLUS table
+(`PSU_SUPPLY` in `constants.py`). The 94% at full load is above Titanium's
+certified 91% and has no source; it is kept so the served numbers stay, and
+marked open. `PSU_CERTIFIED_CURVE` is the certified curve; no route uses it.

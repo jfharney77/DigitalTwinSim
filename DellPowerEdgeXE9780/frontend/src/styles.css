@@ -621,3 +621,40 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- Failure scenario (TI-124) --- */
+.scenario-picker { margin-bottom: 10px; }
+.scenario-picker button.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.repair-rows { margin: 12px 0; }
+.repair-rows h3 { margin: 0 0 8px; font-size: 15px; }
+.repair-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(140px, 1fr) minmax(200px, 2fr);
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+@media (max-width: 700px) {
+  .repair-row { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* DCI-344: the dead-SuperNIC read-out. */
+.nic-fault .nf-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  font-size: 13px;
+}
+.nic-fault .nf-row input[type="number"] { width: 72px; }
+.nic-fault h3 { margin: 12px 0 4px; font-size: 14px; }
+.nic-fault .nf-verdict { margin: 8px 0; font-size: 13px; line-height: 1.45; }
+.nic-fault .nf-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.nic-fault .nf-table th,
+.nic-fault .nf-table td { text-align: right; padding: 2px 4px; font-weight: 400; }
+.nic-fault .nf-table th:first-child,
+.nic-fault .nf-table td:first-child { text-align: left; }
+.nic-fault .nf-notes { padding-left: 16px; margin: 8px 0; }
+.nic-fault .stat span:last-child { white-space: nowrap; }

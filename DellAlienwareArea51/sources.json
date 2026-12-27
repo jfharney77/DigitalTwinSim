@@ -1,5 +1,76 @@
 [
  {
+  "url": "https://edc.intel.com/content/www/us/en/design/products-and-solutions/processors-and-chipsets/alder-lake-s/atx12vo-12v-only-desktop-power-supply-design-guide/2.0/pcie-add-in-card-power-excursions/",
+  "label": "Intel — ATX12VO Desktop Power Supply Design Guide 2.0, PCIe Add-in Card Power Excursions (Table 3-1, reproducing PCI Express CEM 5.0)",
+  "publisher": "edc.intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "a card may draw 3 times its sustained power for up to 100 µs, then 4 - 0.2171 ln(T in µs) up to one second"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/supply.py"
+  ]
+ },
+ {
+  "url": "https://edc.intel.com/content/www/us/en/design/products-and-solutions/processors-and-chipsets/alder-lake-s/atx12vo-12v-only-desktop-power-supply-design-guide/2.0/psu-power-excursion/",
+  "label": "Intel — ATX12VO Desktop Power Supply Design Guide 2.0, PSU Power Excursion (Tables 3-3 and 3-4)",
+  "publisher": "edc.intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "supplies over 450 W with a 12VHPWR connector must ride out 120% for 100 ms, 160% for 10 ms, 180% for 1 ms and 200% for 100 µs, at 50 / 25 / 20 / 10% duty",
+   "the 1,000 W example's lower test levels of 817, 663, 693 and 749 W",
+   "no over-power trip point or filter is given"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/supply.py"
+  ]
+ },
+ {
+  "url": "https://edc.intel.com/content/www/us/en/design/products-and-solutions/processors-and-chipsets/alder-lake-s/atx12vo-12v-only-desktop-power-supply-design-guide/2.0/voltage-hold-up-time-required/",
+  "label": "Intel — ATX12VO Desktop Power Supply Design Guide 2.0, Voltage Hold-Up Time",
+  "publisher": "edc.intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "output held in regulation for at least 17 ms after input power is lost, at maximum continuous load"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/supply.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/80_Plus",
+  "label": "Wikipedia — 80 Plus: the programme's 115 V efficiency table (Gold 87 / 90 / 87%, Platinum 90 / 92 / 89%, Titanium 90 / 92 / 94 / 90%)",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "the 80 PLUS minimum efficiencies at 20, 50 and 100% load used for wall watts and supply heat"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/supply.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/ATX",
+  "label": "Wikipedia — ATX: ATX 3.1 reduces the required hold-up time from 17 ms to 12 ms (citing Corsair)",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "shown beside Intel's 17 ms in spec_psu.md; not used in the arithmetic"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://fullcleared.com/news/alienwares-rtx-5090-gaming-pc-is-now-available/",
   "label": "Full Cleared — Area-51 availability: three fan sizes all pointing inward, sealed chassis, passive rear exhaust",
   "publisher": "fullcleared.com",
@@ -44,6 +115,28 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/contents/en-us/videos/videoplayer/maintaining-a-fan-filter/6360773106112",
+  "label": "Dell — Maintaining a fan filter (Area-51 video and transcript): three fan filters, compressed air and microfibre cloth, clean every quarter",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/alienware-area-51-aat2250-gaming-desktop/alienware-area-51-r8-owners-manual/setting-the-dust-filter-maintenance-interval-in-the-bios?guid=guid-3a582550-aef6-4bcb-8526-06b49336a694&lang=en-us",
+  "label": "Dell — AAT2250 Owner's Manual: setting the Dust Filter Maintenance interval in the BIOS (15 to 180 days, disabled by default)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.engadget.com/gaming/pc/alienware-resurrects-its-area-51-desktop-pc-040024043.html",
   "label": "Engadget — Area-51 launch (January 2025): intake-only fans by size and position, passive exhaust, filters, Dell's 25% / 13% / 45% claims and their baseline, supplies",
   "publisher": "engadget.com",
@@ -69,11 +162,15 @@
   "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
   "label": "NVIDIA — GeForce RTX 5090 specifications: total graphics power 575 W, 32 GB GDDR7 (Founders Edition or reference design)",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "total graphics power 575 W",
+   "required system power 1000 W"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/supply.py"
   ]
  },
  {

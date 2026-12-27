@@ -40,6 +40,7 @@ export function DieView({
   label = "DIE",
   dimmed = false,
   heat = null,
+  hostLink = null,
 }: {
   profile: GpuProfile;
   state: SimState | null;
@@ -50,6 +51,9 @@ export function DieView({
   // DCI-003: lane afterglow, derived from the trace and the cursor by
   // useLaneHeat. null (the trail is off) draws exactly what was drawn before.
   heat?: LaneHeat | null;
+  // TI-001: the host link's label when the run's operands start on the host.
+  // It draws the IO block, lit during upload and download. null draws nothing.
+  hostLink?: string | null;
 }) {
   const { sm, coresPerSM } = profile;
   const coresPerSMCount = coresPerSM.rows * coresPerSM.cols;
@@ -451,6 +455,39 @@ export function DieView({
       <text x={gx} y={34} fill="#6581a7" letterSpacing="4" fontSize={11}>
         {label}
       </text>
+      {hostLink && (() => {
+        // Sized with the die: a wide die is scaled down to fit the card.
+        const size = Math.max(11, Math.round(W / 56));
+        const boxW = Math.min(gridW - 60, size * 27);
+        const lit = state?.phase === "upload" || state?.phase === "download";
+        const way =
+          state?.phase === "upload" ? " · A, B in" :
+          state?.phase === "download" ? " · C out" : "";
+        return (
+          <g className="host-io" data-lit={lit ? "1" : "0"}>
+            <rect
+              x={gx + gridW - boxW}
+              y={14}
+              width={boxW}
+              height={46}
+              rx={6}
+              fill={lit ? "#ffd166" : "#141d2c"}
+              stroke="#5b7299"
+              strokeWidth={2}
+            />
+            <text
+              x={gx + gridW - boxW / 2}
+              y={37 + size / 3}
+              fill={lit ? "#0d1420" : "#a9b8d0"}
+              fontSize={size}
+              textAnchor="middle"
+            >
+              HOST LINK{way}
+              <title>{hostLink}</title>
+            </text>
+          </g>
+        );
+      })()}
       {profile.hasL2Bus && (
         <>
           <rect

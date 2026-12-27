@@ -306,7 +306,7 @@ CATALOG: list[CatalogCategory] = [
                 ),
             )
         ),
-        limits="Four hot-swap fans; every sled, drive, supply and boot slot filled or blanked",
+        limits="Four fans, not hot swappable; every sled, drive, supply and boot slot filled or blanked",
         region_ids=[*_FANS, "cm-board"],
         options=[
             CatalogOption(
@@ -318,8 +318,8 @@ CATALOG: list[CatalogCategory] = [
                 details=(
                     L(
                         standard=(
-                            "Dell's guide lists up to four hot-swap fans and shows "
-                            "80 mm fan cages inside the chassis. Each sled carries "
+                            "Dell's guide lists up to four fans, not hot swappable, and "
+                            "shows 80 mm fan cages inside the chassis. Each sled carries "
                             "heatsinks and an air shroud and relies on the enclosure "
                             "for moving air. The rated range is 10 to 35 °C inlet, "
                             "with long tables of restrictions by processor wattage "
@@ -330,8 +330,8 @@ CATALOG: list[CatalogCategory] = [
                             "does not match the others drives the fans to full speed."
                         ),
                         novice=(
-                            "Dell's guide lists up to four fans that can be replaced while "
-                            "the box is running, in holders 80 millimetres across inside "
+                            "Dell's guide lists up to four fans, which cannot be changed "
+                            "while the box is running, in holders 80 millimetres across inside "
                             "the case. Each sled carries heatsinks, the metal fins that "
                             "draw heat off a chip, and a plastic cover that steers air over "
                             "them, called an air shroud. For the moving air itself each "
@@ -346,7 +346,7 @@ CATALOG: list[CatalogCategory] = [
                             "speed."
                         ),
                         expert=(
-                            "Up to four hot-swap fans in 80 mm cages; each sled has "
+                            "Up to four fans (not hot swappable) in 80 mm cages; each sled has "
                             "heatsinks and a shroud only. 10 to 35 °C inlet, with "
                             "restrictions by processor wattage and backplane. Fans follow "
                             "the hottest sled (twin's reading; arbitration unpublished); a "

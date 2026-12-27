@@ -33,6 +33,7 @@ export function NodeView({
   onHover,
   camera: tourCamera,
   regionLook,
+  domains = 1,
 }: {
   anatomy: NodeAnatomy;
   active?: Set<string>;
@@ -45,6 +46,8 @@ export function NodeView({
   // floorplan draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Sub-NUMA domains to tint on the processor: 2 halves or 4 quadrants.
+  domains?: number;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -208,6 +211,41 @@ export function NodeView({
               stroke={stroke}
               strokeWidth={isSel || isActive ? 0.5 : 0.25}
             />
+            {r.kind === "cpu" && domains > 1 && (
+              // One tinted block and a name per domain; which cores and
+              // channels really form one is not published.
+              <g pointerEvents="none" data-domains={domains}>
+                {Array.from({ length: domains }, (_, i) => {
+                  const w = r.w / 2;
+                  const h = domains === 4 ? r.h / 2 : r.h;
+                  const x = rx(r) + (i % 2) * w;
+                  const y = ry(r) + Math.floor(i / 2) * h;
+                  return (
+                    <g key={i}>
+                      <rect
+                        x={x + 0.3}
+                        y={y + 0.3}
+                        width={w - 0.6}
+                        height={h - 0.6}
+                        rx={0.5}
+                        fill={i === 0 || i === 3 ? "#000000" : "#ffffff"}
+                        fillOpacity={i === 0 || i === 3 ? 0.35 : 0.08}
+                      />
+                      <text
+                        x={x + w / 2}
+                        // At the foot, clear of the processor's own label.
+                        y={y + h - 1}
+                        textAnchor="middle"
+                        fontSize={1.5}
+                        fill="#e6ecf5"
+                      >
+                        D{i + 1}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            )}
             {showVLabel && (
               <text
                 x={rx(r) + r.w / 2}

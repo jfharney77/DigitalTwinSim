@@ -184,6 +184,19 @@ def fleet_changes_k(minutes: int) -> int:
     return sum(changes_k(c, minutes) for c in CLUSTERS)
 
 
+def unseen_by_cluster_k(age_minutes: int | None) -> dict[str, int]:
+    """Changes the index cannot see yet, split by cluster, thousands (DCI-370).
+
+    ``changes_not_in_index_k`` is the fleet's rate times the index age. This is
+    the same product per cluster, so its values add up to that counter. All
+    three clusters share one age because the trace cycles them together. The
+    rates are the twin's illustrative values. No index, nothing to be behind.
+    """
+    if age_minutes is None:
+        return {c.id: 0 for c in CLUSTERS}
+    return {c.id: changes_k(c, age_minutes) for c in CLUSTERS}
+
+
 def delta_batches(minutes: int) -> int:
     return sum(batches_for(changes_k(c, minutes)) for c in CLUSTERS)
 

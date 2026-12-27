@@ -1,0 +1,209 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "pair",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-charts",
+        ".tw-hero-counter",
+        ".uplink-strip",
+        ".budget-card",
+        ".power-band",
+        ".builds-table",
+        ".forwarding-table"
+      ],
+      "text": [
+        "Telemetry",
+        "Two 1U switches at the top of a rack, dark",
+        "Other builds",
+        "720 Bpps",
+        "954 Mpps",
+        "1.42 Bpps",
+        "The twin does not pick one",
+        "200 W typical",
+        "455 W maximum",
+        "quoted, not re-read",
+        "1.33 MB"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=vlt",
+      "name": "phase-vlt",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cage-vlti",
+        ".ratio-badge"
+      ],
+      "text": [
+        "The pair link takes 2 of the 4 uplink ports per switch: 3:1",
+        "600 down / 200 up · 3:1"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=reload",
+      "name": "phase-reload",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cage-idle"
+      ],
+      "text": [
+        "Switch B reloads; the whole rack leaves through 200 Gb/s",
+        "not forwarding"
+      ]
+    },
+    {
+      "hash": "#scenario=one-switch",
+      "name": "scenario-one-switch",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-panel"
+      ],
+      "text": [
+        "One 1U switch at the top of a rack, dark",
+        "One switch is 1.5:1, and its reload takes the rack down"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=one-switch&phase=reload",
+      "name": "scenario-one-switch-reload",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The switch reloads, and all 24 servers lose their link"
+      ]
+    },
+    {
+      "hash": "#scenario=vlt-pair-25g&phase=vlt",
+      "name": "scenario-25g",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cage-link"
+      ],
+      "text": [
+        "The pair link takes 2 server ports per switch: 22 servers, 1.375:1",
+        "550 down / 400 up · 1.375:1"
+      ]
+    },
+    {
+      "hash": "#scenario=vlt-pair-100g-one-link&phase=vlt",
+      "name": "scenario-one-link",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cage-vlti"
+      ],
+      "text": [
+        "The pair link takes 1 of the 4 uplink ports per switch: 2:1"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".open-questions"
+      ],
+      "text": [
+        "Overview",
+        "PowerSwitch S5224F-ON · a pair at the top of a rack",
+        "Open question: three forwarding rates",
+        "Open question: switching capacity against the port sum",
+        "To confirm: a pair link on 25 GbE server ports",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "visible": [
+        ".builds-table"
+      ],
+      "text": [
+        "Categories",
+        "The builds side by side",
+        "Where the pair link goes",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Four ports out of the rack, and what a second switch takes",
+        "Two switches at the top of a rack"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/redundancy-paid-in-uplinks",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The pair link takes 2 of the 4 uplink ports per switch: 3:1",
+        "Two of four uplink ports go to the pair"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/one-switch-reloads",
+      "name": "tour-reload",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One switch reloads, and nobody is cut off"
+      ]
+    }
+  ]
+}

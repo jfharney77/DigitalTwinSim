@@ -93,8 +93,27 @@ export function DeskCounters({
         </div>
         <div className="stat">
           <span>call on the laptop</span>
-          <span>{state ? (state.callActive ? "in progress" : "not running") : "—"}</span>
+          <span>
+            {state
+              ? state.callActive
+                ? "in progress"
+                : state.callState === "dropped" || state.callState === "reconnecting"
+                  ? state.callState
+                  : "not running"
+              : "—"}
+          </span>
         </div>
+        {state?.networkPath && (
+          <div className="stat">
+            <span>laptop's network</span>
+            <span>
+              {state.networkPath === "monitor-ethernet" ? "monitor's Ethernet port" : "none"}
+            </span>
+          </div>
+        )}
+        {state?.callDropReason && (
+          <div className="mini ledger-sum">Call down: {state.callDropReason}.</div>
+        )}
         <div className="stat">
           <span>monitor devices the call is using</span>
           <span className="hero">{state ? `${state.callDevices} of 3` : "—"}</span>

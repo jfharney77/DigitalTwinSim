@@ -1,0 +1,360 @@
+{
+ "flowPaths": [
+  {
+   "id": "air-front",
+   "kind": "coolant",
+   "label": "Air in, front fans",
+   "points": [
+    [
+     0.3,
+     50.0
+    ],
+    [
+     18.0,
+     50.0
+    ]
+   ],
+   "rateField": "front_cfm",
+   "rateKey": "frontCfm",
+   "unit": "CFM"
+  },
+  {
+   "id": "air-top",
+   "kind": "coolant",
+   "label": "Air in, top fans",
+   "points": [
+    [
+     24.0,
+     0.3
+    ],
+    [
+     24.0,
+     16.5
+    ]
+   ],
+   "rateField": "top_cfm",
+   "rateKey": "topCfm",
+   "unit": "CFM"
+  },
+  {
+   "id": "air-bottom",
+   "kind": "coolant",
+   "label": "Air in, bottom fans",
+   "points": [
+    [
+     21.5,
+     63.7
+    ],
+    [
+     21.5,
+     47.0
+    ]
+   ],
+   "rateField": "bottom_cfm",
+   "rateKey": "bottomCfm",
+   "unit": "CFM"
+  },
+  {
+   "id": "air-rear",
+   "kind": "coolant",
+   "label": "Air out, rear vent",
+   "points": [
+    [
+     76.0,
+     14.0
+    ],
+    [
+     93.6,
+     14.0
+    ]
+   ],
+   "rateField": "rear_vent_cfm",
+   "rateKey": "rearVentCfm",
+   "unit": "CFM"
+  },
+  {
+   "id": "air-slot",
+   "kind": "coolant",
+   "label": "Air out, slot vents",
+   "points": [
+    [
+     86.6,
+     38.0
+    ],
+    [
+     93.6,
+     38.0
+    ]
+   ],
+   "rateField": "slot_vent_cfm",
+   "rateKey": "slotVentCfm",
+   "unit": "CFM"
+  }
+ ],
+ "formFactor": "Full tower, 569.0 × 231.6 × 610.5 mm, 80 L (Dell's figure), up to 34.5 kg",
+ "generation": "2025 chassis (AAT2250); AMD Ryzen 7 9850X3D configuration announced at CES 2026",
+ "height": 64.0,
+ "id": "alienware-area-51",
+ "name": "Alienware Area-51 Desktop · positive-pressure full tower",
+ "overview": "The Alienware Area-51 desktop (2025 chassis, model AAT2250) is Dell's full-tower gaming flagship: 80 litres by Dell's figure, a standard-layout motherboard on an ATX12VO power supply (850 W Gold or 1,500 W Platinum), two DDR5 slots, 240 mm or 360 mm liquid cooling with room for 420 mm, and graphics up to the GeForce RTX 5090. It launched on Intel's Core Ultra 200S; AMD configurations followed, and at CES 2026 Dell announced one with the Ryzen 7 9850X3D, on sale since early 2026. The one idea here is the airflow. Dell describes a positive-pressure design in which every fan is an intake (two 180 mm front, two 140 mm bottom, two or three 120 mm top) behind three removable filters, the chassis is sealed against leakage, and heated air is expelled through the rear passively, with no exhaust fan. That is a ledger: intake = front + bottom + top = exhaust = rear vent + slot vents, with the case pressure settling wherever the two sides meet. Two counters exist to be zero: exhaust fans, counted from the fan table, and unfiltered intake, which is zero because every leak in a positive case blows outward. Dell claims 25% more airflow, up to 13% lower temperatures and 45% less noise than its two previous Aurora desktops with comparable parts; those are Dell's figures. Every CFM, pascal and per-step watt in the twin is illustrative, because Dell publishes none. The opposite extreme in this repo is the PowerEdge XR9700 twin, which lets no outside air through its enclosure at all.",
+ "photo": {
+  "caption": "A positive-pressure case, schematically: fans on three faces all blow in through filters, and the air leaves through passive vents on the fourth.",
+  "credit": "Schematic illustration by this project — not a Dell, AMD or NVIDIA product image",
+  "url": "/area51-positive-pressure.svg"
+ },
+ "regions": [
+  {
+   "description": "A removable, washable dust filter behind the front panel. Dell lists three removable filters; the drawing places one outside each bank of fans, which is the twin's reading of where three filters go on a case with three intake faces. In a positive-pressure case the filters are the only way in, so they collect all the dust the room offers and need cleaning.",
+   "h": 42.0,
+   "id": "filter-front",
+   "kind": "filter",
+   "label": "Front filter",
+   "photo": null,
+   "w": 3.0,
+   "x": 1.0,
+   "y": 10.0
+  },
+  {
+   "description": "Two 180 mm fans behind the front panel, both intakes. Per Dell's description they blow across the graphics card, the processor and the memory. A large fan moves a given amount of air at a lower speed than a small one, which is where most of the noise argument for this case comes from. The twin gives the pair an illustrative 220 CFM (cubic feet per minute) at full speed; Dell publishes no airflow figure. The PhysicsClient simulator uses a desktop tower as its control group, the machine with no shared heat pipes and no skin-temperature limit; this is what that freedom looks like as a case.",
+   "h": 42.0,
+   "id": "fans-front",
+   "kind": "fan",
+   "label": "Front fans · 2 × 180 mm · in",
+   "photo": null,
+   "w": 7.0,
+   "x": 5.0,
+   "y": 10.0
+  },
+  {
+   "description": "The dust filter under the top panel, outside the top fans. Air entering here goes straight through the liquid cooler's radiator.",
+   "h": 3.6,
+   "id": "filter-top",
+   "kind": "filter",
+   "label": "Top filter",
+   "photo": null,
+   "w": 54.0,
+   "x": 20.0,
+   "y": 0.5
+  },
+  {
+   "description": "Two or three 120 mm fans in the roof (two with the 240 mm liquid cooler, three with the 360 mm one drawn here). In most cases a roof radiator's fans are exhausts. Here they are intakes: they pull room air down through the radiator and into the case. The radiator gets the coolest air there is; the price is that the processor's heat is released inside the case. Illustrative 120 CFM at full speed, less than their size suggests because the radiator is in the way.",
+   "h": 4.0,
+   "id": "fans-top",
+   "kind": "fan",
+   "label": "Top fans · 3 × 120 mm · in",
+   "photo": null,
+   "w": 54.0,
+   "x": 20.0,
+   "y": 5.0
+  },
+  {
+   "description": "The liquid cooler's radiator. A pump circulates coolant between a cold plate on the processor and these fins, and the top fans blow room air through them. Dell offers 240 mm and 360 mm coolers and says the chassis has room for a 420 mm one fitted by the owner.",
+   "h": 4.0,
+   "id": "radiator",
+   "kind": "radiator",
+   "label": "360 mm radiator",
+   "photo": null,
+   "w": 54.0,
+   "x": 20.0,
+   "y": 10.0
+  },
+  {
+   "description": "The motherboard with its voltage regulators and M.2 solid-state drives (three slots, one PCIe Gen5). The Area-51 takes a standard-layout board, which matters for an owner who wants to replace it later; Dell sells a conversion kit for fitting a third-party one. With the memory, the fans, the pump and the supply's losses, this is the third heat term, the rest: an illustrative 75 W at full load.",
+   "h": 11.0,
+   "id": "board",
+   "kind": "board",
+   "label": "Board · M.2 drives",
+   "photo": null,
+   "w": 22.0,
+   "x": 20.0,
+   "y": 18.0
+  },
+  {
+   "description": "Two DDR5 memory slots, up to 64 GB. Two slots where most boards of this size have four is a deliberate choice for signal quality at high memory speeds, and a limit an owner should know about. The front fans' air crosses the modules on its way to the rear.",
+   "h": 11.0,
+   "id": "memory",
+   "kind": "memory",
+   "label": "DDR5 × 2",
+   "photo": null,
+   "w": 10.0,
+   "x": 44.0,
+   "y": 18.0
+  },
+  {
+   "description": "The processor, under the liquid cooler's cold plate. The drawn build has AMD's Ryzen 7 9850X3D: eight Zen 5 cores, sixteen threads, up to 5.6 GHz, a 120 W thermal design power (up to 162 W at the socket), and 96 MB of L3 cache. The X3D in the name is 3D V-Cache: an extra slab of cache memory bonded to the processor die in a stack, so more of a game's working data stays in cache and fewer requests go out to main memory. Its heat reaches the air at the radiator, not here. The core, clock, cache and power figures are taken from search summaries of reviews and retail listings; AMD's own page and the full reviews could not be opened when this twin was written, and the 162 W socket figure is AMD's usual 1.35 times TDP, not a number read from AMD.",
+   "h": 11.0,
+   "id": "cpu",
+   "kind": "cpu",
+   "label": "Ryzen 7 9850X3D",
+   "photo": null,
+   "w": 16.0,
+   "x": 56.0,
+   "y": 18.0
+  },
+  {
+   "description": "The graphics card, the largest heat source in the case by a wide margin: NVIDIA gives the GeForce RTX 5090 a total graphics power of 575 W. Its own fans take air from the stream the bottom and front fans supply and release it, heated, into the case, where the pressure carries it to the rear. Dell quotes headroom for more than 600 W of graphics power in this chassis. The Alienware laptop twin shows the other end of the brand: there the graphics chip's power is rationed by an adapter and a battery, and here it is rationed by nothing but air. What the frames look like when they arrive is the Alienware OLED monitor twin's subject.",
+   "h": 10.0,
+   "id": "gpu",
+   "kind": "gpu",
+   "label": "GeForce RTX 5090 · up to 575 W",
+   "photo": null,
+   "w": 66.0,
+   "x": 20.0,
+   "y": 33.0
+  },
+  {
+   "description": "The power supply: 850 W (80 PLUS Gold) or 1,500 W (80 PLUS Platinum), both ATX12VO, a standard in which the supply delivers only 12 volts and the motherboard makes the lower voltages. Its conversion losses are heat too and are counted in the rest. Its exact position in the chassis is drawn schematically. The Pro Max Tower T2 twin is the place to read about how a supply's rating bounds the graphics card.",
+   "h": 8.0,
+   "id": "psu",
+   "kind": "supply",
+   "label": "ATX12VO supply",
+   "photo": null,
+   "w": 24.0,
+   "x": 64.0,
+   "y": 47.0
+  },
+  {
+   "description": "Two 140 mm fans in the floor of the case, both intakes. Per Dell's description they send air up to the graphics card, so the hottest part gets air that has passed nothing else first. Illustrative 140 CFM at full speed.",
+   "h": 5.0,
+   "id": "fans-bottom",
+   "kind": "fan",
+   "label": "Bottom fans · 2 × 140 mm · in",
+   "photo": null,
+   "w": 40.0,
+   "x": 20.0,
+   "y": 53.0
+  },
+  {
+   "description": "The dust filter under the floor fans. A floor intake sits close to the desk or carpet, where the dust is, so this filter does the most work of the three.",
+   "h": 3.6,
+   "id": "filter-bottom",
+   "kind": "filter",
+   "label": "Bottom filter",
+   "photo": null,
+   "w": 40.0,
+   "x": 20.0,
+   "y": 59.0
+  },
+  {
+   "description": "The main opening at the back of the case, where nearly every other tower has an exhaust fan. Here there is a grille and nothing behind it. Air leaves because the inside is at a higher pressure than the room. A Gizmodo reviewer fitted a 120 mm fan here and found no major difference in benchmarks or game sessions. The twin sends four fifths of the exhaust through this vent, an illustrative split.",
+   "h": 22.0,
+   "id": "rear-vent",
+   "kind": "vent",
+   "label": "Rear vent · no fan",
+   "photo": null,
+   "w": 4.0,
+   "x": 94.0,
+   "y": 10.0
+  },
+  {
+   "description": "The perforated covers beside the graphics card's bracket at the back. They are passive openings like the main vent, and the nearest way out for air the card has heated. Dell says only that heated air is expelled out of the back; treating these as a second exit carrying a fifth of the flow is the twin's reading.",
+   "h": 10.0,
+   "id": "slot-vent",
+   "kind": "vent",
+   "label": "Slot vents",
+   "photo": null,
+   "w": 4.0,
+   "x": 94.0,
+   "y": 33.0
+  }
+ ],
+ "sources": [
+  {
+   "label": "Dell — Alienware Area-51 Desktop (AAT2250) product page: dimensions, weight, supply, cooler, slots",
+   "url": "https://www.dell.com/en-us/shop/desktop-computers/alienware-area-51-gaming-desktop/spd/alienware-area-51-aat2250-gaming-desktop"
+  },
+  {
+   "label": "Engadget — Area-51 launch (January 2025): intake-only fans by size and position, passive exhaust, filters, Dell's 25% / 13% / 45% claims and their baseline, supplies",
+   "url": "https://www.engadget.com/gaming/pc/alienware-resurrects-its-area-51-desktop-pc-040024043.html"
+  },
+  {
+   "label": "Gizmodo — Area-51 review: gaskets and fitted panels, no exhaust fans, the added rear fan that made no major difference",
+   "url": "https://gizmodo.com/alienware-area-51-review-it-would-be-my-forever-case-if-it-didnt-look-so-dated-2000588290"
+  },
+  {
+   "label": "Full Cleared — Area-51 availability: three fan sizes all pointing inward, sealed chassis, passive rear exhaust",
+   "url": "https://fullcleared.com/news/alienwares-rtx-5090-gaming-pc-is-now-available/"
+  },
+  {
+   "label": "Notebookcheck — Area-51 with the Ryzen 7 9850X3D (CES 2026): supplies, memory and storage limits, cooler sizes",
+   "url": "https://www.notebookcheck.net/DIY-friendly-Alienware-Area-51-desktop-gaming-PC-now-packs-latest-Ryzen-7-9850X3D-CPU.1197006.0.html"
+  },
+  {
+   "label": "TweakTown — Area-51 gains the Ryzen 7 9850X3D (January 2026) (listed for reference; not opened when this twin was written)",
+   "url": "https://www.tweaktown.com/news/109563/alienware-new-area-51-desktop-gaming-pc-now-has-world-fastest-cpu-amd-9850x3d/index.html"
+  },
+  {
+   "label": "Tom's Hardware — Ryzen 7 9850X3D review (listed for reference; not opened when this twin was written)",
+   "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-7-9850x3d-review"
+  },
+  {
+   "label": "AMD — Ryzen 7 9850X3D product page (listed for reference; not opened when this twin was written)",
+   "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9850x3d.html"
+  },
+  {
+   "label": "NVIDIA — GeForce RTX 5090 specifications: total graphics power 575 W, 32 GB GDDR7 (Founders Edition or reference design)",
+   "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/"
+  },
+  {
+   "label": "Windows Central — how Dell engineered the Area-51's positive-pressure cooling (listed for reference; not opened when this twin was written)",
+   "url": "https://www.windowscentral.com/hardware/dell/how-dell-designed-area-51-desktop-cooling"
+  }
+ ],
+ "stats": [
+  {
+   "label": "Model",
+   "value": "Alienware Area-51 Desktop (AAT2250)"
+  },
+  {
+   "label": "Chassis",
+   "value": "Full tower, 80 L (Dell's figure), 569.0 × 231.6 × 610.5 mm, up to 34.5 kg"
+  },
+  {
+   "label": "Fans",
+   "value": "7 intake (2 × 180 mm front, 2 × 140 mm bottom, 3 × 120 mm top with the 360 mm cooler); 0 exhaust"
+  },
+  {
+   "label": "Filters",
+   "value": "3, removable"
+  },
+  {
+   "label": "Rear exhaust",
+   "value": "Passive vents; no fan"
+  },
+  {
+   "label": "Dell's airflow claims",
+   "value": "25% more airflow, up to 13% cooler, 45% quieter than the two previous Aurora desktops with comparable parts (Dell's claim)"
+  },
+  {
+   "label": "Processor (drawn)",
+   "value": "AMD Ryzen 7 9850X3D: 8 cores, 96 MB L3 with 3D V-Cache, 120 W TDP (figures from search summaries of reviews and listings; AMD's page was not opened)"
+  },
+  {
+   "label": "Graphics",
+   "value": "Up to NVIDIA GeForce RTX 5090 (575 W)"
+  },
+  {
+   "label": "Liquid cooling",
+   "value": "240 mm or 360 mm; room for 420 mm"
+  },
+  {
+   "label": "Power supplies",
+   "value": "850 W 80 PLUS Gold or 1,500 W 80 PLUS Platinum, ATX12VO"
+  },
+  {
+   "label": "Memory and storage",
+   "value": "2 DDR5 slots, up to 64 GB; 3 M.2 slots, up to 12 TB"
+  },
+  {
+   "label": "Airflow at full speed",
+   "value": "480 CFM (illustrative; Dell publishes none)"
+  },
+  {
+   "label": "Availability",
+   "value": "Shipping since Q1 2025; 9850X3D configuration announced January 2026, on sale since early 2026"
+  }
+ ],
+ "vendor": "Dell Technologies (Alienware)",
+ "width": 100.0,
+ "year": 2025
+}

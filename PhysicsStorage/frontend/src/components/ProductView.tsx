@@ -10,6 +10,8 @@ import {
   kneeCaption,
   kneeCurve,
   kneeDot,
+  fmtIops,
+  littleLine,
   kneeTrail,
   kneeX,
   kneeY,
@@ -365,6 +367,12 @@ function KneeBand({
   const wall = curve.filter((p) => p.clamped);
   const ghost = ghostCurve(trace, state, axes.xMaxK, undefined, 1, queue);
   const dot = kneeDot(state, axes);
+  // Closed loop (TI-142): the line X = N / latency, labelled below the curve.
+  const little = littleLine(state, axes);
+  const littleAt = little.length > 0
+    ? little[Math.max(0, little.findIndex((q) => q.ms <= axes.yMinMs * 4))]
+    : null;
+  const closedAxis = axes.xMinK !== undefined;
   const trail = kneeTrail(trace, cursor, axes);
   const oldCeiling = ceilingGhostK(trace, cursor);
   const rebuilding = state.online && state.rebuildFactor > 1;
@@ -387,9 +395,13 @@ function KneeBand({
   return (
     <>
       <text x={x0 - 8.5} y={top + 2.7} fill={KNEE_INK} fontSize={1.7}>
-        {novice
-          ? "response time against the load the hosts ask for · each step up is 10 times slower"
-          : "latency (log scale) against offered load"}
+        {closedAxis
+          ? novice
+            ? "response time against requests finished a second · both scales are stretched"
+            : "latency against throughput, both log scales"
+          : novice
+            ? "response time against the load the hosts ask for · each step up is 10 times slower"
+            : "latency (log scale) against offered load"}
         {pooled ? " · whole system, not each pool" : ""}
       </text>
       {ghost && !novice && (
@@ -409,7 +421,9 @@ function KneeBand({
       <line x1={x0} x2={x0} y1={yTop} y2={yBottom} stroke="#3a4a5e" strokeWidth={0.3} />
       <line x1={x0} x2={x1} y1={yBottom} y2={yBottom} stroke="#3a4a5e" strokeWidth={0.3} />
       {capX - x0 > 9 && (
-        <text x={x0} y={top + 19.8} fill={KNEE_INK} fontSize={1.5}>0</text>
+        <text x={x0} y={top + 19.8} fill={KNEE_INK} fontSize={1.5}>
+          {axes.xMinK ? fmtIops(axes.xMinK) : "0"}
+        </text>
       )}
       <text x={x1} y={top + 19.8} textAnchor="end" fill={KNEE_INK} fontSize={1.5}>
         {fmtK(axes.xMaxK)} IOPS
@@ -470,7 +484,7 @@ function KneeBand({
                 x={x1 - 0.4} y={wallY + 3.5} textAnchor="end"
                 fill={KNEE_INK} fontSize={1.5} style={halo}
               >
-                clamped: the model stops here
+                {little.length > 0 ? "past 98% of the ceiling" : "clamped: the model stops here"}
               </text>
             </g>
           )}
@@ -478,6 +492,20 @@ function KneeBand({
             <text className="knee-rebuild" x={x0 + 1.2} y={yTop + 1.6} fill={KNEE_AMBER} fontSize={1.5} style={halo}>
               × {state.rebuildFactor} while rebuilding
             </text>
+          )}
+
+          {littleAt && (
+            <g className="knee-little">
+              <path
+                d={pathOf(place(little))}
+                fill="none" stroke={KNEE_AMBER} strokeWidth={0.35} strokeDasharray="1.6 0.7"
+              />
+              <text
+                x={X(littleAt.dK) + 1} y={Y(littleAt.ms)} fill={KNEE_AMBER} fontSize={1.5} style={halo}
+              >
+                {Math.round(state.littlesN ?? 0)} in flight ÷ latency
+              </text>
+            </g>
           )}
 
           {trail.map((d) => (

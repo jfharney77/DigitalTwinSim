@@ -1,9 +1,12 @@
-import type { ScenarioInfo } from "../types";
+import type { ArbitingRule, ScenarioInfo } from "../types";
 
 export function DriveControls({
   scenarios,
   scenarioId,
   onScenario,
+  rules,
+  ruleId,
+  onRule,
   speed,
   running,
   done,
@@ -17,6 +20,10 @@ export function DriveControls({
   scenarios: ScenarioInfo[];
   scenarioId: string;
   onScenario: (id: string) => void;
+  // Only the silent-wrong-answer scenario has arbiting rules.
+  rules?: ArbitingRule[];
+  ruleId: string;
+  onRule: (id: string) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -27,6 +34,7 @@ export function DriveControls({
   onStep: () => void;
   onReset: () => void;
 }) {
+  const chosen = rules?.find((r) => r.id === ruleId);
   return (
     <div className="an-panel">
       <h2>Playback</h2>
@@ -67,6 +75,32 @@ export function DriveControls({
             ))}
           </select>
         </label>
+      )}
+      {rules && chosen && (
+        <>
+          <label className="field" style={{ marginTop: 10 }}>
+            Arbiting rule (illustrative)
+            <select
+              className="rule-select"
+              value={ruleId}
+              onChange={(event) => onRule(event.target.value)}
+            >
+              {rules.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="mini rule-note" style={{ marginTop: 6 }}>
+            <p>{chosen.how}</p>
+            <p>
+              <strong>{chosen.locates ? "Decides after" : "Drops both after"}</strong>{" "}
+              {chosen.detectMs} ms (estimate).{" "}
+              <strong>What it cannot catch.</strong> {chosen.cannotCatch}
+            </p>
+          </div>
+        </>
       )}
       <div className="phase">
         {done ? "✓ " : ""}

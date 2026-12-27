@@ -70,8 +70,8 @@ cross-reference the twins already make.
 | M12 | Capstone: stand up an AI factory | PhysicsAIFactory (5219), CustomerSetup xAI-Colossus and TACC-Horizon (5170) | GPUs sit idle because data did not arrive, and that coupling decides the whole factory |
 
 Ports come from `ports.json`; the physics apps' ports come from their `vite.config.ts`
-and `ports.json`. PowerMax and PowerSwitch E3200 share 5178 and are deliberately
-left out of the core spine. PowerMax appears as an optional extension in M6.
+and `ports.json`. PowerMax (5178) and PowerSwitch E3200 (5332; it shared 5178 until
+2026-12-19) are deliberately left out of the core spine. PowerMax appears as an optional extension in M6.
 
 ---
 
@@ -568,9 +568,9 @@ one track marks it done in all of them.
 | `full` | Anyone, in order | M1–M12 | 6–8 h |
 | `ai-infrastructure` | Architects building GPU clusters | M1 → M4 → M5 → M7 (Exascale only) → M8 → M12 | 3 h |
 | `storage-admin` | Storage and backup admins | M6 → M7 → M9 → M10 (CloudIQ only) → M12 (starved-cluster only) | 3 h |
-| `datacenter-facilities` | Facilities, power and cooling | M2 → M3 → M5 → M4 (XE9712 coolant only) → M12 (warm-day only) | 2 h |
+| `datacenter-facilities` | Facilities, power and cooling | M2 → M3 → M4 (XE9712 coolant only) → M5 → E1 → M12 (warm-day only) | 2 h |
 | `security` | Security and resilience teams | M2 (iDRAC only) → M9 → M10 (NativeEdge only) → M8 (gray failure only) | 2 h |
-| `operations` | Platform and ops teams | M2 → M10 → M7 (PowerScale only) → M9 (PowerProtect only) | 2 h |
+| `operations` | Platform and ops teams | M2 → M7 (PowerScale only) → M9 (PowerProtect only) → M10 | 2 h |
 | `executive-overview` | Decision makers | Predict-before-you-play only, no checks: M1, M4, M7, M9, M12 | 45 min |
 | `what-goes-wrong` | Operators and anyone on call | Failure stops only: M2 (iDRAC) → M4 (XE9712) → M6 (PowerStore) → M8 (SN6000) → M9 (PowerProtect, Cyber Detect) → M10 (CloudIQ, VxRail, NativeEdge) → E6 (Alienware) | 90 min |
 

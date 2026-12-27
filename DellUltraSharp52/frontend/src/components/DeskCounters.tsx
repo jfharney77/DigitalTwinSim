@@ -1,4 +1,5 @@
-import type { DeskPhase, DeskState, LayoutRow } from "../types";
+import type { DeskPhase, DeskState, LayoutRow, MonitorId, MonitorInfo } from "../types";
+import { PowerSplit } from "./PowerSplit";
 import { SOURCE_COLOR } from "./DeskView";
 
 const PHASE_LABEL: Record<DeskPhase, string> = {
@@ -10,6 +11,7 @@ const PHASE_LABEL: Record<DeskPhase, string> = {
   split: "panel split in two",
   kvm: "keyboard switched",
   four: "four computers, four regions",
+  chain: "second screen chained",
   roam: "keyboard switched again",
   steady: "steady",
 };
@@ -42,7 +44,11 @@ export function DeskCounters({
   panelPixels,
   maxWallWatts,
   layouts,
+  monitor,
+  monitors,
 }: {
+  monitor: MonitorId;
+  monitors: MonitorInfo[];
   state: DeskState | null;
   stepIndex: number;
   stepCount: number;
@@ -126,12 +132,12 @@ export function DeskCounters({
           </div>
         )}
         <div className="mini" style={{ marginTop: 8 }}>
-          Docks and extra monitors read zero from the first step to the last.
-          The costs are on the other rows: cables climb to seven, and the
-          pixels handed out never exceed the one panel. The panel, the ports,
-          the 140 W contract and the {maxWallWatts} W maximum are Dell's
-          figures; the partition shapes, the watts drawn and the timings are
-          illustrative.
+          {monitor === "u5226kw"
+            ? "Docks and extra monitors read zero from the first step to the last. The costs are on the other rows: cables climb to seven, and the pixels handed out never exceed the one panel."
+            : "Docks read zero from the first step to the last. A second screen is chained near the end, so extra monitors reads 1; its own mains draw is not in this ledger."}{" "}
+          The panel, the ports, the 140 W contract and the {maxWallWatts} W
+          maximum are Dell's figures; the partition shapes, the watts drawn and
+          the timings are illustrative.
         </div>
       </div>
       {state && (
@@ -190,9 +196,10 @@ export function DeskCounters({
           </div>
         </div>
       )}
+      <PowerSplit monitors={monitors} current={monitor} />
       {layouts.length > 0 && (
         <div className="an-panel">
-          <h2>Same panel, cut four ways</h2>
+          <h2>Same panel, cut {layouts.length === 4 ? "four" : "two"} ways</h2>
           <table className="contract-table">
             <thead>
               <tr>
@@ -227,9 +234,9 @@ export function DeskCounters({
             </tbody>
           </table>
           <div className="mini" style={{ marginTop: 8 }}>
-            Every row sums to the panel. The resolution and the 129 pixels
-            per inch behind the diagonals are Dell's; the equal splits and
-            the compression ratios are the twin's arithmetic.
+            Every row sums to the panel. The resolution behind the diagonals is
+            Dell's; the equal splits and the compression ratios are the twin's
+            arithmetic.
           </div>
         </div>
       )}

@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://displayhdr.org/performance-criteria/",
+  "label": "VESA DisplayHDR performance criteria (CTS 1.2 summary table)",
+  "publisher": "displayhdr.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "DisplayHDR 1000: 8% patch 1000, full-screen flash 1000, full-screen long-duration 600 cd/m2"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://dl.dell.com/manuals/all-products/esuprt_electronics_accessories/esuprt_electronics_accessories_monitors/dell-up3221q-monitor_user",
   "label": null,
   "publisher": "dl.dell.com",
@@ -8,6 +21,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Viewing_angle",
+  "label": "Wikipedia: Viewing angle",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Some LCD makers report the viewing angle as the angle where the contrast ratio still exceeds 5:1 or 10:1, so a 178 degree figure says little about contrast at 20 or 30 degrees",
+   "It gives no contrast-against-angle measurement; va_phi_half_deg and ips_phi_half_deg stay estimates"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
   ]
  },
  {
@@ -30,6 +57,21 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py",
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://inquirecontent2.ingrammicro.com/User-Manual/1066181795.pdf",
+  "label": "Dell UltraSharp UP3221Q User's Guide (copy hosted by Ingram Micro)",
+  "publisher": "inquirecontent2.ingrammicro.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Luminance output SDR 350 cd/m2, HDR 1000 cd/m2",
+   "On mode 68.3 W, maximum 380 W",
+   "No sustained full-screen HDR figure and no local dimming setting found in the text"
+  ],
+  "citedIn": [
    "backend/app/constants.py"
   ]
  },
@@ -106,6 +148,46 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-s-34-usb-c-monitor-s3425dw/s3425dw_monitor/-",
+  "label": "Dell S 34 USB-C Monitor - S3425DW (US product page, Tech Specs; package contents name it '34 Plus USB-C Monitor - S3425DW')",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Panel Technology Vertical Alignment (VA); Curved Screen Yes, Curvature 1800R; Diagonal Size 34\"; Maximum Resolution 3440 x 1440; Standard Refresh Rate 120 Hz; Pixel Pitch 0.23175 mm x 0.23175 mm; Native Contrast Ratio 3,000:1; Brightness 300 Nit (read live)",
+   "Horizontal and Vertical Viewing Angle 178 degrees; Backlight Technology LED Edgelight System; HDR10 under Features; no ambient light sensor, reflectance or contrast-against-angle figure on the page (read live)",
+   "Operating Power Consumption 31 W; Standby 300 mW; Off-Mode 300 mW; Maximum Power Consumption 175 W; Energy Efficiency Class F (SDR), G (HDR); 'ON Mode Energy Consumption per 1000Hour' printed as 31 kW (SDR) and 40 kW (HDR), read by the twin as kWh (read live)",
+   "1 USB-C 5Gbps upstream port (DisplayPort 1.4 Alternate Mode, Power Delivery up to 65 W); 1 USB-C 5Gbps downstream port (Power Delivery up to 15 W); 1 USB 5Gbps Type-A downstream port; 1 USB 5Gbps Type-A downstream port with Battery Charging 1.2; Speaker Output Power 2 x 5 W (read live)",
+   "Weight with stand and cables 20.68 lb (9.38 kg); without stand and cables 15.23 lb (6.91 kg); VESA Mount Standard 100 x 100 (the twinkit.mount record)",
+   "va_electronics_w, va_backlight_max_w, va_hdr_boost, va_usba_bc_w, va_usba_w, va_phi_half_deg and ips_phi_half_deg are estimates, not from this page",
+   "Also on the page and not used: Dell Price $379.99 (list $419.99); 95% DCI-P3, 99% sRGB; 1 ms GTG (Extreme), 3 ms (Fast), 5 ms; Vertical Frequency 48 Hz to 120 Hz; AMD FreeSync Premium. Dell's support pages for the User's Guide answered HTTP 403 on 2026-12-19 and were not read"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-27-monitor-u2724d/u2724d_monitor/-",
+  "label": "Dell UltraSharp 27 Monitor - U2724D (US product page, Tech Specs)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Maximum Resolution 2560 x 1440; Standard Refresh Rate 120 Hz; Panel Technology In-plane Switching (IPS) Black Technology; Native Contrast Ratio 2,000:1; Brightness 350 Nit (read live)",
+   "Operating Power Consumption 23.90 W; Standby 500 mW; Off-Mode 300 mW; Maximum 85 W; Energy Consumption per Year 54.4 kWh; ENERGY STAR 8.0. No test luminance or duty cycle is stated for any of them (read live)",
+   "Backlight Technology: LED Edgelight System; High Dynamic Range (HDR) Ready: No; Ambient Light Sensor listed under Features; Surface Treatment Anti-glare, Glass Hardness 3H (read live)",
+   "1 x USB-Type C upstream port (data only); 1 x USB Type-C downstream port with power charging (15W) (read live)",
+   "Not on the page: reflectance, haze, a brightness-to-luminance curve. Dell's support pages for the User's Guide answered HTTP 403 on 2026-12-17 and were not read",
+   "qhd_electronics_w, qhd_backlight_max_w, screen_reflectance (and its band) and ordinary_ips_contrast are estimates, not from this page",
+   "Also on the page and not used: Dell Price $439.99; 100% sRGB, 100% BT.709, 98% DCI-P3; 5 ms GtG (Fast), 8 ms GtG; pixel pitch 0.2331 mm"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.delltechnologies.com/asset/en-us/products/electronics-and-accessories/technical-support/dell-p3424we-monitor-pcf-datasheet.pdf",
   "label": null,
   "publisher": "delltechnologies.com",
@@ -127,6 +209,54 @@
   "citedIn": [
    "backend/app/anatomy.py",
    "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/210-BRMV/",
+  "label": "Dell, 34 Plus USB-C Monitor S3425DW: a VA panel, vertical frequency 48 Hz to 120 Hz, and three response times (5 ms, 3 ms Fast, 1 ms Extreme)",
+  "publisher": "Dell",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-26",
+  "supports": [
+   "Read as raw page text (curl) on 19 December 2026 and again, with the same words, on 26 December 2026. A separate attempt on 26 December returned HTTP 403.",
+   "'Panel Technology Vertical Alignment (VA) Response Time Details 3ms GTG (Fast) 5ms GTG 1ms GTG (Extreme Mode)'",
+   "'Refresh Rate 120 Hz'; 'Vertical Frequency 48 Hz to 120 Hz'; 'Adaptive Sync AMD FreeSync™ Premium'",
+   "Supports only Dell's words for the three settings shown beside the model. Dell does not say how each setting drives the pixel, and no figure in the matrix is Dell's or a measurement of this monitor."
+  ],
+  "citedIn": [
+   "backend/app/response.py"
+  ]
+ },
+ {
+  "url": "https://www.mdpi.com/2073-4352/3/3/483",
+  "label": "Chen, Peng, Yamaguchi, Song and Wu, Crystals 2013: negative dielectric anisotropy mixtures for VA cells (rotational viscosity 93 to 123 mPa s, anisotropy -3.1 to -4.4, birefringence 0.098 to 0.119 at 550 nm)",
+  "publisher": "MDPI Crystals (University of Central Florida)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Read as raw page text (curl, tags stripped) on 19 December 2026.",
+   "Table 1 (633 nm, about 22 °C, 1 kHz): MLC 6882 Δn(550 nm) 0.098, γ1/K33 8.44 ms/µm², γ1 108 mPa·s, Δε -3.1; UCF-N1 0.119, 9.06, 122.8, -3.82; ZOC 0.103, 5.60, 93.34, -4.36; UCF-N2 0.117, 6.00, 94.71, -3.77. No K11, ε∥ or ε⊥.",
+   "Supports the ranges the director model's estimated constants sit in; read for NvidiaGSync's DCI-313 strip and reused here for the same cell."
+  ],
+  "citedIn": [
+   "backend/app/response.py"
+  ]
+ },
+ {
+  "url": "https://sid.org/Portals/sid/Files/SID-Digest/docs/P-265.pdf",
+  "label": "Liu and others (TCL CSOT), SID 2025 Digest P-265: K11 13.3 to 13.6 pN and K33 14.6 to 15.3 pN for three negative mixtures, cell gaps near 3 micrometres",
+  "publisher": "Society for Information Display",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "PDF downloaded and read page by page on 19 December 2026.",
+   "Table 1 'Host': Δn (589 nm) 0.1153, Δε (1 kHz) -3.86, K11 13.6 pN, K33 14.6 pN, γ1 75.0 mPa·s.",
+   "Table 3 'Ref-RT': Δn 0.0991, Δε -3.56, K11 13.3, K33 15.3, γ1 78.3; 'DBDF-LC1': 0.1006, -3.57, 13.4, 15.2, 73.5. Cell gaps 2.99 and 2.95 µm; 6.4 V drive.",
+   "No measurement temperature and no ε∥ or ε⊥. The paper discusses response time for FFS; its test cell is not called VA.",
+   "Supports the two-constant refinement row (K11 13.3 pN, K33 15.3 pN, used as an example with the model's other estimates) and the one-constant estimate of 14 pN lying between them."
+  ],
+  "citedIn": [
+   "backend/app/response.py"
   ]
  }
 ]

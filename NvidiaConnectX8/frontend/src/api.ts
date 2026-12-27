@@ -1,5 +1,9 @@
 import { getLevel } from "./level";
 import type {
+  CacheInputs,
+  CachePlan,
+  PathInputs,
+  PathPlan,
   ScenarioInfo,
   CatalogCategory,
   TransferResponse,
@@ -62,5 +66,55 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+// The registration cache. The default inputs are a plain GET (snapshotted on
+// the hosted site); anything else is POSTed to the same engine.
+export const DEFAULT_CACHE: CacheInputs = {
+  buffers: 192,
+  alpha: 0.8,
+  cache: 64,
+  messageGb: 1,
+  pipelined: false,
+};
+
+export async function fetchRegcache(inputs: CacheInputs): Promise<CachePlan> {
+  const isDefault = (Object.keys(DEFAULT_CACHE) as (keyof CacheInputs)[]).every(
+    (k) => inputs[k] === DEFAULT_CACHE[k],
+  );
+  const r = isDefault
+    ? await apiFetch(url("/regcache"))
+    : await apiFetch(url("/regcache"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(inputs),
+      });
+  if (!r.ok) throw new Error(`regcache ${r.status}`);
+  return r.json();
+}
+
+// The PCIe path. As with the cache: the default is a plain GET, anything else
+// is POSTed to the same engine.
+export const DEFAULT_PATH: PathInputs = {
+  adapterA: "gen6",
+  gpuA: "gen5",
+  adapterB: "gen6",
+  gpuB: "gen5",
+  payloadBytes: 0,
+};
+
+export async function fetchPath(inputs: PathInputs): Promise<PathPlan> {
+  const isDefault = (Object.keys(DEFAULT_PATH) as (keyof PathInputs)[]).every(
+    (k) => inputs[k] === DEFAULT_PATH[k],
+  );
+  const r = isDefault
+    ? await apiFetch(url("/path"))
+    : await apiFetch(url("/path"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(inputs),
+      });
+  if (!r.ok) throw new Error(`path ${r.status}`);
   return r.json();
 }

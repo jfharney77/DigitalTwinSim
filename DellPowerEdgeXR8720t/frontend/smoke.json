@@ -8,12 +8,17 @@
         ".phase",
         ".poweron-desc",
         ".tw-traceviz",
-        ".tw-ch-line"
+        ".tw-ch-line",
+        ".sled-cells .cage",
+        ".lock-ring[data-arc='0']",
+        ".cage-legend"
       ],
       "text": [
         "Telemetry",
         "Sled seated, no DC",
-        "Why one sled"
+        "Why one sled",
+        "Sector 1 fronthaul",
+        "clock not locked"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -38,14 +43,33 @@
       }
     },
     {
+      "hash": "#step=4",
+      "name": "step-4-half-ring",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".lock-ring[data-arc='0.5']",
+        ".cage-lit[data-job='transport']"
+      ],
+      "text": [
+        "SyncE only, no PTP"
+      ]
+    },
+    {
       "hash": "#step=8",
       "name": "step-8",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".fronthaul-panel table",
+        ".sector-badge[data-look='on-air']",
+        ".lock-ring[data-arc='1']"
       ],
       "text": [
-        "Sectors on air"
+        "Sectors on air",
+        "128.7 Gb/s",
+        "29% of 25 GbE",
+        "28.60"
       ]
     },
     {
@@ -55,7 +79,9 @@
       "visible": [
         ".phase",
         ".te-gauge",
-        ".scenario-picker"
+        ".scenario-picker",
+        ".sector-badge[data-look='holding']",
+        ".lock-ring[data-holdover='yes']"
       ],
       "text": [
         "Eight hours on the oven-controlled crystal",
@@ -82,6 +108,25 @@
       ]
     },
     {
+      "hash": "#reach",
+      "name": "reach",
+      "svg": true,
+      "visible": [
+        ".reach-map",
+        ".reach-pool table"
+      ],
+      "text": [
+        "How far from its radios can the sled sit?",
+        "20.4 km",
+        "Cannot be served from here: mast E, mast F."
+      ],
+      "play": {
+        "click": "button:has-text('High200')",
+        "watch": ".reach-km",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -105,7 +150,8 @@
       "name": "usecases",
       "text": [
         "Build sheet",
-        "What you get"
+        "What you get",
+        "A massive-MIMO sector"
       ]
     },
     {

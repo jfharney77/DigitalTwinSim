@@ -1,6 +1,6 @@
 """The narrated tour of the Dell Pro Max Tower T2 — pure data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats that
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: ten beats that
 move a camera over the tower's power map, peel it from what you can reach
 from outside (the wall inlet and the supply) through the distribution to the
 parts that draw the power, pin the trace at the moments that carry the
@@ -453,6 +453,54 @@ def build_tour(anatomy: TowerAnatomy) -> Tour:
             layer_reveal=_CONSUMERS,
             trace_cursor=8,
             duration_ms=26_000,
+        ),
+        # DCI-273. No trace cursor: the surge is a step of ?scenario=surge,
+        # not of the default trace the tour plays, and no default step makes
+        # this claim. The cursor stays on the sustained step, the stage the
+        # surge happens in. Every figure is spikes.py's (tests/test_surge.py).
+        TourStep(
+            id="the-margin-has-a-time-axis",
+            title="The margin has a time axis",
+            script=L(
+                novice=(
+                    "A graphics card's power is not perfectly steady. As "
+                    "its work changes it can ask for much more for a "
+                    "moment. Suppose this card asks for 780 watts instead "
+                    "of 600 for a fiftieth of a second. The machine then "
+                    "draws 1,120 watts, still under the supply's 1,500. The "
+                    "supply also has a safety cut-out that switches "
+                    "everything off if it sees too much for too long. Dell "
+                    "does not say where this one acts, so the twin guesses "
+                    "1,800 watts, judged over about a thousandth of a "
+                    "second. A very short spike barely registers; a longer "
+                    "one counts almost in full. On a smaller supply, 500 "
+                    "watts with a 200 watt card, the same guess says the "
+                    "card may jump to 7.73 times its power for a tenth of a "
+                    "thousandth of a second, but only 1.64 times for a "
+                    "hundredth of a second."
+                ),
+                standard=(
+                    "Card power is not flat. A surge of 1.3 times board "
+                    "power for 20 ms takes this build to 1,120 W, still "
+                    "under the rating. The supply's over-power protection, "
+                    "which Dell does not publish, is modelled as a 1 ms "
+                    "filter tripping at 1.2 times the rating, 1,800 W "
+                    "(estimates). A 20 ms surge outlasts the filter and "
+                    "counts in full; a 100 µs spike counts for a tenth. On "
+                    "the 500 W build with the RTX PRO 4500 the card may "
+                    "reach 7.73 times its power for 100 µs but only 1.64 "
+                    "times for 10 ms. The surge scenario plays it."
+                ),
+                expert=(
+                    "Surge 1.3x / 20 ms: 1,120 W, y < kR = 1,800 W (k 1.2, "
+                    "tau 1 ms, est.). 500 W / PRO 4500: h* 7.73 at 0.1 ms, "
+                    "1.64 at 10 ms. Long surges bind."
+                ),
+            ),
+            camera=frame("psu", "rail-12v", "gpu", "gpu-cables"),
+            region_ids=["psu", "gpu", "gpu-cables"],
+            layer_reveal=_CONSUMERS,
+            duration_ms=24_000,
         ),
         TourStep(
             id="decided-on-the-order-form",

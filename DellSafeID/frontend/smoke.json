@@ -66,6 +66,17 @@
       ]
     },
     {
+      "hash": "#phase=limits",
+      "name": "link-traffic",
+      "svg": true,
+      "text": [
+        "Crossed the link so far (byte counts illustrative)",
+        "commands in · 3 messages · 196 B",
+        "credentials out · 0 messages · 0 B",
+        "held in the chip: 1,088 bytes"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -91,6 +102,46 @@
         "Build sheet",
         "What you get"
       ]
+    },
+    {
+      "hash": "#retire",
+      "name": "retire",
+      "svg": true,
+      "text": [
+        "Retire the laptop",
+        "Still on the laptop",
+        "Suggested order",
+        "It is not Dell guidance"
+      ],
+      "play": {
+        "click": "input[data-action='tpm-clear']",
+        "watch": ".retire-kept",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#retire=reimage,erase",
+      "name": "retire-reimage-erase",
+      "svg": true,
+      "text": [
+        "Stored in ControlVault, which a reinstall",
+        "one-time-programmable memory",
+        "Held by the TPM until the TPM is cleared"
+      ]
+    },
+    {
+      "hash": "#retire=firmware,cv-clear,tpm-clear,erase,reimage",
+      "name": "retire-all",
+      "svg": true,
+      "text": [
+        "no listed action",
+        "factory device key bytes"
+      ],
+      "play": {
+        "click": "input[data-action='implanted']",
+        "watch": ".retire-kept",
+        "times": 1
+      }
     },
     {
       "hash": "#tour",
@@ -124,6 +175,45 @@
       "play": {
         "click": "button:text-is('Previous')",
         "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/yes-to-the-wrong-finger",
+      "name": "tour-policy-beat",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Yes to the wrong finger",
+        "is a policy choice"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#policy",
+      "name": "policy",
+      "svg": true,
+      "visible": [
+        ".policy-card svg",
+        ".policy-fleet table"
+      ],
+      "text": [
+        "Fingers and tries",
+        "A stranger's finger: 1 in 5,000",
+        "Four-digit PIN: 1 in 2,000",
+        "not measured values for a Dell model",
+        "12.5"
+      ],
+      "play": {
+        "click": "input[aria-label='Fingers enrolled']",
+        "watch": ".policy-odds",
         "times": 1
       }
     }

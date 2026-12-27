@@ -1,0 +1,222 @@
+{
+ "formFactor": "A security chip on a small daughter board inside selected Dell commercial laptops and desktops, with the readers wired to it",
+ "generation": "ControlVault 3 and ControlVault 3 Plus (Broadcom BCM5820X series, per Cisco Talos)",
+ "height": 56.0,
+ "id": "safeid-controlvault",
+ "name": "Dell SafeID with ControlVault",
+ "overview": "Dell SafeID is the credential-protection part of Dell Trusted Workspace, and Dell's datasheet describes two options. SafeID with a discrete TPM (Trusted Platform Module) stores encryption and signing keys in a chip that comes standard on Dell commercial PCs, with the operating system processing the credential handshake. SafeID with ControlVault, a paid add-on on selected models, goes further: Dell says it isolates identity-related operations and data from the OS and memory in a dedicated security chip, and that it is FIPS 140-3 Level 3 certified. Cisco Talos describes the hardware as a Broadcom BCM5820X-series chip on a daughter board Dell calls the Unified Security Hub (USH), which appears to the host as a USB device and to which the fingerprint, smart-card and NFC readers connect. The twin's one idea is that the operating system never holds the secret. A fingerprint goes from the sensor to the chip, a template is built and stored there, and at sign-in the host hands the chip a list of object handles and receives a result. The hero counter, credential bytes on the host, is computed from where each piece of data sits on the map and is zero on every step, including the step where malware with full host privileges reads all of memory and the drive. The copy does not claim the chip cannot be broken. Talos's 2025 ReVault research found five vulnerabilities in ControlVault3 firmware and its Windows interface, fixed by Dell in DSA-2025-053, and the trace has a step for what they mean. Byte counts and timings are illustrative.",
+ "photo": null,
+ "regions": [
+  {
+   "description": "The lock screen and Windows Hello, the part of Windows that asks who is at the keyboard. It does not check a fingerprint itself. It asks the biometric service below it, and when the answer is yes it asks for the user's sign-in key to be used. Microsoft's documentation describes the gesture, a fingerprint or a PIN, as releasing a key that the TPM protects; the private key is what actually signs the user in.",
+   "h": 7.0,
+   "id": "sign-in",
+   "kind": "application",
+   "label": "Windows sign-in",
+   "photo": null,
+   "w": 36.0,
+   "x": 4.0,
+   "y": 6.0,
+   "zone": "host"
+  },
+  {
+   "description": "The operating system's side of the conversation. Cisco Talos describes the Windows stack: the Windows Biometric Service, ControlVault services, a library (bcmbipdll.dll) that offers more than 160 commands whose names begin cv_, and a USB driver (cvusbdrv.sys) that carries them to the chip. Everything here runs on the host processor, in host memory, and is exactly what malware with full privileges can read and impersonate. It can ask the chip questions. It cannot read the chip's storage.",
+   "h": 9.0,
+   "id": "host-os",
+   "kind": "os",
+   "label": "OS: biometric service + ControlVault driver",
+   "photo": null,
+   "w": 36.0,
+   "x": 4.0,
+   "y": 15.0,
+   "zone": "host"
+  },
+  {
+   "description": "The laptop's main memory, 32 GB in the trace (an illustrative configuration). Any program with full host privileges can read all of it. On a design where the operating system does the matching, the template is decrypted here at each sign-in. With ControlVault what passes through is a request, an object handle and an answer, and after a successful sign-in a session token, which is the one thing here worth stealing.",
+   "h": 12.0,
+   "id": "host-memory",
+   "kind": "hostmemory",
+   "label": "Host memory",
+   "photo": null,
+   "w": 12.0,
+   "x": 4.0,
+   "y": 26.0,
+   "zone": "host"
+  },
+  {
+   "description": "The laptop's drive, 512 GB in the trace (illustrative). Microsoft documents that Windows normally keeps fingerprint templates here, in an encrypted database file per sensor, and notes the exception: sensors that match on the fingerprint module store the biometric data on the module and not in that file. ControlVault is that kind of design. The twin draws the object handle here, since the host has to remember it between sign-ins; where exactly Windows keeps it is not spelled out in the sources read for this twin.",
+   "h": 12.0,
+   "id": "host-drive",
+   "kind": "hostdrive",
+   "label": "Host drive",
+   "photo": null,
+   "w": 12.0,
+   "x": 18.0,
+   "y": 26.0,
+   "zone": "host"
+  },
+  {
+   "description": "The Trusted Platform Module, Dell's other SafeID option and standard on its commercial PCs: a separate chip that generates and holds keys and will use them but not export them. Dell states its TPMs are FIPS 140-3 Level 1 certified. In Dell's own description the TPM approach relies on the operating system to access and process the credential handshake, which is the difference from ControlVault. The two work together in the trace: ControlVault decides whether the finger is the right one, and the TPM protects the Windows Hello private key that the answer releases. It is drawn outside the host outline because host software cannot read the key out of it.",
+   "h": 8.0,
+   "id": "tpm",
+   "kind": "tpm",
+   "label": "Discrete TPM",
+   "photo": null,
+   "w": 10.0,
+   "x": 30.0,
+   "y": 44.0,
+   "zone": "tpm"
+  },
+  {
+   "description": "The boundary, and the only way across it. Cisco Talos reports that the ControlVault board appears to the host as a USB device. Commands go one way and results come back. The twin lists every message that crosses and what class of data it carries, and adds up the credential bytes sent towards the host: zero. The strip is drawn thin and the full height of the map so that nothing on either side has a way round it. Talos's physical attack used this same connection: with the laptop open, an attacker can plug into the board directly, with no Windows login at all.",
+   "h": 48.0,
+   "id": "usb-link",
+   "kind": "link",
+   "label": "USB link",
+   "photo": null,
+   "w": 3.0,
+   "x": 46.0,
+   "y": 4.0,
+   "zone": "boundary"
+  },
+  {
+   "description": "ControlVault's own processor. Dell's datasheet says SafeID stores and executes code using a secure processor, inside a boundary that keeps host applications out. Talos identifies the part as Broadcom's BCM5820X series and its firmware as ARM code; clock speed and memory size are not published. This is where a fingerprint image becomes a template and where a fresh touch is compared with the stored one. It is drawn between the link and every reader, so that whatever a reader captures reaches the chip before it could reach anything else.",
+   "h": 16.0,
+   "id": "secure-processor",
+   "kind": "processor",
+   "label": "Secure processor",
+   "photo": null,
+   "w": 20.0,
+   "x": 54.0,
+   "y": 6.0,
+   "zone": "vault"
+  },
+  {
+   "description": "The software the chip runs. Dell describes ControlVault as performing its functions within firmware; Talos reports a small real-time operating system and a command dispatcher that serves the host's cv_ commands. This is the part that has to be right for the boundary to mean anything. In 2025 Talos reported four vulnerabilities in it (two out-of-bounds flaws, an arbitrary free and a stack overflow) plus one in the Windows interface, together named ReVault. Dell's advisory DSA-2025-053 lists fixed packages: ControlVault3 5.15.10.14 and ControlVault3 Plus 6.2.26.36, or later. The trace assumes patched firmware and says what changes if it is not.",
+   "h": 9.0,
+   "id": "cv-firmware",
+   "kind": "firmware",
+   "label": "ControlVault firmware",
+   "photo": null,
+   "w": 20.0,
+   "x": 54.0,
+   "y": 24.0,
+   "zone": "vault"
+  },
+  {
+   "description": "ControlVault's own storage. Dell calls it a secure bank for user credentials such as passwords, biometric templates and security codes. Each stored item is an object, and the host is given a handle to it; Talos notes the handles are random numbers and not addresses. The chip's device keys are held in one-time-programmable memory. Capacity and template size are not published, so the byte counts in the trace are illustrative. It is the largest block on the chip's side because it is where the secrets are.",
+   "h": 17.0,
+   "id": "secure-store",
+   "kind": "securestore",
+   "label": "Credential store",
+   "photo": null,
+   "w": 20.0,
+   "x": 54.0,
+   "y": 35.0,
+   "zone": "vault"
+  },
+  {
+   "description": "The fingerprint sensor, usually in the power button or the palm rest. On a ControlVault system it is connected to the ControlVault board and not to the host. The image it captures goes to the secure processor. Talos calls the arrangement a pseudo matching-in-sensor design, done to avoid storing fingerprint templates on the host. Dell documents a way to check whether Windows Hello is using ControlVault for the reader on a given machine.",
+   "h": 13.0,
+   "id": "fingerprint-reader",
+   "kind": "fingerprint",
+   "label": "Fingerprint reader",
+   "photo": null,
+   "w": 16.0,
+   "x": 80.0,
+   "y": 6.0,
+   "zone": "vault"
+  },
+  {
+   "description": "The slot for a contacted smart card, the kind of badge with a gold contact pad that government and regulated organizations use for sign-in. Talos lists it among the peripherals the ControlVault board connects. A smart card holds its own private key and never gives it up, so the card and ControlVault are two secure chips talking to each other with the host outside. It is not used in this trace.",
+   "h": 13.0,
+   "id": "smartcard-reader",
+   "kind": "smartcard",
+   "label": "Smart-card reader",
+   "photo": null,
+   "w": 16.0,
+   "x": 80.0,
+   "y": 21.5,
+   "zone": "vault"
+  },
+  {
+   "description": "The contactless reader, for badges and cards that are tapped and not inserted. NFC stands for near-field communication. It is the third peripheral Talos lists on the ControlVault board. Like the other two readers it is drawn behind the secure processor, on the far side of the link from the host. It is not used in this trace.",
+   "h": 13.0,
+   "id": "nfc-reader",
+   "kind": "nfc",
+   "label": "NFC reader",
+   "photo": null,
+   "w": 16.0,
+   "x": 80.0,
+   "y": 37.0,
+   "zone": "vault"
+  }
+ ],
+ "sources": [
+  {
+   "label": "Dell SafeID datasheet (Dell, 2026)",
+   "url": "https://www.delltechnologies.com/asset/en-hk/solutions/business-solutions/technical-support/dell-safeid-datasheet.pdf"
+  },
+  {
+   "label": "ReVault: when your SoC turns against you (Cisco Talos, 5 August 2025)",
+   "url": "https://blog.talosintelligence.com/revault-when-your-soc-turns-against-you/"
+  },
+  {
+   "label": "ReVault, the second Cisco Talos post: firmware and exploitation detail (9 August 2025)",
+   "url": "https://blog.talosintelligence.com/revault-when-your-soc-turns-against-you-2"
+  },
+  {
+   "label": "DSA-2025-053: ControlVault3 driver and firmware vulnerabilities (Dell)",
+   "url": "https://www.dell.com/support/kbdoc/en-us/000276106/dsa-2025-053"
+  },
+  {
+   "label": "How Windows Hello for Business works (Microsoft Learn)",
+   "url": "https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/how-it-works"
+  },
+  {
+   "label": "Dell vs HP PC security, beyond the spec sheet (Dell blog, July 2026)",
+   "url": "https://www.dell.com/en-us/blog/dell-vs-hp-pc-security-beyond-the-spec-sheet/"
+  }
+ ],
+ "stats": [
+  {
+   "label": "SafeID options (Dell)",
+   "value": "ControlVault, or discrete TPM"
+  },
+  {
+   "label": "ControlVault availability (Dell)",
+   "value": "Paid add-on, selected commercial models"
+  },
+  {
+   "label": "ControlVault certification (Dell)",
+   "value": "FIPS 140-3 Level 3"
+  },
+  {
+   "label": "TPM certification (Dell)",
+   "value": "FIPS 140-3 Level 1"
+  },
+  {
+   "label": "Chip (Cisco Talos)",
+   "value": "Broadcom BCM5820X series on the USH board"
+  },
+  {
+   "label": "Host connection (Cisco Talos)",
+   "value": "USB"
+  },
+  {
+   "label": "Readers on the chip",
+   "value": "Fingerprint, smart card, NFC"
+  },
+  {
+   "label": "ReVault fixes (Dell DSA-2025-053)",
+   "value": "CV3 5.15.10.14, CV3 Plus 6.2.26.36, or later"
+  },
+  {
+   "label": "Template size, storage capacity",
+   "value": "Not published; illustrative here"
+  }
+ ],
+ "vendor": "Dell Technologies",
+ "width": 100.0,
+ "year": 2026
+}

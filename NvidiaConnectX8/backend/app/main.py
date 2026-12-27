@@ -4,7 +4,9 @@ engine — no state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from typing import get_args
+
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -14,13 +16,20 @@ from .catalog import CATALOG
 from .engine import ARITHMETIC, simulate
 from .leveling import leveled, leveled_all
 from .models import (
+    CacheInputs,
+    CachePlan,
     CatalogCategory,
     PathAnatomy,
+    PathInputs,
+    PathPlan,
+    PayloadBytes,
     ScenarioInfo,
     ScenarioTransferResponse,
     TransferResponse,
     UseCase,
 )
+from .pcie import path_plan
+from .regcache import plan
 from .scenarios import (
     DEFAULT_ID,
     SCENARIO,
@@ -83,6 +92,58 @@ def get_transfer(
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The traces this twin can play: the transfer and its failure."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/regcache", response_model=CachePlan)
+def get_regcache(
+    level: int = Level,
+    buffers: int = Query(192, ge=1, le=1024),
+    alpha: float = Query(0.8, ge=0, le=2),
+    cache: int = Query(64, ge=0, le=1024),
+    msg_gb: float = Query(1.0, ge=0.1, le=4),
+    pipelined: bool = False,
+) -> CachePlan:
+    """Pin per message, a registration cache, pipelining or register once:
+    what the link delivers. The buffer mix is illustrative."""
+    inputs = CacheInputs(
+        buffers=buffers, alpha=alpha, cache=cache, message_gb=msg_gb,
+        pipelined=pipelined,
+    )
+    return leveled(plan(inputs), level)
+
+
+@app.post("/api/regcache", response_model=CachePlan)
+def post_regcache(inputs: CacheInputs, level: int = Level) -> CachePlan:
+    """The same plan for a body; the panel's sliders use this, which the
+    hosted site can answer by running the engine in the browser."""
+    return leveled(plan(inputs), level)
+
+
+@app.get("/api/path", response_model=PathPlan)
+def get_path(
+    level: int = Level,
+    adapter_a: str = Query("gen6", alias="adapterA", pattern="^(gen4|gen5|gen6|gen5-aux)$"),
+    gpu_a: str = Query("gen5", alias="gpuA", pattern="^(gen4|gen5|gen6)$"),
+    adapter_b: str = Query("gen6", alias="adapterB", pattern="^(gen4|gen5|gen6|gen5-aux)$"),
+    gpu_b: str = Query("gen5", alias="gpuB", pattern="^(gen4|gen5|gen6)$"),
+    payload_bytes: int = Query(0, alias="payloadBytes"),
+) -> PathPlan:
+    """The slowest hop between the two GPUs' memories (TI-066): the port,
+    each adapter's host link and each GPU's link. Ceilings."""
+    if payload_bytes not in get_args(PayloadBytes):
+        raise HTTPException(status_code=422, detail="payloadBytes is 0, 128, 256 or 512")
+    inputs = PathInputs(
+        adapter_a=adapter_a, gpu_a=gpu_a, adapter_b=adapter_b, gpu_b=gpu_b,
+        payload_bytes=payload_bytes,
+    )
+    return leveled(path_plan(inputs), level)
+
+
+@app.post("/api/path", response_model=PathPlan)
+def post_path(inputs: PathInputs, level: int = Level) -> PathPlan:
+    """The same for a body; the panel uses this, which the hosted site can
+    answer by running the engine in the browser."""
+    return leveled(path_plan(inputs), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

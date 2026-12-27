@@ -5,7 +5,12 @@ import type {
   CatalogCategory,
   CloudAnatomy,
   CloudResponse,
+  PlanInputs,
+  PlanResponse,
   UseCase,
+  CutoverResponse,
+  WaveInputs,
+  WaveResponse,
 } from "./types";
 
 const BASE = "/api";
@@ -44,5 +49,47 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The growth planner carries no leveled prose, so no ?level=. With no body it
+// is the default plan; with one, the reader's own rates (run in the browser by
+// the real planner.py on the hosted site).
+export async function fetchPlan(inputs?: PlanInputs): Promise<PlanResponse> {
+  const r = await apiFetch(
+    `${BASE}/plan`,
+    inputs
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(inputs),
+        }
+      : undefined,
+  );
+  if (!r.ok) throw new Error(`plan ${r.status}`);
+  return r.json();
+}
+
+// The wave planner. With no body it is the default plan; with one, the
+// reader's own figures.
+export async function fetchWaves(inputs?: WaveInputs): Promise<WaveResponse> {
+  const r = await apiFetch(
+    url("/waves"),
+    inputs
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(inputs),
+        }
+      : undefined,
+  );
+  if (!r.ok) throw new Error(`waves ${r.status}`);
+  return r.json();
+}
+
+// The cutover planner (DCI-329): the switch step's restarts as waves.
+export async function fetchCutover(): Promise<CutoverResponse> {
+  const r = await apiFetch(url("/cutover"));
+  if (!r.ok) throw new Error(`cutover ${r.status}`);
   return r.json();
 }

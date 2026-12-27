@@ -76,7 +76,12 @@ export type ModePhase =
   // The model-does-not-fit failure scenario's own phases.
   | "attempt"
   | "retry"
-  | "fallback";
+  | "fallback"
+  // The fan-stops failure scenario's own phases.
+  | "fan-stop"
+  | "climb"
+  | "trip"
+  | "retreat";
 
 // One row of the power-mode table (NVIDIA's documentation).
 export interface PowerMode {
@@ -90,6 +95,30 @@ export interface PowerMode {
   gpuMaxMhz: number;
   memoryMaxMhz: number;
   regionId: string | null;
+  // The most tokens per second the row's memory clock allows the model.
+  ceilingTokS: number | null;
+}
+
+// One column of the two-roof chart (backend/app/engine.py rate_roof).
+export interface RateRow {
+  modeId: string;
+  name: string;
+  gpuMaxMhz: number;
+  memoryMaxMhz: number;
+  bandwidthGbS: number;
+  ceilingTokS: number;
+  ceilingSmallTokS: number;
+  gpuLineTokS: number;
+  measuredTokS: number | null;
+  memoryRuledTokS: number | null;
+}
+
+export interface RateRoof {
+  weightsGb: number;
+  smallerWeightsGb: number;
+  rows: RateRow[];
+  title: string;
+  caption: string;
 }
 
 export interface ModeState {
@@ -149,6 +178,8 @@ export interface PowerModeResponse {
   introTitle: string;
   intro: string;
   scenario: string;
+  // Healthy session only; null on the failure scenario.
+  rateRoof: RateRoof | null;
 }
 
 // One selectable trace (GET /api/scenarios), leveled like the step text.
@@ -193,4 +224,91 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// GET /api/decode (DCI-343): where a token's time goes, by a model fitted
+// to NVIDIA's two published rates. An estimate beside the trace's line.
+export interface DecodeConstant {
+  value: number;
+  unit: string;
+  source: string;
+  estimated: boolean;
+}
+
+export interface DecodeModel {
+  weightGb: DecodeConstant;
+  bytesScale: DecodeConstant;
+  gSMhz: DecodeConstant;
+  hSMhz: DecodeConstant;
+  kvBytesPerCtxToken: DecodeConstant;
+}
+
+export interface RateBreakdown {
+  modeId: string;
+  name: string;
+  memoryMaxMhz: number;
+  gpuMaxMhz: number;
+  cpuMaxMhz: number;
+  bandwidthGbS: number;
+  memoryMs: number;
+  gpuMs: number;
+  cpuMs: number;
+  totalMs: number;
+  rate: number;
+  rateLow: number;
+  rateHigh: number;
+  measuredTokS: number | null;
+  gpuLineTokS: number | null;
+  moduleWatts: number | null;
+  joulesPerToken: number | null;
+}
+
+export interface GainSplit {
+  beforeId: string;
+  afterId: string;
+  gain: number;
+  memoryShare: number;
+  gpuShare: number;
+}
+
+export interface ContextRow {
+  context: number;
+  bytesGb: number;
+  rates: Record<string, number>;
+}
+
+export interface DecodeFitRow {
+  label: string;
+  bytesGb: number;
+  gSMhz: number;
+  hSMhz: number;
+  residualOriginal: number;
+  residualMaxn: number;
+  rate15w: number;
+  rate25w: number;
+  ratio: number;
+  admitted: boolean;
+}
+
+export interface DecodeReport {
+  title: string;
+  caption: string;
+  tension: string;
+  model: DecodeModel;
+  rows: RateBreakdown[];
+  splits: GainSplit[];
+  contexts: ContextRow[];
+  fits: DecodeFitRow[];
+  exactFitGb: number;
+  envelopeLowGb: number;
+  envelopeHighGb: number;
+  residualLimit: number;
+  ratioModel: number;
+  ratioLine: number;
+  energyPremiumModel: number;
+  energyPremiumLine: number;
+  overlappedBytesGb: number;
+  overlappedRate25w: number;
+  overlappedRatio: number;
+  sources: SourceLink[];
 }

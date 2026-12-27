@@ -91,7 +91,12 @@ export type PixelPhase =
   | "steady"
   | "heavier"
   | "ceiling"
-  | "starved";
+  | "starved"
+  // the fixed-share what-if
+  | "share-0"
+  | "share-20"
+  | "share-40"
+  | "share-60";
 
 export interface PixelState {
   step: number;
@@ -160,6 +165,51 @@ export interface ModeRow {
   basis: string;
 }
 
+export interface SpeedupRow extends ModeRow {
+  speedupVsNative: number;
+}
+
+// GET /api/fixedshare: the mode comparison with part of the frame fixed.
+export interface FixedShareResponse {
+  title: string;
+  note: string;
+  basis: string;
+  columns: {
+    fixedShare: number;
+    nativeMs: number;
+    nativeFps: number;
+    rows: SpeedupRow[];
+  }[];
+}
+
+export interface LadderRow {
+  multiplier: number;
+  renderedFps: number;
+  cardFps: number;
+  panelLimited: boolean;
+  framesShown: number;
+  addedWaitMs: number;
+  framesAdded: number;
+  readsLost: number;
+  costEstimated: boolean;
+}
+
+export interface SceneLadder {
+  scene: string;
+  renderMs: number;
+  nativeFps: number;
+  rows: LadderRow[];
+  note: string;
+}
+
+export interface LadderTable {
+  title: string;
+  // Shown beside the latency step.
+  pointer: string;
+  basis: string;
+  scenes: SceneLadder[];
+}
+
 export interface PixelsResponse {
   trace: PixelState[];
   viz?: Viz | null;
@@ -169,6 +219,7 @@ export interface PixelsResponse {
   panelHz: number;
   panelPixelsPerSecond: number;
   modes: ModeRow[];
+  multipliers?: LadderTable | null;
   // Leveled landing prose for the pixels page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
@@ -215,4 +266,96 @@ export interface ScenarioInfo {
   holds: string;
   basis: string;
   sources: SourceLink[];
+}
+
+// GET /api/pacing (DCI-353): the pace step with a render-time wobble.
+// Every figure is an estimate from the twin's own model.
+export interface PacingMetrics {
+  latencyMs: number;
+  judderMs: number;
+  p99Ms: number;
+  judderPx: number;
+  droppedShare: number;
+  shownPerS: number;
+}
+
+export interface PacingRow {
+  id: string;
+  label: string;
+  pacer: string;
+  multiplier: number;
+  meanMs: number;
+  cv: number;
+  utilisation: number;
+  vrr: PacingMetrics;
+  fixed: PacingMetrics;
+  basis: string;
+}
+
+export interface PacingPoint {
+  cv: number;
+  latencyMs: number;
+  judderMs: number;
+  droppedShare: number;
+}
+
+export interface PacingCurve {
+  id: string;
+  label: string;
+  points: PacingPoint[];
+}
+
+export interface PacingCheck {
+  id: string;
+  label: string;
+  formula: string;
+  closed: number;
+  simulated: number;
+  unit: string;
+  difference: number;
+  note: string;
+}
+
+export interface PacingRunLength {
+  frames: number;
+  everyMs: number;
+  shortMs: number;
+}
+
+export interface PacingInputs {
+  multiplier: number;
+  renderMs: number;
+  upscaleMs: number;
+  generateMs: number;
+  meanMs: number;
+  renderedPerS: number;
+  shownPerS: number;
+  panelHz: number;
+  slotMs: number;
+  utilisation: number;
+  holdBackIntervals: number;
+  holdBackMs: number;
+  cv: number;
+  alpha: number;
+  planShort: number;
+  capFps: number;
+  seed: number;
+  frames: number;
+  warmup: number;
+  panPxPerS: number;
+}
+
+export interface PacingResponse {
+  title: string;
+  intro: string;
+  lessons: string[];
+  runLengthNote: string;
+  assumptions: string;
+  inputs: PacingInputs;
+  rows: PacingRow[];
+  curves: PacingCurve[];
+  checks: PacingCheck[];
+  runLengths: PacingRunLength[];
+  correlated: PacingPoint[];
+  sources: { label: string; url: string }[];
 }

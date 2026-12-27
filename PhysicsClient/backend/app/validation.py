@@ -8,7 +8,8 @@ scenario, not an error). Pure module: no FastAPI, no IO.
 from __future__ import annotations
 
 from .constants import value as C
-from .engine import thermal_budget_w
+from .constants import POSTURE_RULES
+from .engine import sink_available_w, thermal_budget_w
 from .models import Environment, Scenario, Validation
 
 
@@ -24,6 +25,12 @@ def validate(scenario: Scenario) -> list[Validation]:
             rule_id="form-factor", level="error",
             message="The Pro Max Plus is a mobile workstation — laptop only.",
             source="Dell Pro Max Plus product line (physics_specs/07)",
+        ))
+    elif (cfg.product == "pro") != (cfg.form_factor == "aio"):
+        out.append(Validation(
+            rule_id="form-factor", level="error",
+            message="This model's only Dell Pro machine is the Pro 24 All-in-One, and its only all-in-one.",
+            source="Dell Pro 24 All-in-One QC24250 (app/pro24.py)",
         ))
     else:
         out.append(Validation(
@@ -89,12 +96,15 @@ def validate(scenario: Scenario) -> list[Validation]:
             cfg.cpu_pl1_w
             + cfg.gpu_tgp_w
             + (C("npu_max_w") if cfg.npu else 0)
-            + C("base_laptop_w")
-            + C("ram_w_per_16gb") * cfg.ram_gb / 16
-            + C("nvme_w_each") * cfg.nvme_count
-            + C("fan_count_laptop") * C("fan_pmax_laptop_w")
+            + (
+                cfg.rest_w if cfg.rest_w is not None else
+                C("base_laptop_w")
+                + C("ram_w_per_16gb") * cfg.ram_gb / 16
+                + C("nvme_w_each") * cfg.nvme_count
+            )
+            + (cfg.fan_count or C("fan_count_laptop")) * C("fan_pmax_laptop_w")
         )
-        if full_draw > cfg.charger_w:
+        if full_draw > sink_available_w(cfg, cfg.charger_w):
             out.append(Validation(
                 rule_id="charger", level="warning",
                 message=(
@@ -158,8 +168,34 @@ def validate(scenario: Scenario) -> list[Validation]:
                 source="estimate — spec 07",
             ))
 
+    # Rule 5a — the all-in-one's internal supply (DCI-162).
+    if cfg.form_factor == "aio":
+        pl2 = cfg.cpu_pl2_w if cfg.cpu_pl2_w is not None else cfg.cpu_pl1_w * C("pl2_multiplier")
+        peak = (
+            pl2 + cfg.panel_w + C("base_aio_w")
+            + C("ram_w_per_16gb") * cfg.ram_gb / 16
+            + C("nvme_w_each") * cfg.nvme_count
+            + (cfg.fan_count or C("fan_count_aio")) * C("fan_pmax_aio_w")
+        )
+        out.append(Validation(
+            rule_id="psu", level="warning" if peak > cfg.psu_capacity_w else "ok",
+            message=(
+                f"Worst-case burst ≈ {peak:.0f} W against the {cfg.psu_capacity_w} W internal supply"
+                + (" — the supply will trip if it is sustained." if peak > cfg.psu_capacity_w else ".")
+            ),
+            source="estimate for the panel and platform; Intel's figure for the burst",
+        ))
+        if cfg.psu_capacity_w != 160:
+            out.append(Validation(
+                rule_id="psu-pairing", level="warning",
+                message=(
+                    f"Supply pairing to confirm: the QC24250 owner's manual lists only a 160 W "
+                    f"80 PLUS Bronze supply, so the {cfg.psu_capacity_w} W choice is a what-if."
+                ),
+                source="Dell Pro 24 All-in-One QC24250 owner's manual, power ratings (app/pro24.py)",
+            ))
     # Rule 5 — desktop PSU capacity (warn, then simulate the trip).
-    if not laptop:
+    elif not laptop:
         full_draw = (
             cfg.cpu_pl1_w * C("pl2_multiplier")
             + cfg.gpu_tgp_w * C("gpu_boost_multiplier")
@@ -237,5 +273,77 @@ def validate(scenario: Scenario) -> list[Validation]:
             ),
             source="estimate — one cap for every material until IEC 62368-1 and ISO 13732-1 are read first-hand",
         ))
+
+    # Rule 9 (DCI-317) — a posture past the clamshell's needs the hinge.
+    # Listed only for a scenario that names a posture, so older answers do
+    # not grow a row.
+    postures = ([env.posture] if env.posture is not None else []) + [
+        e.posture for e in scenario.events
+        if e.action == "set-posture" and e.posture is not None
+    ]
+    if postures:
+        folded = sorted({p for p in postures if POSTURE_RULES[p].needs_hinge})
+        if not laptop:
+            out.append(Validation(
+                rule_id="posture", level="error",
+                message="Postures apply to laptops. This machine stays where it is put.",
+                source="app/constants.py, POSTURE_RULES",
+            ))
+        elif folded and not cfg.convertible:
+            out.append(Validation(
+                rule_id="posture", level="error",
+                message=(
+                    "This build is a clamshell: it has no hinge that reaches "
+                    + ", ".join(POSTURE_RULES[p].label.lower() for p in folded) + "."
+                ),
+                source="app/constants.py, POSTURE_RULES",
+            ))
+        else:
+            out.append(Validation(
+                rule_id="posture", level="warning",
+                message=(
+                    "Each posture's share of the desk budget is this model's "
+                    "estimate. Dell publishes no power limit by posture, and "
+                    "the vent positions behind the tent, stand and tablet rows "
+                    "are assumed."
+                ),
+                source="estimate — app/constants.py, POSTURE_RULES",
+            ))
+
+    # Rule 10 (DCI-287) — the charger against the laptop's charging window.
+    # Listed only for a device that states one.
+    if laptop and (cfg.sink_min_w is not None or cfg.sink_max_w is not None):
+        took = sink_available_w(cfg, float(cfg.charger_w))
+        window = (
+            f"{cfg.sink_min_w:g} to {cfg.sink_max_w:g} W"
+            if cfg.sink_min_w is not None and cfg.sink_max_w is not None
+            else (f"at least {cfg.sink_min_w:g} W" if cfg.sink_min_w is not None
+                  else f"at most {cfg.sink_max_w:g} W")
+        )
+        if took <= 0:
+            out.append(Validation(
+                rule_id="charging-window", level="warning",
+                message=(
+                    f"The {cfg.charger_w} W charger is under the {cfg.sink_min_w:g} W "
+                    "this laptop charges at. The model takes nothing from it and "
+                    "runs on the pack; what the real machine does is not published."
+                ),
+                source="dell.com charging window (app/pv14.py); the behaviour under the floor is the model's",
+            ))
+        elif took < cfg.charger_w:
+            out.append(Validation(
+                rule_id="charging-window", level="warning",
+                message=(
+                    f"This laptop charges at {window}. Of the {cfg.charger_w} W "
+                    f"charger it takes {took:g} W; the rest goes unused."
+                ),
+                source="dell.com charging window (app/pv14.py)",
+            ))
+        else:
+            out.append(Validation(
+                rule_id="charging-window", level="ok",
+                message=f"The {cfg.charger_w} W charger is inside the {window} this laptop charges at.",
+                source="dell.com charging window (app/pv14.py)",
+            ))
 
     return out

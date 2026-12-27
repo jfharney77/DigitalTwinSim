@@ -23,7 +23,11 @@ is, and three wattages. Everything else is computed here and recomputed in
   ceilings, or the engine refuses the step.
 
 The 90 W contract, the port ceilings and the 0.5 / 20.9 / 205 W figures are
-Dell's. The watts drawn on each step and the timings are illustrative. That
+Dell's. The watts drawn on each step and the timings are illustrative.
+
+``simulate()`` assumes the laptop also has Wi-Fi, so the call outlives the
+switch. ``simulate_network("wired-only")`` is the same desk with the monitor's
+Ethernet port as the laptop's only network. That
 the camera, microphones, speakers and network port follow the selected USB
 upstream is the twin's reading of Dell's guide, which implies it in three
 places and states it in none (see README.md).
@@ -32,7 +36,14 @@ places and states it in none (see README.md).
 from __future__ import annotations
 
 from .leveling import L
-from .models import DeskState, HostState
+from .models import (
+    DeskState,
+    HostState,
+    NetworkDeskResponse,
+    NetworkRow,
+    NetworkState,
+    ScenarioInfo,
+)
 
 #: USB Power Delivery on the USB-C upstream port (Dell): up to 90 W, top
 #: profile 20 V at 4.5 A.
@@ -539,18 +550,26 @@ def _active_regions(s: dict) -> list[str]:
 
 def simulate() -> list[DeskState]:
     """The call as pure data, with every ledger run over it."""
+    return _run(_steps())
+
+
+def _run(steps: list[dict]) -> list[DeskState]:
+    """Run every ledger over a list of authored steps."""
     states: list[DeskState] = []
     elapsed = 0
     lost = 0
     previous_using: list[str] = []
-    for i, s in enumerate(_steps()):
+    for i, s in enumerate(steps):
         elapsed += s["duration"]
         on = devices_on(s["usb"], s["enumerated"])
         using = list(s["using"])
         for device in using:
             if not s["call"] or on.get(device) != CALL_HOST:
                 raise ValueError(f"step {i}: the call cannot use {device!r}, which is not on the {CALL_HOST}")
-        lost += len([d for d in previous_using if d not in using]) if s["call"] else 0
+        # A call that ends releases its devices; a call that is up, or is
+        # dropped under the person, loses them.
+        holds = s["call"] or s.get("call_dropped", False)
+        lost += len([d for d in previous_using if d not in using]) if holds else 0
         previous_using = using
         in_use = "camera" in using
         present = [d for d in CALL_DEVICES if on.get(d) == CALL_HOST]
@@ -610,3 +629,416 @@ def simulate() -> list[DeskState]:
             )
         )
     return states
+
+
+# --- The laptop's network ------------------------------------------------------
+#
+# The default trace assumes ``wifi-fallback``: the laptop uses the monitor's
+# Ethernet port while it has it and Wi-Fi otherwise, so the switch costs the
+# call its devices and nothing more. ``wired-only`` takes the Wi-Fi away.
+
+#: Scenario ids ``GET /api/desk?scenario=`` answers.
+SCENARIOS = ["wired-only"]
+#: The two settings, default first.
+LAPTOP_NETWORKS = ["wifi-fallback", "wired-only"]
+
+#: Why the call is not up in ``wired-only``.
+DROP_REASON = "network left with the hub"
+
+
+def _wired_only_steps() -> list[dict]:
+    """The same desk, the same switch, and no Wi-Fi on the laptop. The first six
+    steps are the default ones; the join says what the laptop's network is."""
+    steps = _steps()
+    off, plug, enumerate_, join, closed, opened, _kvm, _back, _again, end = steps
+    join = dict(join, description=L(
+        novice=(
+            "The person joins a video call on the laptop. The call program "
+            "finds the camera, the microphones and the speakers in the screen "
+            "and uses them. In this version of the story one thing is "
+            "different, and it matters later. The laptop has no wireless "
+            "network. Its only way to the internet is the wired network "
+            "socket in the screen, reached through the same cable as "
+            "everything else. So the call's sound and picture leave the desk "
+            "through that socket."
+        ),
+        plain=(
+            "A call is joined on the laptop using the screen's camera, "
+            "microphones and speakers. In this version the laptop has no "
+            "Wi-Fi: its only network is the network socket in the monitor, "
+            "which it reaches over the USB-C cable. The call travels out "
+            "that way."
+        ),
+        standard=(
+            "A call is joined on the laptop with the monitor's camera, "
+            "microphones and speakers: three of three. In this scenario the "
+            "laptop has no Wi-Fi and no other network. Its one path is the "
+            "monitor's Ethernet port, a USB network adapter behind the hub. "
+            "The wall draws are the same illustrative figures as before."
+        ),
+        technical=(
+            "Call joined, 3/3 monitor devices. Laptop network: wired only, "
+            "through the monitor's USB Ethernet adapter on the hub. No "
+            "Wi-Fi association."
+        ),
+        expert="Call up, 3/3. Only network: monitor USB NIC. No Wi-Fi.",
+    ))
+    kvm = dict(
+        phase="kvm",
+        label="Switch to the desktop: the network leaves and the call drops",
+        description=L(
+            novice=(
+                "The person switches the screen to the desktop computer in "
+                "the middle of the call. As before, the camera, the "
+                "microphones and the speakers go to the desktop with the "
+                "keyboard. So does the network socket, and this time the "
+                "laptop has no other way to the internet. The call does not "
+                "just lose its camera and sound. It stops altogether, and "
+                "the people at the other end are no longer connected to this "
+                "person at all. A webcam and headset plugged straight into "
+                "the laptop would not have helped, because the call has no "
+                "road to travel on. The desktop, meanwhile, now has the wired "
+                "network."
+            ),
+            plain=(
+                "Switching to the desktop moves the network socket along with "
+                "the camera, microphones and speakers. The laptop had no "
+                "other network, so the call itself drops. A webcam and "
+                "headset on the laptop would not have saved it. The desktop "
+                "gains the wired connection."
+            ),
+            standard=(
+                "The monitor is switched to the desktop and the hub's "
+                "upstream side moves to USB-B. All five devices leave the "
+                "laptop, the Ethernet adapter among them. That adapter was "
+                "the laptop's only network, so the call is no longer active: "
+                "the network left with the hub. It lost 3 of 3 monitor "
+                "devices and then lost the call as well, and a webcam and "
+                "headset on the laptop itself would not have kept it up. The "
+                "desktop enumerates the adapter and takes over the wired "
+                "connection. How long a calling application shows the "
+                "meeting as recovering before it gives up is not stated "
+                "here. Devices split between computers is still 0, and the "
+                "laptop is still charging."
+            ),
+            technical=(
+                "Upstream to USB-B: hub, camera, mics, speakers and NIC "
+                "re-enumerate on the desktop. Laptop has no interface with a "
+                "route, so the call drops. 3 devices lost and the session "
+                "with them. PD unchanged."
+            ),
+            expert=(
+                "Switch moves the only NIC. Call dropped (no route), 3 "
+                "devices lost. PD unchanged."
+            ),
+        ),
+        plugged=True, video="desktop", usb="desktop", enumerated=True,
+        call=False, call_dropped=True, call_state="dropped",
+        using=[], shutter=False,
+        monitor=SPEAKERPHONE_IDLE_W, pd=80.0, down=13.0, duration=5000, cost=4,
+    )
+    adapter = dict(
+        phase="return",
+        label="Switch back: the adapter returns, with no address yet",
+        description=L(
+            novice=(
+                "The person switches the screen back to the laptop. The "
+                "laptop finds the camera, microphones, speakers and network "
+                "socket all over again. Finding the socket is not the same "
+                "as being online. The laptop first has to ask the network "
+                "for an address, so for a moment it still has no connection "
+                "and the call is still down."
+            ),
+            plain=(
+                "Back on the laptop, all five devices are found again, "
+                "including the network adapter. It has no network address "
+                "yet, so the laptop is not online and the call is still down."
+            ),
+            standard=(
+                "The monitor is switched back to USB-C and the laptop "
+                "enumerates the hub and all five devices again. The network "
+                "adapter is present but has not yet been given an address, "
+                "so the laptop has no network and the call is still down. "
+                "The order shown is the usual one; the timings are "
+                "illustrative."
+            ),
+            technical=(
+                "Five devices re-enumerate on the laptop. NIC present, link "
+                "and address not yet configured; no route, call still down."
+            ),
+            expert="Re-enumerated. NIC without address; no route. Call down.",
+        ),
+        plugged=True, video="laptop", usb="laptop", enumerated=True,
+        address=False, call=False, call_dropped=True, call_state="dropped",
+        using=[], shutter=False,
+        monitor=SPEAKERPHONE_IDLE_W, pd=80.0, down=13.0, duration=2000, cost=2,
+    )
+    address = dict(
+        phase="return",
+        label="The address arrives and the application tries to reconnect",
+        description=L(
+            novice=(
+                "The network gives the laptop an address, so the laptop is "
+                "online again. The call program now has to get back into the "
+                "meeting. Some programs do this by themselves and some put "
+                "up a button asking you to join again. The meeting is not "
+                "yet back."
+            ),
+            plain=(
+                "The laptop has an address and is online. The call program "
+                "is trying to get back into the meeting, by itself or after "
+                "the person presses Rejoin. It is not back yet."
+            ),
+            standard=(
+                "The adapter has its address and the wired network is back. "
+                "The application is reconnecting. Whether it does this alone "
+                "or waits for the person to rejoin depends on the "
+                "application and on how long it was away, and the twin "
+                "quotes no time for either."
+            ),
+            technical=(
+                "Address obtained; route restored. Application reconnecting; "
+                "automatic versus manual rejoin is application dependent, no "
+                "hold time assumed."
+            ),
+            expert="Route restored. Reconnecting; hold time unstated.",
+        ),
+        plugged=True, video="laptop", usb="laptop", enumerated=True,
+        call=False, call_dropped=True, call_state="reconnecting",
+        using=[], shutter=False,
+        monitor=SPEAKERPHONE_IDLE_W, pd=80.0, down=13.0, duration=3000, cost=2,
+    )
+    rejoin = dict(
+        phase="return",
+        label="The call is rejoined, without the monitor's devices",
+        description=L(
+            novice=(
+                "The person is back in the meeting. The call program has "
+                "still not picked up the screen's camera, microphones or "
+                "speakers, so the others may not be able to see or hear the "
+                "desk properly yet. The three are there on the laptop, "
+                "waiting to be chosen."
+            ),
+            plain=(
+                "The meeting is back. The screen's camera, microphones and "
+                "speakers are on the laptop but the call is not using them "
+                "yet."
+            ),
+            standard=(
+                "The call is active again, rejoined by the application or by "
+                "the person. It is using 0 of 3 monitor devices: they are "
+                "present on the laptop and waiting to be reselected, the "
+                "same as in the case with Wi-Fi."
+            ),
+            technical=(
+                "Session rejoined. Monitor endpoints present, 0/3 selected, "
+                "3 pending."
+            ),
+            expert="Rejoined; 0/3, 3 pending.",
+        ),
+        plugged=True, video="laptop", usb="laptop", enumerated=True,
+        call=True, using=[], shutter=False,
+        monitor=SPEAKERPHONE_IDLE_W, pd=80.0, down=13.0, duration=3000, cost=2,
+    )
+    reselect = dict(
+        phase="return",
+        label="The camera, microphones and speakers are chosen again",
+        description=L(
+            novice=(
+                "The person picks the screen's camera, microphones and "
+                "speakers again, and the call is whole. One press of the "
+                "switch cost the camera, the sound and the call itself. Two "
+                "things would have prevented the worst of it. The laptop "
+                "could also join the wireless network, or the person could "
+                "switch the screen only between calls."
+            ),
+            plain=(
+                "The three devices are chosen again and the call is whole. "
+                "To avoid losing the call next time, connect the laptop to "
+                "Wi-Fi as well, or switch the monitor only between calls."
+            ),
+            standard=(
+                "The camera, microphones and speakers are reselected and the "
+                "call is back to three of three. The round trip cost three "
+                "devices and the call itself. Join Wi-Fi as well, so the "
+                "call has a second path, or switch the monitor only between "
+                "calls."
+            ),
+            technical=(
+                "3/3 reselected. Mitigations: a second interface (Wi-Fi) on "
+                "the laptop, or no upstream switching during a session."
+            ),
+            expert="3/3. Mitigate: Wi-Fi as second path, or switch between calls.",
+        ),
+        plugged=True, video="laptop", usb="laptop", enumerated=True,
+        call=True, using=["camera", "microphones", "speakers"], shutter=False,
+        monitor=IN_CALL_W, pd=80.0, down=13.0, duration=20_000, cost=1,
+    )
+    return [off, plug, enumerate_, join, closed, opened,
+            kvm, adapter, address, rejoin, reselect, end]
+
+
+def network_path(laptop_network: str, state: DeskState, has_address: bool = True) -> str:
+    """How the laptop reaches the network on one step."""
+    wired = state.devices_on.get("ethernet") == CALL_HOST and has_address
+    if wired:
+        return "monitor-ethernet"
+    return "wifi" if laptop_network == "wifi-fallback" else "none"
+
+
+def simulate_network(laptop_network: str) -> list[NetworkState]:
+    """The call with the laptop's network path on every step. Refuses a step
+    that keeps a call up with no network."""
+    if laptop_network not in LAPTOP_NETWORKS:
+        raise ValueError(f"unknown laptop network {laptop_network!r}")
+    steps = _steps() if laptop_network == "wifi-fallback" else _wired_only_steps()
+    out: list[NetworkState] = []
+    for s, state in zip(steps, _run(steps)):
+        path = network_path(laptop_network, state, s.get("address", True))
+        call_state = s.get("call_state", "active" if state.call_active else "none")
+        if state.call_active and path == "none":
+            raise ValueError(f"step {state.step}: a call cannot be up with no network")
+        out.append(NetworkState(
+            **state.model_dump(),
+            laptop_network=laptop_network,
+            network_path=path,
+            call_state=call_state,
+            call_drop_reason=DROP_REASON if call_state in ("dropped", "reconnecting") else "",
+        ))
+    return out
+
+
+def comparison() -> list[NetworkRow]:
+    """One row per setting, read at the switch from that setting's own run."""
+    words = {
+        "wifi-fallback": (
+            L(
+                standard="Laptop also has Wi-Fi",
+                novice="The laptop also has wireless",
+                expert="Wi-Fi fallback",
+            ),
+            L(
+                standard=(
+                    "The call loses the monitor's camera, microphones and "
+                    "speakers and carries on over Wi-Fi. The twin assumes the "
+                    "move to Wi-Fi does not drop it; a real application may "
+                    "pause to reconnect."
+                ),
+                novice=(
+                    "The others stop seeing and hearing the desk, but the "
+                    "person stays in the meeting over the wireless network. "
+                    "A real call program may freeze for a moment as it "
+                    "changes over."
+                ),
+                expert="Devices lost; session assumed to survive on Wi-Fi.",
+            ),
+        ),
+        "wired-only": (
+            L(
+                standard="Only the monitor's Ethernet port",
+                novice="Only the network socket in the screen",
+                expert="Wired only",
+            ),
+            L(
+                standard=(
+                    "The call loses the same three devices and its network, "
+                    "so the call itself drops until the monitor is switched "
+                    "back, an address is obtained and the meeting is rejoined."
+                ),
+                novice=(
+                    "The camera and sound go, and so does the internet "
+                    "connection, so the person falls out of the meeting and "
+                    "has to get back in after switching the screen back."
+                ),
+                expert="Devices and session lost; rejoin after switch-back.",
+            ),
+        ),
+    }
+    rows = []
+    for setting in LAPTOP_NETWORKS:
+        trace = simulate_network(setting)
+        i = next(n for n, s in enumerate(trace) if s.phase == "kvm")
+        before, after = trace[i - 1], trace[i]
+        label, what = words[setting]
+        rows.append(NetworkRow(
+            laptop_network=setting,
+            label=label,
+            network_path_after_switch=after.network_path,
+            call_state_after_switch=after.call_state,
+            devices_lost=after.call_devices_lost - before.call_devices_lost,
+            call_lost=before.call_active and not after.call_active,
+            what_happens=what,
+        ))
+    return rows
+
+
+def scenario_infos() -> list[ScenarioInfo]:
+    (row,) = [r for r in comparison() if r.laptop_network == "wired-only"]
+    return [ScenarioInfo(
+        id="wired-only",
+        title=L(
+            standard="Wired only: the switch drops the call",
+            novice="No Wi-Fi: switching the screen ends the call",
+            expert="Wired only",
+        ),
+        summary=L(
+            standard=(
+                "The laptop's only network is the monitor's Ethernet port, so "
+                "switching the monitor takes the network with the camera."
+            ),
+            novice=(
+                "The laptop gets the internet only from the socket in the "
+                "screen, so switching the screen away cuts it off."
+            ),
+            expert="Only NIC is behind the switched hub.",
+        ),
+        call_survives_switch=not row.call_lost,
+        devices_lost=row.devices_lost,
+    )]
+
+
+def scenario_response(scenario: str, viz=None) -> NetworkDeskResponse:
+    """The whole answer for one scenario id."""
+    if scenario not in SCENARIOS:
+        raise ValueError(f"unknown scenario {scenario!r}")
+    return NetworkDeskResponse(
+        scenario=scenario,
+        trace=simulate_network(scenario),
+        comparison=comparison(),
+        viz=viz,
+        pd_watts=PD_WATTS,
+        max_wall_watts=MAX_WALL_W,
+        operating_watts=OPERATING_W,
+        standby_watts=STANDBY_W,
+        devices=DEVICES,
+        intro_title=L(
+            standard="When the monitor is the laptop's only network",
+            novice="When the screen is the only way online",
+            expert="Wired-only laptop",
+        ),
+        intro=L(
+            standard=(
+                "The same desk and the same call, but the laptop has no Wi-Fi. "
+                "The Ethernet port is one of the five devices that follow the "
+                "switch, so switching to the desktop mid-call drops the call "
+                "itself. That the port follows the switch is this twin's "
+                "reading of Dell's guide."
+            ),
+            novice=(
+                "The same desk and the same call, with one change: the laptop "
+                "has no wireless network and gets online only through the "
+                "socket in the screen. Switching the screen to the other "
+                "computer takes that socket away too. That it moves with the "
+                "switch is this twin's reading of Dell's guide."
+            ),
+            expert=(
+                "Laptop wired only; the NIC follows the upstream (twin's "
+                "reading of Dell's guide)."
+            ),
+        ),
+        fix=L(
+            standard="Connect the laptop to Wi-Fi as well, or switch the monitor only between calls.",
+            novice="Join the wireless network too, or switch the screen only when you are not on a call.",
+            expert="Add Wi-Fi, or switch only between calls.",
+        ),
+    )

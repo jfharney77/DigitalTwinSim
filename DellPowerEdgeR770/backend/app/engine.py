@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from .leveling import L
 from .models import PowerOnState
+from .training import DEFAULT, Population, training_cycle_cost, training_seconds
 
 FANS = [f"fan-{i}" for i in range(1, 7)]
 CPUS = ["cpu-1", "cpu-2"]
@@ -56,6 +57,10 @@ MODULE_COUNT = len(MODULES)  # 15
 SCM_MAX_WATTS = 25
 
 
+#: When the main rails come up, in seconds after AC.
+POWERON_AT = 92
+
+
 def unverified_host_watts(host_watts: int, firmware_verified: bool) -> int:
     """Watts the host draws while its firmware has not been verified.
 
@@ -83,8 +88,100 @@ def _state(
     )
 
 
-def simulate() -> list[PowerOnState]:
-    """The server's journey from no AC to a running OS, as pure data."""
+def _training_prose(pop: Population, warm: bool) -> str:
+    """The training step for a build other than the default (DCI-260)."""
+    seconds = training_seconds(pop, warm)
+    kind = "single-rank" if pop.ranks_per_dimm == 1 else "dual-rank"
+    fitted = f"{pop.dimms} {kind} DIMMs"
+    ranks = pop.ranks_per_channel
+    if warm:
+        return L(
+            novice=(
+                "The processors normally tune the memory here, which is the "
+                "longest wait in the start-up. This time the same "
+                f"{pop.dimms} memory modules are in the same slots as before, "
+                "so the server loads the settings it saved last time and "
+                f"checks them. That takes about {seconds} seconds, an "
+                "estimate. If someone had changed a module, the saved "
+                "settings would be no use and the full wait would return."
+            ),
+            standard=(
+                f"The memory is unchanged ({fitted}), so the firmware reuses "
+                "the training results it saved instead of sweeping every "
+                f"rank again: about {seconds} s against "
+                f"{training_seconds(pop)} s for a full run. Both are "
+                "estimates. Changing a DIMM makes the saved results "
+                "invalid, and the next boot trains in full."
+            ),
+            expert=f"{fitted}, saved training reused, ~{seconds} s (estimate).",
+        )
+    return L(
+        novice=(
+            "The processors' first big job is to tune the memory, sending "
+            "test patterns to each module and adjusting the timing until "
+            f"they come back clean. This build has {pop.dimms} modules. The "
+            "processors work on all 16 memory channels at once, but the "
+            "groups of chips on one channel, called ranks, take turns. "
+            f"Here each channel has {ranks}, so the wait is about {seconds} "
+            "seconds, an estimate. A server with more ranks on each channel "
+            "waits longer."
+        ),
+        standard=(
+            f"DDR5 training with {fitted}. The 16 channels train in "
+            "parallel and the ranks on a channel train one after another, "
+            f"so the {ranks} on each channel set the time: about {seconds} s "
+            f"against {training_seconds()} s for 32 dual-rank DIMMs. Both "
+            "are estimates. Host draw is kept at the default build's 420 W."
+        ),
+        expert=f"{fitted}, {ranks} per channel, ~{seconds} s (estimate).",
+    )
+
+
+def _os_prose(seconds: int) -> str:
+    """The last step for a build other than the default."""
+    return L(
+        novice=(
+            "The operating system is running and the server is doing its "
+            f"job, {seconds} seconds after the cords went in (an estimate). "
+            "The management card is still running too, on its own power, as "
+            "it has been since the second step. If the main computer "
+            "crashed, the card would carry on and could start it again."
+        ),
+        standard=(
+            f"The operating system is running {seconds} s after AC, an "
+            "estimate that depends on the memory fitted. iDRAC10 carries on "
+            "on the standby rail, as it has since the second step. 15 "
+            "modules were identified, and the firmware was verified before "
+            "the first host watt. Only the training time changed with the "
+            "memory; the watts are still the default build's."
+        ),
+        expert=f"OS up at ~{seconds} s (estimate). iDRAC10 on standby.",
+    )
+
+
+def simulate(
+    population: Population = DEFAULT, warm: bool = False
+) -> list[PowerOnState]:
+    """The server's journey from no AC to a running OS, as pure data.
+
+    The memory fitted decides how long the training step takes
+    (``app/training.py``), and every later time follows from it. ``warm``
+    reuses saved training results."""
+    trained = POWERON_AT + training_seconds(population, warm)
+    trace = _timeline(trained, training_cycle_cost(population, warm))
+    if training_seconds(population, warm) == training_seconds():
+        return trace
+    trace[6] = trace[6].model_copy(
+        update={"description": _training_prose(population, warm)}
+    )
+    trace[-1] = trace[-1].model_copy(
+        update={"description": _os_prose(trace[-1].elapsed_seconds)}
+    )
+    return trace
+
+
+def _timeline(trained: int, training_cost: int) -> list[PowerOnState]:
+    """Every step, with memory training finished at ``trained`` seconds."""
     everything = [
         "drive-bay", *FANS, *CPUS, *DIMMS, "hpm-stem", *PSUS, *RISERS,
         "ocp-nic", "boss", *SCM,
@@ -449,7 +546,7 @@ def simulate() -> list[PowerOnState]:
             verified=True,
             modules_identified=MODULE_COUNT,
             fan_percent=40,
-            elapsed_seconds=92,
+            elapsed_seconds=POWERON_AT,
         ),
         _state(
             step=6,
@@ -513,8 +610,8 @@ def simulate() -> list[PowerOnState]:
             verified=True,
             modules_identified=MODULE_COUNT,
             fan_percent=55,
-            elapsed_seconds=212,
-            cycle_cost=6,
+            elapsed_seconds=trained,
+            cycle_cost=training_cost,
         ),
         _state(
             step=7,
@@ -576,7 +673,7 @@ def simulate() -> list[PowerOnState]:
             verified=True,
             modules_identified=MODULE_COUNT,
             fan_percent=50,
-            elapsed_seconds=236,
+            elapsed_seconds=trained + 24,
         ),
         _state(
             step=8,
@@ -635,7 +732,7 @@ def simulate() -> list[PowerOnState]:
             verified=True,
             modules_identified=MODULE_COUNT,
             fan_percent=50,
-            elapsed_seconds=262,
+            elapsed_seconds=trained + 50,
         ),
         _state(
             step=9,
@@ -703,6 +800,6 @@ def simulate() -> list[PowerOnState]:
             verified=True,
             modules_identified=MODULE_COUNT,
             fan_percent=35,
-            elapsed_seconds=300,
+            elapsed_seconds=trained + 88,
         ),
     ]

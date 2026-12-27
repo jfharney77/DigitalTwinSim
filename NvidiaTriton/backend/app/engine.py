@@ -39,6 +39,11 @@ oldest request's enqueue time, and that a batch is formed only once an
 instance slot is available, is from ``dynamic_batch_scheduler.cc`` in
 ``triton-inference-server/core`` (``GetDynamicBatch`` and
 ``WaitForPayloadSlotAvailable``), read 2026-11-27.
+
+Every request in the trace has one input shape. ``run_schedule`` also takes a
+shape per request (``app/shapes.py`` uses it): from the same function, read
+2026-12-12, a request whose shape differs from the pending batch's sends that
+batch as it is.
 """
 
 from __future__ import annotations
@@ -96,9 +101,14 @@ STREAM_IDS = range(LONE_COUNT, LONE_COUNT + STREAM_COUNT)
 BURST_IDS = range(LONE_COUNT + STREAM_COUNT, TOTAL_REQUESTS)
 
 
-def exec_us(batch_size: int) -> int:
-    """Microseconds one execution of ``batch_size`` requests takes."""
-    return EXEC_BASE_US + EXEC_PER_ITEM_US * batch_size
+def exec_us(batch_size: int, padding_factor: float = 1.0) -> int:
+    """Microseconds one execution of ``batch_size`` requests takes.
+
+    ``padding_factor`` scales the per-request part only: inputs padded to a
+    longer shape are more to compute per request, while the fixed cost of an
+    execution does not change. 1.0 is the plain cost line.
+    """
+    return EXEC_BASE_US + round(EXEC_PER_ITEM_US * batch_size * padding_factor)
 
 
 # --- the scheduler -----------------------------------------------------------
@@ -145,6 +155,8 @@ class Schedule:
     batches: tuple[Batch, ...]
     max_batch: int
     delay_us: int
+    # One input shape per request, or None when every request has the same.
+    shapes: tuple[str, ...] | None = None
 
 
 def run_schedule(
@@ -152,6 +164,8 @@ def run_schedule(
     max_batch: int,
     delay_us: int,
     max_queue_size: int = 0,
+    shapes: list[str] | None = None,
+    padding_factor: float = 1.0,
 ) -> Schedule:
     """Serve ``arrival_times`` on one model instance.
 
@@ -159,8 +173,18 @@ def run_schedule(
     execution, first come first served. ``max_batch>1`` is the dynamic
     batcher. ``max_queue_size=0`` means no limit, which is Triton's default;
     with a limit, a request that finds the queue full is rejected.
+
+    ``shapes`` names each request's input shape. The batcher does not
+    reorder: a batch is the run of equal-shape requests at the head of the
+    queue, up to ``max_batch``, and a queued request of another shape behind
+    that run sends it at once, without waiting for the delay (Triton's
+    ``GetDynamicBatch``, for inputs without ``allow_ragged_batch``).
+    ``None`` means every request has the same shape. ``padding_factor`` is
+    passed to ``exec_us``.
     """
     n = len(arrival_times)
+    if shapes is not None and len(shapes) != n:
+        raise ValueError(f"{len(shapes)} shapes for {n} requests")
     dispatch = [-1] * n
     complete = [-1] * n
     batch_of = [-1] * n
@@ -190,9 +214,17 @@ def run_schedule(
             now = free_at
             continue
         oldest = arrival_times[queue[0]]
-        full = len(queue) >= max_batch
+        size = min(len(queue), max_batch)
+        mismatch = False
+        if shapes is not None:
+            run = 1
+            while run < size and shapes[queue[run]] == shapes[queue[0]]:
+                run += 1
+            mismatch = run < size
+            size = run
+        full = size >= max_batch
         expired = now - oldest >= delay_us
-        if not (full or expired):
+        if not (full or expired or mismatch):
             # Hold: until the delay runs out or the next arrival, whichever
             # is first.
             deadline = oldest + delay_us
@@ -201,9 +233,9 @@ def run_schedule(
             else:
                 now = deadline
             continue
-        members = tuple(queue[:max_batch])
-        del queue[:max_batch]
-        done = now + exec_us(len(members))
+        members = tuple(queue[:size])
+        del queue[:size]
+        done = now + exec_us(len(members), padding_factor)
         bid = len(batches)
         for rid in members:
             dispatch[rid] = now
@@ -226,7 +258,10 @@ def run_schedule(
         )
         for i in range(n)
     )
-    return Schedule(requests, tuple(batches), max_batch, delay_us)
+    return Schedule(
+        requests, tuple(batches), max_batch, delay_us,
+        None if shapes is None else tuple(shapes),
+    )
 
 
 def dynamic_run() -> Schedule:
@@ -370,6 +405,18 @@ def dispatch_reason(s: Schedule, b: Batch) -> str:
     """Why a batch left when it did, read back from the records."""
     if b.size >= s.max_batch:
         return "full"
+    if s.shapes is not None:
+        # The next request still queued when this batch left, if any.
+        behind = next(
+            (r for r in s.requests[b.request_ids[-1] + 1:] if not r.dropped),
+            None,
+        )
+        if (
+            behind is not None
+            and behind.arrival_us <= b.dispatch_us
+            and s.shapes[behind.id] != s.shapes[b.request_ids[0]]
+        ):
+            return "shape"
     oldest = s.requests[b.request_ids[0]]
     if oldest.hold_us == s.delay_us and oldest.queue_wait_us == s.delay_us:
         return "delay"

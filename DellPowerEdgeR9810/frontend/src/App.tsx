@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchPlacement, fetchTour } from "./api";
+import {
+  fetchAnatomy,
+  fetchPlacement,
+  fetchBandwidth,
+  fetchSnc,
+  fetchTour,
+  fetchYardstick,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { NodeView } from "./components/NodeView";
 import { PlacementControls } from "./components/PlacementControls";
 import { PlacementCounters } from "./components/PlacementCounters";
+import { BandwidthPanel } from "./components/BandwidthPanel";
+import { SncControl } from "./components/SncControl";
+import { YardstickPanel } from "./components/YardstickPanel";
+import type { BandwidthResponse, SncModeId, SncResponse, YardstickResponse } from "./types";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -88,6 +99,13 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  // Sub-NUMA clustering: a setting beside the trace, off unless chosen.
+  const [snc, setSnc] = useState<SncResponse | null>(null);
+  const [sncMode, setSncMode] = useState<SncModeId>("off");
+  const [yardstick, setYardstick] = useState<YardstickResponse | null>(null);
+  const [bandwidth, setBandwidth] = useState<BandwidthResponse | null>(null);
+  // The tour's what-if beat shows the split; no other beat does.
+  const [tourStep, setTourStep] = useState<string | null>(tourStart.current);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -122,6 +140,24 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  useEffect(() => {
+    fetchSnc()
+      .then(setSnc)
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  useEffect(() => {
+    fetchYardstick()
+      .then(setYardstick)
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  useEffect(() => {
+    fetchBandwidth()
+      .then(setBandwidth)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -266,6 +302,7 @@ export function App() {
               initialStepId={tourStart.current}
               onStepChange={(id) => {
                 tourStart.current = id;
+                setTourStep(id);
                 window.history.replaceState(null, "", `#tour/${id}`);
               }}
               onTraceCursor={(i) => {
@@ -284,6 +321,7 @@ export function App() {
                   }}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  domains={tourStep === "more-crossings-less-waiting" ? 4 : 1}
                 />
               )}
               aside={
@@ -331,6 +369,7 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  domains={snc?.modes.find((m) => m.id === sncMode)?.domains}
                 />
               )}
               {state && (
@@ -365,6 +404,8 @@ export function App() {
                 tour lives under Guided tour.
               </div>
             </div>
+            {yardstick && <YardstickPanel data={yardstick} />}
+            {bandwidth && <BandwidthPanel data={bandwidth} stepIndex={cursor} />}
           </div>
 
           <aside className="controls">
@@ -384,6 +425,9 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            {snc && (
+              <SncControl snc={snc} mode={sncMode} stepIndex={cursor} onMode={setSncMode} />
+            )}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

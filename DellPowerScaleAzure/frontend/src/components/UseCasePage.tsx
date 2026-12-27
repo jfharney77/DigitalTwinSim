@@ -94,6 +94,40 @@ export function UseCasePage() {
             ))}
           </div>
         )}
+        {uc && uc.failback.length > 0 && (
+          <div className="an-card uc-build uc-failback">
+            <h3>Failing over, and getting home</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>What happened</th>
+                  <th>Time to read-write</th>
+                  <th>Time to get home</th>
+                  <th>Data moved</th>
+                  <th>Egress charge</th>
+                </tr>
+              </thead>
+              <tbody>
+                {uc.failback.map((f) => (
+                  <tr key={f.scenario}>
+                    <td className="uc-part">
+                      <a href={`#scenario=${f.scenario}`}>{f.title}</a>
+                    </td>
+                    <td className="uc-why">{f.toReadWrite}</td>
+                    <td>
+                      {f.returnMinutes < 180
+                        ? `${f.returnMinutes} min`
+                        : `${(f.returnMinutes / 60).toFixed(1)} h`}
+                    </td>
+                    <td>{f.returnedTb.toFixed(2)} TB</td>
+                    <td>{f.egressUsd.toLocaleString("en-US")} USD</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mini">{uc.failbackNote}</p>
+          </div>
+        )}
         {uc && rows.length > 0 && (
           <div className="an-card uc-build">
             <h3>Build sheet</h3>

@@ -80,6 +80,18 @@ export interface VerdictCell {
   kind: VerdictKind;
   fan: string;
   maxInletC: number | null;
+  conflict?: TableConflict;
+}
+
+// Table 37 and the chassis's air table disagreeing at A2; absent when they agree.
+export interface TableConflict {
+  matrixTable: string;
+  matrixKind: VerdictKind;
+  matrixMaxInletC: number | null;
+  airTable: string;
+  airKind: VerdictKind;
+  airMaxInletC: number | null;
+  note: string;
 }
 
 export interface Order {
@@ -103,6 +115,7 @@ export interface Order {
   psuWatts: number;
   psuMode: string;
   alternatives: VerdictCell[];
+  conflict?: TableConflict;
 }
 
 export interface CoolingState {
@@ -206,4 +219,39 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
   order: OrderRequest | null;
+}
+
+// GET/POST /api/nearest (backend/app/nearest.py): the nearest orders Dell's
+// tables allow on air, ranked by what the buyer gives up.
+export type ChangeKind = "cpu" | "chassis" | "class";
+
+export interface Move {
+  cpuModel: string;
+  cpuCores: number;
+  cpuTdpWatts: number;
+  chassisId: string;
+  chassisLabel: string;
+  driveBays: number;
+  ashrae: string;
+  cell: VerdictCell;
+  coresDelta: number;
+  baysDelta: number;
+  inletCapC: number;
+  changes: ChangeKind[];
+  driveTypeChanged: boolean;
+  note: string;
+}
+
+export interface NearestResponse {
+  cpu: string;
+  chassis: string;
+  ashrae: string;
+  verdict: VerdictCell;
+  classMaxInletC: number;
+  keep: ChangeKind[];
+  moves: Move[];
+  fullClass: Move[];
+  ranking: string;
+  explainTitle: string;
+  explain: string;
 }

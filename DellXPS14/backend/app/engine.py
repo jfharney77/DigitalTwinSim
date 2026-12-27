@@ -22,7 +22,9 @@ minute spends what a quarter of an hour of idle does.
 
 from __future__ import annotations
 
+from . import night
 from .leveling import L
+from .machines import MACHINES
 from .models import DayState
 
 #: The pack, in watt-hours (Dell spec page: 70 Wh, 3-cell).
@@ -519,34 +521,263 @@ def _steps() -> list[dict]:
     ]
 
 
-def simulate() -> list[DayState]:
-    """The laptop's day as pure data, with the battery ledger run over it."""
+# --- the XPS 13 day (DCI-182) ------------------------------------------------
+#
+# The same eight stretches, on the Core 5 320 and a 52 Wh pack. Intel lists
+# two P-cores and four LP E-cores and no standard E-cores. What is sourced
+# here: the core counts, the pack, the 35 W turbo and 15 W base limits the
+# burst steps are drawn at (Intel ARK and Dell), the two fans (Dell), and the
+# playback step's *total* draw, which is Dell's 17-hour claim turned into
+# watts. Every other wattage is illustrative, and the package/platform split
+# is illustrative everywhere.
+
+#: Playback total: 52 Wh over Dell's 17 hours.
+XPS13_STREAM_W = MACHINES["xps13"]["battery_wh"][0] / MACHINES["xps13"]["claim_hours"][0]
+XPS13_STREAM_PACKAGE_W = 1.0  # illustrative
+
+#: Board-map blocks the XPS 13's chip does not have (or none was read for).
+#: The renderer fades them; no step lights them.
+XPS13_ABSENT = ("pcore-3", "pcore-4", "ecluster-a", "ecluster-b", "ring-l3", "msc")
+
+
+def _xps13_steps() -> list[dict]:
+    cores = ["pcore-1", "pcore-2"]
+    everything = [*cores, "lp-island", "lpddr5x", "panel", "ec", "battery", *FANS]
+
+    def step(phase, label, description, active, p, lp, fg, package, platform, duration, cost):
+        return dict(phase=phase, label=label, description=description,
+                    active_regions=active, p=p, e=0, lp=lp, fg=fg,
+                    package=package, platform=platform, duration=duration, cost=cost)
+
+    return [
+        step("lid", "Lid opens on a 52 Wh pack", L(
+            standard=(
+                "The same opening as the XPS 14, on a smaller pack: 52 Wh "
+                "against 70. The embedded controller sequences the rails and "
+                "no core runs yet. Every watt in this day is illustrative "
+                "unless the step says otherwise."
+            ),
+            novice=(
+                "The lid lifts on the smaller, cheaper XPS. Its battery holds "
+                "52 watt-hours, where the XPS 14 holds 70. Nothing is "
+                "computing yet. The power figures in this day are the twin's "
+                "own guesses except where a step names Dell or Intel."
+            ),
+            expert="52 Wh pack; rails sequencing. Watts illustrative unless stated.",
+        ), ["ec", "battery"], 0, 0, "none", 0.6, 1.2, 3, 1),
+        step("boot", "Boot and sign-in: two P-cores and the four LP E-cores", L(
+            standard=(
+                "Boot is a burst here too. The Core 5 320 has two P-cores and "
+                "four low-power E-cores, and no standard E-cores (Intel), so "
+                "six cores wake where the XPS 14's chip has more. Both fans "
+                "spin; Dell's blog gives the XPS 13 two."
+            ),
+            novice=(
+                "Starting up wakes everything this chip has: two big cores and "
+                "four small, low-power ones. There are no middle-sized cores. "
+                "That is Intel's description of the chip. Both fans run, and "
+                "Dell says there are two of them."
+            ),
+            expert="Boot: 2P + 4 LP E (ARK), no E-cores; dual fans (Dell).",
+        ), [*everything, "gpu-tile", "media", "pct"], 2, 4, "p-cores", 25.0, 5.0, 20, 2),
+        step("idle", "Desktop idle on the low-power cores", L(
+            standard=(
+                "The P-cores gate and the low-power E-cores carry the desktop, "
+                "the same pattern as the XPS 14. Intel lists four of them; how "
+                "they are wired to the cache on this chip is not something "
+                "this twin has read."
+            ),
+            novice=(
+                "Quiet work goes to the small, low-power cores and the two big "
+                "ones switch off, as on the XPS 14. This chip has four small "
+                "cores too, so the trick that saves the battery is available "
+                "here as well."
+            ),
+            expert="Idle on LP E; P gated. Topology on 320 not read.",
+        ), ["lp-island", "media", "lpddr5x", "panel", "battery"],
+            0, 2, "lp-island", 0.7, 2.5, 1800, 3),
+        step("call", "Video call on the low-power cores and the NPU", L(
+            standard=(
+                "The call stays off the P-cores. This chip's NPU is rated at "
+                "16 TOPS (Intel), against 49 for the Core Ultra 7 355; the "
+                "draw here is illustrative and the same as the XPS 14 day's."
+            ),
+            novice=(
+                "The video call is handled by the small cores and the special "
+                "AI section, called the NPU. The NPU in this chip is about a "
+                "third as fast as the one in the XPS 14's smaller option. The "
+                "watts shown are the twin's guess."
+            ),
+            expert="Call on LP E + NPU (16 TOPS, ARK). Watts copied from XPS 14 day.",
+        ), ["lp-island", "npu", "media", "pct", "lpddr5x", "panel", "battery"],
+            0, 4, "lp-island", 2.8, 3.6, 2700, 3),
+        step("burst", "Compile at 35 W: both P-cores wake", L(
+            standard=(
+                "The compile wakes both P-cores and the fans. The package is "
+                "drawn at 35 W, the Core 5 320's maximum turbo power (Intel, "
+                "and Dell's setup document). That is a limit, used here as an "
+                "illustrative draw; how long Dell lets it hold is not "
+                "published."
+            ),
+            novice=(
+                "Building software wakes the two big cores and starts the "
+                "fans. The chip is drawn at 35 watts, the most Intel rates it "
+                "for in a short burst. Whether this laptop really reaches that, "
+                "and for how long, Dell does not say."
+            ),
+            expert="PL2 drawn at MTP 35 W (ARK, Dell); duration illustrative.",
+        ), everything, 2, 4, "p-cores", 35.0, 5.5, 28, 5),
+        step("burst", "Down to 15 W base power", L(
+            standard=(
+                "The package settles to 15 W, the chip's base power (Intel). "
+                "The step lasts as long as the XPS 14's; two P-cores get less "
+                "compiled in it, which this twin does not put a number on."
+            ),
+            novice=(
+                "After the short sprint the chip drops to 15 watts, its normal "
+                "long-run limit. The step is drawn as long as on the XPS 14, "
+                "but with fewer cores less work gets done. The twin does not "
+                "guess how much less."
+            ),
+            expert="PL1 15 W (ARK). Same dwell; throughput not modelled.",
+        ), everything, 2, 4, "p-cores", 15.0, 5.0, 170, 3),
+        step("settle", "Streaming at the draw Dell's 17 hours implies", L(
+            standard=(
+                "This step's total is not the twin's guess: Dell claims up to "
+                "17 hours of Netflix on this pack, and 52 Wh over 17 hours is "
+                "3.06 W. The split between the processor package and the rest "
+                "is illustrative. Dell's test used 150 nits."
+            ),
+            novice=(
+                "Here the total power comes from Dell. Dell says this laptop "
+                "can stream Netflix for up to 17 hours. Spreading 52 "
+                "watt-hours over 17 hours gives about 3.06 watts. How much of "
+                "that the processor takes is a guess. Dell's test had the "
+                "screen at 150 nits."
+            ),
+            expert="System = 52/17 = 3.06 W (Dell, 150 nits). Split illustrative.",
+        ), ["lp-island", "media", "pct", "lpddr5x", "panel", "battery"],
+            0, 2, "lp-island", XPS13_STREAM_PACKAGE_W,
+            XPS13_STREAM_W - XPS13_STREAM_PACKAGE_W, 1200, 2),
+        step("standby", "Lid closed overnight", L(
+            standard=(
+                "Modern Standby, drawn at the same illustrative 0.15 W as the "
+                "XPS 14, so the eight hours cost about the same watt-hours out "
+                "of a smaller pack."
+            ),
+            novice=(
+                "The lid shuts and the laptop sleeps with Wi-Fi on. The power "
+                "used is the same guess as for the XPS 14, taken from a "
+                "smaller battery."
+            ),
+            expert="Standby 0.15 W, illustrative, as XPS 14.",
+        ), ["lp-island", "pct", "lpddr5x", "ec", "battery"],
+            0, 1, "none", 0.05, 0.10, 28_800, 2),
+    ]
+
+
+#: Failure scenarios this day can be played as.
+SCENARIOS = (night.SCENARIO_ID,)
+
+#: Regions lit in the night's stretches. No P-core, no fan.
+_NIGHT_REGIONS = {
+    "drips": ["pct", "lpddr5x", "ec", "battery"],
+    "awake": ["lp-island", "msc", "pct", "lpddr5x", "ec", "battery"],
+    "flat": ["battery"],
+}
+_NIGHT_LABEL = {
+    "drips": "Night, hour {}: deep idle",
+    "awake": "Night, hour {}: awake in the bag",
+    "flat": "Night, hour {}: the pack is empty",
+}
+
+
+def _state(i, elapsed, remaining, s) -> DayState:
+    system = s["package"] + s["platform"]
+    return DayState(
+        step=i,
+        phase=s["phase"],
+        label=s["label"],
+        description=s["description"],
+        active_regions=s["active_regions"],
+        p_cores_awake=s["p"],
+        e_cores_awake=s["e"],
+        lp_cores_awake=s["lp"],
+        foreground_cluster=s["fg"],
+        package_watts=s["package"],
+        platform_watts=s["platform"],
+        system_watts=round(system, 3),
+        battery_wh_remaining=round(max(remaining, 0.0), 3),
+        hours_remaining=round(max(remaining, 0.0) / system, 2) if system else 0.0,
+        elapsed_seconds=elapsed,
+        duration_seconds=s["duration"],
+        cycle_cost=s["cost"],
+        deep_idle_share_pct=s.get("deep_idle_share_pct"),
+    )
+
+
+def _night_steps(wh_at_lid_close: float, share: int, absent) -> list[dict]:
+    """The hot-bag night as stretches, in place of the single standby step."""
+    out = []
+    for n in night.run_night(wh_at_lid_close, share):
+        kind = n["kind"]
+        package, platform = night.watts(kind)
+        lp, fg = (4, "lp-island") if kind == "awake" else (0, "none")
+        out.append(dict(
+            phase="standby",
+            label=_NIGHT_LABEL[kind].format(n["hour"]),
+            description=night.step_text(kind),
+            active_regions=[r for r in _NIGHT_REGIONS[kind] if r not in absent],
+            p=0, e=0, lp=lp, fg=fg,
+            package=package, platform=platform, duration=n["seconds"],
+            cost=2 if kind == "awake" else 1,
+            deep_idle_share_pct=share,
+        ))
+    return out
+
+
+def simulate(
+    machine: str = "xps14",
+    scenario: str | None = None,
+    deep_idle_share_pct: int | None = None,
+) -> list[DayState]:
+    """The laptop's day as pure data, with the battery ledger run over it.
+
+    ``machine`` is a key of ``machines.MACHINES``; the default is the XPS 14
+    this twin was built on. ``scenario="hot-bag"`` keeps the day up to the
+    lid closing and replaces the night (``night.py``);
+    ``deep_idle_share_pct`` applies to that night only. An unknown machine or
+    scenario raises ``KeyError``.
+    """
+    pack = MACHINES[machine]["battery_wh"][0]
+    steps = _steps() if machine == "xps14" else _xps13_steps()
+    if scenario is not None and scenario not in SCENARIOS:
+        raise KeyError(scenario)
     states: list[DayState] = []
-    remaining = BATTERY_WH_FULL
+    remaining = pack
     elapsed = 0
-    for i, s in enumerate(_steps()):
-        system = s["package"] + s["platform"]
-        remaining -= system * s["duration"] / 3600.0
-        states.append(
-            DayState(
-                step=i,
-                phase=s["phase"],
-                label=s["label"],
-                description=s["description"],
-                active_regions=s["active_regions"],
-                p_cores_awake=s["p"],
-                e_cores_awake=s["e"],
-                lp_cores_awake=s["lp"],
-                foreground_cluster=s["fg"],
-                package_watts=s["package"],
-                platform_watts=s["platform"],
-                system_watts=round(system, 3),
-                battery_wh_remaining=round(remaining, 3),
-                hours_remaining=round(remaining / system, 2),
-                elapsed_seconds=elapsed,
-                duration_seconds=s["duration"],
-                cycle_cost=s["cost"],
-            )
-        )
-        elapsed += s["duration"]
+
+    def run(stretches) -> None:
+        nonlocal remaining, elapsed
+        for s in stretches:
+            remaining -= (s["package"] + s["platform"]) * s["duration"] / 3600.0
+            states.append(_state(len(states), elapsed, remaining, s))
+            elapsed += s["duration"]
+
+    if scenario is None:
+        run(steps)
+    else:
+        share = (night.DEFAULT_DEEP_IDLE_SHARE_PCT
+                 if deep_idle_share_pct is None else deep_idle_share_pct)
+        run(steps[:-1])
+        run(_night_steps(remaining, share,
+                         XPS13_ABSENT if machine == "xps13" else ()))
     return states
+
+
+def wh_at_lid_close(machine: str = "xps14") -> float:
+    """Charge left when the lid closes for the night, unrounded."""
+    steps = _steps() if machine == "xps14" else _xps13_steps()
+    return MACHINES[machine]["battery_wh"][0] - sum(
+        (s["package"] + s["platform"]) * s["duration"] / 3600.0 for s in steps[:-1]
+    )

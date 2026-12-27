@@ -25,6 +25,7 @@ export function RackView({
   selected,
   onSelect,
   onCycleLoad,
+  cords,
 }: {
   anatomy: RackMap;
   state: SimState | null;
@@ -34,6 +35,7 @@ export function RackView({
   selected: string | null;
   onSelect: (id: string | null) => void;
   onCycleLoad: (index: number) => void;
+  cords?: string[]; // two PDUs: "A+B", "A" or "B" per slot
 }) {
   // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
   const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
@@ -73,7 +75,9 @@ export function RackView({
           fill = loadFill(phases[idx] ?? "A", watts[idx] ?? 0, rackDark);
           if ((watts[idx] ?? 0) > 0 && !rackDark && state) {
             const p = phases[idx];
-            if (p && tripped.has(p)) fill = "#3a1512";
+            // With two PDUs a trip on one leaves a two-cord slot lit: the
+            // engine's live watts say which slots are dark.
+            if (p && (state.feeds ? live <= 0 : tripped.has(p))) fill = "#3a1512";
           }
         } else if (strip) {
           fill = tripped.has(strip)
@@ -92,6 +96,7 @@ export function RackView({
         // amber when loaded, so no single text colour holds (DCI-035).
         const halo = { stroke: "#0d1420", strokeWidth: 0.55, strokeLinejoin: "round" as const, paintOrder: "stroke" as const };
         const lit = strip ? stripLit(strip, live) : false;
+        const two = strip ? state?.feeds : undefined;
         return (
           <g
             key={r.id}
@@ -104,12 +109,47 @@ export function RackView({
           >
             <rect
               x={r.x} y={r.y} width={r.w} height={r.h} rx={0.8}
+              {...(two ? { "data-split": true } : {})}
               fill={fill}
               fillOpacity={isLoad && (watts[idx] ?? 0) > 0 && !rackDark ? 0.55 : 0.9}
               stroke={isSel ? "#ffffff" : stroke}
               strokeWidth={isSel ? 0.5 : 0.3}
             />
-            {strip ? (
+            {strip && two ? (
+              <>
+                {/* TI-046: the strip split between the two PDUs. */}
+                {(["A", "B"] as const).map((f, i) => {
+                  const half = r.w / 2;
+                  const data = two[f];
+                  const gone = data.trippedPhases.includes(strip);
+                  const w = data.phaseW[strip];
+                  const cx = r.x + half * i + half / 2;
+                  return (
+                    <g key={f} className="pdu-half" data-feed={f}>
+                      <rect
+                        x={r.x + half * i + 0.25} y={r.y + 0.25}
+                        width={half - 0.5} height={r.h - 0.5} rx={0.6}
+                        fill={gone ? "#3a1512" : w > 0 ? PHASE_COLOR[strip] : "#141b26"}
+                      />
+                      <text x={cx} y={r.y + r.h / 2} fontSize={1.4} textAnchor="middle"
+                        fill={w > 0 && !gone ? "#0d1420" : "#d7dee8"}
+                        fontFamily="ui-monospace, monospace">
+                        PDU {f}
+                      </text>
+                      <text x={cx} y={r.y + r.h - 1.6} fontSize={1.5} textAnchor="middle"
+                        fill={w > 0 && !gone ? "#0d1420" : "#d7dee8"}
+                        fontFamily="ui-monospace, monospace">
+                        {gone ? "TRIP" : !data.energised ? "OFF" : w.toFixed(0)}
+                      </text>
+                    </g>
+                  );
+                })}
+                <text x={r.x + r.w / 2} y={r.y + 3.2} fontSize={1.6} textAnchor="middle"
+                  fill="#d7dee8" {...halo} fontFamily="ui-monospace, monospace">
+                  {r.label}
+                </text>
+              </>
+            ) : strip ? (
               <>
                 <text
                   x={r.x + r.w / 2}
@@ -145,7 +185,9 @@ export function RackView({
                   fontFamily="ui-monospace, monospace"
                 >
                   {isLoad && idx >= 0
-                    ? `${labels[idx] ?? r.label} · ${(watts[idx] ?? 0).toFixed(0)} W · ${phases[idx] ?? "?"}`
+                    ? `${labels[idx] ?? r.label} · ${(watts[idx] ?? 0).toFixed(0)} W · ${phases[idx] ?? "?"}${
+                        cords && (watts[idx] ?? 0) > 0 ? ` · PDU ${cords[idx]}` : ""
+                      }`
                     : r.label}
                 </text>
                 {!isLoad && (
@@ -169,7 +211,9 @@ export function RackView({
       {/* Feed direction annotations */}
       <text x={2} y={anatomy.height + FOOTER - 1} fontSize={2.2} fill="#8494aa"
         fontFamily="ui-monospace, monospace">
-        UPS FEEDS THE PHASES · CLICK A SLOT TO CYCLE ITS PHASE
+        {state?.feeds
+          ? "UPS BACKS PDU A ONLY · CLICK A SLOT TO CYCLE ITS PHASE"
+          : "UPS FEEDS THE PHASES · CLICK A SLOT TO CYCLE ITS PHASE"}
       </text>
     </svg>
     </MapFrame>

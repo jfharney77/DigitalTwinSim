@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   ScenarioInfo,
   CatalogCategory,
+  ConnectorReport,
   PowerResponse,
   CardAnatomy,
   UseCase,
@@ -27,7 +28,12 @@ export async function fetchAnatomy(): Promise<CardAnatomy> {
 // The trace, or a failure scenario served from the same endpoint. The
 // default scenario sends no parameter, so that request is unchanged.
 export const DEFAULT_SCENARIO = "fully-seated";
-export const SCENARIO_IDS = [DEFAULT_SCENARIO, "half-seated-connector"];
+export const SCENARIO_IDS = [
+  DEFAULT_SCENARIO,
+  "half-seated-connector",
+  "psu-rides-through",
+  "psu-trip",
+];
 
 export async function fetchPower(
   scenario: string = DEFAULT_SCENARIO,
@@ -62,5 +68,11 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchConnector(): Promise<ConnectorReport> {
+  const r = await apiFetch(url("/connector"));
+  if (!r.ok) throw new Error(`connector ${r.status}`);
   return r.json();
 }

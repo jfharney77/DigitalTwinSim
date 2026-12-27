@@ -72,7 +72,10 @@ export function PowerControls({
   onReset: () => void;
 }) {
   const adapter = adapters.find((a) => a.id === adapterId) ?? null;
-  const fixedScript = scenarios.find((sc) => sc.id === traceId)?.kind === "failure";
+  const kind = scenarios.find((sc) => sc.id === traceId)?.kind;
+  const fixedScript = kind === "failure" || kind === "what-if";
+  // The endurance run fixes the machine and the adapter too.
+  const fixedMachine = kind === "what-if";
   return (
     <>
       <div className="an-panel">
@@ -102,6 +105,11 @@ export function PowerControls({
                   pack temperature. The status line reads the same for three
                   of the four.
                 </p>
+                <p>
+                  Hybrid endurance holds a full load on the 280 W adapter and
+                  puts a clock on the battery: how long it can supply the
+                  difference before it reaches 20% and the chips are slowed.
+                </p>
               </InfoDot>
             </span>
             <select value={traceId} onChange={(e) => onTrace(e.target.value)}>
@@ -111,7 +119,14 @@ export function PowerControls({
                 </option>
               ))}
             </select>
-            {fixedScript && (
+            {fixedMachine && (
+              <span className="mini">
+                This run is a fixed script: the m18 R2 on its 280 W adapter,
+                Performance mode, full load, from 40%. The controls below show
+                those inputs and cannot be changed here.
+              </span>
+            )}
+            {fixedScript && !fixedMachine && (
               <span className="mini">
                 This walk is a fixed script: it starts at 62%, runs a game in
                 Full Speed mode, and swaps in the unrecognized adapter itself.
@@ -133,7 +148,11 @@ export function PowerControls({
               </p>
             </InfoDot>
           </span>
-          <select value={profileId} onChange={(e) => onProfile(e.target.value)}>
+          <select
+            value={profileId}
+            disabled={fixedMachine}
+            onChange={(e) => onProfile(e.target.value)}
+          >
             {profiles.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -164,7 +183,11 @@ export function PowerControls({
               </p>
             </InfoDot>
           </span>
-          <select value={adapterId} onChange={(e) => onAdapter(e.target.value)}>
+          <select
+            value={adapterId}
+            disabled={fixedMachine}
+            onChange={(e) => onAdapter(e.target.value)}
+          >
             {adapters.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name} — {a.watts} W, {a.connector === "usbc" ? "USB-C" : "barrel"}

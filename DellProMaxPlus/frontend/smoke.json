@@ -9,6 +9,14 @@
       "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
     },
     {
+      "hash": "#phase=resident",
+      "name": "context-resident",
+      "svg": true,
+      "visible": [".context-panel", ".context-note", ".context-max"],
+      "text": ["Context that fits beside the weights", "15,258 tokens", "21.1 tok/s"],
+      "play": { "click": ".context-panel label:has-text('Chunked') input", "watch": ".context-max", "times": 1 }
+    },
+    {
       "hash": "#phase=load",
       "name": "inference-phase-load",
       "svg": true,
@@ -50,8 +58,8 @@
       "hash": "#components",
       "name": "components",
       "svg": true,
-      "visible": [".cat-card", ".cat-index button"],
-      "text": ["Categories", "Discrete NPU card", "Host processor"],
+      "visible": [".cat-card", ".cat-index button", ".fit-table tbody tr"],
+      "text": ["Categories", "Discrete NPU card", "Host processor", "Does the model fit?", "67.5 GB, does not fit"],
       "play": { "click": ".cat-index button >> nth=2", "watch": ".cat-map .mini", "times": 1 }
     },
     {

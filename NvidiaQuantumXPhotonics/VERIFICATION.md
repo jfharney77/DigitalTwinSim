@@ -106,3 +106,21 @@ nearly all of a module's predicted rate. The model's default (8 lasers at
 lasers to electronics raises the ceiling ratio, which is why the
 pluggable-electronics slider runs to 2,000 FIT.
 
+
+## NVIDIA's reason for liquid, tested against a ring model (2026-12-19)
+
+DCI-238. NVIDIA's blog of August 26, 2025 speaks of "mitigation of thermal
+sensitivity" and "robust thermal control" for its micro-ring modulator and
+gives no Q, heater, bias, optical power or lock figure. The model in
+`spec_ring_lock.md` therefore uses rings from the literature. What was opened
+(PDFs and pages downloaded and read as text) is in `sources.json`.
+
+One thing the manual settles: its Liquid-Cooling System page (v1.6, last
+updated December 8, 2026) gives the Q3450-LD a coolant inlet range of 17 to
+45 °C. The model's default ring could not follow that whole 28 K span on one
+set-up, so either NVIDIA's rings reach further or they are set up at the
+supply they get. Neither is published.
+
+**Verdict.** The stated reason is plausible on the model and not proved by
+it: liquid's narrower temperature band is what the heaters need, if their
+range is the 0 to 8 mW the review calls typical. With a 32 mW heater it is not.

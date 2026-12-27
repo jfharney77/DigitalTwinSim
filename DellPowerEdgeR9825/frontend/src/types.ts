@@ -81,6 +81,9 @@ export interface ConsolidateState {
   workloadsTotal: number;
   workloadsOnOld: number;
   workloadsOnNew: number;
+  // The same plan server by server (13 entries, old server 1 first).
+  oldPerServer: number[];
+  oldPoweredPerServer: boolean[];
   // Workloads on a powered-off server, or unaccounted for. Exists to be zero.
   workloadsStranded: number;
   plannedRestarts: number;
@@ -152,4 +155,75 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// How long to keep the old row powered (backend/app/fallback.py).
+export interface HoldInputs {
+  idleKw: number;
+  pricePerKwh: number;
+  pue: number;
+  rollbackCost: number;
+  pNeed: number;
+  thetaH: number;
+  coldRollbackCost: number;
+  spacePerH: number;
+}
+
+export interface FallbackResponse {
+  inputs: HoldInputs;
+  hourlyCost: number;
+  bestHoldH: number;
+  bestCost: number;
+  traceHoldH: number;
+  costAtTrace: number;
+  costRetireNow: number;
+  heavyTailHoldH: number;
+  heavyTailCost: number;
+  tailShape: number;
+  tailScaleH: number;
+  coldHotH: number;
+  coldRackedH: number;
+  coldCost: number;
+  curve: { hours: number; cost: number; heavyTailCost: number }[];
+  title: string;
+  intro: string;
+  provenance: string;
+  coldNote: string;
+  tailNote: string;
+}
+
+// A fault after the old row is gone (backend/app/scenarios.py).
+export type FaultPhase = "running" | "fault" | "restart" | "degraded" | "repaired";
+
+export interface FaultState extends Omit<ConsolidateState, "phase"> {
+  phase: FaultPhase;
+  workloadsDown: number;
+  unplannedRestarts: number;
+  // Per R9825, the drawn (opened-up) one first.
+  serverUp: boolean[];
+  serverWorkloads: number[];
+  memoryNeededGb: number;
+  // Both 0 when there is only one R9825.
+  memoryOnSurvivorGb: number;
+  memoryUsedOnSurvivorGb: number;
+  limitedBy: "" | "no server" | "memory";
+}
+
+export type MapState = ConsolidateState | FaultState;
+
+export interface FaultResponse {
+  trace: FaultState[];
+  scenario: string;
+  viz?: Viz | null;
+  servers: number;
+  dimmGb: number;
+  memoryPerWorkloadGb: number;
+  introTitle: string;
+  intro: string;
+}
+
+export interface Scenario {
+  id: string;
+  name: string;
+  summary: string;
 }

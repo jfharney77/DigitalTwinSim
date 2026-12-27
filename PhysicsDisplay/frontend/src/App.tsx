@@ -3,12 +3,19 @@ import {
   fetchAls,
   fetchAnatomy,
   fetchConstants,
+  fetchContrast,
   fetchLink,
   fetchExplain,
+  fetchHdrWindow,
   fetchModelPresets,
   fetchScenarios,
+  fetchViewing,
+  fetchResponse,
   simulate,
 } from "./api";
+import { ContrastChart } from "./components/ContrastChart";
+import { ResponseMatrixPanel } from "./components/ResponseMatrixPanel";
+import { HdrWindowChart } from "./components/HdrWindowChart";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
@@ -23,17 +30,21 @@ import type {
   AlsRange,
   AlsResponse,
   ContentProfile,
+  ContrastResponse,
   DisplayConfig,
   DownstreamPort,
   InputsResponse,
   Explain,
   GuidedScenario,
+  HdrWindow,
   Lifecycle,
   ModelPreset,
   PanelMap,
   Scenario,
   SimEvent,
   SimResponse,
+  ViewingResponse,
+  ResponseMatrix,
 } from "./types";
 
 // The trace is precomputed by the pure backend engine; this component
@@ -54,6 +65,7 @@ const CONTENTS: ContentProfile[] = ["dark", "mixed", "bright", "hdr"];
 const HUB_KEY: Record<string, string> = {
   "edge-27": "hub_max_w", "miniled-32": "hub_max_w",
   "ipsblack-40": "u40_hub_max_w", "ipsblack-27als": "als_hub_max_w",
+  "ipsblack-27qhd": "qhd_hub_max_w", "va-34c": "va_hub_max_w",
 };
 const PORTS: Record<string, [DownstreamPort, string, string][]> = {
   "ipsblack-40": [
@@ -62,6 +74,13 @@ const PORTS: Record<string, [DownstreamPort, string, string][]> = {
     ["usbc2", "USB-C downstream 2", "u40_downstream_usbc_w"],
   ],
   "ipsblack-27als": [["tb4", "Thunderbolt 4 downstream", "als_downstream_tb_w"]],
+  "ipsblack-27qhd": [["usbc1", "USB-C downstream", "qhd_downstream_usbc_w"]],
+  // DCI-312: the USB-A wattages are estimates (Dell lists none).
+  "va-34c": [
+    ["usbc1", "USB-C downstream", "va_downstream_usbc_w"],
+    ["usba-bc", "USB-A with Battery Charging 1.2 (estimate)", "va_usba_bc_w"],
+    ["usba", "USB-A (estimate)", "va_usba_w"],
+  ],
 };
 const RANGES: AlsRange[] = ["low", "mid", "high"];
 
@@ -156,6 +175,11 @@ export function App() {
       .catch((e) => setError(String(e)));
   }, [level]);
 
+  const [hdrWindow, setHdrWindow] = useState<HdrWindow | null>(null);
+  useEffect(() => {
+    fetchHdrWindow().then(setHdrWindow).catch((e) => setError(String(e)));
+  }, [level]);
+
   useEffect(() => {
     fetchLabs().then(setLabs).catch((e) => setError(String(e)));
   }, [level]);
@@ -182,6 +206,20 @@ export function App() {
   useEffect(() => {
     fetchLink().then(setLinks).catch((e) => setError(String(e)));
     fetchAls().then(setAls).catch((e) => setError(String(e)));
+  }, []);
+  const [contrast, setContrast] = useState<ContrastResponse | null>(null);
+  useEffect(() => {
+    fetchContrast().then(setContrast).catch((e) => setError(String(e)));
+  }, []);
+
+  const [response, setResponse] = useState<ResponseMatrix | null>(null);
+  useEffect(() => {
+    fetchResponse().then(setResponse).catch(() => setResponse(null)); // no panel; the rest runs
+  }, [level]);
+
+  const [viewing, setViewing] = useState<ViewingResponse | null>(null);
+  useEffect(() => {
+    fetchViewing().then(setViewing).catch((e) => setError(String(e)));
   }, []);
 
   const scenario: Scenario = useMemo(
@@ -337,6 +375,8 @@ export function App() {
   const hubCap = consts[HUB_KEY[config.model]] ?? 90;
   const ports = PORTS[config.model] ?? [];
   const hasSensor = als?.classes.includes(config.model) ?? false;
+  const hasSeat = viewing?.model === config.model;
+  const nativeContrast = contrast?.classes.find((c) => c.model === config.model)?.nativeContrast;
   const setPort = (port: DownstreamPort, w: number) =>
     setConfig({ ...config, downstreamW: { ...(config.downstreamW ?? {}), [port]: w } });
 
@@ -456,7 +496,13 @@ export function App() {
                 </span>
               </label>
             )}
-            <label className="field">
+            {hubCap === 0 && (
+              <div className="mini">
+                No power to a laptop: the USB-C upstream port carries data
+                only (Dell page).
+              </div>
+            )}
+            {hubCap > 0 && <label className="field">
               {hubCap > 90 ? "Thunderbolt 4" : "USB-C"} to laptop {config.hubLaptopW} W
               <input
                 type="range" min={0} max={hubCap} step={5} value={Math.min(config.hubLaptopW, hubCap)}
@@ -467,17 +513,46 @@ export function App() {
               {hubCap > 90 && (
                 <span className="mini">up to {hubCap} W with USB PD's Extended Power Range (Dell page)</span>
               )}
-            </label>
+            </label>}
             {ports.map(([port, label, key]) => (
               <label key={port} className="field">
                 {label} {config.downstreamW?.[port] ?? 0} W
                 <input
-                  type="range" min={0} max={consts[key] ?? 15} step={1}
+                  type="range" min={0} max={consts[key] ?? 15}
+                  step={Number.isInteger(consts[key] ?? 15) ? 1 : 0.5}
                   value={config.downstreamW?.[port] ?? 0}
                   onChange={(e) => setPort(port, +e.target.value)}
                 />
               </label>
             ))}
+            {hasSeat && (
+              <label className="field">
+                Seat {config.seatCm ?? 70} cm from the screen
+                <input
+                  type="range" min={30} max={200} step={5}
+                  aria-label="Seat distance from the screen, centimetres"
+                  value={config.seatCm ?? 70}
+                  onChange={(e) =>
+                    setConfig({ ...config, seatCm: +e.target.value })
+                  }
+                />
+                <span className="mini badge-estimate">
+                  estimate: Dell publishes no contrast-against-angle curve
+                </span>
+              </label>
+            )}
+            {!hasSensor && nativeContrast != null && (
+              <label className="field">
+                Room light {config.ambientLux ?? 300} lux
+                <input
+                  type="range" min={0} max={2000} step={10}
+                  value={config.ambientLux ?? 300}
+                  onChange={(e) =>
+                    setConfig({ ...config, ambientLux: +e.target.value })
+                  }
+                />
+              </label>
+            )}
             {hasSensor && (
               <>
                 <label className="field">
@@ -603,9 +678,17 @@ export function App() {
                 zoneFloor={zoneFloor}
                 selected={regionId}
                 onSelect={setRegionId}
+                viewing={viewing}
               />
             )}
+            {isMiniled && hdrWindow && (
+              <HdrWindowChart data={hdrWindow} state={state} dimming={dimmingNow} />
+            )}
+            {contrast && (
+              <ContrastChart data={contrast} model={config.model} state={state} />
+            )}
             {links[config.model] && <InputsStrip data={links[config.model]} />}
+            {response?.model === config.model && <ResponseMatrixPanel data={response} />}
             <div className="btnrow playback-row">
               <button className="primary" onClick={() => setRunning(!running)}>
                 {running ? "Pause" : "Run"}
@@ -650,17 +733,21 @@ export function App() {
               <button onClick={() => addEventNow({ action: "wake" })}>
                 Wake
               </button>
-              <button onClick={() => addEventNow({ action: "hub-plug", value: 90 })}>
-                Dock a laptop (90 W)
-              </button>
+              {hubCap > 0 && (
+                <button onClick={() => addEventNow({ action: "hub-plug", value: Math.min(90, hubCap) })}>
+                  Dock a laptop ({Math.min(90, hubCap)} W)
+                </button>
+              )}
               {hubCap > 90 && (
                 <button onClick={() => addEventNow({ action: "hub-plug", value: hubCap })}>
                   Dock a laptop ({hubCap} W)
                 </button>
               )}
-              <button onClick={() => addEventNow({ action: "hub-unplug" })}>
-                Undock
-              </button>
+              {hubCap > 0 && (
+                <button onClick={() => addEventNow({ action: "hub-unplug" })}>
+                  Undock
+                </button>
+              )}
             </div>
             {selectedRegion && (
               <div className="mini region-card">
@@ -687,16 +774,25 @@ export function App() {
           <div className="mini footnote">
             What we don't model: panel aging and LED lumen depreciation,
             per-zone halo/blooming optics, pixel-level content (profiles
-            stand in for real frames), Auto Color Temp (it moves the white
+            stand in for real frames), how long an HDR peak can be held before heat
+            pulls it down, Auto Color Temp (it moves the white
             point, not the watts), the refresh rate's cost in the scaler, and
             disposal logistics beyond the PCF end-of-life figure. The ambient
             light sensor's lux-to-brightness law and its 2 s lag are
-            estimates: Dell publishes no curve. Backlight maxima are
+            estimates: Dell publishes no curve. Contrast in a lit room counts
+            scattered room light only, not a lamp's mirror image on the
+            screen, and the screen's 1% reflectance is an estimate shown with
+            a 0.5% to 2% band: Dell lists none. Backlight maxima are
             estimates sized against Dell's published operating figures
             (25.9 W for the U2723QE, 68.3 W for the UP3221Q, 39.5 W for the
-            U4025QW, 25.4 W for the U2725QE); embodied carbon comes from Dell
+            U4025QW, 25.4 W for the U2725QE, 23.9 W for the U2724D, 31 W for the S3425DW); embodied carbon comes from Dell
             PCF datasheets for the nearest class, not the exact model. Every
-            class is modeled as fanless. The
+            class is modeled as fanless. On the curved VA class the edge's
+            viewing angle is exact, but contrast against angle is a
+            one-number estimate, the same in every direction; a VA panel's
+            shift of mid-greys off axis, its response time and the load of
+            its speakers are left out, and its two USB-A port wattages are
+            estimates. The
             portfolio-wide version of the carbon ledger is the Circular
             Design spec (DellCircularDesign/initial_spec.md).
           </div>
@@ -709,6 +805,7 @@ export function App() {
             summary={result?.summary ?? null}
             explains={explains}
             explainOn={explainOn}
+            nativeContrast={nativeContrast}
           />
           <StripChart trace={trace} cursor={cursor} />
         </div>

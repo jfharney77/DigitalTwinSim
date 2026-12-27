@@ -36,8 +36,9 @@ via CXL; this twin removes one).
 
 - The brief's idea held, with three limits the copy now states: (1) **sub-NUMA
   clustering** can split one large Intel socket into several nodes, so "one
-  node" is a firmware setting, not a law — the twin models it off, and the
-  hero counter counts *socket* crossings, which stay zero either way; (2)
+  node" is a firmware setting, not a law — the trace models it off, and the
+  hero counter counts *socket* crossings, which stay zero either way (the
+  setting itself is the what-if below); (2)
   **"one licence-counted socket" only helps per-socket licences** — per-core
   licences (most hypervisors, Windows Server, commercial databases) are
   unchanged, and Dell's own release makes its licensing-cost claim for the
@@ -50,6 +51,99 @@ via CXL; this twin removes one).
   socket before). Techzine reports Intel at Hot Chips 2026 describing up to
   256 for the family. The twin uses Dell's 192 for Dell's server and states
   both.
+
+## Bandwidth per core and loaded latency (DCI-385)
+
+`GET /api/bandwidth` (`backend/app/bandwidth.py`, pure) multiplies out what the
+engine already carried: 16 channels at 12,800 MT/s against the trace's 160
+threads. The trace page shows it as a panel under the yardstick. `/api/placement`
+is unchanged; the per-step demand and load are served in this answer's `steps`,
+not as new trace fields.
+
+| | Peak | Per core | Trace workload, load | Loaded latency | Every core busy |
+|---|---|---|---|---|---|
+| R9810, 1 x 16 channels, 12,800 MT/s, 192 cores | 1,638.4 GB/s | 8.53 GB/s | 31.25% | 121.4 ns | 37.5%, 125.0 ns |
+| R770, 2 x 8 channels, 6,400 MT/s, 172 P-cores | 819.2 GB/s | 4.76 GB/s | 62.5% | 151.7 ns | 67.2%, 161.2 ns |
+
+- Peak is `channels x 8 bytes x MT/s`. Demand is `threads x accesses/s x 64
+  bytes`: 160 x 40 M x 64 = 409.6 GB/s. Load is `demand / (0.80 x peak)`.
+  Latency is `110 + 50 x load / (2 x (1 - load))` ns, the M/D/1 waiting term.
+- Loading the R9810 to 90% takes 1,179.6 GB/s: 461 threads at the trace's
+  rate, on 192 cores with one thread each. On all 192 cores it takes 96 M
+  accesses a second per core (106.7 M to reach the ceiling), 2.4 times the
+  trace's rate. The workload is latency-bound on this machine.
+- **Sourced (read 2026-12-18):** The Register
+  (https://www.theregister.com/hpc/2026/08/25/intel-diamond-rapids-xeon-7-cpu-deep-dive/5292427):
+  16 channels of DDR5 at 8,000 MT/s, or 12,800 MT/s with MRDIMMs, and no
+  simultaneous multithreading. Chips and Cheese
+  (https://chipsandcheese.com/p/hot-chips-2026-intels-diamond-rapids): 1.6 TB/s
+  of memory bandwidth, and the family's top part at 256 cores (6.40 GB/s a core
+  on the same bus; Dell states up to 192 for the R9810). StorageReview
+  (https://www.storagereview.com/review/dell-poweredge-r770-review-modular-powerful-and-ai-ready):
+  the R770's 86 P-cores a processor, eight channels and 6,400 MT/s.
+- **Quoted, not re-read:** Dell's press release (12,800 MT/s, 192 cores, 2027)
+  and Techzine (16 channels) both returned 403 on 2026-12-18. The figures are
+  the ones the engine already carried from them.
+- **Estimates, labelled on the page:** the sustained share of peak (80%), the
+  idle latency (110 ns), the service scale (50 ns), one 64-byte line per access
+  (a floor: prefetch and write-backs can double it), and the workload. No
+  measured idle or loaded latency for Diamond Rapids has been published.
+- **Unpublished:** the R9810's module type, slot count and whether 12,800 MT/s
+  holds with two modules a channel. With ordinary DDR5 at 8,000 MT/s the peak
+  would be 1,024 GB/s.
+
+## Sub-NUMA clustering, as a what-if (DCI-219)
+
+`GET /api/snc` runs the same trace with the socket split into 1, 2 or 4 memory
+domains, through the same placement function (`twinkit/numa.py`, shared with
+the R960 and R7725). The trace page has the control; one tour beat
+(`more-crossings-less-waiting`, with its question on the signature beat) tells
+the story. `/api/placement` is unchanged.
+
+| Mode | Cross-domain, run / migrated | Mean latency, on | Off, same split |
+|---|---|---|---|
+| SNC2 | 35.0% / 41.0% | 1.0525 / 1.0615 | 1.075 |
+| SNC4 | 52.5% / 58.5% | 1.07875 / 1.08775 | 1.1125 |
+
+SNC on wins while the migrated share is below `(k - 1) / k`.
+
+- **To confirm:** which SNC modes Diamond Rapids offers. A search on
+  2026-12-11 found no Intel or Dell statement. Chips and Cheese's Hot Chips
+  article (https://chipsandcheese.com/p/hot-chips-2026-intels-diamond-rapids),
+  read through a summary, states none. The Register
+  (https://www.theregister.com/hpc/2026/08/25/intel-diamond-rapids-xeon-7-cpu-deep-dive/5292427),
+  seen only as a search summary, says Intel aimed for uniform memory access and
+  has not confirmed how NUMA modes will work.
+- **Illustrative:** the far-to-near domain ratio, 1.15 (slider 1.05 to 1.30).
+- **Limits of the model:** SNC off is taken as a perfectly uniform interleave
+  over all channels, and SNC's effect on L3 sharing is left out. The "SNC off"
+  figure is computed on the same split as the mode it is compared with, so it
+  is 1.075 beside SNC2 and 1.1125 beside SNC4: a flat two-level ratio cannot
+  give one die a single SNC-off latency for both splits.
+
+## What the zero is worth (TI-115)
+
+`GET /api/yardstick` opens up the two illustrative choices behind the
+two-socket comparison: the fraction of accesses that go to data all threads
+share (`s`) and the fraction of threads moved away from their memory (`m`).
+On two sockets the share of accesses that cross is `s/2 + (1 - s) x m`; on
+one it is zero. The panel under the trace plots it against `s`, pinned and
+migrated, with three presets.
+
+| Shared | Pinned | 20% moved |
+|---|---|---|
+| 0% | 0% | 20% |
+| 70% (the trace) | 35% | 41% |
+| 100% | 50% | 50% |
+
+Pinning can remove the private part and never the shared part.
+
+- **Illustrative:** the presets (independent VMs 5%, mixed 40%, shared buffer
+  pool 70%) are estimates, as are the thread count and access rate.
+- **Limits:** shared pages are spread evenly and caches are ignored, so fewer
+  shared reads would reach a real link. It is a share of accesses, not a
+  slowdown; remote cost is still not quantified.
+- `/api/placement` is unchanged.
 
 ## Run, test, build
 

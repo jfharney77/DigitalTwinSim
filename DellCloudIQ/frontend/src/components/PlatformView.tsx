@@ -1,4 +1,15 @@
-import type { PlatformMap, PlatformRegion, RegionKind } from "../types";
+import type { PipelineState, PlatformMap, PlatformRegion, RegionKind } from "../types";
+import {
+  ageTags,
+  ageText,
+  batches,
+  delivered,
+  deliveredCaption,
+  describeBacklog,
+  gapGeometry,
+  pileCaption,
+  pileLayout,
+} from "../backlogGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven architecture-diagram renderer: draws whatever regions the
@@ -21,6 +32,9 @@ const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 // read as text on the diagram.
 const FAILED_FILL = "#3a1216";
 const FAILED_TEXT = "#ff9aa5";
+// The same tint one step lighter, for an age tag on a lit block: the lit fill
+// is paler than the failed one, and #ff9aa5 on it is 4.25:1.
+const FAILED_TEXT_ON_LIT = "#ffb3bb";
 
 export function PlatformView({
   anatomy,
@@ -31,6 +45,10 @@ export function PlatformView({
   onHover,
   camera: tourCamera,
   regionLook,
+  state,
+  prevState,
+  pointsPerInterval,
+  level = 3,
 }: {
   anatomy: PlatformMap;
   active?: Set<string>;
@@ -47,6 +65,14 @@ export function PlatformView({
   // diagram draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // DCI-350: the step on screen, the one before it and the size of one batch.
+  // With them the map draws what is waiting behind a break, how old the
+  // cloud's newest data is, and a backlog crossing. Without them, or on a step
+  // with nothing waiting and nothing stale, it draws exactly as before.
+  state?: PipelineState | null;
+  prevState?: PipelineState | null;
+  pointsPerInterval?: number;
+  level?: number;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -93,6 +119,26 @@ export function PlatformView({
           top: Math.min(ry(gw), ry(ing)),
         }
       : null;
+
+  // DCI-350. All of it is read from the trace (src/backlogGlyphs.ts).
+  const ppi = pointsPerInterval ?? 0;
+  const waiting = batches(state, ppi);
+  const arrived = delivered(prevState, state, ppi);
+  const tags = ageTags(state, anatomy.regions);
+  const gap =
+    gw && ing && (waiting > 0 || arrived.batches > 0)
+      ? (() => {
+          const g = gapGeometry(gw, ing, MARGIN);
+          return {
+            cx: g.cx,
+            below: g.below,
+            colW: g.colW,
+            customer: pileLayout(waiting, g.customer),
+            cloud: pileLayout(arrived.batches, g.cloud),
+          };
+        })()
+      : null;
+  const marksLabel = describeBacklog(prevState, state, ppi);
 
   return (
     <MapFrame map={a11yMap}>
@@ -246,6 +292,151 @@ export function PlatformView({
           >
             upload refused at the company proxy
           </text>
+        </g>
+      )}
+      {(gap || tags.length > 0) && (
+        // DCI-350: what the break costs, on the map. A column of notches on
+        // the customer's side, one per five-minute batch still waiting; an age
+        // on each cloud block that has gone without data; and, on the step
+        // that empties the backlog, the same notches on the cloud's side.
+        <g className="backlog-marks" role="img" aria-label={marksLabel} pointerEvents="none">
+          {gap && gap.customer.total > 0 && (
+            <g className="backlog-pile">
+              {gap.customer.notches.map((n, i) => (
+                <rect
+                  key={i}
+                  x={n.x}
+                  y={n.y}
+                  width={n.w}
+                  height={n.h}
+                  rx={0.15}
+                  fill={KIND_ACTIVE_FILL.gateway}
+                  stroke={breakAt ? "var(--dell-error)" : KIND_STYLE.gateway.stroke}
+                  strokeWidth={0.18}
+                />
+              ))}
+              {gap.customer.folded && (
+                <text
+                  className="backlog-count"
+                  x={gap.customer.notches[0].x + gap.colW / 2}
+                  y={gap.customer.top - 0.45}
+                  textAnchor="middle"
+                  fill={breakAt ? FAILED_TEXT : KIND_STYLE.gateway.text}
+                  fontSize={1.15}
+                >
+                  {gap.customer.total}
+                </text>
+              )}
+              {pileCaption(state?.backlogPoints ?? 0, level).map((line, i) => (
+                <text
+                  key={i}
+                  className="backlog-caption"
+                  x={gap.cx}
+                  y={gap.below + 2 + i * 1.7}
+                  textAnchor="middle"
+                  fill={breakAt ? FAILED_TEXT : KIND_STYLE.gateway.text}
+                  fontSize={i === 0 ? 1.4 : 1.2}
+                  letterSpacing={0.1}
+                >
+                  {line}
+                </text>
+              ))}
+            </g>
+          )}
+          {gap && gap.cloud.total > 0 && (
+            <g className="backlog-delivered">
+              {gap.cloud.notches.map((n, i) => (
+                <rect
+                  key={i}
+                  className="backlog-arrived"
+                  style={{ animationDelay: `${i * 110}ms` }}
+                  x={n.x}
+                  y={n.y}
+                  width={n.w}
+                  height={n.h}
+                  rx={0.15}
+                  fill={KIND_ACTIVE_FILL.ingest}
+                  stroke={KIND_STYLE.ingest.stroke}
+                  strokeWidth={0.18}
+                />
+              ))}
+              {gap.cloud.folded && (
+                <text
+                  className="backlog-count"
+                  x={gap.cloud.notches[0].x + gap.colW / 2}
+                  y={gap.cloud.top - 0.45}
+                  textAnchor="middle"
+                  fill={KIND_STYLE.ingest.text}
+                  fontSize={1.15}
+                >
+                  {gap.cloud.total}
+                </text>
+              )}
+              {deliveredCaption(arrived.batches, arrived.points, level).map((line, i) => (
+                <text
+                  key={i}
+                  className="backlog-caption"
+                  x={gap.cx}
+                  y={gap.below + 2 + i * 1.7}
+                  textAnchor="middle"
+                  fill={KIND_STYLE.ingest.text}
+                  fontSize={i === 0 ? 1.4 : 1.2}
+                  letterSpacing={0.1}
+                >
+                  {line}
+                </text>
+              ))}
+            </g>
+          )}
+          {tags.map((tag) => {
+            const r = anatomy.regions.find((x) => x.id === tag.id);
+            if (!r) return null;
+            // Beside the block's own label, in the label's direction (the same
+            // fit rule as the label above).
+            const len = r.label.length || 1;
+            const hSize = Math.min(1.9, r.h * 0.45, (r.w - 1.6) / (len * 0.62));
+            const vSize = Math.min(1.9, r.w * 0.42, (r.h - 1.6) / (len * 0.62));
+            const horizontal = !!r.label && r.h > 3.4 && hSize >= 1.05;
+            const vertical = !horizontal && !!r.label && r.w >= 3 && vSize >= 1.05;
+            const cx = rx(r) + r.w / 2;
+            const cy = ry(r) + r.h / 2;
+            const lit = (active?.has(r.id) ?? false) && !(failed?.has(r.id) ?? false);
+            const fill = !tag.withheld
+              ? KIND_STYLE[r.kind].text
+              : lit
+                ? FAILED_TEXT_ON_LIT
+                : FAILED_TEXT;
+            return (
+              <g key={tag.id} className={"age-tag" + (tag.withheld ? " age-tag-withheld" : "")}>
+                {ageText(tag.minutes, level).map((line, i) =>
+                  vertical ? (
+                    <text
+                      key={i}
+                      x={cx + 1.9 + i * 1.5}
+                      y={cy}
+                      textAnchor="middle"
+                      fill={fill}
+                      fontSize={1.2}
+                      transform={`rotate(-90 ${cx + 1.9 + i * 1.5} ${cy})`}
+                    >
+                      {line}
+                    </text>
+                  ) : (
+                    <text
+                      key={i}
+                      x={cx}
+                      y={ry(r) + (horizontal && r.h >= 6 ? 4.6 : 2) + i * 1.5}
+                      textAnchor="middle"
+                      fill={fill}
+                      fontSize={1.2}
+                    >
+                      {line}
+                    </text>
+                  ),
+                )}
+              </g>
+            );
+          })}
         </g>
       )}
       {/* Orientation: telemetry flows in from the left, insights out to the right. */}

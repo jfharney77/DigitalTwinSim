@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPro7Webcam anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="27.9" y="26" width="264.3" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="138.9" y="63" width="37" height="79.3" rx="2" fill="#a9b1b6"/>
+<rect x="35.8" y="110.6" width="52.9" height="52.9" rx="2" fill="#59626e"/>
+<rect x="263.1" y="47.1" width="23.8" height="111" rx="2" fill="#70bbfb"/>
+<rect x="186.4" y="63" width="42.3" height="47.6" rx="2" fill="#70bbfb"/>
+<rect x="35.8" y="36.6" width="52.9" height="31.7" rx="2" fill="#59626e"/>
+<rect x="101.9" y="73.6" width="26.4" height="58.1" rx="2" fill="#87e8a2"/>
+<rect x="239.3" y="63" width="15.9" height="79.3" rx="2" fill="#59626e"/>
+<rect x="35.8" y="76.2" width="52.9" height="23.8" rx="2" fill="#59626e"/>
+<rect x="186.4" y="118.5" width="18.5" height="23.8" rx="2" fill="#59626e"/>
+<rect x="210.2" y="118.5" width="18.5" height="23.8" rx="2" fill="#d95cbd"/>
+</g>
+</svg>

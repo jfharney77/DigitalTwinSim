@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchCounterfactual, fetchJitter, fetchScenarios, fetchStream, fetchTour } from "./api";
+import { fetchAnatomy, fetchCounterfactual, fetchDataCap, fetchJitter, fetchRateControl, fetchScenarios, fetchStream, fetchTour } from "./api";
 import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
@@ -9,6 +9,8 @@ import { UseCasePage } from "./components/UseCasePage";
 import { LoopView } from "./components/LoopView";
 import { StreamControls } from "./components/StreamControls";
 import { StreamCounters } from "./components/StreamCounters";
+import { DataCapPanel } from "./components/DataCapPanel";
+import { RateLadderPanel } from "./components/RateLadderPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -17,7 +19,9 @@ import type { TourResponse } from "@twinsim/twin-ui";
 import type {
   Arithmetic,
   Counterfactual,
+  DataCapResponse,
   JitterResponse,
+  RateControlResponse,
   Scenario,
   StreamState,
   StackAnatomy,
@@ -207,6 +211,24 @@ export function App() {
       stale = true;
     };
   }, [level, scenario, path]);
+
+  // The month's data against a cap (TI-073); refetched for the prose level.
+  // The reader's slider values live in the panel and survive the refetch.
+  const [datacap, setDatacap] = useState<DataCapResponse | null>(null);
+  useEffect(() => {
+    fetchDataCap()
+      .then(setDatacap)
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // The rate controller on a path that changes (DCI-308); refetched for the
+  // prose level. The reader's settings live in the panel.
+  const [rateControl, setRateControl] = useState<RateControlResponse | null>(null);
+  useEffect(() => {
+    fetchRateControl()
+      .then(setRateControl)
+      .catch((e) => setError(String(e)));
+  }, [level]);
 
   // The counterfactual's map is fetched the first time the side-by-side
   // view opens (and again on a level change). It carries no trace: both
@@ -605,6 +627,9 @@ export function App() {
                 the stream sends a smaller picture. Click a block to pin
                 what it is.
               </div>
+              {rateControl && page !== "compare" && !failing && (
+                <RateLadderPanel data={rateControl} />
+              )}
             </div>
           </div>
 
@@ -634,6 +659,7 @@ export function App() {
               arithmetic={arithmetic}
               jitter={jitter}
             />
+            {datacap && page !== "compare" && <DataCapPanel data={datacap} />}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

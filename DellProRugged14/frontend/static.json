@@ -1,0 +1,7 @@
+{
+ "params": {
+  "model": ["rb14250", "ra13250", "pr713260"],
+  "second_bay": ["pack", "airbay"],
+  "spare": ["pocket", "vehicle20", "vehicle90"]
+ }
+}

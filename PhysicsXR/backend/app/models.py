@@ -46,6 +46,8 @@ StorageMedia = Literal["e3s", "u2-nvme", "micron-7400-480", "micron-7400-960"]
 DriveType = Literal["ssd", "hdd"]
 ThermalConfig = Literal["standard", "extended"]
 Redundancy = Literal["1+0", "1+1"]
+# TI-042: the AC line, or a cell-site -48 V DC battery behind a cable.
+Feed = Literal["ac", "dc48"]
 
 # CPU TDP tiers per platform. XR8000 sleds (XR8610t/XR8620t) take one
 # 4th/5th Gen Xeon Scalable part; the XR8000 Technical Guide lists
@@ -74,6 +76,21 @@ DIMM_COUNTS = [2, 4, 8]
 
 # DCI-098: which fan law the engine runs (twinkit/fancontrol.py).
 FanController = Literal["integral", "pi", "pi-fixed"]
+# DCI-298: how the fan wall turns speed into air. "linear" scales airflow by
+# the fans still turning; "network" solves fan curves against the chassis
+# (twinkit/fannetwork.py), with air running back through a dead fan.
+AirflowModel = Literal["linear", "network"]
+# What a fan that has just died leaves in its opening, on the network model.
+FanBackflow = Literal["stopped", "flap"]
+# DCI-298 §5: how the controller spends fan speed on the network model.
+# "common" runs every fan at one speed (the law every earlier trace used);
+# "zone-first" gives each duct's fans their own integral loop on the part
+# that duct cools, so a dead fan's neighbours speed up first.
+FanZoning = Literal["common", "zone-first"]
+# DCI-320: the air's density. "constant" is the 1.2 kg/m³ less 9 % per
+# 1,000 m every earlier trace used; "ideal-gas" is twinkit.air.density at the
+# site's standard pressure and the inlet's own temperature.
+AirModel = Literal["constant", "ideal-gas"]
 
 
 class ServerConfig(CamelModel):
@@ -102,13 +119,38 @@ class ServerConfig(CamelModel):
     # Left out of serialization while default, so earlier bodies and
     # digests are byte-identical.
     fan_controller: FanController = "integral"
+    # The feed (TI-042). "ac" is the line every earlier trace used; "dc48" is
+    # a -48 V battery behind a cable, and the three fields below apply to it
+    # alone. All four are left out of serialization on "ac".
+    feed: Feed = "ac"
+    cable_ohm: float = Field(0.2, ge=0, le=1.0)  # loop resistance, both legs
+    battery_ah: float = Field(100, ge=1, le=1000)
+    battery_start_pct: float = Field(100, ge=1, le=100)  # charge at t=0
+    # The fan wall (DCI-298). "linear" is the rule every earlier trace used.
+    # On "network" a dead fan is a "stopped" rotor unless the fans carry a
+    # back-flow "flap". Both are left out of serialization on "linear".
+    airflow_model: AirflowModel = "linear"
+    fan_backflow: FanBackflow = "stopped"
+    # Left out of serialization on "common", so every earlier body and
+    # digest is byte-identical. Only the network model reads it.
+    fan_zoning: FanZoning = "common"
 
     @model_serializer(mode="wrap")
-    def _omit_default_fan_controller(self, handler):
+    def _omit_defaults(self, handler):
         data = handler(self)
+        if self.airflow_model == "linear":
+            for key in ("airflow_model", "airflowModel", "fan_backflow", "fanBackflow"):
+                data.pop(key, None)
+        if self.fan_zoning == "common":
+            data.pop("fan_zoning", None)
+            data.pop("fanZoning", None)
         if self.fan_controller == "integral":
             data.pop("fan_controller", None)
             data.pop("fanController", None)
+        if self.feed == "ac":
+            for key in ("feed", "cable_ohm", "cableOhm", "battery_ah",
+                        "batteryAh", "battery_start_pct", "batteryStartPct"):
+                data.pop(key, None)
         return data
 
 
@@ -133,6 +175,32 @@ class Environment(CamelModel):
     dust: Dust = "moderate"
     filter_months: float = Field(0, ge=0, le=24)
     vibration: Vibration = "none"
+    # Site air (DCI-288). ``rh_pct`` None is the model every earlier trace
+    # used, with no humidity at all; a number turns the site-air model on.
+    # The two coupon rates are what a silver and a copper coupon hung at the
+    # site for 30 days measured, in Å; the defaults are inside ISA-71.04 G1.
+    # All five are left out of serialization while ``rh_pct`` is None.
+    rh_pct: float | None = Field(None, ge=1, le=100)
+    silver_rate_a_month: float = Field(150, ge=0, le=10000)
+    copper_rate_a_month: float = Field(250, ge=0, le=10000)
+    chem_filter_eff: float = Field(0, ge=0, le=0.95)   # gas-phase filter
+    powered_fraction: float = Field(1, ge=0, le=1)     # share of time switched on
+    # Air density (DCI-320). Left out of serialization on "constant".
+    air_model: AirModel = "constant"
+
+    @model_serializer(mode="wrap")
+    def _omit_site_air_when_off(self, handler):
+        data = handler(self)
+        if self.rh_pct is None:
+            for key in ("rh_pct", "rhPct", "silver_rate_a_month", "silverRateAMonth",
+                        "copper_rate_a_month", "copperRateAMonth",
+                        "chem_filter_eff", "chemFilterEff",
+                        "powered_fraction", "poweredFraction"):
+                data.pop(key, None)
+        if self.air_model == "constant":
+            data.pop("air_model", None)
+            data.pop("airModel", None)
+        return data
 
 
 EventAction = Literal[
@@ -144,6 +212,9 @@ EventAction = Literal[
     "set-filter-months",  # value = months of accumulated fouling
     "clean-filter",       # somebody finally changed it
     "voltage-sag",        # value = % of nominal voltage, seconds = duration
+    "pull-fan",           # index: a dead fan is taken out, the slot left open
+    "fit-blank",          # index: a blanking plate over a dead fan's opening
+    "set-humidity",       # value = % relative humidity of the inlet air
 ]
 
 
@@ -240,12 +311,100 @@ class SimState(CamelModel):
     # Region id → temperature, for the chassis coloring. Keys must exist
     # in the anatomy (asserted in tests).
     region_temps: dict[str, float]
+    # -48 V battery feed only (TI-042); None, and absent on the wire, on AC.
+    # On a battery, ac_power_w is what the supply takes at its own input,
+    # input_current_a the cable current and input_v_pct the supply's input
+    # as % of 48 V.
+    input_voltage_v: float | None = None    # at the supply's terminals
+    battery_voltage_v: float | None = None  # at the battery, ahead of the cable
+    battery_pct: float | None = None        # charge left as the tick began
+    cable_loss_w: float | None = None       # I^2 R
+    # Network airflow model only (DCI-298); None, and absent on the wire, on
+    # the linear model. Air through each duct behind the fan wall (zone id →
+    # CFM), air returned to the front through dead fans, and how far the
+    # most-starved duct is below its airflow with every fan healthy at this
+    # speed and this filter.
+    zone_cfm: dict[str, float] | None = None
+    backflow_cfm: float | None = None
+    near_zone_shortfall_pct: float | None = None
+    # Zone-first fan control only (DCI-298 §5); None, and absent on the wire,
+    # otherwise. Each duct's fan speed (zone id → % rpm) and the temperature
+    # of the part that duct's loop watches (the processor in the sled's lane
+    # A, the cards in lane B, each socket on the XR7620).
+    zone_rpm_pct: dict[str, float] | None = None
+    zone_temp_c: dict[str, float] | None = None
+    # Site-air model only (DCI-288); None, and absent on the wire, without a
+    # humidity. The inlet air's humidity once it is at mid-box temperature,
+    # its dew point, and whether a part is still colder than that dew point.
+    board_rh_pct: float | None = None
+    dew_point_c: float | None = None
+    condensing: bool | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_battery_fields_on_ac(self, handler):
+        data = handler(self)
+        if self.battery_voltage_v is None:
+            for key in ("input_voltage_v", "inputVoltageV", "battery_voltage_v",
+                        "batteryVoltageV", "battery_pct", "batteryPct",
+                        "cable_loss_w", "cableLossW"):
+                data.pop(key, None)
+        if self.zone_cfm is None:
+            for key in ("zone_cfm", "zoneCfm", "backflow_cfm", "backflowCfm",
+                        "near_zone_shortfall_pct", "nearZoneShortfallPct"):
+                data.pop(key, None)
+        if self.zone_rpm_pct is None:
+            for key in ("zone_rpm_pct", "zoneRpmPct", "zone_temp_c", "zoneTempC"):
+                data.pop(key, None)
+        if self.board_rh_pct is None:
+            for key in ("board_rh_pct", "boardRhPct", "dew_point_c", "dewPointC",
+                        "condensing"):
+                data.pop(key, None)
+        return data
 
 
 class LogEntry(CamelModel):
     t: int
     severity: Literal["info", "warning", "critical"]
     message: str
+
+
+class MetalLife(CamelModel):
+    """One coupon metal's answer at this site (DCI-288). Years are
+    illustrative: they hang on one calibration point that is a modelling
+    choice. The ratios are the result."""
+
+    metal: str                     # "copper" or "silver"
+    coupon_rate_a_month: float     # what the coupon measured, Å per 30 days
+    severity: str                  # this coupon's ISA-71.04 class
+    on_ratio: float                # board rate over coupon rate while powered
+    board_rate_a_month: float      # after the filter and the duty cycle
+    off_over_on: float | None      # how many times faster switched off; None if the powered rate is 0
+    median_years: float | None     # None when the rate is zero
+    loss_five_years_pct: float
+    years_to_one_pct: float | None
+
+
+class SiteAir(CamelModel):
+    """The site-air read-out of a run (DCI-288)."""
+
+    isa_class: str                 # the worse coupon's class
+    inlet_rh_pct: float            # at t=0
+    board_rh_pct: float            # mean over the powered ticks
+    dew_point_c: float | None      # of the opening air
+    condensing_seconds: int
+    wet_dust_off: bool             # inlet humidity at or above the 60 % line
+    wet_dust_on: bool              # board humidity at or above it while powered
+    powered_fraction: float
+    chem_filter_eff: float
+    metals: list[MetalLife]
+    binding_metal: str             # the metal with the shorter median life
+    loss_five_years_pct: float     # either mechanism, taken as independent
+    # d ln(median life of the binding metal) / d ln(constant), for each
+    # estimated constant of its rate law.
+    life_sensitivity: dict[str, float]
+    # d ln(five-year loss) / d ln(sigma), the lognormal scatter.
+    loss_sigma_sensitivity: float
+    note: str
 
 
 class Summary(CamelModel):
@@ -263,6 +422,29 @@ class Summary(CamelModel):
     ceiling_part: str = ""
     ceiling_table: str = ""
     ceiling_note: str = ""
+    # -48 V battery feed only (TI-042), worked from the load of the last tick
+    # that ran; absent on AC. The battery voltage at which this load pulls the
+    # supply's input down to its minimum, the two thresholds, and the charge
+    # between that voltage and the disconnect's.
+    battery_dropout_v: float | None = None
+    disconnect_v: float | None = None
+    supply_min_v: float | None = None
+    stranded_pct: float | None = None
+    # Site-air model only (DCI-288); absent without a humidity.
+    site_air: SiteAir | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_battery_fields_on_ac(self, handler):
+        data = handler(self)
+        if self.site_air is None:
+            data.pop("site_air", None)
+            data.pop("siteAir", None)
+        if self.battery_dropout_v is None:
+            for key in ("battery_dropout_v", "batteryDropoutV", "disconnect_v",
+                        "disconnectV", "supply_min_v", "supplyMinV",
+                        "stranded_pct", "strandedPct"):
+                data.pop(key, None)
+        return data
 
 
 class SimResponse(CamelModel):

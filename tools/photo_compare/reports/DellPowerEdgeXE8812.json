@@ -1,0 +1,371 @@
+{
+ "twin": "DellPowerEdgeXE8812",
+ "product": "Dell PowerEdge XE8812",
+ "anatomy": "xe8812",
+ "date": "2026-12-23",
+ "provider": "cerebras",
+ "model": "qwen-3.8-27b",
+ "tokens": {
+  "input": 8994,
+  "output": 10512
+ },
+ "cost_usd": null,
+ "photo": {
+  "url": "https://www.storagereview.com/wp-content/uploads/2026/06/Storagereview-dell-XE8812-row.jpg",
+  "page": "https://www.storagereview.com/news/dell-poweredge-xe8812-brings-nvidia-vera-rubin-nvl4-to-hpc-up-to-144-gpus-per-rack",
+  "source": "page",
+  "licence_class": "reference",
+  "licence": null,
+  "licence_family": null,
+  "author": null,
+  "commons": null,
+  "sha256": "69219906732fce5ec99e60fbb504b87adb91257f2938ac36f765f242bc9c2ca8",
+  "width": 1500,
+  "height": 844,
+  "judgement": {
+   "is_product": true,
+   "view": "front",
+   "shows_internals": true,
+   "quality": "good",
+   "reason": "Front-facing product photo of a row of Dell server cabinets in a data center; one cabinet's door is swung open, exposing the vertically stacked internal compute modules, so the internal hardware is clearly visible."
+  }
+ },
+ "region_ids": [
+  "power-shelves",
+  "rack-mgmt",
+  "supply-manifold",
+  "return-manifold",
+  "cpu-b1",
+  "gpu1-b1",
+  "gpu2-b1",
+  "gpu3-b1",
+  "gpu4-b1",
+  "nvlink-b1",
+  "nic-b1",
+  "sensor-b1",
+  "branch-b1",
+  "cpu-b2",
+  "gpu1-b2",
+  "gpu2-b2",
+  "gpu3-b2",
+  "gpu4-b2",
+  "nvlink-b2",
+  "nic-b2",
+  "sensor-b2",
+  "branch-b2",
+  "cpu-b3",
+  "gpu1-b3",
+  "gpu2-b3",
+  "gpu3-b3",
+  "gpu4-b3",
+  "nvlink-b3",
+  "nic-b3",
+  "sensor-b3",
+  "branch-b3",
+  "cpu-b4",
+  "gpu1-b4",
+  "gpu2-b4",
+  "gpu3-b4",
+  "gpu4-b4",
+  "nvlink-b4",
+  "nic-b4",
+  "sensor-b4",
+  "branch-b4",
+  "cdu",
+  "facility-water"
+ ],
+ "unassessed": [],
+ "unknown_ids": [],
+ "result": {
+  "photo_shows_product": true,
+  "photo_view": "front",
+  "map_relation": "logical_diagram",
+  "regions": [
+   {
+    "id": "power-shelves",
+    "verdict": "match",
+    "photo_location": "top shelf of the open centre rack",
+    "note": "Topmost unit in the open cabinet is a cabled shelf (plugging bays plus copper/tan busbar cabling), consistent with the top power shelf/busbar position; exact span is schematic in the map."
+   },
+   {
+    "id": "rack-mgmt",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "A small always-on rack controller is not distinguishable at this distance; the display-equipped unit at the bottom could be the CDU's HMI instead, so the top-right placement cannot be confirmed."
+   },
+   {
+    "id": "supply-manifold",
+    "verdict": "not_visible",
+    "photo_location": "left edge of the open rack, behind the swung-open glass door",
+    "note": "The left interior edge is occluded by the open door and the neighbouring cabinet, so the supply manifold and its quick-disconnect couplers cannot be seen."
+   },
+   {
+    "id": "return-manifold",
+    "verdict": "match",
+    "photo_location": "right edge of the open rack",
+    "note": "A vertical rail with a regular column of square coupler ports runs down the right interior edge, matching the return manifold's side position."
+   },
+   {
+    "id": "cpu-b1",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "Vera CPU sockets are inside the board, behind the tray front; not resolvable in the photo."
+   },
+   {
+    "id": "gpu1-b1",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "Individual Rubin GPUs behind cold plates are not visible at this resolution."
+   },
+   {
+    "id": "gpu2-b1",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "As above; GPU packages are hidden inside the tray."
+   },
+   {
+    "id": "gpu3-b1",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "As above; GPU packages are hidden inside the tray."
+   },
+   {
+    "id": "gpu4-b1",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "As above; GPU packages are hidden inside the tray."
+   },
+   {
+    "id": "nvlink-b1",
+    "verdict": "not_physical",
+    "photo_location": "",
+    "note": "NVLink is an internal electrical bus/scale-up domain, not a separately visible physical part."
+   },
+   {
+    "id": "nic-b1",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "SuperNICs are mounted inside the board; only the tray front is visible."
+   },
+   {
+    "id": "sensor-b1",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Leak/flow sensors at the quick-disconnects are too small to resolve from this viewpoint."
+   },
+   {
+    "id": "branch-b1",
+    "verdict": "not_physical",
+    "photo_location": "",
+    "note": "A coolant flow path running under the board's cold plates; an internal plumbing zone, not a visible part."
+   },
+   {
+    "id": "cpu-b2",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "CPU sockets hidden inside the board."
+   },
+   {
+    "id": "gpu1-b2",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "GPU package hidden inside the tray."
+   },
+   {
+    "id": "gpu2-b2",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "GPU package hidden inside the tray."
+   },
+   {
+    "id": "gpu3-b2",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "GPU package hidden inside the tray."
+   },
+   {
+    "id": "gpu4-b2",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "GPU package hidden inside the tray."
+   },
+   {
+    "id": "nvlink-b2",
+    "verdict": "not_physical",
+    "photo_location": "",
+    "note": "Internal NVLink interconnect, not a visible part."
+   },
+   {
+    "id": "nic-b2",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "SuperNICs hidden inside the board."
+   },
+   {
+    "id": "sensor-b2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Leak/flow sensors not resolvable at this distance."
+   },
+   {
+    "id": "branch-b2",
+    "verdict": "not_physical",
+    "photo_location": "",
+    "note": "Internal coolant branch path, not visible."
+   },
+   {
+    "id": "cpu-b3",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "CPU sockets hidden inside the board."
+   },
+   {
+    "id": "gpu1-b3",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "GPU package hidden inside the tray."
+   },
+   {
+    "id": "gpu2-b3",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "GPU package hidden inside the tray."
+   },
+   {
+    "id": "gpu3-b3",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "GPU package hidden inside the tray."
+   },
+   {
+    "id": "gpu4-b3",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "GPU package hidden inside the tray."
+   },
+   {
+    "id": "nvlink-b3",
+    "verdict": "not_physical",
+    "photo_location": "",
+    "note": "Internal NVLink interconnect, not a visible part."
+   },
+   {
+    "id": "nic-b3",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "SuperNICs hidden inside the board."
+   },
+   {
+    "id": "sensor-b3",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Leak/flow sensors not resolvable at this distance."
+   },
+   {
+    "id": "branch-b3",
+    "verdict": "not_physical",
+    "photo_location": "",
+    "note": "Internal coolant branch path, not visible."
+   },
+   {
+    "id": "cpu-b4",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "CPU sockets hidden inside the board."
+   },
+   {
+    "id": "gpu1-b4",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "GPU package hidden inside the tray."
+   },
+   {
+    "id": "gpu2-b4",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "GPU package hidden inside the tray."
+   },
+   {
+    "id": "gpu3-b4",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "GPU package hidden inside the tray."
+   },
+   {
+    "id": "gpu4-b4",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "GPU package hidden inside the tray."
+   },
+   {
+    "id": "nvlink-b4",
+    "verdict": "not_physical",
+    "photo_location": "",
+    "note": "Internal NVLink interconnect, not a visible part."
+   },
+   {
+    "id": "nic-b4",
+    "verdict": "not_visible",
+    "photo_location": "inside the enclosed trays of the open rack",
+    "note": "SuperNICs hidden inside the board."
+   },
+   {
+    "id": "sensor-b4",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Leak/flow sensors not resolvable at this distance."
+   },
+   {
+    "id": "branch-b4",
+    "verdict": "not_physical",
+    "photo_location": "",
+    "note": "Internal coolant branch path, not visible."
+   },
+   {
+    "id": "cdu",
+    "verdict": "match",
+    "photo_location": "bottom of the open rack",
+    "note": "The low units at the base of the open cabinet (copper loop/headers plus a small display) read as the CDU/coolant management at the bottom, consistent with the map's bottom placement."
+   },
+   {
+    "id": "facility-water",
+    "verdict": "not_physical",
+    "photo_location": "",
+    "note": "The building's water loop is external to the rack and not shown in the photo."
+   }
+  ],
+  "unmodelled": [
+   {
+    "name": "Front doors of the rack row",
+    "photo_location": "all five cabinets; centre glass door swung open to the left",
+    "note": "Hinged doors with hex-pattern mesh and a transparent tempered-glass centre door are prominent and unmodelled."
+   },
+   {
+    "name": "Four adjacent closed rack cabinets",
+    "photo_location": "left and right of the open cabinet",
+    "note": "The photo is a row of five racks; the map models only the one open cabinet's internals."
+   },
+   {
+    "name": "Door handles and locks",
+    "photo_location": "each closed door and the open glass door",
+    "note": "Vertical handles and lock cylinders visible on the doors."
+   },
+   {
+    "name": "Blanking panels / blank shelves",
+    "photo_location": "grey panels between tray groups inside the open rack",
+    "note": "Several blank 1-2U panels are visible in the open cabinet but no region represents them."
+   },
+   {
+    "name": "Port-grid unit (switch or IOM mid-plane)",
+    "photo_location": "middle of the open rack",
+    "note": "A wide unit with a dense grid of connector ports; not represented in the map."
+   },
+   {
+    "name": "Rack side rails and mounting brackets",
+    "photo_location": "left and right edges of the open cabinet",
+    "note": "Vertical frame rails with slot/bracket patterns visible on both sides."
+   }
+  ],
+  "summary": "The photo is a front view of a row of five Dell PowerRack cabinets with the centre rack's glass door open, showing stacked trays, a cabled top shelf, a port-grid mid unit and a low CDU-like unit with a display. The map is a logical schematic of the DLC compute/cooling stack (4 of 36 boards plus rack-level power/cooling), so board-internal parts (CPUs, GPUs, SuperNICs, sensors) and flow zones (NVLink, branches) cannot be resolved or are non-physical; only the top power shelf, the right-edge manifold rail and the bottom CDU line up plausibly. Doors, neighbouring cabinets, blanks, rails and the switch unit are visible but unmodelled."
+ }
+}

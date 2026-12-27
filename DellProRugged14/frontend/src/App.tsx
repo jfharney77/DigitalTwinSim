@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchShift, fetchTour } from "./api";
+import { fetchAnatomy, fetchBuildShift, fetchColdShift, fetchShift, fetchTour } from "./api";
+import { DEFAULT_SETUP, hashFor, isDefault, setupFromHash, type Setup } from "./build";
+import { SetupControls } from "./components/SetupControls";
+import { SetupNotes } from "./components/SetupNotes";
+import { crossesInstalledAt, ledgerSegments } from "./powerGlyphs";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { PoolPage } from "./components/PoolPage";
 import { PowerMapView } from "./components/PowerMapView";
 import { ShiftControls } from "./components/ShiftControls";
 import { ShiftCounters } from "./components/ShiftCounters";
@@ -13,12 +18,12 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { LaptopAnatomy, ShiftState } from "./types";
+import type { BuildShiftResponse, ColdShiftResponse, LaptopAnatomy, ShiftState } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "shift" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "shift" | "anatomy" | "components" | "usecases" | "pool" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -26,6 +31,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#pool")) return "pool";
   return "shift";
 }
 
@@ -35,6 +41,7 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  pool: "pool",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -68,7 +75,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|pool)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -80,6 +87,11 @@ export function App() {
   );
   const [budget, setBudget] = useState({ pack: 53.5, installed: 107 });
   const [cursor, setCursor] = useState(0);
+  // Another build or the cold, shown on the shift page only. The tour always
+  // plays the default trace.
+  const [setup, setSetup] = useState<Setup>(() => setupFromHash(window.location.hash) ?? DEFAULT_SETUP);
+  const [build, setBuild] = useState<BuildShiftResponse | null>(null);
+  const [cold, setCold] = useState<ColdShiftResponse | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -99,6 +111,7 @@ export function App() {
   speedRef.current = speed;
   const traceRef = useRef<ShiftState[]>([]);
   traceRef.current = trace;
+  const shownRef = useRef<ShiftState[]>([]);
 
   const stop = useCallback(() => {
     if (timer.current !== null) {
@@ -137,10 +150,76 @@ export function App() {
       .catch((e) => setTourError(String(e)));
   }, [level, tourWanted]);
 
-  const state = trace[cursor] ?? null;
-  const done = cursor >= trace.length - 1 && trace.length > 0;
+  const wantsOther = !isDefault(setup);
+  useEffect(() => {
+    let stale = false;
+    const fail = (e: unknown) => !stale && setError(String(e));
+    if (setup.cold) {
+      fetchColdShift(setup.spare, setup.model)
+        .then((r) => {
+          if (stale) return;
+          setCold(r);
+          setBuild(null);
+        })
+        .catch(fail);
+    } else if (wantsOther) {
+      fetchBuildShift(setup.model, setup.secondBay)
+        .then((r) => {
+          if (stale) return;
+          setBuild(r);
+          setCold(null);
+        })
+        .catch(fail);
+    } else {
+      setBuild(null);
+      setCold(null);
+    }
+    return () => {
+      stale = true;
+    };
+  }, [level, setup, wantsOther]);
+
+  const other = page === "shift" && wantsOther ? (cold ?? build) : null;
+  const shown: ShiftState[] = other?.trace ?? trace;
+  const state = shown[cursor] ?? null;
+  const done = cursor >= shown.length - 1 && shown.length > 0;
+  const installed = other?.installedWhAtStart ?? budget.installed;
+
+  shownRef.current = shown;
+
+  const chooseSetup = (next: Setup) => {
+    stop();
+    setSetup(next);
+    const want = hashFor(next);
+    if (want) window.location.hash = want;
+    else window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  };
+
+  // The watts drawn on the map (DCI-206): all read from the trace.
+  const crossing = shown.length ? crossesInstalledAt(shown, installed) : null;
+  const strip =
+    state && shown.length
+      ? {
+          shares: ledgerSegments(shown, cursor),
+          installedWh: installed,
+          note:
+            crossing && cursor >= crossing.step
+              ? `passed ${installed} Wh ${Math.round(crossing.hours * 60)} min into step ${crossing.step}`
+              : "",
+        }
+      : undefined;
+  const coldState = other && cold ? (cold.trace[cursor] ?? null) : null;
+  const bayTemp = (t: number | null, w: number | null) => (t === null || w === null ? null : { tempC: t, availW: w });
+  const temps = coldState
+    ? {
+        left: bayTemp(coldState.leftBayTempC, coldState.leftBayAvailW),
+        right: bayTemp(coldState.rightBayTempC, coldState.rightBayAvailW),
+      }
+    : undefined;
+  const panelLabel = build && other ? { panel: build.panelLabel } : undefined;
 
   const run = useCallback(() => {
+    const trace = shownRef.current;
     if (timer.current !== null || trace.length === 0) return;
     setCursor((c) => (c >= trace.length - 1 ? 0 : c));
     setRunning(true);
@@ -164,12 +243,12 @@ export function App() {
     };
     const ms = Math.max(40, 600 / speedRef.current);
     timer.current = window.setInterval(tick, ms);
-  }, [trace, stop]);
+  }, [stop]);
 
   const step = useCallback(() => {
     stop();
-    setCursor((c) => Math.min(c + 1, trace.length - 1));
-  }, [trace, stop]);
+    setCursor((c) => Math.min(c + 1, shownRef.current.length - 1));
+  }, [stop]);
 
   const reset = useCallback(() => {
     stop();
@@ -182,6 +261,8 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const linked = setupFromHash(window.location.hash);
+      if (linked) setSetup(linked);
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -223,6 +304,12 @@ export function App() {
             A shift on swapped batteries
           </button>
           <button
+            className={page === "pool" ? "active" : ""}
+            onClick={() => setPage("pool")}
+          >
+            Spare pool
+          </button>
+          <button
             className={page === "anatomy" ? "active" : ""}
             onClick={() => setPage("anatomy")}
           >
@@ -261,6 +348,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "pool" && <PoolPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -328,8 +416,8 @@ export function App() {
       {page === "shift" && (
         <>
           <div className="an-hero">
-            <h2>{intro?.title ?? ""}</h2>
-            <p>{intro?.body ?? ""}</p>
+            <h2>{other ? other.introTitle : (intro?.title ?? "")}</h2>
+            <p>{other ? other.intro : (intro?.body ?? "")}</p>
             <button
               className="primary shift-tour-link"
               onClick={() => setPage("tour")}
@@ -348,6 +436,13 @@ export function App() {
                   packWhFull={budget.pack}
                   selected={regionId}
                   onSelect={setRegionId}
+                  split={state ?? undefined}
+                  aloneHours={state && state.supplyingBay !== "none" ? state.supplyingHours : undefined}
+                  ledger={strip}
+                  temps={temps}
+                  bootThresholdC={other && cold ? cold.bootThresholdC : undefined}
+                  airbay={other !== null && build?.secondBay === "airbay"}
+                  labels={panelLabel}
                 />
               )}
               {state && (
@@ -355,9 +450,10 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {other && <SetupNotes build={build} cold={cold} />}
               <TraceViz
                 viz={viz}
-                trace={trace}
+                trace={shown}
                 cursor={cursor}
                 onCursor={(i) => {
                   stop();
@@ -365,6 +461,15 @@ export function App() {
                 }}
               />
               <div className="mini an-hint">
+                {other ? (
+                  <>
+                    Highlighted blocks are the parts carrying power at this
+                    step, and the highlighted bay is the one feeding the bus.
+                    Nothing is highlighted once the machine has lost power.
+                    Click a block to pin what it is.
+                  </>
+                ) : (
+                  <>
                 Highlighted blocks are the parts carrying power at this
                 step, and the highlighted bay is the one feeding the bus. A
                 bay drawn dashed is open: its pack has been pulled. Watch
@@ -372,6 +477,8 @@ export function App() {
                 goes from two to one and back. Every load hangs off the bus,
                 never off a bay, which is why an open bay changes nothing
                 above the bus. Click a block to pin what it is.
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -388,12 +495,21 @@ export function App() {
               onStep={step}
               onReset={reset}
             />
+            <SetupControls setup={setup} onChange={chooseSetup} />
             <ShiftCounters
               state={state}
               stepIndex={cursor}
-              stepCount={trace.length}
+              stepCount={shown.length}
               packWhFull={budget.pack}
-              installedWhAtStart={budget.installed}
+              installedWhAtStart={installed}
+              phaseText={other ? (state?.powerInterruptions && state.supplyingBay === "none" ? "no power" : state?.label) : undefined}
+              note={
+                other
+                  ? cold
+                    ? "Each pack holds 53.5 Wh (Dell). The pack's cold behaviour, the loads and the durations are estimates."
+                    : "Power interruptions counts each time no seated pack could cover the load. The pack size is Dell's; durations, computing and radio watts are the twin's illustrative figures."
+                  : undefined
+              }
             />
             {selectedRegion && (
               <section className="an-panel">

@@ -1,4 +1,12 @@
-import type { ClusterAnatomy, ClusterRegion, RegionKind } from "../types";
+import type { ClusterAnatomy, ClusterRegion, PoolHeal, PoolState, RegionKind } from "../types";
+import { healGauge } from "../healGauge";
+import {
+  GHOST_ROOM,
+  ghostFor,
+  stripeCells,
+  stripeName,
+  stripeShape,
+} from "../stripeGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so the
@@ -32,6 +40,9 @@ export function ClusterView({
   caption,
   onSelect,
   onHover,
+  pools,
+  phase,
+  heal,
   camera: tourCamera,
   regionLook,
 }: {
@@ -48,6 +59,14 @@ export function ClusterView({
   onSelect?: (id: string | null) => void;
   // Client (viewport) coords, for the photo tooltip; null on leave.
   onHover?: (id: string | null, cx: number, cy: number) => void;
+  // The trace step's node pools and phase. With them the map draws each
+  // pool's stripe under its nodes, and the ghost node; without them (tour,
+  // anatomy, use cases) it draws as before.
+  pools?: readonly PoolState[];
+  phase?: string;
+  // The step's heal figures (/api/heal). With them the map draws a fill
+  // gauge under each pool bar and a tick at the pool's heal line.
+  heal?: readonly PoolHeal[];
   // Tour mode: a camera box in the anatomy's own coordinates, and a per-region
   // look (ghosting + peel offset). Without them the map draws as before.
   camera?: { x: number; y: number; w: number; h: number };
@@ -84,15 +103,18 @@ export function ClusterView({
   // whole-map box still clamps to exactly the default viewBox (no jump on
   // the first tween).
   const FULL_H = H + 6.5;
+  // Room on the right for the ghost node, held on every step so the map does
+  // not change size when it appears.
+  const frameW = W + (pools ? GHOST_ROOM : 0);
   const sx = W / anatomy.width;
   const sy = FULL_H / anatomy.height;
   const clamp = (v: number, lo: number, hi: number) =>
     Math.min(Math.max(v, lo), Math.max(lo, hi));
-  let viewBox = `0 0 ${W} ${FULL_H}`;
+  let viewBox = `0 0 ${frameW} ${FULL_H}`;
   if (camera) {
-    const vw = Math.min(camera.w * sx, W);
+    const vw = Math.min(camera.w * sx, frameW);
     const vh = Math.min(camera.h * sy, FULL_H);
-    const vx = clamp(camera.x + camera.w / 2 + MARGIN - vw / 2, 0, W - vw);
+    const vx = clamp(camera.x + camera.w / 2 + MARGIN - vw / 2, 0, frameW - vw);
     const vy = clamp(camera.y + camera.h / 2 + MARGIN - vh / 2, 0, FULL_H - vh);
     viewBox = `${vx} ${vy} ${vw} ${vh}`;
   }
@@ -126,7 +148,7 @@ export function ClusterView({
       <rect
         x={0.5}
         y={0.5}
-        width={W - 1}
+        width={frameW - 1}
         height={H - 1}
         rx={1.5}
         fill="#0d1420"
@@ -241,6 +263,132 @@ export function ClusterView({
           )}
         </g>
       )}
+      {/* One stripe per provisioned pool, two cells under each node. */}
+      {pools && (
+        <defs>
+          <pattern id="f910-parity" width={0.9} height={0.9} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width={0.9} height={0.9} fill="#2a2110" />
+            <rect width={0.4} height={0.9} fill="#f2c063" />
+          </pattern>
+        </defs>
+      )}
+      {pools?.map((p) => {
+        const nodes = p.nodeIds.flatMap((id) => byId.get(id) ?? []);
+        const cells = stripeCells(nodes, p);
+        if (cells.length === 0) return null;
+        return (
+          <g
+            key={`stripe-${p.id}`}
+            className="pool-stripe"
+            role="img"
+            aria-label={stripeName(p)}
+          >
+            <title>{stripeName(p)}</title>
+            {cells.map((c, i) => (
+              <rect
+                key={i}
+                className={c.parity ? "stripe-cell parity" : "stripe-cell"}
+                x={c.x + MARGIN}
+                y={c.y + MARGIN}
+                width={c.w}
+                height={c.h}
+                rx={0.2}
+                fill={c.parity ? "url(#f910-parity)" : "#5fc4d4"}
+                stroke={c.parity ? "#f2c063" : "#5fc4d4"}
+                strokeWidth={0.18}
+              />
+            ))}
+          </g>
+        );
+      })}
+      {/* How full each pool is, and the heal line: the most it can hold and
+          still re-protect after losing a node (the twin's estimate). */}
+      {heal?.map((h) => {
+        const bar = byId.get(h.poolId);
+        const g = bar ? healGauge(bar, h) : null;
+        if (!g) return null;
+        return (
+          <g
+            key={`heal-${h.poolId}`}
+            className={g.over ? "heal-gauge over" : "heal-gauge"}
+            role="img"
+            aria-label={g.name}
+          >
+            <title>{g.name}</title>
+            <rect
+              x={g.track.x + MARGIN}
+              y={g.track.y + MARGIN}
+              width={g.track.w}
+              height={g.track.h}
+              rx={0.2}
+              fill="#16202e"
+              stroke="#8496ad"
+              strokeWidth={0.12}
+            />
+            <rect
+              className="heal-fill"
+              x={g.fill.x + MARGIN}
+              y={g.fill.y + MARGIN}
+              width={g.fill.w}
+              height={g.fill.h}
+              rx={0.2}
+              fill={g.over ? "#f2c063" : "#5fc4d4"}
+            />
+            <rect
+              className="heal-tick"
+              x={g.tickX + MARGIN - 0.15}
+              y={g.tickY1 + MARGIN}
+              width={0.3}
+              height={g.tickY2 - g.tickY1}
+              fill="#e8eef7"
+            />
+          </g>
+        );
+      })}
+      {pools?.map((p) => {
+        const poolRegion = byId.get(p.id);
+        if (!poolRegion || p.stripeDataUnits === 0) return null;
+        return (
+          <text
+            key={`shape-${p.id}`}
+            x={rx(poolRegion) + poolRegion.w - 1}
+            y={ry(poolRegion) + poolRegion.h / 2 + 0.6}
+            textAnchor="end"
+            fill="#e8eef7"
+            fontSize={1.7}
+            pointerEvents="none"
+            aria-hidden="true"
+          >
+            {stripeShape(p)}
+          </text>
+        );
+      })}
+      {pools && (() => {
+        const ghost = ghostFor(pools, phase ?? "", byId);
+        if (!ghost) return null;
+        const cx = ghost.x + MARGIN + ghost.w / 2;
+        const cy = ghost.y + MARGIN + ghost.h / 2;
+        return (
+          <g className="ghost-node" role="img" aria-label={ghost.name}>
+            <title>{ghost.name}</title>
+            <rect
+              x={ghost.x + MARGIN}
+              y={ghost.y + MARGIN}
+              width={ghost.w}
+              height={ghost.h}
+              rx={0.8}
+              fill="#0d1420"
+              stroke="#8496ad"
+              strokeWidth={0.3}
+              strokeDasharray="0.9 0.7"
+            />
+            <g transform={`rotate(-90 ${cx} ${cy})`} fill="#c4d0e0" fontSize={1.7} textAnchor="middle">
+              <text x={cx} y={cy - 0.5}>{ghost.lines[0]}</text>
+              <text x={cx} y={cy + 2}>{ghost.lines[1]}</text>
+            </g>
+          </g>
+        );
+      })()}
       {/* Orientation, two lines. */}
       <text x={MARGIN} y={H + 2.6} fill="#8496ad" fontSize={1.7} letterSpacing={0.3}>
         ABOVE: the cluster. BELOW: one F910 node, opened

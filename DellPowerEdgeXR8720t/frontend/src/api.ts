@@ -1,7 +1,9 @@
 import { getLevel } from "./level";
 import type {
+  CagesResponse,
   CatalogCategory,
   CellSiteResponse,
+  ReachResponse,
   ScenarioInfo,
   SledAnatomy,
   UseCase,
@@ -58,5 +60,18 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchReach(): Promise<ReachResponse> {
+  const r = await apiFetch(url("/reach"));
+  if (!r.ok) throw new Error(`reach ${r.status}`);
+  return r.json();
+}
+
+// DCI-311: numbers only, so no reading level.
+export async function fetchCages(): Promise<CagesResponse> {
+  const r = await apiFetch(`${BASE}/cages`);
+  if (!r.ok) throw new Error(`cages ${r.status}`);
   return r.json();
 }

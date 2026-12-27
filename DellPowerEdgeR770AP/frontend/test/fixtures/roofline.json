@@ -1,0 +1,48 @@
+{
+ "title": "At equal all-core clocks, about 1.5 times an R770 socket for every kind of work",
+ "text": "Each roof is the most one socket can do at a given arithmetic intensity (FLOP per byte moved): bandwidth on the slope, arithmetic on the flat. Twelve channels against eight raise the slope 1.50 times; 128 cores against 86 raise the flat 1.49 times. Both grew together, so the ridge where slope turns to flat stays put: 16.80 FLOP/byte on the R770, 16.67 on the AP. The AP is not a specialist for memory-bound work. It is a bigger socket with the same balance, so the same work takes fewer sockets. Only MRDIMM would move the ridge, to 12.12, and Dell's R770AP page does not list it. A roofline leaves out latency and traffic between sockets.",
+ "estimateNote": "Estimates: 2.0 GHz all-core AVX-512 clock, applied to the R770's 86-core part as well as the AP's, and 80% of peak bandwidth sustained. The efficiency cancels in the ratio; the clock does not.",
+ "triadFlopPerByte": 0.0833,
+ "eta": 0.8,
+ "roofs": [
+  {
+   "id": "r770",
+   "label": "R770 socket",
+   "cores": 86,
+   "channels": 8,
+   "mts": 6400,
+   "clockGhz": 2.0,
+   "flopPerCycle": 32,
+   "peakGflops": 5504.0,
+   "sustainedGbps": 327.68,
+   "ridgeFlopPerByte": 16.8,
+   "basis": "twin"
+  },
+  {
+   "id": "r770ap",
+   "label": "R770AP socket",
+   "cores": 128,
+   "channels": 12,
+   "mts": 6400,
+   "clockGhz": 2.0,
+   "flopPerCycle": 32,
+   "peakGflops": 8192.0,
+   "sustainedGbps": 491.52,
+   "ridgeFlopPerByte": 16.67,
+   "basis": "sourced"
+  },
+  {
+   "id": "mrdimm",
+   "label": "R770AP with MRDIMM 8800 (Dell does not sell it)",
+   "cores": 128,
+   "channels": 12,
+   "mts": 8800,
+   "clockGhz": 2.0,
+   "flopPerCycle": 32,
+   "peakGflops": 8192.0,
+   "sustainedGbps": 675.84,
+   "ridgeFlopPerByte": 12.12,
+   "basis": "counterfactual"
+  }
+ ]
+}

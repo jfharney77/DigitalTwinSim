@@ -1,0 +1,1485 @@
+{
+ "asBuilt": [
+  {
+   "banks": [
+    {
+     "cfm": 145.2,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 101.9,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 65.6,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 4.3,
+   "fanInCfm": 312.8,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 0,
+   "loadingName": "No filter fitted",
+   "passiveOutCfm": 312.8,
+   "positive": true,
+   "pressurePa": 6.796,
+   "speedPercent": 100,
+   "throughCfm": 312.8,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 126.4,
+     "direction": "in",
+     "filterDropPa": 3.3,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 88.5,
+     "direction": "in",
+     "filterDropPa": 3.99,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 59.0,
+     "direction": "in",
+     "filterDropPa": 2.42,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 4.9,
+   "fanInCfm": 273.9,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 1,
+   "loadingName": "Clean filter",
+   "passiveOutCfm": 273.9,
+   "positive": true,
+   "pressurePa": 5.208,
+   "speedPercent": 100,
+   "throughCfm": 273.9,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 105.0,
+     "direction": "in",
+     "filterDropPa": 6.84,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 73.5,
+     "direction": "in",
+     "filterDropPa": 8.26,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 49.8,
+     "direction": "in",
+     "filterDropPa": 5.16,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 5.9,
+   "fanInCfm": 228.3,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 3,
+   "loadingName": "Dusty",
+   "passiveOutCfm": 228.3,
+   "positive": true,
+   "pressurePa": 3.618,
+   "speedPercent": 100,
+   "throughCfm": 228.3,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 87.6,
+     "direction": "in",
+     "filterDropPa": 9.51,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 61.3,
+     "direction": "in",
+     "filterDropPa": 11.52,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 41.7,
+     "direction": "in",
+     "filterDropPa": 7.26,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 7.1,
+   "fanInCfm": 190.7,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 6,
+   "loadingName": "Loaded",
+   "passiveOutCfm": 190.7,
+   "positive": true,
+   "pressurePa": 2.525,
+   "speedPercent": 100,
+   "throughCfm": 190.7,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 74.3,
+     "direction": "in",
+     "filterDropPa": 11.42,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 52.1,
+     "direction": "in",
+     "filterDropPa": 13.87,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 35.5,
+     "direction": "in",
+     "filterDropPa": 8.74,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 8.4,
+   "fanInCfm": 162.0,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 10,
+   "loadingName": "Heavily loaded",
+   "passiveOutCfm": 162.0,
+   "positive": true,
+   "pressurePa": 1.822,
+   "speedPercent": 100,
+   "throughCfm": 162.0,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 87.1,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 61.2,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 39.4,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 7.2,
+   "fanInCfm": 187.7,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 0,
+   "loadingName": "No filter fitted",
+   "passiveOutCfm": 187.7,
+   "positive": true,
+   "pressurePa": 2.446,
+   "speedPercent": 60,
+   "throughCfm": 187.7,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 75.8,
+     "direction": "in",
+     "filterDropPa": 1.19,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 53.1,
+     "direction": "in",
+     "filterDropPa": 1.44,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 35.4,
+     "direction": "in",
+     "filterDropPa": 0.87,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 8.2,
+   "fanInCfm": 164.3,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 1,
+   "loadingName": "Clean filter",
+   "passiveOutCfm": 164.3,
+   "positive": true,
+   "pressurePa": 1.875,
+   "speedPercent": 60,
+   "throughCfm": 164.3,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 63.0,
+     "direction": "in",
+     "filterDropPa": 2.46,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 44.1,
+     "direction": "in",
+     "filterDropPa": 2.97,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 29.9,
+     "direction": "in",
+     "filterDropPa": 1.86,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 9.9,
+   "fanInCfm": 137.0,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 3,
+   "loadingName": "Dusty",
+   "passiveOutCfm": 137.0,
+   "positive": true,
+   "pressurePa": 1.302,
+   "speedPercent": 60,
+   "throughCfm": 137.0,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 52.6,
+     "direction": "in",
+     "filterDropPa": 3.42,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 36.8,
+     "direction": "in",
+     "filterDropPa": 4.15,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 25.0,
+     "direction": "in",
+     "filterDropPa": 2.61,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 11.8,
+   "fanInCfm": 114.4,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 6,
+   "loadingName": "Loaded",
+   "passiveOutCfm": 114.4,
+   "positive": true,
+   "pressurePa": 0.909,
+   "speedPercent": 60,
+   "throughCfm": 114.4,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 44.6,
+     "direction": "in",
+     "filterDropPa": 4.11,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 31.3,
+     "direction": "in",
+     "filterDropPa": 4.99,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 21.3,
+     "direction": "in",
+     "filterDropPa": 3.15,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 13.9,
+   "fanInCfm": 97.2,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 10,
+   "loadingName": "Heavily loaded",
+   "passiveOutCfm": 97.2,
+   "positive": true,
+   "pressurePa": 0.656,
+   "speedPercent": 60,
+   "throughCfm": 97.2,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 43.6,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 30.6,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 19.7,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 14.4,
+   "fanInCfm": 93.8,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 0,
+   "loadingName": "No filter fitted",
+   "passiveOutCfm": 93.8,
+   "positive": true,
+   "pressurePa": 0.612,
+   "speedPercent": 30,
+   "throughCfm": 93.8,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 37.9,
+     "direction": "in",
+     "filterDropPa": 0.3,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 26.5,
+     "direction": "in",
+     "filterDropPa": 0.36,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 17.7,
+     "direction": "in",
+     "filterDropPa": 0.22,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 16.5,
+   "fanInCfm": 82.2,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 1,
+   "loadingName": "Clean filter",
+   "passiveOutCfm": 82.2,
+   "positive": true,
+   "pressurePa": 0.469,
+   "speedPercent": 30,
+   "throughCfm": 82.2,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 31.5,
+     "direction": "in",
+     "filterDropPa": 0.62,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 22.0,
+     "direction": "in",
+     "filterDropPa": 0.74,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 14.9,
+     "direction": "in",
+     "filterDropPa": 0.46,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 19.8,
+   "fanInCfm": 68.5,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 3,
+   "loadingName": "Dusty",
+   "passiveOutCfm": 68.5,
+   "positive": true,
+   "pressurePa": 0.326,
+   "speedPercent": 30,
+   "throughCfm": 68.5,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 26.3,
+     "direction": "in",
+     "filterDropPa": 0.86,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 18.4,
+     "direction": "in",
+     "filterDropPa": 1.04,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 12.5,
+     "direction": "in",
+     "filterDropPa": 0.65,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 23.6,
+   "fanInCfm": 57.2,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 6,
+   "loadingName": "Loaded",
+   "passiveOutCfm": 57.2,
+   "positive": true,
+   "pressurePa": 0.227,
+   "speedPercent": 30,
+   "throughCfm": 57.2,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 22.3,
+     "direction": "in",
+     "filterDropPa": 1.03,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 15.6,
+     "direction": "in",
+     "filterDropPa": 1.25,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 10.6,
+     "direction": "in",
+     "filterDropPa": 0.79,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 27.8,
+   "fanInCfm": 48.6,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 10,
+   "loadingName": "Heavily loaded",
+   "passiveOutCfm": 48.6,
+   "positive": true,
+   "pressurePa": 0.164,
+   "speedPercent": 30,
+   "throughCfm": 48.6,
+   "unfilteredInCfm": 0.0
+  }
+ ],
+ "assumptions": [
+  {
+   "basis": "Estimate. Dell publishes neither.",
+   "label": "Front, 2 x 180 mm: free flow, shut-off pressure",
+   "value": "220 CFM, 20 Pa"
+  },
+  {
+   "basis": "Estimate. Dell publishes neither.",
+   "label": "Bottom, 2 x 140 mm: free flow, shut-off pressure",
+   "value": "140 CFM, 25 Pa"
+  },
+  {
+   "basis": "Estimate. Dell publishes neither.",
+   "label": "Top, 3 x 120 mm on the radiator: free flow, shut-off pressure",
+   "value": "120 CFM, 15 Pa"
+  },
+  {
+   "basis": "Estimate.",
+   "label": "Added rear fan (what-if layout)",
+   "value": "55 CFM, 25 Pa"
+  },
+  {
+   "basis": "Estimate. Loading multiplies it: 3, 6 and 10 times.",
+   "label": "Clean filter",
+   "value": "10 Pa at its bank's free flow"
+  },
+  {
+   "basis": "The airflow page's illustrative constant.",
+   "label": "Rear openings",
+   "value": "Q = 120 x sqrt(Pa) CFM"
+  },
+  {
+   "basis": "The session's peak step: 120 W processor, 575 W card, 75 W for the rest.",
+   "label": "Heat for the exhaust rise",
+   "value": "770 W"
+  }
+ ],
+ "caveat": "Fan free flows are the airflow page's illustrative figures. Shut-off pressures, filter resistance and loading steps are estimates made for this page. A straight-line fan curve is least accurate near stall, which is where a heavily loaded filter pushes a fan.",
+ "curves": [
+  {
+   "loading": 0,
+   "loadingName": "No filter fitted",
+   "operating": {
+    "cfm": 312.8,
+    "pressurePa": 6.796
+   },
+   "points": [
+    {
+     "cfm": 480.0,
+     "pressurePa": 0.0
+    },
+    {
+     "cfm": 428.8,
+     "pressurePa": 2.08
+    },
+    {
+     "cfm": 377.5,
+     "pressurePa": 4.17
+    },
+    {
+     "cfm": 326.2,
+     "pressurePa": 6.25
+    },
+    {
+     "cfm": 275.0,
+     "pressurePa": 8.33
+    },
+    {
+     "cfm": 223.8,
+     "pressurePa": 10.42
+    },
+    {
+     "cfm": 172.5,
+     "pressurePa": 12.5
+    },
+    {
+     "cfm": 121.2,
+     "pressurePa": 14.58
+    },
+    {
+     "cfm": 83.3,
+     "pressurePa": 16.67
+    },
+    {
+     "cfm": 48.8,
+     "pressurePa": 18.75
+    },
+    {
+     "cfm": 23.3,
+     "pressurePa": 20.83
+    },
+    {
+     "cfm": 11.7,
+     "pressurePa": 22.92
+    },
+    {
+     "cfm": 0.0,
+     "pressurePa": 25.0
+    }
+   ]
+  },
+  {
+   "loading": 1,
+   "loadingName": "Clean filter",
+   "operating": {
+    "cfm": 273.9,
+    "pressurePa": 5.208
+   },
+   "points": [
+    {
+     "cfm": 350.6,
+     "pressurePa": 0.0
+    },
+    {
+     "cfm": 320.8,
+     "pressurePa": 2.08
+    },
+    {
+     "cfm": 289.9,
+     "pressurePa": 4.17
+    },
+    {
+     "cfm": 257.5,
+     "pressurePa": 6.25
+    },
+    {
+     "cfm": 223.5,
+     "pressurePa": 8.33
+    },
+    {
+     "cfm": 187.4,
+     "pressurePa": 10.42
+    },
+    {
+     "cfm": 149.0,
+     "pressurePa": 12.5
+    },
+    {
+     "cfm": 107.4,
+     "pressurePa": 14.58
+    },
+    {
+     "cfm": 75.7,
+     "pressurePa": 16.67
+    },
+    {
+     "cfm": 45.4,
+     "pressurePa": 18.75
+    },
+    {
+     "cfm": 22.0,
+     "pressurePa": 20.83
+    },
+    {
+     "cfm": 11.3,
+     "pressurePa": 22.92
+    },
+    {
+     "cfm": 0.0,
+     "pressurePa": 25.0
+    }
+   ]
+  },
+  {
+   "loading": 3,
+   "loadingName": "Dusty",
+   "operating": {
+    "cfm": 228.3,
+    "pressurePa": 3.618
+   },
+   "points": [
+    {
+     "cfm": 262.8,
+     "pressurePa": 0.0
+    },
+    {
+     "cfm": 243.3,
+     "pressurePa": 2.08
+    },
+    {
+     "cfm": 222.7,
+     "pressurePa": 4.17
+    },
+    {
+     "cfm": 200.9,
+     "pressurePa": 6.25
+    },
+    {
+     "cfm": 177.5,
+     "pressurePa": 8.33
+    },
+    {
+     "cfm": 152.1,
+     "pressurePa": 10.42
+    },
+    {
+     "cfm": 123.9,
+     "pressurePa": 12.5
+    },
+    {
+     "cfm": 91.3,
+     "pressurePa": 14.58
+    },
+    {
+     "cfm": 66.1,
+     "pressurePa": 16.67
+    },
+    {
+     "cfm": 40.8,
+     "pressurePa": 18.75
+    },
+    {
+     "cfm": 19.9,
+     "pressurePa": 20.83
+    },
+    {
+     "cfm": 10.7,
+     "pressurePa": 22.92
+    },
+    {
+     "cfm": 0.0,
+     "pressurePa": 25.0
+    }
+   ]
+  },
+  {
+   "loading": 6,
+   "loadingName": "Loaded",
+   "operating": {
+    "cfm": 190.7,
+    "pressurePa": 2.525
+   },
+   "points": [
+    {
+     "cfm": 208.2,
+     "pressurePa": 0.0
+    },
+    {
+     "cfm": 193.8,
+     "pressurePa": 2.08
+    },
+    {
+     "cfm": 178.6,
+     "pressurePa": 4.17
+    },
+    {
+     "cfm": 162.4,
+     "pressurePa": 6.25
+    },
+    {
+     "cfm": 144.9,
+     "pressurePa": 8.33
+    },
+    {
+     "cfm": 125.8,
+     "pressurePa": 10.42
+    },
+    {
+     "cfm": 104.1,
+     "pressurePa": 12.5
+    },
+    {
+     "cfm": 78.0,
+     "pressurePa": 14.58
+    },
+    {
+     "cfm": 57.4,
+     "pressurePa": 16.67
+    },
+    {
+     "cfm": 36.5,
+     "pressurePa": 18.75
+    },
+    {
+     "cfm": 17.9,
+     "pressurePa": 20.83
+    },
+    {
+     "cfm": 10.0,
+     "pressurePa": 22.92
+    },
+    {
+     "cfm": 0.0,
+     "pressurePa": 25.0
+    }
+   ]
+  },
+  {
+   "loading": 10,
+   "loadingName": "Heavily loaded",
+   "operating": {
+    "cfm": 162.0,
+    "pressurePa": 1.822
+   },
+   "points": [
+    {
+     "cfm": 171.8,
+     "pressurePa": 0.0
+    },
+    {
+     "cfm": 160.5,
+     "pressurePa": 2.08
+    },
+    {
+     "cfm": 148.5,
+     "pressurePa": 4.17
+    },
+    {
+     "cfm": 135.7,
+     "pressurePa": 6.25
+    },
+    {
+     "cfm": 121.8,
+     "pressurePa": 8.33
+    },
+    {
+     "cfm": 106.5,
+     "pressurePa": 10.42
+    },
+    {
+     "cfm": 89.1,
+     "pressurePa": 12.5
+    },
+    {
+     "cfm": 67.6,
+     "pressurePa": 14.58
+    },
+    {
+     "cfm": 50.3,
+     "pressurePa": 16.67
+    },
+    {
+     "cfm": 32.6,
+     "pressurePa": 18.75
+    },
+    {
+     "cfm": 16.0,
+     "pressurePa": 20.83
+    },
+    {
+     "cfm": 9.2,
+     "pressurePa": 22.92
+    },
+    {
+     "cfm": 0.0,
+     "pressurePa": 25.0
+    }
+   ]
+  }
+ ],
+ "heatW": 770,
+ "intro": "The session on the airflow page gives each fan a fixed flow: 480 CFM at full speed, whatever it is pushing against. A real fan moves less air as the pressure in front of it rises, and its filter uses up part of that pressure. Give each bank a straight-line fan curve and each filter a resistance, and full speed with clean filters makes about 5.2 Pa and 274 CFM, not 16 Pa and 480. Every fan figure here is an estimate: Dell publishes no fan curve for this machine.",
+ "layouts": [
+  {
+   "banks": [
+    {
+     "cfm": 145.2,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 101.9,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 65.6,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 4.3,
+   "fanInCfm": 312.8,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 0,
+   "loadingName": "No filter fitted",
+   "passiveOutCfm": 312.8,
+   "positive": true,
+   "pressurePa": 6.796,
+   "speedPercent": 100,
+   "throughCfm": 312.8,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 126.4,
+     "direction": "in",
+     "filterDropPa": 3.3,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 88.5,
+     "direction": "in",
+     "filterDropPa": 3.99,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 59.0,
+     "direction": "in",
+     "filterDropPa": 2.42,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 4.9,
+   "fanInCfm": 273.9,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 1,
+   "loadingName": "Clean filter",
+   "passiveOutCfm": 273.9,
+   "positive": true,
+   "pressurePa": 5.208,
+   "speedPercent": 100,
+   "throughCfm": 273.9,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 105.0,
+     "direction": "in",
+     "filterDropPa": 6.84,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 73.5,
+     "direction": "in",
+     "filterDropPa": 8.26,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 49.8,
+     "direction": "in",
+     "filterDropPa": 5.16,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 5.9,
+   "fanInCfm": 228.3,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 3,
+   "loadingName": "Dusty",
+   "passiveOutCfm": 228.3,
+   "positive": true,
+   "pressurePa": 3.618,
+   "speedPercent": 100,
+   "throughCfm": 228.3,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 87.6,
+     "direction": "in",
+     "filterDropPa": 9.51,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 61.3,
+     "direction": "in",
+     "filterDropPa": 11.52,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 41.7,
+     "direction": "in",
+     "filterDropPa": 7.26,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 7.1,
+   "fanInCfm": 190.7,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 6,
+   "loadingName": "Loaded",
+   "passiveOutCfm": 190.7,
+   "positive": true,
+   "pressurePa": 2.525,
+   "speedPercent": 100,
+   "throughCfm": 190.7,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 74.3,
+     "direction": "in",
+     "filterDropPa": 11.42,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 52.1,
+     "direction": "in",
+     "filterDropPa": 13.87,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 35.5,
+     "direction": "in",
+     "filterDropPa": 8.74,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 8.4,
+   "fanInCfm": 162.0,
+   "fanOutCfm": 0.0,
+   "layout": "as-built",
+   "loading": 10,
+   "loadingName": "Heavily loaded",
+   "passiveOutCfm": 162.0,
+   "positive": true,
+   "pressurePa": 1.822,
+   "speedPercent": 100,
+   "throughCfm": 162.0,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 160.3,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 109.6,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 76.6,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-top"
+    },
+    {
+     "cfm": 66.9,
+     "direction": "out",
+     "filterDropPa": 0.0,
+     "id": "fan-rear"
+    }
+   ],
+   "exhaustRiseK": 3.9,
+   "fanInCfm": 346.5,
+   "fanOutCfm": 66.9,
+   "layout": "add-rear-fan",
+   "loading": 0,
+   "loadingName": "No filter fitted",
+   "passiveOutCfm": 279.6,
+   "positive": true,
+   "pressurePa": 5.427,
+   "speedPercent": 100,
+   "throughCfm": 346.5,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 136.4,
+     "direction": "in",
+     "filterDropPa": 3.84,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 93.8,
+     "direction": "in",
+     "filterDropPa": 4.49,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 65.8,
+     "direction": "in",
+     "filterDropPa": 3.01,
+     "id": "fans-top"
+    },
+    {
+     "cfm": 63.3,
+     "direction": "out",
+     "filterDropPa": 0.0,
+     "id": "fan-rear"
+    }
+   ],
+   "exhaustRiseK": 4.6,
+   "fanInCfm": 296.0,
+   "fanOutCfm": 63.3,
+   "layout": "add-rear-fan",
+   "loading": 1,
+   "loadingName": "Clean filter",
+   "passiveOutCfm": 232.7,
+   "positive": true,
+   "pressurePa": 3.761,
+   "speedPercent": 100,
+   "throughCfm": 296.0,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 110.9,
+     "direction": "in",
+     "filterDropPa": 7.63,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 76.7,
+     "direction": "in",
+     "filterDropPa": 9.01,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 53.7,
+     "direction": "in",
+     "filterDropPa": 6.01,
+     "id": "fans-top"
+    },
+    {
+     "cfm": 60.0,
+     "direction": "out",
+     "filterDropPa": 0.0,
+     "id": "fan-rear"
+    }
+   ],
+   "exhaustRiseK": 5.6,
+   "fanInCfm": 241.4,
+   "fanOutCfm": 60.0,
+   "layout": "add-rear-fan",
+   "loading": 3,
+   "loadingName": "Dusty",
+   "passiveOutCfm": 181.3,
+   "positive": true,
+   "pressurePa": 2.284,
+   "speedPercent": 100,
+   "throughCfm": 241.4,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 91.3,
+     "direction": "in",
+     "filterDropPa": 10.33,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 63.4,
+     "direction": "in",
+     "filterDropPa": 12.3,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 44.1,
+     "direction": "in",
+     "filterDropPa": 8.11,
+     "id": "fans-top"
+    },
+    {
+     "cfm": 58.0,
+     "direction": "out",
+     "filterDropPa": 0.0,
+     "id": "fan-rear"
+    }
+   ],
+   "exhaustRiseK": 6.8,
+   "fanInCfm": 198.8,
+   "fanOutCfm": 58.0,
+   "layout": "add-rear-fan",
+   "loading": 6,
+   "loadingName": "Loaded",
+   "passiveOutCfm": 140.8,
+   "positive": true,
+   "pressurePa": 1.376,
+   "speedPercent": 100,
+   "throughCfm": 198.8,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 76.8,
+     "direction": "in",
+     "filterDropPa": 12.17,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 53.5,
+     "direction": "in",
+     "filterDropPa": 14.6,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 37.0,
+     "direction": "in",
+     "filterDropPa": 9.52,
+     "id": "fans-top"
+    },
+    {
+     "cfm": 56.9,
+     "direction": "out",
+     "filterDropPa": 0.0,
+     "id": "fan-rear"
+    }
+   ],
+   "exhaustRiseK": 8.1,
+   "fanInCfm": 167.3,
+   "fanOutCfm": 56.9,
+   "layout": "add-rear-fan",
+   "loading": 10,
+   "loadingName": "Heavily loaded",
+   "passiveOutCfm": 110.4,
+   "positive": true,
+   "pressurePa": 0.847,
+   "speedPercent": 100,
+   "throughCfm": 167.3,
+   "unfilteredInCfm": 0.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 221.1,
+     "direction": "in",
+     "filterDropPa": 0.0,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 139.5,
+     "direction": "out",
+     "filterDropPa": 0.0,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 119.2,
+     "direction": "out",
+     "filterDropPa": 0.0,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 5.2,
+   "fanInCfm": 221.1,
+   "fanOutCfm": 258.7,
+   "layout": "flipped",
+   "loading": 0,
+   "loadingName": "No filter fitted",
+   "passiveOutCfm": 0.0,
+   "positive": false,
+   "pressurePa": -0.098,
+   "speedPercent": 100,
+   "throughCfm": 258.7,
+   "unfilteredInCfm": 37.6
+  },
+  {
+   "banks": [
+    {
+     "cfm": 161.4,
+     "direction": "in",
+     "filterDropPa": 5.38,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 107.0,
+     "direction": "out",
+     "filterDropPa": 5.84,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 82.1,
+     "direction": "out",
+     "filterDropPa": 4.68,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 7.2,
+   "fanInCfm": 161.4,
+   "fanOutCfm": 189.1,
+   "layout": "flipped",
+   "loading": 1,
+   "loadingName": "Clean filter",
+   "passiveOutCfm": 0.0,
+   "positive": false,
+   "pressurePa": -0.053,
+   "speedPercent": 100,
+   "throughCfm": 189.1,
+   "unfilteredInCfm": 27.7
+  },
+  {
+   "banks": [
+    {
+     "cfm": 120.8,
+     "direction": "in",
+     "filterDropPa": 9.05,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 82.1,
+     "direction": "out",
+     "filterDropPa": 10.31,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 59.9,
+     "direction": "out",
+     "filterDropPa": 7.48,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 9.5,
+   "fanInCfm": 120.8,
+   "fanOutCfm": 142.0,
+   "layout": "flipped",
+   "loading": 3,
+   "loadingName": "Dusty",
+   "passiveOutCfm": 0.0,
+   "positive": false,
+   "pressurePa": -0.031,
+   "speedPercent": 100,
+   "throughCfm": 142.0,
+   "unfilteredInCfm": 21.2
+  },
+  {
+   "banks": [
+    {
+     "cfm": 95.6,
+     "direction": "in",
+     "filterDropPa": 11.33,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 65.8,
+     "direction": "out",
+     "filterDropPa": 13.24,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 46.8,
+     "direction": "out",
+     "filterDropPa": 9.13,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 12.0,
+   "fanInCfm": 95.6,
+   "fanOutCfm": 112.6,
+   "layout": "flipped",
+   "loading": 6,
+   "loadingName": "Loaded",
+   "passiveOutCfm": 0.0,
+   "positive": false,
+   "pressurePa": -0.02,
+   "speedPercent": 100,
+   "throughCfm": 112.6,
+   "unfilteredInCfm": 17.0
+  },
+  {
+   "banks": [
+    {
+     "cfm": 78.8,
+     "direction": "in",
+     "filterDropPa": 12.85,
+     "id": "fans-front"
+    },
+    {
+     "cfm": 54.6,
+     "direction": "out",
+     "filterDropPa": 15.23,
+     "id": "fans-bottom"
+    },
+    {
+     "cfm": 38.3,
+     "direction": "out",
+     "filterDropPa": 10.2,
+     "id": "fans-top"
+    }
+   ],
+   "exhaustRiseK": 14.6,
+   "fanInCfm": 78.8,
+   "fanOutCfm": 93.0,
+   "layout": "flipped",
+   "loading": 10,
+   "loadingName": "Heavily loaded",
+   "passiveOutCfm": 0.0,
+   "positive": false,
+   "pressurePa": -0.014,
+   "speedPercent": 100,
+   "throughCfm": 93.0,
+   "unfilteredInCfm": 14.1
+  }
+ ],
+ "lesson": "The case stays above room pressure at every filter loading, as built and with a rear fan added, so the lesson of the trace holds. What the filters cost is air: the pressure the fans spend on a dirty filter is pressure they cannot spend moving air through the case, so the exhaust runs hotter well before the case stops being positive.",
+ "title": "What the fans can push",
+ "today": [
+  {
+   "exhaustRiseK": 2.8,
+   "intakeCfm": 480,
+   "pressurePa": 16.0,
+   "speedPercent": 100
+  },
+  {
+   "exhaustRiseK": 4.7,
+   "intakeCfm": 288,
+   "pressurePa": 5.8,
+   "speedPercent": 60
+  },
+  {
+   "exhaustRiseK": 9.4,
+   "intakeCfm": 144,
+   "pressurePa": 1.4,
+   "speedPercent": 30
+  }
+ ],
+ "ventCurve": [
+  {
+   "cfm": 0.0,
+   "pressurePa": 0.0
+  },
+  {
+   "cfm": 173.2,
+   "pressurePa": 2.08
+  },
+  {
+   "cfm": 244.9,
+   "pressurePa": 4.17
+  },
+  {
+   "cfm": 300.0,
+   "pressurePa": 6.25
+  },
+  {
+   "cfm": 346.4,
+   "pressurePa": 8.33
+  },
+  {
+   "cfm": 387.3,
+   "pressurePa": 10.42
+  },
+  {
+   "cfm": 424.3,
+   "pressurePa": 12.5
+  },
+  {
+   "cfm": 458.3,
+   "pressurePa": 14.58
+  },
+  {
+   "cfm": 489.9,
+   "pressurePa": 16.67
+  },
+  {
+   "cfm": 519.6,
+   "pressurePa": 18.75
+  },
+  {
+   "cfm": 547.7,
+   "pressurePa": 20.83
+  },
+  {
+   "cfm": 574.5,
+   "pressurePa": 22.92
+  },
+  {
+   "cfm": 600.0,
+   "pressurePa": 25.0
+  }
+ ],
+ "ventK": 120.0
+}

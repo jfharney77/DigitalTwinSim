@@ -25,6 +25,17 @@ from .models import (
 
 # --- Config presets --------------------------------------------------------
 
+# The two opt-in models' Explain equations (DCI-298, DCI-288); the labs cite
+# them verbatim.
+EQ_FAN_NETWORK = (
+    "q_fan = q_free × √(s² − Δp / P₀) · q_back = √(Δp / k_d) · "
+    "Q_duct = Σ q_fan − Σ q_back"
+)
+EQ_SITE_AIR = (
+    "RH_board = RH_in × p_sat(T_in) / p_sat(T_board) · "
+    "r_board = r_coupon × (1 − η) × (u × g_on / g_site + 1 − u)"
+)
+
 CELL_SITE = ServerConfig(
     platform="xr8000", cpu_tdp_w=205, thermal_config="standard",
     dimms=8, drive_type="ssd", drives=2, accels_single_wide=2,
@@ -511,6 +522,402 @@ GUIDED_SCENARIOS = [
             warm_start=True,
         ),
     ),
+    GuidedScenario(
+        id="long-cable",
+        title="The long cable",
+        narration=[
+            L(
+                novice=(
+                    "This cell site is running on its backup battery, a "
+                    "48-volt one, and the battery is nearly used up. A long "
+                    "thin cable joins the battery to the server, and a cable "
+                    "eats some of the voltage on the way. The server still "
+                    "wants the same power, so as the battery weakens it "
+                    "pulls more current, which makes the cable eat even "
+                    "more. After about sixteen minutes the voltage reaching "
+                    "the server falls to 40 volts and its power supply "
+                    "gives up. The battery itself still reads 44 volts, so "
+                    "the switch meant to protect it, set at 42 volts, has "
+                    "not moved. The energy between those two numbers is "
+                    "still in the battery and the server cannot use it."
+                ),
+                standard=(
+                    "The cell-site build at full load on a -48 V battery "
+                    "with 12% of its charge left, behind a 0.3 ohm cable "
+                    "loop. The supply draws constant power, so its current "
+                    "rises as the voltage falls, and the cable's drop rises "
+                    "with it. Near t+970 s the supply's input reaches 40 V "
+                    "and it drops out while the battery still reads 44.4 V. "
+                    "The site's disconnect, set at 42 V, never acts, and "
+                    "about 6% of the battery is stranded. The thresholds "
+                    "are measured at two different places, and the cable "
+                    "is the difference. The 40 V dropout, the 42 V setting, "
+                    "the cable and the discharge curve are estimates."
+                ),
+                expert=(
+                    "dc48, 0.3 ohm, 12% charge, full load: V_psu = (V + "
+                    "sqrt(V² − 4PR))/2 hits 40 V with V_batt 44.4 V; the "
+                    "42 V LVD never opens. All limits estimated."
+                ),
+            ),
+        ],
+        question=(
+            "Set the cable to 0.15 ohm and run it again, then to 0. How much "
+            "longer does the sled stay up each time, and which of the two "
+            "thresholds ends the run?"
+        ),
+        scenario=Scenario(
+            config=CELL_SITE.model_copy(update={
+                "feed": "dc48", "cable_ohm": 0.3, "battery_ah": 100,
+                "battery_start_pct": 12,
+            }),
+            workload=FULL,
+            environment=Environment(inlet_c=30),
+            duration_s=2700,
+            warm_start=True,
+        ),
+    ),
+    # --- DCI-298: the fan wall as a network -------------------------------
+    GuidedScenario(
+        id="leave-the-dead-fan-in",
+        title="Leave the dead fan in",
+        narration=[
+            L(
+                novice=(
+                    "A fan in front of the processor stops on a 46 °C day. A "
+                    "stopped fan is not just a missing fan. It is a hole, and "
+                    "air that the other fans have just pushed through the wall "
+                    "slips backwards through that hole and goes round again "
+                    "without cooling anything. Watch the two airflow numbers: "
+                    "the total for the box hardly drops, but the processor's "
+                    "side falls to about two fifths of what full speed would "
+                    "have given it, and the processor climbs to 93 °C with "
+                    "every fan flat out. All of these figures are this model's "
+                    "estimates, not measurements of a Dell fan."
+                ),
+                plain=(
+                    "One of the two fans feeding the processor's side stops at "
+                    "t+120 s, with the outside air at 46 °C. This run uses the "
+                    "network airflow model, where a dead fan lets air leak "
+                    "backwards through its opening. The box's total airflow "
+                    "barely changes (44 CFM before, 42 after, with the fans now "
+                    "at full speed), but the processor's side gets 17 CFM, 41% "
+                    "of what full speed gave it when healthy. The processor "
+                    "settles at 93 °C. The older model in this twin would have "
+                    "shown it holding 85 °C. Every constant is an estimate."
+                ),
+                standard=(
+                    "The cell-site build at 46 °C on the network airflow model. "
+                    "Fan 1, one of the two in front of the processor lane, "
+                    "stops at t+120 s. Its opening becomes a reverse path: "
+                    "about 8 CFM runs back through it to the front of the fan "
+                    "wall. Total airflow goes from 44 to 42 CFM with the fans "
+                    "at 100%, while the processor lane falls to 17 CFM, 41% of "
+                    "its healthy full-speed air, and the card lane rises. The "
+                    "CPU settles at 93 °C with nothing left to give. The linear "
+                    "rule (airflow times fans turning) puts the same failure at "
+                    "93% fan speed and 85 °C. Fan curve, chassis resistances "
+                    "and reverse-flow losses are estimates."
+                ),
+                technical=(
+                    "Network airflow model, 46 °C, cell-site build, fan 1 "
+                    "stopped at t+120 s. Quadratic fan curve (free delivery 1.7 "
+                    "times design flow) against inlet and duct resistances; the "
+                    "stopped rotor is a reverse-flow loss of one design "
+                    "pressure per design flow squared. Fans saturate at 100%: "
+                    "total 41.9 CFM, lane A 16.9 CFM (shortfall 58.9% against "
+                    "healthy at the same speed), back-flow 7.8 CFM, CPU 93 °C. "
+                    "Linear rule: 93% rpm, 85 °C. All network constants "
+                    "estimated."
+                ),
+                expert=(
+                    "Network model, 46 °C, fan 1 stopped at t+120 s: total "
+                    "44.2 to 41.9 CFM at 100% rpm, lane A 16.9 CFM (41% of "
+                    "healthy), back-flow 7.8 CFM, CPU 93 °C. Linear rule: 93% "
+                    "rpm, 85 °C. Constants estimated."
+                ),
+            ),
+            L(
+                novice=(
+                    "At t+600 s somebody pulls the dead fan out and leaves the "
+                    "slot empty. That makes the hole bigger. More air runs "
+                    "backwards, the processor's side loses still more, and "
+                    "within half a minute the processor has to slow itself "
+                    "down to stay safe. At t+900 s a plain cover goes over the "
+                    "slot. The leak stops, the processor's air comes back, and "
+                    "it runs at full speed again. So a dead fan should stay "
+                    "where it is until a new one or a cover is in your hand."
+                ),
+                plain=(
+                    "At t+600 s the dead fan is pulled and the slot left open. "
+                    "The leak grows from 8 to 13 CFM, the processor's side "
+                    "drops to 12.5 CFM, and the processor starts throttling "
+                    "about 20 seconds later. At t+900 s a blanking plate is "
+                    "fitted: no air can go backwards, the processor's side "
+                    "gets 24 CFM and the throttle lets go. The rule is to "
+                    "leave a dead fan in place, or to fit a blank."
+                ),
+                standard=(
+                    "At t+600 s the dead fan is pulled and its slot left open. "
+                    "An empty slot resists reverse flow less than a stopped "
+                    "rotor: back-flow rises to 12.7 CFM, the processor lane "
+                    "falls to 12.5 CFM and the CPU begins to throttle at "
+                    "t+622 s. At t+900 s a blank closes the opening. With no "
+                    "reverse path the lane has 23.8 CFM from its one fan, the "
+                    "throttle releases and the CPU settles near 87 °C. Leave a "
+                    "dead fan in, or fit a blank; these fans cannot be "
+                    "hot-swapped, so the choice lasts until the next visit."
+                ),
+                technical=(
+                    "t+600 s, pull-fan: reverse-flow loss falls from 1.0 to "
+                    "0.3, back-flow 12.7 CFM, lane A 12.5 CFM (shortfall "
+                    "69.6%), CPU clamp engages at t+622 s. t+900 s, fit-blank: "
+                    "no reverse path, lane A 23.8 CFM (shortfall 42.2%, one "
+                    "fan doing two fans' work), clamp released at t+902 s, CPU "
+                    "87.4 °C at 100% rpm."
+                ),
+                expert=(
+                    "Pulled at t+600 s: back-flow 12.7 CFM, lane A 12.5 CFM, "
+                    "CPU throttles from t+622 s. Blanked at t+900 s: lane A "
+                    "23.8 CFM, throttle off, 87.4 °C."
+                ),
+            ),
+        ],
+        question=(
+            "Switch the airflow model back to linear and run it again. What "
+            "does the linear rule say the fans and the processor do, and "
+            "which of the three steps does it not see at all?"
+        ),
+        scenario=Scenario(
+            config=CELL_SITE.model_copy(update={"airflow_model": "network"}),
+            workload=RAN,
+            environment=Environment(inlet_c=46),
+            duration_s=1200,
+            events=[
+                SimEvent(at_s=120, action="kill-fan", index=0),
+                SimEvent(at_s=600, action="pull-fan", index=0),
+                SimEvent(at_s=900, action="fit-blank", index=0),
+            ],
+            warm_start=True,
+        ),
+    ),
+    # --- DCI-288: site air -------------------------------------------------
+    GuidedScenario(
+        id="coastal-cell-site",
+        title="The spare that rots on the shelf",
+        narration=[
+            L(
+                novice=(
+                    "This cabinet stands near the sea. The air is warm and "
+                    "damp, 30 °C and 80% humidity, and it carries a little "
+                    "sulfur and salt that slowly eat copper and silver. A "
+                    "strip of each metal hung here for a month came back "
+                    "tarnished more than the limit for clean air. The server "
+                    "that is running keeps itself dry: its own heat warms the "
+                    "air inside, and warm air holds its water more loosely, so "
+                    "at the circuit boards the humidity is about 35%. A spare "
+                    "server lying switched off in the same cabinet has no heat "
+                    "and sits in the full 80%. The years shown are a rough "
+                    "illustration built on this twin's guesses."
+                ),
+                plain=(
+                    "A coastal cell site at 30 °C and 80% relative humidity. "
+                    "Test strips (coupons) of copper and silver left here for "
+                    "30 days grew 800 and 600 ångströms of tarnish, which is "
+                    "class G2: worse than the G1 limit ASHRAE's guideline asks "
+                    "for. The running server warms its own air by about 31 °C "
+                    "from front to back, so the air half-way along the board "
+                    "is at 35% humidity, well under the 60% line where dust "
+                    "on a board turns wet. Switched off, the board is at 80%. "
+                    "The lifetimes are illustrative."
+                ),
+                standard=(
+                    "The cell-site build at 30 °C and 80% RH, with coupons "
+                    "reading 800 Å/month on copper and 600 on silver: ISA-71.04 "
+                    "class G2. Water vapour is conserved through the box, so "
+                    "the air that enters at 80% is at about 35% once the "
+                    "server has warmed it by half its 31 K rise, below the 60% "
+                    "line at which settled dust goes wet. On this twin's "
+                    "estimates the running board corrodes about 78 times "
+                    "slower than the copper coupon and 15 times slower than "
+                    "the silver one. A board switched off sits at the coupon's "
+                    "own conditions. The rate laws and the calibration that "
+                    "turns a rate into years are estimates; the ratios are the "
+                    "result."
+                ),
+                technical=(
+                    "30 °C, 80% RH, coupons 800 (Cu) and 600 (Ag) Å per 30 "
+                    "days: G2. Board RH = RH_in p_sat(T_in) / p_sat(T_board) "
+                    "with T_board the inlet plus half the 31 K air rise: 34.5%. "
+                    "Rate over coupon, g(board)/g(site), with a humidity power "
+                    "law (n = 3 copper, 1 silver), a wet-dust step at 60% and "
+                    "0.3 eV: 0.013 copper, 0.069 silver. Powered fraction 1, so "
+                    "the five-year loss rounds to zero. Every constant of g "
+                    "and the lognormal calibration is estimated."
+                ),
+                expert=(
+                    "30 °C / 80% RH, G2 coupons (Cu 800, Ag 600 Å/month). "
+                    "Mid-box air 34.5% RH; board rate 0.013 (Cu) and 0.069 "
+                    "(Ag) of the coupon's. Off: ratio 1. Rate law and "
+                    "calibration estimated."
+                ),
+            ),
+        ],
+        question=(
+            "Set the powered share of time to 0: the same server kept as a "
+            "cold spare in this cabinet. What happens to the five-year loss, "
+            "and which metal now sets the life? And at 50%?"
+        ),
+        scenario=Scenario(
+            config=CELL_SITE,
+            workload=RAN,
+            environment=Environment(
+                inlet_c=30, rh_pct=80, silver_rate_a_month=600,
+                copper_rate_a_month=800,
+            ),
+            duration_s=600,
+            warm_start=True,
+        ),
+    ),
+    GuidedScenario(
+        id="factory-chem-filter",
+        title="The factory and the chemical filter",
+        narration=[
+            L(
+                novice=(
+                    "This server watches a production line in a plant whose "
+                    "air carries fumes. The metal test strips come back badly "
+                    "tarnished, the third of four grades. The line stops at "
+                    "night and at weekends, and the server is switched off "
+                    "with it, about three hours in every ten. Those idle "
+                    "hours are when the boards are damp, so they do most of "
+                    "the damage. A filter that soaks up four fifths of the "
+                    "fumes is fitted to the cabinet in this run. Take it away "
+                    "and see how many boards the model expects to lose. The "
+                    "figures are an illustration on this twin's guesses."
+                ),
+                plain=(
+                    "A factory floor at 32 °C and 70% humidity, with coupons "
+                    "at 1,800 (copper) and 1,500 (silver) ångströms a month: "
+                    "class G3, harsh. The server is powered 70% of the time. "
+                    "A gas-phase (chemical) filter removing 80% of the "
+                    "corrosive gas is fitted. With it, the model's five-year "
+                    "loss is close to zero. Without it, about 4% of boards "
+                    "are lost in five years, nearly all of it from the hours "
+                    "the server is off and its boards sit in 70% air."
+                ),
+                standard=(
+                    "The factory-floor build at 32 °C and 70% RH on G3 "
+                    "coupons (copper 1,800, silver 1,500 Å/month), powered "
+                    "70% of the time, behind a gas-phase filter of 80% "
+                    "efficiency. The model takes the corrosion rate as "
+                    "proportional to gas concentration, so the filter divides "
+                    "every rate by five. Running, the board is at about 43% "
+                    "RH and corrodes at 3% (copper) and 8% (silver) of the "
+                    "coupon's rate; off, at all of it. Five-year loss is "
+                    "0.01% with the filter and about 4.3% without. Class "
+                    "limits for copper are ISA-71.04's as ASHRAE tabulates "
+                    "them; the silver bounds above G1 were not read, and "
+                    "every lifetime is illustrative."
+                ),
+                technical=(
+                    "32 °C, 70% RH, G3 coupons (Cu 1,800, Ag 1,500 Å per 30 "
+                    "days), powered fraction 0.7, filter efficiency 0.8. "
+                    "Board rate = coupon x (1 - eta) x (u x on-ratio + (1 - "
+                    "u)), on-ratio 0.030 copper and 0.082 silver at 42.5% "
+                    "mid-box RH. Lognormal life, sigma 0.8, calibrated at "
+                    "0.1% in five years at each metal's G1 limit: combined "
+                    "five-year loss 0.01% filtered, 4.27% unfiltered."
+                ),
+                expert=(
+                    "G3 coupons, 32 °C / 70% RH, u = 0.7, eta = 0.8: board "
+                    "rates 116 (Cu) and 107 (Ag) Å/month, five-year loss "
+                    "0.01%; unfiltered 578 and 536, 4.27%. Estimates "
+                    "throughout."
+                ),
+            ),
+        ],
+        question=(
+            "Set the filter to 0%, then put it back and set the powered "
+            "share to 100% instead. Which change buys more life here: "
+            "cleaning the air, or never switching the server off?"
+        ),
+        scenario=Scenario(
+            config=FACTORY_FLOOR,
+            workload=VIDEO,
+            environment=Environment(
+                inlet_c=32, dust="heavy", rh_pct=70, silver_rate_a_month=1500,
+                copper_rate_a_month=1800, chem_filter_eff=0.8,
+                powered_fraction=0.7,
+            ),
+            duration_s=600,
+            warm_start=True,
+        ),
+    ),
+    GuidedScenario(
+        id="cold-box-humid-day",
+        title="A cold box on a humid day",
+        narration=[
+            L(
+                novice=(
+                    "The cabinet has stood at −5 °C all night with the "
+                    "server idling. At one minute in, the door is opened to "
+                    "a mild, damp day: 25 °C and 80% humidity. Think of a "
+                    "cold drink can taken out of the fridge. Any part still "
+                    "colder than 21 °C collects water from that air. The "
+                    "processor warms in seconds, but the drives are heavy "
+                    "and slow, and for nearly five minutes they "
+                    "are wet. The model marks those seconds as condensing."
+                ),
+                plain=(
+                    "An idle sled settled at −5 °C meets 25 °C air at 80% "
+                    "humidity at t+60 s. That air's dew point is 21.3 °C: "
+                    "any surface colder than that gets condensation. The "
+                    "processor passes 21 °C within seconds. The drive group "
+                    "warms with a five-minute time constant and stays below "
+                    "the dew point for 290 seconds. This is how a site gets "
+                    "water on its parts without the cabinet ever being very "
+                    "humid inside."
+                ),
+                standard=(
+                    "The cell-site build idling at −5 °C; at t+60 s the "
+                    "inlet steps to 25 °C at 80% RH, a dew point of 21.3 °C. "
+                    "The engine's thermal masses lag the air: the CPU is "
+                    "above the dew point almost at once, the drive group "
+                    "(a 300 s time constant, an estimate) not until about "
+                    "t+350 s. The run reports 290 s of condensing. A "
+                    "powered server in steady air can never condense, "
+                    "because every part is warmer than the air around it; "
+                    "the risk is a cold box meeting warm humid air."
+                ),
+                technical=(
+                    "Idle, settled at −5 °C; set-inlet 25 °C at t+60 s with "
+                    "80% RH held, so the dew point jumps from −7.9 to "
+                    "21.3 °C (Magnus). Condensing is flagged while the "
+                    "coldest tracked mass (CPU, card zone, drives) is below "
+                    "the dew point: 290 s, set by the drives' 300 s lag."
+                ),
+                expert=(
+                    "Idle at −5 °C, inlet to 25 °C / 80% RH at t+60 s: dew "
+                    "point 21.3 °C, drives below it for 290 s (tau 300 s, "
+                    "estimated)."
+                ),
+            ),
+        ],
+        question=(
+            "Lower the humidity until no second is flagged as condensing. "
+            "What dew point does that take, and how does it compare with "
+            "the coldest part at t+60 s?"
+        ),
+        scenario=Scenario(
+            config=CELL_SITE,
+            workload=IDLE,
+            environment=Environment(inlet_c=-5, rh_pct=80),
+            duration_s=900,
+            events=[SimEvent(at_s=60, action="set-inlet", value=25)],
+            warm_start=True,
+        ),
+    ),
 ]
 
 # --- Explain-mode entries ---------------------------------------------------
@@ -769,6 +1176,44 @@ EXPLAINS = [
         ),
     ),
     Explain(
+        id="battery-feed",
+        title="The battery and the cable",
+        equation="V_psu = (V_batt + √(V_batt² − 4PR)) / 2 · I = P / V_psu · cable loss = I²R",
+        inputs=["battery charge", "battery voltage", "cable resistance", "supply power", "supply input voltage", "current"],
+        explanation=L(
+            novice=(
+                "A cable is not free. Whatever current flows through it, "
+                "some voltage is lost on the way, and more current loses "
+                "more. The server wants a fixed amount of power, so when "
+                "the battery's voltage falls it takes more current, and "
+                "the loss in the cable grows. The power supply stops when "
+                "the voltage at its own end is too low. The switch that "
+                "protects the battery watches the battery's end. With a "
+                "long cable the supply stops first, and the last of the "
+                "charge is left behind. The limits used here are our "
+                "guesses, not Dell's figures."
+            ),
+            standard=(
+                "A constant-power load behind resistance R solves V² − "
+                "V_batt·V + P·R = 0; the supply sits on the larger root, "
+                "and past P = V_batt²/4R there is no root and nothing is "
+                "delivered. Battery watts equal supply watts plus I²R on "
+                "every tick. The supply drops out at 40 V at its own "
+                "terminals, which is V_batt = 40 + P·R/40 at the battery; "
+                "the disconnect opens at 42 V at the battery. Whenever the "
+                "first figure is above the second, the charge between "
+                "them is stranded. Both limits, the cable and the curve "
+                "are estimates, and the supply is taken as latched off: a "
+                "real one may restart and drop again."
+            ),
+            expert=(
+                "Larger root of V² − V_b·V + PR; dropout at V_b = 40 + "
+                "PR/40 against a 42 V LVD. No hysteresis, temperature or "
+                "restart modelled; limits estimated."
+            ),
+        ),
+    ),
+    Explain(
         id="vibration",
         title="Vibration & spinning drives",
         equation="throughput_lost ≈ derate(vibration class), HDD only",
@@ -796,6 +1241,90 @@ EXPLAINS = [
                 "HDD-only flat derate per vibe class (est. 15/40%). "
                 "Tax, not fault — invisible to health checks, visible "
                 "to throughput."
+            ),
+        ),
+    ),
+    # DCI-298 and DCI-288: the two opt-in models, for the labs that grade them.
+    Explain(
+        id="fan-network",
+        title="The fan wall as a network",
+        equation=EQ_FAN_NETWORK,
+        inputs=["fan speed per duct", "duct pressure", "dead-fan opening", "back-flow", "duct airflow", "CPU temp"],
+        explanation=L(
+            novice=(
+                "Behind the fans the air is pushed into a duct, so it is "
+                "at a slightly higher pressure than the air in front of "
+                "them. When a fan stops, its opening becomes a hole "
+                "between the two sides, and some of the air the other "
+                "fans push leaks back out through it instead of going on "
+                "to the chip. The chip right behind the dead fan loses "
+                "far more air than the total suggests. Speeding up every "
+                "fan pushes more air backwards through the hole as well. "
+                "Speeding up only the dead fan's neighbours (zone-first "
+                "control) gives that chip more of the air and costs fewer "
+                "watts. Every number in this model is an estimate: no "
+                "Dell fan curve was read."
+            ),
+            standard=(
+                "Each live fan follows a quadratic curve: flow falls as "
+                "the pressure across it rises, and both scale with speed "
+                "s. Each duct is a quadratic resistance, and a dead fan "
+                "is a reverse path from its duct back to the plenum whose "
+                "loss k_d depends on what fills the opening (a back-flow "
+                "flap 25, a stopped rotor 1.0, an empty slot 0.3). The "
+                "solver balances flow in every duct. With one common "
+                "speed, raising the speed also raises the pressure that "
+                "drives air back through the dead fan; with zone-first "
+                "control each duct's fans answer the part that duct "
+                "cools, so the starved duct gets more air for fewer fan "
+                "watts. q_free (1.7 times the design flow), the pressure "
+                "split and every k_d are estimates."
+            ),
+            expert=(
+                "Quadratic fan curve with fan laws, quadratic duct and "
+                "inlet resistances, dead fan as k_d·q|q| reverse branch; "
+                "per-duct mass balance, Newton with bisection fallback. "
+                "Zone-first: one integral loop per duct. All constants "
+                "estimated."
+            ),
+        ),
+    ),
+    Explain(
+        id="site-air",
+        title="Site air and board life",
+        equation=EQ_SITE_AIR,
+        inputs=["inlet humidity", "air rise", "board humidity", "coupon rate", "powered share of time", "five-year loss"],
+        explanation=L(
+            novice=(
+                "Air keeps the same amount of water in it as it passes "
+                "through the server, but warm air can hold more, so the "
+                "same air feels drier once the server has heated it. A "
+                "running server dries its own boards. A server left "
+                "switched off sits in the cabinet's damp air all day. "
+                "Corrosion speeds up sharply in damp air, so the hours a "
+                "server spends switched off can decide how long its "
+                "boards last. The coupon rates are what metal test strips "
+                "measured at the site; the model only moves them. The "
+                "years it shows are illustrative: quote the ratios."
+            ),
+            standard=(
+                "Water vapour is conserved through the box, so the "
+                "board's relative humidity is the inlet's scaled by the "
+                "ratio of saturation pressures (Magnus). Each metal's "
+                "corrosion rate scales from the site's coupon reading by "
+                "a humidity law (copper steeper than silver), a wet-dust "
+                "step at 60 % RH and an Arrhenius term. A server powered "
+                "a share u of the time ages at u × g_on / g_site + 1 − u "
+                "of the coupon's rate, less what a chemical filter of "
+                "efficiency η removes, and the off hours dominate in humid "
+                "air. A lognormal turns the rate into a share of boards "
+                "lost; its calibration point is a modelling choice, so "
+                "the years are illustrative."
+            ),
+            expert=(
+                "Magnus RH transfer, Peck-type power law per metal plus "
+                "logistic deliquescence step, Ea 0.3 eV; duty-weighted "
+                "rate; lognormal σ 0.8 calibrated at G1. Estimates."
             ),
         ),
     ),

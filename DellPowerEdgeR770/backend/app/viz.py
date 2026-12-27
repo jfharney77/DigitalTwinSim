@@ -59,3 +59,12 @@ VIZ = Viz(
     charts=CHARTS,
     timeline=TimelineSpec(),
 )
+
+#: The repair traces use the same fields; only the ledger's title differs.
+REPAIR_VIZ = VIZ.model_copy(
+    update={
+        "ledgers": [
+            POWER_LEDGER.model_copy(update={"title": "Power by module during the repair"})
+        ]
+    }
+)

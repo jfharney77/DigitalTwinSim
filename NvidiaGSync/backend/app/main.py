@@ -4,14 +4,22 @@ state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from typing import Literal
+
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, FRAMES_INTRO, FRAMES_INTRO_TITLE
+from .blur import blur_model
+from .lcfit import lc_fit_model
+from .lcresponse import lc_response_model
+from .lcsettle import DEFAULT_TRANSITION, lc_settle_model
+from .overdrive import TAU_MS, TAU_MS_MAX, TAU_MS_MIN, overdrive_model
 from .catalog import CATALOG
 from .engine import (
+    ALL_FRAMES,
     HOLD_TICKS,
     MAX_REFRESH_HZ,
     MIN_REFRESH_HZ,
@@ -24,21 +32,30 @@ from .engine import (
 )
 from .leveling import leveled, leveled_all
 from .models import (
+    BlurModel,
     CatalogCategory,
     ChainAnatomy,
     FixedRefreshRow,
     FramesResponse,
+    LcFitModel,
+    LcResponseModel,
+    LcSettleModel,
+    OverdriveModel,
     ScenarioFramesResponse,
     ScenarioInfo,
     UseCase,
 )
 from .scenarios import (
     ALL_FRAMES as SCENARIO_FRAMES,
+    BLUR_CLIFF_FRAMES,
+    BLUR_CLIFF_ID,
+    BLUR_CLIFF_INFO,
     DEFAULT_ID,
     SCENARIO,
     SCENARIO_ID,
     SCENARIOS,
     simulate_below_the_floor,
+    simulate_blur_cliff,
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -88,6 +105,22 @@ def scenario_response() -> ScenarioFramesResponse:
     )
 
 
+def blur_cliff_response() -> ScenarioFramesResponse:
+    """The blur cliff in the same shape, over its own frames."""
+    base = frames_response()
+    frames = [d for _, batch in BLUR_CLIFF_FRAMES for d in batch]
+    return ScenarioFramesResponse(
+        **{
+            **{name: getattr(base, name) for name in FramesResponse.model_fields},
+            "trace": simulate_blur_cliff(),
+            "fixed_refresh_table": [
+                FixedRefreshRow(**row) for row in fixed_refresh_table(frames)
+            ],
+        },
+        scenario=BLUR_CLIFF_INFO,
+    )
+
+
 @app.get("/api/frames", response_model=FramesResponse | ScenarioFramesResponse)
 def get_frames(
     level: int = Level, scenario: str = DEFAULT_ID
@@ -99,6 +132,8 @@ def get_frames(
         return leveled(frames_response(), level)
     if scenario == SCENARIO_ID:
         return leveled(scenario_response(), level)
+    if scenario == BLUR_CLIFF_ID:
+        return leveled(blur_cliff_response(), level)
     raise HTTPException(
         status_code=404,
         detail=f"unknown scenario {scenario!r}; see /api/scenarios",
@@ -109,6 +144,77 @@ def get_frames(
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The traces this twin can play: the stretch of play and its failure."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/blur", response_model=BlurModel)
+def get_blur(level: int = Level) -> BlurModel:
+    """The persistence-blur strip's formula, speed and limits."""
+    return leveled(blur_model(), level)
+
+
+@app.get("/api/overdrive", response_model=OverdriveModel)
+def get_overdrive(
+    level: int = Level,
+    scenario: str = DEFAULT_ID,
+    policy: Literal["off", "fixed", "variable"] | None = None,
+    tau_ms: float = Query(TAU_MS, ge=TAU_MS_MIN, le=TAU_MS_MAX),
+    transition: Literal["mid", "full"] = "mid",
+) -> OverdriveModel:
+    """Pixel error at the next scan, over a trace's own frames. All three
+    policies unless ``policy`` names one."""
+    if scenario == DEFAULT_ID:
+        frames = ALL_FRAMES
+    elif scenario == SCENARIO_ID:
+        frames = SCENARIO_FRAMES
+    elif scenario == BLUR_CLIFF_ID:
+        frames = [d for _, batch in BLUR_CLIFF_FRAMES for d in batch]
+    else:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
+    return leveled(overdrive_model(frames, tau_ms, transition, policy), level)
+
+
+@app.get("/api/lcresponse", response_model=LcResponseModel)
+def get_lcresponse(level: int = Level) -> LcResponseModel:
+    """A VA cell's grey-to-grey matrix, one-frame overdrive and the
+    variable-refresh study, from the director equation (estimates)."""
+    return leveled(lc_response_model(), level)
+
+
+@app.get("/api/lcfit", response_model=LcFitModel)
+def get_lcfit(level: int = Level) -> LcFitModel:
+    """The director model fitted to a measured grey-to-grey matrix (a VA
+    laboratory cell, Chen and others 2016)."""
+    return leveled(lc_fit_model(), level)
+
+
+@app.get("/api/lcsettle", response_model=LcSettleModel)
+def get_lcsettle(
+    level: int = Level,
+    scenario: str = DEFAULT_ID,
+    step: Literal["0-63", "63-127", "0-255", "255-0"] = DEFAULT_TRANSITION,
+    policy: Literal["off", "fixed", "variable"] | None = None,
+) -> LcSettleModel:
+    """Every frame of a trace as one grey step on the director model's VA
+    cell: its settle time, overshoot, and smear with settle added
+    (estimates). ``step`` is the grey step (named apart from
+    ``/api/overdrive``'s ``transition``, whose values differ). All three
+    overdrive policies unless ``policy`` names one."""
+    if scenario == DEFAULT_ID:
+        frames, trace = ALL_FRAMES, simulate()
+    elif scenario == SCENARIO_ID:
+        frames, trace = SCENARIO_FRAMES, simulate_below_the_floor()
+    elif scenario == BLUR_CLIFF_ID:
+        frames = [d for _, batch in BLUR_CLIFF_FRAMES for d in batch]
+        trace = simulate_blur_cliff()
+    else:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
+    return leveled(lc_settle_model(frames, trace, scenario, step, policy), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

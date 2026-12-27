@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { fetchAnatomy, fetchCatalog } from "../api";
 import { useLevel } from "../level";
+import { useDockModel } from "../dock";
+import { DockPicker } from "./DockPicker";
 import { DockView } from "./DockView";
 import type { CatalogCategory, DockAnatomy } from "../types";
 
@@ -14,6 +16,7 @@ export function CatalogPage() {
   const [activeCat, setActiveCat] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const level = useLevel();
+  const model = useDockModel();
 
   useEffect(() => {
     Promise.all([fetchCatalog(), fetchAnatomy()])
@@ -22,7 +25,7 @@ export function CatalogPage() {
         setAnatomy(an);
       })
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, model]);
 
   const active = catalog.find((c) => c.id === activeCat) ?? null;
 
@@ -36,7 +39,15 @@ export function CatalogPage() {
   return (
     <>
       <div className="an-hero">
+        <DockPicker />
         <h2>Components &amp; options</h2>
+        {model === "wd25" ? (
+          <p>
+            The WD25 is one fixed product too. Its power rung and the screens
+            it can light follow from a 130 W adapter and two DisplayPort
+            lanes. Hover a category to light up where it lives on the map.
+          </p>
+        ) : (
         <p>
           A dock is one fixed product, so most of what is listed here is
           not ordered: it is negotiated. Which power rung a laptop lands on
@@ -45,6 +56,7 @@ export function CatalogPage() {
           administrator. Hover a category to light up where it lives on the
           map.
         </p>
+        )}
       </div>
 
       <div className="stage">

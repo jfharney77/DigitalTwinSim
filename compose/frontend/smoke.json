@@ -60,6 +60,13 @@
       "text": ["Tokens per second", "Facility power", "Where the two modes disagree"]
     },
     {
+      "hash": "#chain=storage-feed-node-loss",
+      "name": "chain-storage-feed-node-loss",
+      "svg": true,
+      "visible": [".seam-connector", ".seam-chart.is-seam", ".chain-headline"],
+      "text": ["A lost storage node costs GPU-hours", "The lost lightning node costs", "over 73 storage hours"]
+    },
+    {
       "hash": "#seams",
       "name": "seams",
       "visible": [".coupling-card", ".constants-table"],

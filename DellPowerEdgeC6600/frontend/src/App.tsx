@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchPowerOn, fetchTour } from "./api";
+import { fetchAnatomy, fetchPowerOn, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,7 +13,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { PowerOnState, ChassisAnatomy, } from "./types";
+import type { PowerOnState, ChassisAnatomy, ScenarioInfo } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -43,11 +43,18 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// #scenario=<id> plays a failure instead of the default trace.
+function scenarioFromHash(): string | null {
+  const m = window.location.hash.match(/^#scenario=([a-z0-9-]+)/i);
+  return m ? m[1] : null;
+}
+
+// #step=N / #phase=<name> deep-links start playback at a chosen step, alone or
+// after a scenario (#scenario=<id>&step=N); all fall through pageFromHash()
+// and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
+  const h = window.location.hash.replace(/^#scenario=[a-z0-9-]+&?/i, "#");
   const step = h.match(/^#step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
   const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
@@ -61,10 +68,19 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  // Which trace plays on the trace page; null is the default.
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
-    const want = PAGE_HASH[page];
+    // Coming back to the trace page keeps the chosen scenario in the URL.
+    const want =
+      page === "poweron" && scenarioRef.current
+        ? `scenario=${scenarioRef.current}`
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
@@ -91,9 +107,9 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply the #step=/#phase= deep-link once per trace: a reading-level
+  // refetch must not yank the cursor back.
+  const hashApplied = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<PowerOnState[]>([]);
@@ -109,19 +125,35 @@ export function App() {
 
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
+  // The tour's cursor indexes the default trace, so it never sees a scenario.
+  const liveScenario = page === "tour" ? null : scenario;
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchPowerOn()])
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchPowerOn(liveScenario)])
       .then(([an, po]) => {
+        if (stale) return;
+        setError(null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
-          const s = initialStepFromHash(po.trace);
-          if (s !== null) setCursor(s);
+        const key = liveScenario ?? "";
+        // The tour holds its own cursor; leave it alone there.
+        if (hashApplied.current !== key && page !== "tour") {
+          hashApplied.current = key;
+          setCursor(initialStepFromHash(po.trace) ?? 0);
         }
       })
+      .catch((e) => !stale && setError(String(e)));
+    return () => {
+      stale = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, liveScenario]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -180,6 +212,13 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const next = scenarioFromHash();
+      if (pageFromHash() === "poweron" && next !== scenarioRef.current) {
+        // A different trace: the fetch effect applies the step once it lands.
+        stop();
+        setScenario(next);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -189,6 +228,17 @@ export function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [stop]);
+
+  const pickScenario = (id: string | null) => {
+    stop();
+    setScenario(id);
+    setCursor(0);
+    window.history.replaceState(
+      null,
+      "",
+      id ? `#scenario=${id}` : window.location.pathname + window.location.search,
+    );
+  };
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -239,7 +289,11 @@ export function App() {
         </nav>
         {page === "poweron" && (
           <span className="sub">
-            {state ? `${state.label} · t+${state.elapsedSeconds}s` : "—"}
+            {state
+              ? `${state.label} · ${
+                  scenario ? "order only, no durations" : `t+${state.elapsedSeconds}s`
+                }`
+              : "—"}
           </span>
         )}
         <LevelControl />
@@ -285,6 +339,8 @@ export function App() {
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
                   sledPhases={state?.sledPhases}
+                  state={state}
+                  previous={trace[cursor - 1]}
                 />
               )}
               aside={
@@ -325,6 +381,26 @@ export function App() {
           </div>
           <div className="stage">
             <div className="an-card">
+              <div className="btnrow scenario-picker">
+                <button
+                  className={scenario === null ? "active" : ""}
+                  aria-pressed={scenario === null}
+                  onClick={() => pickScenario(null)}
+                >
+                  A sled fails
+                </button>
+                {scenarios.map((s) => (
+                  <button
+                    key={s.id}
+                    className={scenario === s.id ? "active" : ""}
+                    aria-pressed={scenario === s.id}
+                    title={s.summary}
+                    onClick={() => pickScenario(s.id)}
+                  >
+                    {s.title}
+                  </button>
+                ))}
+              </div>
               {error && <div className="mini an-error">{error}</div>}
               {anatomy && (
                 <ChassisView
@@ -333,6 +409,8 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   sledPhases={state?.sledPhases}
+                  state={state}
+                  previous={trace[cursor - 1]}
                 />
               )}
               {state && (
@@ -349,7 +427,16 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              <div className="mini an-hint">
+              {scenario && (
+                <div className="mini an-hint">
+                  A block outlined dashed in red has failed or is out for
+                  repair. The count of servers down for one repair is at the
+                  top of the telemetry. A sled fault is the other trace's
+                  story; this one fails the parts the four sleds share. The
+                  steps show the order of events, not how long they take.
+                </div>
+              )}
+              {!scenario && <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step. Each
                 sled is a lane, and each lane carries its own state: the four
                 rarely match, because nothing sequences them. The tall strips
@@ -358,9 +445,10 @@ export function App() {
                 faults its lane is outlined in red and the other three lanes
                 do not change; the two counters at the top of the telemetry
                 stay at zero. The fans follow the hottest sled, the one
-                honest coupling. Click a block to pin what it is; the full
+                honest coupling: the bar above the map shows what
+                each sled asks of them. Click a block to pin what it is; the full
                 tour lives under Guided tour.
-              </div>
+              </div>}
             </div>
           </div>
 

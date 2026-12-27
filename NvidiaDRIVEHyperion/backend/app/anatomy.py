@@ -562,7 +562,10 @@ ANATOMY = VehicleAnatomy(
                     "command, so losing it does not stop either channel from "
                     "driving. NVIDIA does not publish how its two computers "
                     "monitor each other; this block is the twin's reading, and "
-                    "the 120 ms the trace allows for detection is illustrative."
+                    "the 120 ms the trace allows for detection is illustrative. "
+                    "Detecting disagreement is not locating the fault: two "
+                    "computers can see that their commands differ and still "
+                    "not know which one is wrong."
                 ),
                 novice=(
                     "This shows the two channels keeping watch on each other. In a "
@@ -577,14 +580,16 @@ ANATOMY = VehicleAnatomy(
                     "driving. NVIDIA does not publish how its two computers watch "
                     "each other. This block is how the twin understands it, and the "
                     "120 milliseconds that the trace allows for noticing a fault is "
-                    "an example figure."
+                    "an example figure. Noticing that the two disagree is not "
+                    "the same as knowing which one is wrong."
                 ),
                 expert=(
                     "Mutual monitoring: heartbeat and command comparison, which is "
                     "how the standby learns the driving channel is silent or "
                     "faulted. It carries no steering or braking command, so its "
                     "loss stops neither channel. NVIDIA publishes no mechanism; the "
-                    "block and the 120 ms detection time are the twin's reading."
+                    "block and the 120 ms detection time are the twin's reading. "
+                    "Detecting disagreement is not locating the fault."
                 ),
             ),
         ),

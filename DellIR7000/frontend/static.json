@@ -1,0 +1,1 @@
+{"params": {"order": ["power-first", "valve-first"], "strategy": ["hold", "pi-light", "pi-full", "feedforward", "full"], "telemetryDelay": ["0.1", "0.5", "1", "2", "5"], "case": ["full", "light"]}}

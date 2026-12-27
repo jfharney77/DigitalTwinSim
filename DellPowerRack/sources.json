@@ -14,11 +14,14 @@
   "url": "https://www.dell.com/en-us/blog/dell-powerrack-transforms-ai-infrastructure-with-scalable-compute-networking-storage/",
   "label": "Dell blog — Dell PowerRack Transforms AI Infrastructure with Scalable Compute, Networking and Storage (Alison Biers, May 18, 2026)",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "each rack is validated end to end before it leaves; no test duration, factory capacity or lead time given"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/factory.py"
   ]
  },
  {

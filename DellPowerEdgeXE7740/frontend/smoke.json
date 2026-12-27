@@ -22,17 +22,72 @@
       }
     },
     {
+      "hash": "#phase=load",
+      "name": "phase-load",
+      "svg": true,
+      "visible": [
+        ".supply-bar",
+        ".grid-loss-spare"
+      ],
+      "text": [
+        "1,440 W spare"
+      ]
+    },
+    {
+      "hash": "#phase=derate",
+      "name": "phase-derate",
+      "svg": true,
+      "visible": [
+        ".supply-bar",
+        ".grid-loss-spare",
+        ".supply-notch"
+      ],
+      "text": [
+        "540 W spare"
+      ]
+    },
+    {
+      "hash": "#phase=reload",
+      "name": "phase-reload",
+      "svg": true,
+      "visible": [
+        ".supply-bar",
+        ".grid-loss-spare"
+      ],
+      "text": [
+        "5,040 W spare"
+      ]
+    },
+    {
+      "hash": "#phase=rederate",
+      "name": "phase-rederate",
+      "svg": true,
+      "visible": [
+        ".supply-bar",
+        ".grid-loss-spare",
+        ".supply-notch"
+      ],
+      "text": [
+        "4,140 W spare"
+      ]
+    },
+    {
       "hash": "#phase=psufail",
       "name": "phase-psufail",
       "svg": true,
       "visible": [
         ".phase",
-        ".headroom-short"
+        ".headroom-short",
+        ".supply-bar",
+        ".supply-notch",
+        ".grid-loss-short"
       ],
       "text": [
         "One GPU-zone supply fails",
         "FAILED",
-        "(short)"
+        "(short)",
+        "2,360 W short",
+        "nameplate budget"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -45,12 +100,35 @@
       "name": "step-9",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".supply-notch",
+        ".grid-loss-spare"
       ],
       "text": [
         "The same supply fails, and the grids still hold",
-        "1,240 W"
+        "1,240 W",
+        "1,240 W spare"
       ]
+    },
+    {
+      "hash": "#phase=swap",
+      "name": "fan-what-if",
+      "svg": true,
+      "visible": [
+        ".fan-whatif",
+        ".fan-headroom"
+      ],
+      "text": [
+        "2,360 W short",
+        "3,342 W spare",
+        "largest cap that fits is about 456 W",
+        "Headroom at Dell's fan figure"
+      ],
+      "play": {
+        "click": "button:text-is('Use a cap that fits')",
+        "watch": ".fan-headroom",
+        "times": 1
+      }
     },
     {
       "hash": "#anatomy",
@@ -69,6 +147,24 @@
       "play": {
         "click": "button:text-is('Sixteen single-wide cards')",
         "watch": ".pop-facts",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy/wiring",
+      "name": "anatomy-wiring",
+      "svg": true,
+      "visible": [
+        ".wiring-panel",
+        ".wiring-layer"
+      ],
+      "text": [
+        "16 of 28 pairs cross",
+        "attached to different processors"
+      ],
+      "play": {
+        "click": "button:text-is('4-card job')",
+        "watch": ".wiring-counts",
         "times": 1
       }
     },
@@ -111,7 +207,8 @@
       "svg": true,
       "visible": [
         ".tour-caption",
-        ".tour-step-current"
+        ".tour-step-current",
+        ".grid-loss"
       ],
       "text": [
         "One supply fails"
@@ -123,7 +220,8 @@
       "svg": true,
       "visible": [
         ".tour-caption",
-        ".tour-step-current"
+        ".tour-step-current",
+        ".grid-loss"
       ],
       "text": [
         "The same box, a quarter of the watts"

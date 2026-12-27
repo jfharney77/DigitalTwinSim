@@ -1,0 +1,18 @@
+/* Site and fleet availability (AvailabilityPanel.tsx). Dell clean design: no
+   dividers, no highlighted text; one accent for the bars. */
+.av-panel { margin-top: 20px; }
+.av-panel h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--dell-text); }
+.av-lede, .av-caption { margin: 0 0 12px; color: var(--dell-muted); max-width: 72ch; }
+.av-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 10px; }
+.av-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--dell-text); }
+.av-bars { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.av-row { display: grid; grid-template-columns: minmax(140px, 230px) 1fr 110px; gap: 8px; align-items: center; font-size: 0.82rem; color: var(--dell-text); }
+.av-row.av-sub .av-label { padding-left: 14px; color: var(--dell-muted); }
+.av-track { display: block; height: 10px; }
+.av-bar { display: block; height: 100%; background: var(--dell-blue); border-radius: 2px; }
+.av-row.av-sub .av-bar { opacity: 0.55; }
+.av-value { text-align: right; }
+.av-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; color: var(--dell-text); margin: 8px 0; }
+.av-table th { text-align: left; font-weight: 600; color: var(--dell-muted); padding: 4px 8px 4px 0; }
+.av-table td { padding: 4px 8px 4px 0; }
+.av-sources a { margin-right: 12px; color: var(--dell-blue); }

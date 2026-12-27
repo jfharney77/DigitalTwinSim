@@ -52,6 +52,26 @@
       ]
     },
     {
+      "hash": "#step=7",
+      "name": "seat",
+      "svg": true,
+      "visible": [
+        ".seat-view svg",
+        ".seat-regions"
+      ],
+      "text": [
+        "The panel from the seat",
+        "750 mm (estimate)",
+        "top left",
+        "Flat panel"
+      ],
+      "play": {
+        "click": "button:text-is('Flat panel')",
+        "watch": ".seat-readout",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=8",
       "name": "step-8",
       "svg": true,
@@ -123,6 +143,47 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "?monitor=u3225qe#step=8",
+      "name": "u32-steady",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".power-split"
+      ],
+      "text": [
+        "At work: most of the wall draw is other devices' power",
+        "What the maximum is made of",
+        "8,294,400 of 8,294,400"
+      ]
+    },
+    {
+      "hash": "#monitor=u3225qe",
+      "name": "u32-desk",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".monitor-chips"
+      ],
+      "text": [
+        "The 32-inch monitor on mains, nothing connected",
+        "The same idea on a 32-inch screen"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "?monitor=u3225qe#anatomy",
+      "name": "u32-anatomy",
+      "svg": true,
+      "text": [
+        "Ambient light sensor",
+        "Dell UltraSharp 32 4K Thunderbolt Hub Monitor · U3225QE"
+      ]
     }
   ]
 }

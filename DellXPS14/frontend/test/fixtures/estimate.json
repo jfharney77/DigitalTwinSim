@@ -1,0 +1,1508 @@
+{
+ "xps14": {
+  "trace": [
+   {
+    "phase": "lid",
+    "systemWatts": 1.8,
+    "durationSeconds": 3,
+    "batteryWhRemaining": 69.999,
+    "hoursRemaining": 38.89
+   },
+   {
+    "phase": "boot",
+    "systemWatts": 35.0,
+    "durationSeconds": 20,
+    "batteryWhRemaining": 69.804,
+    "hoursRemaining": 1.99
+   },
+   {
+    "phase": "idle",
+    "systemWatts": 3.2,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 68.204,
+    "hoursRemaining": 21.31
+   },
+   {
+    "phase": "call",
+    "systemWatts": 6.4,
+    "durationSeconds": 2700,
+    "batteryWhRemaining": 63.404,
+    "hoursRemaining": 9.91
+   },
+   {
+    "phase": "burst",
+    "systemWatts": 45.5,
+    "durationSeconds": 28,
+    "batteryWhRemaining": 63.05,
+    "hoursRemaining": 1.39
+   },
+   {
+    "phase": "burst",
+    "systemWatts": 30.0,
+    "durationSeconds": 170,
+    "batteryWhRemaining": 61.634,
+    "hoursRemaining": 2.05
+   },
+   {
+    "phase": "settle",
+    "systemWatts": 3.4,
+    "durationSeconds": 1200,
+    "batteryWhRemaining": 60.5,
+    "hoursRemaining": 17.79
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 0.15,
+    "durationSeconds": 28800,
+    "batteryWhRemaining": 59.3,
+    "hoursRemaining": 395.33
+   }
+  ],
+  "estimate": {
+   "machine": "xps14",
+   "batteryWhFull": 70.0,
+   "typicalTauMinutes": 30,
+   "tausMinutes": [
+    0,
+    5,
+    30,
+    60
+   ],
+   "rows": [
+    {
+     "step": 0,
+     "phase": "lid",
+     "label": "Lid opens \u2014 the embedded controller wakes the SoC",
+     "systemWatts": 1.8,
+     "durationSeconds": 3,
+     "batteryWhRemaining": 69.999,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 1.8,
+       "hours": 38.89
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 1.8,
+       "hours": 38.89
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 1.8,
+       "hours": 38.89
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 1.8,
+       "hours": 38.89
+      }
+     ]
+    },
+    {
+     "step": 1,
+     "phase": "boot",
+     "label": "Boot and sign-in \u2014 a short burst on every cluster",
+     "systemWatts": 35.0,
+     "durationSeconds": 20,
+     "batteryWhRemaining": 69.804,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 35.0,
+       "hours": 1.99
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 3.941,
+       "hours": 17.71
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.167,
+       "hours": 32.21
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 1.984,
+       "hours": 35.18
+      }
+     ]
+    },
+    {
+     "step": 2,
+     "phase": "idle",
+     "label": "Desktop idle \u2014 the big cores sleep",
+     "systemWatts": 3.2,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 68.204,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 3.2,
+       "hours": 21.31
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 3.202,
+       "hours": 21.3
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.82,
+       "hours": 24.19
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 2.462,
+       "hours": 27.7
+      }
+     ]
+    },
+    {
+     "step": 3,
+     "phase": "call",
+     "label": "Video call \u2014 the island and the NPU carry it",
+     "systemWatts": 6.4,
+     "durationSeconds": 2700,
+     "batteryWhRemaining": 63.404,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 6.4,
+       "hours": 9.91
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 6.4,
+       "hours": 9.91
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.601,
+       "hours": 11.32
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 4.54,
+       "hours": 13.97
+      }
+     ]
+    },
+    {
+     "step": 4,
+     "phase": "burst",
+     "label": "Compile at PL2 \u2014 the P-cores wake",
+     "systemWatts": 45.5,
+     "durationSeconds": 28,
+     "batteryWhRemaining": 63.05,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 45.5,
+       "hours": 1.39
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 9.884,
+       "hours": 6.38
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 6.217,
+       "hours": 10.14
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 4.857,
+       "hours": 12.98
+      }
+     ]
+    },
+    {
+     "step": 5,
+     "phase": "burst",
+     "label": "PL2 fades to base power \u2014 the compile finishes",
+     "systemWatts": 30.0,
+     "durationSeconds": 170,
+     "batteryWhRemaining": 61.634,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 30.0,
+       "hours": 2.05
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 18.586,
+       "hours": 3.32
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 8.36,
+       "hours": 7.37
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 6.017,
+       "hours": 10.24
+      }
+     ]
+    },
+    {
+     "step": 6,
+     "phase": "settle",
+     "label": "Back to the island \u2014 streaming playback",
+     "systemWatts": 3.4,
+     "durationSeconds": 1200,
+     "batteryWhRemaining": 60.5,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 3.4,
+       "hours": 17.79
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 3.678,
+       "hours": 16.45
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.947,
+       "hours": 10.17
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 5.275,
+       "hours": 11.47
+      }
+     ]
+    },
+    {
+     "step": 7,
+     "phase": "standby",
+     "label": "Lid closed \u2014 Modern Standby overnight",
+     "systemWatts": 0.15,
+     "durationSeconds": 28800,
+     "batteryWhRemaining": 59.3,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 0.15,
+       "hours": 395.33
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 0.15,
+       "hours": 395.33
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 0.15,
+       "hours": 395.33
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 0.152,
+       "hours": 390.85
+      }
+     ]
+    }
+   ],
+   "standbyDays": 16.5,
+   "burstCostHours": 0.47,
+   "basis": "estimate",
+   "note": "Two figures, two questions. \"At this load\" is the charge left divided by the draw right now: use it to decide the next few minutes, such as whether to finish a compile on battery. \"Typical\" divides the same charge by a 30-minute weighted average of the draw: use it for the rest of the day. It does not panic at a three-minute burst, and it trails a long quiet stretch by about half an hour. Both are estimates on illustrative watts, and neither is the figure Windows shows, whose averaging is not published."
+  }
+ },
+ "xps13": {
+  "trace": [
+   {
+    "phase": "lid",
+    "systemWatts": 1.8,
+    "durationSeconds": 3,
+    "batteryWhRemaining": 51.998,
+    "hoursRemaining": 28.89
+   },
+   {
+    "phase": "boot",
+    "systemWatts": 30.0,
+    "durationSeconds": 20,
+    "batteryWhRemaining": 51.832,
+    "hoursRemaining": 1.73
+   },
+   {
+    "phase": "idle",
+    "systemWatts": 3.2,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 50.232,
+    "hoursRemaining": 15.7
+   },
+   {
+    "phase": "call",
+    "systemWatts": 6.4,
+    "durationSeconds": 2700,
+    "batteryWhRemaining": 45.432,
+    "hoursRemaining": 7.1
+   },
+   {
+    "phase": "burst",
+    "systemWatts": 40.5,
+    "durationSeconds": 28,
+    "batteryWhRemaining": 45.117,
+    "hoursRemaining": 1.11
+   },
+   {
+    "phase": "burst",
+    "systemWatts": 20.0,
+    "durationSeconds": 170,
+    "batteryWhRemaining": 44.172,
+    "hoursRemaining": 2.21
+   },
+   {
+    "phase": "settle",
+    "systemWatts": 3.059,
+    "durationSeconds": 1200,
+    "batteryWhRemaining": 43.153,
+    "hoursRemaining": 14.11
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 0.15,
+    "durationSeconds": 28800,
+    "batteryWhRemaining": 41.953,
+    "hoursRemaining": 279.69
+   }
+  ],
+  "estimate": {
+   "machine": "xps13",
+   "batteryWhFull": 52.0,
+   "typicalTauMinutes": 30,
+   "tausMinutes": [
+    0,
+    5,
+    30,
+    60
+   ],
+   "rows": [
+    {
+     "step": 0,
+     "phase": "lid",
+     "label": "Lid opens on a 52 Wh pack",
+     "systemWatts": 1.8,
+     "durationSeconds": 3,
+     "batteryWhRemaining": 51.998,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 1.8,
+       "hours": 28.89
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 1.8,
+       "hours": 28.89
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 1.8,
+       "hours": 28.89
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 1.8,
+       "hours": 28.89
+      }
+     ]
+    },
+    {
+     "step": 1,
+     "phase": "boot",
+     "label": "Boot and sign-in: two P-cores and the four LP E-cores",
+     "systemWatts": 30.0,
+     "durationSeconds": 20,
+     "batteryWhRemaining": 51.832,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 30.0,
+       "hours": 1.73
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 3.619,
+       "hours": 14.32
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.112,
+       "hours": 24.55
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 1.956,
+       "hours": 26.5
+      }
+     ]
+    },
+    {
+     "step": 2,
+     "phase": "idle",
+     "label": "Desktop idle on the low-power cores",
+     "systemWatts": 3.2,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 50.232,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 3.2,
+       "hours": 15.7
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 3.201,
+       "hours": 15.69
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.8,
+       "hours": 17.94
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 2.446,
+       "hours": 20.54
+      }
+     ]
+    },
+    {
+     "step": 3,
+     "phase": "call",
+     "label": "Video call on the low-power cores and the NPU",
+     "systemWatts": 6.4,
+     "durationSeconds": 2700,
+     "batteryWhRemaining": 45.432,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 6.4,
+       "hours": 7.1
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 6.4,
+       "hours": 7.1
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.597,
+       "hours": 8.12
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 4.532,
+       "hours": 10.02
+      }
+     ]
+    },
+    {
+     "step": 4,
+     "phase": "burst",
+     "label": "Compile at 35 W: both P-cores wake",
+     "systemWatts": 40.5,
+     "durationSeconds": 28,
+     "batteryWhRemaining": 45.117,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 40.5,
+       "hours": 1.11
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 9.438,
+       "hours": 4.78
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 6.135,
+       "hours": 7.35
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 4.811,
+       "hours": 9.38
+      }
+     ]
+    },
+    {
+     "step": 5,
+     "phase": "burst",
+     "label": "Down to 15 W base power",
+     "systemWatts": 20.0,
+     "durationSeconds": 170,
+     "batteryWhRemaining": 44.172,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 20.0,
+       "hours": 2.21
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 14.007,
+       "hours": 3.15
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 7.385,
+       "hours": 5.98
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 5.511,
+       "hours": 8.01
+      }
+     ]
+    },
+    {
+     "step": 6,
+     "phase": "settle",
+     "label": "Streaming at the draw Dell's 17 hours implies",
+     "systemWatts": 3.059,
+     "durationSeconds": 1200,
+     "batteryWhRemaining": 43.153,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 3.059,
+       "hours": 14.11
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 3.259,
+       "hours": 13.24
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.28,
+       "hours": 8.17
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 4.816,
+       "hours": 8.96
+      }
+     ]
+    },
+    {
+     "step": 7,
+     "phase": "standby",
+     "label": "Lid closed overnight",
+     "systemWatts": 0.15,
+     "durationSeconds": 28800,
+     "batteryWhRemaining": 41.953,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 0.15,
+       "hours": 279.69
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 0.15,
+       "hours": 279.69
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 0.15,
+       "hours": 279.68
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 0.152,
+       "hours": 276.8
+      }
+     ]
+    }
+   ],
+   "standbyDays": 11.7,
+   "burstCostHours": 0.36,
+   "basis": "estimate",
+   "note": "Two figures, two questions. \"At this load\" is the charge left divided by the draw right now: use it to decide the next few minutes, such as whether to finish a compile on battery. \"Typical\" divides the same charge by a 30-minute weighted average of the draw: use it for the rest of the day. It does not panic at a three-minute burst, and it trails a long quiet stretch by about half an hour. Both are estimates on illustrative watts, and neither is the figure Windows shows, whose averaging is not published."
+  }
+ },
+ "xps14+hot-bag": {
+  "trace": [
+   {
+    "phase": "lid",
+    "systemWatts": 1.8,
+    "durationSeconds": 3,
+    "batteryWhRemaining": 69.999,
+    "hoursRemaining": 38.89
+   },
+   {
+    "phase": "boot",
+    "systemWatts": 35.0,
+    "durationSeconds": 20,
+    "batteryWhRemaining": 69.804,
+    "hoursRemaining": 1.99
+   },
+   {
+    "phase": "idle",
+    "systemWatts": 3.2,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 68.204,
+    "hoursRemaining": 21.31
+   },
+   {
+    "phase": "call",
+    "systemWatts": 6.4,
+    "durationSeconds": 2700,
+    "batteryWhRemaining": 63.404,
+    "hoursRemaining": 9.91
+   },
+   {
+    "phase": "burst",
+    "systemWatts": 45.5,
+    "durationSeconds": 28,
+    "batteryWhRemaining": 63.05,
+    "hoursRemaining": 1.39
+   },
+   {
+    "phase": "burst",
+    "systemWatts": 30.0,
+    "durationSeconds": 170,
+    "batteryWhRemaining": 61.634,
+    "hoursRemaining": 2.05
+   },
+   {
+    "phase": "settle",
+    "systemWatts": 3.4,
+    "durationSeconds": 1200,
+    "batteryWhRemaining": 60.5,
+    "hoursRemaining": 17.79
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 0.15,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 60.425,
+    "hoursRemaining": 402.83
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 8.0,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 56.425,
+    "hoursRemaining": 7.05
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 0.15,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 56.35,
+    "hoursRemaining": 375.67
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 8.0,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 52.35,
+    "hoursRemaining": 6.54
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 0.15,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 52.275,
+    "hoursRemaining": 348.5
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 8.0,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 48.275,
+    "hoursRemaining": 6.03
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 0.15,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 48.2,
+    "hoursRemaining": 321.33
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 8.0,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 44.2,
+    "hoursRemaining": 5.53
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 0.15,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 44.125,
+    "hoursRemaining": 294.17
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 8.0,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 40.125,
+    "hoursRemaining": 5.02
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 0.15,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 40.05,
+    "hoursRemaining": 267.0
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 8.0,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 36.05,
+    "hoursRemaining": 4.51
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 0.15,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 35.975,
+    "hoursRemaining": 239.83
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 8.0,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 31.975,
+    "hoursRemaining": 4.0
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 0.15,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 31.9,
+    "hoursRemaining": 212.67
+   },
+   {
+    "phase": "standby",
+    "systemWatts": 8.0,
+    "durationSeconds": 1800,
+    "batteryWhRemaining": 27.9,
+    "hoursRemaining": 3.49
+   }
+  ],
+  "estimate": {
+   "machine": "xps14",
+   "batteryWhFull": 70.0,
+   "typicalTauMinutes": 30,
+   "tausMinutes": [
+    0,
+    5,
+    30,
+    60
+   ],
+   "rows": [
+    {
+     "step": 0,
+     "phase": "lid",
+     "label": "Lid opens \u2014 the embedded controller wakes the SoC",
+     "systemWatts": 1.8,
+     "durationSeconds": 3,
+     "batteryWhRemaining": 69.999,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 1.8,
+       "hours": 38.89
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 1.8,
+       "hours": 38.89
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 1.8,
+       "hours": 38.89
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 1.8,
+       "hours": 38.89
+      }
+     ]
+    },
+    {
+     "step": 1,
+     "phase": "boot",
+     "label": "Boot and sign-in \u2014 a short burst on every cluster",
+     "systemWatts": 35.0,
+     "durationSeconds": 20,
+     "batteryWhRemaining": 69.804,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 35.0,
+       "hours": 1.99
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 3.941,
+       "hours": 17.71
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.167,
+       "hours": 32.21
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 1.984,
+       "hours": 35.18
+      }
+     ]
+    },
+    {
+     "step": 2,
+     "phase": "idle",
+     "label": "Desktop idle \u2014 the big cores sleep",
+     "systemWatts": 3.2,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 68.204,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 3.2,
+       "hours": 21.31
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 3.202,
+       "hours": 21.3
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.82,
+       "hours": 24.19
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 2.462,
+       "hours": 27.7
+      }
+     ]
+    },
+    {
+     "step": 3,
+     "phase": "call",
+     "label": "Video call \u2014 the island and the NPU carry it",
+     "systemWatts": 6.4,
+     "durationSeconds": 2700,
+     "batteryWhRemaining": 63.404,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 6.4,
+       "hours": 9.91
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 6.4,
+       "hours": 9.91
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.601,
+       "hours": 11.32
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 4.54,
+       "hours": 13.97
+      }
+     ]
+    },
+    {
+     "step": 4,
+     "phase": "burst",
+     "label": "Compile at PL2 \u2014 the P-cores wake",
+     "systemWatts": 45.5,
+     "durationSeconds": 28,
+     "batteryWhRemaining": 63.05,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 45.5,
+       "hours": 1.39
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 9.884,
+       "hours": 6.38
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 6.217,
+       "hours": 10.14
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 4.857,
+       "hours": 12.98
+      }
+     ]
+    },
+    {
+     "step": 5,
+     "phase": "burst",
+     "label": "PL2 fades to base power \u2014 the compile finishes",
+     "systemWatts": 30.0,
+     "durationSeconds": 170,
+     "batteryWhRemaining": 61.634,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 30.0,
+       "hours": 2.05
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 18.586,
+       "hours": 3.32
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 8.36,
+       "hours": 7.37
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 6.017,
+       "hours": 10.24
+      }
+     ]
+    },
+    {
+     "step": 6,
+     "phase": "settle",
+     "label": "Back to the island \u2014 streaming playback",
+     "systemWatts": 3.4,
+     "durationSeconds": 1200,
+     "batteryWhRemaining": 60.5,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 3.4,
+       "hours": 17.79
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 3.678,
+       "hours": 16.45
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.947,
+       "hours": 10.17
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 5.275,
+       "hours": 11.47
+      }
+     ]
+    },
+    {
+     "step": 7,
+     "phase": "standby",
+     "label": "Night, hour 1: deep idle",
+     "systemWatts": 0.15,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 60.425,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 0.15,
+       "hours": 402.83
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 0.159,
+       "hours": 380.64
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.283,
+       "hours": 26.47
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 3.259,
+       "hours": 18.54
+      }
+     ]
+    },
+    {
+     "step": 8,
+     "phase": "standby",
+     "label": "Night, hour 1: awake in the bag",
+     "systemWatts": 8.0,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 56.425,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 8.0,
+       "hours": 7.05
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 7.981,
+       "hours": 7.07
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.897,
+       "hours": 9.57
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 5.124,
+       "hours": 11.01
+      }
+     ]
+    },
+    {
+     "step": 9,
+     "phase": "standby",
+     "label": "Night, hour 2: deep idle",
+     "systemWatts": 0.15,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 56.35,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 0.15,
+       "hours": 375.67
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 0.169,
+       "hours": 332.63
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.264,
+       "hours": 24.89
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 3.167,
+       "hours": 17.79
+      }
+     ]
+    },
+    {
+     "step": 10,
+     "phase": "standby",
+     "label": "Night, hour 2: awake in the bag",
+     "systemWatts": 8.0,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 52.35,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 8.0,
+       "hours": 6.54
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 7.981,
+       "hours": 6.56
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.89,
+       "hours": 8.89
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 5.069,
+       "hours": 10.33
+      }
+     ]
+    },
+    {
+     "step": 11,
+     "phase": "standby",
+     "label": "Night, hour 3: deep idle",
+     "systemWatts": 0.15,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 52.275,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 0.15,
+       "hours": 348.5
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 0.169,
+       "hours": 308.57
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.262,
+       "hours": 23.11
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 3.133,
+       "hours": 16.68
+      }
+     ]
+    },
+    {
+     "step": 12,
+     "phase": "standby",
+     "label": "Night, hour 3: awake in the bag",
+     "systemWatts": 8.0,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 48.275,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 8.0,
+       "hours": 6.03
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 7.981,
+       "hours": 6.05
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.889,
+       "hours": 8.2
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 5.048,
+       "hours": 9.56
+      }
+     ]
+    },
+    {
+     "step": 13,
+     "phase": "standby",
+     "label": "Night, hour 4: deep idle",
+     "systemWatts": 0.15,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 48.2,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 0.15,
+       "hours": 321.33
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 0.169,
+       "hours": 284.52
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.261,
+       "hours": 21.32
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 3.121,
+       "hours": 15.44
+      }
+     ]
+    },
+    {
+     "step": 14,
+     "phase": "standby",
+     "label": "Night, hour 4: awake in the bag",
+     "systemWatts": 8.0,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 44.2,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 8.0,
+       "hours": 5.53
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 7.981,
+       "hours": 5.54
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.889,
+       "hours": 7.51
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 5.041,
+       "hours": 8.77
+      }
+     ]
+    },
+    {
+     "step": 15,
+     "phase": "standby",
+     "label": "Night, hour 5: deep idle",
+     "systemWatts": 0.15,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 44.125,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 0.15,
+       "hours": 294.17
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 0.169,
+       "hours": 260.46
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.261,
+       "hours": 19.51
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 3.116,
+       "hours": 14.16
+      }
+     ]
+    },
+    {
+     "step": 16,
+     "phase": "standby",
+     "label": "Night, hour 5: awake in the bag",
+     "systemWatts": 8.0,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 40.125,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 8.0,
+       "hours": 5.02
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 7.981,
+       "hours": 5.03
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.889,
+       "hours": 6.81
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 5.038,
+       "hours": 7.96
+      }
+     ]
+    },
+    {
+     "step": 17,
+     "phase": "standby",
+     "label": "Night, hour 6: deep idle",
+     "systemWatts": 0.15,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 40.05,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 0.15,
+       "hours": 267.0
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 0.169,
+       "hours": 236.41
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.261,
+       "hours": 17.71
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 3.115,
+       "hours": 12.86
+      }
+     ]
+    },
+    {
+     "step": 18,
+     "phase": "standby",
+     "label": "Night, hour 6: awake in the bag",
+     "systemWatts": 8.0,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 36.05,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 8.0,
+       "hours": 4.51
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 7.981,
+       "hours": 4.52
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.889,
+       "hours": 6.12
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 5.037,
+       "hours": 7.16
+      }
+     ]
+    },
+    {
+     "step": 19,
+     "phase": "standby",
+     "label": "Night, hour 7: deep idle",
+     "systemWatts": 0.15,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 35.975,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 0.15,
+       "hours": 239.83
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 0.169,
+       "hours": 212.36
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.261,
+       "hours": 15.91
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 3.114,
+       "hours": 11.55
+      }
+     ]
+    },
+    {
+     "step": 20,
+     "phase": "standby",
+     "label": "Night, hour 7: awake in the bag",
+     "systemWatts": 8.0,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 31.975,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 8.0,
+       "hours": 4.0
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 7.981,
+       "hours": 4.01
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.889,
+       "hours": 5.43
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 5.037,
+       "hours": 6.35
+      }
+     ]
+    },
+    {
+     "step": 21,
+     "phase": "standby",
+     "label": "Night, hour 8: deep idle",
+     "systemWatts": 0.15,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 31.9,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 0.15,
+       "hours": 212.67
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 0.169,
+       "hours": 188.3
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 2.261,
+       "hours": 14.11
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 3.114,
+       "hours": 10.24
+      }
+     ]
+    },
+    {
+     "step": 22,
+     "phase": "standby",
+     "label": "Night, hour 8: awake in the bag",
+     "systemWatts": 8.0,
+     "durationSeconds": 1800,
+     "batteryWhRemaining": 27.9,
+     "columns": [
+      {
+       "tauMinutes": 0,
+       "drawWatts": 8.0,
+       "hours": 3.49
+      },
+      {
+       "tauMinutes": 5,
+       "drawWatts": 7.981,
+       "hours": 3.5
+      },
+      {
+       "tauMinutes": 30,
+       "drawWatts": 5.889,
+       "hours": 4.74
+      },
+      {
+       "tauMinutes": 60,
+       "drawWatts": 5.036,
+       "hours": 5.54
+      }
+     ]
+    }
+   ],
+   "standbyDays": null,
+   "burstCostHours": 0.47,
+   "basis": "estimate",
+   "note": "Two figures, two questions. \"At this load\" is the charge left divided by the draw right now: use it to decide the next few minutes, such as whether to finish a compile on battery. \"Typical\" divides the same charge by a 30-minute weighted average of the draw: use it for the rest of the day. It does not panic at a three-minute burst, and it trails a long quiet stretch by about half an hour. Both are estimates on illustrative watts, and neither is the figure Windows shows, whose averaging is not published."
+  }
+ }
+}

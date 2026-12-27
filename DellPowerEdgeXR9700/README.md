@@ -23,9 +23,9 @@ the hottest rated afternoon is the step with the least margin, and it is
 the longest stage in the trace.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
-frontend/  src/{api,types,level}.ts, App.tsx, components/{BoxView,AnatomyPage,
-           CatalogPage,UseCasePage,PowerOnControls,PowerOnCounters,LevelControl}.tsx
+backend/   app/{models,anatomy,engine,coldstart,ridethrough,pumpstop,weather,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level,staircase}.ts, App.tsx, components/{BoxView,AnatomyPage,
+           CatalogPage,UseCasePage,WeatherPanel,ColdStartPanel,PumpStopPanel,TemperatureStaircase,PowerOnControls,PowerOnCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -65,15 +65,21 @@ Key invariants (enforced in `backend/tests/`):
 - **The host does not start cold** — the SoC is dark until the board
   reaches the start threshold; the heater runs only in `preheat`; heater
   and pump are never on together; the preheat's duration is heat capacity ×
-  rise ÷ power, recomputed in the test.
+  rise ÷ power, recomputed in the test. That duration is the
+  **lossless floor** (1,075 s): it takes no leak from the warmed mass to the
+  shell. See the section on the cold start below.
 - **The loop runs whenever the host draws power** — plate, pump, exchanger
   and outside air are lit on every step where the SoC is.
 - **The hot afternoon is the honest cost** — `hotday` holds the unique max
   `cycleCost` and the unique minimum `headroomC` of any powered step (still
   ≥ 0), with the pump at 100% and all 15 sectors on air.
 - **The hot-day limit is real** — `max_ambient_c()` for full load in sun
-  lands just above Dell's 46 °C rating, one degree past it exceeds the
+  is the hottest design day whose worst quarter-hour stays within the limit
+  (about 52.9 °C for the default box), one degree past it exceeds the
   silicon limit, and shade or a lighter load raises it.
+- **The shell balance closes** — convection plus radiation equals the
+  electrical load plus absorbed sunlight to 0.01 W at every quarter-hour of
+  every paint, orientation and wind (`tests/test_weather.py`).
 - **The margin comes back with the weather alone** — `evening` has the same
   load and pump speed as `hotday` and far more headroom.
 - **The pump is the thermostat** — slowest in the cold, faster on a mild
@@ -88,6 +94,106 @@ Key invariants (enforced in `backend/tests/`):
 - **The tour's signature step `sealed-against-the-weather`** pins the trace
   step labelled "A working day: every watt leaves through the sealed
   shell"; the beat after it pins the longest stage.
+
+## The cold start with a leak (TI-037)
+
+`GET /api/coldstart?leak=&ambient=&heater=` (`app/coldstart.py`, panel under
+the trace, `#scenario=coldstart`) treats the warmed mass as one node leaking
+to the shell through `G` W/K: `C dT/dt = P - G (T - T_air)`. With C = 3600
+J/K, P = 134 W and a 40 K rise the preheat is 1,075 s at G = 0, 1,636 s at 2,
+2,711 s at 3, and never ends at 3.35 W/K (P/rise) or more. The trace keeps
+G = 0. Dell publishes no heater power, warmed mass or internal resistance, so
+C, P and G are estimates (3600 J/K is about 4 kg of aluminium; a trade report
+puts the whole box at about 18 kg and names an "intelligent heater module").
+Dell rates the box to -40 °C, so the real leak is small enough. One node
+ignores the board warming faster than the plate and coolant.
+
+## The sunlit afternoon (DCI-188)
+
+The hot step used to add a flat 8 K for the sun. It now solves a two-node
+energy balance on the shell for a clear-sky design day (`app/weather.py`)
+and reports the worst quarter-hour: **headroom moved from 2.3 K to 7.1 K**
+for a mid-gray box with its broad faces east and west in a 1 m/s breeze. No
+other step's numbers moved; the evening and every shaded step still use the
+0.05 K/W resistance the balance is calibrated to. In still air the same box
+is over the model's limit, and a dark one holds only up to a 39.5 °C design
+day, below Dell's 46 °C rating.
+
+`GET /api/weather?paint=white|gray|dark&orientation=ew|ns&wind=calm|breeze|windy`
+replays the hot step; the panel is under the trace (`#scenario=weather`).
+Equations, calibration, tables and where they differ from DCI-188:
+[`spec_shell_balance.md`](spec_shell_balance.md). Every figure is a
+clear-sky estimate from textbook approximations and illustrative
+dimensions; only the 46 °C rating is Dell's.
+
+Sources for the formulas:
+
+- Meinel clear-sky beam formula: https://en.wikipedia.org/wiki/Air_mass_%28solar_energy%29
+- Swinbank sky temperature and McAdams wind coefficient (search summary of
+  two papers that use both, not opened):
+  https://arxiv.org/pdf/1312.1295 and
+  https://jestec.taylors.edu.my/Vol%2018%20Issue%206%20December%202023/18_6_24.pdf
+- ASHRAE hourly profile, as EnergyPlus hard-codes it:
+  https://raw.githubusercontent.com/NREL/EnergyPlus/develop/src/EnergyPlus/WeatherManager.cc
+
+## The temperature staircase (DCI-236)
+
+Beside the map on the trace page, the engine's chain of temperatures is drawn
+as steps on one axis shared by every step of the trace: outside air, the sun's
+rise, the loop, the cold plate, and the margin up to the dashed limit.
+`PowerOnState` gained `sinkC` (outside air plus the sun's rise) and `limitC`.
+The sun's rise is the sunlit shell's temperature less what the same shell
+would reach unlit, at the same load, air and wind: **3.2 K** on the hot
+afternoon, where the loop takes 19.5 K, the plate 19.2 K and 7.1 K is left. On
+the cold morning the loop step is 85 K because the control slows the pump to
+10% (boot) and 16% (on air) to hold the coolant at 45 °C. With the pump off
+the board, plate and coolant are one lump and draw as one block.
+
+- The four rises sum to `siliconC - ambientC`, and the margin is
+  `limitC - siliconC`, on every pump-on step and every weather replay
+  (`tests/test_staircase.py`, `frontend/src/staircase.test.ts`).
+- No temperature is typed in TypeScript; the frontend tests read
+  `src/fixtures/staircase.json`, which the backend suite keeps equal to the
+  trace.
+- On the hot step the staircase follows the weather panel, including the
+  replays that run over the limit.
+
+Only the -40 and 46 °C outside temperatures are Dell's. Every other height is
+this twin's estimate.
+
+## Seconds to the limit when the pump stops (DCI-240)
+
+There is no fan to fall back on, so a stopped loop is a clock.
+`app/ridethrough.py` solves two nodes with no flow: the coolant warms at
+`P / C` and the silicon follows through the plate with a 12 s lag. `C` is
+bracketed, 400 J/K (only the plate) to 3,600 J/K (the cold-start mass), and
+every time is a pair. `pumpStopSeconds` carries it on each pump-on step.
+
+| Step | Margin | Load | Throttle only | Cut to 110 W at once |
+|---|---|---|---|---|
+| hotday | 7.1 K | 390 W | 16 to 78 s | 38 to 254 s |
+| evening | 26.3 K | 390 W | 39 to 255 s | 68 to 520 s |
+| load | 30.8 K | 385 W | 44 to 300 s | 77 to 594 s |
+
+DCI-240 quotes 8 to 33 s for the hot afternoon; that used the 2.3 K margin
+from before DCI-188, and the tests still reproduce it.
+
+`GET /api/pumpstop?phase=load|hotday|evening` (`app/pumpstop.py`, panel under
+the trace, `#scenario=pump-stop`) runs two minutes second by second, with only
+the throttle acting and with the controller cutting the processor to its boot
+level at 5 s. Invariants (`tests/test_ridethrough.py`): the silicon never
+passes 95 °C, sectors and processor watts only fall, and each run reaches the
+limit when the closed form says. The throttle only buys time: at the 400 J/K
+end the coolant itself reaches the limit at 36 s on the hot afternoon and the
+box switches off.
+
+- Assumptions: 150 J/K for the processor and plate base, 400 J/K for the plate
+  alone, the 3,600 J/K estimate, the 5 s shed, the throttle and switch-off
+  rules, and sectors in proportion to processor watts between the trace's boot
+  level (110 W, none) and on-air level (170 W, all 15).
+- Left out: heat reaching the shell through still coolant, which would
+  lengthen the mild-day times, and the heat the silicon itself keeps.
+- Dell publishes nothing about the pump's redundancy or failure behaviour.
 
 What is sourced and what is not:
 
@@ -113,9 +219,9 @@ What is sourced and what is not:
   configuration, port counts and speeds, core counts, software vendors,
   behaviour above 46 °C, any customer deployment.
 - Illustrative: every wattage, temperature, thermal resistance, pump
-  percentage and timing in the trace. The resistances were chosen so the
-  model's own ceiling (about 48 °C at full load in sun) lands near Dell's
-  rating; they are not Dell data. All three use cases are representative.
+  percentage and timing in the trace. The shaded resistance (0.05 K/W), the
+  shell's dimensions, its paint and the design day are choices of this
+  model; none is Dell data. All three use cases are representative.
 
 Sources opened:
 

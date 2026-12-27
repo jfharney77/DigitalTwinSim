@@ -2,9 +2,12 @@ import { getLevel } from "./level";
 import type {
   Counterfactual,
   CatalogCategory,
+  UpdateWindowResponse,
+  HistoryResponse,
   PlatformAnatomy,
   PolicyResponse,
   UseCase,
+  WeekResponse,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -51,5 +54,26 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchCounterfactual(): Promise<Counterfactual> {
   const r = await apiFetch(url("/counterfactual"));
   if (!r.ok) throw new Error(`counterfactual ${r.status}`);
+  return r.json();
+}
+
+export async function fetchUpdateWindow(overlapMin: number): Promise<UpdateWindowResponse> {
+  // No overlap sends no parameter, so a static snapshot answers it.
+  const extra = overlapMin === 0 ? "" : `&overlap_min=${overlapMin}`;
+  const r = await apiFetch(url("/update-window") + extra);
+  if (!r.ok) throw new Error(`update-window ${r.status}`);
+  return r.json();
+}
+
+export async function fetchHistory(): Promise<HistoryResponse> {
+  const r = await apiFetch(url("/history"));
+  if (!r.ok) throw new Error(`history ${r.status}`);
+  return r.json();
+}
+
+// DCI-373. The panel sends no parameters, so a static snapshot answers it.
+export async function fetchWeek(): Promise<WeekResponse> {
+  const r = await apiFetch(url("/week"));
+  if (!r.ok) throw new Error(`week ${r.status}`);
   return r.json();
 }

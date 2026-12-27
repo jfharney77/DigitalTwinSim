@@ -1,5 +1,14 @@
 import type { ServerAnatomy, ServerRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
+import {
+  FAN_LETTERS,
+  ceilingText,
+  classText,
+  cpuBarText,
+  gapText,
+  verdictDescription,
+} from "../verdictGlyphs";
+import type { VerdictGlyphs } from "../verdictGlyphs";
 
 // Data-driven block-map renderer: draws whatever regions the backend sends,
 // so the server is data (anatomy.py), not code — same principle as the other
@@ -9,8 +18,24 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 // plate to the rear, and `airShare` (0 to 1, the trace's heat to air over the
 // draw) sets how strongly the front-to-rear air arrows are drawn. Both paths
 // are derived from region kinds, so a redrawn map keeps them.
+//
+// `verdict` (DCI-296) draws Dell's answer on the map: an inlet ruler under the
+// front edge, a watt bar on each processor against the store's heat-sink
+// line, the fan wall tinted by the fan tier the cell names, and the coolant
+// path dashed where the cell says Require DLC and no module is fitted yet.
+// Without the prop the SVG is what it was before (ServerView.test.tsx).
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
+const STRIP = 4; // the strip under the map that holds the two orientation lines
+const RULER = 9.5; // more strip for the inlet ruler, only when a verdict is drawn
+// The verdict's marks sit on the dark map in both page themes, so they take
+// the diagram-side tokens (tokens.css), not the page's.
+const WARN = "var(--core-hot)";
+const NOTE = "var(--txt)";
+const NOTE_DIM = "var(--txt-dim)";
+// The fan tier as three steps of the cooling kind's own hue, in a band along
+// the fan wall's front edge (a tint under the labels fails their contrast).
+const TIER_OPACITY = [0.3, 0.6, 1] as const;
 
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
 const KINDS: readonly RegionKind[] = ["cpu", "coldplate", "coolant", "dimm", "cooling", "storage", "boot", "network", "management", "riser", "power"];
@@ -34,6 +59,7 @@ export function ServerView({
   absent,
   liquid,
   airShare,
+  verdict,
 }: {
   anatomy: ServerAnatomy;
   active?: Set<string>;
@@ -52,6 +78,8 @@ export function ServerView({
   liquid?: boolean;
   // Heat to air over system watts at this step (0 to 1); 0 draws no arrows.
   airShare?: number;
+  // Dell's verdict for the order, as marks on the map (verdictGlyphs.ts).
+  verdict?: VerdictGlyphs;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -76,14 +104,20 @@ export function ServerView({
   const ry = (r: ServerRegion) => r.y + MARGIN;
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
+  const strip = verdict ? STRIP + RULER : STRIP;
   const viewBox = camera
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
-        camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
+        camera.h + (2 * MARGIN + strip) * (camera.h / anatomy.height)
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : `0 0 ${W} ${H + strip}`;
+  // The verdict's marks are part of what the diagram says, so they join its
+  // long description.
+  const framed = verdict
+    ? { ...a11yMap, description: `${a11yMap.description} ${verdictDescription(verdict)}` }
+    : a11yMap;
 
   return (
-    <MapFrame map={a11yMap}>
+    <MapFrame map={framed}>
     <svg
       {...a11yMap.svgProps}
       viewBox={viewBox}
@@ -152,6 +186,28 @@ export function ServerView({
               strokeWidth={isSel || isActive ? 0.5 : 0.25}
               strokeDasharray={isAbsent ? "0.6 0.6" : undefined}
             />
+            {verdict && r.kind === "cooling" && verdict.fanTier !== null && (
+              <g className={`fan-tier fan-tier-${verdict.fanTier}`} pointerEvents="none">
+                <rect
+                  x={rx(r) + 0.6}
+                  y={ry(r) + r.h - 1.9}
+                  width={r.w - 1.2}
+                  height={1.3}
+                  fill={style.stroke}
+                  fillOpacity={TIER_OPACITY[verdict.fanTier]}
+                />
+                <text
+                  x={rx(r) + r.w - 1.2}
+                  y={ry(r) + 2.6}
+                  textAnchor="end"
+                  fill={isSel || isActive ? "var(--accent)" : style.text}
+                  fontSize={1.4}
+                >
+                  {FAN_LETTERS[verdict.fanTier]} · {verdict.fanName} fan
+                </text>
+              </g>
+            )}
+            {verdict && r.kind === "cpu" && cpuBar(r, verdict.cpuBar, isSel || isActive ? "var(--accent)" : style.text)}
             {showVLabel && (
               <text
                 x={rx(r) + r.w / 2}
@@ -182,6 +238,8 @@ export function ServerView({
       })}
       {(airShare ?? 0) > 0 && airArrows(anatomy, airShare ?? 0)}
       {liquid && coolantPath(anatomy)}
+      {!liquid && verdict?.coolant === "needed" && coolantPath(anatomy, true)}
+      {verdict && inletRuler(verdict, W, H)}
       {/* Orientation: air comes in at the front (bottom), leaves at the rear (top). */}
       <text x={MARGIN} y={H + 2.6} fill="#8a9bb2" fontSize={1.7} letterSpacing={0.3}>
         BOTTOM: the front, where air comes in
@@ -237,12 +295,43 @@ function airArrows(anatomy: ServerAnatomy, share: number) {
 
 // The coolant path of a DLC build: from each cold plate up into the tube
 // route and out of the rear. Derived from region kinds.
-function coolantPath(anatomy: ServerAnatomy) {
+// `needed` draws the same route dashed in the warning colour, with its label
+// in the gap under the tube route: the cell says Require DLC and no module is
+// fitted yet.
+function coolantPath(anatomy: ServerAnatomy, needed = false) {
   const tubes = anatomy.regions.find((r) => r.kind === "coolant");
   const plates = anatomy.regions.filter((r) => r.kind === "coldplate");
   if (!tubes || plates.length === 0) return null;
   const ty = tubes.y + tubes.h / 2 + MARGIN;
   const exitX = tubes.x + MARGIN + 1.5;
+  if (needed) {
+    const dimms = anatomy.regions.find((r) => r.kind === "dimm");
+    return (
+      <g className="coolant-path coolant-needed" pointerEvents="none">
+        {plates.map((p) => {
+          const c = centre(p);
+          return (
+            <path
+              key={p.id}
+              d={`M ${c.x} ${c.y} L ${c.x} ${ty} L ${exitX} ${ty} L ${exitX} ${MARGIN}`}
+              fill="none"
+              stroke={WARN}
+              strokeWidth={0.6}
+              strokeDasharray="1.4 1"
+            />
+          );
+        })}
+        <text
+          x={(dimms ? dimms.x : tubes.x + tubes.w / 4) + MARGIN}
+          y={tubes.y + tubes.h + MARGIN + 1.5}
+          fill={WARN}
+          fontSize={1.3}
+        >
+          Dell&apos;s table requires liquid here
+        </text>
+      </g>
+    );
+  }
   return (
     <g className="coolant-path" pointerEvents="none">
       {plates.map((p) => {
@@ -257,6 +346,127 @@ function coolantPath(anatomy: ServerAnatomy) {
           />
         );
       })}
+    </g>
+  );
+}
+
+// A processor's TDP on a 0 to 500 W bar in the region's lower third, with a
+// tick at the store's heat-sink line and the watts past it in the warning
+// colour.
+function cpuBar(r: ServerRegion, bar: VerdictGlyphs["cpuBar"], ink: string) {
+  const x0 = r.x + MARGIN + 1.5;
+  const w = r.w - 3;
+  const y = r.y + MARGIN + r.h - 5;
+  const at = (watts: number) => x0 + (w * Math.min(watts, bar.scaleW)) / bar.scaleW;
+  const under = Math.min(bar.watts, bar.lineW);
+  return (
+    <g className="cpu-bar" pointerEvents="none">
+      <text x={x0} y={y - 0.7} fill={ink} fontSize={1.3}>
+        {bar.watts} W of {bar.scaleW}
+      </text>
+      <rect x={x0} y={y} width={w} height={1.3} fill="var(--die)" stroke={ink} strokeWidth={0.15} />
+      <rect className="cpu-bar-fill" x={x0} y={y} width={at(under) - x0} height={1.3} fill={ink} />
+      {bar.overW > 0 && (
+        <rect
+          className="cpu-bar-over"
+          x={at(bar.lineW)}
+          y={y}
+          width={at(bar.watts) - at(bar.lineW)}
+          height={1.3}
+          fill={WARN}
+        />
+      )}
+      <path
+        className="cpu-bar-line"
+        d={`M ${at(bar.lineW)} ${y - 0.5} L ${at(bar.lineW)} ${y + 1.8}`}
+        stroke={ink}
+        strokeWidth={0.25}
+      />
+      <text x={x0} y={y + 3.4} fill={ink} fontSize={1.25}>
+        {cpuBarText(bar)}
+      </text>
+    </g>
+  );
+}
+
+// The inlet ruler under the front edge: 5 to 45 °C, the room class as a band,
+// the cell's ceiling as a tick, and the degrees a ** cell takes hatched.
+function inletRuler(g: VerdictGlyphs, W: number, H: number) {
+  const r = g.ruler;
+  const x0 = MARGIN + 4;
+  const x1 = W - MARGIN - 4;
+  const at = (c: number) => x0 + ((x1 - x0) * (c - r.minC)) / (r.maxC - r.minC);
+  const top = H + STRIP;
+  const band = top + 2.1;
+  const axis = band + 1.6;
+  const ticks: number[] = [];
+  for (let c = r.minC; c <= r.maxC; c += 5) ticks.push(c);
+  return (
+    <g className="inlet-ruler" pointerEvents="none">
+      <defs>
+        <pattern id="r6725-inlet-gap" width={0.8} height={0.8} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width={0.8} height={0.8} fill="var(--die)" />
+          <rect width={0.4} height={0.8} fill={WARN} />
+        </pattern>
+      </defs>
+      <text x={at(r.classLo)} y={band - 0.7} fill={NOTE} fontSize={1.4}>
+        {classText(r)}
+      </text>
+      <rect
+        className="inlet-class"
+        x={at(r.classLo)}
+        y={band}
+        width={at(r.classHi) - at(r.classLo)}
+        height={1.6}
+        fill={NOTE_DIM}
+      />
+      {r.gapC > 0 && r.ceilingC !== null && (
+        <>
+          <rect
+            className="inlet-gap"
+            x={at(r.ceilingC)}
+            y={band}
+            width={at(r.classHi) - at(r.ceilingC)}
+            height={1.6}
+            fill="url(#r6725-inlet-gap)"
+          />
+          <text x={x1} y={band - 0.7} textAnchor="end" fill={WARN} fontSize={1.4}>
+            {gapText(r)}
+          </text>
+        </>
+      )}
+      <path d={`M ${x0} ${axis} L ${x1} ${axis}`} stroke={NOTE_DIM} strokeWidth={0.2} />
+      {ticks.map((c) => (
+        <g key={c}>
+          <path d={`M ${at(c)} ${axis} L ${at(c)} ${axis + 0.6}`} stroke={NOTE_DIM} strokeWidth={0.2} />
+          <text x={at(c)} y={axis + 2.2} textAnchor="middle" fill={NOTE_DIM} fontSize={1.3}>
+            {c}
+          </text>
+        </g>
+      ))}
+      {r.ceilingC !== null && (
+        <rect
+          className="inlet-ceiling"
+          x={at(r.ceilingC) - 0.2}
+          y={band - 0.5}
+          width={0.4}
+          height={axis + 0.6 - (band - 0.5)}
+          fill={r.gapC > 0 ? WARN : NOTE}
+        />
+      )}
+      <text x={MARGIN} y={axis + 4.6} fill={NOTE_DIM} fontSize={1.4}>
+        Inlet air, °C
+      </text>
+      <text
+        className="inlet-ceiling-text"
+        x={W - MARGIN}
+        y={axis + 4.6}
+        textAnchor="end"
+        fill={r.gapC > 0 || r.ceilingC === null ? WARN : NOTE}
+        fontSize={1.4}
+      >
+        {ceilingText(g)}
+      </text>
     </g>
   );
 }

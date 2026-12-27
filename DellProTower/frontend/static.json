@@ -1,0 +1,6 @@
+{
+  "params": {
+    "card": ["integrated", "rx-6300", "rtx-a400", "rx-7400", "rtx-5060"],
+    "supply": ["180", "360"]
+  }
+}

@@ -18,6 +18,8 @@ function substituted(id: string, s: SimState): string {
       return `${s.secFlowLpm.toFixed(0)} L/min from ${s.pumpsAlive} pump(s) at ${s.pumpSpeedPct.toFixed(0)}% → ${s.pumpPowerKw.toFixed(1)} kW`;
     case "chip-temp":
       return `settled: ${s.chipSteadyC.toFixed(1)} °C = ${s.secSupplyC.toFixed(1)} °C supply + ${((s.secReturnC - s.secSupplyC) / 2).toFixed(1)} K half rise + ${(s.chipSteadyC - s.secSupplyC - (s.secReturnC - s.secSupplyC) / 2).toFixed(1)} K cold plate (R_th ${s.rChipKPerKw.toFixed(3)} K/kW) · now ${s.chipTempC.toFixed(1)} °C, about 15 s behind`;
+    case "strainer":
+      return `strainer ${s.strainerDpKpa?.toFixed(1)} kPa at ${s.secFlowLpm.toFixed(0)} L/min · head ${s.pumpHeadKpa?.toFixed(1)} kPa · pumps at ${s.pumpSpeedPct.toFixed(0)}%`;
     case "dew-floor":
       return `margin = ${s.dewMarginC.toFixed(1)} K ${dewFloorBinding(s) ? "(floor holding)" : ""}`;
     default:
@@ -153,6 +155,14 @@ export function Instruments({
         <span>{s ? `${s.pumpSpeedPct.toFixed(0)}% · ${s.pumpsAlive} alive · ${s.pumpPowerKw.toFixed(1)} kW` : "—"}</span>
       </div>
       <Info id="pump-flow" />
+      {s?.strainerDpKpa != null && (
+        <div className="pressure-readouts">
+          <div className="stat"><span>{plain ? "push needed to get through the strainer (assumed gauge)" : "strainer Δp (assumed gauge)"}</span><span className="strainer-dp">{s.strainerDpKpa.toFixed(1)} kPa</span></div>
+          <div className="stat"><span>{plain ? "push through the rest of the cooling box" : "exchanger and piping Δp"}</span><span>{s.hxDpKpa?.toFixed(1)} kPa</span></div>
+          <div className="stat"><span>{plain ? "push the pumps make round the whole loop" : "pump head"}</span><span>{s.pumpHeadKpa?.toFixed(1)} kPa</span></div>
+          <Info id="strainer" />
+        </div>
+      )}
       <div className="stat"><span>hottest silicon</span><span>{s ? `${s.chipTempC.toFixed(1)} °C` : "—"}</span></div>
       {/* 87 °C: chip_trip_c in backend/app/constants.py (an estimate). */}
       {s && <MarginBar value={s.chipTempC} limit={87} label="trip margin" />}

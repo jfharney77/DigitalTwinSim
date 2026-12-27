@@ -1,0 +1,69 @@
+[
+ {
+  "url": "https://www.dell.com/en-in/shop/ipovw/poweredge-r470",
+  "label": "Dell: PowerEdge R470 product page (India)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "One Intel Xeon 6 P-core processor with up to 86 cores with R1S option",
+   "RDIMM up to 1 TB with E-core processors, 4 TB with P-core processors"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r470",
+  "label": "Dell: PowerEdge R470 product page (US configurator)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "24 Xeon 6 processors on sale, 6503P 8 cores 135 W to 6787P 86 cores 350 W and 6780E 144 cores 330 W; default 6505P 150 W",
+   "PowerEdge 1U Standard Fan and PowerEdge 1U High Performance Silver Fan",
+   "Ambient options ASHRAE A2 35 °C, A3 40 °C, A4 45 °C",
+   "Front cages including up to 8 E3.S NVMe front IO cold aisle, 10 x 2.5-inch SAS/SATA, 8 SAS/SATA, 8 NVMe"
+  ],
+  "citedIn": [
+   "backend/app/matrix.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r470/r470_ism/thermal-air-restrictions",
+  "label": "Dell: PowerEdge R470 Installation and Service Manual, thermal air restrictions (read through a summarising fetch)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A3: CPU above 225 W not supported behind 8 or 16 E3.S and 8 x 2.5-inch; above 185 W behind 10 x 2.5-inch and 4 x 3.5-inch",
+   "A4: above 185 W behind 8/16 E3.S and 8 x 2.5-inch; above 165 W behind 10 x 2.5-inch and 4 x 3.5-inch",
+   "A3/A4: no RDIMM of 128 GB or more, no GPU or DPU, two PSUs in redundant mode, no peripheral card above 25 W",
+   "No specific restrictions at A2",
+   "A3/A4: \"128G or greater capacity RDIMMs are not supported.\" \"GPU cards are not supported.\" \"DPU is not supported.\" \"Two PSUs are required in redundant mode.\"",
+   "A3/A4: 85 °C active optics or DAC required",
+   "A4: BOSS-N1 DC-MHS is not supported"
+  ],
+  "citedIn": [
+   "backend/app/matrix.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r470/r470_ism/thermal-restriction-matrix",
+  "label": "Dell: PowerEdge R470 Installation and Service Manual, thermal restriction matrix",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Table 2: Extend HSK <=250 W; Remote HSK >250 W",
+   "Table 3: fan (STD or HPR SLVR) for 23 processors x 5 front-storage columns, every row at 35 °C",
+   "Extended heatsink and shroud can support CPU TDP up to 250 W.",
+   "Remote heatsink and HPR SLVR fan is required for 350 W CPU TDP supporting at 35°C ambient temperature.",
+   "System can support CPU TDP up to 250 W with extended heatsink and STD fan in 8x EDSFF E3.S cold aisle config",
+   "System can support CPU TDP up to 225 W with extended heatsink and STD fan in 10 x 2.5-inch SAS/SATA config at 35°C ambient temperature."
+  ],
+  "citedIn": [
+   "backend/app/matrix.py"
+  ]
+ }
+]

@@ -13,7 +13,10 @@ from pydantic import Field, field_validator, model_serializer, model_validator
 
 from twinkit.models import CamelModel
 
-Phase = Literal["idle", "load", "compute", "writeback", "exchange", "done"]  # spec_27
+# spec_27 added "exchange"; TI-001 "upload" and "download" (the host link).
+Phase = Literal[
+    "idle", "upload", "load", "compute", "writeback", "download", "exchange", "done"
+]
 CoreState = Literal["idle", "loading", "computing", "wrote", "mma"]  # spec_23
 DType = Literal["fp32", "fp16", "bf16", "int8", "fp8", "fp4"]  # spec_04 + 23
 Regime = Literal["memory", "compute"]
@@ -112,6 +115,54 @@ class Link(CamelModel):
 
     label: str
     bytes_per_cycle: int = Field(ge=1)
+
+
+class HostLink(CamelModel):
+    """TI-001: the link between the die's memory and the host's. Kept in
+    profiles.HOST_LINKS, not on GpuProfile, so no earlier response changes.
+    The sim scales bandwidth.bytes_per_cycle by ratio_to_memory; the GB/s
+    figures are what the ratio is made of, with their provenance in source."""
+
+    label: str
+    ratio_to_memory: float = Field(gt=0, le=1)  # link GB/s over memory GB/s
+    link_gb_s: float = Field(gt=0, alias="linkGbS")  # one direction
+    memory_gb_s: float = Field(gt=0, alias="memoryGbS")
+    # Peak FP32 multiply-accumulates, 10^12/s, when a vendor figure exists:
+    # it places the crossover in real units. None = no single figure.
+    fp32_tmacs: float | None = None
+    source: str
+
+
+class HostLinkEntry(HostLink):
+    """TI-001: one row of GET /api/host-links."""
+
+    profile: str
+
+
+class HostTransfer(CamelModel):
+    """TI-001 read-out (Summary.host): what a matmul costs when its operands
+    start on the host. The trace is the first multiply, which carries B up;
+    the per-multiply figures share B's copy over reuse_count multiplies."""
+
+    label: str
+    source: str
+    bytes_per_cycle: float  # the link's rate in the sim's units
+    up_bytes: int  # A and B, first multiply
+    down_bytes: int  # C
+    upload_cycles: int
+    download_cycles: int
+    link_cycles: int  # upload + download: the first multiply's
+    serial_total_cycles: int  # link_cycles + serial_cycles
+    pipelined_total_cycles: int  # link_cycles + pipelined_cycles
+    reuse_count: int
+    bytes_per_multiply: float  # A up + C down + B up / reuse_count
+    link_cycles_per_multiply: float
+    intensity: float  # MACs per byte over the link, per multiply
+    ridge_point: float  # effective MACs per cycle / link bytes per cycle
+    regime: Literal["link", "device"]  # intensity below the link ridge or not
+    crossover_n: float  # square N where link cycles = compute cycles (sim units)
+    # The same crossover from the vendor's GB/s and TMAC/s; FP32 scalar only.
+    crossover_n_real: float | None
 
 
 class TensorSpec(CamelModel):
@@ -324,6 +375,12 @@ class Workload(CamelModel):
     wear: bool = False
     design_life_years: float = Field(default=5.0, gt=0.0, le=50.0)
 
+    # TI-001: where A and B start. "host" adds an upload step before the first
+    # load and a download step after the last writeback. reuse_count is how
+    # many multiplies share one copy of B (read only when operands="host").
+    operands: Literal["resident", "host"] = "resident"
+    reuse_count: int = Field(default=1, ge=1, le=1000)
+
     @field_validator("m", "k_dim")
     @classmethod
     def _dim_zero_or_in_range(cls, v: int) -> int:
@@ -351,6 +408,14 @@ class Workload(CamelModel):
             # DCI-118: one die's ladder; two dies' interleaved states would
             # read as edges between different dies.
             raise ValueError("the droop model prices one die's power edges (gpus 1)")
+        if self.operands == "host" and (
+            self.kind != "matmul" or self.gpus != 1 or self.thermal
+        ):
+            # TI-001: one offload of one kernel on one die. The thermal run
+            # repeats the kernel back to back, which assumes resident data.
+            raise ValueError(
+                "operands on the host: a single matmul on one die, without thermal mode"
+            )
         if self.wear and not self.thermal:
             raise ValueError("the wear ledger integrates the thermal run: set thermal")
         if self.kind == "llm_decode" and self.speculative_k and (
@@ -398,6 +463,7 @@ class Workload(CamelModel):
 _LEAN_WORKLOAD = (
     ("pdn", False), ("pdnRampNs", 0.0), ("pdnStretch", "off"),
     ("wear", False), ("designLifeYears", 5.0),
+    ("operands", "resident"), ("reuseCount", 1), ("reuse_count", 1),
     ("pdn_ramp_ns", 0.0), ("pdn_stretch", "off"), ("design_life_years", 5.0),
 )
 
@@ -951,6 +1017,8 @@ class Summary(CamelModel):
     thermal: ThermalInfo | None = None
     # DCI-118: the trace's power edges on the die's ladder. None unless pdn.
     pdn: PdnInfo | None = None
+    # TI-001: the host link. None unless operands="host".
+    host: HostTransfer | None = None
 
     @model_serializer(mode="wrap")
     def _lean_wire(self, handler):
@@ -977,6 +1045,8 @@ class Summary(CamelModel):
             data.pop("thermal", None)
         if self.pdn is None:
             data.pop("pdn", None)
+        if self.host is None:
+            data.pop("host", None)
         return data
 
 
@@ -1117,3 +1187,258 @@ class TuneResult(CamelModel):
     reason_cycles: str
     reason_energy: str
     skipped: list[TuneSkip]
+
+
+# -- DCI-208: a mixture-of-experts layer (app/moe.py) -------------------------
+
+
+class MoeParams(CamelModel):
+    """The drawn case's knobs. Four experts, two per die."""
+
+    top_k: int = Field(default=2, ge=1, le=2)
+    # Zipf exponent of the router's bias: 0 is a fair router. A teaching
+    # knob, not a measured router.
+    skew: float = Field(default=0.5, ge=0.0, le=2.0)
+    capacity_factor: float = Field(default=1.0, ge=0.5, le=8.0)
+    mode: Literal["padded", "dropless"] = "padded"
+    placement: Literal["index", "round_robin", "lpt"] = "index"
+    router_seed: int = Field(default=0, ge=0, le=9999)
+
+
+class MoeRequest(CamelModel):
+    """profile and workload as /api/simulate takes them; of the workload only
+    N (2 to 8 tokens, also the hidden width), dtype, tileSize, doubleBuffer
+    and execution are read."""
+
+    profile: GpuProfile
+    workload: Workload
+    moe: MoeParams = Field(default_factory=MoeParams)
+
+
+class MoeOp(CamelModel):
+    op: Literal["gate", "dispatch", "expert", "combine"]
+    die: int | None = None  # None: the link
+    expert: int | None = None
+    rows: int = 0  # token rows computed or moved
+    start: int = 0
+    end: int = 0
+    first_state: int = 0
+    last_state: int = -1
+
+
+class MoeExpert(CamelModel):
+    expert: int
+    die: int
+    routed: int  # tokens the router sent here
+    processed: int  # of those, computed
+    dropped: int  # of those, passed through the residual
+    rows_run: int  # matmul rows actually executed (the capacity when padded)
+    cycles: int
+
+
+class MoeScaleRow(CamelModel):
+    """One router skew of the 64-expert, top-8, 8-GPU table (GPU/spec_moe.md).
+    Drops are the normal closed form; loads are expected loads."""
+
+    skew: float
+    hottest_over_fair: float
+    drop_cf100: float
+    drop_cf125: float
+    drop_cf150: float
+    drop_cf200: float
+    cf_for_one_percent: float
+    busiest_index: float  # busiest GPU's load over the mean
+    busiest_round_robin: float
+    busiest_lpt: float
+    busiest_lpt_equal: float  # LPT held to E/G experts on every GPU
+    max_experts_on_a_gpu_lpt: int
+    padded_over_lpt: float
+    one_per_gpu_hottest: float
+    replicas_hottest: int
+    expert_copies: int
+
+
+class MoeInfo(CamelModel):
+    experts: int
+    tokens: int
+    hidden: int
+    capacity: int | None  # slots per expert when padded, None when dropless
+    routed: int
+    processed: int
+    dropped: int
+    picks: list[list[int]]  # per token, the experts the router chose
+    expert_rows: list[MoeExpert]
+    die_cycles: list[int]  # expert cycles per die
+    gate_cycles: list[int]
+    transfer_cycles: list[int]  # dispatch, combine
+    transfer_bytes: list[int]  # both directions together, dispatch, combine
+    step_cycles: int
+    one_die_cycles: int
+    speedup: float
+    padded_rows: int  # rows computed that hold no token
+    timeline: list[MoeOp]
+    scale: list[MoeScaleRow]
+    scale_all_to_all_bytes: int
+    notes: list[str]
+
+
+class MoeResponse(CamelModel):
+    profile: GpuProfile
+    workload: Workload
+    moe: MoeParams
+    total_cores: int
+    mac_total: int
+    trace: list[SimState]
+    info: MoeInfo
+
+
+# -- DCI-388: accumulator precision and summation order (app/numerics.py) -----
+
+AccDType = Literal["fp32", "fp16", "bf16"]
+
+
+class NumericsParams(CamelModel):
+    """How the replay rounds. The workload's dtype is the input format; these
+    are the accumulator's side. chunk_sum is a modelling switch ("sum each
+    step's ranks in fp32 first"), not a statement about any machine."""
+
+    acc_dtype: AccDType = "fp32"
+    chunk_sum: bool = False
+    # Split-K is analysed off the trace (the engine emits no such schedule):
+    # this many running sums per cell and an fp32 reduction. 1 = not asked.
+    split_k: int = Field(default=1, ge=1, le=16)
+
+
+class NumericsRequest(CamelModel):
+    """profile and workload as /api/simulate takes them: a single matmul on
+    one die whose dtype is fp32, fp16 or bf16."""
+
+    profile: GpuProfile
+    workload: Workload
+    numerics: NumericsParams = Field(default_factory=NumericsParams)
+
+
+class NumericsCell(CamelModel):
+    i: int
+    j: int
+    exact: float
+    rounded: float
+    rel_err: float  # |rounded - exact| / sum|x|
+
+
+class NumericsBound(CamelModel):
+    """A worst-case bound on |computed - exact| / sum|x| for this run's
+    order. None = the formula says nothing here (n u >= 1)."""
+
+    order: Literal["running", "chunked"]
+    additions: int  # rounded additions per cell in the accumulator's format
+    unit_roundoff: float  # u of the accumulator
+    value: float | None
+
+
+class NumericsStall(CamelModel):
+    """From `from_value` up, adding `term` leaves the accumulator unchanged."""
+
+    term: float
+    what: Literal["smallest", "mean", "largest"]
+    from_value: float
+
+
+class NumericsSplit(CamelModel):
+    workers: int
+    wrong_cells: int
+    max_rel_err: float
+
+
+class NumericsResponse(CamelModel):
+    """DCI-388: the trace's own additions, rounded. Every figure is computed
+    by the replay except `bound`, which is a formula. The per-state lists
+    align with the trace /api/simulate returns for the same body."""
+
+    input_dtype: AccDType
+    acc_dtype: AccDType
+    chunk_sum: bool
+    order: Literal["running", "chunked"]  # what the run really did
+    m: int
+    k: int
+    n: int
+    tile_size: int
+    states: int
+    max_step_ranks: int  # ranks the largest compute step took (1 = scalar)
+    c_exact: list[list[float]]
+    c_rounded: list[list[float]]
+    # partials[i][j][c]: the accumulator after the step that brought the cell
+    # to depth chunk_ends[c].
+    chunk_ends: list[int]
+    partials: list[list[list[float]]]
+    max_rel_err: list[float]  # per state: largest error among cells so far
+    wrong_cells: list[int]  # per state: cells whose accumulator is not exact
+    stalled_adds: list[int]  # per state: additions that changed nothing
+    cells: int
+    wrong_cells_final: int
+    stalled_adds_total: int
+    worst_rel_err: float
+    worst_cell: NumericsCell | None
+    products_rounded: int  # products fp32 could not hold exactly
+    terms_are_integers: bool
+    largest_exact: float  # the largest |C| cell, exact
+    integers_exact_to: int  # 2^p: every integer up to here is representable
+    bound: NumericsBound
+    stall: list[NumericsStall]
+    split: NumericsSplit | None = None
+    digest: str  # sha256 of c_rounded's bits
+
+
+class NumericsStudyRow(CamelModel):
+    """Mean of |computed - exact| / sum|x| over the trials, by order."""
+
+    k: int
+    fp32_running: float = Field(alias="fp32Running")
+    fp16_running: float = Field(alias="fp16Running")
+    bf16_running: float = Field(alias="bf16Running")
+    fp16_blocked16: float = Field(alias="fp16Blocked16")
+    fp16_blocked_sqrt: float = Field(alias="fp16BlockedSqrt")
+    fp16_chunk16_fp32: float = Field(alias="fp16Chunk16Fp32")
+    fp16_split16: float = Field(alias="fp16Split16")
+
+
+class NumericsBoundRow(CamelModel):
+    k: int
+    fp16_running: float | None = Field(alias="fp16Running")
+    fp16_blocked_sqrt: float | None = Field(alias="fp16BlockedSqrt")
+    fp16_chunk16_fp32: float | None = Field(alias="fp16Chunk16Fp32")
+    bf16_running: float | None = Field(alias="bf16Running")
+    fp32_running: float | None = Field(alias="fp32Running")
+
+
+class NumericsStagnationRow(CamelModel):
+    """A running sum of U x V terms (mean 1/4) inside one binade."""
+
+    acc: AccDType
+    from_value: float
+    to_value: float
+    spacing: float
+    lost: float  # chance a term is rounded away entirely
+    mean: float  # mean step, against the true 0.25
+    shortfall: float  # 1 - mean / 0.25
+
+
+class NumericsDrift(CamelModel):
+    acc: AccDType
+    k: int
+    exact_mean: float  # K / 4
+    model_end: float  # the mean-field walk's end value
+    measured_low: float  # the study's mean relative error for the same row
+
+
+class NumericsStudy(CamelModel):
+    """DCI-388: seeded sums past the twin's K <= 64. Estimates of typical
+    behaviour on the study's own data, not measurements of any machine."""
+
+    seed: int
+    trials: int
+    positive: list[NumericsStudyRow]  # U(0,1) x U(0,1), inputs rounded to bf16
+    centred: list[NumericsStudyRow]  # (2U-1) x (2U-1)
+    bounds: list[NumericsBoundRow]
+    stagnation: list[NumericsStagnationRow]
+    drift: list[NumericsDrift]

@@ -4,6 +4,8 @@ import type {
   RegionKind,
   SlotState,
 } from "../types";
+import { ROLE_WORDS, cardWords, tieRows, tieTargets } from "../addressCard";
+import type { SlotCard } from "../addressCard";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven chassis map: draws whatever regions the backend sends, so a
@@ -69,6 +71,21 @@ function lanesOf(regions: ChassisRegion[]): Lane[] {
     });
 }
 
+// Where each sled's tag chip goes: in its bay, or between the two bays the
+// swap involves while a person holds it.
+function travellingSleds(tags: (string | null)[], inHand: string | null, lanes: Lane[]) {
+  const seated = lanes.flatMap((lane) => {
+    const tag = tags[lane.sled - 1];
+    return tag ? [{ tag, lane, held: false }] : [];
+  });
+  const between = lanes[lanes.length - 1];
+  return inHand && between
+    ? [...seated, { tag: inHand, lane: between, held: true }].sort((a, b) =>
+        a.tag.localeCompare(b.tag),
+      )
+    : seated.sort((a, b) => a.tag.localeCompare(b.tag));
+}
+
 export function ChassisView({
   anatomy,
   active,
@@ -78,10 +95,21 @@ export function ChassisView({
   camera: tourCamera,
   regionLook,
   slotStates,
+  sledTags,
+  sledInHand,
+  cards,
 }: {
+  // DCI-306: each slot's four addresses, drawn in its profile; a seated
+  // sled's own addresses struck through on its cards. Omit and the map
+  // draws as before.
+  cards?: SlotCard[];
   anatomy: ChassisAnatomy;
   // What each sled is doing, sled 1 first; omit on pages with no trace.
   slotStates?: SlotState[];
+  // Given by the test-by-swapping scenario: draw each sled's service tag where
+  // the sled is, so it is seen to travel while the profiles stay put.
+  sledTags?: (string | null)[];
+  sledInHand?: string | null;
   active?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
@@ -135,7 +163,7 @@ export function ChassisView({
             slotStates.map((p, i) => `slot ${i + 1} ${SLED_TAG[p]}`).join(", ") +
             "."
           : ""
-      }`}
+      }${cards ? " Addresses: " + cards.map(cardWords).join(". ") + "." : ""}`}
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -285,6 +313,131 @@ export function ChassisView({
             });
         })()}
       </g>
+      {/* DCI-306: the addresses the slot keeps. The card sits in the slot's
+          profile and is never dimmed with the bay; a presented line is tied
+          to the module that sees it. */}
+      {cards && (
+        <g pointerEvents="none" className="address-cards">
+          {(() => {
+            const targets = tieTargets(anatomy.regions);
+            return cards.map((card) => {
+              const profile = anatomy.regions.find((r) => r.id === `profile-s${card.slot}`);
+              const mezz = anatomy.regions.find((r) => r.id === `mezz-s${card.slot}`);
+              const lane = lanes.find((l) => l.sled === card.slot);
+              if (!profile) return null;
+              const pLook = regionLook?.(profile.id);
+              const mLook = mezz ? regionLook?.(mezz.id) : undefined;
+              const lookStyle = (k?: { opacity: number; dx: number; dy: number }) =>
+                k ? { opacity: k.opacity, transform: `translate(${k.dx}px, ${k.dy}px)` } : undefined;
+              const rows = lane ? tieRows(lane, [...targets.vmac, ...targets.vwwpn]) : [];
+              return (
+                <g key={card.slot} className="address-card" data-slot={card.slot} data-look={card.held ? "held" : "presented"}>
+                  <g style={lookStyle(pLook)}>
+                    {card.lines.map((l, i) => {
+                      const y = ry(profile) + 4.6 + i * 1.35;
+                      const shown = l.look === "presented";
+                      return (
+                        <g key={l.text} className="address-line" data-look={l.look}>
+                          <rect
+                            x={rx(profile) + 0.55}
+                            y={y - 0.85}
+                            width={0.8}
+                            height={0.8}
+                            rx={0.15}
+                            fill={shown ? "var(--accent)" : "#0d1420"}
+                            stroke={shown ? "var(--accent)" : "#aab8cc"}
+                            strokeWidth={0.16}
+                          />
+                          <text
+                            x={rx(profile) + 1.7}
+                            y={y}
+                            fontSize={1.15}
+                            fill={shown ? "#f2f6fc" : "#aab8cc"}
+                            stroke="#0d1420"
+                            strokeWidth={0.35}
+                            strokeLinejoin="round"
+                            paintOrder="stroke"
+                          >
+                            {l.short}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </g>
+                  {mezz && card.ghost.length > 0 && (
+                    <g className="address-ghost" data-tag={card.ghostTag ?? ""} style={lookStyle(mLook)}>
+                      {card.ghost.map((l, i) => {
+                        const y = ry(mezz) + 4.7 + i * 1.3;
+                        return (
+                          <g key={l.text}>
+                            <text
+                              x={rx(mezz) + mezz.w / 2}
+                              y={y}
+                              textAnchor="middle"
+                              fontSize={1.05}
+                              fill="#f0b8b0"
+                              stroke="#0d1420"
+                              strokeWidth={0.35}
+                              strokeLinejoin="round"
+                              paintOrder="stroke"
+                            >
+                              {l.short}
+                            </text>
+                            <line
+                              x1={rx(mezz) + 0.4}
+                              x2={rx(mezz) + mezz.w - 0.4}
+                              y1={y - 0.36}
+                              y2={y - 0.36}
+                              stroke={ERROR}
+                              strokeWidth={0.12}
+                            />
+                          </g>
+                        );
+                      })}
+                    </g>
+                  )}
+                  {mezz &&
+                    rows.map((rowY, port) => {
+                      const ends = (["vmac", "vwwpn"] as const).flatMap((role) => {
+                        const line = card.lines.find((l) => l.role === role && l.port === port + 1);
+                        const target = targets[role][port];
+                        return line && target && line.look === "presented" ? [{ line, target }] : [];
+                      });
+                      if (ends.length === 0) return null;
+                      const far = Math.max(...ends.map((e) => rx(e.target) + e.target.w / 2));
+                      return (
+                        <g key={port} className="address-tie" style={lookStyle(mLook)}>
+                          <line
+                            x1={rx(mezz) + mezz.w}
+                            x2={far}
+                            y1={rowY + MARGIN}
+                            y2={rowY + MARGIN}
+                            stroke="var(--accent)"
+                            strokeWidth={0.16}
+                            opacity={0.8}
+                          />
+                          {ends.map((e) => (
+                            <circle
+                              key={e.line.text}
+                              cx={rx(e.target) + e.target.w / 2}
+                              cy={rowY + MARGIN}
+                              r={0.5}
+                              fill="var(--accent)"
+                              stroke="#0d1420"
+                              strokeWidth={0.14}
+                            >
+                              <title>{`${e.line.short} (${ROLE_WORDS[e.line.role]} port ${e.line.port}) seen on ${e.target.id}`}</title>
+                            </circle>
+                          ))}
+                        </g>
+                      );
+                    })}
+                </g>
+              );
+            });
+          })()}
+        </g>
+      )}
       {/* Each sled's own state, written in its own lane. */}
       {slotStates && (
         <g pointerEvents="none" className="sled-tags">
@@ -312,6 +465,36 @@ export function ChassisView({
               >
                 {SLED_TAG[p]}
               </text>
+            );
+          })}
+        </g>
+      )}
+      {sledTags && (
+        <g pointerEvents="none">
+          {travellingSleds(sledTags, sledInHand ?? null, lanes).map(({ tag, lane, held }) => {
+            const cpu = anatomy.regions.find((r) => r.id === `sled-s${lane.sled}`);
+            if (!cpu) return null;
+            // In hand: out in front of the bays, between lanes 3 and 4.
+            const x = held ? MARGIN + cpu.x - 1 : rx(cpu) + cpu.w / 2;
+            // Seated: between the sled's label above and its state below.
+            const y = held ? ry(lane) - 0.6 : ry(lane) + lane.h * 0.47;
+            return (
+              <g key={tag} className="sled-chip" style={{ transform: `translate(${x}px, ${y}px)` }}>
+                <rect
+                  x={-6.5}
+                  y={-1.7}
+                  width={13}
+                  height={3.2}
+                  rx={0.6}
+                  fill="#0d1420"
+                  stroke="var(--accent)"
+                  strokeWidth={0.3}
+                  strokeDasharray={held ? "0.9 0.6" : undefined}
+                />
+                <text y={0.6} textAnchor="middle" fontSize={1.7} fill="#dbe6f5">
+                  {held ? `${tag} in hand` : tag}
+                </text>
+              </g>
             );
           })}
         </g>

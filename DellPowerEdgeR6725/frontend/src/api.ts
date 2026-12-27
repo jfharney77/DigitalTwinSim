@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   CoolingResponse,
+  NearestResponse,
   Options,
   OrderRequest,
   ServerAnatomy,
@@ -38,6 +39,20 @@ export async function fetchCooling(order: OrderRequest | null): Promise<CoolingR
       })
     : await apiFetch(url("/cooling"));
   if (!r.ok) throw new Error(`cooling ${r.status}`);
+  return r.json();
+}
+
+// The nearest air orders for one order. Same GET/POST split as fetchCooling,
+// for the same reason.
+export async function fetchNearest(order: OrderRequest | null): Promise<NearestResponse> {
+  const r = order
+    ? await apiFetch(url("/nearest"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...order, keep: ["class"] }),
+      })
+    : await apiFetch(url("/nearest"));
+  if (!r.ok) throw new Error(`nearest ${r.status}`);
   return r.json();
 }
 

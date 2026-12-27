@@ -606,3 +606,12 @@ select:hover {
   color: var(--dell-error);
   font-weight: 500;
 }
+
+/* Inherits-and-specializes trace: each robot's opinion list in the panel. */
+.app.dell .robot-opinions-name {
+  margin-top: 10px;
+  font-weight: 600;
+}
+.app.dell .robot-opinions .stat span:first-child {
+  overflow-wrap: anywhere;
+}

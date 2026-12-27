@@ -223,6 +223,29 @@ class FileState(CamelModel):
     cluster_raw_tb: float
 
 
+class AccessTimeState(FileState):
+    """A step of the ``atime-off`` scenario. The two extra fields exist only
+    here, so the default trace keeps its shape."""
+
+    # What the policy is told: days since the access time the cluster holds.
+    recorded_days_since_access: int = Field(ge=0)
+    # What happened: days since the file was really last read.
+    true_days_since_access: int = Field(ge=0)
+
+
+class ScenarioInfo(CamelModel):
+    """One what-if of ``/api/namespace``. The two rates and pools are the last
+    step of each run, not authored."""
+
+    id: str
+    title: str
+    summary: str
+    final_pool: NodeKind
+    final_read_mbps: int
+    tracking_on_pool: NodeKind
+    tracking_on_read_mbps: int
+
+
 class NamespaceResponse(CamelModel):
     trace: list[FileState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -234,6 +257,13 @@ class NamespaceResponse(CamelModel):
     # The binding ceiling of each pool as the one illustrative constant
     # moves. Computed by the engine; the frontend only chooses a row.
     ceiling_sweep: list[SweepRow] = Field(default_factory=list)
+
+
+class AccessTimeResponse(NamespaceResponse):
+    """``NamespaceResponse`` for the scenario: the same keys, with the two
+    access-time fields on every step."""
+
+    trace: list[AccessTimeState]
 
 
 class CatalogOption(CamelModel):
@@ -267,3 +297,261 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the policy as a bet (DCI-235, curve.py) ---------------------------------
+
+
+class CurvePoint(CamelModel):
+    day: int
+    reads_per_day: float
+
+
+class ReadPoint(CurvePoint):
+    fitted: bool  # one of the two points both curves pass through
+
+
+class MoveRow(CamelModel):
+    """The cost of taking the file off flash on ``day``, to the horizon."""
+
+    day: int
+    reads_per_day: float
+    reads_left: float
+    wait_h710_hours: float
+    wait_a310_hours: float
+
+
+class ReadCurve(CamelModel):
+    kind: Literal["exponential", "longtail"]
+    name: str
+    scale_days: float
+    daily_until: float    # day the rate falls to one read a day
+    monthly_until: float  # ... and to one read in thirty days
+    archive_day: int | None  # about when the archive rule fires; None: never
+    wait_hours: float        # extra waiting under the whole policy
+    quiet_probability: float  # chance of the trace's own quiet stretch
+    moves: list[MoveRow]
+    points: list[CurvePoint]
+
+
+class PolicyBet(CamelModel):
+    young_days: int
+    cold_days: int
+    horizon_days: int
+    last_read_day: int
+    read_seconds: dict[str, float]
+    trace_points: list[ReadPoint]
+    curves: list[ReadCurve]
+
+
+# --- fan tones and the write rate (DCI-323, vibration.py) ---------------------
+
+
+class VibrationInput(CamelModel):
+    """One number the vibration model uses. ``sourced`` is true only for a
+    figure read from the page ``basis`` names; everything else is an
+    estimate and the UI says so."""
+
+    id: str
+    label: str
+    value: float
+    unit: str
+    basis: str
+    sourced: bool
+
+
+class VibrationRow(CamelModel):
+    fan_rpm: int
+    blade_pass_hz: float
+    accel_rad_per_s_sq: float  # rotational acceleration at the drive
+    residual_nm: float         # off-track amplitude the servo leaves
+    residual_over_write_limit: float
+    write_fraction: float      # of the bench rate
+    read_fraction: float
+    write_ceiling_mbps: float  # the H710 pool's disk ceiling times write_fraction
+
+
+class SkipChoice(CamelModel):
+    """What a fan curve that skips the band does with one demanded speed."""
+
+    drive_max_c: float
+    # hold-low-hot: the far edge is past the fans' top speed, so the near
+    # edge is held with the drives over the limit.
+    choice: Literal["demanded", "hold-low", "jump-high", "hold-low-hot"]
+    run_rpm: int
+    drive_temp_c: float
+    write_fraction: float
+    write_ceiling_mbps: float
+    fan_power_ratio: float  # against running the demanded speed
+
+
+class DemandRow(VibrationRow):
+    inlet_c: float  # the inlet temperature that demands this speed
+    drive_temp_c: float
+    choices: list[SkipChoice]
+
+
+class VibrationOption(CamelModel):
+    id: str
+    name: str
+    note: str
+
+
+class VibrationResponse(CamelModel):
+    drive: str
+    drives: list[VibrationOption]
+    forcing: float            # rad/s^2 at 6,000 rpm, before the carrier's gain peaks
+    forcings: list[float]
+    pool_name: str
+    pool_drives: int
+    bench_mbps_per_drive: float
+    bench_ceiling_mbps: float
+    floor: float              # the fraction that defines the band
+    band_low_rpm: int | None  # None: writes never fall below the floor
+    band_high_rpm: int | None
+    band_power_ratio: float | None  # fan power at the high edge over the low
+    worst: VibrationRow
+    peak_accel_rms_rad_per_s_sq: float  # the worst tone, as an RMS figure
+    sweep: list[VibrationRow]
+    demands: list[DemandRow]
+    drive_max_options: list[float]
+    fan_max_rpm: int
+    revolution_ms: float
+    feed_forward_gain: float
+    inputs: list[VibrationInput]
+
+
+# --- drive health and the SmartFail choice (DCI-268, drivehealth.py) ----------
+
+
+class HealthAnchor(CamelModel):
+    """One input. ``sourced`` only for a figure read from the page ``basis``
+    names; the rest are estimates."""
+
+    id: str
+    label: str
+    value: float
+    unit: str
+    basis: str
+    sourced: bool
+
+
+class PolicyRow(CamelModel):
+    """Events per chassis per year, with the fleet settled under the policy."""
+
+    id: Literal["wait", "growth", "any-flag"]
+    name: str
+    unplanned: float
+    retirements: float
+    needless: float  # retirements of drives that would have reached end of life
+
+
+class DriveDecision(CamelModel):
+    drive: str
+    node: int
+    bay: int
+    batch: str
+    state: Literal["F", "G"]
+    fail_probability: float  # of failing before end of life
+    threshold: float
+    decision: Literal["watch", "retire", "smartfailing"]
+    reason: str
+
+
+class DriveDay(CamelModel):
+    day: int
+    # One letter per drive, node 1 bay 1 first: H clean, F flagged, G growing,
+    # S SmartFail running, R replaced.
+    states: str
+    alarm: bool
+    batch_events: int
+    running: str | None
+    decisions: list[DriveDecision]
+
+
+class HealthRun(CamelModel):
+    """Everything that depends on the cost of an unplanned rebuild."""
+
+    unplanned_cost: float  # u, in drives
+    threshold: float
+    costs: dict[str, float]  # policy id -> drives per chassis per year
+    cheapest: str
+    smartfails: list[str]
+    days: list[DriveDay]
+
+
+class ExposureRow(CamelModel):
+    """Chance that two more drives fail inside one rebuild window."""
+
+    window_hours: float
+    largest_drive: bool
+    per_failure: float
+    per_year_waiting: float
+    per_year_any_flag: float
+    lot_of_fifteen: list[float]  # one per batch factor
+    whole_chassis: list[float]
+
+
+class DriveHealthResponse(CamelModel):
+    afr: str
+    afr_options: list[HealthAnchor]
+    attributes: list[int]
+    drives: int
+    fail_if_flagged: float
+    fail_if_clean: float
+    odds_ratio: float
+    yearly_rates: dict[str, float]
+    fail_before_end_of_life: dict[str, float]
+    policies: list[PolicyRow]
+    crossovers: dict[str, float]
+    rule_crossovers: dict[str, float]
+    batch_bound: int
+    batch_factors: list[float]
+    suspect_batch: str
+    suspect_node: int
+    exposure: list[ExposureRow]
+    unplanned_cost_default: float
+    runs: list[HealthRun]
+    anchors: list[HealthAnchor]
+
+
+class BacktestRow(CamelModel):
+    """One input or rate: what the twin assumes beside what one quarter of
+    Backblaze's daily data shows."""
+
+    id: str
+    label: str
+    unit: str
+    assumed: float
+    assumed_basis: str           # "Backblaze 2016" / "estimate" / "calibrated"
+    measured: float
+    note: str
+
+
+class BacktestResponse(CamelModel):
+    """DCI-268's backtest on Backblaze's Q3 2026 daily SMART data. Numbers
+    and short labels, no reading level, like ``/api/drive-health``."""
+
+    quarter: str
+    first_day: str
+    last_day: str
+    drives: int
+    drive_days: int
+    failures: int
+    size_tb: list[float]
+    source: str
+    data_file: str
+    downloaded: str
+    rows: list[BacktestRow]
+    precision: dict[str, float]
+    recall: dict[str, float]
+    horizon_days: int
+    lead_days: dict[str, float]
+    flag_entries: int
+    growth_entries: int
+    fail_if_flagged: float
+    fail_if_clean: float
+    policies: list[PolicyRow]
+    crossovers: dict[str, float]
+    served_crossovers: dict[str, float]
+    findings: list[str]

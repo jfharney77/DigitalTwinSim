@@ -159,6 +159,28 @@
       ]
     },
     {
+      "hash": "#cable",
+      "name": "cable-length",
+      "svg": true,
+      "visible": [
+        "[data-cable-panel]",
+        ".cable-bars",
+        "[data-cable-verdict]",
+        ".uc-build table tbody tr"
+      ],
+      "text": [
+        "A longer cable needs more credit",
+        "48.2 KiB",
+        "1,933.6 KiB",
+        "estimate"
+      ],
+      "play": {
+        "click": "button:text-is('100 m')",
+        "watch": "[data-cable-verdict]",
+        "times": 1
+      }
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,
@@ -190,6 +212,102 @@
       "play": {
         "click": "button:text-is('Previous')",
         "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=manager-lost&phase=link-down",
+      "name": "scenario-link-down",
+      "svg": true,
+      "visible": [
+        ".phase",
+        "[data-failure-stats]",
+        "[data-dead-link]",
+        "[data-dead-manager]",
+        "[data-scenario-summary]"
+      ],
+      "text": [
+        "A spine link fails",
+        "3 / 8",
+        "3 of 12"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=manager-lost&step=7",
+      "name": "scenario-repaired",
+      "svg": true,
+      "visible": [
+        ".phase",
+        "[data-dead-link]"
+      ],
+      "text": [
+        "Routes repaired",
+        "8 / 8",
+        "acting master"
+      ],
+      "play": {
+        "click": ".scenario-bar input[type=checkbox]",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=manager-lost-no-standby&phase=stalled",
+      "name": "scenario-no-standby",
+      "svg": true,
+      "visible": [
+        ".phase",
+        "[data-inactive-port]"
+      ],
+      "text": [
+        "No standby",
+        "6 / 6",
+        "6 of 12",
+        "not installed"
+      ]
+    },
+    {
+      "hash": "#tour/credits-cross-the-cable",
+      "name": "tour-cable",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "A longer cable holds more credit"
+      ]
+    },
+    {
+      "hash": "#collective",
+      "name": "collective",
+      "svg": true,
+      "visible": [
+        "[data-collective-panel]",
+        ".coll-bars [data-gain-row]",
+        "[data-collective-verdict]",
+        "[data-allocation='biggest-first-fails'] [data-job='B'][data-picked='yes']",
+        "[data-allocation='per-slot-fails']",
+        "[data-trace-reading]",
+        ".uc-build table tbody tr"
+      ],
+      "text": [
+        "When SHARP pays, and who gets it",
+        "12 times",
+        "B and C, 18.29 ms",
+        "48% more",
+        "56% more",
+        "1,664 to 3,026 Gb/s",
+        "estimate"
+      ],
+      "play": {
+        "click": "button:text-is('8 endpoints')",
+        "watch": "[data-collective-verdict]",
         "times": 1
       }
     }

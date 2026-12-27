@@ -43,6 +43,11 @@ from twinkit.restrictions import Cell, EnvClass, Matrix, build_verdict
 MANUAL_URL = "https://www.dell.com/support/manuals/en-us/poweredge-r6725/r6725_ism/about-this-document"
 MANUAL_PDF_URL = "https://www.team.ru/manuals/dell/poweredge-r6725-ism.pdf"
 STORE_URL = "https://www.dell.com/en-uk/shop/ipovw/poweredge-r6725"
+#: dell.com's own pages for Table 37 and Tables 38 to 44, read 2026-12-12 to
+#: see whether the two still disagree (they do; VERIFICATION.md). They print
+#: no revision number.
+DELL_MATRIX_PAGE_URL = "https://www.dell.com/support/manuals/en-us/poweredge-r6725/r6725_ism/thermal-restriction-matrix?guid=guid-4623defd-c6aa-4a26-b28c-4b033e2e40b8&lang=en-us"
+DELL_AIR_PAGE_URL = "https://www.dell.com/support/manuals/en-us/oth-xlr6725/r6725_ism/thermal-air-restrictions?guid=guid-3caa7ead-cbcb-4dd4-b44d-17be7b90eb07&lang=en-us"
 
 #: Dell's UK configurator, read 2026-12-05: the heat sink it selects by
 #: default is "Heatsink for 2 CPU Configuration (CPU less than or equal to
@@ -198,6 +203,22 @@ AIR, AIR_RESTRICTED, DLC_REQUIRED, NOT_SUPPORTED, NOT_LISTED = (
 )
 
 
+class Reading(NamedTuple):
+    """What one of Dell's tables says for a processor in a chassis at A2."""
+
+    table: str              # "Table 37", or the chassis's own air table
+    kind: str               # AIR, AIR_RESTRICTED, DLC_REQUIRED or NOT_SUPPORTED
+    max_inlet_c: int | None  # None where the table allows no air
+
+
+class Conflict(NamedTuple):
+    """Table 37 and the chassis's air table giving different answers. The
+    verdict is Table 37's; ``air`` is the other reading."""
+
+    matrix: Reading
+    air: Reading
+
+
 class Verdict(NamedTuple):
     cpu: str
     chassis: str
@@ -208,6 +229,12 @@ class Verdict(NamedTuple):
     #: What Table 37 says for this processor in this chassis before the class
     #: is applied: "S", "V*", "D", ... or "" when the matrix has no row.
     cell: str
+
+    @property
+    def conflict(self) -> Conflict | None:
+        """Both readings where Dell's two tables disagree, else None. It is
+        not a tuple field: it changes nothing about the verdict."""
+        return table_conflict(self.cpu, self.chassis, self.ashrae)
 
     @property
     def dlc_required(self) -> bool:
@@ -223,6 +250,40 @@ def cell(cpu: str, chassis: str) -> str:
     """Table 37's cell, or "" when the matrix has no row for the processor."""
     row = MATRIX.get(cpu)
     return row[CHASSIS_IDS.index(chassis)] if row else ""
+
+
+def air_table_reading(cpu: str, chassis: str) -> Reading:
+    """The A2 column of the chassis's own air table (Tables 38 to 44) for one
+    processor: not supported above one wattage, capped at 30 C above another,
+    else the class's maximum."""
+    watts, box = CPU_BY_MODEL[cpu].tdp_watts, CHASSIS_BY_ID[chassis]
+    if box.a2_unsupported_above is not None and watts > box.a2_unsupported_above:
+        return Reading(box.air_table, NOT_SUPPORTED, None)
+    if watts > box.a2_max30_above:
+        return Reading(box.air_table, AIR_RESTRICTED, RESTRICTED_INLET_C)
+    return Reading(box.air_table, AIR, ASHRAE_BY_ID["A2"].max_c)
+
+
+def table_conflict(cpu: str, chassis: str, ashrae: str) -> Conflict | None:
+    """Where Table 37 and the air table answer differently. Only at A2: above
+    it the verdict already comes from the air tables. "Require DLC" beside
+    "not supported" on air is agreement, and a processor with no Table 37 row
+    has only one reading."""
+    code = cell(cpu, chassis)
+    if ashrae != "A2" or not code:
+        return None
+    if code == "D":
+        first = Reading("Table 37", DLC_REQUIRED, None)
+    elif code.endswith("*"):
+        first = Reading("Table 37", AIR_RESTRICTED, RESTRICTED_INLET_C)
+    else:
+        first = Reading("Table 37", AIR, ASHRAE_BY_ID["A2"].max_c)
+    other = air_table_reading(cpu, chassis)
+    if (first.kind, first.max_inlet_c) == (other.kind, other.max_inlet_c):
+        return None
+    if first.kind == DLC_REQUIRED and other.kind == NOT_SUPPORTED:
+        return None
+    return Conflict(first, other)
 
 
 def stricter_fan(a: str, b: str) -> str:

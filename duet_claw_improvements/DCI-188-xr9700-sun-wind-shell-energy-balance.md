@@ -1,8 +1,8 @@
 # DCI-188 Replace DellPowerEdgeXR9700's flat 8 K "sun" with an energy balance on the shell: absorbed sunlight by paint and orientation, wind-dependent convection and radiation to a sky colder than the air, a design day, and the finding that calm air (+8.3 K) matters more than the sun (+1.5 to +5.4 K) and that a dark box in still air misses the 46 °C rating by 6 K
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-10
 - **Tag:** Deep reasoning
@@ -209,3 +209,4 @@ hundred thousand tokens of derivation and verification.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

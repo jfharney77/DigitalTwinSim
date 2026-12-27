@@ -23,6 +23,10 @@ function substituted(id: string, s: SimState): string {
       return `${(s.fanPowerW - s.fanPowerCleanW).toFixed(1)} W = ${s.fanPowerW.toFixed(1)} W − ${s.fanPowerCleanW.toFixed(1)} W through a clean filter${s.fanCeiling ? " · fans at max" : ""}`;
     case "wall-power":
       return `${fmtW(s.acPowerW)} = ${fmtW(s.dcPowerW)} / ${s.psuEfficiency.toFixed(3)}`;
+    case "battery-feed":
+      return s.batteryVoltageV === undefined
+        ? "on the AC line: choose the -48 V battery feed to see this"
+        : `${s.inputVoltageV?.toFixed(1)} V = ${s.batteryVoltageV.toFixed(1)} V − ${s.inputCurrentA.toFixed(1)} A × cable · ${s.cableLossW?.toFixed(0)} W in the cable`;
     case "brownout":
       return `${s.inputCurrentA.toFixed(1)} A = ${fmtW(s.acPowerW)} / (${s.inputVPct.toFixed(0)}% of nominal)`;
     case "vibration":
@@ -62,6 +66,7 @@ export function Instruments({
   explainOn: boolean;
 }) {
   const s = state;
+  const dc = s?.batteryVoltageV !== undefined;
   const ex = (id: string) => explains.find((e) => e.id === id);
 
   const Info = ({ id }: { id: string }) => {
@@ -98,20 +103,36 @@ export function Instruments({
           ▼ GPU THROTTLING — {s.gpuPerfLostPct.toFixed(0)}% of its work lost
         </div>
       )}
-      {s && s.inputVPct < 100 && s.poweredOn && (
+      {s && !dc && s.inputVPct < 100 && s.poweredOn && (
         <div className="mini rule-warning">
           ⚡ FEED SAGGING — {s.inputVPct.toFixed(0)}% of nominal, drawing{" "}
           {s.inputCurrentA.toFixed(1)} A
         </div>
       )}
       <div className="stat"><span>total DC power</span><span>{s ? fmtW(s.dcPowerW) : "—"}</span></div>
-      <div className="stat"><span>wall (AC) power</span><span>{s ? fmtW(s.acPowerW) : "—"}</span></div>
+      <div className="stat"><span>{dc ? "power into the supply" : "wall (AC) power"}</span><span>{s ? fmtW(s.acPowerW) : "—"}</span></div>
       <Info id="wall-power" />
-      <div className="stat">
-        <span>feed voltage · input current</span>
-        <span>{s ? `${s.inputVPct.toFixed(0)}% · ${s.inputCurrentA.toFixed(1)} A` : "—"}</span>
-      </div>
-      <Info id="brownout" />
+      {dc ? (
+        <>
+          <div className="stat">
+            <span>supply input · cable current</span>
+            <span className="dc-readout">{`${s.inputVoltageV?.toFixed(1)} V · ${s.inputCurrentA.toFixed(1)} A`}</span>
+          </div>
+          <div className="stat">
+            <span>battery · cable loss</span>
+            <span>{`${s.batteryVoltageV?.toFixed(1)} V, ${s.batteryPct?.toFixed(1)}% · ${s.cableLossW?.toFixed(0)} W`}</span>
+          </div>
+          <Info id="battery-feed" />
+        </>
+      ) : (
+        <>
+          <div className="stat">
+            <span>feed voltage · input current</span>
+            <span>{s ? `${s.inputVPct.toFixed(0)}% · ${s.inputCurrentA.toFixed(1)} A` : "—"}</span>
+          </div>
+          <Info id="brownout" />
+        </>
+      )}
       <div className="stat">
         <span>PSU efficiency · load</span>
         <span>{s ? `${(s.psuEfficiency * 100).toFixed(1)}% · ${s.psuLoadPct.toFixed(0)}%` : "—"}</span>

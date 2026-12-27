@@ -1,0 +1,152 @@
+[
+ {
+  "url": "https://www.dell.com/en-in/shop/ipovw/poweredge-r5715",
+  "label": "Dell India product page: PowerEdge R5715 Rack Server, Tech Specs",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "2U rack server; one 5th Generation AMD EPYC 9005 processor with up to 32 Zen5 cores",
+   "24 DDR5 DIMM slots, RDIMM 1.5 TB max, DIMM speed up to 5200 MT/s",
+   "Front bays: up to 12 x 3.5-inch SAS/SATA or up to 16 x 2.5-inch SAS/SATA; mid bay N/A; rear bay N/A",
+   "Internal controllers PERC H365i and PERC H965i; internal boot BOSS-N1 DC-MHS (slot 6, x4 Gen3)",
+   "Up to four PCIe x16 Gen5 full-height slots (2, 3, 7, 9); two optional OCP NIC 3.0 cards (slots 4 and 10) at 1, 10 and 25 GbE; 1 Gb dedicated BMC port",
+   "Power supplies Platinum 800 W and 1100 W, Titanium 800 W and 1100 W; air cooling; up to six hot plug fans; GPU options N/A",
+   "86.80 mm high, 482.00 mm wide, 802.40 mm deep with bezel (801.51 mm without); maximum weight 26.85 kg"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r5715",
+  "label": "Dell US product page: PowerEdge R5715 (configurator)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Starting at $8,298.99",
+   "Four processors: EPYC 9015 3.60 GHz 8C/16T 64 MB 125 W (selected); 9135 3.65 GHz 16C/32T 64 MB 200 W (+$145.02); 9255 3.20 GHz 24C/48T 128 MB 200 W (+$2,523.44); 9335 3.0 GHz 32C/64T 128 MB 210 W (+$3,393.59)",
+   "3.5-inch chassis with up to 12 SAS3/SATA drives, adapter PERC 12; PERC H365i adapter selected, H965i adapter +$1,682.30",
+   "3.5-inch 7.2K hard drives from 2 TB to 24 TB; 20TB Hard Drive SAS 12Gbps 7.2K 512e 3.5in Hot-Plug",
+   "OCP 3.0 adapters at 1, 10, 25 and 100 GbE, including Broadcom 5719 quad-port 1 GbE, 57412 dual-port 10 GbE and 57414 dual-port 25 GbE SFP28",
+   "Power supplies 800 W and 1100 W, mixed mode and Titanium, 1+0, 2+0 and 1+1; Riser Config 2 (2 x16 FH Gen5, 2nd OCP) and 3 (4 x16 FH Gen5, 2nd OCP)",
+   "RDIMMs labelled 6400 MT/s at 32 GB and 64 GB; BOSS-N1 with one or two M.2 drives"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/from-database-and-virtualized-workloads-to-backup-dell-poweredge-r4715-and-r5715-for-smb-realities",
+  "label": "Dell InfoHub, 3rd Party Briefs: StorageReview, From Database and Virtualized Workloads to Backup: Dell PowerEdge R4715 and R5715 for SMB Realities",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Written by StorageReview and published by Dell; both platforms launched in March 2026",
+   "R5715: 2U single-socket, 12 x 3.5-inch or 16 x 2.5-inch SAS/SATA; the 3.5-inch configuration can reach 288 TB raw; no GPU, DPU or Fibre Channel support",
+   "Processor table: EPYC 9335 32C 210 W cTDP 200-240 W 3.0/4.4 GHz 128 MB; 9255 24C 200 W 200-240 W 3.2/4.3 GHz 128 MB; 9135 16C 200 W 200-240 W 3.65/4.3 GHz 64 MB; 9015 8C 125 W 120-155 W 3.6/4.1 GHz 64 MB",
+   "Tested R5715: EPYC 9015, 384 GB DDR5, BOSS RAID 1, 12 x 20 TB HDDs in RAID 6",
+   "FIO on Windows Server, RAID 6 HDD, 1 and 4 threads: sequential read 128K 1,475.89 and 2,198.89 MB/s; sequential write 128K 2,665.31 and 3,726.63 MB/s; random read 4K 256 and 919 IOPS at 125.11 and 139.00 ms; random write 4K 1,248 and 1,195 IOPS",
+   "Proxmox Backup Server 4.2.0 deployed on the R5715 with the EPYC 9015 and the 12-bay HDD array; backup and restore 'somewhat limited by the system's 1GbE networking connection'; 10 GbE or 25 GbE via OCP cards named as the upgrade; no backup rate published"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://pbs.proxmox.com/docs/technical-overview.html",
+  "label": "Proxmox Backup Server documentation: Technical Overview",
+  "publisher": "proxmox.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Fixed-sized chunks for block-based backups such as VMs, typically 4 MiB; a chunk is identified by its SHA-256 checksum"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://pbs.proxmox.com/docs/maintenance.html",
+  "label": "Proxmox Backup Server documentation: Maintenance Tasks, Verification",
+  "publisher": "proxmox.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Verify jobs take read-threads and verify-threads from 1 to 32; the defaults are 1 reader and 4 verify threads",
+   "Reverifying all backups at least monthly is recommended"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://pbs.proxmox.com/docs/backup-client.html",
+  "label": "Proxmox Backup Server documentation: Backup Client Usage, Benchmarking",
+  "publisher": "proxmox.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Sample benchmark output: TLS 1,267.41 MB/s, SHA256 2,066.73 MB/s, compression 775.11 MB/s, decompression 1,233.35 MB/s, chunk verification 783.43 MB/s",
+   "The percentages in the sample (101% to 103%) are a comparison against a Ryzen 7 2700X"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://pbs.proxmox.com/docs/system-requirements.html",
+  "label": "Proxmox Backup Server documentation: System Requirements",
+  "publisher": "proxmox.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Backup storage: prefer fast storage with high IOPS for random IO; if HDDs are used a metadata cache is highly recommended",
+   "Recommended CPU: a modern 64-bit AMD or Intel CPU with at least 4 cores"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://git.proxmox.com/?p=proxmox-backup.git;a=blob_plain;f=src/api2/backup/upload_chunk.rs;hb=HEAD",
+  "label": "Proxmox Backup Server source: src/api2/backup/upload_chunk.rs",
+  "publisher": "proxmox.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "The upload handler calls chunk.verify_unencrypted(size, digest) on each uploaded chunk: an unencrypted chunk is decoded and its digest checked as it arrives"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://www.seagate.com/content/dam/seagate/migrated-assets/www-content/datasheets/pdfs/exos-x20-channel-DS2080-2111US-en_US.pdf",
+  "label": "Seagate Exos X20 datasheet DS2080-2111US",
+  "publisher": "seagate.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Quoted, not re-read: the PDF downloaded (HTTP 200) but no text extractor was available. 7200 RPM and 285 MB/s maximum sustained transfer rate at the outer diameter are twinkit.hdd.EXOS_X20_CLASS's record of it, read for DCI-278 on 2026-12-19. Dell's pages do not name the drive's maker."
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/perc-h965i-front/perc12_ug/summary-of-virtual-disk-configuration",
+  "label": "Dell PERC 12 User's Guide",
+  "publisher": "dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Not opened: HTTP 403. The strip sizes the PERC H965i offers were wanted from it; 64 KiB, 256 KiB and 1 MiB are model inputs in the twin."
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ }
+]

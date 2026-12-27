@@ -5,6 +5,7 @@
       "name": "plug-in",
       "svg": true,
       "visible": [
+        ".link-bars svg",
         ".phase",
         ".day-desc",
         ".tw-traceviz",
@@ -12,6 +13,8 @@
         ".tw-ledgerflow"
       ],
       "text": [
+        "What is left for an external drive",
+        "3 screens: 21 Gb/s for a drive",
         "Telemetry",
         "Dock on mains power, nothing plugged in",
         "Same dock, other laptops"
@@ -56,11 +59,39 @@
       "name": "step-9",
       "svg": true,
       "visible": [
+        ".link-bars svg",
+        ".lane-tube[data-lanes-down='3'][data-lanes-up='1']",
+        ".watt-bar[data-adapter='301.5']",
+        ".link-bar[data-bar='down'][data-capacity='120']",
+        ".link-bar[data-bar='up'][data-capacity='40']",
         ".phase"
       ],
       "text": [
+        "at up to 23.5 Gb/s on this step",
         "Bandwidth Boost turns the link to 120 / 40"
       ]
+    },
+    {
+      "hash": "#step=11",
+      "name": "step-11",
+      "svg": true,
+      "visible": [".watt-bar[data-adapter='314.5']", ".port-stub", ".budget-key"],
+      "text": ["laptop 280 W", "ports 16.5 W", "dock 18 W", "to dock 109.8 of 120 Gb/s"]
+    },
+    {
+      "hash": "#wd25",
+      "name": "wd25",
+      "svg": true,
+      "visible": [".dock-picker", ".lane-table", ".day-desc", ".tw-ledgerflow"],
+      "text": ["WD25 on mains power, nothing plugged in", "What two lanes can carry", "DisplayPort lanes"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#wd25/step=9",
+      "name": "wd25-refused",
+      "svg": true,
+      "visible": [".phase", ".lane-table"],
+      "text": ["A fourth Full HD screen is refused", "Refused:", "13.38"]
     },
     {
       "hash": "#anatomy",

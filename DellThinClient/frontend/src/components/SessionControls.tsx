@@ -8,6 +8,7 @@ export function SessionControls({
   onPause,
   onStep,
   onReset,
+  calling,
 }: {
   speed: number;
   running: boolean;
@@ -18,6 +19,7 @@ export function SessionControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  calling: boolean;
 }) {
   return (
     <div className="an-panel">
@@ -51,8 +53,10 @@ export function SessionControls({
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         The session is a fixed trace computed by the backend; Run only
-        plays it back. Step walks one moment at a time — the link drop stays
-        on screen longest, because that is where this design costs something.
+        plays it back. Step walks one moment at a time{" "}
+        {calling
+          ? "and the call stays on screen longest."
+          : "— the link drop stays on screen longest, because that is where this design costs something."}
       </div>
     </div>
   );

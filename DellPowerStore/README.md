@@ -80,6 +80,31 @@ continuous at the high-water mark, that the excess admitted after it is
 unchanged. The dial positions are listed in `frontend/static.json` so the
 hosted build has every answer.
 
+## Drive failure tolerance planner (components page)
+
+Step 9 of the trace names one choice made at initialization: survive one drive
+failure or two. `backend/app/resiliency.py` (pure, TI-139) prices it, served
+by `GET /api/resiliency?drives=&tolerance=1|2` and drawn under "Drive failure
+tolerance" on `#components`. A combination the appliance cannot take is a 422
+that names the rule.
+
+    usable = (drives - spare) / drives * k / (k + p)
+
+| Tolerance | Stripe | From drives | Basis |
+|---|---|---|---|
+| One | 4+1 | 6 | width read (third party); minimum unconfirmed |
+| One | 8+1 | 10 | read (third party; Dell H18241.4 for ten drives) |
+| Two | 4+2 | 7 | read (third-party summary) |
+| Two | 8+2 | 11 | **unconfirmed**: search summary only |
+| Two | 16+2 | 19 | read (third-party summary; H18241.4 advises nineteen) |
+
+One drive's worth of spare per resiliency set (25 drives single, 50 double).
+The table stops at 21 data drives. It excludes metadata, data reduction,
+formatting, later expansion and the QLC models. Dell's platform white paper
+(H18149) and current planning guide returned HTTP 403 on 2026-12-12 and were
+not read. ESG (2022) puts equal capacity at "18 or more" drives in a
+resiliency group; this table reaches it at 19 including the spare.
+
 ## Failure scenario: node A fails
 
 The sim page has a scenario picker. `#scenario=node-loss-failover` plays a

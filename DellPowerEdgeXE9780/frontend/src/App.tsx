@@ -1,19 +1,20 @@
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchPowerOn, fetchTour } from "./api";
+import { fetchAnatomy, fetchPowerOn, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { NodeView } from "./components/NodeView";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
+import { NicFaultPanel } from "./components/NicFaultPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { PowerOnState, NodeAnatomy, } from "./types";
+import type { NodeAnatomy, PowerOnResponse, PowerOnState, ScenarioInfo } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -43,11 +44,17 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// #scenario=<id> plays a failure instead of the default trace.
+function scenarioFromHash(): string | null {
+  const m = window.location.hash.match(/^#scenario=([a-z0-9-]+)/i);
+  return m ? m[1] : null;
+}
+
+// #step=N / #phase=<name> deep-links start playback at a chosen step, also
+// after a scenario (#scenario=<id>&step=N); all fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
+  const h = window.location.hash.replace(/^#scenario=[a-z0-9-]+&?/i, "#");
   const step = h.match(/^#step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
   const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
@@ -61,10 +68,20 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  // Which trace plays on the power-on page; null is the default.
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [extra, setExtra] = useState<Pick<PowerOnResponse, "repairs" | "sources">>({});
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
-    const want = PAGE_HASH[page];
+    // Coming back to the trace page keeps the chosen scenario in the URL.
+    const want =
+      page === "poweron" && scenarioRef.current
+        ? `scenario=${scenarioRef.current}`
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
@@ -91,9 +108,9 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply the #step=/#phase= deep-link once per trace: a reading-level
+  // refetch must not yank the cursor back.
+  const hashApplied = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<PowerOnState[]>([]);
@@ -109,19 +126,36 @@ export function App() {
 
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
+  // The tour's cursor indexes the default trace, so it never sees a scenario.
+  const liveScenario = page === "tour" ? null : scenario;
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchPowerOn()])
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchPowerOn(liveScenario)])
       .then(([an, po]) => {
+        if (stale) return;
+        setError(null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setExtra({ repairs: po.repairs, sources: po.sources });
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
-          const s = initialStepFromHash(po.trace);
-          if (s !== null) setCursor(s);
+        const key = liveScenario ?? "";
+        // The tour holds its own cursor; leave it alone there.
+        if (hashApplied.current !== key && page !== "tour") {
+          hashApplied.current = key;
+          setCursor(initialStepFromHash(po.trace) ?? 0);
         }
       })
+      .catch((e) => !stale && setError(String(e)));
+    return () => {
+      stale = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, liveScenario]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -180,6 +214,13 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const next = scenarioFromHash();
+      if (pageFromHash() === "poweron" && next !== scenarioRef.current) {
+        // A different trace: the fetch effect applies the step once it lands.
+        stop();
+        setScenario(next);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -189,6 +230,17 @@ export function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [stop]);
+
+  const pickScenario = (id: string | null) => {
+    stop();
+    setScenario(id);
+    setCursor(0);
+    window.history.replaceState(
+      null,
+      "",
+      id ? `#scenario=${id}` : window.location.pathname + window.location.search,
+    );
+  };
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -239,7 +291,11 @@ export function App() {
         </nav>
         {page === "poweron" && (
           <span className="sub">
-            {state ? `${state.label} · t+${state.elapsedSeconds}s` : "—"}
+            {state
+              ? `${state.label} · ${
+                  scenario ? "order only, no durations" : `t+${state.elapsedSeconds}s`
+                }`
+              : "—"}
           </span>
         )}
         <LevelControl />
@@ -326,6 +382,26 @@ export function App() {
           </div>
           <div className="stage">
             <div className="an-card">
+              <div className="btnrow scenario-picker">
+                <button
+                  className={scenario === null ? "active" : ""}
+                  aria-pressed={scenario === null}
+                  onClick={() => pickScenario(null)}
+                >
+                  Power-on
+                </button>
+                {scenarios.map((s) => (
+                  <button
+                    key={s.id}
+                    className={scenario === s.id ? "active" : ""}
+                    aria-pressed={scenario === s.id}
+                    title={s.summary}
+                    onClick={() => pickScenario(s.id)}
+                  >
+                    {s.title}
+                  </button>
+                ))}
+              </div>
               {error && <div className="mini an-error">{error}</div>}
               {anatomy && (
                 <NodeView
@@ -344,6 +420,18 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {scenario && extra.repairs && (
+                <div className="repair-rows">
+                  <h3>What the repair takes</h3>
+                  {extra.repairs.map((r) => (
+                    <div className="repair-row" key={r.id}>
+                      <strong>{r.part}</strong>
+                      <span>{r.where}</span>
+                      <span>{r.work}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -353,7 +441,26 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              <div className="mini an-hint">
+              {scenario && (
+                <div className="mini an-hint">
+                  The grey blocks and lines are GPU 5&apos;s own road, which is
+                  down. A dashed line is traffic crossing NVLink to leave
+                  through another GPU&apos;s port. The time factor is a
+                  bandwidth bound: it ignores latency and the NVLink hop, which
+                  is far faster than a port. The steps show the order of
+                  events, not how long they take.
+                  {extra.sources?.map((s) => (
+                    <span key={s.url}>
+                      {" "}
+                      <a href={s.url} target="_blank" rel="noreferrer">
+                        {s.label}
+                      </a>
+                      .
+                    </span>
+                  ))}
+                </div>
+              )}
+              {!scenario && <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step. The map
                 is logical, in three bands: the host on top, the HGX B300 GPU
                 tray in the middle, the power supplies below. Lines show the
@@ -373,7 +480,7 @@ export function App() {
                 NVLink before the ports to separate inside from outside;
                 neither waits on the other in a real server. Click a block to
                 pin what it is; the full tour lives under Guided tour.
-              </div>
+              </div>}
             </div>
           </div>
 
@@ -388,12 +495,18 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              note={
+                scenario
+                  ? "This failure is a fixed trace computed by the backend; Run only plays it back, and Step walks one event at a time."
+                  : undefined
+              }
             />
             <PowerOnCounters
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            {scenario === "port-down" && <NicFaultPanel />}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

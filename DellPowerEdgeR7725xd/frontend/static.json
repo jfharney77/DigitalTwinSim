@@ -1,0 +1,6 @@
+{
+  "params": {
+    "copies": ["2", "3"],
+    "network": ["shared", "separate"]
+  }
+}

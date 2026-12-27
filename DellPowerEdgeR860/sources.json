@@ -1,0 +1,117 @@
+[
+ {
+  "url": "https://www.dell.com/en-ca/shop/ipovw/poweredge-r860",
+  "label": "Dell: PowerEdge R860 product page, Canada (the same five supplies and input ranges)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "The same specification list as the US page: five supplies, their class and input range"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r860",
+  "label": "Dell: PowerEdge R860 product page, US (sockets, cores, memory, five supplies, fans, slots, size; Contact Sales, no price)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "2U; 86.8 mm high, 482 mm wide, 883.2 mm deep with bezel; 42.97 kg maximum",
+   "Up to 4 x 4th Generation Intel Xeon Scalable, up to 60 cores per processor",
+   "64 DDR5 DIMM slots, RDIMM, up to 4800 MT/s, 16 TB maximum",
+   "1,100 W Titanium, 1,400 W Platinum and 2,400 W Platinum at 100 to 240 V AC; 1,800 W Titanium and 2,800 W Titanium at 200 to 240 V AC; all hot swap redundant",
+   "Up to 6 fans; eight PCIe slots, slots 1, 2, 7 and 8 x16 Gen5 or x8 Gen4, 3 and 6 low profile, 4 and 5 full height",
+   "Up to 24 x 2.5-inch or 8 x E3.S drives at the front, up to 2 x 2.5-inch or 4 x E3.S at the rear; BOSS-N1; iDRAC9",
+   "Contact Sales only: no price"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r860/per860_ism_pub/psu-specifications",
+  "label": "Dell: PowerEdge R860 Installation and Service Manual, PSU specifications (HTTP 403 on 2026-12-19)",
+  "publisher": "dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r860-spec-sheet.pdf",
+  "label": "Dell: PowerEdge R860 specification sheet (three pages)",
+  "publisher": "delltechnologies.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "The same five supplies and input ranges as the product page",
+   "GPU options: N/A; direct liquid cooling is optional and a rack solution"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r860-technical-guide.pdf",
+  "label": "Dell: PowerEdge R860 Technical Guide, Rev. A05 (70 pages, dated 6 March 2025)",
+  "publisher": "delltechnologies.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Page 5 and Appendix A: two AC or DC power supply units with 1+1 redundancy",
+   "Table 32: output at high line 1,100, 1,400, 1,800, 2,400 and 2,800 W; at low line 1,050, 1,050, N/A, 1,400 W and N/A; peak output 1,870 to 4,760 W at high line and 1,785, 1,785 and 2,380 W at low line, with no duration",
+   "Notes under Table 18: the 2,400 W supply is degraded to 1,400 W and the 1,100 W and 1,400 W supplies to 1,050 W at 100 to 120 V",
+   "Table 19: cords C13, C13, C15, C19 and C21",
+   "Table 33: efficiency targets by load, with no voltage named",
+   "Table 3: ten supported processors, 8 to 60 cores and 165 to 350 W, the 6418H and the 8490H among them",
+   "Tables 4 and 5: 4800 MT/s at one DIMM per channel and 4400 MT/s at two",
+   "Table 15: with all risers fitted each processor has two of the eight PCIe slots",
+   "Figures 9 and 10: two processors on the system board and two on the PEM board above it",
+   "Tables 34 to 36: ASHRAE A2, A3 and A4 ranges and altitude slopes of 300, 175 and 125 m per degree",
+   "Table 44: the highest ambient temperature by processor and drive layout, air cooled",
+   "Tables 46 and 47: a 30 °C limit for processors of 330 W or more; cards above 25 W not supported; 'If there is a PSU failure, system performance may be reduced'",
+   "Page 34: N+1 fan redundancy"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/231747/intel-xeon-platinum-8490h-processor-112-5m-cache-1-90-ghz/specifications.html",
+  "label": "Intel: Xeon Platinum 8490H specifications",
+  "publisher": "intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "60 cores, TDP 350 W, 8 memory channels, scalability S8S, launched Q1'23",
+   "DDR5 up to 4800 MT/s at one DIMM per channel and 4400 MT/s at two"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/232390/intel-xeon-gold-6418h-processor-60m-cache-2-10-ghz/specifications.html",
+  "label": "Intel: Xeon Gold 6418H specifications",
+  "publisher": "intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "24 cores, TDP 185 W, 8 memory channels, scalability S4S, launched Q1'23",
+   "DDR5 up to 4800 MT/s at one DIMM per channel and 4400 MT/s at two"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

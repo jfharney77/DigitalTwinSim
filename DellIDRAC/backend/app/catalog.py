@@ -693,6 +693,61 @@ CATALOG: list[CatalogCategory] = [
         ],
     ),
     CatalogCategory(
+        id="power",
+        name="Power control",
+        blurb=(
+            L(
+                standard=(
+                    "Limits on what the server draws, set from iDRAC and enforced "
+                    "by slowing the host's processors."
+                ),
+                novice=(
+                    "iDRAC can be told the most power the server should use. "
+                    "It keeps to that by making the server's processors run "
+                    "slower, which also makes the server's work slower."
+                ),
+                expert="Host power limits enforced from iDRAC by performance adjustment.",
+            )
+        ),
+        limits="Power capping needs Enterprise or Datacenter",
+        region_ids=["monitor"],
+        options=[
+            CatalogOption(
+                id="pwr-cap",
+                name="Power capping",
+                summary="A ceiling on server power, with a floor under it.",
+                details=(
+                    L(
+                        standard=(
+                            "Set a limit in watts (Configuration, Power Management, "
+                            "or RACADM) and performance is adjusted to stay near "
+                            "it. Power may exceed it until the adjustment "
+                            "completes, and a limit under the minimum recommended "
+                            "value may not hold. It needs an Enterprise or "
+                            "Datacenter licence and is no substitute for a breaker "
+                            "sized for the peak. The Power cap page shows the floor."
+                        ),
+                        novice=(
+                            "You type in a number of watts, and the server slows "
+                            "itself to stay close to it. It can go over for a "
+                            "moment while it is still slowing down. If the number "
+                            "is very low the server may not manage it at all, "
+                            "because some parts need their power whatever you ask. "
+                            "You need the Enterprise or Datacenter license. It "
+                            "does not replace the breaker, the safety switch on "
+                            "the circuit. The Power cap page shows this working."
+                        ),
+                        expert=(
+                            "Watt limit by web UI or RACADM; transient excess; may "
+                            "not hold under the recommended minimum. Enterprise or "
+                            "Datacenter. Not circuit protection."
+                        ),
+                    )
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
         id="security",
         name="Security & integrity",
         blurb=(

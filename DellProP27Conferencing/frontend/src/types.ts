@@ -133,6 +133,32 @@ export interface DeskState {
   hosts: HostState[];
   elapsedMs: number;
   cycleCost: number;
+  // Only on a scenario's trace (?scenario=); the default answers carry none.
+  laptopNetwork?: LaptopNetwork;
+  networkPath?: NetworkPath;
+  callState?: "active" | "reconnecting" | "dropped" | "none";
+  callDropReason?: string;
+}
+
+export type LaptopNetwork = "wifi-fallback" | "wired-only";
+export type NetworkPath = "monitor-ethernet" | "wifi" | "none";
+
+export interface NetworkRow {
+  laptopNetwork: LaptopNetwork;
+  label: string;
+  networkPathAfterSwitch: NetworkPath;
+  callStateAfterSwitch: string;
+  devicesLost: number;
+  callLost: boolean;
+  whatHappens: string;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
+  callSurvivesSwitch: boolean;
+  devicesLost: number;
 }
 
 export interface DeskResponse {
@@ -145,6 +171,10 @@ export interface DeskResponse {
   devices: string[];
   introTitle: string;
   intro: string;
+  // Only on a scenario's answer.
+  scenario?: string;
+  comparison?: NetworkRow[];
+  fix?: string;
 }
 
 export interface CatalogOption {
@@ -178,4 +208,38 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// GET /api/room (DCI-255).
+export interface TailResult {
+  tailMs: number;
+  taps: number;
+  decayDb: number;
+  residualEchoDb: number;
+}
+
+export interface RoomResult {
+  id: string;
+  label: string;
+  lengthM: number;
+  widthM: number;
+  heightM: number;
+  volumeM3: number;
+  surfaceM2: number;
+  alpha: number;
+  absorptionM2: number;
+  sabineSeconds: number;
+  eyringSeconds: number;
+  tailForTargetMs: number;
+  tapsForTarget: number;
+  tails: TailResult[];
+}
+
+export interface RoomResponse {
+  targetDb: number;
+  sampleRateHz: number;
+  defaultTailMs: number;
+  rooms: RoomResult[];
+  intro: string;
+  caveat: string;
 }

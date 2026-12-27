@@ -345,7 +345,11 @@ XE9712 = SystemMap(
             "leaves in water: cold plates sit on the chips, a "
             "distribution unit at the bottom pumps coolant up one side "
             "and down the other, and the water leaves a few degrees "
-            "warmer than it arrived. The arithmetic is honest — heat "
+            "warmer than it arrived. Each drawer takes its own drink "
+            "straight from the supply pipe, so the last drawer gets "
+            "water as cool as the first. In the air-cooled XE7745 "
+            "each card breathes air the cards before it warmed; here "
+            "no drawer drinks another's warmed water. The arithmetic is honest — heat "
             "picked up equals flow times temperature rise — and the "
             "simulator enforces it exactly. About a tenth of the heat "
             "still escapes into the room as air, carried by a few "
@@ -364,8 +368,11 @@ XE9712 = SystemMap(
             "manifolds up the sides. The engine's core identity is the "
             "heat split — liquid + air = DC, exactly, with ~88% in the "
             "water — and the loop obeys ΔT = Q/(ṁ·cp) with water's cp. "
-            "Trays nearer the return run warmer than supply-side trays; "
-            "pump degradation, CDU supply excursions, and per-tray "
+            "The trays hang side by side between the two manifolds, so "
+            "each is fed the same supply water and warms only its own "
+            "share of the flow: no preheat column like the XE7745's, "
+            "where every card breathes its neighbours' exhaust. "
+            "Pump degradation, CDU supply excursions, and per-tray "
             "restrictions are the failure dials. The IR7000's own "
             "product — budget validation (tray power vs 33 kW-shelf capacity, "
             "coolant demand vs manifold, weight advisory) — gates the "
@@ -374,7 +381,8 @@ XE9712 = SystemMap(
         expert=(
             "Rack as unit: 18 trays, 72 GPUs, ~120 kW busbar. liquid + "
             "air = DC exact, ~12% residual air; ΔT = Q/(ṁ·cp_water); "
-            "return-side trays hottest; coolant-return throttle at 65, "
+            "trays in parallel: common inlet, equal ΔT, no preheat "
+            "column (cf. XE7745); coolant-return throttle at 65, "
             "trip at 75 °C. IR7000 rules: Στray ≤ shelf, Σcoolant ≤ "
             "manifold, weight advisory. Sled fans (8 dual-rotor each) "
             "handle the residual air: not drawn, charged at a flat "
@@ -398,19 +406,19 @@ XE9712 = SystemMap(
             description="Rack-scope management — the iDRAC idea, one level up.",
         ),
         SystemRegion(
-            id="tray-0", kind="tray", label="Compute trays (supply side)",
+            id="tray-0", kind="tray", label="Compute trays (top)",
             x=2, y=11, w=76, h=12,
             description=(
-                "Compute trays nearest the coolant supply: 2 CPUs + 4 "
-                "GPUs in each 1U sled, cold plates on everything hot. These run "
-                "coolest — position matters in a liquid loop too, just "
-                "milder than in air."
+                "Compute trays above the switch block: 2 CPUs + 4 GPUs in "
+                "each 1U sled, cold plates on everything hot. Each sled "
+                "plugs into both manifolds, so its height in the rack "
+                "does not change the water it gets."
             ),
         ),
         SystemRegion(
             id="tray-1", kind="tray", label="Compute trays",
             x=2, y=25, w=76, h=12,
-            description="Mid-loop trays. Four blocks stand for eighteen.",
+            description="Four blocks stand for eighteen trays, so a restricted tray shows on the block that stands for it.",
         ),
         SystemRegion(
             id="nvsw", kind="nvswitch", label="NVLink switch trays ×9",
@@ -427,14 +435,14 @@ XE9712 = SystemMap(
             description="Trays below the switch block.",
         ),
         SystemRegion(
-            id="tray-3", kind="tray", label="Compute trays (return side)",
+            id="tray-3", kind="tray", label="Compute trays (bottom)",
             x=2, y=65, w=76, h=12,
             description=(
-                "Return-side trays — the hottest coolant reaches them "
-                "last, so they throttle first when the loop is stressed. "
-                "The 'restrict tray' event pinches one tray's flow and "
-                "shows a single starved cold plate in an otherwise "
-                "healthy rack."
+                "Trays fed the same supply water as the ones at the top. "
+                "The 'restrict tray' event pinches one tray's flow: it "
+                "warms its smaller share of water much further and runs "
+                "hot alone, while the clear trays take up the flow it "
+                "gave up."
             ),
         ),
         SystemRegion(
@@ -503,7 +511,6 @@ def map_for(product: str) -> SystemMap:
 # reading level); reword the sentence and the claim must be re-read with it.
 
 _GPUS = tuple(f"gpu-{i}" for i in range(8))
-_TRAYS = tuple(f"tray-{i}" for i in range(4))
 
 CLAIMS: tuple[Claim, ...] = (
     # XE7745, `positional`: 8 x 600 W at 30 C inlet. Position 8 crosses the
@@ -534,28 +541,8 @@ CLAIMS: tuple[Claim, ...] = (
         scenario="positional", window=(0, 900), text_ref="xe7745/gpu-0",
         quote="last to throttle",
     ),
-    # XE9712, `warm-water` and `pump-down`: the loop warms from supply to
-    # return, so the four drawn tray blocks are ordered on every tick.
-    Claim(
-        kind="coolest", subject="tray-0", among=_TRAYS,
-        scenario="warm-water", window=(60, 900), text_ref="xe9712/tray-0",
-        quote="These run coolest",
-    ),
-    Claim(
-        kind="hottest", subject="tray-3", among=_TRAYS,
-        scenario="warm-water", window=(60, 900), text_ref="xe9712/overview",
-        quote="return-side trays hottest",
-    ),
-    Claim(
-        kind="warmer_than", subject="tray-3", among=("tray-0",),
-        scenario="warm-water", window=(60, 900), text_ref="xe9712/overview",
-        quote="Trays nearer the return run warmer than supply-side trays",
-    ),
-    Claim(
-        kind="hottest", subject="tray-3", among=_TRAYS,
-        scenario="pump-down", window=(60, 1200), text_ref="xe9712/tray-3",
-        quote="the hottest coolant reaches them last",
-    ),
+    # The XE9712 makes no ordering claim: its trays are fed in parallel, so
+    # on a healthy rack they are equal (tests/test_tray_parallel.py).
 )
 
 #: Claims the trace contradicts today, each with what the trace shows. They
@@ -574,15 +561,5 @@ KNOWN_FALSE_CLAIMS: tuple[tuple[Claim, str], ...] = (
         "seat, but the engine preheats position p by p x 1.1 C over all "
         "eight positions, so it is fifth in the air path: 88.4 C against "
         "GPU 1's 84.0 C at t = 300 s.",
-    ),
-    (
-        Claim(
-            kind="first_to_throttle", subject="tray-3", among=_TRAYS,
-            scenario="pump-down", window=(300, 1200), text_ref="xe9712/tray-3",
-            quote="they throttle first when the loop is stressed",
-        ),
-        "When the return crosses 65 C the engine's loop-level protection "
-        "steps every tray down on the same tick (t = 387 s); no guided "
-        "scenario throttles the return side before the supply side.",
     ),
 )

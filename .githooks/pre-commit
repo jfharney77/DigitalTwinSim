@@ -1,0 +1,8 @@
+#!/bin/sh
+# DCI-234: refuse a commit that names a file it does not contain.
+# Turn on for this clone with `scripts/dev.sh --install-hooks`.
+root="$(git rev-parse --show-toplevel)" || exit 1
+python3 "$root/scripts/check_tracked_imports.py" --index || {
+  echo "Commit refused: git add the files above, or commit without the hook with --no-verify." >&2
+  exit 1
+}

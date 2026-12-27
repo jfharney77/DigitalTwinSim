@@ -73,6 +73,20 @@
   ]
  },
  {
+  "url": "https://docs-prod.omniverse.nvidia.com/composer/latest/menu_file.html",
+  "label": "NVIDIA USD Composer, File menu: Save Flattened As",
+  "publisher": "docs-prod.omniverse.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "'Save Flattened As… Saves the current USD file while merging all components to one mesh'. Carries only that an Omniverse application offers a flatten command"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/flatten.py"
+  ]
+ },
+ {
   "url": "https://docs-prod.omniverse.nvidia.com/kit/docs/omni.kit.usd.layers/latest/Overview.html",
   "label": "Omniverse Kit — omni.kit.usd.layers overview (local and global muteness scope)",
   "publisher": "docs-prod.omniverse.nvidia.com",
@@ -121,6 +135,38 @@
   ]
  },
  {
+  "url": "https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/inherits-specializes/what-is-inherits.html",
+  "label": "NVIDIA Learn OpenUSD: What are inherit arcs?",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "'inherit arcs allow modifications to the source prim to be broadcast to all inheriting prims across different layer stacks, while references create isolated instances'",
+   "'The source prim becomes a global namespace that can be edited at any stronger layer in the composition'",
+   "'We can always tweak individual copies of the prim ... by just authoring another opinion in a stronger layer'; 'The broadcast only applies to the context in which it is authored'",
+   "The class specifier marks a prim meant to be inherited or specialized, and Hydra does not image it"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/classes.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/inherits-specializes/what-is-specializes.html",
+  "label": "NVIDIA Learn OpenUSD: What are specialize arcs?",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "'The spec from the specializes source prim is applied to all specializes destination prims if there isn't another authored opinion for that spec'",
+   "'Any spec authored as specializes can serve as a default and fallback'"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/classes.py"
+  ]
+ },
+ {
   "url": "https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/strength-ordering/what-is-liverps.html",
   "label": "NVIDIA Learn OpenUSD — What is LIVERPS? (strength ordering)",
   "publisher": "docs.nvidia.com",
@@ -129,7 +175,8 @@
   "supports": [
    "'What was previously known as LIVRPS is now LIVERPS, with the E representing rElocates'",
    "Layer stack: the layer itself first and strongest, sublayers gathered recursively, depth-first",
-   "Opinions in root layer and sublayers are all 'local'"
+   "Opinions in root layer and sublayers are all 'local'",
+   "Re-read 17 December 2026: 'Opinions from inherit arcs are ordered next'; 'Opinions from specialize arcs are ordered last (weakest)'"
   ],
   "citedIn": [
    "README.md",
@@ -195,11 +242,16 @@
    "1.1.0 'correlates with OpenUSD v25.08'",
    "Strength Ordering: local opinions stronger than remote; LIVERPS; an arc authored deeper in namespace is stronger",
    "Layer Stack: 'plus the Layer itself as first and strongest'; sublayers weaker than the listing layer, stronger than its weaker siblings",
-   "Contains no definition of layer muting"
+   "Contains no definition of layer muting",
+   "Re-read 17 December 2026 for DCI-399 (core/1.1.0/core_spec.md, raw). Inherits: each arc 'implies the presence of an inherit arc in all upstream layer stacks that introduced the original layer stack ... up to and including the root layer stack'; namespace mapping sends 'all other paths to themselves'",
+   "Specializes: 'opinions introduced by specializes arcs are *globally* weaker than other opinions', implied ones included; Strength Ordering examples 4 and 6 reproduced in tests/test_classes.py",
+   "Does not settle the order of an authored specializes arc against one implied through a reference on the same prim; OpenUSD 26.11's observed order is used"
   ],
   "citedIn": [
    "README.md",
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/classes.py",
+   "backend/app/variants.py"
   ]
  },
  {
@@ -242,11 +294,13 @@
   "supports": [
    "MuteLayer: 'Muted layers are ignored by the stage; they do not participate in value resolution or composition and do not appear in any LayerStack'",
    "'The root layer of this stage may not be muted'",
-   "A muted reference root layer produces a composition error (engine skips silently; noted in its docstring)"
+   "A muted reference root layer produces a composition error (engine skips silently; noted in its docstring)",
+   "Flatten (downloaded page text, 12 December 2026): 'Returns a single, anonymous, merged layer for this composite scene'; 'removes most composition metadata and authors the resolved values for each object directly into the flattened layer'; 'All VariantSets are removed and only the currently selected variants will be present'. Says nothing about muted layers or unloaded payloads"
   ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py",
+   "backend/app/flatten.py",
    "backend/app/scenarios.py"
   ]
  },
@@ -263,11 +317,16 @@
    "Direct Opinion: 'Ancestral references are weaker than direct references' — the engine's ordering is documented, not the twin's reading",
    "List Editing: an explicit list resets the result 'ignoring all list ops from weaker layers' — engine changed to match",
    "An Index is computed and cached per prim (supports the 'real implementations cache' caveat)",
-   "Has no entry on layer muting"
+   "Has no entry on layer muting",
+   "Re-read 17 December 2026 for DCI-399. Inherits: 'inherited opinions are weaker than direct opinions on prims that inherit the opinions'; the relationship 'remains \"live\" through arbitrary levels of referencing'; on Forest.usd, 'the reddish color override in /class_Tree wins' over the referenced prim's own value; 'There is a runtime cost to keeping inherits live'",
+   "Specializes: 'any opinion expressed directly on the specialized prim will always be stronger than any opinion expressed on the base prim, in any referencing context'",
+   "LIVERPS entry: the other arcs 'ignore Specializes arcs while recursing'; specializes is evaluated last"
   ],
   "citedIn": [
    "README.md",
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/classes.py",
+   "backend/app/variants.py"
   ]
  },
  {

@@ -35,6 +35,8 @@ export interface Workload {
   ingestTbDay: number;
   snapshotsPerDay: number;
   reductionRatio: number;
+  /** Requests kept in flight (closed loop). Absent or 0: the demand dial sets the load. */
+  outstanding?: number;
 }
 
 export type EventAction =
@@ -127,6 +129,10 @@ export interface SimState {
   rebuildFactor: number;
   addedMs: number;
   rhoClamp: number;
+  /** Closed loop only: delivered × latency. */
+  littlesN?: number;
+  /** Closed loop only: utilization past rhoClamp, read off the unclamped curve. */
+  pastClamp?: boolean;
 }
 
 export interface LogEntry {

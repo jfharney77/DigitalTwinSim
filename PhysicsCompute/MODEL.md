@@ -308,18 +308,18 @@ On the engine (guided scenarios `checkpoint-every-10-min` and
 | Run | Swing | Peak | Wear (SAC) | Wear (SnPb) |
 |---|---|---|---|---|
 | XE9680, every 10 min | 49.9 K | 87.9 °C | 93.0 | 31.7 |
-| XE9712, same job | 26.3 K | 62.4 °C | 12.3 | 7.7 |
+| XE9712, same job | 24.0 K | 56.3 °C | 8.5 | 6.0 |
 | XE9680, every 30 min | 49.9 K | 87.9 °C | 34.3 | 14.5 |
 
-Air over liquid is **7.6x** (SAC) and 4.1x (SnPb), not the 10x to 40x the
-spec expected. The spec took the liquid swing as the cold plate's alone
-(0.018 K/W x 900 W = 16 K). In the twin, when all 72 GPUs pause, the loop's
-return water cools as well, so the GPU swings 26 K. That is the model
-working as built, and a real effect: a rack-wide pause cycles the loop.
+Air over liquid is **10.9x** (SAC) and 5.3x (SnPb), inside the low end of
+the 10x to 40x the spec expected for SAC. The liquid swing of 24 K is mostly
+the cold plate's (0.018 K/W times the 1,260 W between idle and full load is
+23 K, which a 60 s pause nearly reaches) plus the warming of the tray's own
+water, which also falls when the tray idles (section 2.8).
 
 A second finding the spec did not expect: **on air, shorter pauses barely
 help.** Six 10 s pauses an hour lose the same work as one 60 s pause, and
-on the liquid rack they cut wear from 12.3 to 3.6. On the XE9680 they only
+on the liquid rack they cut wear from 8.5 to 3.0. On the XE9680 they only
 go from 93.0 to 84.8. The fan controller follows the hottest GPU and drops
 to its floor within seconds of a pause, so the next rise starts with slow
 fans and overshoots to 87.9 °C, where the settled temperature at full fan is
@@ -334,7 +334,38 @@ model one.
 - One frequency per run; no dwell-time term (see 2.4).
 - Miner's rule is linear and order-free; real damage depends on sequence.
 - Only the hottest GPU's series sets the headline. On the XE9680 every GPU
-  shares it; on the XE7745 it is the last slot; on the rack it is the
-  return-side tray.
+  shares it; on the XE7745 it is the last slot; on a healthy rack every tray
+  shares it too, because all are fed the same water, so the hot and cool
+  ledgers are one series. Only a restricted tray separates them.
 - No solder, package or underfill data for any real GPU. Solder fatigue is
   one wear mechanism among many.
+
+### 2.8 The rack's coolant path (TI-127)
+
+The XE9712's trays hang side by side between a supply manifold and a return
+manifold, so they are fed in parallel. Every tray's inlet is the supply
+temperature. The pump's flow divides equally between clear trays; a
+restricted tray keeps `restricted_flow_fraction` (0.2, an estimate) of the
+equal share and the clear trays take up the rest. A tray's rise is its share
+of the liquid heat over its share of the flow, and its cold plate sees the
+mean of inlet and outlet. The rack return is the flow-weighted mix of the
+tray outlets, so `m_dot x cp x (return - supply)` still equals the liquid
+heat at steady state, and the 65 and 75 °C return rules are unchanged. The
+switch trays' and pump's heat is split over the compute trays by their power,
+a simplification of about 5% in each tray's rise.
+
+At the 25 °C supply and full training load a restricted tray's GPUs settle
+near 81 °C against 56 °C for the rest: hot, but under the 90 °C line. It
+throttles alone once the supply is warm (42 °C).
+
+Not modelled: the cold plates inside one tray may be in series (a smaller,
+separate gradient), manifold pressure drop, boiling, and any protection for
+one tray beyond the GPU throttle. A restricted tray on a degraded pump can
+therefore compute a water temperature no real loop would reach.
+
+Provenance: the parallel arrangement follows from the supply and return
+manifold pair. NVIDIA's blog on contributing the GB200 NVL72 designs to OCP
+(https://developer.nvidia.com/blog/nvidia-contributes-nvidia-gb200-nvl72-designs-to-open-compute-project,
+read through a web fetch summary) names a blind-mate manifold feeding both
+compute and switch trays, and does not say parallel or series. No Dell or OCP
+text stating it was read, so it is an assumption.

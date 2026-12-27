@@ -1,8 +1,8 @@
 # DCI-202 Dell Pro Dock WD25 as DellThunderboltDock's USB-C sibling: one cable again, but DisplayPort Alt Mode on two lanes gives every screen about 12.8 Gb/s to share, which reproduces Dell's own table exactly (one 4K, two QHD, three FHD, four HD at 60 Hz without compression), and a 130 W adapter that gives a Dell laptop 100 W and anyone else 96 W
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-11
 
@@ -139,3 +139,4 @@ About a day and a half.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

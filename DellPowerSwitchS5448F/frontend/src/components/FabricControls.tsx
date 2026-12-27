@@ -8,6 +8,7 @@ export function FabricControls({
   onPause,
   onStep,
   onReset,
+  note,
 }: {
   speed: number;
   running: boolean;
@@ -18,6 +19,8 @@ export function FabricControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  // Replaces the upgrade trace's note under a failure scenario.
+  note?: string;
 }) {
   return (
     <div className="an-panel">
@@ -50,10 +53,8 @@ export function FabricControls({
         {phaseLabel}
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        The trace is fixed and computed by the backend; Run only plays it
-        back. Step walks one event at a time. The longest
-        real-world stage, one leaf booting its new image while the other
-        carries the rack, stays on screen longest.
+        {note ??
+          "The trace is fixed and computed by the backend; Run only plays it back. Step walks one event at a time. The longest real-world stage, one leaf booting its new image while the other carries the rack, stays on screen longest."}
       </div>
     </div>
   );

@@ -22,6 +22,7 @@ import enum
 import inspect
 import json
 import re
+import types
 import typing
 from typing import Any
 
@@ -30,11 +31,19 @@ from pydantic import BaseModel, ValidationError
 __all__ = ["api_routes", "route_params", "dispatch", "dispatch_json", "canonical", "body_key"]
 
 
+#: Routes every backend carries that are never snapshotted, pinned or budgeted:
+#: the photo comparison (twinkit/photo_compare/routes.py) answers from local,
+#: changing, partly copyrighted files.
+UNPINNED = ("/api/photo-compare",)
+
+
 def api_routes(app: Any) -> list[Any]:
-    """The component's own routes: anything under ``/api`` with an endpoint."""
+    """The component's own routes: anything under ``/api`` with an endpoint,
+    except the shared ones in :data:`UNPINNED`."""
     return [
         r for r in app.routes
         if getattr(r, "path", "").startswith("/api") and getattr(r, "endpoint", None)
+        and not getattr(r, "path", "").startswith(UNPINNED)
     ]
 
 
@@ -50,7 +59,9 @@ def _is_model(tp: Any) -> bool:
 
 
 def route_params(route: Any) -> dict[str, dict[str, Any]]:
-    """``{name: {"kind": "query"|"path"|"body", "type": tp, "default": d, "required": bool}}``."""
+    """``{name: {"kind": "query"|"path"|"body", "type": tp, "default": d, "required": bool,
+    "wire": str}}``. ``wire`` is the name a URL uses: ``Query(alias=...)`` when
+    there is one, else the Python name."""
     hints = _hints(route.endpoint)
     in_path = set(re.findall(r"{(\w+)", route.path))
     out: dict[str, dict[str, Any]] = {}
@@ -67,13 +78,13 @@ def route_params(route: Any) -> dict[str, dict[str, Any]]:
             pass
         kind = "body" if _is_model(tp) else "path" if name in in_path else "query"
         out[name] = {"kind": kind, "type": tp, "default": default, "required": required,
-                     "bounds": p.default}
+                     "bounds": p.default, "wire": getattr(p.default, "alias", None) or name}
     return out
 
 
 def _coerce(raw: str, tp: Any) -> Any:
     origin = typing.get_origin(tp)
-    if origin is typing.Union or str(origin) == "types.UnionType":
+    if origin is typing.Union or origin is getattr(types, "UnionType", typing.Union):
         args = [a for a in typing.get_args(tp) if a is not type(None)]
         tp = args[0] if args else str
     if tp is bool:
@@ -144,7 +155,7 @@ def dispatch(app: Any, method: str, path: str, query: dict[str, str] | None = No
             except ValidationError as exc:
                 return 422, {"detail": json.loads(exc.json(include_url=False))}
             continue
-        raw = path_values.get(name) if spec["kind"] == "path" else query.get(name)
+        raw = path_values.get(name) if spec["kind"] == "path" else query.get(spec["wire"], query.get(name))
         if raw is None:
             if spec["required"]:
                 return 422, {"detail": f"missing parameter {name!r}"}

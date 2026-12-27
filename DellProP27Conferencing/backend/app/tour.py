@@ -1,6 +1,6 @@
 """The narrated tour of the Dell Pro P 27 Conferencing Monitor: pure data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats that
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: ten beats that
 follow one video call across a shared desk, pin the trace at the moments that
 carry the story, and narrate each one. The frontend player owns the clock;
 nothing here knows about time, IO or the web (AST-checked in
@@ -193,6 +193,45 @@ def build_tour(anatomy: DeskAnatomy) -> Tour:
             region_ids=["kvm", "usb-hub", *devices],
             layer_reveal=_DESK,
             trace_cursor=2,
+            duration_ms=30_000,
+        ),
+        TourStep(
+            id="the-room-is-part-of-the-call",
+            title="The room is part of the call",
+            script=L(
+                novice=(
+                    "The call has started. The other person's voice comes "
+                    "out of the speakers, bounces off the walls and goes "
+                    "back into the microphones, which sit in the same "
+                    "frame. Software has to remove that echo. Its main "
+                    "filter only remembers a short stretch of sound, so "
+                    "the room matters. In our example, a small furnished "
+                    "office goes quiet in about a third of a second. The "
+                    "same office with bare walls rings for more than "
+                    "twice as long. Dell does not say how long this "
+                    "monitor's filter is."
+                ),
+                standard=(
+                    "The call now uses the speakers and the microphones "
+                    "together, and the room joins them. By Sabine's "
+                    "equation, with estimated absorption, a small "
+                    "furnished office takes 0.34 seconds to lose 60 "
+                    "decibels of echo and the same office bare takes "
+                    "0.84. An echo canceller's filter has a fixed length. "
+                    "Echo that outlasts it is left to suppression, which "
+                    "can clip both talkers. Dell does not publish this "
+                    "monitor's filter length."
+                ),
+                expert=(
+                    "Sabine T60, estimated absorption: 0.34 s furnished, "
+                    "0.84 s bare. Echo past the AEC tail goes to "
+                    "suppression. Tail unpublished by Dell."
+                ),
+            ),
+            camera=frame("usb-hub", "camera", "mics", "speakers"),
+            region_ids=["mics", "speakers"],
+            layer_reveal=_DESK,
+            trace_cursor=3,
             duration_ms=30_000,
         ),
         TourStep(

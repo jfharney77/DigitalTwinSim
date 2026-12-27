@@ -7,7 +7,31 @@ timers, no randomness, and the same ``FabricState`` model (extended only with
 fields that default to "nothing is wrong"). ``tests/test_gray_link.py`` runs
 the engine's purity check against this module too.
 
-The one scenario so far is the **gray link**. The happy path proves the
+There are two scenarios, the **gray link** and the **pause storm**.
+
+The pause storm (TI-061) is the failure of the lossless machinery itself. One
+NIC stops taking data and sends pause without end; each switch behind it fills
+and pauses its own upstream, until every drawn link is held and nothing moves,
+with every link up and nothing dropped. A PFC watchdog ends it by discarding
+the hung port's packets and ignoring its pauses. Grounding:
+
+- Guo et al., "RDMA over Commodity Ethernet at Scale" (SIGCOMM 2016),
+  section 4.3, reports exactly this "NIC PFC pause frame storm", the order it
+  spreads in (NIC, its switch, the next tier and back down to the servers),
+  and a switch watchdog that discards the NIC's lossless packets. It is a
+  2016 network of another vendor's switches, not an SN6000.
+- NVIDIA's Cumulus Linux QoS page: watchdog enabled per interface, polled
+  every 100 ms, mitigating after 3 intervals, restoring after 2 quiet ones.
+- The SONiC design wiki: detection disabled by default; on a storm the
+  queued and later packets are dropped and the pauses ignored. The model
+  discards queued packets as SONiC describes.
+
+Not read: the watchdog's default state or timers on Dell's shipped SN6000
+software. The traffic matrix, the spread times, the queue size and the late
+discards are illustrative. The spread order, the stopped links, the victims
+and every throughput figure are computed from the map and that matrix.
+
+The **gray link**. The happy path proves the
 fabric never discards a packet for want of buffer. A gray failure attacks
 from the other side: one leaf-to-spine optic degrades, its bit errors outrun
 forward error correction, and frames start arriving corrupt. The receiving
@@ -57,10 +81,15 @@ link an SNR margin over the FEC's design threshold, and ``twinkit.linkphy``
 carries it through PAM4 symbol errors and RS(544,514) to the corrected-symbol
 count, the correction histogram, the uncorrectable codewords, the frame loss
 ratio and the go-back-N goodput. The margins are chosen (illustrative); what
-follows from them is the model. The port is modelled as eight 100 Gb/s PAM4
-lanes, the case the model is confirmed for; Spectrum-6 runs 200 Gb/s lanes,
-which the model does not cover, so the counts are of the right kind and
-order, not a reading from an SN6000. Rates and times are illustrative. The
+follows from them is the model. The port is modelled as four 200 Gb/s PAM4
+lanes, as NVIDIA's SN6000 hardware manual lists it, under RS(544,514) alone
+(``linkphy.LANE_200G``, IEEE P802.3dj's RS-only mode, read 2026-12-26; the
+manual names no FEC mode, so that part is assumed). Until 2026-12-26 it was eight 100 Gb/s
+lanes; under independent errors the two give the same port counts to the
+last digit (each 200 Gb/s lane carries twice the codewords at the same
+per-codeword odds), and ``tests/test_gray_link.py`` holds that. The counts
+are of the right kind and order, not a reading from an SN6000. Rates and
+times are illustrative. The
 ordering is the content. PhysicsFabric's gray-failure margin is the same
 lesson with a dial on it.
 """
@@ -71,10 +100,11 @@ from twinkit import linkphy
 
 from .engine import _endpoints, _leaves, _spines, simulate
 from .leveling import L
-from .models import FabricState, Scenario, SourceLink
+from .models import FabricState, PausedLink, Scenario, SourceLink
 
 HEALTHY = "healthy"
 GRAY_LINK = "gray-link"
+PAUSE_STORM = "pause-storm"
 
 # The link that goes gray: leaf 2's uplink to spine 1.
 SICK_LEAF = "leaf-l2"
@@ -149,12 +179,14 @@ GRAY_LINK_SOURCES = [
 
 # --- The sick link's physics (DCI-033) ----------------------------------------
 #
-# One 800 Gb/s port, modelled as eight 100 Gb/s PAM4 lanes at one margin, each
-# under RS(544,514) (twinkit.linkphy.LANE_100G and KP4). A 4 KiB RoCE frame
-# with headers (4,158 bytes, seven codewords) and 122 frames in flight are the
-# model's own defaults; go-back-N is the retransmission mode assumed.
-PORT_LANES = 8
+# One 800 Gb/s port, modelled as four 200 Gb/s PAM4 lanes at one margin, each
+# under RS(544,514) alone (twinkit.linkphy.LANE_200G and KP4; Spectrum-6 runs
+# 200 Gb/s lanes). A 4 KiB RoCE frame with headers (4,158 bytes, seven
+# codewords) and 122 frames in flight are the model's own defaults; go-back-N
+# is the retransmission mode assumed.
+LANE = linkphy.LANE_200G
 PORT_GBPS = 800
+PORT_LANES = linkphy.lanes_per_port(PORT_GBPS, LANE)
 FRAME_BYTES = 4158
 WINDOW_FRAMES = 122.0
 
@@ -167,7 +199,7 @@ MARGIN_GRAY_DB = -1.25     # inside the cliff: one frame in ~180 fails
 
 def _health(margin_db: float) -> linkphy.LinkHealth:
     return linkphy.link_health(
-        margin_db, frame_bytes=FRAME_BYTES, window_frames=WINDOW_FRAMES
+        margin_db, LANE, frame_bytes=FRAME_BYTES, window_frames=WINDOW_FRAMES
     )
 
 
@@ -751,6 +783,524 @@ def simulate_gray_link() -> list[FabricState]:
     ]
 
 
+# --- The pause storm (TI-061) -------------------------------------------------
+
+STORM_PHASES = [
+    "steady", "hang", "fill", "leafpause", "spinepause", "stopped",
+    "watchdog", "isolated", "restored",
+]
+
+# The one NIC that hangs is in rack 2, behind leaf 2. A drawn leaf-to-rack
+# line stands for many ports; the NIC hangs on one of them.
+HUNG_LEAF = "leaf-l2"
+HUNG_RACK = "endpoint-e2"
+HUNG_PORT = f"{HUNG_LEAF}:{HUNG_RACK}"
+
+# What the fabric is carrying: (job, sending rack, receiving rack, tenths of
+# Tb/s, goes to the hung NIC). All of it shares one lossless traffic class.
+# Job A is the all-reduce that includes the hung NIC (racks 1 and 2). Job B
+# runs on racks 3 and 4 and other servers in rack 2, and never sends that NIC
+# a byte. The rates sum to the healthy 29 Tb/s. Illustrative.
+FLOWS = (
+    ("A", 1, 2, 8, True),
+    ("A", 1, 2, 77, False),
+    ("A", 2, 1, 57, False),
+    ("B", 2, 3, 15, False),
+    ("B", 2, 4, 15, False),
+    ("B", 3, 4, 44, False),
+    ("B", 3, 2, 15, False),
+    ("B", 4, 3, 44, False),
+    ("B", 4, 2, 15, False),
+)
+
+# Each drawn uplink is eight 800 Gb/s links.
+UPLINK_TBPS = 6.4
+
+# The watchdog, on the figures NVIDIA documents for Cumulus Linux.
+WATCHDOG_POLL_MS = 100
+WATCHDOG_INTERVALS = 3
+WATCHDOG_DETECT_MS = WATCHDOG_POLL_MS * WATCHDOG_INTERVALS
+WATCHDOG_RESTORE_MS = WATCHDOG_POLL_MS * 2
+
+# A pause frame holds a queue for at most 65,535 quanta of 512 bit times, so
+# keeping an 800 Gb/s port stopped takes at least this many frames a second.
+PAUSE_FRAMES_PER_SEC = round(800e9 / (65535 * 512))
+
+# Discards: the packets queued for the hung port (8 MB of 4 KiB frames), plus
+# what senders push at it before they give up. Both sizes are illustrative.
+QUEUED_PACKETS = 8_000_000 // FRAME_BYTES
+LATE_PACKETS = QUEUED_PACKETS // 2
+
+
+def _number(region_id: str) -> int:
+    return int(region_id.rsplit("-", 1)[1][1:])
+
+
+def _spread() -> list[PausedLink]:
+    """The links pause reaches, hop by hop, from the map's adjacency (every
+    leaf to every spine, leaf N to rack N) and from who sends toward the hung
+    leaf. Nothing here is typed per step."""
+    links = [PausedLink(link=HUNG_PORT, paused_by=HUNG_RACK, hop=0)]
+    links += [
+        PausedLink(link=f"{HUNG_LEAF}:{sp}", paused_by=HUNG_LEAF, hop=1)
+        for sp in _spines()
+    ]
+    feeders = sorted(
+        {src for _, src, dst, _, _ in FLOWS if dst == _number(HUNG_LEAF) and src != dst}
+    )
+    behind = [lf for lf in _leaves() if _number(lf) in feeders]
+    links += [
+        PausedLink(link=f"{lf}:{sp}", paused_by=sp, hop=2)
+        for lf in behind for sp in _spines()
+    ]
+    links += [
+        PausedLink(link=f"{lf}:{_endpoints()[_leaves().index(lf)]}", paused_by=lf, hop=3)
+        for lf in behind
+    ]
+    return links
+
+
+def _paused_to(hop: int) -> list[PausedLink]:
+    return [p for p in _spread() if p.hop <= hop]
+
+
+def _stopped_by_pause(src: int, dst: int, to_hung: bool, hop: int) -> bool:
+    """Is this flow held once pause has spread ``hop`` links out? From hop 1
+    the hung leaf takes nothing from the spines and, pausing its other ports,
+    nothing from its own rack. From hop 2 a leaf the spines have paused can
+    send nothing up, whatever it is addressed to."""
+    hung = _number(HUNG_LEAF)
+    if to_hung:
+        return hop >= 0
+    if hop >= 1 and hung in (src, dst):
+        return True
+    paused_leaves = {
+        _number(p.link.split(":")[0]) for p in _paused_to(hop) if p.hop == 2
+    }
+    return src in paused_leaves
+
+
+def _victims(hop: int) -> list[str]:
+    racks = {
+        rack
+        for _, src, dst, _, to_hung in FLOWS
+        if not to_hung and _stopped_by_pause(src, dst, to_hung, hop)
+        for rack in (src, dst)
+    }
+    return [e for e in _endpoints() if _number(e) in racks]
+
+
+def _rates(flows) -> dict:
+    """Throughput and the busiest uplink for the flows still moving. Spraying
+    splits each leaf's traffic evenly over its two uplinks."""
+    by_leaf: dict[int, int] = {}
+    for _, src, _, tenths, _ in flows:
+        by_leaf[src] = by_leaf.get(src, 0) + tenths
+    busiest = max(by_leaf.values(), default=0) / 10 / len(_spines())
+    return {
+        "fabric_tbps": (sum(f[3] for f in flows) + 5) // 10,
+        "peak_link_percent": round(100 * busiest / UPLINK_TBPS),
+    }
+
+
+def _storm(hop: int) -> dict:
+    """Counters while pause has spread ``hop`` links and nothing has cut it."""
+    return {
+        **_rates([f for f in FLOWS if not _stopped_by_pause(f[1], f[2], f[4], hop)]),
+        "paused_links": _paused_to(hop),
+        "victim_endpoints": _victims(hop),
+        "pfc_pauses_per_sec": PAUSE_FRAMES_PER_SEC,
+        "links_up": len(_spread()),
+    }
+
+
+def _after_watchdog() -> dict:
+    """The hung port's packets are discarded, so nothing is paused. Job B runs
+    again. Job A waits for a rank that is gone, so it offers no traffic."""
+    return {
+        **_rates([f for f in FLOWS if f[0] == "B"]),
+        "pfc_pauses_per_sec": 0,
+        "links_up": len(_spread()),
+        "isolated_port": HUNG_PORT,
+    }
+
+
+def simulate_pause_storm(watchdog: bool = True) -> list[FabricState]:
+    """One NIC sends pause without end. With ``watchdog`` off the trace ends
+    with the fabric stopped, which is where it stays."""
+    stopped = _storm(3)
+    healthy = _rates(FLOWS)
+    after = _after_watchdog()
+    fabric = _spines() + _leaves() + _endpoints()
+    steps = [
+        FabricState(
+            step=0,
+            phase="steady",
+            label="Steady state — two jobs, one lossless class",
+            description=L(
+                novice=(
+                    "The network is carrying two training jobs. Job A runs on "
+                    "racks 1 and 2 and does an all-reduce, the step where its "
+                    "processors (GPUs) swap results. Job B runs on racks 3 and "
+                    "4 and on other machines in rack 2. Both are sent as the "
+                    "same kind of traffic, one the network promises never to "
+                    "throw away. It keeps that promise with a pause: a box "
+                    "that is filling up tells the box feeding it to stop for a "
+                    f"moment. Together they move {healthy['fabric_tbps']} "
+                    "terabits a second. Figures are illustrative."
+                ),
+                standard=(
+                    f"The fabric carries {healthy['fabric_tbps']} Tb/s for two "
+                    "jobs. Job A is the drawn all-reduce, on racks 1 and 2. "
+                    "Job B runs on racks 3 and 4 and on other servers in rack "
+                    "2. Both use one lossless traffic class, protected by "
+                    "priority flow control (PFC): a switch whose buffer is "
+                    "filling tells whoever feeds it to stop sending that "
+                    "class. Normally a pause lasts microseconds and ends by "
+                    "itself. Figures are illustrative."
+                ),
+                expert=(
+                    f"{healthy['fabric_tbps']} Tb/s, two jobs sharing one "
+                    "lossless class: A (racks 1, 2), B (racks 3, 4 and other "
+                    "rack-2 hosts). PFC pauses transient. Illustrative."
+                ),
+            ),
+            active_regions=fabric + ["telemetry", "cooling", "mgmt"],
+            elapsed_seconds=240,
+            links_up=len(_spread()),
+            **healthy,
+        ),
+        FabricState(
+            step=1,
+            phase="hang",
+            label="One NIC in rack 2 hangs and sends pause without end",
+            description=L(
+                novice=(
+                    "One network card (a NIC) in rack 2 gets stuck. It stops "
+                    "taking in data but goes on sending the pause message, "
+                    "over and over. Its cable is fine and reports up. The "
+                    "lower switch it plugs into, leaf 2, does as it is told "
+                    "and stops sending to that one port."
+                ),
+                standard=(
+                    "One NIC in rack 2 hangs: its receive side stops draining, "
+                    "so it sends PFC pause and keeps sending it. Holding an "
+                    "800 Gb/s port stopped takes a fresh pause about "
+                    f"{PAUSE_FRAMES_PER_SEC:,} times a second, and it manages "
+                    "that easily. Leaf 2 obeys and stops transmitting to that "
+                    "port. The link is up, no error counter moves, and the "
+                    "only sign is the pause counter on one port."
+                ),
+                expert=(
+                    "Rack-2 NIC receive pipeline wedged; continuous XOFF "
+                    f"(≥{PAUSE_FRAMES_PER_SEC:,} frames/s at max quanta). Leaf 2 "
+                    "stops that egress. Link up, no errors."
+                ),
+            ),
+            active_regions=[HUNG_RACK, HUNG_LEAF],
+            elapsed_seconds=240,
+            since_hang_ms=0,
+            **_storm(0),
+        ),
+        FabricState(
+            step=2,
+            phase="fill",
+            label="The queue for that port fills leaf 2's buffer",
+            description=L(
+                novice=(
+                    "Racks 1 and 3 are still sending data that leaf 2 cannot "
+                    "deliver, so it piles up in the switch's waiting space, "
+                    "its buffer. Ordinary slowing down does not work here. "
+                    "Senders slow when the receiver reports that the path is "
+                    "crowded, and this receiver reports nothing at all. It "
+                    "only says stop."
+                ),
+                standard=(
+                    "Packets for the hung port cannot leave, so its queue "
+                    "grows and takes leaf 2's share of buffer for this class. "
+                    "End-to-end congestion control does not rescue it: it "
+                    "works by the receiver echoing ECN marks back to the "
+                    "sender, and this receiver echoes nothing. A receiver that "
+                    "signals only pause is outside that loop."
+                ),
+                expert=(
+                    "Egress queue to the hung port grows into shared buffer. "
+                    "No CNPs come back from a wedged receiver, so the ECN "
+                    "loop cannot throttle senders."
+                ),
+            ),
+            active_regions=[HUNG_RACK, HUNG_LEAF, "endpoint-e1", "endpoint-e3"],
+            elapsed_seconds=240,
+            since_hang_ms=0.1,
+            **_storm(0),
+        ),
+        FabricState(
+            step=3,
+            phase="leafpause",
+            label="Leaf 2 pauses both spines",
+            description=L(
+                novice=(
+                    "Leaf 2 is nearly full, so it protects itself the only "
+                    "way it may without throwing data away: it tells the two "
+                    "upper switches (spines) and its own other machines to "
+                    "stop. A pause cannot say 'only the data for the stuck "
+                    "card'. It stops everything of this kind, so healthy "
+                    "machines in rack 2 lose their data too."
+                ),
+                standard=(
+                    "Leaf 2's buffer for the class passes its threshold and it "
+                    "pauses upstream: both spines, and its own other server "
+                    "ports. PFC names a traffic class on a port, not a "
+                    "destination, so traffic for healthy servers in rack 2 "
+                    "stops with the traffic for the hung one. This is "
+                    "head-of-line blocking, and every rack now has something "
+                    "stuck behind it."
+                ),
+                expert=(
+                    "Leaf 2 crosses XOFF and pauses spines and its other "
+                    "server ports. Per-port, per-priority: all rack-2 traffic "
+                    "blocks, not just the hung destination."
+                ),
+            ),
+            active_regions=[HUNG_RACK, HUNG_LEAF] + _spines(),
+            elapsed_seconds=240,
+            since_hang_ms=0.3,
+            **_storm(1),
+        ),
+        FabricState(
+            step=4,
+            phase="spinepause",
+            label="Both spines pause the other leaves",
+            description=L(
+                novice=(
+                    "Now the upper switches fill, holding data they may not "
+                    "pass to leaf 2. They tell lower switches 1, 3 and 4 to "
+                    "stop. Those are told to stop everything of this kind, "
+                    "including data going from rack 3 to rack 4, which never "
+                    "goes near the stuck card. The network now carries "
+                    "nothing."
+                ),
+                standard=(
+                    "The spines cannot drain what is bound for leaf 2, fill, "
+                    "and pause every leaf that was feeding it: leaves 1, 3 and "
+                    "4. Those pauses hold the whole class on each uplink, so "
+                    "rack 3 can no longer reach rack 4, two racks that never "
+                    "sent the hung NIC a byte. Throughput is zero."
+                ),
+                expert=(
+                    "Spines XOFF leaves 1, 3, 4 (every ingress with leaf-2 "
+                    "bytes queued). All inter-rack paths held, 3↔4 included. "
+                    "0 Tb/s."
+                ),
+            ),
+            active_regions=_spines() + _leaves(),
+            elapsed_seconds=240,
+            since_hang_ms=0.6,
+            **_storm(2),
+        ),
+        FabricState(
+            step=5,
+            phase="stopped",
+            label=(
+                "The whole fabric is stopped — links up, nothing dropped"
+                if watchdog else
+                "Stopped, and it stays stopped — no watchdog is running"
+            ),
+            description=L(
+                novice=(
+                    "The last lower switches pause their own racks. All twelve "
+                    "cables on the drawing are on hold. Every one still "
+                    "reports up and not one packet has been thrown away, so "
+                    "the network has kept its promise while doing no work at "
+                    "all. "
+                    + (
+                        "Each switch is now timing how long its queue has "
+                        "been held."
+                        if watchdog else
+                        "Nothing here will end it. It lasts until a person "
+                        "finds the stuck card and resets it or unplugs it."
+                    )
+                ),
+                standard=(
+                    "Leaves 1, 3 and 4 pause their racks, and all twelve drawn "
+                    "links are held. All twelve report up, the dropped-packet "
+                    "counter reads zero, and the fabric delivers nothing. Job "
+                    "B never addressed the hung NIC and is stopped with job A. "
+                    + (
+                        "The switches are now counting how long each queue has "
+                        "been paused: the watchdog polls every "
+                        f"{WATCHDOG_POLL_MS} ms and acts after "
+                        f"{WATCHDOG_INTERVALS} intervals."
+                        if watchdog else
+                        "With the watchdog off nothing in the protocol ends "
+                        "this. It lasts until someone finds the NIC and resets "
+                        "or unplugs it."
+                    )
+                ),
+                expert=(
+                    "12/12 drawn links held, 12/12 up, 0 drops, 0 Tb/s. "
+                    + (
+                        f"Watchdog detection window {WATCHDOG_DETECT_MS} ms."
+                        if watchdog else
+                        "No watchdog: the state is stable until the NIC is reset."
+                    )
+                ),
+            ),
+            active_regions=fabric,
+            elapsed_seconds=240,
+            since_hang_ms=1,
+            cycle_cost=5,
+            **stopped,
+        ),
+    ]
+    if not watchdog:
+        return steps
+    dropped = QUEUED_PACKETS
+    total = QUEUED_PACKETS + LATE_PACKETS
+    steps += [
+        FabricState(
+            step=6,
+            phase="watchdog",
+            label="The watchdog fires — the switch discards on purpose",
+            description=L(
+                novice=(
+                    f"After {WATCHDOG_DETECT_MS} thousandths of a second on "
+                    "hold, leaf 2's safety timer, the PFC watchdog, gives up "
+                    "on the stuck port. It throws away the data waiting for "
+                    "that card and stops obeying its pause messages. The "
+                    "dropped packets row rises for the first time. That frees "
+                    "the waiting space, the pauses unwind, and job B moves "
+                    "again."
+                ),
+                standard=(
+                    f"The queue has been paused for {WATCHDOG_DETECT_MS} ms, "
+                    "so leaf 2's PFC watchdog declares a storm on that port. "
+                    f"It discards the {dropped:,} packets queued for it and "
+                    "ignores its pause frames. The buffer drains, leaf 2 "
+                    "releases the spines, the spines release the leaves, and "
+                    "no link is paused. The dropped-packet counter is no "
+                    "longer zero. That is the limit of the lossless promise: "
+                    "it covers congestion, not a receiver that never drains. "
+                    "The feature has to be enabled; in the documentation read "
+                    "for this twin it is not something to assume is on."
+                ),
+                expert=(
+                    f"PFC watchdog, {WATCHDOG_POLL_MS} ms × {WATCHDOG_INTERVALS}: "
+                    f"{dropped:,} queued packets dropped, RX pause ignored on "
+                    "that queue, pause tree unwinds. Opt-in in the docs read."
+                ),
+            ),
+            active_regions=[HUNG_RACK, HUNG_LEAF, "telemetry", "mgmt"],
+            elapsed_seconds=240,
+            since_hang_ms=WATCHDOG_DETECT_MS,
+            cycle_cost=2,
+            dropped_packets=dropped,
+            watchdog_dropped=dropped,
+            **after,
+        ),
+        FabricState(
+            step=7,
+            phase="isolated",
+            label="One port stays cut off; job A is still waiting",
+            description=L(
+                novice=(
+                    "Only the stuck card's port is cut off. Everyone else's "
+                    "data flows, including job B's. Job A is another matter: "
+                    "an all-reduce needs every member, and one is missing, so "
+                    "job A waits until the card is fixed or the job is started "
+                    "again without it."
+                ),
+                standard=(
+                    "The port stays in mitigation while it keeps sending "
+                    "pause, and only that port: rack 2's other servers are "
+                    f"reachable again. Job B is back at {after['fabric_tbps']} "
+                    "Tb/s. Job A does not come back by itself. Its all-reduce "
+                    "includes the hung NIC, so its other ranks wait for data "
+                    "that will not arrive until the NIC is reset or the job "
+                    "restarts from a checkpoint. The watchdog saves the "
+                    "fabric, not the job that owns the fault."
+                ),
+                expert=(
+                    "Mitigation persists on the one port. Job B at "
+                    f"{after['fabric_tbps']} Tb/s; job A stalled on the lost "
+                    "rank until reset or checkpoint restart."
+                ),
+            ),
+            active_regions=fabric + ["telemetry", "mgmt"],
+            elapsed_seconds=241,
+            since_hang_ms=1000,
+            dropped_packets=total,
+            watchdog_dropped=total,
+            **after,
+        ),
+        FabricState(
+            step=8,
+            phase="restored",
+            label="NIC reset, lossless mode restored, job A restarted",
+            description=L(
+                novice=(
+                    "Someone resets the stuck card. Once the pause messages "
+                    "have stayed away for a short while, the switch puts the "
+                    "port back to normal, and job A starts again from its last "
+                    "saved point. The count of thrown-away packets stays on "
+                    "the panel. It is the price that was paid so that one card "
+                    "could not stop everyone."
+                ),
+                standard=(
+                    "The NIC is reset. After "
+                    f"{WATCHDOG_RESTORE_MS} ms without a pause the watchdog "
+                    "restores PFC on the port, and job A restarts from its "
+                    f"checkpoint: {healthy['fabric_tbps']} Tb/s again. "
+                    f"{total:,} packets were discarded, all of them for one "
+                    "port. A lossless fabric with a watchdog is lossless up to "
+                    "a stated bound, and past it chooses to drop."
+                ),
+                expert=(
+                    f"NIC reset; PFC restored after {WATCHDOG_RESTORE_MS} ms "
+                    "quiet; job A restarts from checkpoint. "
+                    f"{total:,} discards, one port."
+                ),
+            ),
+            active_regions=fabric + ["telemetry", "cooling", "mgmt"],
+            elapsed_seconds=840,
+            since_hang_ms=600_000,
+            dropped_packets=total,
+            watchdog_dropped=total,
+            links_up=len(_spread()),
+            **healthy,
+        ),
+    ]
+    return steps
+
+
+PAUSE_STORM_SOURCES = [
+    SourceLink(
+        label=(
+            "Guo et al., RDMA over Commodity Ethernet at Scale, SIGCOMM 2016, "
+            "section 4.3 (a NIC pause storm that stops a network, and the "
+            "switch watchdog against it)"
+        ),
+        url=(
+            "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/rdma_sigcomm2016.pdf"
+        ),
+    ),
+    SourceLink(
+        label=(
+            "NVIDIA Cumulus Linux — Quality of Service, PFC watchdog (enabled "
+            "per interface; 100 ms polls, 3 intervals)"
+        ),
+        url=(
+            "https://docs.nvidia.com/networking-ethernet-software/"
+            "cumulus-linux/Layer-1-and-Switch-Ports/Quality-of-Service/"
+        ),
+    ),
+    SourceLink(
+        label="SONiC — PFC Watchdog design (drop and ignore pause; off by default)",
+        url="https://github.com/sonic-net/SONiC/wiki/PFC-Watchdog-Design",
+    ),
+]
+
+
 SCENARIOS: list[Scenario] = [
     Scenario(
         id=HEALTHY,
@@ -976,9 +1526,96 @@ SCENARIOS: list[Scenario] = [
         phases=GRAY_LINK_PHASES,
         sources=GRAY_LINK_SOURCES,
     ),
+    Scenario(
+        id=PAUSE_STORM,
+        name="Pause storm",
+        summary=L(
+            novice=(
+                "One stuck network card tells the network to wait, and never "
+                "stops. The waiting spreads until nothing moves. A safety "
+                "timer ends it by throwing that card's data away."
+            ),
+            standard=(
+                "One hung NIC sends PFC pause without end. Pause spreads hop "
+                "by hop until the fabric is stopped with every link up and "
+                "nothing dropped. The PFC watchdog ends it by discarding."
+            ),
+            expert=(
+                "NIC pause storm: PFC tree stops the fabric, 0 drops, all "
+                "links up; watchdog drops and isolates one port."
+            ),
+        ),
+        hero_field="fabricTbps",
+        hero_label="fabric throughput",
+        intro=L(
+            novice=(
+                "This network promises never to throw data away, and keeps "
+                "the promise by telling senders to wait. Here one network "
+                "card (a NIC) gets stuck and says wait for ever. Play the "
+                "trace and watch the amber lines spread from that one cable to "
+                "all twelve. Every cable still reports up and the dropped "
+                "packets row still reads zero, but nothing is moving. It ends "
+                "only when a safety timer in the switch, the watchdog, throws "
+                "the stuck card's data away. Figures are illustrative."
+            ),
+            standard=(
+                "Priority flow control keeps the fabric lossless by pausing "
+                "whoever is upstream, which assumes the receiver will drain. "
+                "Play the trace and watch one hung NIC break that assumption: "
+                "pause spreads endpoint to leaf, leaf to spine, spine to leaf, "
+                "until nothing moves with every link up and zero drops. The "
+                "PFC watchdog then discards the hung port's packets on "
+                "purpose. Turn it off to see where the trace ends without it. "
+                "Figures are illustrative."
+            ),
+            expert=(
+                "Wedged NIC, continuous XOFF, pause tree across the fabric: "
+                "0 Tb/s, 0 drops, links up. Watchdog trades drops on one port "
+                "for everyone else. Toggle it off for the terminal state. "
+                "Illustrative."
+            ),
+        ),
+        telemetry_note=L(
+            novice=(
+                "Watch two rows together. Dropped packets stays at zero while "
+                "throughput falls to nothing, so a zero there does not mean "
+                "the network is working. After the watchdog the drops rise "
+                "and the throughput comes back for job B. The amber lines "
+                "are the cables on hold, the newest ones drawn heaviest."
+            ),
+            standard=(
+                "Read dropped packets beside throughput: zero drops and zero "
+                "traffic at once is the storm's signature, and no link status "
+                "shows it. Paused links are drawn in amber, the newest hop "
+                "heaviest. The discards are the watchdog's, on one port. "
+                "Pause rates, spread times and traffic are illustrative."
+            ),
+            expert=(
+                "Signature: 0 drops with 0 Tb/s and 12/12 up. Discards are "
+                "watchdog-only. Illustrative."
+            ),
+        ),
+        playback_hint=L(
+            novice=(
+                "The sequence is worked out in advance by the backend, and Run "
+                "only plays it back. Step moves one event at a time. The "
+                "stopped network stays on screen longest."
+            ),
+            standard=(
+                "A fixed trace computed by the backend. The spread takes about "
+                "a millisecond and the watchdog "
+                f"{WATCHDOG_DETECT_MS} ms; playback stretches both so each "
+                "hop can be seen. The stopped state dwells longest."
+            ),
+            expert="Fixed backend trace, time stretched. Stopped state holds longest.",
+        ),
+        phases=STORM_PHASES,
+        sources=PAUSE_STORM_SOURCES,
+    ),
 ]
 
 TRACES = {
     HEALTHY: simulate,
     GRAY_LINK: simulate_gray_link,
+    PAUSE_STORM: simulate_pause_storm,
 }

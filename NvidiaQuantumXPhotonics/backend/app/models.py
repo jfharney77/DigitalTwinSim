@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -65,6 +65,21 @@ LightPhase = Literal[
     "seat",        # the replacement module is seated
     "relit",       # the eight links retrain
     "restored",    # 144 ports up; the chassis was never opened
+    # The one-port-dark scenario's phases (TI-067). Which of them a branch
+    # reaches depends on the cause.
+    "porterror",   # one port stops; the switch says which
+    "clean",       # clean and reseat the connector at the faceplate
+    "movefibre",   # trade fibres with a working port
+    "loopback",    # a loop plug says which side of it the fault is on
+    "moduleswap",  # NVIDIA service replaces the laser module, as a test
+    "verdict",     # the part is named, or cannot be separated further
+    # The thermal scenario's phases (DCI-238, app/thermal.py).
+    "fulltraffic", # every ring locked, the ASICs at full traffic
+    "trafficstop", # traffic stops: the steepest the rings ever cool
+    "coldsoak",    # idle long enough to settle: the coldest the rings get
+    "burst",       # traffic returns at once: the steepest they ever warm
+    "hotsoak",     # settled at full traffic on a warm supply: the hottest
+    "ringledger",  # the three mechanisms against their limits
 ]
 
 
@@ -138,6 +153,35 @@ class Resiliency(CamelModel):
     engine_fit_for_ten_x: float | None = None
 
 
+class RingSide(CamelModel):
+    """The 576 rings of one build at one moment of the thermal scenario.
+    The model's numbers, on the estimates in ``app/ring_constants.py``."""
+
+    asic_watts: int
+    # Kelvins from the temperature the rings were set up at.
+    kelvin: float
+    # Steepest rate of change at this step, K/s; 0 once settled.
+    ramp_k_per_s: float
+    # How far the lock trails that ramp, in kelvins.
+    lag_k: float
+    heater_watts: float
+    # Rings whose heater is at one end of its range.
+    lanes_out_of_range: int = Field(ge=0, le=576)
+    # Rings that have lost more than the twin's 1 dB threshold.
+    lanes_faded: int = Field(ge=0, le=576)
+    # Rings whose slope has changed sign. Exists to be 0 with liquid.
+    lanes_flipped: int = Field(ge=0, le=576)
+    # None when a ring has flipped: the loss is then not a number of dB.
+    worst_penalty_db: float | None = None
+    # Further cooling the worst ring could take, unlocked, before it flips.
+    ring_lock_margin_k: float = Field(ge=0)
+
+
+class RingThermal(CamelModel):
+    liquid: RingSide
+    air: RingSide
+
+
 class LightState(CamelModel):
     """One step of the trace; pure data the renderer consumes."""
 
@@ -197,6 +241,17 @@ class LightState(CamelModel):
     # The resiliency model's result (DCI-130); None on every step but the
     # ``resiliency`` one.
     resiliency: Resiliency | None = None
+    # The ring-lock model's numbers (DCI-238). Left out of the wire form when
+    # unset, so every trace but the thermal scenario's is byte for byte what
+    # it was before the field existed.
+    thermal: RingThermal | None = None
+
+    @model_serializer(mode="wrap")
+    def _drop_unset_thermal(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        if isinstance(data, dict) and data.get("thermal", 0) is None:
+            del data["thermal"]
+        return data
 
 
 class Arithmetic(CamelModel):
@@ -383,3 +438,148 @@ class ResiliencyResponse(CamelModel):
     hours_per_year: int
     fit_hours: int
     sources: list[SourceRead] = Field(default_factory=list)
+
+
+# --- fault finding from the dark-port count (app/diagnosis.py, TI-067) --------
+
+
+class DecisionRow(CamelModel):
+    ports_down: int = Field(ge=1)
+    candidates: list[str]
+    first_action: str
+    field_repair: str
+
+
+class DiagnosisCause(CamelModel):
+    """One true cause the reader can pick, with both builds' sequences."""
+
+    id: str
+    label: str
+    verdict: str
+    part_replaced: str
+    steps: list[str]
+    pluggable_steps: list[str]
+
+
+class DiagnosisResponse(CamelModel):
+    title: str
+    summary: str
+    table: list[DecisionRow]
+    causes: list[DiagnosisCause]
+    notes: list[str]
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+# --- why liquid: the ring-lock model (app/ringlock.py, DCI-238) ---------------
+
+
+class RingConstantRow(CamelModel):
+    label: str
+    unit: str
+    value: float
+    low: float
+    high: float
+    estimated: bool
+    source: str
+    url: str = ""
+
+
+class MechanismBar(CamelModel):
+    """One candidate reason for liquid, against its own limit."""
+
+    id: str
+    label: str
+    unit: str
+    limit: float
+    limit_label: str
+    liquid: float
+    air: float
+    # value / limit for each build; at or above 1 the limit is passed.
+    liquid_share: float
+    air_share: float
+    basis: str
+
+
+class CurvePoint(CamelModel):
+    kelvin: float
+    # dB lost by a ring whose lock has stopped; None once it has flipped.
+    heated: float | None = None
+    # The same ring at vanishing optical power, with no self-heating.
+    unheated: float | None = None
+
+
+class RingCase(CamelModel):
+    id: str
+    label: str
+    note: str
+    linewidth_pm: int
+    bias_pm: int
+    flip_k: float
+    flip_k_unheated: float
+    reach_k: float
+    # Self-heating's resistance to drift at the bias point; 1 is none.
+    stiffness: float
+    red_side_limit_mw: float
+    air_out_of_range: int
+    air_faded: int
+    air_flipped: int
+    mechanisms: list[MechanismBar]
+    curve: list[CurvePoint]
+
+
+class RingPowerRow(CamelModel):
+    bus_mw: float
+    flip_k: float
+    tolerance_cooling_k: float
+    tolerance_warming_k: float
+    air_out_of_range: int
+    air_faded: int
+    air_flipped: int
+
+
+class RingSweepRow(CamelModel):
+    q: int
+    drift_pm_per_k: int
+    # An unlocked, unheated ring's cooling to the flip.
+    flip_k_unheated: float
+    reach_k: float
+    loop_hz_needed: float
+    watts_share: float
+    liquid_reach_share: float
+    air_reach_share: float
+
+
+class HeaterRow(CamelModel):
+    label: str
+    mw_per_ring: float
+    watts_all_rings: float
+    budget_share: float
+    within_range: bool
+
+
+class RingSource(CamelModel):
+    label: str
+    url: str
+    settles: str
+
+
+class RingLockResponse(CamelModel):
+    title: str
+    summary: str
+    verdict: str
+    basis: str
+    lanes: int
+    budget_watts: int
+    liquid_band_k: float
+    air_band_k: float
+    # Cooler resistance at which each build's band equals the heater's reach.
+    liquid_sink_at_reach: float
+    air_sink_at_reach: float
+    worst_ramp_k_per_s: float
+    cases: list[RingCase]
+    power_rows: list[RingPowerRow]
+    sweep: list[RingSweepRow]
+    heater_rows: list[HeaterRow]
+    assumptions: list[str]
+    constants: list[RingConstantRow]
+    sources: list[RingSource]

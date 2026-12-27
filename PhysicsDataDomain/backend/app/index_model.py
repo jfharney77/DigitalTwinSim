@@ -230,3 +230,36 @@ def ingest_ceilings(
         if ceiling is not None and ceiling <= rate:
             limit, rate = name, ceiling
     return disk, write, cpu_bytes_per_s, limit, rate
+
+
+# --- Restore (TI-091) ----------------------------------------------------------
+
+def restore_ceiling(
+    containers_per_chunk: float,
+    *,
+    chunk_bytes: float,
+    container_bytes: float,
+    data_drives: int,
+    random_iops: float,
+    seq_read_bytes_per_s: float,
+    cpu_bytes_per_s: float,
+) -> tuple[float, float, float | None, float]:
+    """Logical restore speed for a backup spread over its containers.
+
+    A restore reads every chunk of the chosen backup, so
+    ``containers_per_chunk`` is taken over all live image chunks, not only
+    over today's duplicates. Each container is loaded once: one seek
+    (``1 / random_iops``) plus its transfer. Every data drive is assumed to
+    be loading containers all the time, and nothing is read ahead, kept in a
+    cache or copied forward by cleaning. ``cpu_bytes_per_s`` caps the result.
+
+    Returns ``(loads per second, logical bytes per load, disk ceiling,
+    rate)``; the disk ceiling is ``None`` when nothing is stored to read.
+    """
+    if containers_per_chunk <= 0 or random_iops <= 0 or data_drives <= 0:
+        return 0.0, 0.0, None, cpu_bytes_per_s
+    seconds_per_load = 1.0 / random_iops + container_bytes / seq_read_bytes_per_s
+    loads_per_s = data_drives / seconds_per_load
+    bytes_per_load = chunk_bytes / containers_per_chunk
+    disk = loads_per_s * bytes_per_load
+    return loads_per_s, bytes_per_load, disk, min(disk, cpu_bytes_per_s)

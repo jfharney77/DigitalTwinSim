@@ -610,3 +610,150 @@ select:hover {
 .app.dell .an-panel .hero-caption {
   margin: 6px 0 10px;
 }
+
+/* --- Cap or count (DCI-198) --- */
+.capplan-page {
+  grid-column: 1 / -1;
+  grid-row: 2 / -1;
+  overflow: auto;
+  padding: 24px 32px 40px;
+  max-width: 1000px;
+  min-width: 0;
+}
+.app.dell .capplan-page h2 {
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--dell-text);
+  margin: 0 0 16px;
+}
+.app.dell .capplan-page h3 {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--dell-text);
+  margin: 24px 0 8px;
+}
+.app.dell .capplan-page p,
+.app.dell .capplan-page li {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dell-text);
+}
+.capplan-switch {
+  border: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.capplan-switch legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+.app.dell .capplan-switch button {
+  font-weight: 400;
+}
+.app.dell .capplan-switch button.active {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+  font-weight: 700;
+}
+.app.dell .capplan-page p.capplan-verdict {
+  font-size: 17px;
+  font-weight: 500;
+}
+.capplan-scroll {
+  overflow-x: auto;
+}
+.capplan-page table {
+  border-collapse: collapse;
+  font-size: 13px;
+  color: var(--dell-text);
+}
+.capplan-page th,
+.capplan-page td {
+  text-align: right;
+  padding: 6px 12px;
+}
+.capplan-page th {
+  font-weight: 500;
+  color: var(--dell-muted);
+}
+.capplan-page tbody tr:nth-child(odd) {
+  background: var(--dell-surface);
+}
+
+/* --- Memory per core (TI-126); the page frame is .capplan-page --- */
+.capacity-page {
+  --cap-240: #00b894;
+  --cap-480: #257de0;
+  --cap-960: #6a4ce2;
+  --cap-dimm: #f47230;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .capacity-page {
+    --cap-240: #00a888;
+    --cap-480: #338ced;
+    --cap-960: #9887ef;
+    --cap-dimm: #e76624;
+  }
+}
+:root[data-theme="dark"] .capacity-page {
+  --cap-240: #00a888;
+  --cap-480: #338ced;
+  --cap-960: #9887ef;
+  --cap-dimm: #e76624;
+}
+.capacity-slider {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--dell-text);
+}
+.capacity-slider input {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+}
+.capacity-chart {
+  display: block;
+  width: 100%;
+  max-width: 860px;
+  height: auto;
+  margin: 8px 0 4px;
+  cursor: crosshair;
+}
+.capacity-chart text {
+  font-size: 12px;
+  fill: var(--dell-muted);
+}
+.capacity-chart text.ink {
+  fill: var(--dell-text);
+}
+.capacity-chart .grid {
+  stroke: var(--dell-border);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.capacity-chart .series {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.capacity-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--dell-text);
+}
+.capacity-legend i {
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+}

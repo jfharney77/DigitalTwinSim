@@ -300,8 +300,10 @@ CATALOG: list[CatalogCategory] = [
                 summary="The alternative, at the same price (StorageReview).",
                 details=(
                     "Power arrives through the rear 20 Gbit/s Type-C port "
-                    "using USB Power Delivery. It adds 10 W of headroom "
-                    "to the same ledger and frees the barrel jack."
+                    "using USB Power Delivery, which frees the barrel jack. "
+                    "Its rating is 10 W higher, but it needs a 5 A cable: "
+                    "an ordinary 3 A cable holds it to 60 W. On a 5 A cable "
+                    "at its allowed worst, the board gets about 96 W."
                 ),
             ),
             CatalogOption(

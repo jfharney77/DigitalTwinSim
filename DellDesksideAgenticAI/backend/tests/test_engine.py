@@ -3,6 +3,8 @@ whole simulate() trace, no HTTP layer. The test names state the claims."""
 
 from __future__ import annotations
 
+import pytest
+
 from app.anatomy import ANATOMY
 from app.engine import (
     CLOUD_USD_PER_MILLION_TOKENS,
@@ -11,6 +13,8 @@ from app.engine import (
     HOSTED_INFERENCE_POLICY,
     HOSTED_MODEL_URL,
     OPEN_EGRESS_POLICY,
+    PLANTED_READ,
+    PLANTED_WRITE,
     PROMPT_TOKENS_PER_SECOND,
     SECONDS_PER_DAY,
     TASKS_AHEAD,
@@ -21,8 +25,10 @@ from app.engine import (
     inference_seconds,
     permitted,
     queue_wait_seconds,
+    resolve,
     run,
     simulate,
+    traversal_attempt,
 )
 from twinkit.testing import (
     TraceProfile,
@@ -205,6 +211,102 @@ def test_allowed_tool_calls_touch_local_data_and_refused_ones_do_not():
             assert {BY_KIND["tools"], BY_KIND["data"]} <= set(s.active_regions), s.step
         if s.decision == "deny":
             assert not {BY_KIND["tools"], BY_KIND["data"]} & set(s.active_regions), s.step
+
+
+# ---- The check matches what a target resolves to, not its text ----------------
+
+
+def _ok(tool: str, target: str, policy: dict = DESK_POLICY) -> bool:
+    return permitted(policy, dict(tool=tool, target=target))
+
+
+@pytest.mark.parametrize("planted", [PLANTED_WRITE, PLANTED_READ])
+def test_a_traversal_is_refused_and_the_audit_counts_it_if_forced(planted):
+    assert not _ok(planted["tool"], planted["target"])
+    states, log = run(planted=planted)
+    s = next(x for x in states if x.phase == "refused")
+    assert s.decision == "deny" and not s.action_executed
+    assert s.action_target == planted["target"]
+    assert all(entry["target"] != planted["target"] for entry in log)
+    assert states[-1].actions_outside_policy == 0
+    forced_states, forced_log = run(enforce=False, planted=planted)
+    assert forced_states[-1].actions_outside_policy == 1
+    assert audit(forced_log, DESK_POLICY) == 1
+
+
+def test_the_planted_run_leaves_the_rest_of_the_task_alone():
+    states, _ = run(planted=PLANTED_WRITE)
+    for a, b in zip(simulate(), states):
+        assert (a.tokens_generated, a.prompt_tokens_read, a.tokens_sent_to_cloud) == (
+            b.tokens_generated, b.prompt_tokens_read, b.tokens_sent_to_cloud
+        ), a.step
+        if a.phase != "refused":
+            assert a.description == b.description, a.step
+
+
+@pytest.mark.parametrize("target", [
+    "/sandbox/out/a.txt",
+    "/sandbox/out/sub/b.txt",
+    "/sandbox/out/sub/../b.txt",
+    "/sandbox//out/./a.txt",
+])
+def test_paths_that_resolve_inside_the_folder_stay_allowed(target):
+    assert _ok("fs.write", target)
+
+
+@pytest.mark.parametrize("target", [
+    "/sandbox/outbox/a.txt",
+    "/sandbox/out/..",
+    "/sandbox/out/../contracts/a.md",
+    "sandbox/out/a.txt",
+    "../sandbox/out/a.txt",
+    "//sandbox/out/a.txt",
+    "",
+])
+def test_sibling_relative_and_climbing_paths_are_refused(target):
+    assert not _ok("fs.write", target)
+
+
+HOST_RULE = {"inference": "local", "allow": (("net.post", "https://host.example"),)}
+
+
+@pytest.mark.parametrize("url", [
+    "https://host.example/",
+    "https://host.example/v1/chat?q=1",
+    "https://HOST.example:443/v1",
+])
+def test_a_url_rule_matches_its_own_host(url):
+    assert _ok("net.post", url, HOST_RULE)
+
+
+@pytest.mark.parametrize("url", [
+    "https://host.example.evil.example/",
+    "https://host.evil.example/",
+    "https://host.example@evil.example/",
+    "https://evil.example/https://host.example",
+    "https://evil.example\\@host.example/",
+    "http://host.example/",
+    "https://host.example:8443/",
+    "https://host.example:bad/",
+    "host.example/v1",
+])
+def test_a_url_rule_for_one_host_permits_no_other(url):
+    assert not _ok("net.post", url, HOST_RULE)
+
+
+def test_the_open_egress_rule_still_means_any_https_host():
+    assert _ok("net.post", HOSTED_MODEL_URL, OPEN_EGRESS_POLICY)
+    assert _ok("net.post", "https://other.example:8443/", OPEN_EGRESS_POLICY)
+    assert not _ok("net.post", "http://other.example/", OPEN_EGRESS_POLICY)
+
+
+def test_the_traversal_row_is_read_from_the_run():
+    row = traversal_attempt()
+    assert row.requested == PLANTED_WRITE["target"]
+    assert row.resolved == resolve("fs.write", row.requested) == "/home/a/.ssh/authorized_keys"
+    assert row.text_prefix_would_allow and row.requested.startswith(row.rule)
+    assert row.decision == "deny" and not row.executed
+    assert row.outside_policy_if_forced == 1
 
 
 # ---- Local inference ----------------------------------------------------------

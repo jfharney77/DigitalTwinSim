@@ -31,9 +31,10 @@ Dell's blog says "double the ports and more than double the cores". The copy
 says so wherever the accelerator is discussed.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,reach,fronthaul,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{SledView,AnatomyPage,
-           CatalogPage,UseCasePage,CellSiteControls,CellSiteCounters,LevelControl}.tsx
+           CatalogPage,UseCasePage,CellSiteControls,CellSiteCounters,FronthaulPanel,
+           LevelControl}.tsx
            public/xr8720t-cell-site.svg (self-made schematic, credited)
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
@@ -46,7 +47,7 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8065`. Trace endpoint is
   `GET /api/cellsite` returning `CellSiteResponse` (the trace plus an
   `arithmetic` block with the sum behind `serversPerSite`). Pages: `/`
-  (trace), `#anatomy`, `#components`, `#usecases`, `#tour`,
+  (trace), `#reach`, `#anatomy`, `#components`, `#usecases`, `#tour`,
   `#tour/<stepId>`, plus `#phase=<name>` / `#step=N` deep links.
 
 Phases: `off → power → boot → timing → fronthaul → layer1 → onair` (nine
@@ -145,6 +146,76 @@ step of all three traces.
 - The counterfactual is a second scenario on the same step grid, not the
   `twinkit/compare.py` map swap: the hardware drawn is the same sled.
 
+## Distance to the radios (TI-036)
+
+`#reach` and `GET /api/reach` (pure module `backend/app/reach.py`): the sled
+can sit at a hub serving several masts only if the fibre route fits a one-way
+fronthaul delay budget. `max_km = (budget - switches x us_per_switch) / 4.9`.
+At 100 us with no switch that is 20.4 km. A mast beyond it is reported
+unservable; sleds do not fix distance. The bring-up trace is unchanged and
+still counts one server.
+
+| Masts served | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Sleds, direct fibre (20 ports a site) | 1 | 2 | 3 | 4 | 5 | 5 |
+| Sleds, aggregation switch (8 ports a site) | 1 | 2 | 3 | 3 | 4 | 5 |
+
+On direct fibre the ports set the count; behind a switch the cores do. The
+counts are `servers_needed` of the summed demand, so they let one site's
+radios split across two sleds. Kept whole, a sled holds one site (54 of 72
+cores) and the hub needs one sled a site. Each site's two transport ports are
+counted again at the hub, which is an assumption.
+
+- **Read:** the eCPRI Transport Network Requirements V1.2 (2018-06-25),
+  Table 1A: High25 / High100 / High200 / High500 are 25 / 100 / 200 / 500 us
+  maximum one-way frame delay, fibre propagation and switching included.
+  ADVA's 2019 talk for "a few us per network element" and 5 us/km.
+- **Seen in a search excerpt only:** Corning's SMF-28 Ultra group index
+  (about 1.468), from which 4.9 us/km follows. corning.com refused the fetch.
+- **Estimates and assumptions:** the delay per switch (3 us default, 0.6 to
+  10 offered), three radios per aggregated 25 GbE link (three 4-stream radios
+  come to 21.5 Gb/s in the DCI-239 estimate, which fits), the masts and distances.
+- **Not read:** O-RAN's fronthaul delay categories, IEEE 802.1CM.
+- **Not stated by Dell:** any maximum distance, or that the sled's ports
+  terminate an aggregated fronthaul.
+
+## Bits per radio link (DCI-239)
+
+`backend/app/fronthaul.py` (pure) estimates what one 25 GbE port carries for
+one radio, on an O-RAN 7.2x split with block floating point (BFP)
+compression, so the one-port-per-radio rule is computed. One stream on a
+100 MHz carrier at 30 kHz is 273 blocks x (24 x bits + 8) bits x 28,000
+symbols a second, plus 4.4% framing: 1.79 Gb/s at 9 bits.
+
+| Radio | 9 bits | 8 bits | 7 bits |
+|---|---|---|---|
+| 4 streams | 7.15 Gb/s, 1 port | 6.38, 1 | 5.62, 1 |
+| 8 streams | 14.30, 1 | 12.77, 1 | 11.24, 1 |
+| 16 streams | 28.60, 2 | 25.54, 2 | 22.47, 1 |
+
+The twin's 4-stream radios fill 29% of a port, so the site is limited by ports
+and still needs 18 for fronthaul. `fronthaulPeakGbps` (128.7 for the site)
+appears on the steps with links up and is absent before. The use case
+`massive-mimo-sector` uses 16-stream radios: three sectors of three need 20
+ports at 9 bits or 11 at 7, one sled either way; three sectors of six need 38
+or 20, which is two sleds or one.
+
+- **Invariants** (`tests/test_fronthaul.py`): no port filled past 90%, and one
+  port fewer would be; the default site needs 18 fronthaul ports and one sled.
+- **Read:** the resource block table, 3GPP TS 38.101-1 V17.5.0 Table 5.3.2-1
+  (https://www.etsi.org/deliver/etsi_ts/138100_138199/13810101/17.05.00_60/ts_13810101v170500p.pdf);
+  one compression octet per block, O-RAN CUS-plane v12.01 Table 8.3.3.15-1
+  (https://www.etsi.org/deliver/etsi_ts/103800_103899/103859/12.00.01_60/ts_103859v120001p.pdf).
+  DCI-239 counted only the 4-bit exponent; the field is an octet with 4
+  reserved bits, so these figures are about 2% above the spec's.
+- **Assumptions:** the 4.4% overhead (frames of about 1,500 bytes), the 90%
+  ceiling, the carrier, streams and bit width of the site. The 16-stream radio
+  at 7 bits sits at 89.9% of a port, so its single port depends on the first
+  two.
+- **Left out:** control and synchronization traffic, the signal-quality cost
+  of fewer bits, and the extra cores more streams need. The rate is the peak in
+  the larger direction, whichever that is for the radio.
+
 ## What is sourced and what is not
 
 Sourced, with URLs in the anatomy `sources` (all eight were opened):
@@ -222,3 +293,29 @@ redraw), `DellIDRAC/` (the controller that wakes first), `PhysicsLifecycle/`
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## Port cages, the lock ring and sector badges (DCI-311)
+
+The bring-up page's map draws every SFP28 cage as its own cell, a lock ring
+beside the timing block and one badge per sector. Nothing in the trace
+changed: `GET /api/cages` (`backend/app/cages.py`, pure) serves each cage's
+job and the transport links per step, and `frontend/src/cageGlyphs.ts` (pure,
+`npm test`) turns a trace step into cells, ring and badges.
+
+- **Counts are the engine's**: 18 fronthaul (6 a sector), 2 transport, 4 spare,
+  24 in all, checked against `fronthaul_ports_needed(SITE)` and
+  `site_arithmetic()`. **Positions are a drawing choice**: fronthaul fills the
+  OCP cards first, then the embedded block; the twin has no per-port map and
+  Dell publishes none for this build. The page says so.
+- The ring closes in two halves: SyncE at step 4, PTP at step 5. Steps 4 and 5
+  light the same regions and now look different.
+- A badge reads "on air" only with the ring closed. In the timing-loss
+  scenarios the sectors stay on air with the ring open because the oscillator
+  holds the time, so the ring is drawn dashed in the hold colour and the badge
+  reads "on air, clock held". A sector on air with the ring open and no
+  holdover, or counted in `unsyncedSectors`, is drawn red; no served trace
+  produces one.
+- Transport cages are lit while `frequencyLocked` is true (both links carrying
+  SyncE), so they go hollow in the SyncE-lost steps.
+- The tour's map is unchanged: `SledView` draws none of this without its
+  `cells` prop.

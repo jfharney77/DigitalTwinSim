@@ -25,6 +25,27 @@
       }
     },
     {
+      "hash": "",
+      "name": "poweron-feeds",
+      "svg": true,
+      "visible": [
+        ".feeds-panel",
+        ".feeds-preview .feeds-shelf.lost",
+        ".feeds-table"
+      ],
+      "text": [
+        "A side",
+        "B side",
+        "Feed A lost. 132 kW usable",
+        "Nothing to shed."
+      ],
+      "play": {
+        "click": "button:text-is('One supply')",
+        "watch": ".feeds-verdict",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=coolant",
       "name": "poweron-phase-coolant",
       "svg": true,
@@ -61,7 +82,7 @@
       "text": [
         "7 / 8",
         "72 / 72",
-        "domain fused \u2014 72 GPUs, one domain"
+        "domain fused — 72 GPUs, one domain"
       ]
     },
     {
@@ -128,6 +149,29 @@
       }
     },
     {
+      "hash": "#scenario=coolant-fault&phase=repair",
+      "name": "scenario-coolant-fault-hold",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".hold-panel",
+        ".hold-bar-hold",
+        ".hold-bar-moving",
+        ".hold-even"
+      ],
+      "text": [
+        "Hold the rack, or run the survivors",
+        "Run the survivors: 30.3 GPU-hours idle against 110.6 held, 80.3 saved.",
+        "moving back takes 81.9 minutes",
+        "110.6 GPU-h"
+      ],
+      "play": {
+        "click": "label.hold-switch",
+        "watch": ".hold-verdict",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=coolant-fault&phase=leak",
       "name": "scenario-coolant-fault-leak",
       "svg": true,
@@ -163,7 +207,7 @@
         "Overview",
         "Specs",
         "Sources",
-        "PowerEdge XE9712 \u00b7 GB200 NVL72 rack"
+        "PowerEdge XE9712 · GB200 NVL72 rack"
       ]
     },
     {
@@ -255,7 +299,7 @@
         ".rack-seal-closed .rack-seal-label"
       ],
       "text": [
-        "One NVLink domain \u2014 every one of 72 GPUs reaches every other",
+        "One NVLink domain — every one of 72 GPUs reaches every other",
         "the fuse is atomic"
       ],
       "play": {

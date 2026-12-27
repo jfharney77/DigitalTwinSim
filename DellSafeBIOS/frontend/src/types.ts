@@ -167,3 +167,57 @@ export interface WindowAnswer {
   documented: Record<string, string>;
   note: string;
 }
+
+// The design comparison (TI-089, backend/app/challenge.py).
+export interface ChallengeOutcome {
+  attacker: string;
+  attackerName: string;
+  sentDigest: string;
+  verdict: "pass" | "fail";
+  differingBytes: number;
+  falsePasses: number;
+  verdictsDecidedOnHost: number;
+  why: string;
+}
+
+export interface ChallengeDesign {
+  id: string;
+  name: string;
+  summary: string;
+  outcomes: ChallengeOutcome[];
+  falsePasses: number;
+}
+
+export interface ChallengeAnswer {
+  title: string;
+  assumption: string;
+  designs: ChallengeDesign[];
+  sources: { text: string; howRead: string; url: string }[];
+  reachRegionIds: string[];
+}
+
+// The hash drawn on the map (DCI-336, backend/app/evidence.py).
+export interface BlockChange {
+  name: string;
+  size: number;
+  changed: number[];
+}
+
+export interface StepEvidence {
+  step: number;
+  phase: VerifyPhase;
+  blockChanges: BlockChange[];
+  imageBytes: number;
+  bytesChanged: number;
+  measuredDigestFull: string;
+  referenceDigestFull: string;
+  digestCells: number;
+  digestBits: number;
+  digestCellsDiffering: number;
+  digestBitsDiffering: number;
+}
+
+export interface EvidenceResponse {
+  steps: StepEvidence[];
+  note: string;
+}

@@ -4,6 +4,7 @@
     "PowerEdge R760": ["R760"],
     "PowerEdge R770": ["R770"],
     "PowerEdge R7725": ["R7725"],
+    "PowerEdge R7725xd": ["R7725xd"],
     "PowerEdge R6715": ["R6715"],
     "PowerEdge R6725": ["R6725"],
     "PowerEdge R570": ["R570"],
@@ -76,6 +77,7 @@
     "gpu_power": {"unit": "W", "tolerance": 0},
     "height": {"unit": "U", "tolerance": 0},
     "ports": {"unit": "count", "tolerance": 0},
+    "network_per_node": {"unit": "b/s", "tolerance": 0},
     "port_speed": {"unit": "b/s", "tolerance": 0},
     "drive_bays": {"unit": "count", "tolerance": 0},
     "psu_max": {"unit": "W", "tolerance": 0},
@@ -271,6 +273,26 @@
       "file": "DellPowerScaleAzure/backend/app/engine.py",
       "text": "against 252 nodes",
       "source": "https://www.dell.com/en-us/shop/povw/powerscale-f910"
+    },
+    {
+      "id": "r7725xd-network-exascale",
+      "product": "PowerEdge R7725xd",
+      "quantity": "network_per_node",
+      "value": 800,
+      "unit": "Gb/s",
+      "file": "DellExascale/backend/app/catalog.py",
+      "text": "R7725xd, at up to 800 GbE per node",
+      "source": "https://www.dell.com/en-us/blog/dell-ai-data-platform-introduces-only-4-in-1-storage-for-ai/"
+    },
+    {
+      "id": "r7725xd-network-r7725xd",
+      "product": "PowerEdge R7725xd",
+      "quantity": "network_per_node",
+      "value": 800,
+      "unit": "Gb/s",
+      "file": "DellPowerEdgeR7725xd/backend/app/anatomy.py",
+      "text": "up to 800 GbE a node",
+      "source": "https://www.dell.com/en-us/blog/dell-ai-data-platform-introduces-only-4-in-1-storage-for-ai/"
     }
   ]
 }

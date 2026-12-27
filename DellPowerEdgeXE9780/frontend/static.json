@@ -1,0 +1,7 @@
+{
+  "postBodies": {
+    "/api/nic-fault": [
+      {"phi": 0.25, "overlap": false, "split": "fixed", "windowH": 12, "restartH": 0.5, "trayH": 4, "abortH": 0, "spare": true}
+    ]
+  }
+}

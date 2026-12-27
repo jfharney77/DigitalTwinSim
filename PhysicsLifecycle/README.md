@@ -23,6 +23,13 @@ Eighth and final app of the physics suite
   and Dell's per-product PCF reports are named as the calibration
   source on every surface.
 
+- **A second life is a chance** (TI-048) — the headline is expected carbon
+  over expected useful years, both hand-off outcomes weighed by the
+  refurbishment odds. The map and charts draw one outcome, chosen by
+  "Outcome drawn". The serviceable preset reads 58.6 kg per useful-year and
+  the sealed preset 194.7 (drawn paths: 55.1 and 231.0). See
+  [`MODEL.md`](MODEL.md).
+
 - **Keep or replace** (DCI-055, circular design only) — the run's summary
   answers "my laptop still works; is a more efficient one better for the
   climate?" with the break-even saving `s* = E ÷ (u × L)`: the new

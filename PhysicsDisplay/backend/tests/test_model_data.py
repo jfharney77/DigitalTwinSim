@@ -125,9 +125,10 @@ def test_there_is_no_cooling_region():
 
 # --- Presets & scenarios -------------------------------------------------------
 
-def test_model_presets_are_the_four_classes():
+def test_model_presets_are_the_six_classes():
     ids = {p.id for p in MODEL_PRESETS}
-    assert ids == {"edge-27", "miniled-32", "ipsblack-40", "ipsblack-27als"}
+    assert ids == {"edge-27", "miniled-32", "ipsblack-40", "ipsblack-27als",
+                   "ipsblack-27qhd", "va-34c"}
     for p in MODEL_PRESETS:
         assert p.blurb.strip(), p.id
 

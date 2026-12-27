@@ -27,6 +27,7 @@ from .models import (
     SimResponse,
     WorkloadPreset,
 )
+from . import siteair
 from .presets import CONFIG_PRESETS, EXPLAINS, GUIDED_SCENARIOS, WORKLOAD_PRESETS
 from .spares import SparesPlan, SparesRequest, plan as spares_plan
 from .validation import validate
@@ -80,6 +81,8 @@ def get_explain(level: int = Level) -> list[Explain]:
 def _run(scenario: Scenario) -> SimResponse:
     trace, log, summary = simulate(scenario)
     log, summary = annotate(scenario, log, summary, trace)
+    # Site air (DCI-288): nothing is added without a humidity.
+    trace, summary = siteair.annotate(scenario, trace, summary)
     return SimResponse(
         validations=validate(scenario),
         trace=trace,

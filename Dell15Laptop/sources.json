@@ -1,0 +1,117 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/laptop-computers/spd/dell15laptopdc15250",
+  "label": "Dell: Dell 15 Laptop (DC15250) product page, read 2026-12-18",
+  "publisher": "www.dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Page title \"Dell 15 Laptop with Intel Iris XE Graphics | Dell USA\"",
+   "Model: DC15250",
+   "Dell Price $1,099.99 with Buy Now and Add to Cart, and the message \"This action is not currently available due to a technical issue",
+   "Please try again later.\"",
+   "one configuration (offer id dc15250_fixed_39): 13th Generation Intel Core i7-1355U (10 cores, up to 5.00 GHz), Windows 11 Home, Graphics Card \"Intel UHD Graphics\", \"120Hz 15.6 FHD Non Touch Panel\", Memory \"16GB, 1x16GB, DDR5, up to 5600 MT/s\", 512 GB M.2 PCIe NVMe SSD, \"4-Cell Battery, 54Whr (Integrated)\", Realtek Wi-Fi 6 RTL8852BE",
+   "ports: 1 USB 3.2 Gen 1, 1 USB 2.0, 1 USB 3.2 Gen 1 Type-C (data only, plastic chassis with 13th Gen processors) or with DisplayPort Alt Mode 1.4/Power Delivery (aluminum chassis), HDMI 1.4, SD-card slot, power-adapter port",
+   "dimensions and weight for both chassis",
+   "The page does not say which chassis the listed build has, gives no slot count and no adapter wattage."
+  ],
+  "citedIn": [
+   "backend/app/profiles.py"
+  ],
+  "lastStatus": 200,
+  "lastChecked": "2026-12-18",
+  "howReadNote": "fetched with curl on 2026-12-18 (HTTP 200) and read as text"
+ },
+ {
+  "url": "https://m.media-amazon.com/images/I/B1PvR7kok0L.pdf",
+  "label": "Dell: Dell 15 DC15250 Owner's Manual, Rev. A06, May 2026 (mirror copy read 2026-12-18)",
+  "publisher": "Dell Inc.; copy hosted on m.media-amazon.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Dell 15 DC15250 Owner's Manual, Regulatory Model P112F, May 2026, Rev. A06 (a mirror: Dell's support site returns 403)",
+   "Table 4: processors Core i5-1334U, Core i7-1355U (15 W, 10 cores, 2 performance and 8 efficient, up to 5 GHz, integrated graphics Intel Iris Xe Graphics) and Core 3 100U (Intel Graphics)",
+   "Table 5: DRAM bus width 64-bit",
+   "Table 6: Two SODIMM slots",
+   "DDR4, DDR5",
+   "DDR4 2666 MHz and DDR5 4400 MT/s on computers with the data-only USB-C port, DDR4 3200 MHz and DDR5 5200 MT/s on computers with the DisplayPort Alt Mode 1.4/Power Delivery port",
+   "maximum memory configuration 16 GB, minimum 8 GB, memory size per slot 8 GB or 16 GB",
+   "nine supported configurations, the only two-module ones being 2 x 8 GB DDR4 \"(only for Brazil)\"",
+   "Table 8: one M.2 Key-M 2230/2280 slot, one M.2 2230 Key-E slot",
+   "Table 18: power adapter 65 W, 19.50 VDC/20 VDC, 4.50 mm plug",
+   "Table 19: batteries 3-cell 41 Wh and 4-cell 54 Wh",
+   "Table 20: three FHD panels (120 Hz 250 nits",
+   "60 Hz touch 220 nits",
+   "60 Hz IPS 300 nits)",
+   "Table 22: \"Intel Iris Xe Graphics/Intel UHD Graphics\", \"Shared system memory (dual-channel)\", 13th Gen Intel Core i5/i7 processors",
+   "BIOS setup: \"Memory Channel Mode: Displays single or dual channel mode.\" HDMI 1.4 limited to 1920 x 1080 at 60 Hz",
+   "The manual gives no battery-life figure and no reason for the two memory speeds."
+  ],
+  "citedIn": [
+   "backend/app/profiles.py"
+  ],
+  "lastStatus": 200,
+  "lastChecked": "2026-12-18",
+  "howReadNote": "PDF downloaded with curl on 2026-12-18 (HTTP 200, 3.9 MB) from a copy on Amazon's media host and read as extracted text; not read from dell.com"
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/232160/intel-core-i71355u-processor-12m-cache-up-to-5-00-ghz/specifications.html",
+  "label": "Intel: Core i7-1355U specifications (summarised by a fetch tool that returned the page's quotes, 2026-12-18)",
+  "publisher": "www.intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Quotes returned: product name \"Intel Core i7-1355U Processor (12M Cache, up to 5.00 GHz)\"",
+   "processor graphics \"Intel Iris Xe Graphics eligible\" with a footnote mark",
+   "Execution Units \"96\"",
+   "Graphics Max Dynamic Frequency \"1.3 GHz\"",
+   "memory types \"Up to DDR5 5200 MT/s\", \"Up to DDR4 3200 MT/s\", \"Up to LPDDR5/x 6400 MT/s\", \"Up to LPDDR4x 4267 MT/s\"",
+   "Max # of Memory Channels \"2\"",
+   "Max Memory Size \"96 GB (dependent on memory type)\"",
+   "Processor Base Power \"15 W\"",
+   "footnote \"Intel Iris Xe Graphics only: to use the Intel Iris Xe brand, the system must be populated with 128-bit (dual channel) memory",
+   "Otherwise, use the Intel UHD brand.\" The page gives no FLOP figure."
+  ],
+  "citedIn": [
+   "backend/app/profiles.py"
+  ],
+  "lastStatus": 403,
+  "lastChecked": "2026-12-18",
+  "howReadNote": "a plain curl request got HTTP 403 on 2026-12-18; the page was read through a fetch tool that answered with quotes extracted by a small model, so the wording is second-hand at one remove. The catalog item gave no product id; 232160 came from a web search"
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/support/articles/000094617/graphics.html",
+  "label": "Intel: support article 000094617, Iris Xe shows as UHD (summarised by a fetch tool that returned the page's quotes, 2026-12-18)",
+  "publisher": "www.intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Quotes returned: \"The computer has Intel Iris Xe Graphics but they show as Intel UHD Graphics in Device Manager.\"",
+   "\"Intel Iris Xe Graphics capability requires the system to be configured with dual-channel memory.\"",
+   "\"On the system with single-channel memory, Intel Iris Xe Graphics will function as Intel UHD Graphics.\""
+  ],
+  "citedIn": [
+   "backend/app/profiles.py"
+  ],
+  "lastStatus": 403,
+  "lastChecked": "2026-12-18",
+  "howReadNote": "a plain curl request got HTTP 403 on 2026-12-18; read through a fetch tool that answered with extracted quotes"
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000203922",
+  "label": "Dell: knowledge-base article 000203922 (not opened: returned 403 on 2026-12-18; quoted from the catalog item)",
+  "publisher": "www.dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [
+   "Nothing read",
+   "The catalog item DCI-357 quotes it as saying the UHD name \"happens when the computer is shipped with one memory module\" and that the fix is two modules",
+   "the twin repeats that only as a quotation from the item."
+  ],
+  "citedIn": [
+   "backend/app/profiles.py"
+  ],
+  "lastStatus": 403,
+  "lastChecked": "2026-12-18"
+ }
+]

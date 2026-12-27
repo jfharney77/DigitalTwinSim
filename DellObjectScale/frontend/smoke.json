@@ -233,6 +233,27 @@
       ]
     },
     {
+      "hash": "#usecases/deleting-a-quarter",
+      "name": "usecase-reclaim",
+      "visible": [
+        ".rc-panel",
+        ".rc-patterns section[data-pattern='random'] svg.rc-chunk",
+        ".rc-patterns section[data-pattern='oldest-first'] svg.rc-chunk"
+      ],
+      "text": [
+        "Deleting a quarter of the lake",
+        "What the delete gives back",
+        "0.66 TB",
+        "160 TB",
+        "8 of 32 objects dead, merged from 16"
+      ],
+      "play": {
+        "click": "input[name='rc-fraction'][value='0.5']",
+        "watch": ".rc-patterns",
+        "times": 1
+      }
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

@@ -1,0 +1,1571 @@
+{
+ "crossMoveH": 0.4496709956709956,
+ "desks": [
+  {
+   "activeDays": 1.0,
+   "awakeH": 1.0,
+   "kbMonths": 256.8087675180266,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 276.08261505452975,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 1.0,
+   "kbMonths": 248.40258854853312,
+   "keystrokeShare": 0.03273322422258593,
+   "keystrokes": 10000.0,
+   "mouseMonths": 276.08261505452975,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 1.0,
+   "kbMonths": 240.52928938693142,
+   "keystrokeShare": 0.06339144215530902,
+   "keystrokes": 20000.0,
+   "mouseMonths": 276.08261505452975,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 1.0,
+   "kbMonths": 256.8087675180266,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 184.75093710643392,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 1.0,
+   "kbMonths": 248.40258854853312,
+   "keystrokeShare": 0.03273322422258593,
+   "keystrokes": 10000.0,
+   "mouseMonths": 184.75093710643392,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 1.0,
+   "kbMonths": 240.52928938693142,
+   "keystrokeShare": 0.06339144215530902,
+   "keystrokes": 20000.0,
+   "mouseMonths": 184.75093710643392,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 1.0,
+   "kbMonths": 256.8087675180266,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 138.82563313821527,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 1.0,
+   "kbMonths": 248.40258854853312,
+   "keystrokeShare": 0.03273322422258593,
+   "keystrokes": 10000.0,
+   "mouseMonths": 138.82563313821527,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 1.0,
+   "kbMonths": 240.52928938693142,
+   "keystrokeShare": 0.06339144215530902,
+   "keystrokes": 20000.0,
+   "mouseMonths": 138.82563313821527,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 1.0,
+   "kbMonths": 161.6336332301957,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 229.42076462277825,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 1.0,
+   "kbMonths": 146.07697940630774,
+   "keystrokeShare": 0.09624639076034648,
+   "keystrokes": 10000.0,
+   "mouseMonths": 229.42076462277825,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 1.0,
+   "kbMonths": 133.25195926527988,
+   "keystrokeShare": 0.17559262510974538,
+   "keystrokes": 20000.0,
+   "mouseMonths": 229.42076462277825,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 1.0,
+   "kbMonths": 161.6336332301957,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 75.12163391952616,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 1.0,
+   "kbMonths": 146.07697940630774,
+   "keystrokeShare": 0.09624639076034648,
+   "keystrokes": 10000.0,
+   "mouseMonths": 75.12163391952616,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 1.0,
+   "kbMonths": 133.25195926527988,
+   "keystrokeShare": 0.17559262510974538,
+   "keystrokes": 20000.0,
+   "mouseMonths": 75.12163391952616,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 1.0,
+   "kbMonths": 161.6336332301957,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 44.91417542706964,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 1.0,
+   "kbMonths": 146.07697940630774,
+   "keystrokeShare": 0.09624639076034648,
+   "keystrokes": 10000.0,
+   "mouseMonths": 44.91417542706964,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 1.0,
+   "kbMonths": 133.25195926527988,
+   "keystrokeShare": 0.17559262510974538,
+   "keystrokes": 20000.0,
+   "mouseMonths": 44.91417542706964,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 1.0,
+   "kbMonths": 136.3647633451516,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 211.54382192489945,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 1.0,
+   "kbMonths": 121.1284769378721,
+   "keystrokeShare": 0.11173184357541899,
+   "keystrokes": 10000.0,
+   "mouseMonths": 211.54382192489945,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 1.0,
+   "kbMonths": 108.95476066270908,
+   "keystrokeShare": 0.20100502512562812,
+   "keystrokes": 20000.0,
+   "mouseMonths": 211.54382192489945,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 1.0,
+   "kbMonths": 136.3647633451516,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 57.93316285080234,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 1.0,
+   "kbMonths": 121.1284769378721,
+   "keystrokeShare": 0.11173184357541899,
+   "keystrokes": 10000.0,
+   "mouseMonths": 57.93316285080234,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 1.0,
+   "kbMonths": 108.95476066270908,
+   "keystrokeShare": 0.20100502512562812,
+   "keystrokes": 20000.0,
+   "mouseMonths": 57.93316285080234,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 1.0,
+   "kbMonths": 136.3647633451516,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 33.562240978469625,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 1.0,
+   "kbMonths": 121.1284769378721,
+   "keystrokeShare": 0.11173184357541899,
+   "keystrokes": 10000.0,
+   "mouseMonths": 33.562240978469625,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 1.0,
+   "kbMonths": 108.95476066270908,
+   "keystrokeShare": 0.20100502512562812,
+   "keystrokes": 20000.0,
+   "mouseMonths": 33.562240978469625,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 4.0,
+   "kbMonths": 178.1384760600396,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 239.5422689443714,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 4.0,
+   "kbMonths": 174.05273119627722,
+   "keystrokeShare": 0.02293577981651376,
+   "keystrokes": 10000.0,
+   "mouseMonths": 239.5422689443714,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 4.0,
+   "kbMonths": 170.15020359097952,
+   "keystrokeShare": 0.044843049327354265,
+   "keystrokes": 20000.0,
+   "mouseMonths": 239.5422689443714,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 4.0,
+   "kbMonths": 178.1384760600396,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 167.63850039331652,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 4.0,
+   "kbMonths": 174.05273119627722,
+   "keystrokeShare": 0.02293577981651376,
+   "keystrokes": 10000.0,
+   "mouseMonths": 167.63850039331652,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 4.0,
+   "kbMonths": 170.15020359097952,
+   "keystrokeShare": 0.044843049327354265,
+   "keystrokes": 20000.0,
+   "mouseMonths": 167.63850039331652,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 4.0,
+   "kbMonths": 178.1384760600396,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 128.9356803816669,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 4.0,
+   "kbMonths": 174.05273119627722,
+   "keystrokeShare": 0.02293577981651376,
+   "keystrokes": 10000.0,
+   "mouseMonths": 128.9356803816669,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 4.0,
+   "kbMonths": 170.15020359097952,
+   "keystrokeShare": 0.044843049327354265,
+   "keystrokes": 20000.0,
+   "mouseMonths": 128.9356803816669,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 4.0,
+   "kbMonths": 178.1384760600396,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 54.05599874408381,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 4.0,
+   "kbMonths": 174.05273119627722,
+   "keystrokeShare": 0.02293577981651376,
+   "keystrokes": 10000.0,
+   "mouseMonths": 54.05599874408381,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 4.0,
+   "kbMonths": 170.15020359097952,
+   "keystrokeShare": 0.044843049327354265,
+   "keystrokes": 20000.0,
+   "mouseMonths": 54.05599874408381,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 4.0,
+   "kbMonths": 67.6354641725284,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 140.42133007083842,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 4.0,
+   "kbMonths": 64.74999215151611,
+   "keystrokeShare": 0.04266211604095563,
+   "keystrokes": 10000.0,
+   "mouseMonths": 140.42133007083842,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 4.0,
+   "kbMonths": 62.10064713713328,
+   "keystrokeShare": 0.0818330605564648,
+   "keystrokes": 20000.0,
+   "mouseMonths": 140.42133007083842,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 4.0,
+   "kbMonths": 67.6354641725284,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 62.21085024144082,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 4.0,
+   "kbMonths": 64.74999215151611,
+   "keystrokeShare": 0.04266211604095563,
+   "keystrokes": 10000.0,
+   "mouseMonths": 62.21085024144082,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 4.0,
+   "kbMonths": 62.10064713713328,
+   "keystrokeShare": 0.0818330605564648,
+   "keystrokes": 20000.0,
+   "mouseMonths": 62.21085024144082,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 4.0,
+   "kbMonths": 67.6354641725284,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 39.9563555720783,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 4.0,
+   "kbMonths": 64.74999215151611,
+   "keystrokeShare": 0.04266211604095563,
+   "keystrokes": 10000.0,
+   "mouseMonths": 39.9563555720783,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 4.0,
+   "kbMonths": 62.10064713713328,
+   "keystrokeShare": 0.0818330605564648,
+   "keystrokes": 20000.0,
+   "mouseMonths": 39.9563555720783,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 4.0,
+   "kbMonths": 67.6354641725284,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 12.699226316177697,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 4.0,
+   "kbMonths": 64.74999215151611,
+   "keystrokeShare": 0.04266211604095563,
+   "keystrokes": 10000.0,
+   "mouseMonths": 12.699226316177697,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 4.0,
+   "kbMonths": 62.10064713713328,
+   "keystrokeShare": 0.0818330605564648,
+   "keystrokes": 20000.0,
+   "mouseMonths": 12.699226316177697,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 4.0,
+   "kbMonths": 51.62380326637882,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 116.34910205869468,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 4.0,
+   "kbMonths": 49.277266754270684,
+   "keystrokeShare": 0.04545454545454545,
+   "keystrokes": 10000.0,
+   "mouseMonths": 116.34910205869468,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 4.0,
+   "kbMonths": 47.13477689538936,
+   "keystrokeShare": 0.08695652173913043,
+   "keystrokes": 20000.0,
+   "mouseMonths": 116.34910205869468,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 4.0,
+   "kbMonths": 51.62380326637882,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 47.32844829506224,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 4.0,
+   "kbMonths": 49.277266754270684,
+   "keystrokeShare": 0.04545454545454545,
+   "keystrokes": 10000.0,
+   "mouseMonths": 47.32844829506224,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 4.0,
+   "kbMonths": 47.13477689538936,
+   "keystrokeShare": 0.08695652173913043,
+   "keystrokes": 20000.0,
+   "mouseMonths": 47.32844829506224,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 4.0,
+   "kbMonths": 51.62380326637882,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 29.70615371711354,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 4.0,
+   "kbMonths": 49.277266754270684,
+   "keystrokeShare": 0.04545454545454545,
+   "keystrokes": 10000.0,
+   "mouseMonths": 29.70615371711354,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 4.0,
+   "kbMonths": 47.13477689538936,
+   "keystrokeShare": 0.08695652173913043,
+   "keystrokes": 20000.0,
+   "mouseMonths": 29.70615371711354,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 4.0,
+   "kbMonths": 51.62380326637882,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 9.185455425686424,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 4.0,
+   "kbMonths": 49.277266754270684,
+   "keystrokeShare": 0.04545454545454545,
+   "keystrokes": 10000.0,
+   "mouseMonths": 9.185455425686424,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 4.0,
+   "kbMonths": 47.13477689538936,
+   "keystrokeShare": 0.08695652173913043,
+   "keystrokes": 20000.0,
+   "mouseMonths": 9.185455425686424,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 8.0,
+   "kbMonths": 126.47831800262811,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 203.61092860271572,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 8.0,
+   "kbMonths": 124.40490295340472,
+   "keystrokeShare": 0.01639344262295082,
+   "keystrokes": 10000.0,
+   "mouseMonths": 203.61092860271572,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 8.0,
+   "kbMonths": 122.39837226060784,
+   "keystrokeShare": 0.03225806451612903,
+   "keystrokes": 20000.0,
+   "mouseMonths": 203.61092860271572,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 8.0,
+   "kbMonths": 126.47831800262811,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 149.2110621821428,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 8.0,
+   "kbMonths": 124.40490295340472,
+   "keystrokeShare": 0.01639344262295082,
+   "keystrokes": 10000.0,
+   "mouseMonths": 149.2110621821428,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 8.0,
+   "kbMonths": 122.39837226060784,
+   "keystrokeShare": 0.03225806451612903,
+   "keystrokes": 20000.0,
+   "mouseMonths": 149.2110621821428,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 8.0,
+   "kbMonths": 126.47831800262811,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 117.75089846904042,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 8.0,
+   "kbMonths": 124.40490295340472,
+   "keystrokeShare": 0.01639344262295082,
+   "keystrokes": 10000.0,
+   "mouseMonths": 117.75089846904042,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 8.0,
+   "kbMonths": 122.39837226060784,
+   "keystrokeShare": 0.03225806451612903,
+   "keystrokes": 20000.0,
+   "mouseMonths": 117.75089846904042,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 8.0,
+   "kbMonths": 126.47831800262811,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 51.9857690049487,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 8.0,
+   "kbMonths": 124.40490295340472,
+   "keystrokeShare": 0.01639344262295082,
+   "keystrokes": 10000.0,
+   "mouseMonths": 51.9857690049487,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 8.0,
+   "kbMonths": 122.39837226060784,
+   "keystrokeShare": 0.03225806451612903,
+   "keystrokes": 20000.0,
+   "mouseMonths": 51.9857690049487,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 8.0,
+   "kbMonths": 38.095878916454254,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 92.5504220921435,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 8.0,
+   "kbMonths": 37.16307091164391,
+   "keystrokeShare": 0.024485798237022526,
+   "keystrokes": 10000.0,
+   "mouseMonths": 92.5504220921435,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 8.0,
+   "kbMonths": 36.27485219960654,
+   "keystrokeShare": 0.04780114722753346,
+   "keystrokes": 20000.0,
+   "mouseMonths": 92.5504220921435,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 8.0,
+   "kbMonths": 38.095878916454254,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 50.61276319487496,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 8.0,
+   "kbMonths": 37.16307091164391,
+   "keystrokeShare": 0.024485798237022526,
+   "keystrokes": 10000.0,
+   "mouseMonths": 50.61276319487496,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 8.0,
+   "kbMonths": 36.27485219960654,
+   "keystrokeShare": 0.04780114722753346,
+   "keystrokes": 20000.0,
+   "mouseMonths": 50.61276319487496,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 8.0,
+   "kbMonths": 38.095878916454254,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 34.83009470039328,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 8.0,
+   "kbMonths": 37.16307091164391,
+   "keystrokeShare": 0.024485798237022526,
+   "keystrokes": 10000.0,
+   "mouseMonths": 34.83009470039328,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 8.0,
+   "kbMonths": 36.27485219960654,
+   "keystrokeShare": 0.04780114722753346,
+   "keystrokes": 20000.0,
+   "mouseMonths": 34.83009470039328,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 8.0,
+   "kbMonths": 38.095878916454254,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 12.131733581095277,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 8.0,
+   "kbMonths": 37.16307091164391,
+   "keystrokeShare": 0.024485798237022526,
+   "keystrokes": 10000.0,
+   "mouseMonths": 12.131733581095277,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 8.0,
+   "kbMonths": 36.27485219960654,
+   "keystrokeShare": 0.04780114722753346,
+   "keystrokes": 20000.0,
+   "mouseMonths": 12.131733581095277,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 8.0,
+   "kbMonths": 28.23176741130092,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 72.71818878668417,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 8.0,
+   "kbMonths": 27.51522509121714,
+   "keystrokeShare": 0.025380710659898477,
+   "keystrokes": 10000.0,
+   "mouseMonths": 72.71818878668417,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 8.0,
+   "kbMonths": 26.83415516321671,
+   "keystrokeShare": 0.0495049504950495,
+   "keystrokes": 20000.0,
+   "mouseMonths": 72.71818878668417,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 8.0,
+   "kbMonths": 28.23176741130092,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 38.043303125458756,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 8.0,
+   "kbMonths": 27.51522509121714,
+   "keystrokeShare": 0.025380710659898477,
+   "keystrokes": 10000.0,
+   "mouseMonths": 38.043303125458756,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 8.0,
+   "kbMonths": 26.83415516321671,
+   "keystrokeShare": 0.0495049504950495,
+   "keystrokes": 20000.0,
+   "mouseMonths": 38.043303125458756,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 8.0,
+   "kbMonths": 28.23176741130092,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 25.759948795282956,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 8.0,
+   "kbMonths": 27.51522509121714,
+   "keystrokeShare": 0.025380710659898477,
+   "keystrokes": 10000.0,
+   "mouseMonths": 25.759948795282956,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 8.0,
+   "kbMonths": 26.83415516321671,
+   "keystrokeShare": 0.0495049504950495,
+   "keystrokes": 20000.0,
+   "mouseMonths": 25.759948795282956,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 8.0,
+   "kbMonths": 28.23176741130092,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 8.770032818494574,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 8.0,
+   "kbMonths": 27.51522509121714,
+   "keystrokeShare": 0.025380710659898477,
+   "keystrokes": 10000.0,
+   "mouseMonths": 8.770032818494574,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 8.0,
+   "kbMonths": 26.83415516321671,
+   "keystrokeShare": 0.0495049504950495,
+   "keystrokes": 20000.0,
+   "mouseMonths": 8.770032818494574,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 12.0,
+   "kbMonths": 98.04520775397528,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 177.05298139366582,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 12.0,
+   "kbMonths": 96.79463112446028,
+   "keystrokeShare": 0.012755102040816327,
+   "keystrokes": 10000.0,
+   "mouseMonths": 177.05298139366582,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 12.0,
+   "kbMonths": 95.57555516571394,
+   "keystrokeShare": 0.025188916876574305,
+   "keystrokes": 20000.0,
+   "mouseMonths": 177.05298139366582,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 12.0,
+   "kbMonths": 98.04520775397528,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 134.4336254873501,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 12.0,
+   "kbMonths": 96.79463112446028,
+   "keystrokeShare": 0.012755102040816327,
+   "keystrokes": 10000.0,
+   "mouseMonths": 134.4336254873501,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 12.0,
+   "kbMonths": 95.57555516571394,
+   "keystrokeShare": 0.025188916876574305,
+   "keystrokes": 20000.0,
+   "mouseMonths": 134.4336254873501,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 12.0,
+   "kbMonths": 98.04520775397528,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 108.35171366885095,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 12.0,
+   "kbMonths": 96.79463112446028,
+   "keystrokeShare": 0.012755102040816327,
+   "keystrokes": 10000.0,
+   "mouseMonths": 108.35171366885095,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 12.0,
+   "kbMonths": 95.57555516571394,
+   "keystrokeShare": 0.025188916876574305,
+   "keystrokes": 20000.0,
+   "mouseMonths": 108.35171366885095,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 12.0,
+   "kbMonths": 98.04520775397528,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 50.06826113181534,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 12.0,
+   "kbMonths": 96.79463112446028,
+   "keystrokeShare": 0.012755102040816327,
+   "keystrokes": 10000.0,
+   "mouseMonths": 50.06826113181534,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 12.0,
+   "kbMonths": 95.57555516571394,
+   "keystrokeShare": 0.025188916876574305,
+   "keystrokes": 20000.0,
+   "mouseMonths": 50.06826113181534,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 12.0,
+   "kbMonths": 26.515370650446147,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 69.02065376363244,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 12.0,
+   "kbMonths": 26.060092995047004,
+   "keystrokeShare": 0.017170329670329672,
+   "keystrokes": 10000.0,
+   "mouseMonths": 69.02065376363244,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 12.0,
+   "kbMonths": 25.620185955967884,
+   "keystrokeShare": 0.033760972316002696,
+   "keystrokes": 20000.0,
+   "mouseMonths": 69.02065376363244,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 12.0,
+   "kbMonths": 26.515370650446147,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 42.65964457848256,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 12.0,
+   "kbMonths": 26.060092995047004,
+   "keystrokeShare": 0.017170329670329672,
+   "keystrokes": 10000.0,
+   "mouseMonths": 42.65964457848256,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 12.0,
+   "kbMonths": 25.620185955967884,
+   "keystrokeShare": 0.033760972316002696,
+   "keystrokes": 20000.0,
+   "mouseMonths": 42.65964457848256,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 12.0,
+   "kbMonths": 26.515370650446147,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 30.869629099590504,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 12.0,
+   "kbMonths": 26.060092995047004,
+   "keystrokeShare": 0.017170329670329672,
+   "keystrokes": 10000.0,
+   "mouseMonths": 30.869629099590504,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 12.0,
+   "kbMonths": 25.620185955967884,
+   "keystrokeShare": 0.033760972316002696,
+   "keystrokes": 20000.0,
+   "mouseMonths": 30.869629099590504,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 12.0,
+   "kbMonths": 26.515370650446147,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 11.612790604717626,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 12.0,
+   "kbMonths": 26.060092995047004,
+   "keystrokeShare": 0.017170329670329672,
+   "keystrokes": 10000.0,
+   "mouseMonths": 11.612790604717626,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 12.0,
+   "kbMonths": 25.620185955967884,
+   "keystrokeShare": 0.033760972316002696,
+   "keystrokes": 20000.0,
+   "mouseMonths": 11.612790604717626,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 12.0,
+   "kbMonths": 19.428313057239343,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 52.88595548122486,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 12.0,
+   "kbMonths": 19.086265292147104,
+   "keystrokeShare": 0.017605633802816902,
+   "keystrokes": 10000.0,
+   "mouseMonths": 52.88595548122486,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 12.0,
+   "kbMonths": 18.756053089860817,
+   "keystrokeShare": 0.03460207612456748,
+   "keystrokes": 20000.0,
+   "mouseMonths": 52.88595548122486,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 12.0,
+   "kbMonths": 19.428313057239343,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 31.803854776864156,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 12.0,
+   "kbMonths": 19.086265292147104,
+   "keystrokeShare": 0.017605633802816902,
+   "keystrokes": 10000.0,
+   "mouseMonths": 31.803854776864156,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 12.0,
+   "kbMonths": 18.756053089860817,
+   "keystrokeShare": 0.03460207612456748,
+   "keystrokes": 20000.0,
+   "mouseMonths": 31.803854776864156,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 12.0,
+   "kbMonths": 19.428313057239343,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 22.739238187367043,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 12.0,
+   "kbMonths": 19.086265292147104,
+   "keystrokeShare": 0.017605633802816902,
+   "keystrokes": 10000.0,
+   "mouseMonths": 22.739238187367043,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 12.0,
+   "kbMonths": 18.756053089860817,
+   "keystrokeShare": 0.03460207612456748,
+   "keystrokes": 20000.0,
+   "mouseMonths": 22.739238187367043,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 12.0,
+   "kbMonths": 19.428313057239343,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 8.390560244617406,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 12.0,
+   "kbMonths": 19.086265292147104,
+   "keystrokeShare": 0.017605633802816902,
+   "keystrokes": 10000.0,
+   "mouseMonths": 8.390560244617406,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 12.0,
+   "kbMonths": 18.756053089860817,
+   "keystrokeShare": 0.03460207612456748,
+   "keystrokes": 20000.0,
+   "mouseMonths": 8.390560244617406,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 24.0,
+   "kbMonths": 58.55477685306857,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 127.25683037669732,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 24.0,
+   "kbMonths": 58.1064248097832,
+   "keystrokeShare": 0.007656967840735068,
+   "keystrokes": 10000.0,
+   "mouseMonths": 127.25683037669732,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 24.0,
+   "kbMonths": 57.66488662733804,
+   "keystrokeShare": 0.015197568389057751,
+   "keystrokes": 20000.0,
+   "mouseMonths": 127.25683037669732,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 24.0,
+   "kbMonths": 58.55477685306857,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 103.6407695962922,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 24.0,
+   "kbMonths": 58.1064248097832,
+   "keystrokeShare": 0.007656967840735068,
+   "keystrokes": 10000.0,
+   "mouseMonths": 103.6407695962922,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 24.0,
+   "kbMonths": 57.66488662733804,
+   "keystrokeShare": 0.015197568389057751,
+   "keystrokes": 20000.0,
+   "mouseMonths": 103.6407695962922,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 24.0,
+   "kbMonths": 58.55477685306857,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 87.41792999043251,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 24.0,
+   "kbMonths": 58.1064248097832,
+   "keystrokeShare": 0.007656967840735068,
+   "keystrokes": 10000.0,
+   "mouseMonths": 87.41792999043251,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 24.0,
+   "kbMonths": 57.66488662733804,
+   "keystrokeShare": 0.015197568389057751,
+   "keystrokes": 20000.0,
+   "mouseMonths": 87.41792999043251,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 24.0,
+   "kbMonths": 58.55477685306857,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 45.07991039174517,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 24.0,
+   "kbMonths": 58.1064248097832,
+   "keystrokeShare": 0.007656967840735068,
+   "keystrokes": 10000.0,
+   "mouseMonths": 45.07991039174517,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 1.0,
+   "awakeH": 24.0,
+   "kbMonths": 57.66488662733804,
+   "keystrokeShare": 0.015197568389057751,
+   "keystrokes": 20000.0,
+   "mouseMonths": 45.07991039174517,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 24.0,
+   "kbMonths": 13.86823662309519,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 39.15594780821456,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 24.0,
+   "kbMonths": 13.74266403505557,
+   "keystrokeShare": 0.009054690329590727,
+   "keystrokes": 10000.0,
+   "mouseMonths": 39.15594780821456,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 24.0,
+   "kbMonths": 13.619345082838636,
+   "keystrokeShare": 0.01794687724335966,
+   "keystrokes": 20000.0,
+   "mouseMonths": 39.15594780821456,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 24.0,
+   "kbMonths": 13.86823662309519,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 28.992360050223535,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 24.0,
+   "kbMonths": 13.74266403505557,
+   "keystrokeShare": 0.009054690329590727,
+   "keystrokes": 10000.0,
+   "mouseMonths": 28.992360050223535,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 24.0,
+   "kbMonths": 13.619345082838636,
+   "keystrokeShare": 0.01794687724335966,
+   "keystrokes": 20000.0,
+   "mouseMonths": 28.992360050223535,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 24.0,
+   "kbMonths": 13.86823662309519,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 23.017721556595276,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 24.0,
+   "kbMonths": 13.74266403505557,
+   "keystrokeShare": 0.009054690329590727,
+   "keystrokes": 10000.0,
+   "mouseMonths": 23.017721556595276,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 24.0,
+   "kbMonths": 13.619345082838636,
+   "keystrokeShare": 0.01794687724335966,
+   "keystrokes": 20000.0,
+   "mouseMonths": 23.017721556595276,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 24.0,
+   "kbMonths": 13.86823662309519,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 10.29204356879776,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 24.0,
+   "kbMonths": 13.74266403505557,
+   "keystrokeShare": 0.009054690329590727,
+   "keystrokes": 10000.0,
+   "mouseMonths": 10.29204356879776,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 5.0,
+   "awakeH": 24.0,
+   "kbMonths": 13.619345082838636,
+   "keystrokeShare": 0.01794687724335966,
+   "keystrokes": 20000.0,
+   "mouseMonths": 10.29204356879776,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 24.0,
+   "kbMonths": 10.037961746240326,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 29.08727551467367,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 24.0,
+   "kbMonths": 9.945870354072985,
+   "keystrokeShare": 0.009174311926605505,
+   "keystrokes": 10000.0,
+   "mouseMonths": 29.08727551467367,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 24.0,
+   "kbMonths": 9.85545335085414,
+   "keystrokeShare": 0.018181818181818184,
+   "keystrokes": 20000.0,
+   "mouseMonths": 29.08727551467367,
+   "moveH": 0.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 24.0,
+   "kbMonths": 10.037961746240326,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 21.3158660260204,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 24.0,
+   "kbMonths": 9.945870354072985,
+   "keystrokeShare": 0.009174311926605505,
+   "keystrokes": 10000.0,
+   "mouseMonths": 21.3158660260204,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 24.0,
+   "kbMonths": 9.85545335085414,
+   "keystrokeShare": 0.018181818181818184,
+   "keystrokes": 20000.0,
+   "mouseMonths": 21.3158660260204,
+   "moveH": 0.25
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 24.0,
+   "kbMonths": 10.037961746240326,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 16.82155692414863,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 24.0,
+   "kbMonths": 9.945870354072985,
+   "keystrokeShare": 0.009174311926605505,
+   "keystrokes": 10000.0,
+   "mouseMonths": 16.82155692414863,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 24.0,
+   "kbMonths": 9.85545335085414,
+   "keystrokeShare": 0.018181818181818184,
+   "keystrokes": 20000.0,
+   "mouseMonths": 16.82155692414863,
+   "moveH": 0.5
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 24.0,
+   "kbMonths": 10.037961746240326,
+   "keystrokeShare": 0.0,
+   "keystrokes": 0.0,
+   "mouseMonths": 7.426538429278385,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 24.0,
+   "kbMonths": 9.945870354072985,
+   "keystrokeShare": 0.009174311926605505,
+   "keystrokes": 10000.0,
+   "mouseMonths": 7.426538429278385,
+   "moveH": 2.0
+  },
+  {
+   "activeDays": 7.0,
+   "awakeH": 24.0,
+   "kbMonths": 9.85545335085414,
+   "keystrokeShare": 0.018181818181818184,
+   "keystrokes": 20000.0,
+   "mouseMonths": 7.426538429278385,
+   "moveH": 2.0
+  }
+ ],
+ "figures": {
+  "activeDays": 5.0,
+  "awakeH": 8.0,
+  "boostEta": 0.85,
+  "claimMonths": 36.0,
+  "daysPerMonth": 30.44,
+  "kbAwakeUa": 150.0,
+  "kbCapacityMah": 1100.0,
+  "kbCells": 2,
+  "kbImpliedUa": 41.824840609334686,
+  "kbMonths": 37.16307091164391,
+  "kbPackV": 3.0,
+  "keystrokeShareOfBattery": 0.024485798237022526,
+  "keystrokes": 10000.0,
+  "keystrokesPerAwakeHour": 45000.0,
+  "mouseCapacityMah": 2500.0,
+  "mouseCellV": 1.5,
+  "mouseCells": 1,
+  "mouseIdleUa": 50.0,
+  "mouseImpliedUa": 95.05645593030611,
+  "mouseMonths": 34.83009470039328,
+  "mouseMoveUa": 1800.0,
+  "moveH": 0.5,
+  "qKeyUc": 12.0,
+  "railV": 3.0,
+  "sleepUa": 5.0
+ }
+}

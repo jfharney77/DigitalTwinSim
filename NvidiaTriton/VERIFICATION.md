@@ -67,6 +67,30 @@ corrected above:
   an unspecified Triton version and (apparently) an A100.
 - Nothing was compiled or run against a real Triton server.
 
+## Inputs of different shapes (added 2026-12-12, TI-076)
+
+Fetched with `curl` and read as raw text.
+
+| Source | Outcome | URL actually read | What it settled |
+|---|---|---|---|
+| `dynamic_batch_scheduler.cc` (core, `main`) | confirmed | https://raw.githubusercontent.com/triton-inference-server/core/main/src/dynamic_batch_scheduler.cc | The head-of-queue rule, below. |
+| `scheduler_utils.cc` (core, `main`) | confirmed | https://raw.githubusercontent.com/triton-inference-server/core/main/src/scheduler_utils.cc | `RequiredEqualInputs::HasEqualInputs` compares the dims of each input that must be equal. |
+| Ragged batching | confirmed | https://raw.githubusercontent.com/triton-inference-server/server/main/docs/user_guide/ragged_batching.md | "By default, the requests can be dynamically batched only if each input has the same shape across the requests"; otherwise the client pads. `allow_ragged_batch` per input. ONNX Runtime, TensorFlow, PyTorch and TensorRT backends require ragged inputs as 1-dimensional tensors and concatenate them; batch inputs carry the offsets. |
+| `model_config.proto` | confirmed | https://raw.githubusercontent.com/triton-inference-server/common/main/protobuf/model_config.proto | `allow_ragged_batch`: default false, "two requests will only be batched if this tensor has the same shape in both requests". |
+
+**The head-of-queue rule.** `GetDynamicBatch` walks the queue with a cursor
+from its head. The first request of a new batch sets the required shapes. At
+the first request whose shapes differ it marks the payload saturated, sets
+`send_now` and stops, so the pending batch is sent without waiting for
+`max_queue_delay_microseconds`. The cursor does not skip past the mismatch, so
+nothing is reordered (one priority level). The enqueue path also wakes the
+batcher on every request when any input shape must be enforced. The twin's
+model matches this and needed no adjustment.
+
+Not verified: which custom or newer backends accept ragged input beyond the
+four the page names; no real server was run. The input lengths, the cost model
+and the padding factor are the twin's estimates.
+
 ## Failure scenario `queue-overflows` (added 2026-12-04)
 
 No source was fetched for this pass. The scenario rests on what the
@@ -76,3 +100,28 @@ The error a rejected client receives was not read and is not quoted. The
 limit of 16, the surge, the timings, the order of events at one instant and
 the same limit on the unbatched copy are the twin's own and are labelled so
 in the scenario's copy.
+
+## Prefill: whole, chunked or split (added 2026-12-19, DCI-303)
+
+Fetched with `curl` and read as raw text or as page HTML with the tags
+stripped.
+
+| Source | Outcome | URL actually read | What it settled |
+|---|---|---|---|
+| NVIDIA H100 product page | confirmed, and one input relabelled | https://www.nvidia.com/en-us/data-center/h100/ | H100 SXM column: "GPU Memory Bandwidth 3.35TB/s", "BFLOAT16 Tensor Core * 1,979 teraFLOPS", "TF32 Tensor Core * 989 teraFLOPS", "NVIDIA NVLink™: 900GB/s"; footnote "* With sparsity". The page gives no dense BFLOAT16 figure, so the 989.5 teraFLOPS this section uses (half) is an estimate, not NVIDIA's. |
+| TensorRT-LLM backend model configuration | confirmed | https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tensorrtllm_backend/docs/model_config.html | `enable_chunked_context`: "Set to true to enable context chunking. (default= false )". No chunk size or timing. |
+| TensorRT-LLM `gpt-attention.md` (legacy docs, `main`) | confirmed | https://raw.githubusercontent.com/NVIDIA/TensorRT-LLM/main/docs/source/legacy/advanced/gpt-attention.md | "This feature splits the context into several chunks. In this way, the context chunks can be batched with more tokens during the generation phase, which is expected to increase the total throughput." Needs the paged KV cache; chunk sizes are multiples of the cache block. |
+| TensorRT-LLM `long-sequence.md` (`main`) | confirmed | https://raw.githubusercontent.com/NVIDIA/TensorRT-LLM/main/docs/source/features/long-sequence.md | "Chunked context allows TensorRT LLM to divide the input tokens into smaller chunks and batch those chunks with the decode requests"; `enable_chunked_prefill` in the `LLM` API; `tokens_per_block` defaults to 32. |
+| NVIDIA Dynamo README (`main`) | confirmed | https://raw.githubusercontent.com/ai-dynamo/dynamo/main/README.md | "Disaggregated Prefill/Decode: Separates prefill and decode into independently scalable GPU pools". No ratio or timing. |
+
+No trace number, phase, tour step id or existing served answer changed;
+`GET /api/generate` is byte-identical. The section is a roofline model: the
+step formula, the 60% utilisation, the model's shape, the overlap assumption
+and the 400 Gb/s link are the twin's own and are labelled estimates in the
+code, the route's prose at every reading level and the page.
+
+Not verified: how TensorRT-LLM sizes or schedules context chunks; any
+measured prefill or decode rate on an H100; Dynamo's disaggregated-serving
+design page (two guessed raw paths returned 404 and the documentation site
+was not opened); whether a prefill worker's first token is returned before
+the cache moves (the twin counts the first token after the trip).

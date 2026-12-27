@@ -42,7 +42,7 @@ from fractions import Fraction
 
 from .anatomy import ANATOMY, INSTANCES, LAYOUT, MEMORY_SLICES, PROFILES, SM_SLICES
 from .leveling import L
-from .models import PLANT_KINDS, SliceState
+from .models import PLANT_KINDS, PowerState, SliceState
 
 #: One SM slice is 100 units of work per unit time.
 UNITS_PER_SLICE = 100
@@ -63,6 +63,36 @@ SIZES = [PROFILES[LAYOUT[i]["profile"]]["sm"] * UNITS_PER_SLICE for i in INSTANC
 #: Illustrative: one power budget for the whole GPU.
 IDLE_W = 90
 MAX_W = 700
+
+
+#: The room the power cap leaves above idle.
+DYNAMIC_W = MAX_W - IDLE_W
+#: Each tenant's watts per unit of work, relative to the default kernel's
+#: ``DYNAMIC_W / GPU_UNITS``. 1 for every tenant unless a script says other.
+NOMINAL_INTENSITY = (1.0, 1.0, 1.0, 1.0)
+
+
+def dynamic_watts(delivered, intensity=NOMINAL_INTENSITY) -> Fraction:
+    """Watts above idle that this work would draw at full clock."""
+    return Fraction(DYNAMIC_W, GPU_UNITS) * sum(
+        (Fraction(d) * Fraction(k) for d, k in zip(delivered, intensity)),
+        Fraction(0),
+    )
+
+
+def clock_factor(delivered, intensity=NOMINAL_INTENSITY) -> Fraction:
+    """The share of full clock the one power cap allows. Power is taken to
+    scale linearly with clock, an estimate that errs towards a larger loss
+    (a real chip lowers voltage with clock, so a smaller cut would do)."""
+    watts = dynamic_watts(delivered, intensity)
+    if watts <= DYNAMIC_W:
+        return Fraction(1)
+    return Fraction(DYNAMIC_W) / watts
+
+
+def _units(value: Fraction) -> int | float:
+    """A whole number of units as an int, a part of one as a float."""
+    return value.numerator if value.denominator == 1 else float(value)
 
 
 def instance_of(region_id: str) -> int | None:
@@ -783,9 +813,14 @@ def simulate() -> list[SliceState]:
     return run_script(_script())
 
 
-def run_script(script: list[dict]) -> list[SliceState]:
+def run_script(script: list[dict], power: bool = False) -> list[SliceState]:
     """Derive every number for a list of authored rows. ``simulate()`` passes
-    the trace's own script; the failure scenario passes its own."""
+    the trace's own script; the failure scenarios pass their own.
+
+    A row may give each tenant an ``intensity`` (watts per unit of work);
+    the one power cap then slows every delivery by the same factor. With the
+    default of 1 the factor is 1 at any load. ``power`` returns
+    ``PowerState`` steps, which also say what the cap did."""
     trace: list[SliceState] = []
     for step, row in enumerate(script):
         procs = row["procs"]
@@ -794,24 +829,49 @@ def run_script(script: list[dict]) -> list[SliceState]:
         phases = derive_phases(base, demand, SIZES)
         ledger = slice_ledger(ANATOMY.regions, phases)
 
-        delivered = allocate_mig(demand, SIZES, phases)
+        # What each wall allows at full clock, then the one power cap.
+        intensity = row.get("intensity", NOMINAL_INTENSITY)
+        asked = allocate_mig(demand, SIZES, phases)
+        factor = clock_factor(asked, intensity)
+        delivered = [_units(Fraction(d) * factor) for d in asked]
         capacities = [
-            0 if p in DOWN else s for p, s in zip(phases, SIZES)
+            0 if p in DOWN else s * factor for p, s in zip(phases, SIZES)
         ]
         stranded = stranded_units(demand, delivered, capacities)
 
+        # The same cap holds when the processes take turns (the twin averages
+        # the power over the turns).
         gpu_faulted = any(p in GPU_STOPPED for p in phases)
-        cf = allocate_timeslice(procs, GPU_UNITS, gpu_faulted)
-        cf_capacity = [0 if gpu_faulted else GPU_UNITS]
+        cf_full = allocate_timeslice(procs, GPU_UNITS, gpu_faulted)
+        cf_factor = clock_factor(cf_full, intensity)
+        cf = [v * cf_factor for v in cf_full]
+        cf_capacity = [0 if gpu_faulted else GPU_UNITS * cf_factor]
         cf_stranded = stranded_units([sum(demand)], [sum(cf)], cf_capacity)
-        cf_units = [_exact(v) for v in cf]
+        cf_units = [_units(v) if power else _exact(v) for v in cf]
 
         gbs = [
             0 if p == "none" else PROFILES[LAYOUT[i]["profile"]]["gb"]
             for i, p in zip(INSTANCES, phases)
         ]
+        extra = {}
+        if power:
+            extra = dict(
+                intensities=list(intensity),
+                clock_factor=float(factor),
+                dynamic_watts_demanded=round(
+                    float(dynamic_watts(asked, intensity)), 1
+                ),
+                dynamic_watts_available=DYNAMIC_W,
+                power_cap_watts=MAX_W,
+                lost_units=[_units(Fraction(a) * (1 - factor)) for a in asked],
+                disturbed_by=(
+                    "reset" if "reset" in phases
+                    else "power" if factor < 1 else None
+                ),
+            )
         trace.append(
-            SliceState(
+            (PowerState if power else SliceState)(
+                **extra,
                 step=step,
                 phase=row["phase"],
                 label=row["label"],
@@ -839,7 +899,10 @@ def run_script(script: list[dict]) -> list[SliceState]:
                 sm_slices_free=ledger["sm_free"],
                 instance_memory_gb=gbs,
                 memory_gb_allocated=sum(gbs),
-                gpu_watts=gpu_watts_for(sum(delivered)),
+                gpu_watts=gpu_watts_for(_units(sum(
+                    (Fraction(d) * Fraction(k) for d, k in zip(delivered, intensity)),
+                    Fraction(0),
+                ))),
                 elapsed_seconds=row["elapsed"],
                 cycle_cost=row.get("cost", 1),
             )

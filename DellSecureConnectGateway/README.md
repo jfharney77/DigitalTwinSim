@@ -67,9 +67,10 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8086` (override with `API_TARGET`).
   Trace endpoint is `GET /api/support` returning `SupportResponse`; also
   `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
-  `/api/health`. Pages: `/` (the fault's life), `#anatomy`, `#components`,
-  `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep
-  links.
+  `/api/health`, `/api/coverage`, `/api/storm`, `/api/heldline`, `/api/scenarios`. Pages: `/` (the fault's
+  life), `#anatomy`, `#components`, `#usecases`, `#tour`, `#tour/<stepId>`,
+  `#scenario=alert-storm`, `#approval/<coverage>/<day-HHMM>[/<timeout>]`, and
+  `#phase=<name>` / `#step=N` deep links.
 
 Phase order:
 `watch → alert → forward → case → dispatch → request → policy → tunnel → session → closed`
@@ -213,3 +214,99 @@ No product photos ship. Tour signature step: `opened-from-the-inside`.
 ## Photos
 
 None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## A drive fails while the gateway restarts (`app/restart.py`, TI-052)
+
+`GET /api/support?scenario=drive-fails-during-gateway-restart&transport=trap|redfish&outage=<seconds>`,
+listed by `/api/scenarios`; UI `#scenario=drive-fails-during-gateway-restart&transport=...&outage=...`.
+`outage` is how long the gateway stays away after the drive fails (default 480).
+The usual trace is unchanged; the line about the two transports on its fault
+step comes from `/api/scenarios`, not from the trace.
+
+A trap is unacknowledged, so any outage loses it. A Redfish event is retried 3
+times, 30 s apart (Dell defaults), so 90 s is delivered and 91 s is lost. After a
+loss the twin shows the next monthly periodic collection and no case: Dell says
+analysing a collection can open one, not that it would for a lost alert. So the
+loss may turn out to be a delay.
+
+Estimates: a 10-minute restart with the drive failing 2 minutes in, each attempt
+failing at once, the event being dropped after the last retry, 15 days to the
+next collection. No Dell document found says iDRAC can send acknowledged SNMP
+informs, so there is no third transport. The retry defaults and the collection
+schedule were read through fetch summaries on 2026-12-12. A search summary of
+Dell KB 000190637 says alerts generated during an upgrade from SupportAssist
+Enterprise are not processed; the article itself returned 404 and nothing relies
+on it.
+
+## The alert storm (`app/storm.py`, DCI-169)
+
+400 servers raise one alert each, together. The gateway runs `c` collections at
+a time, each taking `D` minutes, and finished collections share the uplink. The
+last case opens at `max(K*D + r*s, N*s + D)`, with `K = ceil(N/c)`,
+`r = N - (K-1)*c` and `s` the minutes one collection needs on the whole link.
+`tests/test_storm.py` checks that formula against the event simulation. At the
+defaults (12 MB illustrative; D = 4 min and c = 5 estimates; 20 Mbit/s) the
+last case opens at 320 min and the collections set the wait.
+
+Two things differ from the DCI-169 text. Its formula put one collection's
+upload, not the last wave's `r`, in the first term, so at c = 20 it printed 20
+and 80 min where the queue gives 21.6 and 81.6. And with arrivals spread out,
+the all-at-once figure is a floor on the last case counted from the first
+alert, not a ceiling.
+
+Dell, read through fetch summaries on 2026-12-11: 8,250 devices per gateway and
+up to 100 devices in one manual multiple-device collection (Virtual Edition
+Troubleshooting Guide); automatic maintenance mode for a device with more than
+nine alerts (REST API Guide). No collection duration, collection size,
+concurrency limit or cross-device grouping was found, so the "one incident"
+figure is a what-if. A search summary of a third-party copy of the User's Guide
+mentions 10 parallel operations; the page returned 403 and nothing relies on it.
+
+## The approval wait by who can answer (`app/coverage.py`, DCI-229)
+
+The request arrives at some time of the week; the 18-minute reply runs only
+while an approver is working. `GET /api/support?coverage=&requestAt=&timeout=`
+shifts the approval's wait and the clock of the later steps; with none of them
+the trace is unchanged. Requests spread evenly over the week (estimate) give a
+mean wait of 857 min on office hours, 186 on extended hours and 18 on a 24-hour
+rota. `tools/scg_approval_tables.py` samples the same table (200,000 requests,
+seed 229). The DCI-229 text printed 19 and 31 min for the two rota rows; with
+nothing uncovered the mean is the mean reply, 18 and 30.
+
+Policy Manager's User's Guide (read through fetch summaries on 2026-12-11) says
+administrators are emailed, each policy has a Pending Timeout in minutes, and an
+unanswered request is denied and logged. No default timeout and no rota or
+schedule feature was found. The coverage presets, arrival patterns and timeout
+values are estimates or the reader's choice.
+
+## What keeps the line held (`app/heldline.py`, DCI-349)
+
+The trace keeps the gateway's MQTT connection on 8443 open on every step and
+delivers the session request on it. `GET /api/heldline?keepalive=&idle=` asks
+what holds that line through a firewall or NAT that forgets idle connections.
+With keep-alive `K`, idle timeout `T`, the wait for a missing reply `D` and the
+reconnect `R`: if `K < T` nothing waits; otherwise the line is dead from `T`
+to `K + D + R` in each cycle, so the share of requests that wait is
+`(K + D + R − T) / (K + D + R)`, the worst wait `K + D + R − T` and the mean
+over all requests share × worst / 2. `tests/test_heldline.py` pins the DCI-349
+table (27.9% and 93 s, 74.3% and 693 s, 62.5% and 583 s) and checks the closed
+form against a second-by-second walk of one cycle. The read-out appears on the
+`request` step (`#phase=request`), and the use case "A gateway behind a cloud
+NAT" carries the table. The trace and its digest are unchanged.
+
+Sourced, read 2026-12-19: MQTT 3.1.1 and 5.0 keep-alive rules (OASIS); Azure
+Load Balancer and NAT Gateway default 4 minutes; AWS NAT gateway 350 seconds;
+Google Cloud NAT 1,200 seconds; RFC 5382's floor of 2 hours 4 minutes.
+Estimates: the gateway's keep-alive (60, 300, 900 s offered), `D` = 30 s,
+`R` = 3 s and the 300-second heartbeat in the polling comparison. Dell's pages
+returned 403 that day, and nothing the twin cites states any of them. Quoted,
+not re-read: the one-hour enterprise firewall preset (Palo Alto's page
+returned 404, Cisco's 403).
+
+Two things differ from the DCI-349 text. AWS and Azure document that their NAT
+gateways answer the next packet on a forgotten flow with a reset, so the
+gateway would not wait `D`; the response carries a second set of figures with
+`D` = 0 (20.8% and 63 s where the silent case gives 27.9% and 93 s). And a
+Google Cloud NAT preset was added because its page was the third one read.
+Whether a request sent to a dead line is kept or lost depends on Dell's
+broker, which is not public; the waits assume it is kept and the notes say so.

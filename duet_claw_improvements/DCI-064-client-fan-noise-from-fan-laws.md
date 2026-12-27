@@ -1,8 +1,8 @@
 # DCI-064 Fan noise from the fan laws in PhysicsClient: 50·log10 of speed, added to the room as energy, so "half speed is about 15 dB quieter" comes out right
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-06
 
@@ -148,3 +148,5 @@ sources (1 hour, mostly reading); test and lab updates across three files
 - 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
+- 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing twinkit/fancontrol.py, which PhysicsClient's engine imports (the fan-noise code itself is in). Next step: commit the missing files, then check what is left against the acceptance criteria.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

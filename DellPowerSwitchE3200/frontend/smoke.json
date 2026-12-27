@@ -135,6 +135,133 @@
       ]
     },
     {
+      "hash": "#scenario=poe-plan",
+      "name": "boot-poe-plan",
+      "svg": true,
+      "visible": [
+        ".poe-note",
+        ".phase"
+      ],
+      "text": [
+        "11 / 13",
+        "PoE lost in cable",
+        "PoE delivered to devices"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=reload",
+      "name": "boot-reload",
+      "svg": true,
+      "visible": [
+        ".reload-planner",
+        ".reload-assumption",
+        ".device-strip .device-dark"
+      ],
+      "text": [
+        "3 / 13",
+        "Reload: PoE off",
+        "53.5 device-minutes",
+        "devices working"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 6
+      }
+    },
+    {
+      "hash": "#poe",
+      "name": "poe-planner",
+      "svg": true,
+      "visible": [
+        ".poe-result",
+        ".poe-faceplate",
+        ".poe-figures .stat"
+      ],
+      "text": [
+        "Where the watts go",
+        "Every port has the class it asked for",
+        "cable 860 W"
+      ],
+      "play": {
+        "click": "button:text-is('The same run in a 50 C plenum')",
+        "watch": ".poe-result",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#wifi",
+      "name": "wifi-planner",
+      "svg": true,
+      "visible": [
+        ".wifi-result",
+        ".wifi-portbar",
+        ".wifi-cell svg",
+        ".wifi-uplinkbar",
+        ".wifi-figures .stat"
+      ],
+      "text": [
+        "Which port speed a Wi-Fi 7 access point fills",
+        "3.53 Gb/s",
+        "5 GbE carries 4.88 Gb/s, with 28% of the port to spare.",
+        "1 in 23,000",
+        "Bianchi"
+      ],
+      "play": {
+        "click": "button:text-is('8 m cells, 1,024-frame window')",
+        "watch": ".wifi-result",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=wifi-edge",
+      "name": "boot-wifi-edge",
+      "svg": true,
+      "visible": [
+        ".wifi-note",
+        ".phase"
+      ],
+      "text": [
+        "12 / 13",
+        "about 3.5 Gb/s",
+        "Change the cell in the Wi-Fi planner."
+      ]
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": false,
+      "visible": [
+        ".lab-run",
+        ".poe-form"
+      ],
+      "text": [
+        "Where do 90 W go?"
+      ]
+    },
+    {
+      "hash": "#lab=where-90-watts-go",
+      "name": "lab-graded",
+      "svg": false,
+      "visible": [
+        ".lab-run"
+      ],
+      "text": [
+        "Where do 90 W go?",
+        "Reset to the lab"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".stage",
+        "times": 1
+      }
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

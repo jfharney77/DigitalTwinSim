@@ -1,0 +1,144 @@
+[
+ {
+  "step": 0,
+  "phase": "idle",
+  "activeRegions": [
+   "mgmt",
+   "protocol-file",
+   "protocol-object"
+  ],
+  "throughputGbps": 0,
+  "dataServersStreaming": 0,
+  "layoutHeld": false,
+  "cycleCost": 1
+ },
+ {
+  "step": 1,
+  "phase": "mount",
+  "activeRegions": [
+   "clients",
+   "fabric",
+   "metadata"
+  ],
+  "throughputGbps": 0,
+  "dataServersStreaming": 0,
+  "layoutHeld": false,
+  "cycleCost": 1
+ },
+ {
+  "step": 2,
+  "phase": "layout",
+  "activeRegions": [
+   "clients",
+   "fabric",
+   "metadata"
+  ],
+  "throughputGbps": 0,
+  "dataServersStreaming": 0,
+  "layoutHeld": true,
+  "cycleCost": 1
+ },
+ {
+  "step": 3,
+  "phase": "stripe",
+  "activeRegions": [
+   "clients",
+   "fabric",
+   "data-ds1",
+   "data-ds2",
+   "data-ds3",
+   "data-ds4",
+   "media-ds1",
+   "media-ds2",
+   "media-ds3",
+   "media-ds4"
+  ],
+  "throughputGbps": 12000,
+  "dataServersStreaming": 4,
+  "layoutHeld": true,
+  "cycleCost": 2
+ },
+ {
+  "step": 4,
+  "phase": "feed",
+  "activeRegions": [
+   "clients",
+   "fabric",
+   "data-ds1",
+   "data-ds2",
+   "data-ds3",
+   "data-ds4",
+   "media-ds1",
+   "media-ds2",
+   "media-ds3",
+   "media-ds4"
+  ],
+  "throughputGbps": 48000,
+  "dataServersStreaming": 4,
+  "layoutHeld": true,
+  "cycleCost": 3
+ },
+ {
+  "step": 5,
+  "phase": "checkpoint",
+  "activeRegions": [
+   "clients",
+   "fabric",
+   "data-ds1",
+   "data-ds2",
+   "data-ds3",
+   "data-ds4",
+   "media-ds1",
+   "media-ds2",
+   "media-ds3",
+   "media-ds4"
+  ],
+  "throughputGbps": 36000,
+  "dataServersStreaming": 4,
+  "layoutHeld": true,
+  "cycleCost": 5
+ },
+ {
+  "step": 6,
+  "phase": "tier",
+  "activeRegions": [
+   "protocol-object",
+   "protocol-file",
+   "data-ds1",
+   "data-ds2",
+   "data-ds3",
+   "data-ds4",
+   "media-ds1",
+   "media-ds2",
+   "media-ds3",
+   "media-ds4"
+  ],
+  "throughputGbps": 8000,
+  "dataServersStreaming": 4,
+  "layoutHeld": true,
+  "cycleCost": 2
+ },
+ {
+  "step": 7,
+  "phase": "steady",
+  "activeRegions": [
+   "clients",
+   "fabric",
+   "protocol-file",
+   "protocol-object",
+   "mgmt",
+   "data-ds1",
+   "data-ds2",
+   "data-ds3",
+   "data-ds4",
+   "media-ds1",
+   "media-ds2",
+   "media-ds3",
+   "media-ds4"
+  ],
+  "throughputGbps": 48000,
+  "dataServersStreaming": 4,
+  "layoutHeld": true,
+  "cycleCost": 1
+ }
+]

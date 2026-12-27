@@ -629,3 +629,131 @@ select:hover {
 .app.dell .formula {
   margin-top: 6px;
 }
+
+/* The failure scenarios' build choice (TI-060). */
+.failure-panel {
+  margin-top: 16px;
+}
+.failure-panel h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.build-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+.build-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.build-choice span {
+  color: inherit;
+  font-weight: 400;
+}
+.build-choice.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.failure-panel a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* DCI-378: the upgrade-window panel on the use-case page. */
+.plan-panel h4 {
+  margin: 22px 0 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.plan-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 14px;
+}
+.plan-slot {
+  fill: transparent;
+}
+.plan-hour {
+  cursor: pointer;
+}
+.plan-mark {
+  fill: var(--dell-blue);
+}
+.plan-hour.selected .plan-timer {
+  font-weight: 700;
+}
+.plan-bar-default {
+  fill: var(--dell-border);
+}
+.plan-bar-best {
+  fill: var(--dell-blue);
+}
+.plan-timer {
+  font-size: 10px;
+  fill: var(--dell-text);
+  font-variant-numeric: tabular-nums;
+}
+.plan-tick,
+.plan-best {
+  font-size: 11px;
+  fill: var(--dell-muted);
+}
+.plan-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 5px 0 10px;
+  vertical-align: baseline;
+}
+.plan-key:first-child {
+  margin-left: 0;
+}
+.plan-key-default {
+  background: var(--dell-border);
+}
+.plan-key-best {
+  background: var(--dell-blue);
+}
+.plan-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 6px;
+  font-size: 14px;
+  color: var(--dell-text);
+}
+.plan-pick input {
+  flex: 1;
+  max-width: 360px;
+}
+.plan-hour-value {
+  font-variant-numeric: tabular-nums;
+}
+.app.dell .uc-build table.plan-table {
+  margin-top: 8px;
+}
+.app.dell .uc-build .plan-table td,
+.app.dell .uc-build .plan-table th {
+  border-top: 0;
+  padding: 4px 14px 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+.plan-table .plan-delay,
+.plan-table .plan-current td {
+  font-weight: 700;
+}
+.plan-strips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 8px 32px;
+  align-items: start;
+}
+.plan-basis {
+  white-space: nowrap;
+  color: var(--dell-muted);
+}

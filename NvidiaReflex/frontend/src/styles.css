@@ -689,3 +689,212 @@ select:hover {
   font-size: 13px;
   color: var(--dell-muted);
 }
+
+/* --- The clock strip (DCI-211), under the map --- */
+.clock-strip {
+  margin: 16px 0;
+  max-width: 760px;
+  color: var(--dell-text);
+}
+.clock-strip h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.clock-strip svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.clock-strip figcaption {
+  margin-top: 6px;
+}
+.clock-strip text {
+  font-size: 2px;
+  fill: var(--dell-text);
+}
+.clock-strip .cs-title,
+.clock-strip .cs-end {
+  font-weight: 700;
+}
+.clock-strip .cs-on-bar {
+  fill: var(--dell-on-blue);
+}
+.cs-bar {
+  fill: var(--dell-blue);
+  stroke: var(--dell-surface);
+  stroke-width: 0.5;
+}
+.cs-bar.cs-todo {
+  fill: var(--dell-track);
+}
+.cs-hatch-ground {
+  fill: var(--dell-surface);
+}
+.cs-hatch-line {
+  stroke: var(--dell-text);
+  stroke-width: 0.6;
+}
+.cs-true {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 0.3;
+}
+.cs-gap {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 0.4;
+}
+.cs-gap-todo {
+  stroke: var(--dell-border);
+}
+.cs-ghost {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 0.35;
+  stroke-dasharray: 1.4 1;
+}
+.cs-marker,
+.cs-brace,
+.cs-axis {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 0.4;
+}
+.cs-chevron {
+  fill: var(--dell-text);
+}
+.mode-pick {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.app.dell .contract-table .mode-pick {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--dell-blue);
+}
+.contract-table tbody tr:has(.mode-pick) {
+  cursor: pointer;
+}
+.app.dell .contract-table tr.mode-chosen .mode-pick {
+  font-weight: 700;
+}
+
+/* --- The margin study (DCI-180), under the map --- */
+.jitter-panel {
+  margin-top: 16px;
+  color: var(--dell-text);
+}
+.jitter-panel > p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.jitter-panel input[type="range"] {
+  width: 100%;
+}
+.jitter-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin: 12px 0;
+}
+.jitter-chart {
+  margin: 0;
+}
+.jitter-chart h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.jitter-chart > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--dell-surface);
+}
+.jitter-chart .jc-text {
+  font-size: 2.9px;
+  fill: var(--dell-muted);
+}
+.jc-grid {
+  stroke: var(--dell-track);
+  stroke-width: 0.25;
+}
+.jc-ref {
+  stroke: var(--dell-muted);
+  stroke-width: 0.5;
+  stroke-dasharray: 2 1.2;
+}
+.jc-cursor {
+  stroke: var(--dell-text);
+  stroke-width: 0.25;
+}
+.jc-line,
+.jc-second {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 0.7;
+}
+.jc-dashed {
+  stroke-dasharray: 1.6 1.1;
+}
+.jc-second {
+  stroke: var(--dell-text);
+  stroke-dasharray: 0.7 1.3;
+}
+.jc-dot {
+  fill: var(--dell-text);
+}
+.jc-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.jc-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.jc-legend svg {
+  width: 22px;
+  height: 5px;
+}
+
+/* Refresh-ceiling scenario: the cap table under the map. */
+.ceiling-panel {
+  margin-top: 14px;
+}
+
+.ceiling-scroll {
+  overflow-x: auto;
+}
+
+/* The monitor and mouse what-if under the map (DCI-339, DCI-347). */
+.monitor-panel {
+  margin-top: 14px;
+}
+.monitor-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+  margin: 8px 0;
+}
+.monitor-pair .stat span:last-child {
+  font-size: 20px;
+  font-weight: 600;
+}
+.monitor-row-chosen td {
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .monitor-pair {
+    grid-template-columns: 1fr;
+  }
+}

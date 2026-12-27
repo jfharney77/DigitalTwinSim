@@ -1,0 +1,578 @@
+{
+ "cages": {
+  "cageJobs": {
+   "ocp-1": [
+    "fh-1",
+    "fh-1",
+    "fh-1",
+    "fh-1",
+    "fh-1",
+    "fh-1",
+    "fh-2",
+    "fh-2"
+   ],
+   "ocp-2": [
+    "fh-2",
+    "fh-2",
+    "fh-2",
+    "fh-2",
+    "fh-3",
+    "fh-3",
+    "fh-3",
+    "fh-3"
+   ],
+   "ports-embedded": [
+    "fh-3",
+    "fh-3",
+    "transport",
+    "transport",
+    "spare",
+    "spare",
+    "spare",
+    "spare"
+   ]
+  },
+  "sectors": 3,
+  "transportLinksUp": {
+   "baseline": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "timing-loss": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0,
+    0,
+    0,
+    2
+   ],
+   "timing-loss-tcxo": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0,
+    0,
+    0,
+    2
+   ]
+  },
+  "orderIsIllustrative": true
+ },
+ "traces": {
+  "baseline": [
+   {
+    "step": 0,
+    "phase": "off",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 1,
+    "phase": "power",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 2,
+    "phase": "boot",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 3,
+    "phase": "boot",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 4,
+    "phase": "timing",
+    "frequencyLocked": true,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 5,
+    "phase": "timing",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 6,
+    "phase": "fronthaul",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 7,
+    "phase": "layer1",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 8,
+    "phase": "onair",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0
+   }
+  ],
+  "timing-loss": [
+   {
+    "step": 0,
+    "phase": "off",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 1,
+    "phase": "power",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 2,
+    "phase": "boot",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 3,
+    "phase": "boot",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 4,
+    "phase": "timing",
+    "frequencyLocked": true,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 5,
+    "phase": "timing",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 6,
+    "phase": "fronthaul",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 7,
+    "phase": "layer1",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 8,
+    "phase": "onair",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 9,
+    "phase": "ptp-lost",
+    "frequencyLocked": true,
+    "timingLocked": false,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0,
+    "inHoldover": true
+   },
+   {
+    "step": 10,
+    "phase": "ptp-lost",
+    "frequencyLocked": true,
+    "timingLocked": false,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0,
+    "inHoldover": true
+   },
+   {
+    "step": 11,
+    "phase": "synce-lost",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0,
+    "inHoldover": true
+   },
+   {
+    "step": 12,
+    "phase": "synce-lost",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0,
+    "inHoldover": true
+   },
+   {
+    "step": 13,
+    "phase": "synce-lost",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0,
+    "inHoldover": true
+   },
+   {
+    "step": 14,
+    "phase": "restored",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0,
+    "inHoldover": false
+   }
+  ],
+  "timing-loss-tcxo": [
+   {
+    "step": 0,
+    "phase": "off",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 1,
+    "phase": "power",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 2,
+    "phase": "boot",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 3,
+    "phase": "boot",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 4,
+    "phase": "timing",
+    "frequencyLocked": true,
+    "timingLocked": false,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 5,
+    "phase": "timing",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 0,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 6,
+    "phase": "fronthaul",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 7,
+    "phase": "layer1",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 8,
+    "phase": "onair",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0
+   },
+   {
+    "step": 9,
+    "phase": "ptp-lost",
+    "frequencyLocked": true,
+    "timingLocked": false,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0,
+    "inHoldover": true
+   },
+   {
+    "step": 10,
+    "phase": "ptp-lost",
+    "frequencyLocked": true,
+    "timingLocked": false,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0,
+    "inHoldover": true
+   },
+   {
+    "step": 11,
+    "phase": "synce-lost",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0,
+    "inHoldover": true
+   },
+   {
+    "step": 12,
+    "phase": "synce-lost",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0,
+    "inHoldover": true
+   },
+   {
+    "step": 13,
+    "phase": "muted",
+    "frequencyLocked": false,
+    "timingLocked": false,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 0,
+    "unsyncedSectors": 0,
+    "inHoldover": true
+   },
+   {
+    "step": 14,
+    "phase": "restored",
+    "frequencyLocked": true,
+    "timingLocked": true,
+    "fronthaulLinksUp": 18,
+    "sectorsOnAir": 3,
+    "unsyncedSectors": 0,
+    "inHoldover": false
+   }
+  ]
+ },
+ "regions": [
+  {
+   "id": "timing",
+   "label": "Timing \u00b7 SMA",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 12.0,
+   "h": 6.0
+  },
+  {
+   "id": "ocp-1",
+   "label": "OCP \u00b7 8x SFP28",
+   "x": 0.0,
+   "y": 7.0,
+   "w": 12.0,
+   "h": 10.0
+  },
+  {
+   "id": "ports-embedded",
+   "label": "8x SFP28",
+   "x": 0.0,
+   "y": 18.0,
+   "w": 12.0,
+   "h": 10.0
+  },
+  {
+   "id": "ocp-2",
+   "label": "OCP \u00b7 8x SFP28",
+   "x": 0.0,
+   "y": 29.0,
+   "w": 12.0,
+   "h": 10.0
+  },
+  {
+   "id": "mgmt",
+   "label": "iDRAC ports",
+   "x": 0.0,
+   "y": 40.0,
+   "w": 12.0,
+   "h": 6.0
+  },
+  {
+   "id": "dimm-a",
+   "label": "DDR5 \u00b7 4 slots",
+   "x": 30.0,
+   "y": 1.0,
+   "w": 30.0,
+   "h": 7.0
+  },
+  {
+   "id": "cores",
+   "label": "Xeon 6 SoC \u00b7 cores",
+   "x": 30.0,
+   "y": 11.0,
+   "w": 20.0,
+   "h": 24.0
+  },
+  {
+   "id": "vran-boost",
+   "label": "vRAN Boost",
+   "x": 51.0,
+   "y": 17.0,
+   "w": 9.0,
+   "h": 12.0
+  },
+  {
+   "id": "dimm-b",
+   "label": "DDR5 \u00b7 4 slots",
+   "x": 30.0,
+   "y": 38.0,
+   "w": 30.0,
+   "h": 7.0
+  },
+  {
+   "id": "m2",
+   "label": "M.2 NVMe",
+   "x": 66.0,
+   "y": 1.0,
+   "w": 14.0,
+   "h": 8.0
+  },
+  {
+   "id": "fan-1",
+   "label": "Fan 1",
+   "x": 84.0,
+   "y": 1.0,
+   "w": 8.0,
+   "h": 10.0
+  },
+  {
+   "id": "fan-2",
+   "label": "Fan 2",
+   "x": 84.0,
+   "y": 12.0,
+   "w": 8.0,
+   "h": 10.0
+  },
+  {
+   "id": "fan-3",
+   "label": "Fan 3",
+   "x": 84.0,
+   "y": 23.0,
+   "w": 8.0,
+   "h": 10.0
+  },
+  {
+   "id": "fan-4",
+   "label": "Fan 4",
+   "x": 84.0,
+   "y": 34.0,
+   "w": 8.0,
+   "h": 10.0
+  },
+  {
+   "id": "power-in",
+   "label": "DC in",
+   "x": 94.0,
+   "y": 14.0,
+   "w": 6.0,
+   "h": 18.0
+  }
+ ]
+}

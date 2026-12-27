@@ -14,6 +14,7 @@
   --dell-page: #f5f6f7;
   --dell-error: #ce1126;
   --dell-ok: #217346;
+  --basis-representative: #6b3fa0;
   --bg: #0a0e14;
   --panel: #11161f;
   --line: #1f2935;
@@ -136,7 +137,7 @@ body[data-register="novice"] p.lvl-standard { display: none; }
 }
 .basis.sourced { background: #e3f2e8; color: var(--dell-ok); }
 .basis.inferred { background: var(--dell-tint); color: var(--dell-blue-hover); }
-.basis.representative { background: #f3e8fd; color: #6b3fa0; }
+.basis.representative { background: #f3e8fd; color: var(--basis-representative); }
 
 /* Walkthrough — the stepped highlight over the SVG. */
 .walkthrough {
@@ -173,6 +174,19 @@ tr.row-flash td { background: var(--dell-tint); transition: background 0.3s ease
 .card h2 { margin: 0; font-size: 18px; }
 .card .one-idea { color: var(--dell-muted); line-height: 1.5; }
 .card .thumb { background: var(--bg); border-radius: 6px; padding: 8px; }
+/* The miniature is the page's own diagram, written by scripts/thumbs.py. */
+.card .thumb svg { display: block; width: 100%; height: auto; }
+/* Basis bar: how much of the drawing is reported, worked out or stand-in.
+   The line under it says the counts in words; the bar only repeats them.
+   Representative is striped, as its blocks are dashed on the page. */
+.card .basis-bar { display: flex; gap: 2px; height: 8px; }
+.card .basis-bar span { flex-basis: 0; border-radius: 2px; }
+.card .basis-bar .sourced { background: var(--dell-ok); }
+.card .basis-bar .inferred { background: var(--dell-blue-hover); }
+.card .basis-bar .representative {
+  background: repeating-linear-gradient(135deg, var(--basis-representative) 0 4px, transparent 4px 6px);
+}
+.card .basis-line { font-size: 13px; color: var(--dell-muted); }
 .card .twins { display: flex; flex-wrap: wrap; gap: 6px; }
 .card .twins span {
   font-size: 12px; background: var(--dell-tint); color: var(--dell-blue-hover);

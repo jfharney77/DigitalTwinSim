@@ -5,9 +5,12 @@ HDR bursts past SDR peaks; the hub dominates the nameplate)."""
 
 from __future__ import annotations
 
+from fastapi.testclient import TestClient
+
 from app.anatomy import ANATOMY  # noqa: F401  (imported for leveling side effect)
 from app.constants import value as C
-from app.engine import DT, simulate
+from app.engine import CLASS_KEYS, DT, class_value, hdr_window, simulate
+from app.main import app
 from app.models import DisplayConfig, Lifecycle, Scenario, SimEvent
 from app.presets import EDGE, MINILED
 from twinkit.testing import (
@@ -177,3 +180,59 @@ def test_engine_is_pure():
     import app.engine as engine_module
 
     assert_engine_is_pure(engine_module)
+
+
+# --- TI-032: the backlight ceiling and the HDR window ----------------------
+
+def test_hdr_preset_with_dimming_on_is_under_the_ceiling():
+    s = run(Scenario(config=MINILED.model_copy(update={"content": "hdr"})))[0][-1]
+    assert s.backlight_w == round(C("mini_backlight_max_w") * C("hdr_boost") * C("lit_hdr"), 2)
+    assert s.limited is None and s.peak_nits is None
+    wire = s.model_dump(by_alias=True)
+    assert "limited" not in wire and "peakNits" not in wire
+
+
+def test_hdr_with_dimming_off_is_held_at_the_sdr_ceiling():
+    cfg = MINILED.model_copy(update={"content": "hdr", "local_dimming": False})
+    s = run(Scenario(config=cfg))[0][-1]
+    assert s.backlight_w == C("mini_backlight_max_w")
+    assert s.limited is True and s.peak_nits == 400.0
+    # Display power stays where a full-field SDR screen puts it.
+    sdr = run(Scenario(config=cfg.model_copy(
+        update={"content": "bright", "brightness_pct": 100})))[0][-1]
+    assert s.ac_power_w == sdr.ac_power_w
+
+
+def test_edge_classes_are_never_limited():
+    for model in ("edge-27", "ipsblack-40", "ipsblack-27als"):
+        cfg = DisplayConfig(model=model, content="hdr")
+        s = run(Scenario(config=cfg))[0][-1]
+        assert s.limited is None, model
+        assert s.backlight_w <= class_value(model, "ceiling") + 0.005
+        assert class_value(model, "ceiling") >= (
+            class_value(model, "backlight") * class_value(model, "hdr") - 1e-9)
+
+
+def test_achievable_nits_never_rise_with_the_lit_share():
+    for model in CLASS_KEYS:
+        for dimming in (True, False):
+            curve = [hdr_window(model, pct, dimming) for pct in range(2, 101)]
+            nits = [c[0] for c in curve]
+            assert all(a >= b - 1e-9 for a, b in zip(nits, nits[1:])), (model, dimming)
+            assert all(c[1] <= class_value(model, "ceiling") + 1e-9 for c in curve)
+
+
+def test_the_mini_led_knee_is_at_sixty_percent():
+    assert hdr_window("miniled-32", 60, True)[0] == 1000.0
+    assert hdr_window("miniled-32", 61, True)[2] is True
+    full = hdr_window("miniled-32", 100, True)
+    assert abs(full[0] - 600.0) < 1e-9 and abs(full[1] - 82.5) < 1e-9
+
+
+def test_hdr_window_route():
+    body = TestClient(app).get("/api/hdr-window").json()
+    assert body["estimated"] is True
+    mini = next(c for c in body["classes"] if c["model"] == "miniled-32")
+    assert [p["litPct"] for p in mini["dimmingOn"]] == list(range(2, 101))
+    assert "dimmingOff" in mini
+    assert all("dimmingOff" not in c for c in body["classes"] if c is not mini)

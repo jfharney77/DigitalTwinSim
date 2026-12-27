@@ -30,6 +30,9 @@ export function NodeView({
   onHover,
   camera: tourCamera,
   regionLook,
+  failed,
+  pulled,
+  fitted,
 }: {
   anatomy: NodeAnatomy;
   active?: Set<string>;
@@ -42,6 +45,11 @@ export function NodeView({
   // floorplan draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Repair traces: a failed part, a part that is out of the chassis (drawn
+  // as an empty dashed slot) and its replacement.
+  failed?: Set<string>;
+  pulled?: Set<string>;
+  fitted?: Set<string>;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -154,16 +162,28 @@ export function NodeView({
         const showLabel = !!r.label && r.h > 3.4 && hSize >= 1.05;
         const showVLabel = !showLabel && !!r.label && r.w >= 3 && vSize >= 1.05;
         const fontSize = hSize;
+        const isOut = pulled?.has(r.id) ?? false;
+        const isNew = !isOut && (fitted?.has(r.id) ?? false);
+        const isBad = !isOut && (failed?.has(r.id) ?? false);
         const stroke = isSel
           ? "var(--accent)"
-          : isActive
-            ? "var(--accent)"
-            : style.stroke;
+          : isBad
+            ? "#ff7d8c"
+            : isNew
+              ? "#74d291"
+              : isActive
+                ? "var(--accent)"
+                : style.stroke;
         return (
           <g
             key={r.id}
             {...a11yMap.region(r.id)}
-            className={isActive ? "an-region region-active" : "an-region"}
+            className={
+              (isActive ? "an-region region-active" : "an-region") +
+              (isOut ? " region-pulled" : "") +
+              (isNew ? " region-fitted" : "") +
+              (isBad ? " region-failed" : "")
+            }
             onClick={(e) => {
               e.stopPropagation();
               onSelect?.(isSel ? null : r.id);
@@ -185,9 +205,10 @@ export function NodeView({
               width={r.w}
               height={r.h}
               rx={0.8}
-              fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
+              fill={isOut ? "none" : isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
               stroke={stroke}
-              strokeWidth={isSel || isActive ? 0.5 : 0.25}
+              strokeWidth={isSel || isActive || isBad || isNew ? 0.5 : 0.25}
+              strokeDasharray={isOut ? "1 0.8" : isBad ? "0.6 0.4" : undefined}
             />
             {showVLabel && (
               <text

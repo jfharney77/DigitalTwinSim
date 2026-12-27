@@ -11,6 +11,54 @@
   ]
  },
  {
+  "url": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/adaptive-hibernate",
+  "label": "Microsoft Learn, Adaptive Hibernate Overview (5% standby budget, 15-minute grace, DC only)",
+  "publisher": "learn.microsoft.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/night.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/modern-standby-wake-sources",
+  "label": "Microsoft Learn, Modern Standby Wake Sources",
+  "publisher": "learn.microsoft.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/night.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/optimizing-modern-standby",
+  "label": "Microsoft Learn, Optimizing modern standby (over 90% of a connected session in the low-power state)",
+  "publisher": "learn.microsoft.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/night.py"
+  ]
+ },
+ {
+  "url": "https://techcommunity.microsoft.com/blog/windowsosplatform/a-dynamic-approach-to-sleep/4572688",
+  "label": "Microsoft Windows OS Platform blog, A dynamic approach to sleep, November 2026",
+  "publisher": "techcommunity.microsoft.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/night.py"
+  ]
+ },
+ {
   "url": "https://tomsguide.com/computing/laptops/dell-xps-14-2026-review",
   "label": "Tom's Guide — Dell XPS 14 (2026) review",
   "publisher": "tomsguide.com",
@@ -19,6 +67,30 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/the-new-xps-13-a-commitment-delivered/",
+  "label": "Dell blog, The New XPS 13: A Commitment Delivered, 31 May 2026",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/machines.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/this-is-xps-now/",
+  "label": "Dell blog, This is XPS Now, 5 January 2026 (XPS 14 battery footnotes)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/machines.py"
   ]
  },
  {
@@ -33,6 +105,18 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/shop/dell-laptops/new-xps-13-laptop/spd/xps13dx13260laptop",
+  "label": "Dell US product page, XPS 13 (DX13260), read 2026-12-11",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/machines.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/shop/dell-laptops/xps-14-laptop-2026/spd/xps-da14260-laptop",
   "label": "Dell — XPS 14 (DA14260) product and tech specs page (70 Wh 3-cell, displays, ports, weight)",
   "publisher": "dell.com",
@@ -40,7 +124,8 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/machines.py"
   ]
  },
  {
@@ -73,7 +158,32 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/machines.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/246018/intel-core-5-processor-320-6m-cache-up-to-4-60-ghz/specifications.html",
+  "label": "Intel ARK, Core 5 processor 320",
+  "publisher": "intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/machines.py"
+  ]
+ },
+ {
+  "url": "https://www.mediaexpert.pl/products/files/13/13013291/Instrukcja-obslugi-DELL-XPS-13-DX13260.pdf",
+  "label": "Dell XPS 13 DX13260 setup and specifications, Polish edition, July 2026, rev A01 (a retailer's copy)",
+  "publisher": "mediaexpert.pl",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/machines.py"
   ]
  },
  {

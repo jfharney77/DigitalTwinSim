@@ -382,7 +382,7 @@ window.SCENARIO_CATALOG = [
   "twin": "DellPowerSwitchE3200",
   "label": "PowerSwitch E3200-ON",
   "family": "network",
-  "port": 5178,
+  "port": 5332,
   "idea": "A campus switch booting through ONIE into a disaggregated network OS.",
   "price": 9000,
   "unit": "per switch",

@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -48,8 +48,11 @@ PackPhase = Literal[
 ]
 
 #: Why a server was opened. ``first`` is the first server, which nothing
-#: forced; every later server names the resource that ran out.
-OpenedBy = Literal["first", "cores", "memory", "accelerators", "power"]
+#: forced; a later one names the resource that ran out. ``spare`` is the empty
+#: server an N+1 policy adds, which nothing packed forced either.
+OpenedBy = Literal["first", "cores", "memory", "accelerators", "power", "spare"]
+
+SparePolicy = Literal["none", "n+1"]
 
 CoreType = Literal["e-core", "p-core"]
 
@@ -176,6 +179,24 @@ class Scenario(CamelModel):
     base_watts: int = Field(default=150, ge=0)
     #: Double-wide accelerator positions per server (Dell: up to three).
     accelerator_slots: int = Field(default=3, ge=0)
+    #: "n+1" keeps enough servers that any one of them can be lost.
+    spare_policy: SparePolicy = "none"
+    #: Memory set aside on every server for a host operating system. Zero, the
+    #: default, reserves nothing; any other value is the caller's estimate.
+    host_reserve_gb: int = Field(default=0, ge=0, le=512)
+
+    @model_serializer(mode="wrap")
+    def _omit_defaults(self, handler):
+        """A scenario that uses neither input is served as it always was."""
+        data = handler(self)
+        for name, camel, default in (
+            ("spare_policy", "sparePolicy", "none"),
+            ("host_reserve_gb", "hostReserveGb", 0),
+        ):
+            if getattr(self, name) == default:
+                data.pop(name, None)
+                data.pop(camel, None)
+        return data
 
 
 # --- The engine's output ----------------------------------------------------
@@ -244,6 +265,8 @@ class PackState(CamelModel):
     opened_by_memory: int = Field(ge=0)
     opened_by_accelerators: int = Field(ge=0)
     opened_by_power: int = Field(ge=0)
+    # The empty spare, counted only in an N+1 scenario (absent otherwise).
+    opened_as_spare: int | None = None
     # Servers with any resource above its limit. Exists to be zero.
     servers_over_limit: int = Field(ge=0)
     # The fault's result.
@@ -251,6 +274,14 @@ class PackState(CamelModel):
     workloads_offline: int = Field(ge=0)
     # UI dwell ticks: opening a server and the fault get more.
     cycle_cost: int = 1
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_spare(self, handler):
+        data = handler(self)
+        if self.opened_as_spare is None:
+            data.pop("opened_as_spare", None)
+            data.pop("openedAsSpare", None)
+        return data
 
 
 class ScenarioInfo(CamelModel):
@@ -265,6 +296,31 @@ class ScenarioInfo(CamelModel):
     processor_name: str
     power_id: str
     power_name: str
+    spare_policy: SparePolicy = "none"
+
+    @model_serializer(mode="wrap")
+    def _omit_no_spare(self, handler):
+        data = handler(self)
+        if self.spare_policy == "none":
+            data.pop("spare_policy", None)
+            data.pop("sparePolicy", None)
+        return data
+
+
+class Move(CamelModel):
+    """A workload of a lost server, and the server that can take it."""
+
+    name: str
+    to_server: int
+
+
+class ServerLoss(CamelModel):
+    """Whether one server's workloads find room on the others (a capacity
+    check by first fit, not a model of the restart)."""
+
+    server: int
+    moved: list[Move]
+    homeless: list[Workload]
 
 
 class Outcome(CamelModel):
@@ -284,6 +340,49 @@ class Outcome(CamelModel):
     stranded_memory_gb: int
     workloads_unplaceable: int
     workloads_offline: int
+    #: Workloads with nowhere to go after the worst single server loss.
+    homeless_on_worst_loss: int = Field(ge=0)
+    #: Fewest servers at which every single loss re-places, by this method.
+    servers_for_n_plus_one: int = Field(ge=0)
+    #: The fewest servers the fleet's totals alone would need: the largest,
+    #: over the four resources, of the placeable fleet's total divided by one
+    #: server's limit, rounded up. A lower bound on any packing, not a count
+    #: first fit reaches; it ignores that a workload cannot be split.
+    volume_bound: int = Field(default=0, ge=0)
+    #: The resource whose total sets that bound (ties in the engine's
+    #: RESOURCES order), or None for an empty fleet.
+    volume_bound_by: OpenedBy | None = None
+
+
+class BoundRow(CamelModel):
+    """Whether one scenario's server count is proved the fewest (DCI-274).
+
+    ``bound_servers`` is a number no packing by any method can go below: the
+    larger of the volume bound (totals over one server's limits) and the
+    big-item bound (workloads over half a server in some resource cannot
+    share one). The spare a scenario may keep is not part of either count."""
+
+    scenario_id: str
+    #: Servers first-fit decreasing opened, without any spare.
+    packed_servers: int = Field(ge=0)
+    bound_servers: int = Field(ge=0)
+    bound_kind: Literal["volume", "big-item", "none"]
+    bound_resource: OpenedBy | None = None
+    volume_servers: int = Field(ge=0)
+    volume_resource: OpenedBy | None = None
+    big_item_servers: int = Field(ge=0)
+    big_item_resource: OpenedBy | None = None
+    #: packed_servers minus bound_servers. Zero proves the count.
+    servers_above_bound: int = Field(ge=0)
+    proved_fewest: bool
+    #: The reason in one sentence, leveled like the trace prose.
+    sentence: str
+
+
+class BoundsResponse(CamelModel):
+    rows: list[BoundRow]
+    #: What the two bounds are and what a zero does and does not prove.
+    note: str
 
 
 class PackResponse(CamelModel):
@@ -299,6 +398,9 @@ class PackResponse(CamelModel):
     outcome: Outcome | None = None
     # The same fleet and power arrangement on each processor choice.
     comparison: list[Outcome] = Field(default_factory=list)
+    # Each server of the packed fleet failed in turn.
+    losses: list[ServerLoss] = Field(default_factory=list)
+    loss_note: str = ""
 
 
 class CatalogOption(CamelModel):

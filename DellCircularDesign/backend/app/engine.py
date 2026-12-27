@@ -40,6 +40,7 @@ correct mental model over measured numbers (project scope guardrail).
 from __future__ import annotations
 
 from .leveling import L
+from .levers import FEEDSTOCK_YIELD, second_pass_share
 from .models import MaterialState
 
 # One cohort: 5,000 corporate laptops at roughly 2 kg each.
@@ -50,10 +51,6 @@ COHORT_MASS_KG = 10_000
 # step 0: recycled cobalt, copper, steel, and plastics are inputs from the
 # beginning, not an aspiration for later.
 FIRST_PASS_RECYCLED_PERCENT = 34
-
-# Second pass, after this cohort's reclaimed material re-enters the pool.
-# Strictly higher than the first — the loop's thesis in one comparison.
-SECOND_PASS_RECYCLED_PERCENT = 46
 
 # The no-repair baseline: with a glued-in battery and no spare parts, the
 # cohort would have been refreshed when the batteries faded — around year
@@ -74,6 +71,17 @@ RECLAIMED_KG = 3_350
 LOST_KG = 450
 
 assert REUSED_KG + RECLAIMED_KG + LOST_KG == COHORT_MASS_KG
+
+# Second pass, after this cohort's reclaimed material re-enters the pool.
+# Strictly higher than the first — the loop's thesis in one comparison. It is
+# the mass balance in levers.py, not a typed number; the feedstock yield it
+# rests on is an estimate (levers.FEEDSTOCK_YIELD).
+SECOND_PASS_RECYCLED_PERCENT = round(
+    100
+    * second_pass_share(
+        RECLAIMED_KG, FEEDSTOCK_YIELD, FIRST_PASS_RECYCLED_PERCENT / 100, COHORT_MASS_KG
+    )
+)
 
 # Phases in which the end-of-life accounting is open: from recover onward,
 # the three destinations must sum to the cohort mass exactly.

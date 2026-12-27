@@ -1,7 +1,15 @@
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchPowerOn, fetchTour } from "./api";
+import {
+  COLD_BOOT,
+  fetchAnatomy,
+  fetchPowerOn,
+  fetchReboots,
+  fetchScenarios,
+  fetchTour,
+} from "./api";
+import { RebootCompare } from "./components/RebootCompare";
 import { AnatomyPage } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -16,7 +24,13 @@ import { AskPanel } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ChassisAnatomy, PowerOnState, RegionKind } from "./types";
+import type {
+  ChassisAnatomy,
+  PowerOnState,
+  RebootComparison,
+  RegionKind,
+  ScenarioInfo,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -46,15 +60,24 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
+// A restart path is chosen with /#scenario=<id>, optionally followed by
+// &step=N or &phase=<name>. An unknown id falls back to the cold boot.
+const SCENARIO_IDS = [COLD_BOOT, "warm-reboot", "reboot-after-dimm-swap"];
+
+function scenarioFromHash(): string {
+  const m = window.location.hash.match(/[#&]scenario=([a-z0-9-]+)/i);
+  return m && SCENARIO_IDS.includes(m[1]) ? m[1] : COLD_BOOT;
+}
+
 // Deep-link into the trace: /#step=N or /#phase=<name>. Returns the starting
 // cursor, or null when the hash matches neither pattern (or names an unknown
 // phase) — in which case playback starts at 0 as before.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const h = window.location.hash;
-  const step = h.match(/#step=(\d+)$/);
+  const step = h.match(/[#&]step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/#phase=([a-z0-9_-]+)$/i);
+  const phase = h.match(/[#&]phase=([a-z0-9_-]+)$/i);
   if (phase) {
     const i = states.findIndex((s) => s.phase === phase[1]);
     return i >= 0 ? i : null;
@@ -78,6 +101,9 @@ const KIND_LABEL: Record<RegionKind, string> = {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  const [scenario, setScenario] = useState(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [reboots, setReboots] = useState<RebootComparison | null>(null);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; pages may append their
     // own deep-link segments (e.g. #anatomy/<regionId>, #step=N). Comparing
@@ -85,7 +111,12 @@ export function App() {
     // empty: every hash starts with "#", so a prefix check never cleared a
     // leftover #anatomy and a reload landed back on the wrong page.
     if (pageFromHash() !== page) {
-      window.location.hash = PAGE_HASH[page];
+      // Coming back to the power-on page keeps a chosen restart path in the
+      // address bar, so the link stays shareable.
+      window.location.hash =
+        page === "poweron" && scenario !== COLD_BOOT
+          ? `scenario=${scenario}`
+          : PAGE_HASH[page];
     }
     document.body.classList.add("dell-body");
   }, [page]);
@@ -112,7 +143,13 @@ export function App() {
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
   // Apply a #step=/#phase= deep link only on the first successful trace load,
   // so a reading-level refetch does not yank the cursor back.
-  const hashApplied = useRef(false);
+  // It is applied once per scenario: a new scenario is a new trace.
+  const appliedFor = useRef<string | null>(null);
+  // The guided tour pins steps of the cold-boot trace, so the tour page plays
+  // that one whatever the power-on page has selected.
+  const liveScenario = page === "tour" ? COLD_BOOT : scenario;
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<PowerOnState[]>([]);
@@ -129,19 +166,38 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchPowerOn()])
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchPowerOn(liveScenario)])
       .then(([an, po]) => {
+        if (stale) return;
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro(po.intro ?? "");
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        if (appliedFor.current !== liveScenario) {
+          const first = appliedFor.current === null;
+          appliedFor.current = liveScenario;
           const start = initialStepFromHash(po.trace);
+          if (!first) stop();
+          // On the first load leave the cursor alone unless the link names a
+          // step: a #tour/<id> link may already have placed it.
           if (start !== null) setCursor(start);
+          else if (!first) setCursor(0);
         }
       })
       .catch((e) => setError(String(e)));
+    return () => {
+      stale = true;
+    };
+  }, [level, liveScenario]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch(() => setScenarios([])); // no picker; the cold boot still plays
+    fetchReboots()
+      .then(setReboots)
+      .catch(() => setReboots(null));
   }, [level]);
 
   // The tour is fetched the first time its page opens, and again when the
@@ -194,6 +250,22 @@ export function App() {
     setCursor(0);
   }, [stop]);
 
+  // A new scenario is a new trace: playback stops and starts from the top.
+  const chooseScenario = useCallback(
+    (id: string) => {
+      stop();
+      window.history.replaceState(
+        null,
+        "",
+        id === COLD_BOOT
+          ? window.location.pathname + window.location.search
+          : `#scenario=${id}`,
+      );
+      setScenario(id);
+    },
+    [stop],
+  );
+
   // Follow the hash after load: in-page links (the use-case page's "Go
   // deeper" buttons), the back button, and a #step=/#phase= link typed into
   // an open tab all change the hash without remounting the app.
@@ -204,6 +276,15 @@ export function App() {
       if (tourStep !== null && tourStep !== tourStart.current) {
         tourStart.current = tourStep;
         setTourKey((k) => k + 1);
+      }
+      if (pageFromHash() === "poweron") {
+        const next = scenarioFromHash();
+        if (next !== scenarioRef.current) {
+          // The fetch effect places the cursor once the new steps arrive.
+          stop();
+          setScenario(next);
+          return;
+        }
       }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
@@ -225,6 +306,11 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
+
+  const restart =
+    scenario === COLD_BOOT
+      ? null
+      : (scenarios.find((s) => s.id === scenario) ?? null);
 
   // Which step is the longest, by the durations the counter prints. The
   // engine pins memory training as the strict maximum, so the readout can
@@ -372,7 +458,7 @@ export function App() {
       {page === "poweron" && (
         <>
           <div className="an-hero">
-            <h2>What happens when you plug it in</h2>
+            <h2>{restart?.name ?? "What happens when you plug it in"}</h2>
             {/* Leveled prose, served with the trace (engine.INTRO). */}
             <p>{intro}</p>
             <button
@@ -407,6 +493,13 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {reboots && (
+                <RebootCompare
+                  comparison={reboots}
+                  current={scenario}
+                  onSelect={chooseScenario}
+                />
+              )}
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Click a block to pin what it is; the full tour lives under
@@ -426,6 +519,9 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              scenarios={scenarios}
+              scenarioId={scenario}
+              onScenario={chooseScenario}
             />
             <PowerOnCounters
               state={state}
@@ -437,7 +533,8 @@ export function App() {
               longest={cursor === longestStep}
             />
             {/* Renders nothing unless the backend has an API key (spec 31). */}
-            {state && (
+            {/* Ask answers from the cold-boot trace, so only there. */}
+            {state && scenario === COLD_BOOT && (
               <AskPanel
                 step={state.step}
                 stepLabel={state.label}

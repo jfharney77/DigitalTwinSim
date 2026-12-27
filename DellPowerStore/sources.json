@@ -11,6 +11,19 @@
   ]
  },
  {
+  "url": "https://alihamedi.com/sample-page/",
+  "label": "Third-party explainer of 4+1 and 8+1 stripes",
+  "publisher": "alihamedi.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Single-parity stripes of 4+1 or 8+1"
+  ],
+  "citedIn": [
+   "backend/app/resiliency.py"
+  ]
+ },
+ {
   "url": "https://dl.dell.com/topicspdf/pwrstr-hwg_en-us.pdf",
   "label": "Dell PowerStore Hardware Information Guide (NVRAM drives: slots, count and purpose; no capacity or rate is given)",
   "publisher": "dl.dell.com",
@@ -23,6 +36,46 @@
   "citedIn": [
    "backend/app/line_art.py",
    "backend/app/writeburst.py"
+  ]
+ },
+ {
+  "url": "https://manuals.plus/m/64c0e76168cc18a4f3201572b44cf19ebad46a835a02e359b8b7853e70f77a35.pdf",
+  "label": "Dell EMC PowerStore: Clustering and High Availability, H18157, September 2020 (mirror)",
+  "publisher": "manuals.plus",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "One drive's worth of spare space per 25 drives; resiliency sets of up to 25 drives (PowerStoreOS 1.0, before double tolerance)"
+  ],
+  "citedIn": [
+   "backend/app/resiliency.py"
+  ]
+ },
+ {
+  "url": "https://media.bitpipe.com/io_16x/io_162196/item_2562605/h18241-dell-powerstore-best-practices-guide.pdf",
+  "label": "Dell PowerStore Best Practices Guide, H18241.4 (mirror)",
+  "publisher": "media.bitpipe.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Drive failure tolerance, single or double, is configured at initial installation",
+   "For the most usable capacity, start with at least ten drives for single tolerance or nineteen for double"
+  ],
+  "citedIn": [
+   "backend/app/resiliency.py"
+  ]
+ },
+ {
+  "url": "https://media.bitpipe.com/io_16x/io_164039/item_2602307/esg-technical-validation-dell-powerstore.pdf",
+  "label": "ESG Technical Validation: Dell PowerStore, February 2022",
+  "publisher": "media.bitpipe.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Usable capacity is the same for single and dual parity in a resiliency group of 18 or more drives, slightly less below"
+  ],
+  "citedIn": [
+   "backend/app/resiliency.py"
   ]
  },
  {
@@ -101,6 +154,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.rickgouin.com/new-dell-powerstore-os-2-0-really-is-future-ready/",
+  "label": "Third-party summary of PowerStoreOS 2.0 drive failure tolerance",
+  "publisher": "rickgouin.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Tolerance is chosen at initialization and changing it means wiping the array",
+   "Seven drives minimum for double tolerance (4+2 plus spare); 16+2 at 19 drives; widths do not change on expansion; dual-parity sets of 50"
+  ],
+  "citedIn": [
+   "backend/app/resiliency.py"
   ]
  }
 ]

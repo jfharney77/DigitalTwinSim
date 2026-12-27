@@ -12,15 +12,33 @@
         ".tw-ch-plot",
         "[data-flow-legend]",
         "[data-build='closet-a4']",
+        "[data-ring='psu'][data-ring-failed='false']",
+        "[data-ring='cpu']",
+        ".exposed-badge",
+        ".downtime-band",
+        "[data-build='one-drive'] .downtime-mini",
         "[data-psu='500W']",
-        "[data-ambient='A4']"
+        "[data-ambient='A4']",
+        "[data-panel='odds'] .wait-week [data-wait-line='nbd']",
+        "[data-odds-build='four-hour'][data-rank='1']",
+        "[data-odds-build='one-drive'][data-rank='7']",
+        "[data-wait='nbd']",
+        "[data-panel='losscurve'] [data-loss-fit='500W']",
+        "[data-loss-load='500W-idle']",
+        "[data-fitted-kwh='500W']"
       ],
       "text": [
         "Telemetry",
         "Delivered to the back office, unplugged",
         "Single points of failure",
         "The same year, six ways to buy and look after the box",
+        "The odds behind the scripted year",
+        "none: every hour of the week is covered",
+        "49.1 h",
         "The two supplies, at the loads this server runs at",
+        "Below 20% load: a loss curve fitted to Dell's three targets",
+        "86.3%, 69.5 W at the wall",
+        "saves 39 kWh on",
         "The same closet, by the ambient class ordered",
         "Where each number comes from"
       ],
@@ -52,7 +70,8 @@
       "name": "step-7-psu-fails",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        "[data-ring='psu'][data-ring-failed='true']"
       ],
       "text": [
         "The power supply fails: there is no second one, and the server is down"
@@ -63,11 +82,41 @@
       "name": "phase-drivefail",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        "[data-ring='drive-1']",
+        ".downtime-band [data-cell='unplanned']"
       ],
       "text": [
-        "A drive fails: the mirror carries on, with three single points"
+        "A drive fails: the mirror carries on, with three single points",
+        "Down so far: 24 h unplanned"
       ]
+    },
+    {
+      "hash": "#phase=yearend",
+      "name": "phase-yearend",
+      "svg": true,
+      "visible": [
+        ".downtime-band [data-cell='planned']"
+      ],
+      "text": [
+        "Down so far: 24 h unplanned · 0.5 h planned"
+      ]
+    },
+    {
+      "hash": "#scenario=power-cut",
+      "name": "scenario-power-cut",
+      "svg": true,
+      "visible": [".phase", ".scenario-panel", "[data-cut-row='with-ups']"],
+      "text": ["When the power goes", "A power cut", "outside the chassis: the socket", "stopped hard"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#scenario=power-cut&ups=100",
+      "name": "scenario-power-cut-ups",
+      "svg": true,
+      "visible": [".phase", "[data-cut-outcome='shut-down-cleanly']"],
+      "text": ["shut down cleanly"],
+      "play": { "click": "button:text-is('2 minutes')", "watch": "[data-cut-outcome]", "times": 1 }
     },
     {
       "hash": "#anatomy",

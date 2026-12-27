@@ -631,3 +631,225 @@ select:hover {
 .fit-table .fit-yes {
   color: var(--dell-blue);
 }
+
+/* The fit matrix as bars, and the efficiency strip (DCI-271) */
+.fit-text {
+  fill: var(--dell-text);
+}
+.fit-over-text,
+.fit-over-line {
+  fill: var(--dell-error);
+}
+/* Part of each bar shows through, so the card is still visible past the line. */
+.fit-over-ground {
+  fill: var(--dell-surface);
+  fill-opacity: 0.6;
+}
+.fit-over {
+  stroke: var(--dell-error);
+  stroke-width: 0.8;
+}
+.fit-spare {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 0.8;
+}
+.fit-limit {
+  stroke: var(--dell-text);
+  stroke-width: 1.6;
+}
+.fit-tick {
+  stroke: var(--dell-muted);
+  stroke-width: 0.8;
+}
+.fit-key {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 12px;
+}
+.fit-key span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+}
+.fit-key .fit-key-over {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--dell-error) 0 2px,
+    var(--dell-surface) 2px 4px
+  );
+}
+.eff-strip {
+  margin: 12px 0;
+}
+.eff-strip svg {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+}
+.eff-line {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 1.6;
+}
+.eff-estimated {
+  stroke-dasharray: 4 3;
+}
+.eff-dot {
+  fill: var(--dell-blue);
+}
+
+/* What spare headroom costs */
+.energy-panel h3 {
+  font-size: 12px;
+  margin: 12px 0 2px;
+}
+.energy-pick {
+  display: block;
+  margin: 6px 0;
+  font-size: 12px;
+}
+.energy-panel select {
+  display: block;
+  width: 100%;
+}
+.energy-panel input {
+  width: 100px;
+}
+.energy-panel input,
+.energy-panel select {
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+.energy-panel select option {
+  background: var(--bg);
+}
+.energy-headline {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Spikes and the trip curve (DCI-273) */
+.spike-panel {
+  margin-top: 20px;
+}
+.spike-panel h3 {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 0 6px;
+  color: var(--dell-text);
+}
+.spike-intro,
+.spike-finding {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-text);
+  margin: 0 0 10px;
+}
+.spike-panel .mini {
+  margin: 8px 0;
+}
+.spike-scroll {
+  overflow-x: auto;
+}
+.spike-table {
+  margin: 8px 0;
+}
+.spike-table caption {
+  text-align: left;
+  caption-side: top;
+  padding-bottom: 4px;
+}
+.spike-table th,
+.spike-table td {
+  vertical-align: middle;
+}
+.spike-table tbody th {
+  font-weight: 400;
+  color: var(--dell-text);
+}
+.spike-table .spike-shown th,
+.spike-table .spike-shown td {
+  font-weight: 500;
+}
+.spike-table button {
+  padding: 2px 10px;
+}
+.spike-figure {
+  margin: 12px 0 8px;
+}
+.trip-chart {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+}
+.trip-grid {
+  stroke: var(--dell-muted);
+  stroke-width: 0.5;
+  stroke-opacity: 0.35;
+}
+.trip-line {
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.trip-protection {
+  stroke: var(--dell-blue);
+  stroke-width: 2.2;
+}
+.trip-envelope {
+  stroke: var(--dell-text);
+  stroke-dasharray: 6 4;
+}
+.trip-card {
+  stroke: var(--dell-error);
+  stroke-dasharray: 1.5 3.5;
+  stroke-linecap: round;
+}
+.trip-cross {
+  fill: none;
+  stroke: var(--dell-error);
+  stroke-width: 1.6;
+}
+.trip-key span {
+  width: 22px;
+  height: 0;
+  vertical-align: middle;
+  border-top: 2px solid var(--dell-blue);
+}
+.trip-key .trip-key-envelope {
+  border-top: 2px dashed var(--dell-text);
+}
+.trip-key .trip-key-card {
+  border-top: 2px dotted var(--dell-error);
+}
+
+/* The surge scenario picker (DCI-273) and the Pro Precision 7 T1 (DCI-297) */
+.scenario-picker select {
+  width: 100%;
+}
+.t1-enforce {
+  display: block;
+  font-size: 13px;
+  color: var(--dell-text);
+  margin: 4px 0;
+}
+.t1-table td {
+  min-width: 11em;
+}
+.t1-facts {
+  padding-left: 18px;
+}
+.t1-facts li {
+  margin: 2px 0;
+}

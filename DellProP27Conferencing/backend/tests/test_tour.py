@@ -13,6 +13,7 @@ from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import LEVELS, registry
 from app.main import app as api
+from app.room import room_response
 from app.tour import SIGNATURE_STEP_ID, TOUR_RESPONSE, build_tour, layer_map
 from twinkit.testing import assert_deterministic, assert_tour_invariants
 
@@ -39,7 +40,7 @@ def test_tour_is_deterministic():
 
 def test_whole_map_first_and_last():
     steps = TOUR.steps
-    assert 6 <= len(steps) <= 9
+    assert 6 <= len(steps) <= 10
     for s in (steps[0], steps[-1]):
         assert s.layer_reveal == 0
         assert (s.camera.w, s.camera.h) == (ANATOMY.width, ANATOMY.height)
@@ -87,6 +88,13 @@ def test_the_shutter_comes_before_the_switch_and_the_return_after():
     back = trace[STEPS["back-but-not-in-the-call"].trace_cursor]
     assert shut.shutter_closed and not shut.camera_image and shut.call_devices == 3
     assert back.usb_host == "laptop" and back.call_devices == 0 and back.reselect_pending == 3
+
+
+def test_the_room_beat_is_pinned_to_the_join_and_quotes_the_room_model():
+    step = STEPS["the-room-is-part-of-the-call"]
+    assert simulate()[step.trace_cursor].phase == "join"
+    for r in room_response().rooms[:2]:
+        assert f"{r.sabine_seconds:.2f}" in step.script
 
 
 def test_the_power_beat_is_pinned_to_the_step_whose_ledger_it_reads():

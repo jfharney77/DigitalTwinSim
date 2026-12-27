@@ -109,6 +109,34 @@ Key points beyond the R760Thermal pattern:
   `REGEN_FIXTURES=1 pytest tests/test_spares.py -k prebaked` rewrites them
   after a guided scenario or lab start changes. `MODEL.md` has the model.
 
+- **Network airflow (DCI-298)**: `airflow_model: "network"` swaps the linear
+  dead-fan rule for `twinkit/fannetwork.py` through `backend/app/fanwall.py`
+  (normalised, plain numbers: the units check runs the engine on quantities,
+  so percent and CFM conversions stay in the engine). Healthy network equals
+  linear exactly, and fouling is mapped so dust costs the same in both; keep
+  both true. All constants are estimates. `spec_fan_network.md`.
+- **Site air (DCI-288)**: `rh_pct` on the environment turns on
+  `backend/app/siteair.py`, which annotates the trace and summary **after**
+  the engine (called from `main.py`); the engine must not compute humidity.
+  Copper and silver carry different humidity exponents on purpose (ASHRAE's
+  2011 paper). Lifetimes are illustrative and must keep that label.
+  `spec_corrosion.md`.
+- **Zone-first fan control (DCI-298 §5)**: `fan_zoning: "zone-first"` on the
+  network model, one integral loop and one speed per duct; the XR7620 then
+  carries a thermal lag per socket. `zoneRpmPct`/`zoneTempC` only in this
+  mode. Labs 4 (`one-fan-down`) and 5 (`cold-or-running-spare`) were
+  appended after the first three and measure their extras through
+  `EXTRA_MEASURES`, so the first three labs' metrics are unchanged
+  (`tests/test_zone_first.py`). Every duct's loop must keep answering its own
+  part: holding the healthy duct after a failure shuts an XR7620 down.
+- The network and the site air are opt-in and omitted from the wire at their
+  defaults; an existing trace must not change. After changing either, run
+  `twinkit/tests/test_fannetwork.py` and `test_corrosion.py`: each compares
+  the library with an independent implementation under `tools/`.
+- **Air density (DCI-320)**: `Environment.air_model: "ideal-gas"` is opt-in
+  and goes through `_air_density`, the only place the engine takes a density.
+  `PSU_SUPPLY` (DCI-275) keeps an unsourced 94% at full load, marked OPEN.
+
 ### ports.json entry (merge by hand)
 
 ```json

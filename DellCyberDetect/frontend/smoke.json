@@ -101,6 +101,59 @@
       ]
     },
     {
+      "hash": "#scenario=intermittent&phase=verdict",
+      "name": "scenario-intermittent",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scan-panel",
+        ".sp-first",
+        ".sp-pick"
+      ],
+      "text": [
+        "Read what changed, and copy 3 is the answer",
+        "How much to read",
+        "first alarm",
+        "newest quiet copy",
+        "files before alarm"
+      ]
+    },
+    {
+      "hash": "#scenario=snapshot-flood&phase=verdict",
+      "name": "scenario-snapshot-flood",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".lock-toggle"
+      ],
+      "text": [
+        "Seven more snapshots, and none of the seven is clean",
+        "7 clean copies pushed off",
+        "no clean copy on this array",
+        "snapshot interval"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=snapshot-flood&locked=true&phase=verdict",
+      "name": "scenario-snapshot-flood-locked",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".lock-toggle"
+      ],
+      "text": [
+        "copies locked until a date",
+        "7 newer copies held beside these",
+        "last clean",
+        "locked"
+      ]
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

@@ -117,7 +117,7 @@ export interface ClickState {
 export interface ModeRow {
   id: string;
   label: string;
-  bottleneck: "gpu-bound" | "cpu-bound";
+  bottleneck: "gpu-bound" | "cpu-bound" | "display-bound";
   mode: "off" | "driver-ultra" | "reflex";
   // Clock span of the CPU side, and the (larger) sum of its stage times.
   cpuMs: number;
@@ -133,6 +133,64 @@ export interface ModeRow {
   overlapMs: number;
   savedMs: number;
   basis: string;
+  // Every stage's start and end under this setting, for the clock strip.
+  spansMs: StageSpan[];
+}
+
+export interface StageSpan {
+  stage: string;
+  startMs: number;
+  endMs: number;
+  overlapMs: number;
+}
+
+export interface JitterPoint {
+  marginMs: number;
+  meanLatencyMs: number;
+  p99LatencyMs: number;
+  gpuIdlePct: number;
+  closedFormIdlePct: number;
+  idleFramePct: number;
+}
+
+export interface JitterStudy {
+  sigmaCpuMs: number;
+  sigmaGpuMs: number;
+  sigmaMs: number;
+  cpuMs: number;
+  gpuMs: number;
+  frames: number;
+  seed: number;
+  predictor: string;
+  latencyWeight: number;
+  best: JitterPoint;
+  exactLatencyMs: number;
+  offLatencyMs: number;
+  points: JitterPoint[];
+  quantiles: { idleFramePct: number; marginMs: number }[];
+  summary: string;
+  modelNote: string;
+}
+
+export interface CapRow {
+  refreshHz: number;
+  capFps: number;
+  vsyncFps: number;
+  reflexFps: number;
+  framesGivenUp: number;
+  waitRemovedMs: number;
+  savedMs: number;
+}
+
+export interface CeilingStudy {
+  refreshHz: number;
+  refreshPeriodMs: number;
+  capFps: number;
+  capRule: string;
+  rows: CapRow[];
+  summary: string;
+  modelNote: string;
+  rangeNote: string;
 }
 
 // One trace the twin can play (GET /api/scenarios).
@@ -149,6 +207,10 @@ export interface ScenarioInfo {
 export interface ClickResponse {
   // Present only on a failure scenario's response.
   scenario?: ScenarioInfo;
+  // Present only on ?scenario=jitter.
+  jitter?: JitterStudy;
+  // Present only on ?scenario=refresh-ceiling.
+  ceiling?: CeilingStudy;
   trace: ClickState[];
   viz?: Viz | null;
   // Click to photons as an interval on one clock, not a sum of stage times.
@@ -193,4 +255,56 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// GET /api/ledger: the click's ledger with a monitor and a mouse chosen
+// (DCI-339, DCI-347). The trace at /api/click is not changed by either.
+export interface MonitorRow {
+  id: string;
+  label: string;
+  basis: string;
+  note: string;
+  refreshHz: number;
+  vTotal: number;
+  lineTimeUs: number;
+  scanoutMs: number;
+  endToEndMs: number;
+  cfEndToEndMs: number;
+  changeMs: number;
+}
+
+export interface LedgerStage {
+  stage: string;
+  ms: number;
+  cfMs: number;
+  startMs: number;
+  endMs: number;
+  cfStartMs: number;
+  cfEndMs: number;
+  changed: boolean;
+}
+
+export interface LedgerResponse {
+  monitor: MonitorRow;
+  monitors: MonitorRow[];
+  mouseRateHz: number;
+  defaultMouseRateHz: number;
+  pollWaitMs: number;
+  worstPollWaitMs: number;
+  peripheralMs: number;
+  stages: LedgerStage[];
+  endToEndMs: number;
+  cfEndToEndMs: number;
+  savedMs: number;
+  stageSumMs: number;
+  changeMs: number;
+  traceEndToEndMs: number;
+  traceCfEndToEndMs: number;
+  monitorSpreadMs: number;
+  mouseSavedMs: number;
+  aimAgeMsWithFrameWarp: number;
+  summary: string;
+  scanNote: string;
+  mouseNote: string;
+  modelNote: string;
 }

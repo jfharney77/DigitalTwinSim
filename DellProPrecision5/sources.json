@@ -23,6 +23,33 @@
   ]
  },
  {
+  "url": "https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_990_PRO_Datasheet_Rev.1.0.pdf",
+  "label": "Samsung — NVMe SSD 990 PRO data sheet, Rev. 1.0 (a typical PCIe Gen 4 drive, not the drive Dell fits)",
+  "publisher": "samsung.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Random read at queue depth 1, one thread: 22K IOPS; at queue depth 32, 16 threads: 1,200K to 1,400K IOPS (DCI-330, the one-fault-at-a-time paging rate)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/memspeed.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Panther_Lake_%28microprocessor%29",
+  "label": "Wikipedia — Panther Lake (microprocessor): memory support LPDDR5X-9600, 2 channels",
+  "publisher": "wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Core Ultra Series 3 supports LPDDR5X up to 9600 on two memory channels (DCI-330); it does not state the bus width in bits, which stays iFixit's 128"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~03~dell-reimagines-commercial-pcs-with-new-sleek-and-powerful-designs.htm",
   "label": "Dell newsroom — commercial PC announcement: \"Dell brings back Precision — now Dell Pro Precision\" (March 25, 2026)",
   "publisher": "dell.com",
@@ -38,9 +65,11 @@
   "url": "https://www.ifixit.com/News/95078/lpcamm2-memory-is-finally-here",
   "label": "iFixit — LPCAMM2 memory is finally here (why LPDDR was soldered; how the module attaches)",
   "publisher": "ifixit.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "One LPCAMM2 module is 128 bits wide, dual-channel (TI-020)"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"

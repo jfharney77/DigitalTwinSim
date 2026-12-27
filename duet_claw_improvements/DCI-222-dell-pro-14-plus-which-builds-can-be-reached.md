@@ -1,8 +1,8 @@
 # DCI-222 Dell Pro 14 Plus (PB14250) as DellPro14Premium's sibling: one chassis on dell.com in 15 configurations, two Intel families (Core Ultra 200U with DDR5, 200V with LPDDR5X) and only 10 of the 15 labelled vPro, so the same broken update is fixed remotely on 10 builds and ends in a box on 5, and only the 200U laptop build can take the RJ45 port
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-11
 
@@ -146,3 +146,4 @@ decides the wired rule. About a day and a half.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

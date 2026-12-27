@@ -71,7 +71,16 @@ export type BringUpPhase =
   | "nos"
   | "linktrain"
   | "traffic"
-  | "steady";
+  | "steady"
+  // The flow-lost scenario only.
+  | "flowlost"
+  | "heating"
+  | "warning"
+  | "shutdown"
+  | "restore"
+  | "reverify"
+  | "repower"
+  | "relink";
 
 export interface RackState {
   step: number;
@@ -90,6 +99,76 @@ export interface RackState {
   switchingTbps: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Only on the starved-branch scenario's added step (switch 1 first).
+  branchFlowLpm?: number[];
+  branchRiseC?: number[];
+  // Only on the flow-lost scenario's added steps.
+  coolantTempC?: number;
+  secondsSinceFlowLost?: number | null;
+  heatStoredKj?: number;
+  flowVerified?: boolean;
+}
+
+export interface FlowLossResponse {
+  switchWatts: number;
+  copperKg: number;
+  copperCpJPerKgK: number;
+  defaultCoolantL: number;
+  defaultHeadroomK: number;
+  defaultSeconds: number;
+  startTempC: number;
+  limitTempC: number;
+  coolantOptionsL: number[];
+  headroomOptionsK: number[];
+  cases: { coolantL: number; headroomK: number; heatCapacityJPerK: number; seconds: number }[];
+  bands: { asicC: string; status: string; action: string }[];
+  intro: string;
+  airCooled: string;
+  protection: string;
+  provenance: string;
+  sources: SourceLink[];
+}
+
+export interface Scenario {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+export interface BranchCase {
+  k: number;
+  starvedFlowLpm: number;
+  otherFlowLpm: number;
+  starvedRiseC: number;
+  otherRiseC: number;
+  rackFlowLpm: number;
+  mixedRiseC: number;
+  manifoldPsi: number;
+  returnAtMaxSupplyC: number;
+}
+
+export interface BranchPump {
+  id: string;
+  name: string;
+  meterNote: string;
+  cases: BranchCase[];
+}
+
+export interface BranchesResponse {
+  switches: number;
+  healthyFlowLpm: number;
+  healthyRiseC: number;
+  designFlowLpm: number;
+  switchWatts: number;
+  intro: string;
+  provenance: string;
+  pumps: BranchPump[];
+  tolerances: {
+    riseLimitC: number;
+    minFlowLpm: number;
+    kConstantFlow: number;
+    kConstantPressure: number;
+  }[];
 }
 
 export interface Arithmetic {

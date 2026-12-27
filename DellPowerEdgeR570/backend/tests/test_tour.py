@@ -232,3 +232,35 @@ def test_the_answer_is_a_second_server_because_memory_is_full():
     assert "80 cores free" in q.prompt
     assert "opened by memory" in q.explanation
     assert "sixteen 64 GB modules" in q.explanation
+
+
+# --- The bound beat (DCI-274) ----------------------------------------------
+
+
+def test_the_bound_beat_proves_the_packed_count_with_the_bound_module():
+    """Between the packed comparison and the lost feed, on the packed step:
+    the default fleet's four servers equal the volume bound on memory, read
+    from ``app.bounds``, and the spec's six appears as the inference case."""
+    from app.bounds import BOUND_ROWS, bound_row
+    from app.presets import DEFAULT_SCENARIO
+
+    ids = list(STEPS)
+    beat = STEPS["four-is-the-fewest"]
+    assert ids.index(beat.id) == ids.index("same-fleet-other-processor") + 1
+    assert ids.index(beat.id) == ids.index("one-feed-lost") - 1
+    state = TRACE[beat.trace_cursor]
+    assert state.phase == "packed"
+    row = bound_row(DEFAULT_SCENARIO)
+    assert (row.packed_servers, row.bound_servers, row.bound_kind, row.bound_resource) == (
+        4, 4, "volume", "memory")
+    assert row.proved_fewest and state.server_count == row.packed_servers
+    assert {KIND[r] for r in beat.region_ids} == {"memory"}
+    assert set(beat.region_ids) <= set(state.active_regions)
+    assert "3,840 GB" in beat.script and "3,072" in beat.script
+    assert "no packing can use fewer than 4" in beat.script
+    assert all(r.proved_fewest for r in BOUND_ROWS) and "72 of 72" in beat.script
+    big = {(r.volume_servers, r.bound_servers, r.bound_resource)
+           for r in BOUND_ROWS if r.bound_kind == "big-item"}
+    assert big == {(4, 6, "power")}
+    assert "the totals say 4 and the big-item bound on watts says 6" in beat.script
+    assert "not Dell sizing guidance" in beat.script

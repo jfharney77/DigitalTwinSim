@@ -169,3 +169,79 @@ export interface SlowDrainResponse {
   trace: CreditFabricState[];
   model: SlowDrainModel;
 }
+
+// The zoning planner (TI-056): GET /api/zoning.
+export interface ZoningRow {
+  style: string;
+  name: string;
+  zoneCount: number;
+  allowedPairs: number;
+  hostHostPairs: number;
+  hostPort: string;
+  hostFlapRecipients: number;
+  targetPort: string;
+  targetFlapRecipients: number;
+}
+
+export interface ZoningPlanResponse {
+  style: string;
+  name: string;
+  hosts: number;
+  targets: number;
+  zoneCount: number;
+  firstZone: { name: string; members: string[]; principal: string | null };
+  pairs: { total: number; hostTarget: number; hostHost: number; targetTarget: number };
+  recipients: Record<string, string[]>;
+  probeAllowed: boolean;
+  explanation: string;
+  notes: string[];
+  comparison: ZoningRow[];
+}
+
+// The login ladder (DCI-321): GET /api/rungs.
+export interface DeviceRung {
+  device: string;
+  kind: "host" | "storage";
+  rung: number; // 0 none, 1 address, 2 registered, 3 zoned, 4 session
+  fcid: string | null;
+  sees: string[];
+  refused: string[];
+  sessions: number;
+}
+
+export interface RungStep {
+  phase: FabricPhase;
+  devices: DeviceRung[];
+}
+
+export interface RungsResponse {
+  rungNames: string[];
+  phases: RungStep[];
+  addressNote: string;
+}
+
+// The boot storm by zoning style (DCI-324): GET /api/rscn.
+export interface RscnLoad {
+  style: string;
+  name: string;
+  zones: number;
+  rscnBoot: number;
+  entriesBoot: number;
+  queriesBoot: number;
+  rscnPerBounce: number;
+  rscnPerArrayBounce: number;
+  drainSeconds: number;
+}
+
+export interface RscnModel {
+  hosts: number;
+  arrayPorts: number;
+  targetsPerHost: number;
+  ports: number;
+  chassisPorts: number;
+  nsQueriesPerSec: number;
+  nsQueriesPerSecIsEstimate: boolean;
+  rows: RscnLoad[];
+  lead: string;
+  notes: string[];
+}

@@ -219,7 +219,10 @@ def build_tour(anatomy: GatewayMap) -> Tour:
                     "Dell puts the request on that line, and the gateway, "
                     "at the other end of its own call, receives it. A "
                     "request is now inside the company's network and "
-                    "nobody outside opened a connection to deliver it."
+                    "nobody outside opened a connection to deliver it. The "
+                    "line stays open only because the gateway keeps sending "
+                    "a small message along it, so the firewall does not "
+                    "forget it."
                 ),
                 standard=(
                     "A Dell engineer signs in to the remote support "
@@ -229,9 +232,11 @@ def build_tour(anatomy: GatewayMap) -> Tour:
                     "gateway connected out to that broker on port 8443 "
                     "and subscribed, so the message is delivered down the "
                     "gateway's own connection. Sessions requested reads "
-                    "one; nothing has been opened."
+                    "one; nothing has been opened. The line is held because "
+                    "the gateway keeps talking: its keep-alive has to cross "
+                    "the firewall more often than the firewall's idle timeout."
                 ),
-                expert="Session request published down the gateway's 8443 MQTT subscription. Inbound 0.",
+                expert="Session request published down the gateway's 8443 MQTT subscription. Inbound 0. Held while keep-alive < firewall idle timeout.",
             ),
             camera=frame("gw-comms", "firewall", "broker", "portal", "engineer", pad=3.0),
             region_ids=["engineer", "portal", "broker", "firewall", "gw-comms"],

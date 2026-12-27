@@ -51,6 +51,87 @@
       ]
     },
     {
+      "hash": "#step=5",
+      "name": "map-watts",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "alone 3.1 h",
+        "17 W",
+        "Delivered 48.7 Wh, by pack",
+        "installed at start, 107 Wh"
+      ]
+    },
+    {
+      "hash": "#step=11",
+      "name": "map-ledger",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "passed 107 Wh 70 min into step 11"
+      ]
+    },
+    {
+      "hash": "#build=ra13250-airbay",
+      "name": "build-airbay",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Dell Pro Rugged 13 (RA13250), one pack and a cover",
+        "Blank cover",
+        "Where the figures come from"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=cold-shift-vehicle90",
+      "name": "cold-shift",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The same shift at -29 °C",
+        "W max",
+        "Power first lost",
+        "The line across each thermometer is -21.5 °C"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 6
+      }
+    },
+    {
+      "hash": "#pool",
+      "name": "pool",
+      "svg": true,
+      "visible": [
+        ".pool-shelf"
+      ],
+      "text": [
+        "Who charges the spares",
+        "First empty shelf: day 1, 13 h 01 min",
+        "First laptop goes dark: day 2",
+        "Where the figures come from"
+      ],
+      "play": {
+        "click": "button:text-is('Go to the first empty shelf')",
+        "watch": ".pool-hour",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -125,6 +206,17 @@
         "watch": ".tour-stage",
         "times": 1
       }
+    },
+    {
+      "hash": "#tour/spare-in-the-truck",
+      "name": "tour-cold",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The spare in the truck"
+      ]
     }
   ]
 }

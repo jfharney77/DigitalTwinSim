@@ -308,3 +308,119 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the slow-path planner (TI-065, app/slowpath.py) -------------------------
+
+
+class SlowPathPoint(CamelModel):
+    """One slider position: flows of ``packets_per_flow`` packets."""
+
+    packets_per_flow: int = camel("packetsPerFlow")
+    new_flows_per_s: float = camel("newFlowsPerS")
+    #: Arm cores the first packets would occupy with the link at line rate.
+    cores_needed: float = camel("coresNeeded")
+    delivered_gbps: float = camel("deliveredGbps")
+    slow_path_share: float = camel("slowPathShare")
+    at_line_rate: bool = camel("atLineRate")
+
+
+class SlowPathFrame(CamelModel):
+    id: str
+    label: str
+    wire_bytes: int = camel("wireBytes")
+    packets_per_s: float = camel("packetsPerS")
+    break_even_packets: float = camel("breakEvenPackets")
+    points: list[SlowPathPoint]
+
+
+class SlowPathResponse(CamelModel):
+    title: str
+    explain: str
+    forbidden_note: str = camel("forbiddenNote")
+    limits: str
+    line_rate_gbps: float = camel("lineRateGbps")
+    dpu_arm_cores: int = camel("dpuArmCores")
+    busy_cores: int = camel("busyCores")
+    free_cores: int = camel("freeCores")
+    microseconds_per_new_flow: float = camel("microsecondsPerNewFlow")
+    arm_flows_per_s: float = camel("armFlowsPerS")
+    default_frame_id: str = camel("defaultFrameId")
+    default_packets_per_flow: int = camel("defaultPacketsPerFlow")
+    frames: list[SlowPathFrame]
+
+
+# --- GET /api/datapath: the data path priced in host cores (DCI-400) --------
+
+
+class SwitchRate(CamelModel):
+    """One assumed rate for a software virtual switch on one host core."""
+
+    id: str
+    label: str
+    mpps_per_core: float = camel("mppsPerCore", gt=0)
+    #: "measured" (read from the source in ``basis``) or "estimate" (the twin's).
+    kind: Literal["measured", "estimate"]
+    basis: str
+
+
+class DataPathPoint(CamelModel):
+    """One slider position: the link at ``load_pct`` of line rate."""
+
+    load_pct: int = camel("loadPct", ge=0, le=100)
+    offered_gbps: float = camel("offeredGbps")
+    packets_per_s: float = camel("packetsPerS")
+    switching_cores: float = camel("switchingCores")
+    encryption_cores: float = camel("encryptionCores")
+    data_path_cores: float = camel("dataPathCores")
+    #: Control plane plus data path: what the host would have to spend.
+    host_cores_needed: float = camel("hostCoresNeeded")
+    #: What is left for the tenant; 0 once the host is short.
+    tenant_cores: float = camel("tenantCores", ge=0)
+    #: Cores needed beyond the cores the host has; 0 while it keeps up.
+    shortfall_cores: float = camel("shortfallCores", ge=0)
+    #: Share of the offered traffic the host carries when every core that the
+    #: control plane does not hold runs the data path. 1 while it keeps up.
+    carried_share: float = camel("carriedShare", ge=0, le=1)
+    dropped_packets_per_s: float = camel("droppedPacketsPerS", ge=0)
+
+
+class DataPathCase(CamelModel):
+    switch_rate_id: str = camel("switchRateId")
+    points: list[DataPathPoint]
+
+
+class DataPathMix(CamelModel):
+    id: str
+    label: str
+    mean_frame_bytes: float = camel("meanFrameBytes")
+    packets_per_s_at_line_rate: float = camel("packetsPerSAtLineRate")
+    #: Gb/s one core encrypts at this mix (Intel's measurement; see the module).
+    crypto_gbps_per_core: float = camel("cryptoGbpsPerCore", gt=0)
+    cases: list[DataPathCase]
+
+
+class DataPathResponse(CamelModel):
+    title: str
+    explain: str
+    #: Why the third row is not one of NVIDIA's modes.
+    third_case_note: str = camel("thirdCaseNote")
+    rates_note: str = camel("ratesNote")
+    limits: str
+    #: NVIDIA's own figure, shown beside the twin's, never used in it.
+    vendor_claim: str = camel("vendorClaim")
+    vendor_claim_cores: int = camel("vendorClaimCores")
+    line_rate_gbps: float = camel("lineRateGbps")
+    wire_overhead_bytes: int = camel("wireOverheadBytes")
+    host_cores: int = camel("hostCores")
+    #: The engine's own two rows, read from its task ledger.
+    dpu_mode_host_cores: int = camel("dpuModeHostCores")
+    nic_mode_host_cores: int = camel("nicModeHostCores")
+    #: Cores the data-path tasks occupy when the card's pipeline does them.
+    pipeline_cores: int = camel("pipelineCores")
+    encrypted_share: float = camel("encryptedShare", ge=0, le=1)
+    default_mix_id: str = camel("defaultMixId")
+    default_load_pct: int = camel("defaultLoadPct")
+    default_switch_rate_id: str = camel("defaultSwitchRateId")
+    switch_rates: list[SwitchRate] = camel("switchRates")
+    mixes: list[DataPathMix]

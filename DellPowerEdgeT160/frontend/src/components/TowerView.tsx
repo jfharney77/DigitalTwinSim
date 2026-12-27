@@ -1,4 +1,6 @@
 import type { TowerAnatomy, TowerRegion, RegionKind } from "../types";
+import { badgeAt, downtimeCells, rings } from "../exposedGlyphs";
+import { CELL_FILL, EXPOSED_RED } from "./DowntimeBand";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven renderer for the tower and its surroundings: draws whatever
@@ -23,6 +25,12 @@ const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 const BUILDING_KINDS: RegionKind[] = ["room", "outlet"];
 const CHASSIS_PAD = 1.1;
 
+// The strip under the map: the two orientation labels, and below them the
+// downtime band when the page passes one.
+const STRIP = 4;
+const BAND_STRIP = 10;
+const BAND_H = 2.2;
+
 export function TowerView({
   anatomy,
   active,
@@ -32,6 +40,9 @@ export function TowerView({
   camera: tourCamera,
   regionLook,
   overlay,
+  exposed,
+  failed,
+  downtime,
 }: {
   anatomy: TowerAnatomy;
   active?: Set<string>;
@@ -46,6 +57,12 @@ export function TowerView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // Drawn over the cords and under the blocks (the FlowLayer's markers).
   overlay?: React.ReactNode;
+  // DCI-231. The regions whose single failure stops the server, ringed in
+  // red, and the ones that fail on this step, whose ring is solid.
+  exposed?: string[];
+  failed?: string[];
+  // The hours the server has been down so far, and the year's total.
+  downtime?: { planned: number; unplanned: number; total: number; label: string };
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -94,13 +111,17 @@ export function TowerView({
     box && intake && exhaust
       ? [0.3, 0.55, 0.8].map((f) => box.y0 + (box.y1 - box.y0) * f)
       : [];
+  const strip = downtime ? BAND_STRIP : STRIP;
+  const ringList = rings(anatomy.regions, exposed ?? [], failed ?? []);
+  const badge = box && ringList.length > 0 ? badgeAt(box, CHASSIS_PAD) : null;
+  const bandW = W - 2 * MARGIN;
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
   const viewBox = camera
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
-        camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
+        camera.h + (2 * MARGIN + strip) * (camera.h / anatomy.height)
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : `0 0 ${W} ${H + strip}`;
 
   return (
     <MapFrame map={a11yMap}>
@@ -255,6 +276,73 @@ export function TowerView({
           </g>
         );
       })}
+      {/* A red ring on every part with no spare, and how many there are. */}
+      {ringList.length > 0 && (
+        <g className="exposed-rings" pointerEvents="none">
+          {ringList.map((ring) => {
+            const look = regionLook?.(ring.id);
+            return (
+              <rect
+                key={ring.id}
+                data-ring={ring.id}
+                data-ring-failed={ring.failed}
+                x={ring.cx - ring.halfW + MARGIN}
+                y={ring.cy - ring.halfH + MARGIN}
+                width={2 * ring.halfW}
+                height={2 * ring.halfH}
+                rx={1.4}
+                fill="none"
+                stroke={EXPOSED_RED}
+                strokeWidth={ring.failed ? 0.8 : 0.45}
+                strokeDasharray={ring.failed ? undefined : "1.6 0.9"}
+                style={
+                  look
+                    ? {
+                        // The part that just failed keeps its ring at full strength.
+                        opacity: ring.failed ? 1 : look.opacity,
+                        transform: `translate(${look.dx}px, ${look.dy}px)`,
+                      }
+                    : undefined
+                }
+              />
+            );
+          })}
+          {badge && (
+            <g className="exposed-badge">
+              <circle cx={badge.x + MARGIN} cy={badge.y + MARGIN} r={1.9} fill={EXPOSED_RED} />
+              <text
+                x={badge.x + MARGIN}
+                y={badge.y + MARGIN + 0.85}
+                textAnchor="middle"
+                fill="#0d1420"
+                fontSize={2.4}
+                fontWeight={700}
+              >
+                {ringList.length}
+              </text>
+            </g>
+          )}
+        </g>
+      )}
+      {/* The hours down so far, one cell an hour, against the year's total. */}
+      {downtime && (
+        <g className="downtime-band" pointerEvents="none">
+          {downtimeCells(downtime.planned, downtime.unplanned, downtime.total, bandW).map((c) => (
+            <rect
+              key={c.x}
+              data-cell={c.kind}
+              x={c.x + MARGIN}
+              y={H + 4.2}
+              width={c.w}
+              height={BAND_H}
+              {...CELL_FILL[c.kind]}
+            />
+          ))}
+          <text x={MARGIN} y={H + 8.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
+            {downtime.label}
+          </text>
+        </g>
+      )}
       {/* Orientation: side view, cover off, front at the left. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         FRONT: room air in, drive bays

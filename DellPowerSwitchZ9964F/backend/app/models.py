@@ -237,3 +237,47 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class ReliabilityDesign(CamelModel):
+    """One fabric's part counts read as failure sources and blast radii
+    (TI-063). The counts are the trace's; every rate and hour figure rests on
+    the estimated MTBFs beside it."""
+
+    id: str
+    label: str
+    radix: int
+    tiers: int
+    switches: int
+    link_ends: int
+    endpoints_per_leaf: int
+    leaves: int
+    # Link ends on the endpoint-to-leaf links: the only ones whose failure
+    # cuts an endpoint off.
+    access_link_ends: int
+    top_switches: int
+    hours_per_switch_failure: float
+    hours_per_link_end_failure: float
+    # Every failed part counted as stopping the job.
+    interrupts_per_week: float
+    # Only failures that cut an endpoint off: leaves and access link ends.
+    cutting_interrupts_per_week: float
+    # From leaf failures only.
+    stranded_endpoint_hours_per_year: float
+
+
+class ReliabilityResponse(CamelModel):
+    """``GET /api/reliability``."""
+
+    endpoints: int
+    switch_mtbf_hours: int
+    link_end_mtbf_hours: int
+    repair_hours: int
+    switch_mtbf_choices: list[int]
+    link_end_mtbf_choices: list[int]
+    # This design first, then the 256-port counterfactual.
+    designs: list[ReliabilityDesign]
+    # The leaf and pod the map outlines.
+    highlight_regions: list[str]
+    finding: str
+    assumptions: list[str]

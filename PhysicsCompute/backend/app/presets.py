@@ -267,7 +267,9 @@ GUIDED_SCENARIOS = [
                     "its fans take about 15%. The water's temperature "
                     "rise obeys simple arithmetic, but give it time: "
                     "the return temperature needs several minutes to "
-                    "settle at about 12 °C above the supply. Air "
+                    "settle at about 12 °C above the supply. Every "
+                    "drawer is fed straight from the supply pipe, so "
+                    "none of them runs hotter for where it sits. Air "
                     "cooling was never wrong; it just stops scaling "
                     "around a kilowatt per chip. This rack is what "
                     "comes after."
@@ -277,7 +279,11 @@ GUIDED_SCENARIOS = [
                     "in the liquid loop, ΔT = Q/(ṁ·cp) on display. The "
                     "return temperature lags (τ = 60 s), so the "
                     "measured rise reaches the settled 12 °C after "
-                    "several minutes. This scenario opens the A/B "
+                    "several minutes. The trays are fed in parallel: "
+                    "each takes supply water and rises about the same "
+                    "12 °C, so all 72 GPUs sit at one temperature, "
+                    "where the XE7745's cards form a preheat column. "
+                    "This scenario opens the A/B "
                     "panel against the XE9680 · B200: its sixteen fans "
                     "pinned at full speed cost ~15% of IT power (the "
                     "700 W H100 build, fans near two-thirds speed, "
@@ -292,7 +298,8 @@ GUIDED_SCENARIOS = [
                     "72 GPUs ≈ 9× XE9680. ~116 kW, 88% liquid, ΔT = "
                     "Q/ṁcp (return lags, τ 60 s). Overhead ~1.4% "
                     "(pump 0.75 kW + tray fans 0.8 kW) vs ~15% for "
-                    "the B200 box in the A/B read-out."
+                    "the B200 box in the A/B read-out. Parallel trays: "
+                    "one inlet, no preheat column."
                 ),
             ),
         ],
@@ -410,8 +417,8 @@ GUIDED_SCENARIOS = [
                     "stretch a little every time, and that wears them out "
                     "slowly. Watch the Solder wear card. The A/B panel "
                     "runs the same job on the water-cooled rack: its chips "
-                    "swing about half as far and peak cooler, so its solder "
-                    "wears several times more slowly. The number is a "
+                    "swing about half as far and peak much cooler, so its "
+                    "solder wears about ten times more slowly. The number is a "
                     "comparison between runs, not a prediction of when "
                     "anything breaks."
                 ),
@@ -422,21 +429,21 @@ GUIDED_SCENARIOS = [
                     "cycle per checkpoint. Weighted by the Norris-Landzberg "
                     "law for SAC solder, the hour is worth about 93 "
                     "reference cycles per day. The A/B panel runs the same "
-                    "job on the liquid-cooled XE9712: a 26 K swing peaking "
-                    "at 62 °C, about 12 reference cycles per day, 7.6 "
+                    "job on the liquid-cooled XE9712: a 24 K swing peaking "
+                    "at 56 °C, about 8.5 reference cycles per day, 11 "
                     "times less. The liquid swing is not the cold plate "
-                    "alone: when all 72 GPUs pause, the loop's return "
-                    "water cools too. Comparative solder-joint wear only, "
+                    "alone: when all 72 GPUs pause, the water warming "
+                    "inside each tray cools too. Comparative solder-joint wear only, "
                     "never a lifetime."
                 ),
                 expert=(
                     "XE9680 B200, 60 s pause per 600 s: ΔT ≈ 50 K at "
                     "88 °C peak, 6 cycles/h, ≈ 93 ref cycles/day (SAC). "
-                    "XE9712: 26 K at 62 °C, ≈ 12. Ratio 7.6× (4.1× SnPb)."
+                    "XE9712: 24 K at 56 °C, ≈ 8.5. Ratio 11× (5.3× SnPb)."
                 ),
             ),
         ],
-        question="The liquid rack swings about half as far as the air server. Why does its solder wear about seven times more slowly, not two?",
+        question="The liquid rack swings about half as far as the air server. Why does its solder wear about eleven times more slowly, not two?",
         scenario=Scenario(
             config=XE9680_B200, workload=TRAINING, environment=Environment(),
             duration_s=3600, events=checkpoint_events(600, 60, 3600),
@@ -535,6 +542,8 @@ GUIDED_SCENARIOS = [
                     "efficient design — but watch the margin: the "
                     "return water creeps toward the temperature where "
                     "the drawers must slow down to protect themselves. "
+                    "Every drawer gets the same warmer water, so they "
+                    "all move together. "
                     "Every degree the facility saves on chillers is a "
                     "degree of headroom the rack gives up."
                 ),
@@ -542,15 +551,16 @@ GUIDED_SCENARIOS = [
                     "A CDU supply excursion at t=300 s: 25 → 42 °C. "
                     "ΔT is unchanged (same heat, same flow), so the "
                     "whole loop translates upward and the return "
-                    "approaches the 65 °C throttle line — return-side "
-                    "trays first. Warm-water economization trades "
+                    "approaches the 65 °C throttle line. Every tray "
+                    "takes the same warmer inlet, so all of them lose "
+                    "margin together. Warm-water economization trades "
                     "chiller energy for exactly this margin; the "
                     "validation panel's warm-water warning is this "
                     "scenario in rule form."
                 ),
                 expert=(
-                    "Supply +17 K, ΔT const → return +17 K toward the "
-                    "65 °C line. Economization = margin sold for "
+                    "Supply +17 K, ΔT const → every tray and the return "
+                    "+17 K toward the 65 °C line. Economization = margin sold for "
                     "chiller savings."
                 ),
             ),
@@ -571,9 +581,9 @@ GUIDED_SCENARIOS = [
                     "At five minutes, the rack loses three-quarters of "
                     "its coolant flow — a pump failure. The same heat "
                     "now rides a quarter of the water, so the water "
-                    "comes back far hotter, and the drawers nearest the "
-                    "end of the loop "
-                    "feel it first. The rack protects itself by "
+                    "comes back far hotter. Every drawer gets a quarter "
+                    "of its water, so they all feel it together. The "
+                    "rack protects itself by "
                     "slowing down rather than dying. In a liquid "
                     "world, the pump is the new fan wall: the quiet "
                     "component everything depends on."
@@ -770,7 +780,8 @@ EXPLAINS = [
             expert=(
                 "Σ preheat down the row → deterministic throttle "
                 "order. 9680 collapses the vector to one zone (stated "
-                "simplification); 9712's analog is loop position."
+                "simplification); 9712 trays are in parallel, so it "
+                "has no such column, only a restricted tray."
             ),
         ),
     ),

@@ -3,6 +3,10 @@
 The teaching core is the **admin-hours ledger**: every action — deploy
 a site, patch a node, remediate a fault, reconcile drift — costs hours,
 and the automation mode changes the cost by an order of magnitude.
+Every fault strikes one site (rotating around the fleet), and headroom,
+tolerance, capacity and exposure are judged at that site: one site's spare
+node cannot take another's VMs. Fleet outage minutes and exposure days are
+per average site, so a site that goes down counts for its 1/sites share.
 Around it: deterministic MTBF faults (one per N node-days, rotating),
 N+1 headroom math deciding whether a fault is a 2-minute failover or an
 outage, monthly updates that manual fleets fall behind on (bounded by
@@ -126,7 +130,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
 
     sites = cfg.sites
     nodes_per = cfg.nodes_per_site
-    repairs_due: list[int] = []        # one entry per faulted node: the day it returns
+    repairs_due: list[tuple[int, int]] = []   # per faulted node: (site, day it returns)
+    next_site = 0                      # faults rotate around the fleet's sites
     node_day_acc = 0.0
     faults = 0
     truck_rolls = 0
@@ -161,7 +166,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             else C("second_stack_patch_overhead_manual")
         )
     exposure_open_day = -1
-    exposure_days = 0
+    exposure_days: int | float = 0     # per average site; whole days at one site
     # DCI-083: the staged rollout of a bad release, if one is under way.
     staged = cfg.rollout.mode != "all-at-once"
     risk = release_risk(scenario)
@@ -185,7 +190,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         hours_today = 0.0
         new_faults = 0
         # Repaired nodes rejoin at the start of their due day.
-        still_out = [d for d in repairs_due if d > t]
+        still_out = [r for r in repairs_due if r[1] > t]
         repaired_today = len(repairs_due) - len(still_out)
         repairs_due = still_out
 
@@ -368,41 +373,61 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         # is back when the truck leaves (the truck-roll day); everything
         # else waits the repair window for parts and a replacement.
         repair_d = 1 if (edge and not cfg.two_node_ha) else int(C("repair_days"))
-        repairs_due += [t + repair_d] * new_faults
+        struck: dict[int, int] = {}    # site -> faults that landed there today
+        for _ in range(new_faults):
+            site = next_site % max(sites, 1)
+            next_site = site + 1
+            repairs_due += [(site, t + repair_d)]
+            struck[site] = struck.get(site, 0) + 1
         nodes_down = min(len(repairs_due), nodes_total)
+        down_at: dict[int, int] = {}   # site -> nodes out there
+        for site, _ in repairs_due:
+            down_at[site] = min(down_at.get(site, 0) + 1, nodes_per)
 
-        # --- HA math: does the fleet absorb what's down? -------------------
+        # --- HA math: does each struck site absorb what's down there? ------
         nodes_healthy = nodes_total - nodes_down
         capacity = nodes_healthy * wl.vm_size_capacity
+        site_demand = demand_now / max(sites, 1)
         tolerated = cfg.ftt if p == "vxrail" else 1
-        # Downtime is paid once, on the day a fault lands.
-        if new_faults > 0:
-            per_site_down = nodes_down  # worst case: same cluster
-            if edge and not cfg.two_node_ha:
+        # Downtime is paid once, on the day a fault lands, by the struck
+        # site; the fleet's figure is that site's minutes over all sites.
+        if edge and not cfg.two_node_ha:
+            if new_faults > 0:
                 outage_min += C("edge_truck_outage_minutes") / max(sites, 1) \
                     * new_faults
                 truck_rolls += new_faults
-            elif nodes_per - per_site_down >= 1 and capacity >= demand_now \
-                    and per_site_down <= tolerated:
-                outage_min += C("ha_failover_minutes") * new_faults
-            else:
-                outage_min += C("no_headroom_outage_minutes")
-        # Exposure: served but unprotected. vSAN re-protects a lost node's
-        # data onto a spare host the day it fails, if one exists: FTT=n
-        # places 2n+1 components on distinct hosts, so re-protection needs
-        # 2n+1 hosts still standing. Without that rebuild target the
-        # window stays open until the repair lands (the 3-node trap).
-        if p == "vxrail":
-            rebuild_target = nodes_per - nodes_down >= 2 * tolerated + 1
-            exposure = nodes_down > 0 and (new_faults > 0 or not rebuild_target)
         else:
-            rebuild_target = nodes_per - nodes_down >= 1 + tolerated
-            exposure = nodes_down > 0 and not rebuild_target
+            for site, landed in struck.items():
+                down = down_at[site]
+                if nodes_per - down >= 1 and down <= tolerated \
+                        and (nodes_per - down) * wl.vm_size_capacity >= site_demand:
+                    outage_min += C("ha_failover_minutes") * landed / max(sites, 1)
+                else:
+                    outage_min += C("no_headroom_outage_minutes") / max(sites, 1)
+        # Exposure: served but unprotected, site by site. vSAN re-protects a
+        # lost node's data onto a spare host the day it fails, if one exists:
+        # FTT=n places 2n+1 components on distinct hosts, so re-protection
+        # needs 2n+1 hosts still standing at that site. Without that rebuild
+        # target the window stays open until the repair lands (the 3-node
+        # trap).
+        exposed_sites = 0
+        rebuild_target = True          # every exposed site has one
+        for site, down in down_at.items():
+            if p == "vxrail":
+                target = nodes_per - down >= 2 * tolerated + 1
+                exposed = site in struck or not target
+            else:
+                target = nodes_per - down >= 1 + tolerated
+                exposed = not target
+            if exposed:
+                exposed_sites += 1
+                rebuild_target = rebuild_target and target
+        exposure = exposed_sites > 0
 
         # The exposure window, on the record: when it opened, what closed
         # it, and how many days it stood.
         if exposure:
-            exposure_days += 1
+            exposure_days += 1 if sites == 1 else exposed_sites / sites
             if exposure_open_day < 0:
                 exposure_open_day = t
                 log.append(LogEntry(
@@ -412,7 +437,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         if rebuild_target else
                         "Exposure opened — no spare node to rebuild copies on; "
                         "it stays open until the repair"
-                    ),
+                    ) + (f" ({exposed_sites} of {sites} sites)" if sites > 1 else ""),
                 ))
         elif exposure_open_day >= 0:
             stood = t - exposure_open_day
@@ -483,8 +508,21 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             hours_window.pop(0)
 
         # --- Serve demand --------------------------------------------------
-        vms_running = min(demand_now, capacity)
-        if demand_now > capacity and t % 7 == 0:
+        # A site's spare slots serve only that site's VMs: across several
+        # sites, what a short site cannot host is lost, not moved.
+        installed = nodes_total * wl.vm_size_capacity
+        if sites == 1:
+            vms_running = min(demand_now, capacity)
+        else:
+            vms_running = min(demand_now, installed) - sum(
+                max(0.0, min(site_demand, nodes_per * wl.vm_size_capacity)
+                    - (nodes_per - down) * wl.vm_size_capacity)
+                for down in down_at.values()
+            )
+        # Weekly capacity outage. At one site: demand above the healthy
+        # nodes. Across sites: demand above what is installed (every site is
+        # then short); a fault's shortfall was already charged on its day.
+        if demand_now > (capacity if sites == 1 else installed) and t % 7 == 0:
             log.append(LogEntry(
                 t_d=t, severity="critical",
                 message="Capacity outage — demand above installed capacity",
@@ -522,9 +560,12 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     message="Demand above base+buffer — capacity outage (the too-small buffer)",
                 ))
 
-        total_min = (t + 1) * 24 * 60 * max(sites, 1)
+        # outage_min is already per average site, so the denominator is one
+        # site's minutes.
+        total_min = (t + 1) * 24 * 60
         availability = 100.0 * (1.0 - outage_min / total_min)
 
+        outage_digits = 1 if sites == 1 else 3
         month_rate = sum(hours_window) / len(hours_window) * 30.0
 
         region_load = {
@@ -552,12 +593,13 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             capacity_vms=int(capacity),
             headroom_pct=round(headroom, 1),
             exposure=exposure,
-            exposure_days_cum=exposure_days,
+            exposure_days_cum=round(exposure_days, 3),
+            exposed_sites=exposed_sites if sites > 1 else None,
             workloads_deployed=deploys_cum,
             deploy_hours_cum=round(deploy_hours_cum, 2),
             version_current_pct=round(100.0 * version_current, 1),
             drift_count=int(drift),
-            outage_minutes_cum=round(outage_min, 1),
+            outage_minutes_cum=round(outage_min, outage_digits),
             availability_pct=round(availability, 4),
             truck_rolls=truck_rolls,
             faults_cum=faults,
@@ -580,10 +622,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     summary = Summary(
         admin_hours_total=round(hours_cum, 1),
         availability_pct=last.availability_pct,
-        outage_minutes=round(outage_min, 1),
+        outage_minutes=round(outage_min, 1 if sites == 1 else 3),
         truck_rolls=truck_rolls,
         faults=faults,
-        exposure_days=exposure_days,
+        exposure_days=round(exposure_days, 3),
         workloads_deployed=deploys_cum,
         deploy_hours=round(deploy_hours_cum, 2),
         final_version_current_pct=last.version_current_pct,

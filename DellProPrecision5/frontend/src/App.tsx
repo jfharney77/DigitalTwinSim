@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchUpgrade, fetchTour } from "./api";
+import { fetchAnatomy, fetchFit, fetchMemSpeed, fetchUpgrade, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { BoardView } from "./components/BoardView";
 import { UpgradeControls } from "./components/UpgradeControls";
 import { UpgradeCounters } from "./components/UpgradeCounters";
+import { FitTable } from "./components/FitTable";
+import { MemSpeedPanel } from "./components/MemSpeedPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type {
+  FitResponse,
+  MemSpeedResponse,
   LaptopAnatomy,
   RepairLedger,
   UpgradeState,
@@ -91,6 +95,8 @@ export function App() {
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
+  const [fit, setFit] = useState<FitResponse | null>(null);
+  const [memSpeed, setMemSpeed] = useState<MemSpeedResponse | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
@@ -130,6 +136,17 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // The fit table is arithmetic beside the trace; a failure here must not
+  // take the upgrade page down with it, so it has its own request.
+  useEffect(() => {
+    fetchFit()
+      .then(setFit)
+      .catch((e) => setError(String(e)));
+    fetchMemSpeed()
+      .then(setMemSpeed)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -340,6 +357,8 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   memoryOut={(state?.installedMemoryGb ?? 1) === 0}
+                  lens
+                  upgrade={state ?? undefined}
                 />
               )}
               {state && (
@@ -356,6 +375,8 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {fit && <FitTable fit={fit} />}
+              {memSpeed && <MemSpeedPanel data={memSpeed} />}
               <div className="mini an-hint">
                 Highlighted blocks are the parts involved at this step. The
                 outlined row is the mainboard; everything in it is soldered
@@ -363,8 +384,12 @@ export function App() {
                 replaced: it reads zero on every step, and the "if
                 soldered" counters beside it show the same job on a board
                 with its memory soldered down. The slot is drawn empty
-                while the module is out. Click a block to pin what it is;
-                the full tour lives under Guided tour.
+                while the module is out. Each part carries how it is held:
+                dots for solder, screw heads for a module, a tab for a
+                separate part. Click a block and everything that would leave
+                with it is hatched. The bars are memory installed, memory
+                usable and data paged to the drive; the full tour lives
+                under Guided tour.
               </div>
             </div>
           </div>

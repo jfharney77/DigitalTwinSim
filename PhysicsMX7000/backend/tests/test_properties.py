@@ -99,6 +99,8 @@ ACTIONS = {
     "restore-feed": {"index": FEED},
     "set-inlet": {"value": like(Environment, "inlet_c")},
     "reassign-storage": {"index": SLOT, "value": OWNER.map(float)},
+    "pull-sled": {"index": SLOT, "value": st.sampled_from([0.0, 1.0])},
+    "insert-sled": {"index": SLOT},
 }
 
 SCENARIOS = scenarios(
@@ -176,6 +178,8 @@ def check_every_tick(scenario: Scenario) -> None:
     sleds = list(cfg.sleds)
     loads = list(scenario.workload.loads)
     events = sorted(scenario.events, key=lambda e: e.at_s)
+    sleds += [SledConfig(kind="empty")] * (SLED_COUNT - len(sleds))
+    pulled: dict[int, SledConfig] = {}
     ei = 0
     cp = C("air_cp")
     kg_per_cfm = C("cfm_to_m3s") * C("air_density")
@@ -194,6 +198,12 @@ def check_every_tick(scenario: Scenario) -> None:
                 sleds[ev.index] = sleds[ev.index].model_copy(
                     update={"owner_slot": int(ev.value)}
                 )
+            elif ev.action == "pull-sled":
+                if sleds[ev.index].kind != "empty":
+                    pulled[ev.index] = sleds[ev.index]
+                sleds[ev.index] = SledConfig(kind="empty", blank=ev.value == 1)
+            elif ev.action == "insert-sled" and ev.index in pulled:
+                sleds[ev.index] = pulled.pop(ev.index)
 
         # THE identity: sled powers + fabric + management + fans = DC. The
         # shared fans are inside the sum, billed to the chassis.
@@ -203,7 +213,13 @@ def check_every_tick(scenario: Scenario) -> None:
         # The fan bill is an allocation of exactly those fan watts: both
         # splits sum to the fan line whenever a bay is occupied, an empty
         # bay is never billed, and an empty chassis bills nobody.
-        kinds = [x.kind for x in sleds] + ["empty"] * (SLED_COUNT - len(sleds))
+        kinds = [x.kind for x in sleds]
+        # Open bays' share of the air, rebuilt: conductance 1 per filled or
+        # blanked bay, the open-bay figure per hole, none with the fans dark.
+        holes = sum(1 for x in sleds if x.kind == "empty" and not x.blank)
+        g = holes * C("open_bay_conductance")
+        bypass = 100 * g / (g + SLED_COUNT - holes) if s.powered_on else 0.0
+        assert_close(s.bypass_pct, bypass, 0.051, "bypass share", at=t)
         for bill, name in (
             (s.sled_fan_bill_w, "Shapley fan bill"),
             (s.sled_fan_bill_by_power_w, "by-power fan bill"),

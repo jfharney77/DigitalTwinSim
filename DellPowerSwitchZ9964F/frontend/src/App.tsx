@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAnatomy, fetchFabric, fetchTour, fetchCounterfactual } from "./api";
 import { ThermalPanel } from "./components/ThermalPanel";
+import { ReliabilityPanel } from "./components/ReliabilityPanel";
+import { LeafOutline } from "./components/LeafOutline";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -89,6 +91,8 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
+  // TI-063: the leaf and pod the reliability panel outlines, when asked.
+  const [leafMark, setLeafMark] = useState<{ regions: string[]; label: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
@@ -404,6 +408,16 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  overlay={
+                    leafMark && (
+                      <LeafOutline
+                        regions={anatomy.regions}
+                        ids={leafMark.regions}
+                        label={leafMark.label}
+                        margin={2.5}
+                      />
+                    )
+                  }
                 />
               )}
               {state && (
@@ -452,6 +466,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            <ReliabilityPanel shown={leafMark !== null} onShow={setLeafMark} />
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

@@ -11,6 +11,20 @@
   ]
  },
  {
+  "url": "https://dell.starburst.io/latest/admin/properties-general.html",
+  "label": "Dell Data Analytics Engine documentation — general properties",
+  "publisher": "dell.starburst.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "In AUTOMATIC mode the engine defaults to hash distributed joins if no cost could be computed, such as if the tables do not have statistics"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/joins.py"
+  ]
+ },
+ {
   "url": "https://dell.starburst.io/latest/connector.html",
   "label": "Dell Data Analytics Engine documentation, powered by Starburst — connectors",
   "publisher": "dell.starburst.io",
@@ -19,6 +33,46 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://dell.starburst.io/latest/connector/iceberg.html",
+  "label": "Dell Data Analytics Engine documentation — Iceberg connector",
+  "publisher": "dell.starburst.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "The same migrate rule in Dell's build: the data files in the Hive table must use the Parquet, ORC, or Avro file format"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/rewrite.py"
+  ]
+ },
+ {
+  "url": "https://dell.starburst.io/latest/optimizer/cost-based-optimizations.html",
+  "label": "Dell Data Analytics Engine documentation — cost-based optimizations",
+  "publisher": "dell.starburst.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Dell's build documents the same ELIMINATE_CROSS_JOINS fallback, syntactic build side and 100MB broadcast cap as Trino"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/joins.py"
+  ]
+ },
+ {
+  "url": "https://iceberg.apache.org/docs/latest/maintenance/",
+  "label": null,
+  "publisher": "iceberg.apache.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/compaction.py"
   ]
  },
  {
@@ -36,22 +90,120 @@
   "url": "https://trino.io/docs/current/admin/dynamic-filtering.html",
   "label": "Trino documentation — dynamic filtering",
   "publisher": "trino.io",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Dynamic filtering avoids reading data that would be filtered by a join condition; dynamic filters are used to skip loading partitions that do not match (dynamic partition pruning)"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/rewrite.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/admin/properties-general.html",
+  "label": "Trino documentation — general properties (join-distribution-type)",
+  "publisher": "trino.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "join-distribution-type defaults to AUTOMATIC, and in AUTOMATIC mode Trino defaults to hash distributed joins if no cost could be computed, such as if the tables do not have statistics"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/exchange.py",
+   "backend/app/joins.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/admin/properties-resource-management.html",
+  "label": "Trino documentation — resource management properties (query.max-memory-per-node)",
+  "publisher": "trino.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "query.max-memory-per-node defaults to 30% of the maximum heap size on the node; a query that hits it on any worker is killed"
+  ],
+  "citedIn": [
+   "backend/app/exchange.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/admin/properties-spilling.html",
+  "label": "Trino documentation — spilling properties",
+  "publisher": "trino.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "spill-enabled defaults to false"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/joins.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/admin/properties-task.html",
+  "label": "Trino documentation — task properties",
+  "publisher": "trino.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "task.concurrency defaults to the node's physical CPU count, between 2 and 32, and must be a power of two"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/joins.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/admin/spill.html",
+  "label": "Trino documentation — spill to disk",
+  "publisher": "trino.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "By default Trino kills a query whose memory exceeds query_max_memory_per_node",
+   "With spill on, a join's build table is split into task.concurrency partitions and peak memory falls to the largest partition",
+   "The page calls spill to disk a legacy functionality"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/joins.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/connector/hive.html",
+  "label": "Trino documentation — Hive connector (table statistics)",
+  "publisher": "trino.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "The Hive connector collects basic and column statistics when writing data",
+   "Running ANALYZE on a table collects statistics for it"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/joins.py"
   ]
  },
  {
   "url": "https://trino.io/docs/current/connector/iceberg.html",
   "label": "Trino documentation — Iceberg connector (file statistics, table maintenance)",
   "publisher": "trino.io",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Use the procedure system.migrate to move a table from the Hive format to the Iceberg format; the data files in the Hive table must use the Parquet, ORC, or Avro file format",
+   "The Iceberg connector supports creating tables using the CREATE TABLE AS with SELECT syntax, with a partitioning table property; identity transforms are simply the column name",
+   "A sorted_by table property exists and optimize rewrites data files in that order"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/compaction.py",
+   "backend/app/rewrite.py"
   ]
  },
  {
@@ -66,6 +218,24 @@
   ]
  },
  {
+  "url": "https://trino.io/docs/current/optimizer/cost-based-optimizations.html",
+  "label": "Trino documentation — cost-based optimizations (join distribution, 100MB broadcast cap)",
+  "publisher": "trino.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "join_reordering_strategy is AUTOMATIC by default and falls back to ELIMINATE_CROSS_JOINS when statistics are not available or no cost can be computed",
+   "Join distribution is chosen for each join; Trino chooses which sides are probe and build under cost-based enumeration",
+   "By default the replicated table size is capped to 100MB (join_max_broadcast_table_size)",
+   "In syntactic order the right-most table of a join is the build side"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/exchange.py",
+   "backend/app/joins.py"
+  ]
+ },
+ {
   "url": "https://trino.io/docs/current/optimizer/pushdown.html",
   "label": "Trino documentation — pushdown (predicate, projection, aggregation, join, limit, top-N)",
   "publisher": "trino.io",
@@ -77,6 +247,21 @@
   ]
  },
  {
+  "url": "https://trino.io/docs/current/optimizer/statistics.html",
+  "label": "Trino documentation — table statistics",
+  "publisher": "trino.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Table statistics are provided to the planner by connectors",
+   "ANALYZE is needed when other systems manipulate the data without Trino"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/joins.py"
+  ]
+ },
+ {
   "url": "https://trino.io/docs/current/overview/concepts.html",
   "label": "Trino documentation — concepts (coordinator, workers, connectors, splits)",
   "publisher": "trino.io",
@@ -85,6 +270,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/sql/create-table-as.html",
+  "label": "Trino documentation — CREATE TABLE AS",
+  "publisher": "trino.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "CREATE TABLE AS creates a new table containing the result of a SELECT query, with table properties in a WITH clause"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/rewrite.py"
   ]
  },
  {

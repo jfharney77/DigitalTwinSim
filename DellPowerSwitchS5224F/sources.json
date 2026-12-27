@@ -1,0 +1,80 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/cty/sf/networking-data-center-switches",
+  "label": "Dell — data-centre switches comparison page, US (read 2026-12-18): 24 x 25 GbE SFP28 + 4 x 100 GbE QSFP28, Trident3-X5, 1.08 Tbps, \"720 Bpps\", 32 MB, 881 ns",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "24x 25 GbE SFP28, 4x 100 GbE QSFP28",
+   "Broadcom Trident3-X5",
+   "switch capacity 1.08 Tbps",
+   "forwarding capacity printed as 720 Bpps",
+   "32 MB buffer",
+   "881 ns latency",
+   "the Ireland store's copy of the page (en-ie) reads the same for this row"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/networking-s5224f-on",
+  "label": "Dell — PowerSwitch S5224F-ON product page, US (read 2026-12-18): 1RU fixed ports, 1.42 Bpps, 100-240 VAC, 0-45 °C, Open Networking, Contact Sales",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "High-performance, open networking 25GbE top-of-rack switch",
+   "1RU Fixed ports",
+   "1.42 Bpps",
+   "100-240 VAC 50/60 Hz",
+   "0 to 45 °C operating",
+   "5 to 90% RH non-condensing",
+   "Open Networking",
+   "no price listed (Contact Sales)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ca/shop/ipovw/networking-s-series-25-100gbe",
+  "label": "Dell — PowerSwitch S Series 25/100GbE overview, Canada (read 2026-12-18): S5224F-ON 1RU fixed ports, 954 Mpps",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "S5224F-ON, S5232F-ON, S5248F-ON: 1RU Fixed ports",
+   "S5224F-ON: 954 Mpps",
+   "Contact Sales"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/povw/networking-s-series-25-100gbe",
+  "label": "Dell — PowerSwitch S Series overview, US (read 2026-12-18): S5224F-ON 1.42 Bpps",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "S5224F-ON: 1.42 Bpps"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/dell_emc_networking-s5200_on_spec_sheet.pdf",
+  "label": "Dell — PowerSwitch S5200-ON series spec sheet (refused 403 on 2026-12-18; its watts, currents, BTU/h, supplies, fans, airflow and 720 Mpps are quoted from DCI-392, not re-read)",
+  "publisher": "Dell Technologies (delltechnologies.com)",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

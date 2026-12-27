@@ -176,14 +176,14 @@ def build_tour(anatomy: RackAnatomy) -> Tour:
                     "33 kilowatts, one held in reserve, so 132 kilowatts "
                     "usable. Now both budgets exist and cores supported "
                     "leaves zero. Slots allow 72 nodes, the watts allow 88, "
-                    "the coolant allows 84, and the least of the three "
+                    "the coolant allows 86, and the least of the three "
                     "wins: 72 nodes, 36,864 cores. The rack as built is "
                     "sized so that neither budget says no. Cores online is "
                     "still zero."
                 ),
                 expert=(
                     "5 x 33 kW, N+1: 132 kW usable. Supported = "
-                    "min(72, 88, 84) x 512 = 36,864. Online 0."
+                    "min(72, 88, 86) x 512 = 36,864. Online 0."
                 ),
             ),
             camera=frame("power-shelves", "rack-mgmt", pad=4.0),

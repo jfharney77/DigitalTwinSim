@@ -21,7 +21,7 @@ heartbeat, waits out its window, decides, and the safety MCU drives the stop
 output while every part of the AI stack is still hung.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,motion,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{BoardView,AnatomyPage,
            CatalogPage,UseCasePage,FrameControls,FrameCounters,LevelControl}.tsx
            public/igx-two-paths.svg (self-made schematic, credited)
@@ -72,7 +72,7 @@ hang → detect → stop → safe` (11 steps, one per phase).
   sum stage by stage and equals the total on the display step. No tolerance.
 - **The stop ledger closes exactly**: heartbeat window 30 + decision 1 +
   output 1 + actuator 10 = 42 ms; `stopLatencyMs` is the running sum and is 0
-  before the hang.
+  before the hang. It ends when torque is removed, not at standstill.
 - **The clock is the sum of the stages**: `elapsedMs` advances by exactly each
   step's `stageMs`, so no time is unaccounted for.
 - **No safety action depends on the AI stack**, on every step, and the
@@ -84,7 +84,10 @@ hang → detect → stop → safe` (11 steps, one per phase).
   region is active, all four are in `hungRegions`, and `framesDisplayed`
   stays 1. The twin never repairs it.
 - **The stop is asserted only because the graph allows it**, from the `stop`
-  step on; the machine stops one step later and stays stopped.
+  step on; torque is removed one step later. The machine is still in motion
+  there (`machineMoving` stays true) unless it was already at rest.
+- **Nothing served says the machine is at rest before `standstillMs`**
+  (`tests/test_motion.py`, all levels).
 - **The heartbeat window is the unique longest stage** (max `cycleCost` and
   max milliseconds), and the machine is moving throughout it. This is the
   honest cost of the idea: an independent watcher detects by timeout, and
@@ -97,6 +100,31 @@ hang → detect → stop → safe` (11 steps, one per phase).
 - Leveling: the anatomy overview and all 11 trace steps at five levels; tour
   intro and all 8 scripts at 1/3/5. Tour narration that quotes a duration
   says it is illustrative.
+
+## Torque off is not standstill (TI-039)
+
+The last step of the trace is "Torque removed" at 42 ms and carries
+`torqueRemovedMs`, `standstillMs` and `coastMm`. `backend/app/motion.py`
+(pure) computes the mechanical stage from a machine as data (speed,
+deceleration, brake delay, stop type, axis), in integer ms and mm rounded up.
+`GET /api/machines` serves the presets to the **Machine after the stop** panel,
+and the machine block on the map draws its speed once torque is off.
+
+| Preset | Torque off | Standstill | Travel after the drive acts |
+|---|---|---|---|
+| Servo axis with a holding brake (default): 1 m/s, 40 ms delay, 6.25 m/s^2 | 42 ms | 242 ms | 120 mm |
+| No brake, coasting at 2 m/s^2 | 42 ms | 542 ms | 250 mm |
+| SS1 ramp at 5 m/s^2 | 242 ms | 242 ms | 100 mm |
+| Vertical, 0.5 m/s down, braked (gravity acts during the delay) | 42 ms | 261 ms | 108 mm |
+| Already at rest | 42 ms | 42 ms | 0 mm |
+
+A vertical axis with `sto-coast` is refused: gravity keeps it moving. **Every
+speed, deceleration and delay is an estimate.** Read on 2026-12-12:
+SEW-EURODRIVE's safety-subfunction page (STO and SS1-t "according to IEC
+61800-5-2", stop categories 0 and 1) and ABB's STO application guide for
+ACSM1/ACS850/ACQ810 (a running drive stopped by STO coasts). IEC 61800-5-2,
+ISO 13849 and ISO 13855 were not read. The gravity treatment of the vertical
+axis is this twin's own arithmetic.
 
 ## When it goes wrong: `safety-mcu-heartbeat-lost`
 
@@ -112,9 +140,9 @@ stops the safety MCU, the last active part before the stop wire.
 - **What fails:** nothing on the board can command a stop any more, and a
   healthy process is stopped: availability is lost until the safety MCU is
   reset (the BMC manages it).
-- **What still holds:** the machine stops 40 ms after the MCU goes silent
+- **What still holds:** torque is removed 40 ms after the MCU goes silent
   (30 ms for three missed refreshes of the run permit, 10 ms for the drive to
-  remove torque; the ledger closes). The frame in flight still reaches the
+  remove torque; the ledger closes) and the axis is at rest at 240 ms. The frame in flight still reaches the
   display in 46 ms. `safetyActionsDependingOnAiStack` stays 0, and the tests
   run the same trace with the AI stack hung to show every stop field is
   identical.
@@ -131,13 +159,16 @@ stops the safety MCU, the last active part before the stop wire.
 The stop ledger's window (10 ms × 3 = 30 ms, illustrative) is a trade the
 trace names and does not price. `backend/app/heartbeat.py` (pure) prices it,
 and `GET /api/heartbeat` serves it to the **Heartbeat window** panel beside the
-telemetry. `GET /api/frame` and every trace digest are unchanged: under
+telemetry. The planner does not change the trace: under
 `window_mode=planned` only the ledger the panel shows takes the planner's
 window, and `stopMsByStep` keeps the trace's cumulative meaning (window run
 out, output asserted, torque removed), ending at `stop_latency_ms(window)`.
+The distance uses time to standstill: `stopping_ms` (default 200, from the
+default machine) is added to that. It never changes the chosen window.
 
 - **Distance**: `S = K·T + C` in the style of ISO 13855 with K = 2,000 mm/s,
-  so each millisecond of stop latency is 2 mm. Today's 42 ms is 84 mm.
+  so each millisecond is 2 mm. Today's 42 ms plus 200 ms of braking is 484 mm
+  (84 mm for a machine already at rest).
 - **False stops a year**: independent late beats, `(1000/P)·3.15e7·(1 − q)·q^n`;
   pauses at rate ρ with tail P(X > W), `ρ·3.15e7·P(X > W)`, where the tail is
   an exponential mean or a histogram the reader enters (`model=empirical`,
@@ -147,16 +178,16 @@ out, output asserted, torque removed), ending at `stop_latency_ms(window)`.
   worst-case window that meets the target (one a year by default) and lists
   each period's pick.
 
-| Inputs (estimates) | Pick | Window | Stop latency | K·T |
+| Inputs (estimates) | Pick | Window | Torque off | K·T to standstill |
 |---|---|---|---|---|
-| Today's ledger (q = 0.001: 3.15 false stops a year) | 10 ms × 3 | 30 ms | 42 ms | 84 mm |
-| Independent, q = 0.001 | 2 ms × 4 | 8 ms | 20 ms | 40 mm |
-| Independent, q = 0.001, periods of 5 ms and up | 5 ms × 4 | 20 ms | 32 ms | 64 mm |
-| Independent, q = 0.001, period kept at 10 ms | 10 ms × 4 | 40 ms | 52 ms | 104 mm |
-| Independent, q = 0.0001 | 2 ms × 3 | 6 ms | 18 ms | 36 mm |
-| Independent, q = 0.0001, periods of 5 ms and up | 5 ms × 3 | 15 ms | 27 ms | 54 mm |
-| Pauses once a second, mean 2 ms (W ≥ 34.5 ms) | 5 ms × 7 | 35 ms | 47 ms | 94 mm |
-| Pauses once a second, mean 3 ms (W ≥ 51.8 ms) | 2 ms × 26 | 52 ms | 64 ms | 128 mm |
+| Today's ledger (q = 0.001: 3.15 false stops a year) | 10 ms × 3 | 30 ms | 42 ms | 484 mm |
+| Independent, q = 0.001 | 2 ms × 4 | 8 ms | 20 ms | 440 mm |
+| Independent, q = 0.001, periods of 5 ms and up | 5 ms × 4 | 20 ms | 32 ms | 464 mm |
+| Independent, q = 0.001, period kept at 10 ms | 10 ms × 4 | 40 ms | 52 ms | 504 mm |
+| Independent, q = 0.0001 | 2 ms × 3 | 6 ms | 18 ms | 436 mm |
+| Independent, q = 0.0001, periods of 5 ms and up | 5 ms × 3 | 15 ms | 27 ms | 454 mm |
+| Pauses once a second, mean 2 ms (W ≥ 34.5 ms) | 5 ms × 7 | 35 ms | 47 ms | 494 mm |
+| Pauses once a second, mean 3 ms (W ≥ 51.8 ms) | 2 ms × 26 | 52 ms | 64 ms | 528 mm |
 
 With independent misses a shorter period and one more beat shorten the
 window; with pauses the window is set in time by the tail (a 30 ms window
@@ -328,3 +359,40 @@ Safety Manual and the FMEDA that the brief lists as collateral.
 ## Photos
 
 No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "Nvidia IGX", "IGX Orin", "IGX Thor", "Clara Holoscan", "RTX PRO 6000 Blackwell" and "surgical robot operating room". Nothing showing an IGX board or system was found, and a Jetson kit or an unrelated surgical robot would be a look-alike.
+
+## The ledgers on the board (DCI-346)
+
+The board map carries the two ledgers the trace is computed from. Nothing in
+the backend changed and no served answer moved; `frontend/src/ledgerWires.ts`
+is a pure helper and `BoardView` draws the overlay only when it is given the
+ledgers and the trace (the anatomy page and the tour draw as before, pinned by
+a snapshot recorded from the earlier component).
+
+- **Tags.** Each ledger line is a tag reading its milliseconds. A line names
+  a trace phase; the tag sits on the wire into the furthest part of the path
+  that step lights. Capture is done by the camera alone, so its 8 ms sits on
+  the camera; preprocess (3) and infer (14) both end at the GPU and share the
+  wire into it; decide and output (1 + 1) share the wire into the stop output,
+  because the engine gives both the phase `stop`. `monitors` and `manages`
+  links carry nothing.
+- **Bright by milliseconds.** A tag is bright once the trace's running total
+  has reached the ledger's running total at that line, so the bright tags sum
+  to `glassToGlassMs` at every frame step (46 at `display`) and to
+  `stopLatencyMs` at `detect`, `stop` and `safe` (30, 32, 42).
+- **Totals.** Bottom right of the board: the bright milliseconds of each
+  ledger over its total.
+- **Ruler.** Under the machine, from the hang on: stop latency times the
+  approach speed K that `GET /api/heartbeat` serves (2 mm per ms, the
+  planner's ISO 13855-style estimate; the standard was not read). 60 mm when
+  the window runs out, 64 at `stop`, 84 when torque is removed, with the
+  wait's 60 mm hatched. K is how fast a hand approaches, so the ruler is how
+  much closer a hand can come, not how far the machine travels; the machine's
+  own motion after the stop is the machine panel's subject.
+- **The scenario.** `safety-mcu-heartbeat-lost` reads its own ledgers: the
+  lapse (30) sits on the wire from the silent safety MCU to the stop output,
+  the ruler ends at 80 mm, and the frame tags are placed from the default
+  trace because the scenario does not replay the frame's stages.
+
+Tests: `npm test` in `frontend/` (`ledgerWires.test.ts`, `boardLedgers.test.tsx`,
+`boardView.test.tsx`); the smoke manifest checks the tags and the ruler on
+`#step=6`, `#phase=safe` and the scenario's last stop.

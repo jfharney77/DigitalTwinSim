@@ -120,3 +120,94 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The grant-lifetime planner (backend/app/ttl.py).
+export interface TtlInputs {
+  sessions: number;
+  engineRate: number;
+  detectDelayS: number | null;
+  jitter: number;
+  targetLoad: number;
+  ttlS: number;
+}
+
+export interface TtlRow {
+  ttlS: number;
+  decisionsPerS: number;
+  load: number;
+  meanDecisionS: number | null;
+  exposureNoPushS: number;
+  exposurePushS: number | null;
+  stormRenewals: number | null;
+  stormRenewalsRedrawn: number | null;
+}
+
+export interface TtlResponse {
+  inputs: TtlInputs;
+  chosen: TtlRow;
+  rows: TtlRow[];
+  ttlFloorS: number;
+  ttlFloorAtTargetS: number;
+  burstDrainS: number;
+  estimates: string[];
+}
+
+// The engine-down scenario (backend/app/scenarios.py).
+export interface SessionEdge {
+  id: string;
+  label: string;
+  via: "lease" | "rule" | "closed";
+  secondsLeft: number;
+  intruder: boolean;
+}
+
+export interface OutageState {
+  step: number;
+  phase:
+    | "grant"
+    | "outage"
+    | "expiring"
+    | "lockedout"
+    | "bypass"
+    | "inherited"
+    | "recovery";
+  label: string;
+  description: string;
+  activeRegions: string[];
+  engineUp: boolean;
+  sessionsLive: number;
+  sessionsOnRule: number;
+  implicitTrustGrants: number;
+  engineGrantsIssued: number;
+  trustTtlSeconds: number;
+  elapsedSeconds: number;
+  edges: SessionEdge[];
+  cycleCost: number;
+}
+
+export interface ReplicaAvailability {
+  single: number;
+  replicas: number;
+  combined: number;
+  singleDowntimeMinutes: number;
+  combinedDowntimeMinutes: number;
+  note: string;
+}
+
+export interface OutageResponse {
+  scenario: string;
+  bypass: boolean;
+  trace: OutageState[];
+  viz?: Viz | null;
+  replicas: ReplicaAvailability;
+  lifetimeNote: string;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
+  hero: string;
+  isFailure: boolean;
+  sources: SourceLink[];
+}

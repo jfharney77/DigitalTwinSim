@@ -12,7 +12,8 @@
       ],
       "text": [
         "Telemetry",
-        "Racked and cabled, dark"
+        "Racked and cabled, dark",
+        "0 of 6 drawn at this step"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -37,14 +38,88 @@
       }
     },
     {
+      "hash": "#phase=change",
+      "name": "change-retention",
+      "svg": true,
+      "visible": [
+        ".rs-panel .rs-strip"
+      ],
+      "text": [
+        "History on the shelf after the retention edit",
+        "Day 0 after the edit: 30 copies, the oldest 30 days old.",
+        "are first on the shelf on day 60 after the edit"
+      ],
+      "play": {
+        "click": "button:text-is('Also extend copies already written')",
+        "watch": ".rs-reading",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=update",
+      "name": "update-window",
+      "svg": true,
+      "visible": [
+        ".uw-panel .uw-table tbody tr"
+      ],
+      "text": [
+        "What the one update window costs",
+        "One window of 75 min fits nowhere. At its best start, 01:00, 300 jobs miss their objective and 0 are cut off.",
+        "231.25"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=7",
       "name": "step-7",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        "[data-seam='third-party-target'].seam-closed",
+        "[data-seam='identity-twice'].seam-closed"
       ],
       "text": [
-        "A third-party backup tool writes to the same storage"
+        "A third-party backup tool writes to the same storage",
+        "3 of 6 drawn at this step",
+        "Two products: The storage unit and DD Boost user for a third-party tool"
+      ]
+    },
+    {
+      "hash": "#phase=steady",
+      "name": "week-of-fulls",
+      "svg": true,
+      "visible": [
+        ".wk-panel .wk-bars",
+        ".wk-panel .wk-table tbody tr",
+        "[data-seam='two-updates'].seam-closed"
+      ],
+      "text": [
+        "A week of fulls: which night, and how long",
+        "Busiest night 8.55 h, on Sunday; quietest 0.25 h. That is 2.65 h over the floor of 5.89 h. It runs 0.55 h past the 8 h window.",
+        "6 of 6 drawn at this step"
+      ],
+      "play": {
+        "click": "button:text-is('Even by bytes')",
+        "watch": ".wk-reading",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#compare=11",
+      "name": "compare-stitches",
+      "svg": true,
+      "visible": [
+        "[data-seam='two-updates'].seam-open >> visible=true",
+        "[data-seam='two-updates'].seam-closed >> visible=true",
+        "[data-seam='identity-twice'].seam-open >> visible=true"
+      ],
+      "text": [
+        "Both maps show the same step",
+        "6 of 6 drawn at this step"
       ]
     },
     {
@@ -53,7 +128,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "PowerProtect One · one control plane",
+        "PowerProtect One \u00b7 one control plane",
         "Sources"
       ]
     },

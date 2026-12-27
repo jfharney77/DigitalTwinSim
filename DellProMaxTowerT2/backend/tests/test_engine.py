@@ -20,6 +20,7 @@ from app.engine import (
     REST_ALLOWANCE_W,
     SLOT_LIMIT_W,
     efficiency,
+    efficiency_curve,
     fit,
     fit_matrix,
     ledger,
@@ -305,6 +306,37 @@ def test_the_matrix_shows_both_outcomes_and_marks_the_fitted_build():
     assert (row.psu_id, row.cpu_id, row.gpu_id) == (FITTED_PSU, FITTED_CPU, FITTED_GPU)
     assert row.fits
     assert row.headroom_watts == _at("peak").headroom_watts
+
+
+def test_each_row_is_three_bars_that_sum_to_its_peak():
+    """DCI-271: the page stacks these three segments on one watt axis."""
+    rows = fit_matrix()
+    for r in rows:
+        assert r.cpu_peak_watts + r.gpu_peak_watts + r.rest_watts == r.peak_dc_watts
+        assert r.over_budget_watts == max(0, r.peak_dc_watts - r.psu_rating_watts)
+    assert [r.over_budget_watts for r in rows if not r.fits] == [57, 580, 40, 190]
+    assert [r.headroom_watts for r in rows if r.fits] == [99, 18, 28, 110, 560]
+
+
+def test_the_served_curve_is_the_one_the_trace_uses():
+    curve = efficiency_curve()
+    certified = [p for p in curve if not p.estimated]
+    assert [(p.load_percent, p.efficiency_percent) for p in certified] == [
+        (round(x * 100, 2), round(y * 100, 2)) for x, y in CERTIFIED_POINTS
+    ]
+    assert all(p.load_percent < 20 for p in curve if p.estimated)
+    for p in curve:
+        assert efficiency(p.load_percent / 100) == pytest.approx(p.efficiency_percent / 100)
+    # Every step with a load sits on those straight lines.
+    for s in simulate():
+        if s.dc_watts == 0:
+            continue
+        x = s.dc_watts / s.psu_rating_watts * 100
+        a, b = next((a, b) for a, b in zip(curve, curve[1:]) if x <= b.load_percent)
+        t = (x - a.load_percent) / (b.load_percent - a.load_percent)
+        y = a.efficiency_percent + t * (b.efficiency_percent - a.efficiency_percent)
+        assert s.efficiency_percent == pytest.approx(y, abs=0.06)
+    assert [_at(p).efficiency_percent for p in ("power", "idle", "peak")] == [74.3, 78.9, 91.2]
 
 
 def test_matrix_builds_reference_real_parts():

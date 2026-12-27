@@ -35,6 +35,12 @@ export function SolderWear({
   const a = ledger?.wearRefCyclesPerDay ?? 0;
   const b = ghostLedger?.wearRefCyclesPerDay ?? 0;
   const top = Math.max(a, b, 1e-9);
+  // A rack's trays are fed in parallel, so while every tray sees the same
+  // water the hottest and coolest GPU wear alike; say why they match.
+  const inlets = state?.seatInletC ?? [];
+  const evenRack = inlets.length > 1
+    && inlets.every((v) => v === inlets[0])
+    && state?.gpuTempHotC === state?.gpuTempCoolC;
   const setName = SETS.find((x) => x.id === (ledger?.parameterSet ?? solder))?.label ?? solder;
   const ratio = ghostLedger && b > 0 && a > 0
     ? a >= b ? `${(a / b).toFixed(1)}× the wear of ${ghostName}` : `${(b / a).toFixed(1)}× less wear than ${ghostName}`
@@ -85,6 +91,12 @@ export function SolderWear({
             <span className="solder-bar-num">{fmt(b)}</span>
           </div>
           {ratio && <div className="mini">{ratio}</div>}
+        </div>
+      )}
+      {evenRack && (
+        <div className="mini solder-even">
+          Every tray is fed the same supply water, so the hottest and coolest
+          GPU see the same swings.
         </div>
       )}
       <label className="field">

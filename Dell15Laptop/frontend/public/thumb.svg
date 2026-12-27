@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>Dell15Laptop anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="44.4" y="26" width="231.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="81.4" y="123.1" width="157.2" height="43.9" rx="2" fill="#f25751"/>
+<rect x="76.8" y="30.6" width="166.5" height="20.8" rx="2" fill="#59626e"/>
+<rect x="104.5" y="58.4" width="34.7" height="32.4" rx="2" fill="#70bbfb"/>
+<rect x="141.5" y="58.4" width="34.7" height="32.4" rx="2" fill="#70bbfb"/>
+<rect x="72.1" y="58.4" width="27.8" height="32.4" rx="2" fill="#a0e2fc"/>
+<rect x="171.6" y="97.7" width="55.5" height="16.2" rx="2" fill="#87e8a2"/>
+<rect x="72.1" y="97.7" width="50.9" height="16.2" rx="2" fill="#e3c24c"/>
+<rect x="203.9" y="58.4" width="50.9" height="13.9" rx="2" fill="#a76ff6"/>
+<rect x="203.9" y="76.9" width="50.9" height="13.9" rx="2" fill="#a76ff6"/>
+<rect x="49" y="58.4" width="18.5" height="32.4" rx="2" fill="#87e8a2"/>
+<rect x="129.9" y="97.7" width="32.4" height="16.2" rx="2" fill="#87e8a2"/>
+<rect x="259.4" y="58.4" width="11.6" height="32.4" rx="2" fill="#f25751"/>
+</g>
+</svg>

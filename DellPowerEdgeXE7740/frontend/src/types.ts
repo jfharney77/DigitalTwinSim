@@ -30,6 +30,31 @@ export interface ServerRegion {
   h: number;
   description: string;
   photo: Photo | null;
+  // The processor a slot (or the processor itself) is attached to.
+  processor: 0 | 1 | null;
+  // The grid a power supply is fed from (illustrative: Dell gives no bays).
+  grid: "A" | "B" | null;
+}
+
+export interface JobPlacement {
+  cards: number;
+  slots: number[];
+  samePairs: number;
+  crossPairs: number;
+  dellSlots: number[];
+  dellSamePairs: number;
+  dellCrossPairs: number;
+}
+
+export interface Wiring {
+  caption: string;
+  unknown: string;
+  populations: {
+    population: PopulationId;
+    samePairs: number;
+    crossPairs: number;
+    jobs: JobPlacement[];
+  }[];
 }
 
 export interface ZoneBox {
@@ -76,6 +101,7 @@ export interface ServerAnatomy {
   regions: ServerRegion[];
   zones: ZoneBox[];
   populations: Population[];
+  wiring: Wiring | null;
   stats: Stat[];
   sources: SourceLink[];
   overview: string;
@@ -121,12 +147,38 @@ export interface PowerOnState {
   gpuZoneLoadWatts: number;
   gpuZonePsusLive: number;
   gpuZoneCapacityWatts: number;
+  // Rated watts of each grid's live GPU-zone supplies.
+  gpuZoneGridAWatts: number;
+  gpuZoneGridBWatts: number;
   gpuZoneGuaranteedWatts: number;
   gpuZoneHeadroomWatts: number;
   gridRedundant: boolean;
   gpuZonePsusNeeded: number;
+  // The fans by the cube law, beside Dell's one figure (DCI-244). Estimates.
+  gpuFanWattsEstimate: number | null;
+  gpuZoneLoadEstimateWatts: number | null;
+  gpuZoneHeadroomEstimateWatts: number | null;
   cpuWatts: number;
   cpuZoneGuaranteedWatts: number;
+}
+
+export interface FanModel {
+  fullFanWatts: number;
+  otherWatts: number;
+  calWatts: number;
+  calInletC: number;
+  airLimitC: number;
+  minAirflow: number;
+  guaranteedWatts: number;
+  wideCards: number;
+  wideCapWatts: number;
+  narrowCards: number;
+  narrowCapWatts: number;
+  capsFromInletC: number;
+  caps: number[];
+  intro: string;
+  reading: string;
+  caveat: string;
 }
 
 export interface PowerOnResponse {
@@ -135,6 +187,7 @@ export interface PowerOnResponse {
   // Leveled landing prose (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  fanModel?: FanModel | null;
 }
 
 export interface CatalogOption {

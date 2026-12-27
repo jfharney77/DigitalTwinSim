@@ -1,0 +1,80 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/alienware-25-320hz-gaming-monitor-aw2525hm/aw2525hm_monitor/-",
+  "label": "Dell US product page, AW2525HM (panel, ports, refresh rates by port, power, weight, price; read 2026-12-19)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Dell Price $249.99 with Add to Cart",
+   "Fast IPS, diagonal 24.5 inches, 1920 x 1080, Standard Refresh Rate 320 Hz; Maximum Preset Resolution 1920 x 1080 at 255Hz (HDMI) and at 320Hz (DisplayPort)",
+   "2 HDMI ports (HDCP 1.4 & 2.3) (Supports up to FHD 1920 x 1080, 255 Hz, TMDS, HDR, VRR as per specified in HDMI 2.1); HDMI Version 2.1; an HDMI 2.1 TMDS cable in the box",
+   "1 DisplayPort 1.4 (HDCP 1.4 & 2.3) port (Supports up to FHD 1920 x 1080, 320 Hz, HDR)",
+   "16.7 Million Colors, 400 Nit, 1,000:1, 99% sRGB (CIE 1931), 0.5 ms GTG and 1 ms GTG, pixel pitch 0.28290 mm x 0.28020 mm, LED Edgelight System",
+   "Operating 18.10 W, standby 500 mW, off 300 mW, maximum 65 W (no measuring conditions on the page)",
+   "USB 5Gbps Type-B upstream and two Type-A downstream ports, one with BC1.2 charging",
+   "Without stand 8.14 lb (3.69 kg), with stand 13.38 lb (6.07 kg); VESA 100 x 100 (twinkit/mount.py); 3 Year limited warranty with Advanced Exchange",
+   "Not read: the user's guide. dell.com/support returned 403, and so did copies on aio.lv and device.report, so the monitor's timing tables are not in the twin"
+  ],
+  "citedIn": [
+   "backend/app/catalog.py"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/gpu/drm/drm_modes.c",
+  "label": "Linux kernel, drm_modes.c, drm_cvt_mode (reduced blanking as implemented; read 2026-12-19)",
+  "publisher": "kernel.org (GitHub mirror)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "CVT_RB_MIN_VBLANK 460: the minimum vertical blanking interval, microseconds",
+   "vbilines = CVT_RB_MIN_VBLANK / hperiod + 1: whole lines, plus one",
+   "CVT_RB_H_BLANK 160: the kernel implements reduced blanking version 1; the 80-pixel version 2 figure is from the Wikipedia article"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Coordinated_Video_Timings",
+  "label": "Wikipedia, Coordinated Video Timings (reduced blanking version 2; read 2026-12-19)",
+  "publisher": "wikipedia.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Reduced Blanking Timing Version 2 (CVT 1.2, 2013) reduces the horizontal blanking interval from 160 to 80 pixels",
+   "The article does not state the 460 microsecond vertical blank; that is from the kernel source"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/HDMI",
+  "label": "Wikipedia, HDMI (TMDS character-rate ceilings by version; read 2026-12-19)",
+  "publisher": "wikipedia.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "The maximum TMDS character rate was raised to 340 MHz in version 1.3 and to 600 MHz in version 2.0",
+   "18.0 Gbit/s cables are tested up to 600 MHz TMDS, 'approximately 1920 x 1080 at 240 Hz'"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://vesa.org/featured-articles/vesa-publishes-displayport-standard-version-1-4/",
+  "label": "VESA, DisplayPort 1.4 announcement (HBR3; quoted from the twin built 2026-12-18, not re-read)",
+  "publisher": "vesa.org",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "HBR3: 8.1 Gb/s a lane, 32.4 Gb/s over four lanes (as read for DellAlienware27QDOLED on 2026-12-18)",
+   "The 8b/10b coding that leaves 25.92 Gb/s is the standard's figure, from memory"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

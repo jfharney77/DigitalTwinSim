@@ -299,8 +299,9 @@ CATALOG: list[CatalogCategory] = [
                         "points, pan-tilt-zoom cameras, LED luminaires, and small "
                         "displays. At 90W across many ports the 1600W supply, and "
                         "often an external power shelf, is what makes the budget "
-                        "add up: Dell's installation guide lists a 4800W PoE "
-                        "ceiling, reached only with an MPS-3S shelf."
+                        "add up: Dell's Warnings and Specifications document "
+                        "gives a total PoE budget of 4320W, which is 48 ports "
+                        "at 90W."
                     ),
                     novice=(
                         "The E3248PXE can supply up to 90 watts from each "
@@ -311,15 +312,15 @@ CATALOG: list[CatalogCategory] = [
                         "sockets at once adds up quickly. The switch's own "
                         "power supply is often not enough, and a separate box "
                         "of extra power supplies, called a power shelf, is "
-                        "added beside it. Dell's installation guide gives "
-                        "4,800 watts as the most this model can supply, and "
-                        "that is reached only with the larger shelf."
+                        "added beside it. Dell's own specification document "
+                        "gives 4,320 watts as the most this model can send to "
+                        "devices: all 48 sockets at 90 watts."
                     ),
                     expert=(
                         "E3248PXE: up to 90W per port (802.3bt, Type 4). At "
-                        "scale the 1600W supply needs an external shelf: 4800W "
-                        "PoE ceiling per Dell's installation guide, only with "
-                        "an MPS-3S."
+                        "scale the 1600W supply needs an external shelf: 4320W "
+                        "total PoE budget (48 x 90W) per Dell's Warnings and "
+                        "Specifications."
                     ),
                 ),
             ),

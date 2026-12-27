@@ -53,6 +53,7 @@ The idea is carried three ways:
 |---|---|
 | Hero counters | `dimmSlots` exists to be 0, and `memoryUpgradableGb` is 0 because of it. Both are computed by the memory model (`upgradable_gb`, `service_unit`, `memory_watts`), which returns 20 slots and 4,640 GB for the counterfactual. `nodesWithinBudget` is computed for both (33 and 27). |
 | Geometry | Every memory region is flagged `on_module` and sits directly beside its own processor; the module outline (the bounding box of the on-module regions) encloses nothing else; no region kind exists for a DIMM slot. |
+| Map | `NodeView` draws the step's own watts on the parts (DCI-316, `frontend/src/nodeGlyphs.ts`): each LPDDR5X bank shows its watts over a dashed bar of the same bank as DIMMs (8 W against 40 W at full load, 2 W against 10 W at idle), the band between a bank and its processor is as tall as the bandwidth it carries (250 GB/s a bank, half the bank's height), a strip on the module's top edge splits the node into cores, memory and rest (468 / 32 / 100 W) with a dashed 128 W length for the memory in DIMM slots, and the rack strip marks 33 and 27 nodes with the six positions between them hatched ("6 nodes, 864 cores the slots would cost"). Every DIMM figure is the engine's `cf` yardstick, which rests on NVIDIA's one-fifth claim; the marks say so on hover. The compare view and the tour draw the map without these layers. |
 | Tour | Signature step `memory-on-the-module`, pinned to the `load` trace step ("Full load: the memory is on the module and draws 32 W"). |
 
 ## Compare side by side
@@ -66,6 +67,51 @@ promoted to memory and the four LPDDR5X banks dashed. That node is a
 yardstick this twin computes, not a product; its slot count and watts are the
 engine's `cf` figures, which rest on NVIDIA's one-fifth power claim, and
 where the slots sit on the board is illustrative.
+
+## Cap or count (DCI-198)
+
+The trace runs every node at full power. `#capplan` asks the other question:
+in the same 20,000 W, is it better to cap each node's clock and add nodes?
+`GET /api/capplan?overlap=roofline|additive&m=…` answers it from
+`twinkit/capcount.py`; the trace is untouched. The proofs, the model and the
+break-even are in [`spec_cap_or_count.md`](spec_cap_or_count.md), and
+`tools/grace_capcount_tables.py` works the tables a second time.
+
+- From NVIDIA's [Grace tuning guide](https://docs.nvidia.com/grace-perf-tuning-guide/power-thermals.html)
+  (read through a summarising fetch): the two controls, `scaling_max_freq` and
+  the socket power limit `power1_cap`; socket power includes DRAM and
+  regulator loss. The page gives no clock range, no voltage and no
+  power-against-clock data.
+- Estimates: 1.5 to 3.0 GHz, 0.65 to 0.90 V, 48 node slots, $8,000 a
+  node-year, $0.15 a kWh, PUE 1.3.
+- The same page gives a DRAM power formula whose 512 GB row works out near
+  twice this twin's 32 mW per GB/s. The twin keeps NVIDIA's 16 W per 500 GB/s
+  and has not worked out which configuration the guide's rows describe.
+
+## Memory per core (TI-126)
+
+The rack result counts cores. A job that needs `g` GB a core can use only
+`min(144, floor(node GB / g))` of a node's cores, and a Grace node's GB is
+fixed at order. `#capacity` and `GET /api/capacity?dimmGb=&wPerGb=` draw usable
+rack cores against `g` for Grace 240, 480 and 960 GB and for the DIMM node
+(`backend/app/capacity.py`; the trace is untouched). In this model, with the
+DIMM node fitted with 960 GB at no extra watts:
+
+| Rack | Every core usable up to, GB a core | Falls behind the DIMM rack above |
+|---|---|---|
+| Grace 240 GB | 1.67 | 2.03 |
+| Grace 480 GB | 3.33 | 4.07 (480 / 118) |
+| Grace 960 GB | 6.67 (960 / 144) | never |
+
+- Cores per node are floored in exact fractions. 6.67 is the rounded figure:
+  at exactly 6.67 a 960 GB node runs 143 cores, not 144.
+- A DIMM node with no more memory than the Grace node never passes it: same
+  capacity a node, and fewer nodes.
+- Sourced (NVIDIA product page): the three sizes and their bandwidth.
+  Estimates: a Grace node draws the same watts at all three; 0 to 0.3 W for
+  each DIMM GB above 480. Illustrative: the DIMM module sizes. The DIMM node
+  is a yardstick, not a product, and the crossover inherits NVIDIA's one-fifth
+  memory power claim.
 
 ## Run
 

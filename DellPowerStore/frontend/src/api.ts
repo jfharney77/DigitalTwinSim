@@ -4,6 +4,7 @@ import type {
   CatalogCategory,
   ChassisAnatomy,
   PowerOnResponse,
+  ResiliencyResponse,
   ScenarioInfo,
   UseCase,
   WriteBurstResponse,
@@ -62,6 +63,14 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The drive failure tolerance planner. One answer carries every drive count,
+// so the dials choose a row in the page and send nothing.
+export async function fetchResiliency(): Promise<ResiliencyResponse> {
+  const r = await apiFetch(url("/resiliency"));
+  if (!r.ok) throw new Error(`resiliency ${r.status}`);
   return r.json();
 }
 

@@ -1,0 +1,346 @@
+{
+ "flowPaths": [
+  {
+   "id": "power-wall",
+   "kind": "power",
+   "label": "From the wall",
+   "points": [
+    [
+     84.0,
+     51.5
+    ],
+    [
+     58.0,
+     51.5
+    ]
+   ],
+   "rateField": "wall_watts",
+   "rateKey": "wallWatts",
+   "unit": "W"
+  },
+  {
+   "id": "power-gpu",
+   "kind": "power",
+   "label": "To the graphics card",
+   "points": [
+    [
+     41.0,
+     45.0
+    ],
+    [
+     41.0,
+     40.0
+    ]
+   ],
+   "rateField": "gpu_watts",
+   "rateKey": "gpuWatts",
+   "unit": "W"
+  },
+  {
+   "id": "power-cpu-rail",
+   "kind": "power",
+   "label": "To the processor's regulators",
+   "points": [
+    [
+     24.0,
+     49.0
+    ],
+    [
+     23.0,
+     49.0
+    ],
+    [
+     23.0,
+     16.0
+    ],
+    [
+     24.0,
+     16.0
+    ]
+   ],
+   "rateField": "cpu_rail_watts",
+   "rateKey": "cpuRailWatts",
+   "unit": "W"
+  },
+  {
+   "id": "power-cpu",
+   "kind": "power",
+   "label": "To the processor",
+   "points": [
+    [
+     36.0,
+     16.0
+    ],
+    [
+     38.0,
+     16.0
+    ]
+   ],
+   "rateField": "cpu_package_watts",
+   "rateKey": "cpuPackageWatts",
+   "unit": "W"
+  },
+  {
+   "id": "power-rest",
+   "kind": "power",
+   "label": "To everything else",
+   "points": [
+    [
+     58.0,
+     47.0
+    ],
+    [
+     80.0,
+     47.0
+    ],
+    [
+     80.0,
+     26.0
+    ],
+    [
+     78.0,
+     26.0
+    ]
+   ],
+   "rateField": "rest_watts",
+   "rateKey": "restWatts",
+   "unit": "W"
+  }
+ ],
+ "formFactor": "Mid tower, 418.00 × 197.00 × 458.40 mm, up to 15.37 kg",
+ "generation": "ACT1250, Intel Core Ultra 200S processors on the Z890 chipset",
+ "height": 64.0,
+ "id": "alienware-aurora-act1250",
+ "name": "Alienware Aurora Gaming Desktop · 500 W build",
+ "overview": "The Alienware Aurora (ACT1250) is Dell's mid-size gaming desktop: a Z890 board, Core Ultra 7 265F or Core Ultra 9 285K, and a GeForce RTX 5060 Ti, 5070 or 5080. The build whose specifications Dell lists has the 265F, the RTX 5060 Ti 16 GB, an air cooler and a 500 W 80 PLUS Platinum supply. NVIDIA gives that card a required system power of 600 W, a figure for a system it cannot see. The twin's one idea is that a supply rating is a budget and a known build can close it: 182 W of processor through regulators assumed 90% efficient is a 202 W rail, plus 180 W of card, plus an estimated 40 W for the rest, is 422 W, 84% of the rating, with 78 W of headroom. Processor and card figures are published; the regulator efficiency and the 40 W are estimates and are labelled so wherever they appear. Dell's page shows no supply for four of its six listed builds, and the same budget puts the RTX 5080 ones over 500 W. The map is a side elevation, front at the left, drawn by where the watts go.",
+ "photo": {
+  "caption": "A power budget, schematically: one supply rating divided among the processor's rail, the graphics card, everything else, and what is left.",
+  "credit": "Schematic illustration by this project — not a Dell, Intel or NVIDIA product image",
+  "url": "/aurora-power-budget.svg"
+ },
+ "regions": [
+  {
+   "description": "The front of the case. Dell calls it the front stadium intake and says it, the side vents and the top exhaust give larger pathways for air than the previous design. Dell's page gives no fan count or size for this chassis, so the twin draws the opening and no fan.",
+   "h": 44.0,
+   "id": "intake-front",
+   "kind": "vent",
+   "label": "Front intake",
+   "photo": null,
+   "w": 6.0,
+   "x": 2.0,
+   "y": 8.0
+  },
+  {
+   "description": "The top surface, where Dell says heat is exhausted. With the optional liquid cooler Dell places a 240 mm heat exchanger in this chassis; the build drawn here has the air cooler, and the page does not say what sits under the top panel on that build.",
+   "h": 5.0,
+   "id": "vent-top",
+   "kind": "vent",
+   "label": "Top exhaust",
+   "photo": null,
+   "w": 50.0,
+   "x": 24.0,
+   "y": 2.0
+  },
+  {
+   "description": "The voltage regulators on the motherboard. They turn the supply's 12 V into the roughly 1 V the processor runs on. Dell says every Aurora has a 12-phase regulator design. No efficiency is published; the twin assumes 90%, so a processor drawing 182 W costs the supply about 202 W.",
+   "h": 10.0,
+   "id": "vrm",
+   "kind": "vrm",
+   "label": "Regulators",
+   "photo": null,
+   "w": 12.0,
+   "x": 24.0,
+   "y": 11.0
+  },
+  {
+   "description": "An Intel Core Ultra 7 265F: 20 cores, 1.8 to 5.3 GHz by Dell's listing. Its processor base power is 65 W and its maximum turbo power 182 W. Those two are Intel's figures as tabled on Wikipedia; Intel's own page refused the request on the day this was written.",
+   "h": 10.0,
+   "id": "cpu",
+   "kind": "cpu",
+   "label": "Processor",
+   "photo": null,
+   "w": 13.0,
+   "x": 38.0,
+   "y": 11.0
+  },
+  {
+   "description": "Dell lists this build's heatsink as an air cooler. The same page describes a 240 mm liquid cooler as an option, and its summary of customer reviews speaks of liquid-cooled operation. The twin draws the air cooler because that is what the listed build has. No cooler rating is published.",
+   "h": 10.0,
+   "id": "cooler",
+   "kind": "cooling",
+   "label": "Air cooler",
+   "photo": null,
+   "w": 13.0,
+   "x": 53.0,
+   "y": 11.0
+  },
+  {
+   "description": "Two DDR5 modules: 32 GB as two 16 GB modules at up to 5200 MT/s on the build whose specifications Dell lists. The twin allows 8 W for the pair (estimate).",
+   "h": 10.0,
+   "id": "memory",
+   "kind": "memory",
+   "label": "Memory",
+   "photo": null,
+   "w": 10.0,
+   "x": 68.0,
+   "y": 11.0
+  },
+  {
+   "description": "The motherboard. Dell says it carries Intel's Z890 chipset and three PCIe slots. The twin allows 10 W for the board and chipset and 8 W for USB devices and lighting (both estimates).",
+   "h": 6.0,
+   "id": "board",
+   "kind": "board",
+   "label": "Z890 board and slots",
+   "photo": null,
+   "w": 54.0,
+   "x": 24.0,
+   "y": 23.0
+  },
+  {
+   "description": "An array of hexagonal vents in the side panel. Dell says it lets air in passively to support the graphics card and quieter running.",
+   "h": 9.0,
+   "id": "vent-side",
+   "kind": "vent",
+   "label": "Side vents",
+   "photo": null,
+   "w": 12.0,
+   "x": 10.0,
+   "y": 31.0
+  },
+  {
+   "description": "An NVIDIA GeForce RTX 5060 Ti with 16 GB of GDDR7. NVIDIA lists its total graphics power as 180 W and a required system power of 600 W, with a footnote that the minimum is based on a PC with a Ryzen 9 9950X and that requirements differ with configuration. It takes one 8-pin cable or a 300 W PCIe Gen 5 cable.",
+   "h": 9.0,
+   "id": "gpu",
+   "kind": "gpu",
+   "label": "Graphics card",
+   "photo": null,
+   "w": 44.0,
+   "x": 24.0,
+   "y": 31.0
+  },
+  {
+   "description": "A 1 TB M.2 solid-state drive (PCIe Gen 4, QLC flash) on the listed build. The twin allows 6 W for it (estimate).",
+   "h": 9.0,
+   "id": "storage",
+   "kind": "storage",
+   "label": "SSD",
+   "photo": null,
+   "w": 8.0,
+   "x": 70.0,
+   "y": 31.0
+  },
+  {
+   "description": "The power supply: 500 W, 80 PLUS Platinum, which Dell lists together with the clear side door. Platinum certifies at least 90% efficiency at 20% load, 92% at 50% and 89% at full load on a 115 V input. Its form factor, its connectors and its protection settings are not on the page and are not modelled. Dell's page shows no supply for the RTX 5070 and RTX 5080 builds.",
+   "h": 13.0,
+   "id": "psu",
+   "kind": "supply",
+   "label": "500 W Platinum supply",
+   "photo": null,
+   "w": 34.0,
+   "x": 24.0,
+   "y": 45.0
+  },
+  {
+   "description": "The power cord and the wall outlet. Dell lists a 2 m C13 cord rated 125 V, 13 A for the United States. At both limits the supply draws about 469 W from the wall on the twin's estimates, about 4 A at 115 V.",
+   "h": 13.0,
+   "id": "wall",
+   "kind": "wall",
+   "label": "Cord and outlet",
+   "photo": null,
+   "w": 12.0,
+   "x": 84.0,
+   "y": 45.0
+  }
+ ],
+ "sources": [
+  {
+   "label": "Dell — Alienware Aurora Gaming Desktop (ACT1250) product page: builds, supply, cooler, dimensions, vents, 12-phase regulators",
+   "url": "https://www.dell.com/en-us/shop/desktop-computers/alienware-aurora-gaming-desktop/spd/alienware-aurora-act1250-gaming-desktop"
+  },
+  {
+   "label": "NVIDIA — GeForce RTX 5060 family: 180 W total graphics power, 600 W required system power",
+   "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/"
+  },
+  {
+   "label": "NVIDIA — GeForce RTX 5070 family: RTX 5070 at 250 W, 650 W required system power",
+   "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/"
+  },
+  {
+   "label": "NVIDIA — GeForce RTX 5080: 360 W total graphics power, 850 W required system power",
+   "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/"
+  },
+  {
+   "label": "Wikipedia — Arrow Lake: Core Ultra 7 265F at 65 W and 182 W, Core Ultra 9 285K at 125 W and 250 W",
+   "url": "https://en.wikipedia.org/wiki/Arrow_Lake_%28microprocessor%29"
+  },
+  {
+   "label": "Intel — Core Ultra 7 265F specifications (returned 403 on 2026-12-19; not read)",
+   "url": "https://www.intel.com/content/www/us/en/products/sku/241068/intel-core-ultra-7-processor-265f-30m-cache-up-to-5-30-ghz/specifications.html"
+  },
+  {
+   "label": "CLEAResult — 80 PLUS ratings: Platinum at 115 V is 90 / 92 / 89% at 20 / 50 / 100% load",
+   "url": "https://www.clearesult.com/80plus/80plus-psu-ratings-explained"
+  }
+ ],
+ "stats": [
+  {
+   "label": "Model",
+   "value": "Alienware Aurora Gaming Desktop (ACT1250)"
+  },
+  {
+   "label": "Chassis",
+   "value": "418.00 × 197.00 × 458.40 mm, up to 15.37 kg (Dell)"
+  },
+  {
+   "label": "Bounding box",
+   "value": "37.7 L, from Dell's three dimensions; not a Dell volume figure"
+  },
+  {
+   "label": "Against the Area-51",
+   "value": "Up to 53% smaller by volume (Dell's claim)"
+  },
+  {
+   "label": "Processor (drawn)",
+   "value": "Intel Core Ultra 7 265F, 20 cores; 65 W base, 182 W maximum turbo (Intel's figures, read from Wikipedia)"
+  },
+  {
+   "label": "Graphics (drawn)",
+   "value": "NVIDIA GeForce RTX 5060 Ti 16 GB; 180 W total graphics power (NVIDIA)"
+  },
+  {
+   "label": "NVIDIA's required system power",
+   "value": "600 W, based on a Ryzen 9 9950X system"
+  },
+  {
+   "label": "Power supply",
+   "value": "500 W 80 PLUS Platinum (Dell)"
+  },
+  {
+   "label": "Cooling",
+   "value": "Air cooler on the listed build; 240 mm liquid cooler optional (Dell)"
+  },
+  {
+   "label": "Regulators",
+   "value": "12-phase (Dell); efficiency assumed 90% (estimate)"
+  },
+  {
+   "label": "Everything else",
+   "value": "40 W (estimate)"
+  },
+  {
+   "label": "Dell's thermal claim",
+   "value": "20% quieter on average and 7% lower temperatures than the Aurora R15 (Dell's claim)"
+  },
+  {
+   "label": "Builds with no supply listed",
+   "value": "4 of 6 on Dell's page, read 2026-12-19"
+  },
+  {
+   "label": "Not published",
+   "value": "Fan count and sizes, cooler rating, supply form factor and protection settings"
+  }
+ ],
+ "vendor": "Dell Technologies (Alienware)",
+ "width": 100.0,
+ "year": 2025
+}

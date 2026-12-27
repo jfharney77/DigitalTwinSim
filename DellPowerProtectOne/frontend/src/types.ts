@@ -104,6 +104,8 @@ export interface Seam {
   title: string;
   separately: string;
   here: string;
+  // The two map regions the seam joins (DCI-371).
+  regions: [string, string];
 }
 
 export interface PolicyResponse {
@@ -156,4 +158,161 @@ export interface Counterfactual {
   captions: string[];
   anatomy: PlatformAnatomy;
   litWith: Record<string, string[]>;
+}
+
+// DCI-179: GET /api/update-window.
+export interface UpdatePlan {
+  id: string;
+  label: string;
+  windowMin: number;
+  bestStart: string;
+  bestBreached: number;
+  bestInterrupted: number;
+  worstBreached: number;
+  worstInterrupted: number;
+  staggeredBreaches: number;
+}
+
+export interface UpdatePolicy {
+  name: string;
+  count: number;
+  periodMin: number;
+  rpoMin: number;
+  runMin: number;
+  longestInvisibleWindowMin: number;
+  hiddenFromCombined: boolean;
+}
+
+export interface UpdateWindowResponse {
+  schedulerMin: number;
+  storeMin: number;
+  combinedMin: number;
+  policies: UpdatePolicy[];
+  plans: UpdatePlan[];
+  rule: string;
+  note: string;
+  source: { label: string; url: string };
+}
+
+export interface HistoryBand {
+  rule: "old" | "new";
+  fromAge: number;
+  toAge: number;
+  writtenDays: number;
+  keptDays: number;
+}
+
+export interface HistoryDay {
+  day: number;
+  count: number;
+  oldestAge: number;
+  bands: HistoryBand[];
+}
+
+export interface HistoryPlan {
+  id: string;
+  label: string;
+  oldDays: number;
+  newDays: number;
+  extendExisting: boolean;
+  metDay: number | null;
+  caption: string;
+  days: HistoryDay[];
+}
+
+export interface HistoryResponse {
+  requiredDays: number;
+  horizon: number;
+  stepSentence: string;
+  plans: HistoryPlan[];
+  note: string;
+  sources: { label: string; url: string }[];
+}
+
+// DCI-373: GET /api/week.
+export interface WeekLimiter {
+  assetId: string;
+  kind: string;
+  kindLabel: string;
+  sizeGb: number;
+  what: "full" | "slice" | "incremental";
+  jobH: number;
+}
+
+export interface WeekNight {
+  night: number;
+  name: string;
+  fulls: number;
+  fullGb: number;
+  jobs: number;
+  makespanH: number;
+  workBoundH: number;
+  jobBoundH: number;
+  binding: "work" | "longest-job";
+  limiter: WeekLimiter;
+  gapH: number;
+  overWindowH: number;
+}
+
+export interface WeekPlan {
+  id: string;
+  mode: string;
+  schedule: string;
+  assignment: number[];
+  nights: WeekNight[];
+  busiestH: number;
+  quietestH: number;
+  busiestNight: number;
+  floorH: number;
+  floorWorkH: number;
+  floorJobH: number;
+  floorBinding: "work" | "longest-job";
+  floorLimiter: WeekLimiter;
+  gapH: number;
+  atFloor: boolean;
+  fitsWindow: boolean;
+  swapsAccepted: number;
+  swapEvaluations: number;
+  stoppedBy: string;
+}
+
+export interface WeekMode {
+  id: string;
+  label: string;
+  basis: string;
+  fullKinds: string[];
+  slicing: boolean;
+  fulls: number;
+  fullTb: number;
+}
+
+export interface WeekKind {
+  id: string;
+  label: string;
+  plural: string;
+  count: number;
+  totalGb: number;
+  largestGb: number;
+  changePct: number;
+  splittable: boolean;
+  foreverIncremental: boolean;
+}
+
+export interface WeekResponse {
+  streams: number;
+  gbPerHour: number;
+  sliceGb: number;
+  windowH: number;
+  grahamFactor: number;
+  nights: string[];
+  totalTb: number;
+  incrementalTb: number;
+  kinds: WeekKind[];
+  assets: { id: string; kind: string; sizeGb: number }[];
+  modes: WeekMode[];
+  schedules: { id: string; label: string }[];
+  plans: WeekPlan[];
+  rule: string;
+  note: string;
+  sources: { label: string; url: string }[];
 }

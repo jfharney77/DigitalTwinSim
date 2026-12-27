@@ -82,6 +82,20 @@ MaintenancePhase = Literal[
 ]
 
 
+# Two-node phases (the ``two-node`` and ``two-node-node-first`` scenarios,
+# app/twonode.py).
+TwoNodePhase = Literal[
+    "healthy",       # both nodes and the witness reachable
+    "witness-lost",  # the link to the witness fails
+    "node-lost",     # node A fails
+    "recount",       # node-first order only: vSAN moves the majority to node B
+    "witness-back",  # the link to the witness returns
+    "restart",       # witness-first order only: HA restarts the VMs on node B
+    "node-back",     # node A returns and resynchronizes
+    "restored",      # two current copies again
+]
+
+
 class Photo(CamelModel):
     """An image of the part; ``credit`` must always be rendered by the UI."""
 
@@ -134,7 +148,7 @@ class FirstRunState(CamelModel):
     """One step of the cluster first-run sequence; pure data the renderer consumes."""
 
     step: int
-    phase: BringUpPhase | NodeAddPhase | MaintenancePhase
+    phase: BringUpPhase | NodeAddPhase | MaintenancePhase | TwoNodePhase
     label: str
     description: str
     # Region ids in the cluster anatomy lit up at this step.
@@ -188,6 +202,13 @@ class FirstRunState(CamelModel):
     evacuated_tb: float | None = None
     # Hours the host has been out of vSAN.
     away_hours: float | None = None
+    # --- Two-node-scenario fields (app/twonode.py, TI-072), for one object:
+    # copy on node A, copy on node B, witness component. None elsewhere.
+    votes_reachable: int | None = None
+    votes_needed: int | None = None
+    votes_total: int | None = None
+    # Current, complete data copies on nodes that are up.
+    data_copies_healthy: int | None = None
 
 
 class FirstRunResponse(CamelModel):
@@ -243,3 +264,105 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- Rolling upgrade (DCI-285) -----------------------------------------------
+# Where a rolling upgrade's hours go. Beside the first-run trace, not part of
+# it: no FirstRunState carries any of this.
+
+
+class UpgradeRequest(CamelModel):
+    hosts: int = Field(4, ge=3, le=64)
+    ram: int = Field(512, ge=64, le=4096)  # GB fitted in a host
+    link: int = Field(25, ge=1, le=400)  # the vMotion network, Gb/s
+    dirty: float = Field(0.5, ge=0.0, le=20.0)  # GB/s the guests rewrite while copied
+    reboot: int = Field(15, ge=1, le=240)  # minutes to update and reboot a host
+
+
+class UpgradeStage(CamelModel):
+    id: str  # evacuate | reboot | rejoin | resync | checks
+    name: str
+    seconds: float
+    share: float  # of the host's turn
+
+
+class UpgradeTurn(CamelModel):
+    """One host's turn."""
+
+    used_gb: float  # memory in use on the host
+    rate_gb_s: float  # what the vMotion link carries
+    rho: float  # dirty rate over that
+    converges: bool
+    moved_gb: float | None  # memory sent, with the pages sent again
+    away_s: float  # how long the host's vSAN components are absent
+    missed_gb: float  # written while it was away
+    inside_repair_timer: bool
+    stages: list[UpgradeStage]  # empty when the copy never converges
+    total_s: float | None
+
+
+class UpgradeCluster(CamelModel):
+    hosts: int
+    total_s: float | None
+    starts_s: list[float]  # when each host's turn begins
+    reboot_share: float | None
+    network_share: float | None  # the evacuation: the one network-bound stage
+    rest_memory_share: float  # how full the other hosts' memory is meanwhile
+    rest_memory_fits: bool
+
+
+class UpgradeRow(CamelModel):
+    link: int
+    ram: int
+    used_gb: float
+    rho: float
+    evacuate_s: float
+    per_host_s: float
+    cluster_s: float
+    reboot_share: float
+
+
+class UpgradeQuestion(CamelModel):
+    prompt: str
+    choices: list[str]
+    answer: int  # index into choices
+    from_s: float
+    to_s: float
+    saved_s: float
+    saved_share: float
+    explanation: str
+
+
+class UpgradeInput(CamelModel):
+    id: str
+    label: str
+    value: float
+    unit: str
+    basis: str  # estimate | read from VMware
+    note: str
+
+
+class UpgradeVerdict(CamelModel):
+    id: str  # converges | never-converges | past-repair-timer | memory-does-not-fit
+    text: str
+
+
+class UpgradeResponse(CamelModel):
+    request: UpgradeRequest
+    turn: UpgradeTurn
+    cluster: UpgradeCluster
+    rows: list[UpgradeRow]
+    question: UpgradeQuestion
+    inputs: list[UpgradeInput]
+    links: list[int]
+    rams: list[int]
+    dirty_rates: list[float]
+    reboots: list[int]
+    repair_timer_s: int
+    # Prose, at the reading level asked for.
+    intro: str
+    verdicts: list[UpgradeVerdict]
+    floor_note: str
+    precopy_note: str
+    basis: str
+    sources: list[SourceLink]

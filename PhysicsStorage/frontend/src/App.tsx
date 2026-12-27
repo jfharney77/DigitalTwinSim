@@ -54,6 +54,8 @@ const DEFAULT_WORKLOAD: Workload = {
 };
 
 const SPEEDS = [1, 6, 24];
+// Requests in flight offered by the dial; 0 leaves the demand dial in charge.
+const OUTSTANDING = [0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 10000];
 
 // The page intro in three registers, picked by the header's reading level.
 // The product paragraph under it is the backend's leveled overview.
@@ -92,7 +94,8 @@ function introFor(level: number): string {
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: find-the-knee, controller-failover, snapshot-bill,
 // sync-distance, async-rpo, scale-out-rebuild, network-is-the-array,
-// immutable-bucket, right-size-the-mix, same-load-fuller-array). Returns null when the hash names
+// immutable-bucket, right-size-the-mix, same-load-fuller-array,
+// one-thread-commit-log). Returns null when the hash names
 // no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)(?:&h=\d+)?(?:&tail=pk(?:&c2=[0-9.]+)?)?$/i);
@@ -618,10 +621,33 @@ return () => {
                 </button>
               ))}
             </div>
+            <label className="field field-outstanding">
+              {workload.outstanding
+                ? `Requests in flight ${workload.outstanding}`
+                : "Requests in flight: off, demand sets the load"}
+              <input
+                type="range" min={0} max={OUTSTANDING.length - 1}
+                value={Math.max(0, OUTSTANDING.findIndex((n) => n >= (workload.outstanding ?? 0)))}
+                onChange={(e) =>
+                  setWorkload({ ...workload, outstanding: OUTSTANDING[+e.target.value] })
+                }
+              />
+            </label>
+            {!!workload.outstanding && (
+              <div className="mini">
+                The application sends the next request when one comes back, so
+                latency sets the throughput.
+                {config.srdf === "sync" && config.product === "powermax" &&
+                  " Each sync write is charged one round trip; a real link can need two."}
+              </div>
+            )}
             <label className="field">
-              IOPS demand {workload.iopsDemandK}k
+              {workload.outstanding
+                ? "IOPS demand: not used"
+                : `IOPS demand ${workload.iopsDemandK}k`}
               <input
                 type="range" min={0} max={4000} step={20}
+                disabled={!!workload.outstanding}
                 value={workload.iopsDemandK}
                 onChange={(e) =>
                   setWorkload({ ...workload, iopsDemandK: +e.target.value })

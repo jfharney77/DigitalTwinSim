@@ -1,4 +1,6 @@
-import type { TrustMap, TrustRegion, RegionKind } from "../types";
+import type { StepEvidence, TrustMap, TrustRegion, RegionKind } from "../types";
+import { EvidenceLayer } from "./EvidenceLayer";
+import type { Tone } from "./EvidenceLayer";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so the
@@ -40,6 +42,8 @@ export function TrustView({
   onHover,
   camera: tourCamera,
   regionLook,
+  reach,
+  evidence,
 }: {
   anatomy: TrustMap;
   active?: Set<string>;
@@ -52,6 +56,11 @@ export function TrustView({
   // floorplan draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Regions an assumed attacker can reach (TI-089), ringed with dashes.
+  reach?: string[] | null;
+  // The current step's bytes and digests (DCI-336). Without it the map
+  // draws exactly as before.
+  evidence?: StepEvidence | null;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -83,6 +92,17 @@ export function TrustView({
     firmware.length > 0 && osLayer.length > 0
       ? (bounds(osLayer).y1 + bounds(firmware).y0) / 2
       : null;
+  // Where the evidence layer draws, in the colours each region's label has.
+  const tone = (id: string): Tone | null => {
+    const r = anatomy.regions.find((x) => x.id === id);
+    if (!r) return null;
+    const lit = r.id === selected || (active?.has(r.id) ?? false);
+    return {
+      box: { x: rx(r), y: ry(r), w: r.w, h: r.h },
+      ink: KIND_STYLE[r.kind].stroke,
+      text: lit ? "var(--accent)" : KIND_STYLE[r.kind].text,
+    };
+  };
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
   const viewBox = camera
@@ -224,6 +244,45 @@ export function TrustView({
           </g>
         );
       })}
+      {evidence && (
+        <EvidenceLayer
+          evidence={evidence}
+          image={tone("bios-image")}
+          measured={tone("dtd-agent")}
+          reference={tone("known-good")}
+          elbowX={
+            deviceBox
+              ? deviceBox.x1 + MARGIN + DEVICE_PAD + 0.7
+              : anatomy.width / 2
+          }
+        />
+      )}
+      {anatomy.regions
+        .filter((r) => reach?.includes(r.id))
+        .map((r) => (
+          <g key={`reach-${r.id}`} className="attacker-reach" pointerEvents="none">
+            <rect
+              x={rx(r) - 0.5}
+              y={ry(r) - 0.5}
+              width={r.w + 1}
+              height={r.h + 1}
+              rx={1}
+              fill="none"
+              stroke="#ff8a5c"
+              strokeWidth={0.45}
+              strokeDasharray="1.2 0.8"
+            />
+            <text
+              x={rx(r) + r.w / 2}
+              y={ry(r) + r.h - 1}
+              textAnchor="middle"
+              fill="#ff8a5c"
+              fontSize={1.3}
+            >
+              in reach (assumed)
+            </text>
+          </g>
+        ))}
       {/* Orientation: the device on the left, everything off it on the right. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         ON THE DEVICE — measures

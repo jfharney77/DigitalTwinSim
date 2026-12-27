@@ -158,3 +158,19 @@ Still not in any source read: which ConnectX-9 and BlueField-4 cards sit in
 which bay (the twin puts 4, the DPU, 4), how power travels inside the tray,
 and whether the Vera Rubin tray is the Figure 20 example or the coplanar
 example of Figures 22 and 23.
+
+## Addendum, 19 December 2026: spare trays in the NVLink domain (DCI-263)
+
+One new source, used only as an anchor for an estimate.
+
+| Source | How read | Date | What it settles |
+|---|---|---|---|
+| Meta, "The Llama 3 Herd of Models", arXiv 2407.21783 (https://arxiv.org/pdf/2407.21783) | PDF downloaded with curl; text extracted with mutool; section 3.3.4 and Table 5 read | 2026-12-19 | "During a 54-day snapshot period of pre-training, we experienced a total of 466 job interruptions. Of these, 47 were planned ... The remaining 419 were unexpected interruptions"; "trained on up to 16K H100 GPUs"; about 78% of the unexpected interruptions attributed to confirmed or suspected hardware issues; 54 listed under Software Bug |
+
+What it does not settle: anything about Vera Rubin. The tray failure rate in
+`app/spares.py` (419 / 54 days / 16,384 GPUs × 4 GPUs, one in 528 days) is
+arithmetic on another machine's counts and is labelled an estimate wherever
+it is shown. "16K" is read as 16,384. No NVIDIA or Dell figure for tray
+failure rate or time to repair was found in the pages this twin has read, and
+no wider search was made. The repair times, the checkpoint cost and the
+restart time are the twin's.

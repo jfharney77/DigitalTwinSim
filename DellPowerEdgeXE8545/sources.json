@@ -1,0 +1,92 @@
+[
+ {
+  "url": "https://i.dell.com/sites/csdocuments/product_docs/en/poweredge-xe8545-technical-guide.pdf",
+  "label": null,
+  "publisher": "i.dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-22",
+  "supports": [
+   "Technical Guide Rev. A02, December 2021",
+   "4x NVIDIA A100 SXM4 w/ NVLINK: 40 GB/400 W, 80 GB/500 W (Table 1)",
+   "NVIDIA A100 4-way SXM4 NVLINK GPU without switches (Table 2)",
+   "4 x 2400 W (Platinum), three redundancy policies (Tables 1 and 2)",
+   "Nine EPYC 7003 processors, up to 64 cores and 280 W (Tables 1 and 7)",
+   "ASHRAE A2 10-35 °C, 1 °C per 300 m above 900 m; 3,048 m maximum (Tables 28 and 29)",
+   "500 W A100 80 GB: Not supported at A2, max ambient support limit 28 °C (Table 33, Thermal air restrictions)",
+   "iDRAC thermal warning threshold 28 °C with the 80 GB GPUs instead of the normal 38 °C (Table 33 notes)"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/data-center/a100/",
+  "label": null,
+  "publisher": "nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-22",
+  "supports": [
+   "A100 SXM: NVLink 600 GB/s",
+   "400 W TDP standard; up to 500 W on the HGX A100-80GB custom thermal solution SKU"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/dell-emc-poweredge-xe8545-review-amd-epyc-and-nvidia-redstone-server/",
+  "label": null,
+  "publisher": "servethehome.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-22",
+  "supports": [
+   "Four 2.4kW PSUs; two for an A and two for a B side; N+1 3x PSU means uneven loading",
+   "Twelve front fan modules; a six-fan partition behind the drive bays"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/dell-emc-poweredge-xe8545-review-amd-epyc-and-nvidia-redstone-server/3/",
+  "label": null,
+  "publisher": "servethehome.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-22",
+  "supports": [
+   "Each of the four GPUs has direct NVLink connections to the other three GPUs",
+   "Each GPU also has a direct PCIe Gen4 link to CPUs (two to each CPU)",
+   "400W 40GB modules to 35C; the 500W 80GB module requires a 28C data center"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/dell-emc-poweredge-xe8545-review-amd-epyc-and-nvidia-redstone-server/5/",
+  "label": null,
+  "publisher": "servethehome.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-22",
+  "supports": [
+   "4x A100 400W and dual EPYC 7763 can pull over 2.5kW under load",
+   "Four 2.4kW 80Plus Platinum power supplies"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/dell-emc-poweredge-xe8545-with-amd-epyc-7003-announced",
+  "label": null,
+  "publisher": "storagereview.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-22",
+  "supports": [
+   "Announced 15 March 2021 with AMD EPYC 7003"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ }
+]

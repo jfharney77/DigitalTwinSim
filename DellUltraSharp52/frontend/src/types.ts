@@ -18,6 +18,7 @@ export type RegionKind =
   | "hub"
   | "peripheral"
   | "network"
+  | "sensor"
   | "power";
 
 export interface Photo {
@@ -84,6 +85,7 @@ export type DeskPhase =
   | "split"
   | "kvm"
   | "four"
+  | "chain"
   | "roam"
   | "steady";
 
@@ -166,6 +168,43 @@ export interface DeskResponse {
   intro: string;
 }
 
+export type MonitorId = "u5226kw" | "u3225qe";
+
+export interface PowerPart {
+  id: string;
+  label: string;
+  watts: number;
+}
+
+export interface MonitorFigure {
+  field: string;
+  says: string;
+  source: string;
+  url: string | null;
+}
+
+export interface MonitorInfo {
+  id: MonitorId;
+  name: string;
+  short: string;
+  diagonalInches: number;
+  widthPx: number;
+  heightPx: number;
+  refreshHz: number;
+  operatingWatts: number;
+  maxWatts: number;
+  standbyWatts: number;
+  pdUpWatts: number;
+  pdDownWatts: number;
+  wattsPerMegapixel: number;
+  maxOverTypical: number;
+  maxLessPassedOnWatts: number;
+  powerSplit: PowerPart[];
+  activeGbpsFullPanel: number;
+  dp14Gbps: number;
+  figures: MonitorFigure[];
+}
+
 export interface CatalogOption {
   id: string;
   name: string;
@@ -196,4 +235,55 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// The panel from the seat (backend/app/viewing.py).
+export interface EdgeView {
+  xMm: number;
+  zMm: number;
+  azimuthDeg: number;
+  rangeMm: number;
+  incidenceDeg: number;
+  widthRatio: number;
+  heightRatio: number;
+}
+
+export interface RegionView {
+  label: string;
+  firstColumnPx: number;
+  lastColumnPx: number;
+  meanWidthRatio: number;
+  meanHeightRatio: number;
+  worstWidthRatio: number;
+  worstHeightRatio: number;
+  fromXMm: number;
+  fromZMm: number;
+  toXMm: number;
+  toZMm: number;
+}
+
+export interface ScreenView {
+  radiusMm: number | null;
+  fieldDeg: number;
+  edge: EdgeView;
+  outline: [number, number][];
+  layouts: { layout: string; regions: RegionView[] }[];
+}
+
+export interface SeatView {
+  distanceMm: number;
+  screen: ScreenView;
+  flat: ScreenView | null;
+}
+
+export interface ViewingResponse {
+  monitor: MonitorId;
+  defaultDistanceMm: number;
+  widthMm: number;
+  radiusIsAssumed: boolean;
+  intro: string;
+  shapeNote: string;
+  assumption: string;
+  seat: SeatView;
+  seats: SeatView[];
 }

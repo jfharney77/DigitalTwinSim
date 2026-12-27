@@ -3,7 +3,13 @@ import type {
   CatalogCategory,
   PowerOnResponse,
   BoxAnatomy,
+  ColdStartChoice,
+  ColdStartResponse,
+  PumpStopPhase,
+  PumpStopResponse,
   UseCase,
+  WeatherChoice,
+  WeatherResponse,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -44,5 +50,28 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The weather replay is numbers only, so it takes no reading level.
+export async function fetchWeather(c: WeatherChoice): Promise<WeatherResponse> {
+  const r = await apiFetch(
+    `${BASE}/weather?paint=${c.paint}&orientation=${c.orientation}&wind=${c.wind}`,
+  );
+  if (!r.ok) throw new Error(`weather ${r.status}`);
+  return r.json();
+}
+
+export async function fetchColdStart(c: ColdStartChoice): Promise<ColdStartResponse> {
+  const r = await apiFetch(
+    `${url("/coldstart")}&leak=${c.leak}&ambient=${c.ambient}&heater=${c.heater}`,
+  );
+  if (!r.ok) throw new Error(`coldstart ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPumpStop(phase: PumpStopPhase): Promise<PumpStopResponse> {
+  const r = await apiFetch(`${url("/pumpstop")}&phase=${phase}`);
+  if (!r.ok) throw new Error(`pumpstop ${r.status}`);
   return r.json();
 }

@@ -1,0 +1,103 @@
+[
+ {
+  "url": "https://cdn.accentuate.io/8883230343480/8161139785813/dell-poweredge-xe8640-technical-guide-v1701453462556.pdf",
+  "label": "Dell, XE8640 Technical Guide Rev. A00, reseller mirror (opened 2026-12-11)",
+  "publisher": "Dell (reseller mirror)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "PSUs 3+1 and 2+2",
+   "N+1 fan or pump",
+   "35 C and altitude slope",
+   "SXM4 label",
+   "CPU and memory table"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/introducing-nvidia-hgx-h100-an-accelerated-server-platform-for-ai-and-high-performance-computing/",
+  "label": "NVIDIA Technical Blog, Introducing NVIDIA HGX H100 (read as a summary, 2026-12-11)",
+  "publisher": "NVIDIA",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "4-GPU board: direct NVLink, no NVSwitch",
+   "300 GB/s bidirectional per pair"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-xe8640",
+  "label": "Dell, PowerEdge XE8640 US product page (stored copy of 2026-09-30, figures as recorded in DCI-192; not re-opened by this twin)",
+  "publisher": "Dell",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [
+   "figures as recorded in DCI-192: 4 TB, no facility water, SXM5, 4th Gen, dimensions"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xe8640-technical-guide.pdf",
+  "label": "Dell, XE8640 Technical Guide Rev. A05, December 2024 (not opened by this twin: HTTP 403; figures as recorded in DCI-192)",
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [
+   "figures as recorded in DCI-192: Rev. A05, 5th Gen, 6 TB, 3,200 W"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/3120855/Dell-Poweredge-Xe8640.html",
+  "label": "Dell, XE8640 Installation and Service Manual, ManualsLib mirror, pages 22 and 27 (read as a summary of the pages, 2026-12-11)",
+  "publisher": "Dell (ManualsLib mirror)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "fan counts",
+   "one pump failed: fans full",
+   "two pumps or a leak: shutdown"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html",
+  "label": "Engineering ToolBox, altitude and air pressure (read as a summary, 2026-12-12)",
+  "publisher": "Engineering ToolBox",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "ISA tropospheric pressure with altitude"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Barometric_formula",
+  "label": "Wikipedia, Barometric formula (read as a summary, 2026-12-12)",
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "ISA tropospheric pressure with altitude"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ }
+]

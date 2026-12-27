@@ -1,8 +1,10 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  ChunkingResponse,
   LoopResponse,
   ScenarioInfo,
+  SharingResponse,
   RobotAnatomy,
   UseCase,
 } from "./types";
@@ -44,6 +46,27 @@ export async function fetchLoop(
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchChunking(): Promise<ChunkingResponse> {
+  const r = await apiFetch(url("/chunking"));
+  if (!r.ok) throw new Error(`chunking ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSharing(): Promise<SharingResponse> {
+  const r = await apiFetch(url("/sharing"));
+  if (!r.ok) throw new Error(`sharing ${r.status}`);
+  return r.json();
+}
+
+// The same answer with the reader's own kernel length.
+export async function fetchSharingAt(
+  kernelMs: number,
+): Promise<SharingResponse> {
+  const r = await apiFetch(`${url("/sharing")}&kernelMs=${kernelMs}`);
+  if (!r.ok) throw new Error(`sharing ${r.status}`);
   return r.json();
 }
 

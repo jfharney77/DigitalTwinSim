@@ -1,8 +1,8 @@
 # DCI-194 When a bad update hits the whole fleet, in DellPro14Premium: the twin's truth table turned into a share of laptops that can be rescued out-of-band, a help-desk script ("plug it in before you call") that lifts that share from 46 % to 73 % in the worked case, and the 37 technician-minutes a rescue costs, which decide how many of the rest go in a box
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -130,3 +130,4 @@ tests. About 4 hours.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

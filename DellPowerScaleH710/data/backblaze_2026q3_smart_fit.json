@@ -1,0 +1,103 @@
+{
+ "what": "Derived summary of one quarter of Backblaze Drive Stats daily SMART data, for DCI-268's backtest. No raw data is kept in the repository.",
+ "source": {
+  "publisher": "Backblaze, Drive Stats dataset (cite Backblaze as the source; free, not for resale)",
+  "page": "https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data",
+  "file": "https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_Q3_2026.zip",
+  "file_bytes": 1831909793,
+  "file_sha256": "1f301a27292bd9b4d52e86ddee312ac42a37cd9480dc6621e725d9b4aaaa2088",
+  "downloaded": "2026-12-26",
+  "page_read": "2026-12-26",
+  "page_says": "Q3 2026: 32,898,129 drive days, 1,170 drives failed, AFR 1.30% (whole fleet)"
+ },
+ "made_by": "python3 tools/h710_smart_backtest.py --fit-zip data_Q3_2026.zip --summary <this file> (then the source block added by hand)",
+ "kept": "drives of 2 to 24 TB (the H710's HDD_SIZES_TB, capacity_bytes within 0.5 TB) that report at least one of SMART 5, 187, 188, 197, 198",
+ "rules": "flagged (F) = any of the five raw counters above zero; growing (G) = SMART 5, 197 or 198 rose over the last seven days; a drive's first seven days in the quarter carry no state. Precision and recall at a 30-day horizon; lead time from the first growing day seen in the quarter to failure.",
+ "calibrated_at_fitted_p": {
+  "a": 0.01873438738815179,
+  "b": 0.22185796414951253,
+  "lf": 0.09092898207475628,
+  "lg": 0.9092898207475628,
+  "lh": 0.003027517598945696,
+  "pf": 0.035,
+  "pg": 0.007
+ },
+ "days": 92,
+ "drive_days": 32313068,
+ "drives": 363169,
+ "failures": 1102,
+ "failures_with_history": 945,
+ "false_alarm": 0.08837699736761777,
+ "first_day": "2026-07-01",
+ "fitted": {
+  "a": 0.04843840154105031,
+  "b": 2.7604228337136534,
+  "lf": 0.041261025390733785,
+  "lg": 0.762219465156559,
+  "lh": 0.0021680796908838196
+ },
+ "growing_faster": 18.47311010665612,
+ "hit": 0.8393829401088929,
+ "horizon_days": 30,
+ "last_day": "2026-09-30",
+ "lead_days": {
+  "count": 649,
+  "median": 32.0,
+  "p25": 13.0,
+  "p75": 55.0
+ },
+ "mix": {
+  "pi_f": 0.08141142373804396,
+  "pi_g": 0.008202853292828202,
+  "pi_h": 0.9103857229691279
+ },
+ "p": 0.012447904977639387,
+ "precision": {
+  "F": 0.004600144962551341,
+  "FG": 0.008589092011108895,
+  "G": 0.047990275939313716
+ },
+ "precision_counts": {
+  "F": [
+   7140,
+   1552125
+  ],
+  "FG": [
+   14681,
+   1709261
+  ],
+  "G": [
+   7541,
+   157136
+  ]
+ },
+ "recall": {
+  "F": 0.5650793650793651,
+  "FG": 0.8296296296296296,
+  "G": 0.6656084656084656
+ },
+ "size_tb": [
+  2.0,
+  24.0
+ ],
+ "skipped_rows": {
+  "no-counters": 1472,
+  "size": 1004420
+ },
+ "source_file": "data_Q3_2026.zip",
+ "state_drive_days": {
+  "F": 2423837,
+  "G": 244221,
+  "H": 27104631
+ },
+ "state_failures": {
+  "F": 274,
+  "G": 510,
+  "H": 161
+ },
+ "static_per_growing": 9.924768959262309,
+ "transitions": {
+  "f_to_g": 18331,
+  "h_to_flag": 3597
+ }
+}

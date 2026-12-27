@@ -40,15 +40,15 @@
         ".bay-gauge-prior .bay-fill",
         ".bay-gauge-elite[data-pct='66'] .bay-fill",
         ".host-arrow-serving.host-arrow-prior .host-arrow-label",
-        ".host-arrow-standby.host-arrow-elite .host-arrow-label",
+        ".host-arrow-serving.host-arrow-elite .host-arrow-label",
         ".floor-strip-tick"
       ],
       "text": [
         "7 / 11",
         "Volumes rebalance live",
         "66 % of the estate's volumes are on the Elite",
-        "the Elite's are mapped and standing by",
-        "92 % of the baseline, above the 85 % floor"
+        "66 % through the Elite's ports, 34 % through the prior array's",
+        "Served IOPS is ×1.1 the baseline"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -58,13 +58,98 @@
     },
     {
       "hash": "#step=5",
+      "name": "pace",
+      "svg": true,
+      "visible": [
+        ".pace-panel .pace-hours",
+        ".pace-panel input[type=range]",
+        ".pace-panel .pace-constants"
+      ],
+      "text": [
+        "How fast the copy may run (estimate)",
+        "Copy priority: 15% of the prior array (the cap)",
+        "212.5K IOPS (85% of 250K)",
+        "1.88 GB/s",
+        "35.6 hours",
+        "7.4 days (177.8 hours)",
+        "92% of the array",
+        "Prior array capacity: 400,000 IOPS-equivalents (estimate)"
+      ]
+    },
+    {
+      "hash": "#scenario=paced-copy",
+      "name": "scenario-paced-copy",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-banner",
+        ".scenario-note",
+        ".pace-panel .pace-play input:checked"
+      ],
+      "text": [
+        "1 / 12",
+        "Playing: Copy paced from the service floor (estimate)",
+        "The copy takes 15% of the prior array and about 35.6 hours"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=paced-copy&step=6",
+      "name": "scenario-paced-copy-first-hour",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".floor-strip-tick",
+        ".bay-gauge-elite[data-pct='3'] .bay-fill"
+      ],
+      "text": [
+        "7 / 12",
+        "The copy starts at the chosen pace",
+        "215K",
+        "35.6 hours"
+      ]
+    },
+    {
+      "hash": "#scenario=paced-copy&share=8&step=7",
+      "name": "scenario-paced-copy-gentler",
+      "svg": true,
+      "visible": [
+        ".bay-gauge-elite[data-pct='66'] .bay-fill"
+      ],
+      "text": [
+        "8 / 12",
+        "Two thirds of the volumes have moved",
+        "276K",
+        "The copy takes 8% of the prior array and about 66.7 hours"
+      ]
+    },
+    {
+      "hash": "#scenario=paced-copy&phase=cutover",
+      "name": "scenario-paced-copy-cutover",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "10 / 12",
+        "t+35.8h"
+      ]
+    },
+    {
+      "hash": "#step=5",
       "name": "join-step-before-copy",
       "svg": true,
       "visible": [
         ".phase",
         ".bay-gauge-prior[data-pct='100'] .bay-fill",
         ".bay-gauge-elite[data-pct='0'] .bay-track",
-        ".host-arrow-serving.host-arrow-prior .host-arrow-label"
+        ".host-arrow-serving.host-arrow-prior .host-arrow-label",
+        ".host-arrow-standby.host-arrow-elite .host-arrow-label"
       ],
       "text": [
         "6 / 11",

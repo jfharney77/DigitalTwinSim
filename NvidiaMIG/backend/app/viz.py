@@ -22,3 +22,9 @@ VIZ = Viz(
     hero_counters=HERO_COUNTERS,
     timeline=TimelineSpec(longest_reason="instance 2 working through a backlog its idle neighbours cannot help with"),
 )
+
+# The power scenario's longest step is the capped one.
+POWER_VIZ = Viz(
+    hero_counters=HERO_COUNTERS,
+    timeline=TimelineSpec(longest_reason="every instance running slower under one power cap"),
+)

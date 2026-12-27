@@ -1,0 +1,21 @@
+.actor-strip {
+  margin-top: 12px;
+}
+.app.dell .actor-strip h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.actor-strip svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.actor-chip {
+  cursor: pointer;
+  outline: none;
+}
+.actor-chip:focus-visible rect {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+}

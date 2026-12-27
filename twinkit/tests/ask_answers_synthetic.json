@@ -1,0 +1,9 @@
+{
+  "_note": "Synthetic answers written by hand for twinkit/tests/test_ask_numbers.py. No model produced them. The third is DCI-060's worked example and quotes two wrong figures on purpose.",
+  "DellIR7000": {
+    "Why is the leak check the longest step?": "The leak check is the longest stage on purpose: it verifies every branch, because a blocked branch would pass a whole-rack flow check and still cook one server [step 3]. In this trace it runs 25 minutes at about 80 L/min, both illustrative figures [step 3].",
+    "Why is the coolant not plain water?": "The loop is filled with a treated propylene-glycol mix such as PG25, not plain water, and the dissolved air is pulled out so no bubble insulates a cold plate [step 1]. The anatomy lists the same coolant [source: anatomy].",
+    "How much of the heat leaves in liquid and how much in air at full load?": "At full load the rack carries 264 kW [step 7]. About 91 % of it leaves through the liquid loop [step 7]. The rear door takes 26 kW of air heat [step 7]. The pumps reach 395 L/min as the load arrives [step 5].",
+    "What would change if the rack had no rear-door heat exchanger?": "Without the rear door, the heat that never reaches a cold plate would go to the room instead of the loop [step 4]. At full load that is 24 kW of the 264 kW, an illustrative split [step 7]."
+  }
+}

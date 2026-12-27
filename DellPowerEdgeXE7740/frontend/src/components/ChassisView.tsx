@@ -1,4 +1,7 @@
 import type { ServerAnatomy, ServerRegion, RegionKind } from "../types";
+import { PROCESSOR_COLOR, WiringLayer } from "./WiringLayer";
+import type { SupplyBar } from "../gridBars";
+import { SupplyBarGlyph } from "./SupplyBarGlyph";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven chassis floorplan renderer: draws whatever regions the backend
@@ -27,6 +30,8 @@ export function ChassisView({
   onHover,
   camera: tourCamera,
   regionLook,
+  wiring,
+  supplyBars,
 }: {
   anatomy: ServerAnatomy;
   active?: Set<string>;
@@ -41,6 +46,12 @@ export function ChassisView({
   // floorplan draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // The wiring view: tint by processor and draw the trunks, lighting the
+  // path of each card named in `pair`. Absent, nothing is added.
+  wiring?: { pair: string[] };
+  // The GPU-zone supplies' ratings, drawn inside their bays (DCI-241).
+  // Absent, nothing is added.
+  supplyBars?: SupplyBar[];
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -120,6 +131,7 @@ export function ChassisView({
         const isActive = active?.has(r.id) ?? false;
         const isFailed = failed?.has(r.id) ?? false;
         const look = regionLook?.(r.id);
+        const bar = supplyBars?.find((b) => b.id === r.id);
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
         const len = r.label.length || 1;
@@ -166,7 +178,50 @@ export function ChassisView({
               strokeWidth={isSel || isActive || isFailed ? 0.5 : 0.25}
               strokeDasharray={isFailed ? "1 0.7" : undefined}
             />
-            {isFailed && (
+            {wiring && r.processor != null && (
+              // An outline and a solid foot in the processor's colour, so the
+              // region's own label keeps its contrast.
+              <g aria-hidden="true">
+                <rect
+                  x={rx(r)}
+                  y={ry(r)}
+                  width={r.w}
+                  height={r.h}
+                  rx={0.8}
+                  fill="none"
+                  stroke={PROCESSOR_COLOR[r.processor]}
+                  strokeWidth={wiring.pair.includes(r.id) ? 0.9 : 0.35}
+                />
+                <rect
+                  x={rx(r) + 0.3}
+                  y={ry(r) + r.h - 2.5}
+                  width={r.w - 0.6}
+                  height={2.2}
+                  fill={PROCESSOR_COLOR[r.processor]}
+                />
+                <text
+                  x={rx(r) + r.w / 2}
+                  y={ry(r) + r.h - 0.85}
+                  textAnchor="middle"
+                  fill="#0d1420"
+                  fontSize={1.6}
+                >
+                  P{r.processor}
+                </text>
+              </g>
+            )}
+            {bar && (
+              <SupplyBarGlyph
+                bar={bar}
+                x={rx(r)}
+                y={ry(r)}
+                h={r.h}
+                barFill={style.stroke}
+                textFill={isSel || isActive ? "var(--accent)" : style.text}
+                failedFill={FAILED_STROKE}
+              />
+            )}
+            {isFailed && !bar && (
               <text
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.6}
@@ -206,6 +261,9 @@ export function ChassisView({
           </g>
         );
       })}
+      {wiring && (
+        <WiringLayer regions={anatomy.regions} pair={wiring.pair} margin={MARGIN} />
+      )}
       {/* Orientation: each zone is drawn top-down, front at the top. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         Two views from above, front of the server at the top

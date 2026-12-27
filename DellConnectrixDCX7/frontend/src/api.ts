@@ -3,8 +3,11 @@ import type {
   CatalogCategory,
   FabricAnatomy,
   FabricResponse,
+  RscnModel,
+  RungsResponse,
   SlowDrainResponse,
   UseCase,
+  ZoningPlanResponse,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -53,5 +56,33 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchSlowDrain(scenario: "slow" | "stuck"): Promise<SlowDrainResponse> {
   const r = await apiFetch(`${BASE}/slowdrain?level=${getLevel()}&scenario=${scenario}`);
   if (!r.ok) throw new Error(`slowdrain ${r.status}`);
+  return r.json();
+}
+
+// The zoning planner (TI-056). The default style and size are left off the
+// query, and the one other size is the example static hosting snapshots.
+export async function fetchZoning(style: string, large: boolean): Promise<ZoningPlanResponse> {
+  const q = (style === "today" ? "" : `&style=${style}`) + (large ? "&hosts=64&targets=4" : "");
+  const r = await apiFetch(`${BASE}/zoning?level=${getLevel()}${q}`);
+  if (!r.ok) throw new Error(`zoning ${r.status}`);
+  return r.json();
+}
+
+// The login ladder (DCI-321): each device's rung, address and directory, by phase.
+export async function fetchRungs(): Promise<RungsResponse> {
+  const r = await apiFetch(url("/rungs"));
+  if (!r.ok) throw new Error(`rungs ${r.status}`);
+  return r.json();
+}
+
+// The boot storm by zoning style (DCI-324). The default size is left off the
+// query; the other sizes are the ones static.json lists.
+export const STORM_HOSTS = [8, 16, 32, 64, 128, 192, 256, 320];
+export const STORM_DEFAULT = 320;
+
+export async function fetchRscn(hosts: number): Promise<RscnModel> {
+  const q = hosts === STORM_DEFAULT ? "" : `&storm_hosts=${hosts}`;
+  const r = await apiFetch(`${BASE}/rscn?level=${getLevel()}${q}`);
+  if (!r.ok) throw new Error(`rscn ${r.status}`);
   return r.json();
 }

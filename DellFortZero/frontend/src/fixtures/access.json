@@ -1,0 +1,182 @@
+{
+ "trace": [
+  {
+   "step": 0,
+   "phase": "idle",
+   "label": "No session \u2014 nothing is trusted",
+   "activeRegions": [],
+   "trustScore": 0,
+   "resourcesReachable": 0,
+   "implicitTrustGrants": 0,
+   "verifications": 0,
+   "trustTtlSeconds": 0,
+   "elapsedSeconds": 0,
+   "cycleCost": 1
+  },
+  {
+   "step": 1,
+   "phase": "request",
+   "label": "A user asks for one specific resource",
+   "activeRegions": [
+    "identity",
+    "policy"
+   ],
+   "trustScore": 0,
+   "resourcesReachable": 0,
+   "implicitTrustGrants": 0,
+   "verifications": 0,
+   "trustTtlSeconds": 0,
+   "elapsedSeconds": 1,
+   "cycleCost": 1
+  },
+  {
+   "step": 2,
+   "phase": "verify",
+   "label": "Identity and device posture established",
+   "activeRegions": [
+    "identity",
+    "device",
+    "policy"
+   ],
+   "trustScore": 45,
+   "resourcesReachable": 0,
+   "implicitTrustGrants": 0,
+   "verifications": 2,
+   "trustTtlSeconds": 0,
+   "elapsedSeconds": 2,
+   "cycleCost": 1
+  },
+  {
+   "step": 3,
+   "phase": "context",
+   "label": "Network location is gathered \u2014 as evidence, not permission",
+   "activeRegions": [
+    "identity",
+    "device",
+    "network",
+    "visibility",
+    "policy"
+   ],
+   "trustScore": 72,
+   "resourcesReachable": 0,
+   "implicitTrustGrants": 0,
+   "verifications": 4,
+   "trustTtlSeconds": 0,
+   "elapsedSeconds": 3,
+   "cycleCost": 1
+  },
+  {
+   "step": 4,
+   "phase": "decide",
+   "label": "The policy engine rules, using all seven pillars",
+   "activeRegions": [
+    "identity",
+    "device",
+    "network",
+    "workload",
+    "data",
+    "visibility",
+    "automation",
+    "policy"
+   ],
+   "trustScore": 88,
+   "resourcesReachable": 0,
+   "implicitTrustGrants": 0,
+   "verifications": 5,
+   "trustTtlSeconds": 0,
+   "elapsedSeconds": 4,
+   "cycleCost": 2
+  },
+  {
+   "step": 5,
+   "phase": "grant",
+   "label": "One resource, for a limited time",
+   "activeRegions": [
+    "identity",
+    "device",
+    "workload",
+    "data",
+    "policy"
+   ],
+   "trustScore": 88,
+   "resourcesReachable": 1,
+   "implicitTrustGrants": 0,
+   "verifications": 6,
+   "trustTtlSeconds": 300,
+   "elapsedSeconds": 5,
+   "cycleCost": 1
+  },
+  {
+   "step": 6,
+   "phase": "monitor",
+   "label": "Continuous verification while the session lives",
+   "activeRegions": [
+    "identity",
+    "device",
+    "workload",
+    "data",
+    "visibility",
+    "automation",
+    "policy"
+   ],
+   "trustScore": 86,
+   "resourcesReachable": 1,
+   "implicitTrustGrants": 0,
+   "verifications": 31,
+   "trustTtlSeconds": 120,
+   "elapsedSeconds": 185,
+   "cycleCost": 6
+  },
+  {
+   "step": 7,
+   "phase": "expire",
+   "label": "The lease runs out \u2014 back to nothing",
+   "activeRegions": [
+    "policy",
+    "automation"
+   ],
+   "trustScore": 0,
+   "resourcesReachable": 0,
+   "implicitTrustGrants": 0,
+   "verifications": 33,
+   "trustTtlSeconds": 0,
+   "elapsedSeconds": 305,
+   "cycleCost": 1
+  },
+  {
+   "step": 8,
+   "phase": "breach",
+   "label": "An attacker compromises a host inside the network",
+   "activeRegions": [
+    "network",
+    "visibility",
+    "policy"
+   ],
+   "trustScore": 0,
+   "resourcesReachable": 0,
+   "implicitTrustGrants": 0,
+   "verifications": 34,
+   "trustTtlSeconds": 0,
+   "elapsedSeconds": 320,
+   "cycleCost": 3
+  },
+  {
+   "step": 9,
+   "phase": "contained",
+   "label": "Lateral movement finds nothing to move to",
+   "activeRegions": [
+    "network",
+    "visibility",
+    "automation",
+    "policy"
+   ],
+   "trustScore": 0,
+   "resourcesReachable": 0,
+   "implicitTrustGrants": 0,
+   "verifications": 41,
+   "trustTtlSeconds": 0,
+   "elapsedSeconds": 335,
+   "cycleCost": 2
+  }
+ ]
+}

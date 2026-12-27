@@ -187,3 +187,35 @@ export interface ThermalResponse {
   fleetOrientationMwhYear: number;
   note: string;
 }
+
+// TI-063: GET /api/reliability.
+export interface ReliabilityDesign {
+  id: string;
+  label: string;
+  radix: number;
+  tiers: number;
+  switches: number;
+  linkEnds: number;
+  endpointsPerLeaf: number;
+  leaves: number;
+  accessLinkEnds: number;
+  topSwitches: number;
+  hoursPerSwitchFailure: number;
+  hoursPerLinkEndFailure: number;
+  interruptsPerWeek: number;
+  cuttingInterruptsPerWeek: number;
+  strandedEndpointHoursPerYear: number;
+}
+
+export interface ReliabilityResponse {
+  endpoints: number;
+  switchMtbfHours: number;
+  linkEndMtbfHours: number;
+  repairHours: number;
+  switchMtbfChoices: number[];
+  linkEndMtbfChoices: number[];
+  designs: ReliabilityDesign[];
+  highlightRegions: string[];
+  finding: string;
+  assumptions: string[];
+}

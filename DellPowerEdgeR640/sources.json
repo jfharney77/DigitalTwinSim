@@ -1,0 +1,29 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/per640_ism_pub/images/GUID-6978014C-97AE-4F03-BFBE-A381FD45D5EC-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Which parts the machine has, their order from front to rear, and Dell's number for each"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/oth-r640/per640_ism_pub/inside-the-system?guid=guid-3f3b99cc-d6ee-4d5c-9cc1-51f98e96b084&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Dell's names for the numbered parts of the figure"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -4,14 +4,18 @@ state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, SAFEID_INTRO, SAFEID_INTRO_TITLE
+from .biometrics_panel import BIOMETRICS
 from .catalog import CATALOG
 from .engine import HOST_DRIVE_GB, HOST_MEMORY_GB, design_rows, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, SafeIdAnatomy, SignInResponse, UseCase
+from .models import BiometricsResponse, CatalogCategory, RetireResponse, SafeIdAnatomy, SignInResponse, UseCase
+from .retire import UnknownAction, apply, parse_actions
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -41,6 +45,25 @@ def get_signin(level: int = Level) -> SignInResponse:
         ),
         level,
     )
+
+
+@app.get("/api/retire", response_model=RetireResponse)
+def get_retire(actions: str = "", level: int = Level) -> RetireResponse:
+    """What the laptop still holds after the chosen retirement actions, a
+    comma-separated list. Pure data over the trace's last step
+    (``app/retire.py``); an unknown action id is a 404."""
+    try:
+        chosen = parse_actions(actions)
+    except UnknownAction as e:
+        raise HTTPException(status_code=404, detail=f"unknown action: {e}") from e
+    return leveled(apply(chosen), level)
+
+
+@app.get("/api/biometrics", response_model=BiometricsResponse)
+def get_biometrics(level: int = Level) -> BiometricsResponse:
+    """Fingers, tries and the false-accept budget (DCI-290): Microsoft's reader
+    limits, a stranger's odds, the PIN beside them, and a fleet's day."""
+    return leveled(BIOMETRICS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

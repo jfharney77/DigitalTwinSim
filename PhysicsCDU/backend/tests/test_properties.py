@@ -73,6 +73,14 @@ ACTIONS = {
     "chiller-restore": {},
     # The manifold (DCI-068): a branch's resistance multiplier.
     "set-branch-fouling": {"index": st.integers(0, 5), "value": st.floats(1, 25)},
+    # The strainer (TI-045): its resistance over clean.
+    "set-strainer": {"value": st.floats(1, 20)},
+    # Loop pressure (DCI-318): the tank's charge, and the strainer by its
+    # other names (load with no value is four times clean).
+    "lose-tank-charge": {},
+    "restore-tank-charge": {},
+    "load-strainer": {"value": st.one_of(st.none(), st.floats(1, 20))},
+    "clean-strainer": {},
 }
 
 SCENARIOS = scenarios(
@@ -124,6 +132,10 @@ def check_every_tick(scenario: Scenario) -> None:
     ei = 0
     util = scenario.workload.util_pct / 100.0
     facility_raised = False
+    strainer_on = (scenario.strainer is not None
+                   or any(e.action in ("set-strainer", "load-strainer",
+                                       "clean-strainer") for e in events))
+    clog = scenario.strainer.multiplier if scenario.strainer is not None else 1.0
     outage_seen = False
     outage = False
     prev = None
@@ -146,6 +158,12 @@ def check_every_tick(scenario: Scenario) -> None:
                 facility_raised = outage_seen = outage = True
             elif ev.action == "chiller-restore":
                 outage = False
+            elif ev.action == "set-strainer" and ev.value is not None:
+                clog = max(1.0, min(20.0, ev.value))
+            elif ev.action == "load-strainer":
+                clog = max(1.0, min(20.0, 4.0 if ev.value is None else ev.value))
+            elif ev.action == "clean-strainer":
+                clog = 1.0
 
         # A flat cap is sized at the start of a tick, like any event, and
         # that tick's heat is already made under it: at the outage, and
@@ -236,13 +254,43 @@ def check_every_tick(scenario: Scenario) -> None:
         # --- Hydraulics --------------------------------------------------------
         assert 0 <= s.pumps_alive <= cfg.pumps, f"t={s.t}: {s.pumps_alive} pumps"
         q_max = PUMP_SINGLE_LPM * s.pumps_alive ** PUMP_PARALLEL_EXP if s.pumps_alive else 0.0
+        if strainer_on and s.pumps_alive:
+            # A clog lowers what the pumps can push (TI-045): 10 kPa of
+            # strainer in 60 kPa of CDU plus the banks' 50 kPa at 60 L/min
+            # each, against a pump droop of 3.8 system resistances.
+            rack = (50.0 * (340.0 / s.groups_present / 60.0) ** 2
+                    if s.groups_present else 0.0)
+            droop = 3.80 / s.pumps_alive ** 2
+            extra = (clog - 1.0) * 10.0 / (60.0 + rack)
+            q_max *= ((1.0 + droop) / (1.0 + extra + droop)) ** 0.5
+            assert_close(s.strainer_dp_kpa, clog * 10.0 * (s.sec_flow_lpm / 340.0) ** 2,
+                         0.05, "strainer drop", at=s.t)
+        else:
+            assert strainer_on or s.strainer_dp_kpa is None, f"t={s.t}: a gauge with no strainer model"
         man = scenario.manifold
         if man is not None and man.enabled and man.closure == "curve" and s.groups_present:
             # Pumps on their curves (DCI-068): the setpoint, or less.
             assert s.sec_flow_lpm <= cfg.flow_setpoint_lpm + 0.051, f"t={s.t}: flow past the setpoint"
             assert (s.sec_flow_lpm > 0) == (s.pumps_alive > 0), f"t={s.t}: flow with no pumps"
+        elif s.npsh_limited_lpm is not None:
+            # Cavitating pumps (DCI-318) hold less than they were asked for:
+            # the flow at which what they need equals what the loop gives.
+            assert s.cavitating, f"t={s.t}: a flow limit with no cavitation"
+            assert_close(s.sec_flow_lpm, s.npsh_limited_lpm, 0.051, "break-off flow", at=s.t)
+            assert s.sec_flow_lpm <= min(cfg.flow_setpoint_lpm, q_max) + 0.051, (
+                f"t={s.t}: cavitation raised the flow")
         else:
             assert_close(s.sec_flow_lpm, min(cfg.flow_setpoint_lpm, q_max), 0.051, "delivered flow", at=s.t)
+        if scenario.loop_pressure is None:
+            assert s.npsha_m is None and s.cavitating is None, f"t={s.t}: a suction read-out nobody asked for"
+        else:
+            assert s.room_kpa_abs is not None and s.vapour_kpa > 0, f"t={s.t}: no suction read-out"
+            assert s.high_point_below_room == (s.high_point_kpa_abs < s.room_kpa_abs - 0.0005) or abs(
+                s.high_point_kpa_abs - s.room_kpa_abs) < 0.06, f"t={s.t}: high point flag"
+            if s.npsh_ratio is not None and s.pumps_alive:
+                assert s.cavitating == (s.npsha_m < s.npshr_m) or abs(s.npsha_m - s.npshr_m) < 0.006, (
+                    f"t={s.t}: cavitating {s.cavitating} at {s.npsha_m} m against {s.npshr_m} m")
+                assert s.npshr_quadratic_m is None or s.npshr_m > 0
         if s.bank_flow_lpm is not None and s.sec_flow_lpm > 0 and s.groups_present:
             # The manifold conserves flow, and the mixed return conserves heat.
             flows = s.bank_flow_lpm

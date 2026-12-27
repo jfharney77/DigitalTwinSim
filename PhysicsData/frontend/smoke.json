@@ -196,6 +196,32 @@
       }
     },
     {
+      "hash": "#scenario=green-but-sick&h=100",
+      "name": "health-worst-and-mean",
+      "svg": true,
+      "visible": [
+        ".health-components",
+        ".rule-ok"
+      ],
+      "text": [
+        "60 · 84",
+        "performance 60",
+        "Worst: performance."
+      ]
+    },
+    {
+      "hash": "#scenario=tune-the-detector&h=480",
+      "name": "full-array-turns-the-light-red",
+      "svg": true,
+      "visible": [
+        ".rule-error",
+        ".health-components"
+      ],
+      "text": [
+        "DEVICE FAULT: array full"
+      ]
+    },
+    {
       "hash": "#labs",
       "name": "labs",
       "svg": true,

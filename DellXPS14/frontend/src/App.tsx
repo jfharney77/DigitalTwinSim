@@ -1,24 +1,58 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchDay, fetchTour } from "./api";
+import { fetchAnatomy, fetchDay, fetchMachines, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { ClaimsPage } from "./components/ClaimsPage";
 import { BoardView } from "./components/BoardView";
 import { DayControls } from "./components/DayControls";
 import { DayCounters } from "./components/DayCounters";
+import { EstimatePanel } from "./components/EstimatePanel";
 import { LevelControl } from "./components/LevelControl";
+import { DEEP_SHARES, NightChart, NightPanel } from "./components/Night";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { DayState, LaptopAnatomy, } from "./types";
+import type {
+  DayState, LaptopAnatomy, MachineId, MachineInfo, NightSummary,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "day" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "day" | "anatomy" | "components" | "usecases" | "claims" | "tour";
+
+// The day page's hash is a list of settings: #machine=xps13,
+// #scenario=hot-bag&deep=0, and either with &step=N.
+function hashParams(): URLSearchParams {
+  return new URLSearchParams(window.location.hash.slice(1));
+}
+
+// #machine=xps13 opens the day on the second laptop.
+function machineFromHash(): MachineId | null {
+  const m = hashParams().get("machine");
+  return m === "xps13" || m === "xps14" ? m : null;
+}
+
+function hotBagFromHash(): boolean {
+  return hashParams().get("scenario") === "hot-bag";
+}
+
+function shareFromHash(): number {
+  const d = Number(hashParams().get("deep") ?? "50");
+  return (DEEP_SHARES as readonly number[]).includes(d) ? d : 50;
+}
+
+function dayHash(machine: MachineId, hotBag: boolean, share: number): string {
+  const parts = [];
+  if (hotBag) parts.push("scenario=hot-bag");
+  if (machine !== "xps14") parts.push(`machine=${machine}`);
+  if (hotBag && share !== 50) parts.push(`deep=${share}`);
+  return `#${parts.join("&")}`;
+}
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -26,6 +60,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#claims")) return "claims";
   return "day";
 }
 
@@ -34,6 +69,7 @@ const PAGE_HASH: Record<Page, string> = {
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
+  claims: "claims",
   tour: "tour",
 };
 
@@ -47,12 +83,17 @@ function tourStepFromHash(): string | null {
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const params = hashParams();
+  const step = params.get("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = params.get("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
+    return i >= 0 ? i : null;
+  }
+  // A scenario link with no step opens where the night starts.
+  if (params.get("scenario")) {
+    const i = states.findIndex((s) => s.phase === "standby");
     return i >= 0 ? i : null;
   }
   return null;
@@ -68,12 +109,34 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|claims|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
 
   const [anatomy, setAnatomy] = useState<LaptopAnatomy | null>(null);
+  const [machine, setMachine] = useState<MachineId>(machineFromHash() ?? "xps14");
+  const [machines, setMachines] = useState<MachineInfo[]>([]);
+  const [hotBag, setHotBag] = useState(hotBagFromHash);
+  const [deepShare, setDeepShare] = useState(shareFromHash);
+  const [night, setNight] = useState<NightSummary | null>(null);
+  // The tour plays the ordinary day.
+  const inBag = page !== "tour" && hotBag;
+  // The tour was written about the XPS 14 and always plays on it.
+  const shown: MachineId = page === "tour" ? "xps14" : machine;
+  const info = machines.find((m) => m.id === shown) ?? null;
+  const absent = new Set(info?.absentRegions ?? []);
+  // The XPS 14's drawing, relabelled where the shown machine's parts differ.
+  const board =
+    anatomy && info && Object.keys(info.regionLabels).length
+      ? {
+          ...anatomy,
+          regions: anatomy.regions.map((r) => ({
+            ...r,
+            label: info.regionLabels[r.id] ?? r.label,
+          })),
+        }
+      : anatomy;
   const [trace, setTrace] = useState<DayState[]>([]);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
@@ -111,10 +174,15 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchDay()])
+    // A slower answer to an earlier choice must not overwrite a later one.
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchDay(shown, inBag, deepShare)])
       .then(([an, po]) => {
+        if (stale) return;
         setAnatomy(an);
         setTrace(po.trace);
+        setNight(po.night ?? null);
+        setCursor((c) => Math.min(c, po.trace.length - 1));
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setBudget({ full: po.batteryWhFull, ceiling: po.lightPackageCeilingWatts });
@@ -124,8 +192,35 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
+      .catch((e) => {
+        if (!stale) setError(String(e));
+      });
+    return () => {
+      stale = true;
+    };
+  }, [level, shown, inBag, deepShare]);
+
+  useEffect(() => {
+    fetchMachines()
+      .then(setMachines)
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, []);
+
+  const chooseMachine = (m: MachineId) => {
+    stop();
+    setMachine(m);
+    window.history.replaceState(null, "", dayHash(m, hotBag, deepShare));
+  };
+
+  // Turning the bag night on or off jumps to where the two days part.
+  const chooseNight = (on: boolean, share: number) => {
+    stop();
+    setHotBag(on);
+    setDeepShare(share);
+    const lidClose = trace.findIndex((s) => s.phase === "standby");
+    if (lidClose >= 0) setCursor(lidClose);
+    window.history.replaceState(null, "", dayHash(machine, on, share));
+  };
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -182,6 +277,12 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const chosen = machineFromHash();
+      if (chosen) setMachine(chosen);
+      if (pageFromHash() === "day") {
+        setHotBag(hotBagFromHash());
+        setDeepShare(shareFromHash());
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -206,7 +307,7 @@ export function App() {
   return (
     <div className="app dell">
       <header>
-        <h1>Dell XPS 14</h1>
+        <h1>{shown === "xps13" ? "Dell XPS 13" : "Dell XPS 14"}</h1>
         <nav className="nav">
           <button
             className={page === "day" ? "active" : ""}
@@ -233,6 +334,12 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "claims" ? "active" : ""}
+            onClick={() => setPage("claims")}
+          >
+            Claim ledger
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -241,7 +348,11 @@ export function App() {
         </nav>
         {page === "day" && (
           <span className="sub">
-            {state ? `${state.label} · ${state.hoursRemaining.toFixed(1)} h left at this draw` : "—"}
+            {!state
+              ? "—"
+              : state.systemWatts > 0
+                ? `${state.label} · ${state.hoursRemaining.toFixed(1)} h left at this draw`
+                : state.label}
           </span>
         )}
         <LevelControl />
@@ -251,6 +362,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "claims" && <ClaimsPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -327,12 +439,17 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {anatomy && (
+              {board && (
                 <BoardView
-                  anatomy={anatomy}
+                  anatomy={board}
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  regionLook={
+                    absent.size
+                      ? (id) => ({ opacity: absent.has(id) ? 0.18 : 1, dx: 0, dy: 0 })
+                      : undefined
+                  }
                 />
               )}
               {state && (
@@ -340,6 +457,7 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {night && <NightChart night={night} />}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -349,14 +467,11 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              <EstimatePanel trace={trace} cursor={cursor} />
               <div className="mini an-hint">
-                Highlighted blocks are the parts doing work at this step.
-                Watch P-cores awake: it reads zero through the idle desktop,
-                the video call, the film and the night, because the
-                low-power island (the green block below the ring) carries
-                that work while the big cores and the ring above it are
-                switched off. They wake for the boot and the compile, and the
-                fans wake with them. Click a block to pin what it is.
+                {shown === "xps13"
+                  ? "The board drawing is the XPS 14's package. The XPS 13's Core 5 320 is a different chip whose layout this twin has not read, so blocks it does not have are faded. Click a block to pin what it is (the descriptions are the XPS 14's)."
+                  : "Highlighted blocks are the parts doing work at this step. Watch P-cores awake: it reads zero through the idle desktop, the video call, the film and the night, because the low-power island (the green block below the ring) carries that work while the big cores and the ring above it are switched off. They wake for the boot and the compile, and the fans wake with them. Click a block to pin what it is."}
               </div>
             </div>
           </div>
@@ -373,12 +488,22 @@ export function App() {
               onStep={step}
               onReset={reset}
             />
+            <NightPanel
+              night={night}
+              hotBag={hotBag}
+              share={deepShare}
+              onChoose={chooseNight}
+            />
             <DayCounters
               state={state}
+              trace={trace}
               stepIndex={cursor}
               stepCount={trace.length}
               batteryWhFull={budget.full}
               ceilingWatts={budget.ceiling}
+              machine={machine}
+              info={info}
+              onMachine={chooseMachine}
             />
             {selectedRegion && (
               <section className="an-panel">

@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://blogs.nvidia.com/blog/liquid-cooling-ai-factories/",
+  "label": "NVIDIA blog: liquid cooling for AI factories (Rubin-generation coolant up to 45 °C)",
+  "publisher": "blogs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Supply water (DCI-383): 'NVIDIA’s newest AI servers can run their cooling liquid even hotter — up to 45 degrees Celsius'; 'the coolant entering a fully liquid-cooled chip at 45 degrees Celsius exits at roughly 55 degrees'; 'Coolant — 75% water and 25% propylene glycol'. Written about the Rubin generation, not the B200 in this server. Drawn on the panel's axis for scale; enters no calculation."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf",
   "label": null,
   "publisher": "Dow (copy hosted on a distributor's cdn.shopify.com store)",
@@ -24,6 +37,32 @@
   ]
  },
  {
+  "url": "https://docs.nvidia.com/deploy/nvidia-smi",
+  "label": "NVIDIA nvidia-smi manual (T.Limit is a margin to the maximum operating temperature)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Supply water (DCI-383): 'The T.Limit sensor measures the current margin in degree Celsius to the maximum operating temperature. As such it is not an absolute temperature reading rather a relative measurement'; 'A T.Limit temperature of 0 C or lower indicates that the GPU may optimize its clock based on thermal conditions'. Basis for modelling a clock governor at a die limit; gives no absolute temperature, so the 88 °C is an estimate."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nvsentinel/runbooks/gpu-thermal-margin.md",
+  "label": "NVIDIA NVSentinel runbook: GPU thermal margin / HW slowdown violations",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Supply water (DCI-383): the hardware-slowdown threshold is 'a small per-SKU offset (for example, H100 = `-2`)' read from the GPU through NVML field 194, compared with the live thermal margin. No B200 value and no absolute temperature is given."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://siliconangle.com/2024/11/18/dell-expands-ai-factory-new-high-powered-servers-dense-racks/",
   "label": "SiliconANGLE, Nov 18, 2024: Dell launch coverage (96 GPUs per rack, 19-inch IR5000, Q1 2025)",
   "publisher": "siliconangle.com",
@@ -33,6 +72,19 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-powerrack-transforms-ai-infrastructure-with-scalable-compute-networking-storage/",
+  "label": "Dell blog: PowerRack (PowerCool CDU C7000, facility water up to 40 °C)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Supply water (DCI-383): 'The PowerCool CDU C7000 cools more than 220 kW in a 4U form factor, supporting warmer facility water inlet temperatures up to 40 degrees Celsius'. Facility side of a CDU, written about Vera Rubin racks; the XE9685L is not named. Drawn on the panel's axis for scale; enters no calculation."
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {
@@ -76,8 +128,10 @@
   "label": "ServnetUK datasheet summarising Dell's XE9685L Technical Guide Rev. A03 (PSUs, fans, loops, slots)",
   "publisher": "servnetuk.com",
   "howRead": "summarised",
-  "dateAccessed": null,
-  "supports": [],
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Supply water (DCI-383), re-read 2026-12-18: '8 × NVIDIA HGX B200 180 GB 1000 W SXM6'; 'Dell’s sled drawing numbers five coolant loops — loops 1, 2, 4 and 5 run through GPU cold plates and loop 3 through the NVLink switch cold plate'; 'Environment ASHRAE A2, 10–35°C' (air inlet). A reseller's summary of Dell's Technical Guide Rev. A03; no coolant flow or supply temperature is given."
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"

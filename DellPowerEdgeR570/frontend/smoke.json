@@ -52,6 +52,43 @@
       ]
     },
     {
+      "hash": "#phase=packed",
+      "name": "fail-a-server",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".rack-view",
+        ".pack-loss"
+      ],
+      "text": [
+        "Lose a server",
+        "To survive one"
+      ],
+      "play": {
+        "click": ".rack-tile-failable >> nth=0",
+        "watch": ".pack-loss",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=memory-heavy--e-core-144--single-800--spare&phase=packed",
+      "name": "n-plus-one-spare",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".rack-view",
+        ".pack-loss"
+      ],
+      "text": [
+        "Packed: 5 servers, one of them an empty spare"
+      ],
+      "play": {
+        "click": ".rack-tile-failable >> nth=0",
+        "watch": ".pack-loss",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=outcome",
       "name": "single-supply-dark",
       "svg": true,
@@ -89,6 +126,38 @@
         "watch": ".phase",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=inference--e-core-144--single-800&phase=packed",
+      "name": "volume-bound-beside-the-count",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pack-compare-shown",
+        ".pack-bound",
+        ".pack-fewest",
+        ".pack-proof"
+      ],
+      "text": [
+        "Packed: 6 servers",
+        "Totals alone would need",
+        "4 servers, by watts",
+        "6, the fewest",
+        "6, proved by the watts per workload",
+        "so no two fit together"
+      ]
+    },
+    {
+      "hash": "#scenario=inference--e-core-144--single-800--spare&phase=packed",
+      "name": "fewest-with-a-spare",
+      "svg": true,
+      "visible": [
+        ".pack-fewest",
+        ".pack-proof"
+      ],
+      "text": [
+        "7: 6 is the fewest, plus a spare"
+      ]
     },
     {
       "hash": "#anatomy",
@@ -144,6 +213,24 @@
       "text": [
         "Memory runs out first",
         "db-05 opens server 2: memory ran out first"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/four-is-the-fewest",
+      "name": "tour-bound-beat",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Four is the fewest",
+        "no packing can use fewer than 4"
       ],
       "play": {
         "click": "button:text-is('Previous')",

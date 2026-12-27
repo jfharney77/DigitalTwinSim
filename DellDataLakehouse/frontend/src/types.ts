@@ -160,3 +160,184 @@ export interface Counterfactual {
   anatomy: LakehouseAnatomy;
   litWith: Record<string, string[]>;
 }
+
+// DCI-185: GET /api/compaction.
+export interface CompactionRow {
+  intervalH: number;
+  costPerHourS: number;
+  peakFiles: number;
+  meanExtraS: number;
+  isOptimum: boolean;
+}
+
+export interface CompactionResponse {
+  filesPerH: number;
+  hotShare: number;
+  compactionCostS: number;
+  intervalH: number;
+  costPerHourS: number;
+  peakFiles: number;
+  meanExtraS: number;
+  optimumH: number;
+  optimumCostPerHourS: number;
+  maxExtraS: number;
+  latencyCapH: number;
+  withinCap: boolean;
+  rows: CompactionRow[];
+  curve: { intervalH: number; costPerHourS: number }[];
+  sawtoothStepMin: number;
+  sawtooth: number[];
+  ledgerNote: string;
+  note: string;
+  sources: { label: string; url: string }[];
+}
+
+export type JoinPlan = "partitioned" | "broadcast";
+
+export interface JoinExchange {
+  id: "customers" | "returns";
+  title: string;
+  probeLabel: string;
+  probeRowsM: number;
+  probeBytesPerRow: number;
+  probeGb: number;
+  buildLabel: string;
+  buildRowsM: number;
+  buildBytesPerRow: number;
+  buildGb: number;
+  options: { plan: JoinPlan; sentGb: number; memoryPerWorkerGb: number; fits: boolean }[];
+  requested: JoinPlan;
+  used: JoinPlan;
+  refused: boolean;
+  overBroadcastCap: boolean;
+}
+
+export interface ExchangeResponse {
+  workers: number;
+  memoryLimitGb: number;
+  heapGb: number;
+  broadcastCapGb: number;
+  joins: JoinExchange[];
+  movedFromSourcesGb: number;
+  movedBetweenWorkersGb: number;
+  fits: boolean;
+  projectionNote: string;
+  note: string;
+  sources: { label: string; url: string }[];
+}
+
+// DCI-398: GET /api/joins. Which join order and distribution the planner picks.
+export interface JoinRelation {
+  id: string;
+  label: string;
+  rowsM: number;
+  bytesPerRow: number;
+  widthIsEstimate: boolean;
+  gb: number;
+  hasStats: boolean;
+  overDefaultCap: boolean;
+}
+
+export interface JoinStep {
+  build: string;
+  probe: string;
+  distribution: JoinPlan;
+  probeRowsM: number;
+  buildRowsM: number;
+  buildGb: number;
+  outRowsM: number;
+  netGb: number;
+  buildGbPerWorker: number;
+  spillPasses: number;
+  spillIoGb: number;
+}
+
+export interface JoinPlanRow {
+  id: string;
+  order: string[];
+  joinOrder: string;
+  joinDistribution: JoinPlan[];
+  steps: JoinStep[];
+  intermediateRowsM: number;
+  intermediateGb: number;
+  shuffledGb: number;
+  probeRowsM: number;
+  peakGbPerWorker: number;
+  allowed: boolean;
+  fits: boolean;
+  ran: boolean;
+  best: boolean;
+}
+
+// One setting of the three switches, answered ahead of time.
+export interface JoinPreset {
+  returnsStats: boolean;
+  broadcastCapMb: number;
+  perNodeMemoryGb: number;
+  chosenBy: "cost" | "syntactic";
+  ran: string;
+  best: string;
+  ranGb: number;
+  bestGb: number;
+  gapGb: number;
+  allowed: string[];
+  fitting: string[];
+  spillPasses: Record<string, number[]>;
+}
+
+export interface JoinsResponse {
+  workers: number;
+  returnsStats: boolean;
+  broadcastCapMb: number;
+  perNodeMemoryGb: number;
+  heapGb: number;
+  hashOverheadBytes: number;
+  spillFanout: number;
+  relations: JoinRelation[];
+  plans: JoinPlanRow[];
+  chosenBy: "cost" | "syntactic";
+  ran: string;
+  best: string;
+  gapGb: number;
+  joinedRowsM: number;
+  breakEvenBuildGb: number;
+  broadcastRowLimitM: number;
+  presets: JoinPreset[];
+  estimates: string[];
+  note: string;
+  sources: { label: string; url: string }[];
+}
+
+// DCI-304: the same query after the CSV returns table is rewritten once.
+export interface RewriteCost {
+  readGb: number;
+  writeGb: number;
+  readS: number;
+  writeS: number;
+  seconds: number;
+  crossingGb: number;
+  savedGbPerQuery: number;
+  savedSPerQuery: number;
+  paybackQueries: number;
+  paybackQueriesByBytes: number;
+  paysBackOnRun: number;
+  dailyAppendRows: number;
+  dailyAppendReadGb: number;
+  dailyAppendWriteGb: number;
+}
+
+export interface RewriteResponse {
+  title: string;
+  note: string;
+  nextLever: string;
+  trace: QueryState[];
+  ledger: SourceLedger[];
+  sql: string;
+  anatomy: LakehouseAnatomy;
+  rewrite: RewriteCost;
+  comparison: { label: string; today: string; after: string; estimate: boolean }[];
+  assumptions: { label: string; value: string; basis: string }[];
+  writeRates: { writeGbPerS: number; seconds: number; paybackQueries: number; paysBackOnRun: number }[];
+  trafficSharePct: Record<string, number>;
+  sources: { label: string; url: string }[];
+}

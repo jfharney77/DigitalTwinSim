@@ -238,6 +238,108 @@ class DoubleFaultResponse(DriveResponse):
     scenario: ScenarioInfo
 
 
+# --- the silent wrong answer (TI-038) ----------------------------------------
+
+# Phases of the ``silent-wrong-answer`` trace. ``decide`` and ``handover``
+# appear only under an arbiting rule; ``fallback`` only with none.
+WrongOutputPhase = Literal[
+    "cruise", "wrong-output", "disagree", "decide", "mrm", "fallback", "stopped",
+]
+
+
+class WrongOutputState(DoubleFaultState):
+    """One stretch of the wrong-answer trace: the same five-column ledger,
+    plus what a computer that keeps talking costs in sideways distance."""
+
+    phase: WrongOutputPhase  # type: ignore[assignment]
+    # Sideways drift from the intended path while the wrong command was being
+    # obeyed: a t^2 / 2 with t = ``disagree_ms``. Frozen once it stops.
+    command_error_mm: int = Field(ge=0)
+    # How long the actuators have obeyed a command the two channels disagree on.
+    disagree_ms: int = Field(ge=0)
+    # The furthest the car gets from its path, counting the sideways speed it
+    # still carries after the wrong command is removed.
+    peak_offset_mm: int = Field(ge=0)
+    # Each channel's sign of life, A then B. A wrong computer keeps its own.
+    heartbeats: list[bool] = Field(min_length=2, max_length=2)
+    # True once the vehicle knows which channel is the wrong one.
+    fault_located: bool
+
+
+class ArbitingRule(CamelModel):
+    """One way of deciding which of two disagreeing computers to believe.
+    All are illustrative designs; NVIDIA publishes none."""
+
+    id: str
+    name: str
+    # Milliseconds from the first wrong command to a decision.
+    detect_ms: int = Field(ge=0)
+    how: str
+    cannot_catch: str
+    # True if the rule names the wrong channel; False if the only move is to
+    # stop listening to both.
+    locates: bool
+
+
+class WrongOutputResponse(DriveResponse):
+    """``GET /api/drive?scenario=silent-wrong-answer[&rule=...]``."""
+
+    trace: list[WrongOutputState]  # type: ignore[assignment]
+    scenario: ScenarioInfo
+    rule: str
+    rules: list[ArbitingRule]
+    # Room on each side of the car in its lane, and when a constant wrong
+    # command that nothing stops has used it up.
+    lane_margin_mm: int
+    lane_edge_ms: int
+    wrong_accel_mm_s2: int
+
+
+# --- what the hold costs (DCI-354) --------------------------------------------
+
+HoldErrorKind = Literal["lateral", "headway"]
+
+
+class HoldCostRow(CamelModel):
+    """One manoeuvre the car might be in when the command hold begins, and
+    what holding the last command costs there. Estimates throughout."""
+
+    id: str
+    manoeuvre: str
+    # What the held command keeps, and what changes around it meanwhile.
+    frozen: str
+    # ``lateral``: millimetres off the planned line. ``headway``: millimetres
+    # of the gap to the car ahead.
+    error_kind: HoldErrorKind
+    error_mm: float = Field(ge=0)
+    at_budget_mm: float = Field(ge=0)
+    # What the error is a share of: the room beside the car in its lane, or
+    # the following gap.
+    of_mm: int = Field(gt=0)
+    share: float = Field(ge=0)
+    share_at_budget: float = Field(ge=0)
+    # Every input that is not the trace's, said as an estimate.
+    assumption: str
+
+
+class HoldCostResponse(CamelModel):
+    """``GET /api/holdcost``: the trace's hold and its budget, priced."""
+
+    speed_kph: int
+    speed_mps: float
+    hold_ms: int
+    budget_ms: int
+    headway_s: float
+    headway_gap_mm: int
+    lane_margin_mm: int
+    rows: list[HoldCostRow]
+    summary: str
+    note: str
+    # The cold-standby counterfactual as road, for scale.
+    contrast: Stat
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

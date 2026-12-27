@@ -1,8 +1,8 @@
 # DCI-205 The starved switch the rack meter cannot see, in DellPowerSwitchSN6600: eight switches in parallel on one manifold, where a branch with four times its normal resistance gets half the flow of its neighbours and runs a 16.4 °C rise instead of 8.7 °C while the rack's flow meter still reads 45.6 L/min and its mixed return still reads 8.7 °C, and where a 15 °C rise limit is crossed at about 3.3 times the normal resistance
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -128,3 +128,4 @@ opt-in scenario. About 5 hours.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

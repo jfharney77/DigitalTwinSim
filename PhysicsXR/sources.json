@@ -1,5 +1,44 @@
 [
  {
+  "url": "https://belfuse.com/resources/datasheets/powersolutions/ds-bps-pet800-12-074xd.pdf",
+  "label": null,
+  "publisher": "belfuse.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Another maker's 800 W DC supply: -40 to -72 V in operation, turn-off at -37 to -41 V. Behind the assumed 40 V dropout; not a Dell figure"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Dew_point",
+  "label": null,
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Magnus formula with the Sonntag 1990 constants (6.112 hPa, 17.62, 243.12 °C; -45 to 60 °C), used for saturation pressure and dew point in the site-air model"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Vapour_pressure_of_water",
+  "label": null,
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Steam-table rows at 0, 20, 35 and 50 °C that the Magnus fit is tested against (within 0.3%)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://evolution.skf.com/us/improved-grease-life-model-for-y/",
   "label": null,
   "publisher": "evolution.skf.com",
@@ -37,6 +76,32 @@
   ]
  },
  {
+  "url": "https://products.sanyodenki.com/en/sanace/dc/dc-fan/9HV0412P3K001/",
+  "label": null,
+  "publisher": "products.sanyodenki.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "One 40 x 28 mm 12 V fan: 18.3 W, 29.3 CFM free air, 1,100 Pa maximum static pressure. Read for scale only; the network model's curve shape stays an estimate. Not a Dell part"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://static1.squarespace.com/static/658db969e8a5d40ba59d6974/t/6591c22431959123a24a5f77/1736461474170/poweredge-xr8000-spec-sheet.pdf",
+  "label": null,
+  "publisher": "static1.squarespace.com (reseller's copy of Dell's XR8000 spec sheet)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "XR8000 power options: 800, 1100 and 1400 W DC supplies, -48 to -60 V"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.advancedenergy.com/getmedia/8cdd80fb-759e-4e44-8bbf-6d685beab817/TRN-DC-DC-DS1100SDC-3-Release-1-9-%282022-03-18%29.pdf",
   "label": null,
   "publisher": "advancedenergy.com",
@@ -44,6 +109,19 @@
   "dateAccessed": "2026-12-10",
   "supports": [
    "DS1100SDC-3 series, Rev. 03.18.22, PDF text extracted: 1U, 1100 W, -36 to -72 V DC input; 'MTBF Telcordia SR232 at 40degC, nominal input, full load', minimum 200 KHr. Basis of the spares planner's derived supply rate (4.29% a year at 40 °C, 2.14% at the 25 °C reference by the model's 15 K rule); a prediction for another maker's unit, not a field rate"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.ashrae.org/File%20Library/Technical%20Resources/Publication%20Errata%20and%20Updates/2011-Gaseous-and-Particulate-Guidelines.pdf",
+  "label": null,
+  "publisher": "www.ashrae.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "ISA-71.04-1985 copper classes (G1 under 300 Å/month, G2 to 1,000, G3 to 2,000, GX above); silver under 200 Å/month; humidity under 60%; copper corrosion depends strongly on humidity and silver less"
   ],
   "citedIn": [
    "README.md"
@@ -197,6 +275,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr8000-technical-guide.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Nothing: the request was refused with HTTP 403, so the Dell supply's dropout voltage is unconfirmed"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

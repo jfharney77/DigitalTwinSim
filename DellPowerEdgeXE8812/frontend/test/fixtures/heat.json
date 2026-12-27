@@ -1,0 +1,422 @@
+{
+ "trace": [
+  {
+   "step": 0,
+   "itWatts": 0,
+   "airWatts": 0,
+   "coolantRiseC": 0.0,
+   "domainsFused": 0,
+   "fabricUp": false
+  },
+  {
+   "step": 1,
+   "itWatts": 0,
+   "airWatts": 0,
+   "coolantRiseC": 0.0,
+   "domainsFused": 0,
+   "fabricUp": false
+  },
+  {
+   "step": 2,
+   "itWatts": 0,
+   "airWatts": 0,
+   "coolantRiseC": 0.0,
+   "domainsFused": 0,
+   "fabricUp": false
+  },
+  {
+   "step": 3,
+   "itWatts": 2880,
+   "airWatts": 0,
+   "coolantRiseC": 0.1,
+   "domainsFused": 0,
+   "fabricUp": false
+  },
+  {
+   "step": 4,
+   "itWatts": 35280,
+   "airWatts": 0,
+   "coolantRiseC": 1.2,
+   "domainsFused": 0,
+   "fabricUp": false
+  },
+  {
+   "step": 5,
+   "itWatts": 143280,
+   "airWatts": 0,
+   "coolantRiseC": 4.8,
+   "domainsFused": 0,
+   "fabricUp": false
+  },
+  {
+   "step": 6,
+   "itWatts": 150480,
+   "airWatts": 0,
+   "coolantRiseC": 5.0,
+   "domainsFused": 36,
+   "fabricUp": false
+  },
+  {
+   "step": 7,
+   "itWatts": 161280,
+   "airWatts": 0,
+   "coolantRiseC": 5.4,
+   "domainsFused": 36,
+   "fabricUp": true
+  },
+  {
+   "step": 8,
+   "itWatts": 299880,
+   "airWatts": 0,
+   "coolantRiseC": 10.0,
+   "domainsFused": 36,
+   "fabricUp": true
+  },
+  {
+   "step": 9,
+   "itWatts": 299880,
+   "airWatts": 0,
+   "coolantRiseC": 10.0,
+   "domainsFused": 36,
+   "fabricUp": true
+  }
+ ],
+ "regions": [
+  {
+   "id": "power-shelves",
+   "kind": "power",
+   "x": 8.0,
+   "y": 1.0,
+   "w": 56.0,
+   "h": 6.0
+  },
+  {
+   "id": "rack-mgmt",
+   "kind": "management",
+   "x": 66.0,
+   "y": 1.0,
+   "w": 26.0,
+   "h": 6.0
+  },
+  {
+   "id": "supply-manifold",
+   "kind": "manifold",
+   "x": 1.0,
+   "y": 9.0,
+   "w": 5.0,
+   "h": 66.0
+  },
+  {
+   "id": "return-manifold",
+   "kind": "manifold",
+   "x": 94.0,
+   "y": 9.0,
+   "w": 5.0,
+   "h": 66.0
+  },
+  {
+   "id": "cpu-b1",
+   "kind": "cpu",
+   "x": 8.0,
+   "y": 9.0,
+   "w": 12.0,
+   "h": 10.0
+  },
+  {
+   "id": "gpu1-b1",
+   "kind": "gpu",
+   "x": 22.0,
+   "y": 9.0,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "gpu2-b1",
+   "kind": "gpu",
+   "x": 31.5,
+   "y": 9.0,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "gpu3-b1",
+   "kind": "gpu",
+   "x": 41.0,
+   "y": 9.0,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "gpu4-b1",
+   "kind": "gpu",
+   "x": 50.5,
+   "y": 9.0,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "nvlink-b1",
+   "kind": "nvlink",
+   "x": 22.0,
+   "y": 19.3,
+   "w": 37.0,
+   "h": 1.5
+  },
+  {
+   "id": "nic-b1",
+   "kind": "network",
+   "x": 61.0,
+   "y": 9.0,
+   "w": 14.0,
+   "h": 10.0
+  },
+  {
+   "id": "sensor-b1",
+   "kind": "sensor",
+   "x": 77.0,
+   "y": 9.0,
+   "w": 15.0,
+   "h": 10.0
+  },
+  {
+   "id": "branch-b1",
+   "kind": "coldplate",
+   "x": 8.0,
+   "y": 21.0,
+   "w": 84.0,
+   "h": 3.5
+  },
+  {
+   "id": "cpu-b2",
+   "kind": "cpu",
+   "x": 8.0,
+   "y": 25.5,
+   "w": 12.0,
+   "h": 10.0
+  },
+  {
+   "id": "gpu1-b2",
+   "kind": "gpu",
+   "x": 22.0,
+   "y": 25.5,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "gpu2-b2",
+   "kind": "gpu",
+   "x": 31.5,
+   "y": 25.5,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "gpu3-b2",
+   "kind": "gpu",
+   "x": 41.0,
+   "y": 25.5,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "gpu4-b2",
+   "kind": "gpu",
+   "x": 50.5,
+   "y": 25.5,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "nvlink-b2",
+   "kind": "nvlink",
+   "x": 22.0,
+   "y": 35.8,
+   "w": 37.0,
+   "h": 1.5
+  },
+  {
+   "id": "nic-b2",
+   "kind": "network",
+   "x": 61.0,
+   "y": 25.5,
+   "w": 14.0,
+   "h": 10.0
+  },
+  {
+   "id": "sensor-b2",
+   "kind": "sensor",
+   "x": 77.0,
+   "y": 25.5,
+   "w": 15.0,
+   "h": 10.0
+  },
+  {
+   "id": "branch-b2",
+   "kind": "coldplate",
+   "x": 8.0,
+   "y": 37.5,
+   "w": 84.0,
+   "h": 3.5
+  },
+  {
+   "id": "cpu-b3",
+   "kind": "cpu",
+   "x": 8.0,
+   "y": 42.0,
+   "w": 12.0,
+   "h": 10.0
+  },
+  {
+   "id": "gpu1-b3",
+   "kind": "gpu",
+   "x": 22.0,
+   "y": 42.0,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "gpu2-b3",
+   "kind": "gpu",
+   "x": 31.5,
+   "y": 42.0,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "gpu3-b3",
+   "kind": "gpu",
+   "x": 41.0,
+   "y": 42.0,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "gpu4-b3",
+   "kind": "gpu",
+   "x": 50.5,
+   "y": 42.0,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "nvlink-b3",
+   "kind": "nvlink",
+   "x": 22.0,
+   "y": 52.3,
+   "w": 37.0,
+   "h": 1.5
+  },
+  {
+   "id": "nic-b3",
+   "kind": "network",
+   "x": 61.0,
+   "y": 42.0,
+   "w": 14.0,
+   "h": 10.0
+  },
+  {
+   "id": "sensor-b3",
+   "kind": "sensor",
+   "x": 77.0,
+   "y": 42.0,
+   "w": 15.0,
+   "h": 10.0
+  },
+  {
+   "id": "branch-b3",
+   "kind": "coldplate",
+   "x": 8.0,
+   "y": 54.0,
+   "w": 84.0,
+   "h": 3.5
+  },
+  {
+   "id": "cpu-b4",
+   "kind": "cpu",
+   "x": 8.0,
+   "y": 58.5,
+   "w": 12.0,
+   "h": 10.0
+  },
+  {
+   "id": "gpu1-b4",
+   "kind": "gpu",
+   "x": 22.0,
+   "y": 58.5,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "gpu2-b4",
+   "kind": "gpu",
+   "x": 31.5,
+   "y": 58.5,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "gpu3-b4",
+   "kind": "gpu",
+   "x": 41.0,
+   "y": 58.5,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "gpu4-b4",
+   "kind": "gpu",
+   "x": 50.5,
+   "y": 58.5,
+   "w": 8.5,
+   "h": 10.0
+  },
+  {
+   "id": "nvlink-b4",
+   "kind": "nvlink",
+   "x": 22.0,
+   "y": 68.8,
+   "w": 37.0,
+   "h": 1.5
+  },
+  {
+   "id": "nic-b4",
+   "kind": "network",
+   "x": 61.0,
+   "y": 58.5,
+   "w": 14.0,
+   "h": 10.0
+  },
+  {
+   "id": "sensor-b4",
+   "kind": "sensor",
+   "x": 77.0,
+   "y": 58.5,
+   "w": 15.0,
+   "h": 10.0
+  },
+  {
+   "id": "branch-b4",
+   "kind": "coldplate",
+   "x": 8.0,
+   "y": 70.5,
+   "w": 84.0,
+   "h": 3.5
+  },
+  {
+   "id": "cdu",
+   "kind": "cdu",
+   "x": 8.0,
+   "y": 76.5,
+   "w": 50.0,
+   "h": 8.0
+  },
+  {
+   "id": "facility-water",
+   "kind": "facility",
+   "x": 60.0,
+   "y": 76.5,
+   "w": 32.0,
+   "h": 8.0
+  }
+ ]
+}

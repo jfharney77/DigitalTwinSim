@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
@@ -150,6 +150,69 @@ class DayState(CamelModel):
     duration_seconds: int = Field(gt=0)
     # UI dwell ticks; the honest cost of the day (the PL2 burst) gets most.
     cycle_cost: int = 1
+    # Set only on the hot-bag night's stretches, and left off the wire
+    # otherwise: the stated share of the night spent in deep idle.
+    deep_idle_share_pct: int | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unset(self, handler):
+        data = handler(self)
+        if self.deep_idle_share_pct is None:
+            data.pop("deep_idle_share_pct", None)
+            data.pop("deepIdleSharePct", None)
+        return data
+
+
+# --- the hot-bag night (TI-027) -----------------------------------------------
+
+class NightPoint(CamelModel):
+    t_hours: float
+    wh: float
+
+
+class NightLine(CamelModel):
+    """The pack through one night, from ``night.run_night``."""
+
+    id: str
+    label: str
+    note: str = ""
+    points: list[NightPoint]
+    wh_left: float
+    wh_spent: float
+    # Set when the night ends early: the guard fired, or the pack emptied.
+    stopped_after_seconds: int | None = None
+    stopped_because: Literal["flat", "hibernate"] | None = None
+
+
+class NightSource(CamelModel):
+    label: str
+    url: str
+
+
+class NightSummary(CamelModel):
+    scenario: str
+    title: str
+    summary: str
+    deep_idle_share_pct: int
+    night_seconds: int
+    awake_watts: float
+    drips_watts: float
+    wh_at_lid_close: float
+    # The awake share that empties the pack by morning; null if none does.
+    breakeven_awake_share_pct: float | None
+    guard_budget_wh: float
+    guard_budget_percent: int
+    lines: list[NightLine]
+    this_night: NightLine
+    counterfactuals: list[NightLine]
+    assumptions: list[str]
+    sources: list[NightSource]
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    title: str
+    summary: str
 
 
 class DayResponse(CamelModel):
@@ -161,6 +224,53 @@ class DayResponse(CamelModel):
     light_package_ceiling_watts: float
     intro_title: str = ""
     intro: str = ""
+    # Present only when a scenario is asked for.
+    night: NightSummary | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_night(self, handler):
+        data = handler(self)
+        if self.night is None:
+            data.pop("night", None)
+        return data
+
+
+class EstimateColumn(CamelModel):
+    """One averaging time's answer at the end of a stretch (DCI-375)."""
+
+    tau_minutes: int
+    # The averaged draw, and the charge left divided by it. ``hours`` is
+    # null when nothing is drawn.
+    draw_watts: float
+    hours: float | None = None
+
+
+class EstimateRow(CamelModel):
+    step: int
+    phase: DayPhase
+    label: str
+    system_watts: float
+    duration_seconds: int
+    battery_wh_remaining: float
+    columns: list[EstimateColumn]
+
+
+class EstimateResponse(CamelModel):
+    """Time remaining two ways across the day. All estimates."""
+
+    machine: str
+    battery_wh_full: float
+    # The averaging time shown as "typical", and every column's.
+    typical_tau_minutes: int
+    taus_minutes: list[int]
+    rows: list[EstimateRow]
+    # The standby stretch as days at its own draw; null when the day asked
+    # for has no single standby stretch.
+    standby_days: float | None = None
+    # Hours of runtime at the playback draw that the compile burst spent.
+    burst_cost_hours: float | None = None
+    basis: str = "estimate"
+    note: str
 
 
 class CatalogOption(CamelModel):
@@ -193,3 +303,79 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the second machine and the claim ledger (DCI-182) -----------------------
+
+class MachineFact(CamelModel):
+    """One figure about a laptop and the document it was read from."""
+
+    label: str
+    value: str
+    source: SourceLink
+
+
+class MachinePorts(CamelModel):
+    processor: str
+    ports: str
+    source: SourceLink
+
+
+class MachineInfo(CamelModel):
+    id: str
+    name: str
+    model: str
+    battery_wh: float
+    claim_hours: float
+    # battery_wh / claim_hours: the average draw the claim implies.
+    claim_watts: float
+    p_cores: int = camel("pCores")
+    e_cores: int = camel("eCores")
+    lp_cores: int = camel("lpCores")
+    facts: list[MachineFact]
+    ports: list[MachinePorts]
+    # Board-map region ids this machine's chip does not have (or none was
+    # read for); the renderer fades them.
+    absent_regions: list[str] = Field(default_factory=list)
+    # Board-map labels that differ from the XPS 14 drawing, by region id.
+    region_labels: dict[str, str] = Field(default_factory=dict)
+
+
+class ClaimMachine(CamelModel):
+    id: str
+    name: str
+    battery_wh: float
+    claim_hours: float
+    claim_nits: int
+    draw_watts: float
+    conditions: str
+    source: SourceLink
+
+
+class ClaimLedgerRow(CamelModel):
+    id: str
+    label: str
+    watts: float
+    # "arithmetic" (Dell's figures only), "estimate" or "unexplained".
+    basis: Literal["arithmetic", "estimate", "unexplained"]
+    note: str
+
+
+class ProcessorFacts(CamelModel):
+    name: str
+    cores: str
+    power: str
+    other: str
+    source: SourceLink
+
+
+class ClaimsResponse(CamelModel):
+    machines: list[ClaimMachine]
+    gap_watts: float
+    draw_ratio: float
+    xps13_hours_at_xps14_draw: float = camel("xps13HoursAtXps14Draw")
+    xps14_hours_at_xps13_draw: float = camel("xps14HoursAtXps13Draw")
+    rows: list[ClaimLedgerRow]
+    panel_coefficient_note: str
+    conflicts: list[str]
+    processors: list[ProcessorFacts]

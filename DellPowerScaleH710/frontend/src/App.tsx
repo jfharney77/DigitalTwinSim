@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchNamespace, fetchTour } from "./api";
+import { fetchAnatomy, fetchNamespace, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -7,6 +7,8 @@ import { ClusterView } from "./components/ClusterView";
 import { NamespaceControls } from "./components/NamespaceControls";
 import { NamespaceCounters } from "./components/NamespaceCounters";
 import { CeilingSweep } from "./components/CeilingSweep";
+import { PolicyBetPanel } from "./components/PolicyBetPanel";
+import { DisksPage } from "./components/DisksPage";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -14,15 +16,25 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ClusterAnatomy, Constant, FileState, PolicyRule, Pool, SweepRow } from "./types";
+import type {
+  ClusterAnatomy,
+  Constant,
+  FileState,
+  PolicyRule,
+  Pool,
+  ScenarioInfo,
+  SweepRow,
+} from "./types";
+import { AccessTimeToggle } from "./components/AccessTimeToggle";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "namespace" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "namespace" | "disks" | "anatomy" | "components" | "usecases" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
+  if (h.startsWith("#disks")) return "disks";
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
@@ -30,16 +42,29 @@ function pageFromHash(): Page {
   return "namespace";
 }
 
+// #step=N · #phase=<name> · #scenario=<id> · #scenario=<id>&step=N
+function hashParams(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of window.location.hash.slice(1).split("&")) {
+    const m = part.match(/^(step|phase|scenario)=([a-z0-9_-]+)$/i);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
+// null means the default trace.
+function scenarioFromHash(): string | null {
+  return hashParams().scenario ?? null;
+}
+
 // Deep-link into the trace: #step=N (clamped) or #phase=<name> (first
 // matching state). Returns null when the hash names neither.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/#phase=([a-z0-9_-]+)$/i);
+  const { step, phase } = hashParams();
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -47,6 +72,7 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 
 const PAGE_HASH: Record<Page, string> = {
   namespace: "",
+  disks: "disks",
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
@@ -62,15 +88,24 @@ function tourStepFromHash(): string | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  // Which trace plays on the trace page (#scenario=<id>); null is the default.
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; pages append their own
     // deep-link segments (#anatomy/<region>, #tour/<step>, #step=N). The
     // namespace page's hash is empty, so check it explicitly.
-    const want = PAGE_HASH[page];
+    // Coming back to the trace page keeps the chosen scenario in the URL.
+    const want =
+      page === "namespace" && scenarioRef.current
+        ? `scenario=${scenarioRef.current}`
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(disks|anatomy|components|usecases|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -91,6 +126,8 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  // The tour's cursor indexes the default trace, so it never sees a scenario.
+  const liveScenario = page === "tour" ? null : scenario;
 
   const traceRef = useRef<FileState[]>([]);
   traceRef.current = trace;
@@ -113,8 +150,10 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchNamespace()])
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchNamespace(liveScenario)])
       .then(([an, ns]) => {
+        if (stale) return;
         setAnatomy(an);
         setTrace(ns.trace);
         setViz(ns.viz ?? null);
@@ -129,6 +168,15 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
+    return () => {
+      stale = true;
+    };
+  }, [level, liveScenario]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch((e) => setError(String(e)));
   }, [level]);
 
   // The tour is fetched the first time its page opens, and again when the
@@ -142,6 +190,7 @@ export function App() {
   }, [level, tourWanted]);
 
   const state = trace[cursor] ?? null;
+  const whatIf = scenarios.find((s) => s.id === scenario) ?? null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -180,12 +229,25 @@ export function App() {
     setCursor(0);
   }, [stop]);
 
+  // The two traces share their seven phases, so the cursor stays put: the
+  // same step is compared with tracking on and off.
+  const pickScenario = (id: string | null) => {
+    stop();
+    setScenario(id);
+    window.history.replaceState(
+      null,
+      "",
+      id ? `#scenario=${id}` : window.location.pathname + window.location.search,
+    );
+  };
+
   // Follow the hash after load: in-page links (the use-case page's "Go
   // deeper" buttons), the back button, and a #step=/#phase= link typed into
   // an open tab all change the hash without remounting the app.
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "namespace") setScenario(scenarioFromHash());
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -221,6 +283,12 @@ export function App() {
             One file, three pools
           </button>
           <button
+            className={page === "disks" ? "active" : ""}
+            onClick={() => setPage("disks")}
+          >
+            The sixty disks
+          </button>
+          <button
             className={page === "anatomy" ? "active" : ""}
             onClick={() => setPage("anatomy")}
           >
@@ -254,6 +322,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "disks" && <DisksPage level={level} />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
@@ -325,8 +394,10 @@ export function App() {
       {page === "namespace" && (
         <>
           <div className="an-hero">
-            <h2>A tier is the computer in front of the disks</h2>
-            {level <= 2 ? (
+            <h2>{whatIf ? whatIf.title : "A tier is the computer in front of the disks"}</h2>
+            {whatIf ? (
+              <p>{whatIf.summary}</p>
+            ) : level <= 2 ? (
               <p>
                 Dell sells two PowerScale storage nodes built on spinning
                 hard disks: the H710, which it calls hybrid, and the A310,
@@ -425,11 +496,18 @@ export function App() {
                 pools={pools}
                 constant={constants.find((c) => c.id === "mbps_per_core") ?? null}
               />
+              <PolicyBetPanel level={level} />
             </div>
           </div>
 
           <aside className="controls">
+            <AccessTimeToggle
+              scenarios={scenarios}
+              current={scenario}
+              onPick={pickScenario}
+            />
             <NamespaceControls
+              trackingOff={scenario !== null}
               speed={speed}
               running={running}
               done={done}

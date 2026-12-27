@@ -12,7 +12,7 @@
  },
  {
   "url": "https://www.delltechnologies.com/asset/en-us/products/servers/briefs-summaries/poweredge-server-gpu-matrix.pdf",
-  "label": "Dell PowerEdge server GPU matrix (PDF) — GPUs supported per platform",
+  "label": "Dell PowerEdge server GPU matrix (PDF) \u2014 GPUs supported per platform",
   "publisher": "delltechnologies.com",
   "howRead": "unrecorded",
   "dateAccessed": null,
@@ -23,7 +23,7 @@
  },
  {
   "url": "https://www.delltechnologies.com/asset/en-us/products/servers/industry-market/openmanage-portfolio-software-licensing-guide.pdf",
-  "label": "Dell OpenManage licensing guide (PDF) — iDRAC9 tiers and defaults",
+  "label": "Dell OpenManage licensing guide (PDF) \u2014 iDRAC9 tiers and defaults",
   "publisher": "delltechnologies.com",
   "howRead": "unrecorded",
   "dateAccessed": null,
@@ -63,6 +63,33 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760/per760_ism_pub/memory-settings?guid=guid-97b9ac16-cdfc-4dd5-b38d-0c401300f78f&lang=en-us",
+  "label": "Dell PowerEdge R760 Installation and Service Manual, Memory Settings",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Fast reuses saved training while the memory configuration is unchanged",
+   "A memory configuration change enables Retrain at Next boot for one full training pass"
+  ],
+  "citedIn": [
+   "backend/app/reboots.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-aw/000053203/what-is-ddr4-self-healing-on-dell-poweredge-servers-with-intel-xeon-scalable-processors?lang=en",
+  "label": "Dell article 000053203, memory self-healing (written about DDR4 Xeon servers)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Logged memory errors schedule retraining at the next reboot and force a cold reboot"
+  ],
+  "citedIn": [
+   "backend/app/reboots.py"
   ]
  }
 ]

@@ -377,7 +377,7 @@ ANATOMY = DeskAnatomy(
             x=6, y=42, w=20, h=8,
             description=L(
                 standard=(
-                    "Four M.2 NVMe SSDs, 4 TB each (PCIe Gen4, self-encrypting) "
+                    "Four M.2 NVMe SSDs, 4 TB each (PCIe Gen5, self-encrypting) "
                     "in the configuration Dell lists. The model lives here at "
                     "rest. Reading a few hundred gigabytes off these drives is "
                     "the longest stage in the trace, and coherent memory does "
@@ -394,7 +394,7 @@ ANATOMY = DeskAnatomy(
                     "come after the read. The read itself still has to happen."
                 ),
                 expert=(
-                    "Four 4 TB M.2 NVMe SSDs (PCIe Gen4, self-encrypting) per "
+                    "Four 4 TB M.2 NVMe SSDs (PCIe Gen5, self-encrypting) per "
                     "Dell's configuration. The read is the trace's longest stage; "
                     "coherent memory removes the copy after the read, not the "
                     "read."
@@ -494,28 +494,32 @@ ANATOMY = DeskAnatomy(
             x=6, y=52, w=30, h=6,
             description=L(
                 standard=(
-                    "A 1,600 W power supply. NVIDIA's DGX Station specification "
-                    "asks for a 20 A circuit, and ServeTheHome notes 1.6 kW is "
-                    "about what a North American 120 V outlet can sustain, which "
-                    "is the practical ceiling for anything called a deskside "
-                    "machine. The trace's wattages are illustrative and stay "
-                    "under this line."
+                    "A 1,600 W power supply. That is what it delivers to the "
+                    "parts; at that load it takes about 1,740 W from the wall "
+                    "(at an estimated 92% efficiency). A 15 A, 120 V circuit "
+                    "carries 1,440 W continuously, which is why NVIDIA's DGX "
+                    "Station specification asks for a 20 A circuit, and Dell's "
+                    "store lists a US power cord rated 20 A. The trace's "
+                    "wattages are illustrative and count what the supply "
+                    "delivers."
                 ),
                 novice=(
-                    "A power supply rated at 1,600 W. NVIDIA's specification for "
-                    "this class of machine, DGX Station, asks for an electrical "
-                    "circuit rated at 20 amps. The website ServeTheHome points "
-                    "out that 1.6 kW is about as much as a North American "
-                    "120-volt wall socket can deliver continuously. That makes it "
-                    "the practical upper limit for anything described as a "
-                    "machine to sit beside a desk. The wattages shown in the "
-                    "trace are examples, and they stay below this limit."
+                    "A power supply rated at 1,600 W. That is the most it can "
+                    "hand to the parts inside. It has to take more from the "
+                    "wall, about 1,740 W at full load, because some is lost as "
+                    "heat (the size of the loss is our estimate). An ordinary "
+                    "North American 15 amp circuit is good for 1,440 W hour "
+                    "after hour, which is less. So NVIDIA's specification for "
+                    "this class of machine, DGX Station, asks for a 20 amp "
+                    "circuit, and Dell's store lists a US power cord rated for "
+                    "20 amps. The wattages in the trace are examples."
                 ),
                 expert=(
-                    "1,600 W supply. DGX Station specifies a 20 A circuit, and "
-                    "ServeTheHome notes 1.6 kW is about what a North American 120 "
-                    "V outlet sustains: the deskside ceiling. Trace wattages are "
-                    "illustrative and stay under it."
+                    "1,600 W output; about 1,739 W and 14.5 A at 120 V from the "
+                    "wall at an estimated 92%, over a 15 A circuit's 1,440 W "
+                    "continuous limit. DGX Station specifies 20 A; Dell's store "
+                    "lists a 125 V, 20 A US cord. Trace wattages are "
+                    "illustrative DC load."
                 ),
             ),
         ),
@@ -554,6 +558,14 @@ ANATOMY = DeskAnatomy(
         SourceLink(
             label="NVIDIA — DGX Station (GB300): 252 GB HBM3e, 496 GB LPDDR5X, NVLink-C2C 900 GB/s, 1,600 W",
             url="https://www.nvidia.com/en-us/products/workstations/dgx-station/",
+        ),
+        SourceLink(
+            label="Dell — Dell Pro Max with GB300 (FCT6263) store page, Canada (US power cord C19, 125 V, 20 A)",
+            url="https://www.dell.com/en-ca/shop/cty/pdp/spd/dell-pro-max-fct6263-desktop",
+        ),
+        SourceLink(
+            label="EEPower — National Electrical Code basics: branch circuits and the 125% continuous-load rule (80%)",
+            url="https://eepower.com/technical-articles/national-electrical-code-basics-sizing-and-protecting-branch-circuit-conductors/",
         ),
         SourceLink(
             label="HotHardware — Dell Pro Max GB300 hands-on (72-core Grace, ConnectX-8, 1,600 W, custom liquid loop)",

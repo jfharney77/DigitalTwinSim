@@ -1,0 +1,188 @@
+{
+ "chassis": [
+  {
+   "driveBays": 8,
+   "id": "8x25-a",
+   "label": "8 x 2.5-inch, configurations C02-02 and C02-03"
+  },
+  {
+   "driveBays": 8,
+   "id": "8x25-b",
+   "label": "8 x 2.5-inch, configurations C02-04 and C02-05"
+  },
+  {
+   "driveBays": 8,
+   "id": "8xe3s",
+   "label": "8 x EDSFF E3.S NVMe"
+  },
+  {
+   "driveBays": 0,
+   "id": "no-bp",
+   "label": "No backplane"
+  },
+  {
+   "driveBays": 16,
+   "id": "16xe3s",
+   "label": "16 x EDSFF E3.S NVMe"
+  },
+  {
+   "driveBays": 4,
+   "id": "4x35",
+   "label": "4 x 3.5-inch SAS/SATA"
+  },
+  {
+   "driveBays": 10,
+   "id": "10x25",
+   "label": "10 x 2.5-inch SAS/SATA"
+  },
+  {
+   "driveBays": 22,
+   "id": "20xe3s",
+   "label": "20 x EDSFF E3.S NVMe + 2 rear"
+  }
+ ],
+ "classes": [
+  {
+   "id": "A2",
+   "maxC": 35,
+   "minC": 10
+  },
+  {
+   "id": "A3",
+   "maxC": 40,
+   "minC": 5
+  },
+  {
+   "id": "A4",
+   "maxC": 45,
+   "minC": 5
+  }
+ ],
+ "cpus": [
+  {
+   "cores": 8,
+   "inMatrix": true,
+   "model": "9015",
+   "tdpWatts": 125
+  },
+  {
+   "cores": 16,
+   "inMatrix": true,
+   "model": "9115",
+   "tdpWatts": 125
+  },
+  {
+   "cores": 16,
+   "inMatrix": true,
+   "model": "9135",
+   "tdpWatts": 200
+  },
+  {
+   "cores": 16,
+   "inMatrix": true,
+   "model": "9175F",
+   "tdpWatts": 320
+  },
+  {
+   "cores": 24,
+   "inMatrix": true,
+   "model": "9255",
+   "tdpWatts": 200
+  },
+  {
+   "cores": 24,
+   "inMatrix": true,
+   "model": "9275F",
+   "tdpWatts": 320
+  },
+  {
+   "cores": 32,
+   "inMatrix": true,
+   "model": "9335",
+   "tdpWatts": 210
+  },
+  {
+   "cores": 32,
+   "inMatrix": true,
+   "model": "9355",
+   "tdpWatts": 280
+  },
+  {
+   "cores": 32,
+   "inMatrix": true,
+   "model": "9375F",
+   "tdpWatts": 320
+  },
+  {
+   "cores": 48,
+   "inMatrix": false,
+   "model": "9455",
+   "tdpWatts": 300
+  },
+  {
+   "cores": 48,
+   "inMatrix": true,
+   "model": "9475F",
+   "tdpWatts": 400
+  },
+  {
+   "cores": 64,
+   "inMatrix": false,
+   "model": "9535",
+   "tdpWatts": 300
+  },
+  {
+   "cores": 64,
+   "inMatrix": true,
+   "model": "9555",
+   "tdpWatts": 360
+  },
+  {
+   "cores": 64,
+   "inMatrix": true,
+   "model": "9575F",
+   "tdpWatts": 400
+  },
+  {
+   "cores": 96,
+   "inMatrix": true,
+   "model": "9655",
+   "tdpWatts": 400
+  },
+  {
+   "cores": 128,
+   "inMatrix": true,
+   "model": "9745",
+   "tdpWatts": 400
+  },
+  {
+   "cores": 128,
+   "inMatrix": true,
+   "model": "9755",
+   "tdpWatts": 500
+  },
+  {
+   "cores": 144,
+   "inMatrix": true,
+   "model": "9825",
+   "tdpWatts": 390
+  },
+  {
+   "cores": 160,
+   "inMatrix": true,
+   "model": "9845",
+   "tdpWatts": 390
+  },
+  {
+   "cores": 192,
+   "inMatrix": true,
+   "model": "9965",
+   "tdpWatts": 500
+  }
+ ],
+ "defaultAshrae": "A2",
+ "defaultChassis": "10x25",
+ "defaultCpu": "9755",
+ "storeHeatsinkLineSource": "https://www.dell.com/en-uk/shop/ipovw/poweredge-r6725",
+ "storeHeatsinkLineWatts": 240
+}

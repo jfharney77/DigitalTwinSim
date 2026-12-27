@@ -157,21 +157,24 @@ def _never_saturated() -> Criterion:
 
 def _latency(ms: float) -> Criterion:
     return Criterion(
-        id="latency", label=f"Peak latency {ms:g} ms or less",
-        metric="peakLatencyMs", op="<=", threshold=ms, unit="ms", weight=2.0,
+        id="latency", label=f"Peak read latency {ms:g} ms or less",
+        metric="peakReadLatencyMs", op="<=", threshold=ms, unit="ms", weight=2.0,
         explain_id="latency-knee", equation=EQ_KNEE,
         why=L(
             standard=(
-                f"Latency is the drive's service time divided by (1 − "
+                f"Read latency is the drive's service time divided by (1 − "
                 f"utilization), plus overheads: flat until about 70% busy, "
                 f"vertical past 90%. The cap is {ms:g} ms at the worst moment "
                 "of the run, so the busiest tick decides this line — "
                 "including degraded and failover ticks, which add their own "
-                "milliseconds."
+                "milliseconds. Writes are not in it: they are answered from "
+                "cache, or wait for the drives in write-through, and the "
+                "write latency readout shows which."
             ),
             novice=(
-                f"Latency is how long one request waits for its answer, and "
-                f"this lab allows at most {ms:g} ms at the worst moment. A "
+                f"Read latency is how long a request to fetch data waits for "
+                f"its answer, and this lab allows at most {ms:g} ms at the "
+                "worst moment. A "
                 "drive that is half busy answers almost as fast as an idle "
                 "one. A drive that is nearly always busy makes every request "
                 "queue behind the others, and the wait shoots up — like a "
@@ -179,9 +182,10 @@ def _latency(ms: float) -> Criterion:
                 "stops. So the question is not only 'can the drives do the "
                 "work' but 'how busy does that make them'. Watch the disk "
                 "utilization readout: past about 70% the latency climbs "
-                "fast."
+                "fast. Saves are timed separately and are not part of this "
+                "line."
             ),
-            expert=f"max(S/(1−ρ) + overheads) ≤ {ms:g} ms; degraded and failover terms included.",
+            expert=f"max read latency S/(1−ρ) + overheads ≤ {ms:g} ms; degraded and failover terms included. Writes not graded here.",
         ),
     )
 
@@ -359,7 +363,7 @@ WRITE_TAX = Lab(
             standard=(
                 "A write-heavy desktop workload lands on 24 spinning drives. "
                 "Serve at least 0.6 kIOPS of writes without saturating and "
-                "with peak latency of 25 ms or less, keep a hot spare — and "
+                "with peak read latency of 25 ms or less, keep a hot spare — and "
                 "then keep as many usable terabytes as you can."
             ),
             novice=(
@@ -367,7 +371,7 @@ WRITE_TAX = Lab(
                 "array, so most of the traffic is writes. Your array has "
                 "spinning hard drives only. It has to keep up with at least "
                 "0.6 thousand writes per second, never fall behind, and "
-                "answer every request within 25 ms even at its busiest. It "
+                "answer every read within 25 ms even at its busiest. It "
                 "also has to keep one spare drive ready. Once all of that "
                 "works, the real game starts: different RAID levels leave "
                 "you different amounts of space, so find the layout that "
@@ -375,7 +379,7 @@ WRITE_TAX = Lab(
             ),
             expert=(
                 "HDD only, ≥1 spare, write work ≥ 0.6 kIOPS, zero saturated "
-                "ticks, peak latency ≤ 25 ms; maximize usable TB."
+                "ticks, peak read latency ≤ 25 ms; maximize usable TB."
             ),
         ),
         constraints=[
@@ -385,9 +389,9 @@ WRITE_TAX = Lab(
             L(standard="At least one hot spare; no configuration errors.",
               novice="Keep the 'spares' setting at 1 or more, and no red errors in the rules panel.",
               expert="spares ≥ 1, zero errors."),
-            L(standard="Never saturated; peak latency 25 ms or less; run at least 120 minutes.",
-              novice="The array must never fall behind, its slowest moment must be 25 ms or faster, and the run must last at least two hours.",
-              expert="0 saturated ticks, max latency ≤ 25 ms, duration ≥ 120 min."),
+            L(standard="Never saturated; peak read latency 25 ms or less; run at least 120 minutes.",
+              novice="The array must never fall behind, its slowest read must take 25 ms or less, and the run must last at least two hours.",
+              expert="0 saturated ticks, max read latency ≤ 25 ms, duration ≥ 120 min."),
         ],
         delivered_work=L(
             standard="At least 0.6 kIOPS of served writes, averaged over the whole run.",
@@ -693,7 +697,7 @@ WORST_DAY = Lab(
                 "An all-flash array has a bad three days: one drive fails, a "
                 "second fails while the first is still rebuilding, and then "
                 "a controller drops and stays down. Lose nothing, never "
-                "saturate, keep peak latency at 6 ms or less, end fully "
+                "saturate, keep peak read latency at 6 ms or less, end fully "
                 "protected — and serve as many kIOPS as you can, at least 80 "
                 "on every tick with at least 20 of them writes."
             ),
@@ -703,7 +707,7 @@ WORST_DAY = Lab(
                 "the first is still being rebuilt. Then one of the two "
                 "controllers (the array's brains) fails and stays failed. "
                 "Through all of it the array must not lose data, must never "
-                "fall behind, and must answer within 6 ms even at the worst "
+                "fall behind, and must answer every read within 6 ms even at the worst "
                 "moment. By the end, both rebuilds must be finished. It must "
                 "serve at least 80 thousand requests per second at every "
                 "moment, with at least 20 thousand of them writes on "
@@ -714,7 +718,7 @@ WORST_DAY = Lab(
             ),
             expert=(
                 "Two overlapping member failures + a persistent controller "
-                "loss; 0 offline/saturated ticks, max latency ≤ 6 ms, 0 "
+                "loss; 0 offline/saturated ticks, max read latency ≤ 6 ms, 0 "
                 "failed at end, min served ≥ 80 k, write work ≥ 20 k; "
                 "maximize mean served kIOPS."
             ),
@@ -723,9 +727,9 @@ WORST_DAY = Lab(
             L(standard="A drive fails within 60 minutes, two members are failed at the same time at some point, and a controller is down for at least 48 hours.",
               novice="The bad days must really happen: a drive fails in the first hour, a second one fails before the first rebuild is done, and one controller is down for at least 48 hours. The lab sets all three up for you; do not remove them.",
               expert="First failure ≤ 60 min; max concurrent failed ≥ 2; controller-down ≥ 48 h."),
-            L(standard="No data loss, never offline, never saturated, peak latency 6 ms or less.",
-              novice="No lost data, never offline, never falling behind, and the slowest moment of the whole run must be 6 ms or faster.",
-              expert="0 offline ticks, 0 saturated ticks, max latency ≤ 6 ms."),
+            L(standard="No data loss, never offline, never saturated, peak read latency 6 ms or less.",
+              novice="No lost data, never offline, never falling behind, and the slowest read of the whole run must take 6 ms or less.",
+              expert="0 offline ticks, 0 saturated ticks, max read latency ≤ 6 ms."),
             L(standard="Both rebuilds finish before the run ends; only SSDs Dell lists; no configuration errors.",
               novice="By the end of the run no drive may still be failed or rebuilding. No drives with a yellow 'illustrative' warning, and no red errors.",
               expert="0 failed at end; zero catalog warnings; zero errors."),
@@ -817,9 +821,10 @@ WORST_DAY = Lab(
             why=L(
                 standard=(
                     "On one controller the front-end ceiling halves, write "
-                    "cache drops to write-through and every I/O carries a "
-                    "failover term — one of the overheads in the latency "
-                    "sum. Restoring the controller early, or starting with "
+                    "cache drops to write-through (every write then waits "
+                    "for the drives) and every I/O carries a failover "
+                    "term — one of the overheads in the latency sum. "
+                    "Restoring the controller early, or starting with "
                     "one so there is nothing to lose, does not count."
                 ),
                 novice=(
@@ -1195,6 +1200,12 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
         "no spare, so nothing to wait for": Scenario(
             config=_R6_12TB.model_copy(update={"spares": 0}),
             workload=Workload(offered_kiops=0.2, read_pct=95, block_kb=64),
+            duration_min=10080, tick_minutes=10, events=_FAIL_FIRST),
+        # DCI-278: a deeper drive queue frees budget for the rebuild, but
+        # cannot fit a 20 TB drive's rebuild into 96 hours (about 133 h).
+        "deep drive queues on the 20 TB drives": Scenario(
+            config=R6_CAPACITY.model_copy(update={"queue_depth": 32}),
+            workload=_ARCHIVE_LOAD,
             duration_min=10080, tick_minutes=10, events=_FAIL_FIRST),
         "allocate almost nothing": Scenario(
             config=R6_CAPACITY.model_copy(update={"allocated_pct": 5}),

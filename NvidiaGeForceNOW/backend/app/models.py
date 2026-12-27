@@ -355,3 +355,246 @@ class JitterResponse(CamelModel):
     # The happy path run with this path's buffer and jitter.
     trace: list[JitterState]
     arithmetic: Arithmetic
+
+
+# ---- The month's data against a cap (TI-073, app/datacap.py) -----------------
+
+
+class DataCapRung(CamelModel):
+    id: str
+    label: str
+    width: int
+    height: int
+    fps: int
+    # The twin's stream bitrate for this rung. Illustrative.
+    bitrate_mbps: float
+    gb_per_hour: float
+    month_gb: float
+    # The month plus the household's other use.
+    total_gb: float
+    hours_to_cap: float
+    fits_cap: bool
+    # The connection NVIDIA asks for at this mode, and the data the month
+    # would be if the stream used all of it. None where NVIDIA lists none.
+    required_mbps: int | None
+    required_gb_per_hour: float | None
+    required_month_gb: float | None
+
+
+class DataCapResponse(CamelModel):
+    hours: float
+    cap_gb: float
+    other_gb: float
+    allowance_hours: int
+    rollover_hours: int
+    rows: list[DataCapRung]
+    # The best rung whose month fits under the cap, or None.
+    binding: str | None
+    note: str
+    sources: list[SourceLink]
+
+
+# ---- The rate controller on a path that changes (DCI-308, app/ratecontrol.py) --
+
+
+ClimbKind = Literal["none", "bound", "ratio", "jump"]
+
+
+class PathModel(CamelModel):
+    """The two-state path the frontier is run on. Seeded, so repeatable."""
+
+    capacity_good_bps: int
+    capacity_bad_bps: int
+    mean_good_s: float
+    mean_bad_s: float
+    # Estimates: nothing published gives either.
+    jitter_sigma_us: int
+    feedback_lag_us: int
+    path_seed: int
+    jitter_seed: int
+    seconds: int
+
+
+class RateController(CamelModel):
+    """The controller's settings. Every one is an estimate or a choice."""
+
+    threshold_us: int
+    backoff_pct: int
+    feedback_lag_us: int
+    lag_frames: int
+    dwell_us: int
+    dwell_frames: int
+    quiet_us: int
+    margin_pct: int
+    rate_max_bps: int
+    rate_floor_bps: int
+    rate_quantum_bps: int
+    # (slack - threshold) / ((lag + 2) frame intervals), parts per million:
+    # the largest overshoot of the capacity a step may make with no late frame.
+    bound_ppm: int
+    # What one step adds: margin x bound.
+    step_ppm: int
+
+
+class TwinToday(CamelModel):
+    """The trace's scripted reaction, from the engine's own queue."""
+
+    reaction_frames: int
+    late_before_reacting: int
+    late: int
+    # The longest queue wait: the frame after the last at the old rate.
+    peak_us: int
+    # The same 38 from the controller, if its feedback took this long.
+    equivalent_lag_frames: int
+    equivalent_lag_us: int
+    late_at_equivalent_lag: int
+
+
+class OnsetRow(CamelModel):
+    """42 Mbit/s meets the 24 Mbit/s path with an empty queue."""
+
+    threshold_us: int
+    backoff_pct: int
+    feedback_lag_us: int
+    first_over_frame: int
+    last_old_frame: int
+    late_rising: int
+    late_draining: int
+    late: int  # the closed form
+    late_simulated: int  # the frame loop
+    peak_us: int
+    new_rate_bps: int
+
+
+class FalseAlarmRow(CamelModel):
+    """False triggers a second on an idle queue, one report a frame."""
+
+    threshold_us: int
+    gaussian_per_second: float
+    # The same 2 ms read as the mean of an exponential tail (jitter.py's
+    # model): far more often, and the rate if three reports in a row must
+    # be over.
+    exponential_per_second: float
+    exponential_three_in_a_row_per_second: float
+
+
+class ClimbPolicy(CamelModel):
+    id: str
+    name: str
+    kind: ClimbKind
+    step_pct: int
+    quiet: bool
+    dwell_us: int
+
+
+class ClimbRow(CamelModel):
+    """Ten seconds on a path that stays at 24 Mbit/s, from 18."""
+
+    policy: str
+    feedback_lag_us: int
+    late: int
+    mean_rate_bps: int
+    peak_us: int
+
+
+class RecoveryRow(CamelModel):
+    """The first second on a path that is back at 100 Mbit/s, from 18."""
+
+    policy: str
+    late: int
+    mean_rate_bps: int
+    frames_to_top: int | None
+
+
+class MarginRow(CamelModel):
+    feedback_lag_us: int
+    lag_frames: int
+    dwell_frames: int
+    bound_ppm: int
+    # The catalog spec's bound, (slack - threshold) / lag, with no frames.
+    spec_bound_ppm: int
+    # The largest margin the argument in spec_ratecontrol.md proves safe.
+    safe_margin: float
+
+
+class SweepResult(CamelModel):
+    """Late frames summed over start rates, lags and capacities, jitter off."""
+
+    rule: str
+    margin_pct: int
+    cases: int
+    late: int
+    worst: int
+
+
+class FrontierPoint(CamelModel):
+    threshold_us: int
+    backoff_pct: int
+    margin_pct: int
+    dwell_us: int
+    late_per_minute: float
+    mean_rate_bps: int
+    backoffs: int
+    pareto: bool
+
+
+class ProbeCost(CamelModel):
+    """Jumping back on a timer against climbing. The weight is a choice."""
+
+    bad_spell_s: float
+    late_per_probe: int
+    weight: float
+    period_s: float
+    cost_per_spell: float
+    climb_cost_per_spell: float
+
+
+class LadderSegment(CamelModel):
+    frame: int
+    capacity_bps: int
+
+
+class LadderChange(CamelModel):
+    frame: int  # the last frame sent at the old rate
+    rate_bps: int
+    event: Literal["start", "backoff", "step"]
+
+
+class LadderRun(CamelModel):
+    """The drop and the recovery, jitter off, at the default settings. The
+    page reruns the same loop for the reader's settings (ratecontrol.ts)."""
+
+    frames: int
+    start_rate_bps: int
+    capacity: list[LadderSegment]
+    changes: list[LadderChange]
+    late_frames: list[int]
+    late: int
+    mean_rate_bps: int
+    peak_us: int
+
+
+class RateControlResponse(CamelModel):
+    fps: int
+    slack_us: int
+    controller: RateController
+    path: PathModel
+    twin_today: TwinToday
+    onset: list[OnsetRow]
+    false_alarms: list[FalseAlarmRow]
+    policies: list[ClimbPolicy]
+    climb: list[ClimbRow]
+    recovery: list[RecoveryRow]
+    margins: list[MarginRow]
+    sweeps: list[SweepResult]
+    frontier: list[FrontierPoint]
+    probe: ProbeCost
+    ladder: LadderRun
+    # What the reader may set.
+    thresholds_us: list[int]
+    backoffs_pct: list[int]
+    lags_us: list[int]
+    note: str
+    basis: str
+    # A published delay-based controller, for scale. Not NVIDIA's.
+    sources: list[SourceLink] = Field(default_factory=list)

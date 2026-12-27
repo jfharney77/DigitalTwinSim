@@ -1,5 +1,5 @@
 import { hostedHref } from "@twinsim/twin-ui";
-import type { ChainInfo, CoupledTrace, JoinedTick, SeamResult } from "../types";
+import type { ChainInfo, CoupledTrace, JoinedTick, NodeLossHours, SeamResult } from "../types";
 
 // The chain as a row of engine cards joined by seam connectors. Each
 // connector carries the identity it asserts and a live `lhs = rhs` readout at
@@ -51,6 +51,22 @@ function Connector({
   );
 }
 
+// The C3 node-loss chain carries its totals on the compute stage; no other
+// chain has them, and then nothing is drawn.
+function NodeLossHeadline({ trace }: { trace: CoupledTrace }) {
+  const h = trace.stages
+    .map((s) => s.injectedConfig.gpuHours as NodeLossHours | undefined)
+    .find(Boolean);
+  if (!h) return null;
+  return (
+    <p className="chain-headline">
+      The lost {h.pool} node costs {fmt(h.lost)} GPU-hours: {fmt(h.withFailure)} idle with the
+      failure at hour {h.failedAtH}, {fmt(h.withoutFailure)} without it, over{" "}
+      {h.storageHours} storage hours.
+    </p>
+  );
+}
+
 export function ChainStrip({
   trace,
   info,
@@ -68,6 +84,7 @@ export function ChainStrip({
   return (
     <div className="an-panel chain-strip">
       <h2>{trace.title || trace.chainId}</h2>
+      <NodeLossHeadline trace={trace} />
       <div className="engine-row">
         {trace.stages.map((stage) => {
           const meta = ports.get(stage.component);

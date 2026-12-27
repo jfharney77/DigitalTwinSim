@@ -1,0 +1,343 @@
+{
+ "twin": "DellPowerEdgeXE9780",
+ "product": "Dell PowerEdge XE9780",
+ "anatomy": "xe9780",
+ "date": "2026-12-23",
+ "provider": "cerebras",
+ "model": "qwen-3.8-27b",
+ "tokens": {
+  "input": 7500,
+  "output": 15081
+ },
+ "cost_usd": null,
+ "photo": {
+  "url": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-enterprise-products/enterprise-systems/poweredge/xe9780/mg/server-dell-xe9780-c-gallery-2.psd?fmt=pjpg&pscan=auto&scl=1&hei=402&wid=571&qlt=100,1&resMode=sharp2&size=571,402&chrss=full",
+  "page": "https://www.dell.com/en-us/shop/ipovw/poweredge-xe9780",
+  "source": "page",
+  "licence_class": "reference",
+  "licence": null,
+  "licence_family": null,
+  "author": null,
+  "commons": null,
+  "sha256": "faa033ee1fd67b2279c00e19dd8cadfb245a53407ab085cecdd6dc129577acf6",
+  "width": 571,
+  "height": 402,
+  "judgement": {
+   "is_product": true,
+   "view": "angled",
+   "shows_internals": true,
+   "quality": "good",
+   "reason": "The image shows a server chassis (Dell PowerEdge styling) viewed from an isometric angled perspective with the top cover removed, exposing internal components including the green motherboard, CPU/VRM cooling heatsinks, drive bays, cabling, and power supply units, making it a clear internal product view."
+  }
+ },
+ "region_ids": [
+  "nvme-bay",
+  "cpu-fans",
+  "host-cpus",
+  "idrac",
+  "slot-1",
+  "slot-2",
+  "slot-3",
+  "slot-4",
+  "gpu-fans-a",
+  "gpu-fans-b",
+  "gpu-fans-c",
+  "gpu-g1",
+  "gpu-g2",
+  "gpu-g3",
+  "gpu-g4",
+  "gpu-g5",
+  "gpu-g6",
+  "gpu-g7",
+  "gpu-g8",
+  "nvswitch",
+  "supernic-g1",
+  "supernic-g2",
+  "supernic-g3",
+  "supernic-g4",
+  "supernic-g5",
+  "supernic-g6",
+  "supernic-g7",
+  "supernic-g8",
+  "port-g1",
+  "port-g2",
+  "port-g3",
+  "port-g4",
+  "port-g5",
+  "port-g6",
+  "port-g7",
+  "port-g8",
+  "psu-a",
+  "psu-b"
+ ],
+ "unassessed": [],
+ "unknown_ids": [],
+ "result": {
+  "photo_shows_product": true,
+  "photo_view": "angled",
+  "map_relation": "logical_diagram",
+  "regions": [
+   {
+    "id": "nvme-bay",
+    "verdict": "match",
+    "photo_location": "mid-chassis, just behind the front fan wall (two black drive caddies with blue release tabs)",
+    "note": "The drive bay area is present in front of the risers and CPUs as the diagram orders it. The photo shows only two caddy modules, so the 16-drive capacity is not visible, but the region itself is placed sensibly."
+   },
+   {
+    "id": "cpu-fans",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "No separate five-fan CPU bank can be resolved near the CPU board; it would sit under/behind the mid-chassis structure and is not distinguishable from the front wall."
+   },
+   {
+    "id": "host-cpus",
+    "verdict": "match",
+    "photo_location": "rear end of the chassis, green board with two large finned square heatsinks ringed by DIMM slots",
+    "note": "Two CPU/heat-sink packages with the DIMM field are clearly visible at the far (rear) end, consistent with a 2-socket host in a logical band diagram."
+   },
+   {
+    "id": "idrac",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "A small BMC/board region; nothing identifiable as the iDRAC module is visible in this cutaway render."
+   },
+   {
+    "id": "slot-1",
+    "verdict": "match",
+    "photo_location": "row of metal slot/riser blocks just in front of the CPU board, leftmost of the four",
+    "note": "One of four matching riser blocks is visible in the correct position and count."
+   },
+   {
+    "id": "slot-2",
+    "verdict": "match",
+    "photo_location": "row of metal slot/riser blocks just in front of the CPU board, second from left",
+    "note": "Visible as expected."
+   },
+   {
+    "id": "slot-3",
+    "verdict": "match",
+    "photo_location": "row of metal slot/riser blocks just in front of the CPU board, third from left",
+    "note": "Visible as expected."
+   },
+   {
+    "id": "slot-4",
+    "verdict": "match",
+    "photo_location": "row of metal slot/riser blocks just in front of the CPU board, rightmost",
+    "note": "Visible as expected; four slots total matches the B300 build spec."
+   },
+   {
+    "id": "gpu-fans-a",
+    "verdict": "match",
+    "photo_location": "front fan wall, forward section",
+    "note": "The long circular-fan intake wall at the front is where the GPU fan banks sit; individual bank boundaries and the 5-fan count cannot be verified but the wall's size and position fit."
+   },
+   {
+    "id": "gpu-fans-b",
+    "verdict": "match",
+    "photo_location": "front fan wall, middle section",
+    "note": "Same continuous front wall; treated as the middle bank. Count of 15 total not verifiable from the grille."
+   },
+   {
+    "id": "gpu-fans-c",
+    "verdict": "match",
+    "photo_location": "front fan wall, rear section",
+    "note": "Same continuous front wall; treated as the third bank."
+   },
+   {
+    "id": "gpu-g1",
+    "verdict": "absent",
+    "photo_location": "mid-chassis flat silver platform (empty, only standoffs)",
+    "note": "The GPU tray area is shown but is empty: no SXM module, heat sink or cover is present where GPU 1 would be."
+   },
+   {
+    "id": "gpu-g2",
+    "verdict": "absent",
+    "photo_location": "mid-chassis flat silver platform (empty)",
+    "note": "No GPU module visible in the tray area."
+   },
+   {
+    "id": "gpu-g3",
+    "verdict": "absent",
+    "photo_location": "mid-chassis flat silver platform (empty)",
+    "note": "No GPU module visible in the tray area."
+   },
+   {
+    "id": "gpu-g4",
+    "verdict": "absent",
+    "photo_location": "mid-chassis flat silver platform (empty)",
+    "note": "No GPU module visible in the tray area."
+   },
+   {
+    "id": "gpu-g5",
+    "verdict": "absent",
+    "photo_location": "mid-chassis flat silver platform (empty)",
+    "note": "No GPU module visible in the tray area."
+   },
+   {
+    "id": "gpu-g6",
+    "verdict": "absent",
+    "photo_location": "mid-chassis flat silver platform (empty)",
+    "note": "No GPU module visible in the tray area."
+   },
+   {
+    "id": "gpu-g7",
+    "verdict": "absent",
+    "photo_location": "mid-chassis flat silver platform (empty)",
+    "note": "No GPU module visible in the tray area."
+   },
+   {
+    "id": "gpu-g8",
+    "verdict": "absent",
+    "photo_location": "mid-chassis flat silver platform (empty)",
+    "note": "No GPU module visible in the tray area."
+   },
+   {
+    "id": "nvswitch",
+    "verdict": "absent",
+    "photo_location": "mid-chassis (part of the empty tray platform)",
+    "note": "The HGX baseboard that would carry the NVLink switch chips is not installed; only the bare mounting platform is visible."
+   },
+   {
+    "id": "supernic-g1",
+    "verdict": "absent",
+    "photo_location": "mid-to-rear chassis (empty tray area)",
+    "note": "No ConnectX-8 module visible; the baseboard/tray is empty in the render."
+   },
+   {
+    "id": "supernic-g2",
+    "verdict": "absent",
+    "photo_location": "mid-to-rear chassis (empty tray area)",
+    "note": "No SuperNIC visible; baseboard not present."
+   },
+   {
+    "id": "supernic-g3",
+    "verdict": "absent",
+    "photo_location": "mid-to-rear chassis (empty tray area)",
+    "note": "No SuperNIC visible; baseboard not present."
+   },
+   {
+    "id": "supernic-g4",
+    "verdict": "absent",
+    "photo_location": "mid-to-rear chassis (empty tray area)",
+    "note": "No SuperNIC visible; baseboard not present."
+   },
+   {
+    "id": "supernic-g5",
+    "verdict": "absent",
+    "photo_location": "mid-to-rear chassis (empty tray area)",
+    "note": "No SuperNIC visible; baseboard not present."
+   },
+   {
+    "id": "supernic-g6",
+    "verdict": "absent",
+    "photo_location": "mid-to-rear chassis (empty tray area)",
+    "note": "No SuperNIC visible; baseboard not present."
+   },
+   {
+    "id": "supernic-g7",
+    "verdict": "absent",
+    "photo_location": "mid-to-rear chassis (empty tray area)",
+    "note": "No SuperNIC visible; baseboard not present."
+   },
+   {
+    "id": "supernic-g8",
+    "verdict": "absent",
+    "photo_location": "mid-to-rear chassis (empty tray area)",
+    "note": "No SuperNIC visible; baseboard not present."
+   },
+   {
+    "id": "port-g1",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "OSFP cages face the rear I/O wall, which is not in view from this angled front-top cutaway."
+   },
+   {
+    "id": "port-g2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Rear I/O wall not visible from this viewpoint."
+   },
+   {
+    "id": "port-g3",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Rear I/O wall not visible from this viewpoint."
+   },
+   {
+    "id": "port-g4",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Rear I/O wall not visible from this viewpoint."
+   },
+   {
+    "id": "port-g5",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Rear I/O wall not visible from this viewpoint."
+   },
+   {
+    "id": "port-g6",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Rear I/O wall not visible from this viewpoint."
+   },
+   {
+    "id": "port-g7",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Rear I/O wall not visible from this viewpoint."
+   },
+   {
+    "id": "port-g8",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Rear I/O wall not visible from this viewpoint."
+   },
+   {
+    "id": "psu-a",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The lower front band shows a vented shroud that may be the PSU row, but only its face is visible; six discrete 3,200 W modules cannot be confirmed."
+   },
+   {
+    "id": "psu-b",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Only one end of the chassis is in view; the second PSU bank is not visible and its count cannot be verified."
+   }
+  ],
+  "unmodelled": [
+   {
+    "name": "Front bezel / front I/O",
+    "photo_location": "lower-left face",
+    "note": "White service tag, circular power button, yellow tape and latch details of the front panel; no region models the bezel itself."
+   },
+   {
+    "name": "Front fan-wall grille frame",
+    "photo_location": "lower-left edge",
+    "note": "The physical fan wall structure and its intake grille are chassis parts, not represented by any region (the fan regions are logical airflow banks)."
+   },
+   {
+    "name": "Empty GPU tray rails and standoff platform",
+    "photo_location": "center of chassis",
+    "note": "The bare mounting surface with rails, standoffs and cable holes where the HGX baseboard would install is visible but unmodelled."
+   },
+   {
+    "name": "Chassis side panels and rail ears",
+    "photo_location": "left edge and top corners",
+    "note": "Silver side frame, rack rail brackets and the orange/yellow pull handles at the ends are not represented."
+   },
+   {
+    "name": "Front lower vented panel",
+    "photo_location": "bottom of the front face",
+    "note": "Slotted vent band beneath the fan wall (likely PSU shroud) has no dedicated region."
+   },
+   {
+    "name": "Rear end bracket",
+    "photo_location": "upper-right end",
+    "note": "Metal end plate/bracket with mounting holes beyond the CPU board is unmodelled."
+   }
+  ],
+  "summary": "The photo is an angled top cutaway render of the XE9780-class chassis with the HGX GPU baseboard not installed: the 2-socket Xeon host with DIMMs is at the rear, four PCIe riser blocks sit in front of it, two drive caddies occupy the front-mid area, and a long fan wall forms the front. The map is a logical band diagram (host row, GPU row, PSU row) rather than a strict top view, so placement was judged only for components actually visible. The GPU modules, NVLink switch, SuperNICs and PSU counts are not present/visible in the render, and the rear OSFP ports are out of view."
+ }
+}

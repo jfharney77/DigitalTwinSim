@@ -12,16 +12,20 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { IncidentState, PlatformAnatomy, } from "./types";
+import type { IncidentState, PlatformAnatomy, Timing } from "./types";
+import { SlowPage } from "./components/SlowPage";
+import { AdminPage } from "./components/AdminPage";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "incident" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "incident" | "admin" | "slow" | "anatomy" | "components" | "usecases" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
   if (h.startsWith("#anatomy")) return "anatomy";
+  if (h.startsWith("#slow")) return "slow";
+  if (h.startsWith("#scenario=stolen-admin")) return "admin";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
@@ -30,6 +34,8 @@ function pageFromHash(): Page {
 
 const PAGE_HASH: Record<Page, string> = {
   incident: "",
+  admin: "scenario=stolen-admin",
+  slow: "slow",
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
@@ -67,7 +73,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(scenario|slow|anatomy|components|usecases|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -80,6 +86,7 @@ export function App() {
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
+  const [timing, setTiming] = useState<Timing | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -119,6 +126,7 @@ export function App() {
         setAccess(po.access);
         setCompromised(po.compromisedUser);
         setIntro({ title: po.introTitle, body: po.intro });
+        setTiming(po.timing);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const s = initialStepFromHash(po.trace);
@@ -206,6 +214,12 @@ export function App() {
   // Everything the map needs to draw who is cut off comes from the trace.
   const denied = new Set(state?.deniedUsers ?? []);
   const suspect = state?.eventOpen ? compromised : null;
+  // The strip's full length is the trace's own lockout figure.
+  const lockoutFiles = trace.find((s) => s.phase === "lockout")?.filesEncrypted ?? 0;
+  const incident =
+    state && timing && compromised
+      ? { state, timing, totalFiles: lockoutFiles, compromised }
+      : undefined;
   const userLabels: Record<string, string> = Object.fromEntries(
     (anatomy?.regions ?? [])
       .filter((r) => r.kind === "user")
@@ -222,6 +236,18 @@ export function App() {
             onClick={() => setPage("incident")}
           >
             One incident
+          </button>
+          <button
+            className={page === "admin" ? "active" : ""}
+            onClick={() => setPage("admin")}
+          >
+            Stolen administrator
+          </button>
+          <button
+            className={page === "slow" ? "active" : ""}
+            onClick={() => setPage("slow")}
+          >
+            Slow attack
           </button>
           <button
             className={page === "anatomy" ? "active" : ""}
@@ -257,6 +283,8 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "admin" && anatomy && <AdminPage anatomy={anatomy} />}
+      {page === "slow" && anatomy && <SlowPage anatomy={anatomy} />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
@@ -348,6 +376,7 @@ export function App() {
                   suspect={suspect}
                   selected={regionId}
                   onSelect={setRegionId}
+                  incident={incident}
                 />
               )}
               {state && (
@@ -374,7 +403,9 @@ export function App() {
                 three shares and the cluster stay lit on every step. The
                 detector at the bottom reads the audit stream and is not in
                 the path a file request takes. Click a block to pin what it
-                is; the full map lives under Inside the cluster.
+                is; the full map lives under Inside the cluster. The strip
+                above the map counts the files encrypted before the lock and,
+                from the restore on, which snapshot each came back from.
               </div>
             </div>
           </div>

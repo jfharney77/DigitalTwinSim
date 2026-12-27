@@ -132,6 +132,99 @@ class PowerState(CamelModel):
     hybrid: bool = False  # true while the battery supplements the adapter
     stalled: bool = False  # long stages the UI should dwell on
     cycle_cost: int = 1  # dwell weight, >=1
+    # The hybrid-power clock (engine.hybrid_clock): how fast batteryW empties
+    # this pack and how long until the floor. Null when not hybrid.
+    drain_pct_per_hour: float | None = Field(default=None, alias="drainPctPerHour")
+    minutes_to_floor: float | None = Field(default=None, alias="minutesToFloor")
+    # The battery clock (engine.simulate(clock=True)): the seconds this step
+    # stands for and the seconds since the first. Null when the clock is off.
+    dt_s: float | None = Field(default=None, alias="dtS")
+    elapsed_s: float | None = Field(default=None, alias="elapsedS")
+    # What the EC has granted on this step: 0 before the handshake is over,
+    # then the adapter's rating, or only the capped draw for an adapter it
+    # cannot identify. The charge ceiling is the rate the charger would take
+    # with no budget limit (0 while charging is disabled).
+    budget_w: float | None = Field(default=None, alias="budgetW")
+    charge_ceiling_w: float | None = Field(default=None, alias="chargeCeilingW")
+
+
+class HybridRow(CamelModel):
+    """The hybrid clock for one adapter at the chosen mode and workload."""
+
+    adapter_id: str
+    adapter_name: str
+    recognized: bool
+    battery_w: float = Field(alias="batteryW")  # 0 when the adapter covers it
+    drain_pct_per_hour: float | None = Field(default=None, alias="drainPctPerHour")
+    minutes_to_floor: float | None = Field(default=None, alias="minutesToFloor")
+
+
+class Coverage(CamelModel):
+    """One draw against one adapter (engine.coverage)."""
+
+    cpu_w: float = Field(alias="cpuW")
+    gpu_w: float = Field(alias="gpuW")
+    system_w: float = Field(alias="systemW")  # rest of the machine + both chips
+    headroom_w: float = Field(alias="headroomW")  # adapter watts left over
+    shortfall_w: float = Field(alias="shortfallW")  # watts the pack must supply
+    # Hours a full pack lasts to the hybrid floor at that shortfall; null when
+    # the adapter covers the draw.
+    hours_to_floor: float | None = Field(default=None, alias="hoursToFloor")
+
+
+class CoverageRow(CamelModel):
+    """One recognized adapter in the coverage table."""
+
+    adapter_id: str
+    adapter_name: str
+    adapter_w: float = Field(alias="adapterW")
+    # Graphics watts covered beside the processor at cpu_base_w: the adapter's
+    # room, held to the most the machine allows.
+    graphics_covered_w: float = Field(alias="graphicsCoveredW")
+    # Adapter watts left after the rest of the machine and that processor draw.
+    graphics_room_w: float = Field(alias="graphicsRoomW")
+    game: Coverage
+    full_load: Coverage
+    # Watts left to charge the pack while the game runs.
+    charge_w_game: float = Field(alias="chargeWGame")
+
+
+class CoverageSweepCell(CamelModel):
+    adapter_id: str
+    shortfall_w: float = Field(alias="shortfallW")
+    hours_to_floor: float | None = Field(default=None, alias="hoursToFloor")
+
+
+class CoverageSweepPoint(CamelModel):
+    """The coverage sum at one assumed graphics power, per adapter."""
+
+    gpu_w: float = Field(alias="gpuW")
+    # False when the maker's own limits rule this draw out.
+    within_limits: bool
+    cells: list[CoverageSweepCell]
+
+
+class ProfileCoverage(CamelModel):
+    """Which adapter covers one machine (GET /api/coverage)."""
+
+    profile_id: str
+    profile_name: str
+    family: str
+    gpu: str
+    rest_w: float = Field(alias="restW")  # the profile's idle_w
+    cpu_base_w: float = Field(alias="cpuBaseW")  # the profile's cpu_max_w
+    gpu_max_w: float = Field(alias="gpuMaxW")  # the profile's gpu_tgp_w
+    # The most graphics power allowed beside cpu_base_w.
+    gpu_ceiling_w: float = Field(alias="gpuCeilingW")
+    # The maker's cap on both chips together; null when it publishes none.
+    combined_cap_w: float | None = Field(default=None, alias="combinedCapW")
+    battery_wh: float = Field(alias="batteryWh")
+    floor_pct: float
+    thermal_mode: ThermalMode
+    rows: list[CoverageRow]
+    sweep: list[CoverageSweepPoint]
+    # What is sourced and what is the twin's estimate, for the reader.
+    note: str = ""
 
 
 class Summary(CamelModel):
@@ -143,6 +236,9 @@ class Summary(CamelModel):
     regime: Regime  # "throttled" == unrecognized adapter
     # Illustrative ExpressCharge estimate; None when not charging.
     minutes_to_80_pct: float | None = Field(alias="minutesTo80Pct")
+    # From the last hybrid state of the trace; null when none was hybrid.
+    drain_pct_per_hour: float | None = Field(default=None, alias="drainPctPerHour")
+    minutes_to_floor: float | None = Field(default=None, alias="minutesToFloor")
     notes: list[str] = Field(default_factory=list)
 
 
@@ -155,6 +251,9 @@ class SimulateResponse(CamelModel):
     # Optional drawing declarations (twinkit.viz) for the plug-in trace:
     # which trace fields the shared chart components draw.
     viz: Viz | None = None
+    # Full-load hybrid clock per adapter, counted from the start battery level
+    # (plug-in trace only).
+    hybrid_table: list[HybridRow] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -173,7 +272,7 @@ ChargeLimiter = Literal[
     "full",         # charge terminated at 100%
 ]
 ChargeMode = Literal["primarily-ac", "standard"]
-TraceScenarioKind = Literal["baseline", "failure"]
+TraceScenarioKind = Literal["baseline", "failure", "what-if"]
 
 
 class DiagnosticState(PowerState):
@@ -192,6 +291,20 @@ class DiagnosticState(PowerState):
     battery_readout: str  # the battery status line (BIOS / Windows); names no cause
     # Region ids drawn in the error colour; a subset of the anatomy's ids.
     failed_regions: list[str] = Field(default_factory=list)
+    # The diagnostics walk carries no hybrid clock; keep it off the wire.
+    drain_pct_per_hour: float | None = Field(
+        default=None, alias="drainPctPerHour", exclude=True
+    )
+    minutes_to_floor: float | None = Field(
+        default=None, alias="minutesToFloor", exclude=True
+    )
+    # Nor the battery clock or the granted budget (it swaps adapters mid-walk).
+    dt_s: float | None = Field(default=None, alias="dtS", exclude=True)
+    elapsed_s: float | None = Field(default=None, alias="elapsedS", exclude=True)
+    budget_w: float | None = Field(default=None, alias="budgetW", exclude=True)
+    charge_ceiling_w: float | None = Field(
+        default=None, alias="chargeCeilingW", exclude=True
+    )
 
 
 class DiagnosticCheck(CamelModel):
@@ -224,6 +337,27 @@ class DiagnosticResponse(SimulateResponse):
     """SimulateResponse whose trace carries the diagnostic fields."""
 
     trace: list[DiagnosticState]  # type: ignore[assignment]
+    trace_scenario: TraceScenario
+
+
+class EnduranceSummary(Summary):
+    """Summary of the hybrid-endurance trace: the clock's answer.
+
+    Times use the engine's estimated discharge efficiency and the pack's rated
+    Wh; ``hybrid_minutes_ideal`` is the same stretch with no loss.
+    """
+
+    hybrid_wh_to_floor: float = Field(alias="hybridWhToFloor")
+    hybrid_minutes_to_floor: float = Field(alias="hybridMinutesToFloor")
+    hybrid_minutes_ideal: float = Field(alias="hybridMinutesIdeal")
+    throttle_scale: float  # CPU and GPU watts after the floor / before it
+    eta_discharge: float  # the estimate the minutes rest on
+
+
+class EnduranceResponse(SimulateResponse):
+    """SimulateResponse for the hybrid-endurance trace (app/endurance.py)."""
+
+    summary: EnduranceSummary  # type: ignore[assignment]
     trace_scenario: TraceScenario
 
 
@@ -316,3 +450,4 @@ class UseCase(CamelModel):
 
 TraceScenario.model_rebuild()
 DiagnosticResponse.model_rebuild()
+EnduranceResponse.model_rebuild()

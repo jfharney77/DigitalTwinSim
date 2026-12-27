@@ -37,7 +37,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.flow import FlowPath
@@ -156,6 +156,61 @@ class ClusterState(CamelModel):
     # UI dwell ticks; the long stage here is building the pool, not
     # recovering from a failure — which is the point.
     cycle_cost: int = 1
+    # Scenario only (second-node): share of usable capacity written, and
+    # nodes' worth of spare still free. None, and off the wire, otherwise.
+    fill_pct: int | None = Field(default=None, ge=0, le=100)
+    spare_nodes_free: int | None = Field(default=None, ge=0)
+
+    @model_serializer(mode="wrap")
+    def _drop_unset(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        for key in ("fill_pct", "fillPct", "spare_nodes_free", "spareNodesFree"):
+            if data.get(key, 0) is None:
+                del data[key]
+        return data
+
+
+class SecondLossThreshold(CamelModel):
+    """The highest fill at which a second loss is still repaired in full."""
+
+    nodes: int
+    percent: int
+
+
+class CapacityStep(CamelModel):
+    """The pool's raw capacity at one step, in nodes' worth. ``data``,
+    ``copies``, ``spare``, ``free`` and ``lost`` sum to the pool's node count."""
+
+    step: int
+    data: float
+    copies: float
+    spare: float
+    free: float
+    lost: float
+    # Second copies that do not exist at this step.
+    missing: float
+
+
+class Capacity(CamelModel):
+    fill_pct: int
+    pool_nodes: int
+    usable: float  # nodes' worth of data the pool can hold
+    # One row per trace step from the one where the pool is formed.
+    steps: list[CapacityStep]
+    thresholds: list[SecondLossThreshold]
+    note: str
+
+
+class Scenario(CamelModel):
+    """One selectable trace. ``node-loss`` is the happy path."""
+
+    id: str
+    title: str
+    kind: Literal["happy", "failure"]
+    summary: str
+    hero: str
+    phases: list[str]
+    sources: list[SourceLink] = Field(default_factory=list)
 
 
 class ProtectionRow(CamelModel):
@@ -194,6 +249,15 @@ class ClusterResponse(CamelModel):
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Additive; the trace is unchanged.
     viz: Viz | None = None
+    # Scenario only (second-node); off the wire otherwise.
+    capacity: Capacity | None = None
+
+    @model_serializer(mode="wrap")
+    def _drop_capacity(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        if data.get("capacity", 0) is None:
+            del data["capacity"]
+        return data
 
 
 class CatalogOption(CamelModel):

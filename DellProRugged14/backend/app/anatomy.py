@@ -502,6 +502,10 @@ ANATOMY = LaptopAnatomy(
         Stat(label="2026 refresh availability", value="On Dell.com from early October 2026 (per StorageReview)"),
         Stat(label="Battery life", value="No Dell figure quoted; the twin's watts and hours are illustrative"),
         Stat(label="How the packs share load", value="Unpublished in the sources opened; one at a time is the twin's reading"),
+        Stat(label="Pack temperature limits", value="Discharge -20 to 70 C; no charging below 0 C (Dell owner's manual)"),
+        Stat(label="Panel power, Dell's maximum", value="5.95 W for the 1,100-nit panel (Dell); the twin's 7.5 W outdoors is illustrative"),
+        Stat(label="Sibling: Pro Rugged 13 RA13250", value="13.3 in at 1,400 nits, two swappable 53.5 Wh packs, from 2.40 kg (Dell)"),
+        Stat(label="Sibling: Rugged 13 Extreme PR713260", value="IP66, up to two hot-swappable packs, from 2.41 kg (reported)"),
     ],
     sources=[
         SourceLink(
@@ -523,6 +527,42 @@ ANATOMY = LaptopAnatomy(
         SourceLink(
             label="RUGGED Limited (UK reseller) — Dell Pro Rugged 14 RB14250 specification listing (IP53, hot-swappable packs)",
             url="https://rugged.co.uk/dell-pro-rugged-14-laptop/",
+        ),
+        SourceLink(
+            label="Dell — Pro Rugged 14 RB14250 owner's manual, display (1,100-nit panel, 5.95 W maximum)",
+            url="https://www.dell.com/support/manuals/en-us/dell-pro-rb14250-rugged-laptop/dell-pro-rugged_14_rb14250_om/display?guid=guid-290e2cdc-50e5-43da-92f9-8b92e9318f79&lang=en-us",
+        ),
+        SourceLink(
+            label="Dell — Pro Rugged 14 RB14250 owner's manual, battery (11.4 V, 0.265 kg, charge 0 to 50 C, discharge -20 to 70 C)",
+            url="https://www.dell.com/support/manuals/en-us/dell-pro-rb14250-rugged-laptop/dell-pro-rugged_14_rb14250_om/battery?guid=guid-16cfcd18-523f-4562-9734-bd22ab9498ba&lang=en-us",
+        ),
+        SourceLink(
+            label="Dell — Pro Rugged 13 RA13250 owner's manual, display (13.3 in, 1,400 nit, 7.5 W maximum)",
+            url="https://www.dell.com/support/manuals/en-us/dell-pro-ra13250-rugged-laptop/dell-pro-rugged_13_ra13250_om/display?guid=guid-9a84b60c-7490-4c29-bb19-1523eaee9f99&lang=en-us",
+        ),
+        SourceLink(
+            label="Dell — Pro Rugged 13 RA13250 owner's manual, battery (same pack and temperature limits)",
+            url="https://www.dell.com/support/manuals/en-us/dell-pro-ra13250-rugged-laptop/dell-pro-rugged_13_ra13250_om/battery?guid=guid-16cfcd18-523f-4562-9734-bd22ab9498ba&lang=en-us",
+        ),
+        SourceLink(
+            label="Dell — Pro Rugged 13 RA13250 owner's manual, removing the batteries (two swappable batteries)",
+            url="https://www.dell.com/support/manuals/en-us/dell-pro-ra13250-rugged-laptop/dell-pro-rugged_13_ra13250_om/removing-the-batteries?guid=guid-d0c0f22b-0ee4-497b-bb30-f58c1d022038&lang=en-us",
+        ),
+        SourceLink(
+            label="Dell — Pro Rugged 13 RA13250 owner's manual, environment (operating -29 to 63 C)",
+            url="https://www.dell.com/support/manuals/en-us/dell-pro-ra13250-rugged-laptop/dell-pro-rugged_13_ra13250_om/operating-and-storage-environment?guid=guid-a67d7238-922d-4c9b-9c0b-85858894c30f&lang=en-us",
+        ),
+        SourceLink(
+            label="Dell — Pro Rugged 13 RA13250 owner's manual, dimensions and weight (from 2.40 kg)",
+            url="https://www.dell.com/support/manuals/en-us/dell-pro-ra13250-rugged-laptop/dell-pro-rugged_13_ra13250_om/dimensions-and-weight?guid=guid-362133ff-c5e8-4acd-a164-4ce876572659&lang=en-us",
+        ),
+        SourceLink(
+            label="Dell — Pro Rugged 13 product page, New Zealand (battery with airbay cover options; read by the catalog item, not re-read here)",
+            url="https://www.dell.com/en-nz/shop/cty/pdp/spd/dell-pro-ra13250-rugged-laptop",
+        ),
+        SourceLink(
+            label="Notebookcheck — Dell Pro Rugged 13 Extreme (1,400 nits, two hot-swappable batteries, claimed cold boot at -20 C)",
+            url="https://www.notebookcheck.net/Dell-unveils-fully-rugged-laptop-with-6-foot-drop-rating-IP66-protection-and-1-400-nit-display.1413236.0.html",
         ),
     ],
 )

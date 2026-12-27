@@ -1,0 +1,42 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/r6525_ism_pub/images/GUID-B1357F10-B77B-4BA3-A6AF-6131018AF9EB-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Which parts the machine has, their order from front to rear, and Dell's number for each"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-gb/poweredge-r6525/r6525_ism_pub/inside-the-system?guid=guid-63eaddd2-61e7-4a37-af1f-551225ff8274&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Dell's names for the numbered parts of the figure"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r6525/r6525_ism_pub/system-memory-guidelines?guid=guid-9e1fff44-fb33-4a66-8d3b-8c1410aa5088&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Eight memory channels a processor, two sockets a channel, 32 sockets in the system"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

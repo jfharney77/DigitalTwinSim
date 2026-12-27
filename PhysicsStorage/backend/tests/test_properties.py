@@ -176,8 +176,16 @@ def check_every_tick(scenario: Scenario) -> None:
             if cfg.product == "exascale" and t > 0 and t % int(C("checkpoint_period_h")) == 0:
                 mult = max(mult, C("checkpoint_burst_multiplier"))
             read = wl.read_pct / 100.0
-            assert_close(s.iops_demand_k, wl.iops_demand_k * (read + (1 - read) * mult),
-                         0.0501, "demand vs dial x burst", at=t)
+            if wl.outstanding:
+                # TI-142: the demand is solved for, and Little's law holds.
+                if s.iops_capacity_k > 0.1:   # the ceiling is rounded to 0.1k
+                    assert s.littles_n == pytest.approx(wl.outstanding, rel=1e-3)
+                    assert s.iops_delivered_k <= s.iops_capacity_k + 0.051
+                    assert not s.saturated
+            else:
+                assert s.littles_n is None and not s.past_clamp
+                assert_close(s.iops_demand_k, wl.iops_demand_k * (read + (1 - read) * mult),
+                             0.0501, "demand vs dial x burst", at=t)
             # Delivered is demand, capped by capacity.
             assert_close(s.iops_delivered_k, min(s.iops_demand_k, s.iops_capacity_k),
                          0.101, "delivered = min(demand, capacity)", at=t)
@@ -226,9 +234,11 @@ def check_every_tick(scenario: Scenario) -> None:
                                  0.00051 * (1 + math.log(100.0)), "p99 = ln 100 x mean", at=t)
                 assert_close(s.latency_ms, scaled * s.queue_factor, 0.00051 + 2e-6 * s.rebuild_factor,
                              "mean vs its factors", at=t)
-                assert s.p99_ms <= p99_response(scaled, C("rho_clamp"), scv) + 0.00051, (
-                    f"t_h={t}: p99 above the clamp's wall"
-                )
+                # A closed loop past the clamp reads the unclamped curve.
+                if not s.past_clamp:
+                    assert s.p99_ms <= p99_response(scaled, C("rho_clamp"), scv) + 0.00051, (
+                        f"t_h={t}: p99 above the clamp's wall"
+                    )
         else:
             assert s.p99_ms == 0
 

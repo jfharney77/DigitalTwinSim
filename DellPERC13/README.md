@@ -99,6 +99,83 @@ Key invariants (enforced in `backend/tests/`):
 Tour: 8 beats, 228 s, signature step `acknowledged-means-kept`, pinned to the
 trace step where the save completes.
 
+## When it goes wrong: the controller does not start
+
+The save worked, but the preserved writes are in flash on the controller, not
+on the drives. `GET /api/write?scenario=<id>` (ids from `GET /api/scenarios`,
+404 otherwise; `#scenario=<id>` in the UI, with `&phase=` or `&step=`) follows
+the default trace through `dark` and then:
+
+| Scenario | Steps after `dark` | On drives | Lost |
+|---|---|---|---|
+| `card-replaced` | `deadcard → replace → import → check` | 14,336 | 20,480 |
+| `card-refitted` | `deadcard → restore → flush → consistent` | 34,816 | 0 |
+
+The scripts are in `backend/app/scenarios.py` and run through the same
+`engine._run`; the ledger closes on every step. The default response is
+unchanged. The consistency check makes parity agree with the data and recovers
+nothing.
+
+Sourced (Dell's guide, from the mirror named below): cache is transferred to
+flash and stays until the system is started; auto-import of foreign virtual
+drives is on by default on PERC 12 and later, including after a controller is
+replaced; a consistency check verifies and corrects parity. **Assumed:** the
+old card's flash cannot be moved to a replacement, and a card with only a
+connection fault keeps its image. The guide, as read, describes no warning or
+block on a new card about cache left on the old one, so none is drawn. All
+counts and durations are illustrative.
+
+## When the pack stops covering the save
+
+The trace has a new pack (800 J) and an aged one (70% of it) and no clock
+between them. `GET /api/pack-life` (`backend/app/pack.py`, drawn under the
+build sheet on `#usecases`) puts a calendar there: usable energy of a series
+stack at constant power through a converter, capacitance fade and resistance
+growth that speed up with temperature and with the voltage the cells are held
+at, and a learn cycle that decides each time whether write-back may stay on.
+The write trace does not read it; `/api/write` is unchanged.
+
+Years of write-back for the reference pack (two 150 F cells, estimates), with
+Dell's 24-hour learn cycle:
+
+| Pack | Fixed 2.7 V | Fixed 2.5 V | Fixed 2.3 V | Just enough, 10% guard |
+|---|---|---|---|---|
+| 35 °C | 11.33 | 14.15 | 12.64 | 25.51 |
+| 40 °C | 6.81 | 8.51 | 7.60 | 15.35 |
+| 45 °C | 4.10 | 5.12 | 4.57 | 9.23 |
+| 50 °C | 2.47 | 3.08 | 2.75 | 5.55 |
+
+Read it with three cautions, all on the page:
+
+- **Just enough is a what-if.** Dell's guide says the supercapacitor pack's
+  learn cycle runs after every cold boot and every 24 hours and that the pack
+  then "will charge back up to full capacity". The fixed full-charge column is
+  the nearest to that, taking full to mean 2.7 V a cell.
+- **The gain depends on the guard.** Above a guard of about 27% just-enough
+  lasts no longer than the best fixed voltage (2.44 V, 8.66 years). Held to the
+  same 10% guard, the best fixed voltage is 2.51 V and 6.54 years.
+- **The gain depends on an estimate.** The reference pack's ageing doubles per
+  0.2 V a cell. On figures read by eye from a KYOCERA AVX lifetime chart
+  (https://datasheets.kyocera-avx.com/AVX-SCC.pdf, a different maker's cell) it
+  doubles per 0.44 V and the cell lasts far longer: the same pack at 40 °C
+  keeps write-back 23.75 years at full charge and 29.52 on just enough, and at
+  50 °C 9.10 against 11.31. Both tables are served.
+
+**Sourced (Dell's guide, from the mirror named below, energy-pack passages read
+2026-12-18):** the 24-hour and cold-boot learn cycle; 5 to 10 minutes typical;
+write-back stays on during it; the pack is discharged to gauge it and charged
+back to full capacity; a pack under its threshold after a learn cycle puts
+virtual drives in write-through, with the action to replace it. **Not in the
+guide, so estimated:** capacity, cell count, charge voltage, the threshold's
+value, save time, and every ageing constant. **A cell maker's, not Dell's:**
+the KYOCERA AVX figures.
+
+Derivation, lemmas, what the model leaves out and what would falsify it:
+[`spec_pack_ageing.md`](spec_pack_ageing.md). A second implementation that
+shares no code with the backend, `tools/pack_tables.py`, recomputes the tables
+by Runge-Kutta and a continuous learn cycle; `backend/tests/test_pack.py`
+compares the two.
+
 ## Sourced, illustrative, unpublished
 
 **Sourced (Dell's guide unless noted; URLs in the anatomy `sources`):** front
@@ -146,7 +223,7 @@ as full sentences.
 **Leads found but not opened (unverified):**
 - https://www.dell.com/support/manuals/en-us/perc-h965i-mx/perc12 (official home of the PERC13/PERC12 guide)
 - Dell driver pages `driverid=wt7hp` and `driverid=15n54`
-- https://www.dell.com/en-sg/shop/dell-perc-h975i-controller-front/apd/403-bdnr/wifi-and-networking
+- https://www.dell.com/en-sg/shop/dell-perc-h975i-controller-front/apd/403-bdnr/wifi-and-networking (tried 2026-12-18: redirects to the accessories page, "The page you tried cannot be found")
 - Unified guide pages `view-energy-pack-properties` and `virtual-disk-policy-is-assumed-as-write-through`
 - Reseller listings (expresscomputersystems.com, icd3s.com), the XenServer HCL entry, Wikipedia's Dell PERC article
 - Not found at all: a Dell energy-pack white paper, a Dell page with H975i performance figures, iDRAC10 documentation of energy-pack message IDs.

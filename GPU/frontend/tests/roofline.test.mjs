@@ -109,3 +109,13 @@ test("a response with no sweep still has a frame", () => {
   const f = R.frame({ ...base(2), tilePoints: null });
   assert.ok(f.xMin > 0 && f.xMax > f.xMin && f.yMax > f.yMin);
 });
+
+test("TI-001: the host link widens the frame to hold its roof and dot", () => {
+  const plain = base(2);
+  const link = { bytesPerCycle: plain.bytesPerCycle / 50, intensity: 0.2 };
+  const f0 = R.frame(plain);
+  const f1 = R.frame({ ...plain, link });
+  assert.ok(f1.xMax >= (2 * plain.scalarMacsPerCycle) / link.bytesPerCycle);
+  assert.ok(f1.yMin <= link.bytesPerCycle * link.intensity);
+  assert.deepEqual(R.frame({ ...plain, link: null }), f0);
+});

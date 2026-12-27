@@ -619,3 +619,130 @@ select:hover {
 .scenario-picker .btnrow {
   flex-wrap: wrap;
 }
+
+/* --- Distance to radios (TI-036) --- */
+.reach-map {
+  touch-action: none;
+  cursor: ew-resize;
+  user-select: none;
+}
+.reach-map text {
+  text-anchor: middle;
+  font-size: 11px;
+  fill: var(--dell-text);
+}
+.reach-map .reach-tick {
+  font-size: 10px;
+  fill: var(--dell-muted);
+}
+.reach-circle {
+  fill: var(--dell-blue);
+  fill-opacity: 0.1;
+  stroke: var(--dell-blue);
+  stroke-width: 1;
+}
+.reach-route {
+  stroke: var(--dell-muted);
+  stroke-width: 2;
+}
+.reach-mast path {
+  fill: var(--dell-surface);
+  stroke: var(--dell-muted);
+  stroke-dasharray: 3 3;
+}
+.reach-mast.served path {
+  fill: var(--dell-blue);
+  stroke: var(--dell-blue);
+  stroke-dasharray: none;
+}
+.reach-hub rect {
+  fill: var(--dell-surface);
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+.reach-hub line {
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+.reach-pool table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.reach-pool th,
+.reach-pool td {
+  text-align: right;
+  padding: 4px 8px;
+}
+.reach-pool tr.current td {
+  color: var(--dell-blue);
+  font-weight: 600;
+}
+.reach-pool h3 {
+  color: var(--dell-text);
+}
+.reach-pool th,
+.reach-pool td {
+  color: var(--dell-text);
+}
+.reach-pool tr.current td {
+  color: var(--dell-blue);
+}
+.reach-pool a {
+  color: var(--dell-blue);
+}
+.controls .an-panel .btnrow + label.field,
+.controls .an-panel label.field + label.field {
+  margin-top: 10px;
+}
+
+/* DCI-239: one radio's traffic against one port. */
+.fronthaul-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: var(--dell-text);
+  margin: 8px 0;
+}
+.fronthaul-panel th,
+.fronthaul-panel td {
+  text-align: right;
+  padding: 4px;
+}
+.fronthaul-panel th:first-child {
+  text-align: left;
+}
+.fronthaul-panel td.current {
+  color: var(--dell-blue);
+  font-weight: 600;
+}
+.fronthaul-panel a {
+  color: var(--dell-blue);
+}
+
+/* --- Port cages, lock ring and sector badges (DCI-311) --- */
+.cage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.cage-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cage-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 9px;
+  border-radius: 2px;
+}
+.cage-swatch-spare {
+  box-sizing: border-box;
+  border: 1.5px dashed var(--dell-muted);
+}

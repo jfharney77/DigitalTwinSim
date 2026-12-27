@@ -1,6 +1,7 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  DecodeReport,
   PowerModeResponse,
   Scenario,
   KitAnatomy,
@@ -30,6 +31,13 @@ export async function fetchPowerMode(scenario = "healthy"): Promise<PowerModeRes
   const q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
   const r = await apiFetch(url("/powermode") + q);
   if (!r.ok) throw new Error(`powermode ${r.status}`);
+  return r.json();
+}
+
+// Where a token's time goes (DCI-343): a second reading of the 25 W rate.
+export async function fetchDecode(): Promise<DecodeReport> {
+  const r = await apiFetch(url("/decode"));
+  if (!r.ok) throw new Error(`decode ${r.status}`);
   return r.json();
 }
 

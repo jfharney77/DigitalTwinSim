@@ -71,7 +71,13 @@ export type PowerOnPhase =
   | "fuse"
   | "fabric"
   | "load"
-  | "steady";
+  | "steady"
+  // The board-leak scenario only.
+  | "leak"
+  | "boardoff"
+  | "service"
+  | "reverify"
+  | "rejoin";
 
 export interface PowerOnState {
   step: number;
@@ -86,11 +92,34 @@ export interface PowerOnState {
   fansInstalled: number;
   flowLpm: number;
   coolantRiseC: number;
+  // The rack boundary, not the trays': estimated heat reaching the room from
+  // the power shelves, the busbar and the rack's warm surfaces, as a range,
+  // and what the whole rack draws from the facility. Watts.
+  roomWattsLow?: number;
+  roomWattsHigh?: number;
+  facilityWatts?: number;
   gpusInDomain: number;
   domainsFused: number;
   fabricUp: boolean;
   elapsedSeconds: number;
   cycleCost: number;
+  // Sent by the failure scenario only.
+  gpusAvailable?: number;
+  failedRegions?: string[];
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+export interface Comparison {
+  text: string;
+  linkLabel: string;
+  directory: string;
+  port: number;
+  hash: string;
 }
 
 export interface PowerOnResponse {
@@ -99,6 +128,8 @@ export interface PowerOnResponse {
   // Leveled landing prose for the Power-on page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  comparison?: Comparison;
+  sources?: SourceLink[];
 }
 
 export interface CatalogOption {

@@ -618,3 +618,129 @@ select:hover {
 .app.dell .pop-contrast a {
   color: var(--dell-blue);
 }
+
+/* --- Upgrade planner --------------------------------------------------- */
+.up-scatter .up-grid {
+  stroke: var(--dell-border);
+  stroke-width: 0.15;
+}
+.up-scatter .up-today {
+  stroke: var(--dell-muted);
+  stroke-width: 0.25;
+  stroke-dasharray: 1 0.8;
+}
+.up-scatter .up-tick,
+.up-scatter .up-axis {
+  fill: var(--dell-muted);
+  font-size: 1.7px;
+}
+.up-scatter .up-label {
+  fill: var(--dell-text);
+  font-size: 1.6px;
+}
+.up-scatter .up-point {
+  cursor: pointer;
+}
+.up-scatter .up-dot {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 0.5;
+  pointer-events: all;
+}
+.up-scatter .up-dot.selected {
+  fill: var(--dell-blue);
+}
+.up-scatter .up-point:focus-visible .up-dot {
+  stroke-width: 1;
+}
+.app.dell .up-table {
+  overflow-x: auto;
+}
+.app.dell .up-table tbody th {
+  text-align: left;
+  padding: 4px 10px 4px 0;
+  white-space: nowrap;
+}
+.app.dell .up-table tbody th button {
+  padding: 4px 10px;
+}
+.app.dell .up-row-selected th button {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+}
+.controls .an-panel .field {
+  margin-bottom: 10px;
+}
+/* The shared shell stacks a .uc-build table on a narrow screen and drops its
+   header row, so each cell here names itself. */
+@media (max-width: 880px) {
+  .app.dell .up-table td::before {
+    content: attr(data-label) ": ";
+    color: var(--dell-muted);
+  }
+}
+
+/* DCI-366: the sweep-time bar under the map, and the sentence that says
+   what the channel lanes show. */
+.app.dell .sweep {
+  margin-top: 14px;
+}
+.app.dell .sweep-lanes {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-text);
+}
+.app.dell .sweep-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--dell-text);
+}
+.app.dell .sweep-value {
+  white-space: nowrap;
+}
+.app.dell .sweep-track {
+  position: relative;
+  height: 12px;
+  margin-top: 6px;
+  background: var(--dell-track);
+  border-radius: 2px;
+}
+.app.dell .sweep-fill {
+  height: 100%;
+  background: var(--dell-blue);
+  border-radius: 2px;
+  transition: width 0.25s ease;
+}
+.app.dell .sweep-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--dell-text);
+}
+.app.dell .sweep-axis {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.app.dell .sweep-ref {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.app.dell .sweep-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app.dell .sweep-fill {
+    transition: none;
+  }
+}

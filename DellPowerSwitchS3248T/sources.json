@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/networking-s3248t-on",
+  "label": "Dell — PowerSwitch S3248T-ON product page, US (read 2026-12-19): ports, 576 Gbps full duplex, 800 Mpps, 212 W, 349.06 BTU/hr, 550 W supplies, 100-240 VAC, 0-45 °C, 6.99 kg, SONiC or OS10, Contact Sales",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "48x RJ45 10M/100M/1G auto-sensing ports, 4x 10G SFP+ ports, 2 integrated rear 100GbE QSFP28 uplink ports",
+   "Out-of-band management port (10/100/1000BASE-T); USB (Type A) port; MicroUSB (Type B) console port; RJ45 console port with RS232 signaling",
+   "Switch fabric capacity (full duplex): 576Gbps",
+   "Forwarding rate: 800Mpps",
+   "Power consumption max (watts): 212",
+   "Maximum thermal output (BTU/hr): 349.06",
+   "Power supply efficiency: 80% or better in all operating modes",
+   "Optional Power Supplies: 550W AC hot swappable with IO/PS or PS/IO airflow, adds redundancy to S3248T-ON",
+   "100 - 240 VAC 50/60 Hz",
+   "Operating temperature 0 to 45 °C; operating humidity 8% to 90% RH non-condensing",
+   "1.71 in x 17.09 in x 15.75 in (43.5 mm x 434 mm x 400 mm); 6.99 kg",
+   "Enterprise SONiC Distribution by Dell Technologies; Dell SmartFabric OS10",
+   "1G switch for data center management; 48 line-rate 1GbE ports of copper",
+   "no price listed (Contact Sales)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/cty/sf/networking-data-center-switches",
+  "label": "Dell — data-centre switches comparison page, US (read 2026-12-19): S3248T-ON Trident3-X3, 288 Gbps, 400 Mpps, 8 MB, 2.38 µs",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "PowerSwitch S3248T-ON: Broadcom Trident3-X3",
+   "switch capacity 288 Gbps",
+   "forwarding capacity 400 Mpps",
+   "8 MB buffer",
+   "2.38 μs latency",
+   "48x RJ45 10/100/1000 Mb, 4x 10 G SFP+, 2x 100 G QSFP28"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-powerswitch-s3248t-on-the-future-of-out-of-band-management/",
+  "label": "Dell blog — PowerSwitch S3248T-ON: The Future of Out-of-Band Management (read 2026-12-19): out-of-band role in GenAI fabrics, either airflow, dual 80PLUS Platinum supplies, Enterprise SONiC 4.4",
+  "publisher": "Dell Technologies (dell.com blog, 16 October 2024)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "an out-of-band (OOB) management switch",
+   "In generative AI (GenAI) fabrics, the S3248T-ON plays a critical role in managing out-of-band traffic",
+   "available with either IO to PSU or PSU to IO airflow",
+   "dual internal hot-swappable 80PLUS Platinum certified power supplies",
+   "Running on Enterprise SONiC Distribution by Dell Technologies 4.4",
+   "published 16 October 2024 (the year the map gives)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/dell-powerswitch-s3248t-on-spec-sheet.pdf",
+  "label": "Dell — PowerSwitch S3248T-ON spec sheet (refused 403 on 2026-12-19; nothing in this twin is taken from it)",
+  "publisher": "Dell Technologies (delltechnologies.com)",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

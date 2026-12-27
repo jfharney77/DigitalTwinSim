@@ -249,11 +249,14 @@ def test_the_counterfactual_run_never_stops_the_machine():
     assert not action_can_complete(heartbeat, COUNTERFACTUAL_LINKS, AI)
 
 
-def test_the_machine_stops_only_after_the_output_and_stays_stopped():
+def test_torque_comes_off_only_after_the_output_and_the_mass_is_still_moving():
     trace = simulate()
     safe = _first(trace, "safe")
     for i, s in enumerate(trace):
-        assert s.machine_moving == (i < safe), s.step
+        assert s.machine_moving, s.step
+        assert (s.torque_removed_ms is not None) == (i >= safe), s.step
+        assert (s.standstill_ms is not None) == (i >= safe), s.step
+    assert trace[safe].torque_removed_ms == STOP_LATENCY_MS < trace[safe].standstill_ms
     assert trace[safe].safe_stop_asserted and trace[safe - 1].safe_stop_asserted
     assert "machine" in trace[safe].active_regions
 

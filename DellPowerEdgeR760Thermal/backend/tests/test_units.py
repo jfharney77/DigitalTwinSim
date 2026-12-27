@@ -24,6 +24,7 @@ _EVENT_VALUE = {
     "set-recirculation": "%",
     "set-blocked-intake": "%",
     "set-supply-ratio": "1",
+    "set-power-cap": "W",
     "set-leak-area": "m^2",
 }
 

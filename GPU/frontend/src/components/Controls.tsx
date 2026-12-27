@@ -6,6 +6,7 @@ import type {
   SmemLayout,
   TileOrder,
   WorkloadKind,
+  HostLinkEntry,
 } from "../types";
 import { totalCores } from "../types";
 import { InfoDot } from "./InfoDot";
@@ -71,6 +72,11 @@ export function Controls({
   microbatches,
   onMicrobatches,
   hasLink,
+  operandsAt,
+  onOperandsAt,
+  reuseCount,
+  onReuseCount,
+  hostLink,
   onSpeed,
   onRun,
   onStep,
@@ -134,6 +140,11 @@ export function Controls({
   microbatches: number;
   onMicrobatches: (m: number) => void;
   hasLink: boolean;
+  operandsAt: "resident" | "host"; // TI-001
+  onOperandsAt: (v: "resident" | "host") => void;
+  reuseCount: number;
+  onReuseCount: (v: number) => void;
+  hostLink: HostLinkEntry | null; // null = no figures for this die
   onSpeed: (s: number) => void;
   onRun: () => void;
   onStep: () => void;
@@ -1243,6 +1254,71 @@ export function Controls({
                   ? `this die can scale up over ${selected.link.label}`
                   : "no link — asking this die to scale up is refused"}
             </div>
+          </>
+        )}
+        {kind === "matmul" && gpus === 1 && (
+          <>
+            <label className="field" style={{ marginTop: 10 }}>
+              <span className="field-head">
+                Where A and B start
+                <InfoDot title="Cold or resident operands">
+                  <Leveled
+                    novice={
+                      <p>
+                        The GPU has its own memory. If the two matrices are still
+                        in the computer's main memory, they have to travel over a
+                        cable-like link first, and the answer has to travel back.
+                        That link is far slower than the GPU's own memory.
+                      </p>
+                    }
+                    standard={
+                      <p>
+                        Resident: A and B are already in device memory. Host: they
+                        are copied over the host link first and C is copied back,
+                        which adds an upload and a download step to the trace.
+                      </p>
+                    }
+                    expert={
+                      <p>
+                        Cold offload: A and B up, C down, at the link rate. Launch
+                        latency is not modelled.
+                      </p>
+                    }
+                  />
+                </InfoDot>
+              </span>
+              <select
+                className="operands-select"
+                value={hostLink && !thermal ? operandsAt : "resident"}
+                disabled={!hostLink || thermal}
+                onChange={(e) => onOperandsAt(e.target.value as "resident" | "host")}
+              >
+                <option value="resident">On the GPU (resident)</option>
+                <option value="host">On the host</option>
+              </select>
+            </label>
+            <div className="mini">
+              {!hostLink
+                ? "No host link figures for this die. H100-SXM and RTX-4060-Laptop have them."
+                : thermal
+                  ? "Thermal mode repeats the kernel on data already on the GPU."
+                  : hostLink.label}
+            </div>
+            {hostLink && !thermal && operandsAt === "host" && (
+              <label className="field" style={{ marginTop: 10 }}>
+                <span className="field-head">
+                  Multiplies sharing one B: {reuseCount}
+                </span>
+                <input
+                  className="reuse-slider"
+                  type="range"
+                  min={1}
+                  max={1000}
+                  value={reuseCount}
+                  onChange={(e) => onReuseCount(Number(e.target.value))}
+                />
+              </label>
+            )}
           </>
         )}
         <div className="field-head" style={{ marginTop: 10 }}>

@@ -3,8 +3,10 @@
 ``simulate()`` returns the deterministic trace of a modernization: an
 existing prior-generation PowerStore serving I/O, a new PowerStore Elite
 appliance waking beside it, the two fusing into one mixed-generation
-cluster over the cluster's Ethernet network, volumes rebalancing live, and
-the old array taking a second role instead of a skip. Same purity rule as
+cluster over the cluster's Ethernet network, volumes moving live one at a
+time (each switching its own host paths as it finishes, because a volume is
+served by the appliance that holds it; see the finding recorded against
+Dell's H18157 in ``sources.json``), and the old array taking a second role instead of a skip. Same purity rule as
 every twin: no FastAPI, no IO, no timers — the frontend owns the playback
 clock, and each ``JoinState`` is plain data the renderer consumes.
 
@@ -12,7 +14,8 @@ The storytelling beat that makes Elite different from the original
 PowerStore twin: that one's drama is a box coming to life; this one's
 drama is that *nothing dramatic is allowed to happen*. Hosts keep reading
 and writing through every step, ``downtime_seconds`` is pinned at zero,
-and the performance headline (3x) is only realized after cutover — the
+and the performance headline (3x) is only realized once every volume has
+moved and the trace's workload limit is lifted (phase ``cutover``) — the
 claim is earned by the sequence, not asserted at the start. Timing,
 IOPS and capacity figures are illustrative but shaped by Dell's launch
 materials (3x performance, 6:1 data reduction, 5.8 PB effective per 3U). One
@@ -52,7 +55,7 @@ _ELITE_SERVE = ["elite-bay", "elite-nvram", *_ELITE_IO, *_ELITE_CPUS]
 
 # Baseline the whole trace is measured against: what the prior array serves
 # alone. The floor (service never dips below 85% of this) and the ceiling
-# (3x after cutover) are both expressed relative to it in the tests.
+# (3x once everything has moved) are both expressed relative to it in the tests.
 _BASE_IOPS = 250
 
 # The service floor, as a percentage of that baseline. Illustrative: it is the
@@ -70,6 +73,8 @@ _COPY_END_S = 21600
 
 def _moved_pct(elapsed_s: int) -> int:
     """Share of the estate's volumes resident on the Elite, in whole percent.
+    It is also the share served by the Elite: each volume's host paths move
+    with it.
 
     An assumption of the drawing, not a measured migration: the copy is taken
     to run at a constant rate across the window above, so the share is the
@@ -78,6 +83,19 @@ def _moved_pct(elapsed_s: int) -> int:
     span = _COPY_END_S - _COPY_START_S
     done = min(max(elapsed_s - _COPY_START_S, 0), span)
     return (200 * done + span) // (2 * span)
+
+
+# The most the cluster serves while volumes are still moving, 1.2x baseline.
+# A rule of this trace, not a PowerStore feature: the workload is held to it
+# until everything is on the Elite, and it is lifted at the `cutover` phase.
+_MOVE_LIMIT_IOPS = _BASE_IOPS * 6 // 5
+
+
+def _served_during_move(moved_pct: int) -> int:
+    """Served IOPS (thousands) while volumes move: it rises from the baseline
+    to the limit in proportion to the share of volumes on the Elite, taking
+    every volume to be equally busy. Illustrative, not measured."""
+    return _BASE_IOPS + (_MOVE_LIMIT_IOPS - _BASE_IOPS) * moved_pct // 100
 
 
 def simulate() -> list[JoinState]:
@@ -123,7 +141,7 @@ def simulate() -> list[JoinState]:
                     "Baseline: prior-generation PowerStore serving ~250K IOPS "
                     "of mixed block/file/VM load, near capacity. The trace "
                     "measures everything against this state — the service "
-                    "floor during rebalance and the 3x post-cutover ceiling "
+                    "floor during rebalance and the 3x figure after it "
                     "are both defined relative to it. downtime_seconds "
                     "starts at zero and is asserted zero on every step."
                 ),
@@ -140,7 +158,7 @@ def simulate() -> list[JoinState]:
             effective_tb=1200,
             elapsed_seconds=0,
             data_on_elite_pct=_moved_pct(0),
-            serving_front_end="prior",
+            served_by_elite_pct=_moved_pct(0),
         ),
         JoinState(
             step=1,
@@ -196,7 +214,7 @@ def simulate() -> list[JoinState]:
             effective_tb=1200,
             elapsed_seconds=120,
             data_on_elite_pct=_moved_pct(120),
-            serving_front_end="prior",
+            served_by_elite_pct=_moved_pct(120),
         ),
         JoinState(
             step=2,
@@ -254,7 +272,7 @@ def simulate() -> list[JoinState]:
             effective_tb=1200,
             elapsed_seconds=420,
             data_on_elite_pct=_moved_pct(420),
-            serving_front_end="prior",
+            served_by_elite_pct=_moved_pct(420),
             cycle_cost=3,
         ),
         JoinState(
@@ -319,7 +337,7 @@ def simulate() -> list[JoinState]:
             effective_tb=1200,
             elapsed_seconds=540,
             data_on_elite_pct=_moved_pct(540),
-            serving_front_end="prior",
+            served_by_elite_pct=_moved_pct(540),
         ),
         JoinState(
             step=4,
@@ -378,7 +396,7 @@ def simulate() -> list[JoinState]:
             effective_tb=7000,
             elapsed_seconds=660,
             data_on_elite_pct=_moved_pct(660),
-            serving_front_end="prior",
+            served_by_elite_pct=_moved_pct(660),
             cycle_cost=2,
         ),
         JoinState(
@@ -387,56 +405,57 @@ def simulate() -> list[JoinState]:
             label="The cluster network links the generations",
             description=L(
                 novice=(
-                    "The two generations now open a working connection to "
-                    "each other over the cluster's own network — ordinary "
-                    "fast Ethernet, running through the switches at the top "
-                    "of the rack, on a network of its own beside the traffic of the "
-                    "people using the storage. Think of two neighboring "
-                    "workshops knocking a door through their shared wall "
-                    "instead of walking deliveries around the block. Every "
-                    "byte of the move that follows will go through this "
-                    "door. (The Elite also has a much faster link of its own "
-                    "inside its case, between its two controllers, but "
-                    "that one never leaves the box.)"
+                    "The two generations now open a working connection to each other "
+                    "over the cluster's own network: ordinary fast Ethernet, running "
+                    "through the switches at the top of the rack, on a network of its "
+                    "own beside the traffic of the people using the storage. Every "
+                    "copy in the move that follows will go through it. The "
+                    "applications' reads and writes will not. So before anything "
+                    "moves, each application's computer is mapped to both boxes: it is "
+                    "given a route to the Elite as well as the route it already has to "
+                    "the old array. (The Elite also has a much faster link of its own "
+                    "inside its case, between its two controllers, but that one never "
+                    "leaves the box.)"
                 ),
                 plain=(
-                    "The appliances link over the cluster network: Ethernet "
-                    "between the two boxes, through the top-of-rack "
-                    "switches, on its own internal network. It is the "
-                    "corridor the live rebalance will run on. Elite's "
-                    "headline 200 Gb RDMA (remote direct memory access) "
-                    "interconnect is a different wire — it joins the two "
-                    "controller nodes inside the Elite and never leaves the "
-                    "chassis."
+                    "The appliances link over the cluster network: Ethernet between "
+                    "the two boxes, through the top-of-rack switches, on its own "
+                    "internal network. It is the corridor the volume copies will take. "
+                    "Before the first volume moves, hosts are zoned and mapped to both "
+                    "appliances, because each volume is served by whichever appliance "
+                    "holds it. Elite's headline 200 Gb RDMA (remote direct memory "
+                    "access) interconnect is a different wire: it joins the two "
+                    "controller nodes inside the Elite and never leaves the chassis."
                 ),
                 standard=(
-                    "The cluster network comes up between the generations: "
-                    "an Ethernet path through the top-of-rack switches, "
-                    "on its own internal network, which the coming rebalance "
-                    "will run on. It is worth keeping apart from Elite's "
+                    "The cluster network comes up between the generations: an Ethernet "
+                    "path through the top-of-rack switches, on its own internal "
+                    "network, which the coming volume copies will use. Hosts are "
+                    "mapped to both appliances now, before the first move: a volume "
+                    "lives on one appliance, and when it changes appliance its host "
+                    "paths have to follow. It is worth keeping apart from Elite's "
                     "headline 200 Gb RDMA (remote direct memory access) node "
-                    "interconnect, which joins the two controllers inside "
-                    "one Elite appliance across the midplane — up from 2× "
-                    "10 GbE in the prior generation, by StorageReview's "
-                    "account — and carries mirrored writes, not "
-                    "migrations. The link speed drawn between the "
+                    "interconnect, which joins the two controllers inside one Elite "
+                    "appliance across the midplane (up from 2× 10 GbE in the prior "
+                    "generation, by StorageReview's account) and carries mirrored "
+                    "writes, not migrations. The link speed drawn between the "
                     "appliances here is illustrative."
                 ),
                 technical=(
-                    "Intra-cluster data network established between the "
-                    "appliances (Ethernet via the ToR pair; speed "
-                    "illustrative). Not the 200 GbE RDMA node interconnect: "
-                    "that is intra-appliance, midplane-routed, dedicated to "
-                    "write ingest (100 GbE on the 1500; 2× 10 GbE in Gen 2, "
-                    "per StorageReview). Migration is background-throttled, "
-                    "which is what the service-floor invariant models. "
-                    "First `cluster-mesh` activation in the trace; asserted "
-                    "inactive before this phase."
+                    "Intra-cluster data network established between the appliances "
+                    "(Ethernet via the ToR pair; speed illustrative). Hosts zoned and "
+                    "mapped to both appliances (source and destination) and rescanned "
+                    "before any migration session, as Dell's clustering white paper "
+                    "(H18157) requires. Not the 200 GbE RDMA node interconnect: that "
+                    "is intra-appliance, midplane-routed, dedicated to write ingest "
+                    "(100 GbE on the 1500; 2× 10 GbE in Gen 2, per StorageReview). "
+                    "First `cluster-mesh` activation in the trace; asserted inactive "
+                    "before this phase."
                 ),
                 expert=(
-                    "Intra-cluster Ethernet up between appliances (200G RDMA "
-                    "is intra-appliance only). Mesh first lights here "
-                    "(asserted)."
+                    "Intra-cluster Ethernet up (200G RDMA is intra-appliance only). "
+                    "Hosts mapped to both appliances before the first move. Mesh first "
+                    "lights here (asserted)."
                 ),
             ),
             active_regions=[
@@ -449,7 +468,7 @@ def simulate() -> list[JoinState]:
             effective_tb=7000,
             elapsed_seconds=_COPY_START_S,
             data_on_elite_pct=_moved_pct(_COPY_START_S),
-            serving_front_end="prior",
+            served_by_elite_pct=_moved_pct(_COPY_START_S),
         ),
         JoinState(
             step=6,
@@ -457,188 +476,178 @@ def simulate() -> list[JoinState]:
             label="Volumes rebalance live across the cluster network",
             description=L(
                 novice=(
-                    "Now the actual move — and it happens while everyone "
-                    "keeps working. Volume by volume (a volume is the chunk "
-                    "of storage one application sees as its disk), the cluster "
-                    "copies data from the old array's drives to the Elite's, "
-                    "over the cluster network, in the background, while the old "
-                    "array keeps answering everyone. Users notice nothing; "
-                    "at worst the system is a few percent slower during the "
-                    "busiest copying, which is the honest price of never "
-                    "having to stop. This is by far the longest stage — "
-                    "moving petabytes takes hours no matter how clever you "
-                    "are — so the picture lingers here. The old way spent "
-                    "this same time too, but spent it on a weekend with the "
-                    "business offline."
+                    "Now the actual move, and it happens while everyone keeps working. "
+                    "The cluster takes one volume at a time (a volume is the chunk of "
+                    "storage one application sees as its disk). It copies that volume "
+                    "to the Elite over the cluster network, catches up on the last "
+                    "changes, and then the computers using it switch their route to "
+                    "the Elite. Then the next volume. So the two boxes are both "
+                    "serving: the old one for volumes not yet moved, the Elite for "
+                    "those that have. Two thirds are on the Elite at this point, and "
+                    "the speed has crept up from 250K to 283K, because this story "
+                    "holds the amount of work to a limit until the move is over. This "
+                    "is by far the longest stage, because moving large amounts of data "
+                    "takes hours."
                 ),
                 plain=(
-                    "Volumes migrate from the prior array's drives to the "
-                    "Elite's, live, over the cluster network. Hosts keep reading "
-                    "and writing throughout, still through the prior array's "
-                    "ports; served IOPS dips a few percent "
-                    "at the peak of the copy — the honest price of never "
-                    "stopping — and the downtime counter does not move. It "
-                    "is the longest stage of the trace by far, because "
-                    "moving petabytes takes hours; the difference from a "
-                    "forklift refresh is *when* those hours happen: during "
-                    "business as usual, not during an outage window."
+                    "Volumes migrate to the Elite one at a time (or one volume group "
+                    "at a time), live. Each is copied over the cluster network, given "
+                    "a final sync, and then its hosts switch paths to the Elite before "
+                    "the story moves on to the next. Both appliances serve hosts "
+                    "during this stage, each for the volumes it holds: two thirds are "
+                    "on the Elite here. Served IOPS rises with the share moved, to "
+                    "283K, under a limit this trace sets until the move ends "
+                    "(illustrative). The downtime counter does not move. It is the "
+                    "longest stage of the trace, because moving petabytes takes hours."
                 ),
                 standard=(
-                    "The live rebalance: the cluster drains volumes from the "
-                    "prior generation's bay to the Elite's E3 pool across "
-                    "the cluster network, while the prior array keeps serving "
-                    "hosts through its own ports (the Elite's front end stays "
-                    "dark until cutover). Hosts are mapped and multipathed to "
-                    "the Elite before the first volume moves; that prerequisite "
-                    "is what makes the later cutover a path change. "
-                    "IOPS sags slightly under the copy load and recovers — "
-                    "the trace's service floor holds — and downtime stays at "
-                    "zero. This step carries the largest dwell in the trace, "
-                    "deliberately: the hours a migration takes did not "
-                    "disappear, they just stopped requiring an outage to "
-                    "spend."
+                    "The live rebalance, one volume or volume group at a time: copy to "
+                    "the Elite over the cluster network, final sync, host path switch, "
+                    "next volume. Each volume is served by the appliance that holds "
+                    "it, so both front ends are serving: 66% of the volumes are on the "
+                    "Elite and served by it, 34% are still on the prior array and "
+                    "served by that. The network between the appliances carries the "
+                    "copies, not host reads and writes. IOPS rises in proportion to "
+                    "the volumes moved, to about 283K, under the workload limit of "
+                    "1.2x baseline that this trace holds during the move (its own "
+                    "rule, illustrative, not a PowerStore feature). This step carries "
+                    "the largest dwell in the trace: the hours a migration takes did "
+                    "not disappear, they stopped requiring an outage to spend."
                 ),
                 technical=(
-                    "Background volume migration prior→Elite over the "
-                    "intra-cluster network (PowerStore's internal, "
-                    "appliance-to-appliance migration); hosts stay on the prior "
-                    "front end, with paths to the Elite mapped beforehand. Served "
-                    "IOPS dips within the asserted floor (≥85% of baseline) "
-                    "and downtime remains 0. The single longest stage of the "
-                    "trace — the honest location of the cost of 'no host-side "
-                    "migration project' is this stage's duration, and the "
-                    "tests pin it as the unique maximum."
+                    "Per-volume (or volume-group) internal migration, prior to Elite: "
+                    "background copy over the intra-cluster data network, then "
+                    "Cutting_Over, where a final portion is copied and ownership "
+                    "passes to the destination; host paths switch automatically "
+                    "(H18157). Both front ends active. served_by_elite_pct == "
+                    "data_on_elite_pct == 66. IOPS 283K, proportional to share moved "
+                    "under the trace's illustrative 1.2x limit; floor >=85% and "
+                    "downtime 0 hold. The unique longest stage."
                 ),
                 expert=(
-                    "Live drain prior→Elite over the cluster net. IOPS ≥85% of "
-                    "baseline, downtime 0. Longest stage of the join — the cost "
-                    "is duration, never availability."
+                    "Per-volume migration: copy, final sync, ownership transfer, path "
+                    "switch. Both appliances serve; 66% of volumes on and served by "
+                    "the Elite. Mesh carries copies only. 283K under the 1.2x limit "
+                    "(illustrative). Longest stage; downtime 0."
                 ),
             ),
             active_regions=[
-                "cluster-mesh", "prior-bay", "elite-bay",
-                *_PRIOR_SERVE[1:], *_ELITE_CPUS,
+                "cluster-mesh", "prior-bay",
+                *_PRIOR_SERVE[1:], *_ELITE_SERVE,
                 "elite-board-a", "elite-board-b",
             ],
-            iops_thousands=230,
+            iops_thousands=_served_during_move(_moved_pct(14400)),
             downtime_seconds=0,
             generations_in_cluster=2,
             effective_tb=7000,
             elapsed_seconds=14400,
             data_on_elite_pct=_moved_pct(14400),
-            serving_front_end="prior",
+            served_by_elite_pct=_moved_pct(14400),
             cycle_cost=6,
         ),
         JoinState(
             step=7,
             phase="rebalance",
-            label="Rebalance completes — placement verified",
+            label="The last volume switches — placement verified",
             description=L(
                 novice=(
-                    "The background move finishes. The cluster double-checks "
-                    "its bookkeeping: every volume now lives on the Elite's "
-                    "drives, every copy matches, and the map of what-is-where "
-                    "is consistent on both machines. Service has already "
-                    "drifted most of the way back to full speed. Nothing has "
-                    "switched over yet — that is the next step — but the "
-                    "data itself is home."
+                    "The last volume has been copied, and the computers using it have "
+                    "switched their route to the Elite like all the ones before. Every "
+                    "volume now lives on the Elite's drives and is served by the "
+                    "Elite. The old array is no longer answering for any of them. "
+                    "Nobody saw an interruption. The speed reads 300K: the story's "
+                    "limit on the amount of work, which is still in force until the "
+                    "next step."
                 ),
                 plain=(
-                    "The drain completes and the cluster verifies placement: "
-                    "volumes now live on the Elite's E3 pool, checksums and "
-                    "metadata agree on both appliances, and served IOPS has "
-                    "climbed back toward baseline. The data is home; the "
-                    "front-end cutover is still to come."
+                    "The last volume switches. All volumes are now on the Elite and "
+                    "every host path for them ends there, each having switched as its "
+                    "own volume finished; there is no separate switch of everything at "
+                    "once. The prior array serves none of them. Served IOPS is at "
+                    "300K, the limit this trace holds until the move is checked "
+                    "(illustrative)."
                 ),
                 standard=(
-                    "Migration complete, placement verified — every volume "
-                    "resident on the Elite's pool with metadata consistent "
-                    "across both generations, service back within a few "
-                    "percent of baseline. The distinction between this step "
-                    "and the next matters: the data has moved, but the hosts "
-                    "are still being served through the paths they always "
-                    "used."
+                    "The last volume switches: its final sync completes, ownership "
+                    "passes to the Elite and its hosts change path, as every volume "
+                    "before it did. Placement is verified, 100% of the volumes are "
+                    "resident on the Elite and served by it, and nothing is left for a "
+                    "later, cluster-wide path switch to do. Served IOPS is about 300K, "
+                    "still under the trace's workload limit of 1.2x baseline "
+                    "(illustrative)."
                 ),
                 technical=(
-                    "Drain complete; placement and metadata verified across "
-                    "both appliances. IOPS recovering toward baseline "
-                    "(still under the pre-cutover ceiling — the 3x claim is "
-                    "deliberately not realized until cutover). Data "
-                    "residency and host pathing are now independent facts."
+                    "Last migration session completes; placement verified. "
+                    "data_on_elite_pct == served_by_elite_pct == 100; host paths for "
+                    "every migrated volume end on the Elite front end. IOPS 300K, at "
+                    "the trace's 1.2x limit, which is not yet lifted."
                 ),
                 expert=(
-                    "Drain done, placement verified. IOPS ≈ baseline; 3x "
-                    "withheld until cutover. Residency ≠ pathing."
+                    "Last volume switches. 100% resident and served on the Elite; no "
+                    "bulk path cutover remains. 300K, limit still held."
                 ),
             ),
             active_regions=[
-                "cluster-mesh", "elite-bay", "elite-nvram", *_ELITE_CPUS,
-                *_PRIOR_SERVE[1:],
+                "cluster-mesh", *_ELITE_SERVE,
+                "prior-cpu-a", "prior-cpu-b",
             ],
-            iops_thousands=245,
+            iops_thousands=_served_during_move(_moved_pct(_COPY_END_S)),
             downtime_seconds=0,
             generations_in_cluster=2,
             effective_tb=7000,
             elapsed_seconds=_COPY_END_S,
             data_on_elite_pct=_moved_pct(_COPY_END_S),
-            serving_front_end="prior",
+            served_by_elite_pct=_moved_pct(_COPY_END_S),
             cycle_cost=2,
         ),
         JoinState(
             step=8,
             phase="cutover",
-            label="Cutover — the Elite serves, performance triples",
+            label="Performance released — the workload limit lifts",
             description=L(
                 novice=(
-                    "The hosts' traffic now flows to the new machine — and "
-                    "because modern storage networks give every host several "
-                    "paths and switch between them automatically, this "
-                    "handover is invisible too. Suddenly the speed triples: "
-                    "the new processors, the faster memory, the denser flash "
-                    "and the doubled network ports all engage at once. "
-                    "Notice that the tripling happens *here*, at the end of "
-                    "the sequence — the new box earned it by first joining, "
-                    "linking and moving in, not by being unboxed."
+                    "Now that everything is on the new box, the limit on the amount of "
+                    "work is lifted, and the speed roughly triples. Nothing is "
+                    "switched over at this moment: each volume already changed its "
+                    "route when it moved. What changes is that the new processors, the "
+                    "faster memory, the denser flash and the extra network ports are "
+                    "now allowed to be used in full. Notice that the tripling happens "
+                    "here, after the move. It did not come with the box being unpacked."
                 ),
                 plain=(
-                    "Host paths cut over to the Elite — transparently, via "
-                    "standard multipathing, so the downtime counter still "
-                    "reads zero — and performance triples: Dell claims up to "
-                    "3x the IOPS and 3x the throughput of the prior "
-                    "generation on a 70/30 read/write mix, and credits "
-                    "PowerStoreOS 5.0's Metadata Acceleration with reads up "
-                    "to 70% faster. The claim lands here, after the move, not "
-                    "at the unboxing."
+                    "With every volume on the Elite, the trace lifts its workload "
+                    "limit and performance triples. Dell claims up to 3x the IOPS and "
+                    "3x the throughput of the prior generation on a 70/30 read/write "
+                    "mix, and credits PowerStoreOS 5.0's Metadata Acceleration with "
+                    "reads up to 70% faster. No paths change here, and the downtime "
+                    "counter still reads zero. The claim lands after the move, not at "
+                    "the unboxing."
                 ),
                 standard=(
-                    "Cutover: multipathing shifts host I/O to the Elite's "
-                    "40-port front end with no interruption, and the "
-                    "platform's headline numbers finally engage. All are "
-                    "Dell's preliminary internal figures: up to 3x IOPS "
-                    "(1500 against 1200T, 70/30 read/write, 8K blocks), 3x "
-                    "throughput (9500 against 9200T, 1 MB blocks), and reads "
-                    "up to 70% faster from Metadata Acceleration, a "
-                    "PowerStoreOS 5.0 feature Dell measured on a 500T. The "
-                    "ports are 64 Gb FC and 100 GbE, at what Dell calls "
-                    "twice the port count. The trace holds "
-                    "the tripling back until this step on purpose: it is a "
-                    "property of the modernized estate, not of the box in "
-                    "the crate."
+                    "Performance released: with everything on the Elite, the workload "
+                    "limit the trace held during the move is lifted, and the "
+                    "platform's headline numbers engage. No host path changes at this "
+                    "step. All the figures are Dell's preliminary internal ones: up to "
+                    "3x IOPS (1500 against 1200T, 70/30 read/write, 8K blocks), 3x "
+                    "throughput (9500 against 9200T, 1 MB blocks), and reads up to 70% "
+                    "faster from Metadata Acceleration, a PowerStoreOS 5.0 feature "
+                    "Dell measured on a 500T. The ports are 64 Gb FC and 100 GbE, at "
+                    "what Dell calls twice the port count. The trace holds the "
+                    "tripling back until this step on purpose: it is a property of the "
+                    "modernized estate, not of the box in the crate."
                 ),
                 technical=(
-                    "ALUA/multipath cutover to the Elite front end; no path "
-                    "loss, downtime 0. Post-cutover IOPS ≥3x baseline "
-                    "(asserted; pre-cutover steps are asserted ≤1.2x — the "
-                    "multiplier is earned by the sequence). Basis per Dell "
-                    "(preliminary internal): 3x IOPS 1500 vs 1200T, 70/30, "
-                    "8K over FC; 3x throughput 9500 vs 9200T, 1 MB; Metadata "
-                    "Acceleration reads +70% (OS 5.0 vs 4.3 on a 500T); up "
-                    "to 40 ports, 64 Gb FC / 100 GbE."
+                    "Workload limit lifted; no path or ownership change (those "
+                    "happened per volume). Post-release IOPS ≥3x baseline (asserted; "
+                    "earlier steps are asserted ≤1.2x). Basis per Dell (preliminary "
+                    "internal): 3x IOPS 1500 vs 1200T, 70/30, 8K over FC; 3x "
+                    "throughput 9500 vs 9200T, 1 MB; Metadata Acceleration reads +70% "
+                    "(OS 5.0 vs 4.3 on a 500T); up to 40 ports, 64 Gb FC / 100 GbE."
                 ),
                 expert=(
-                    "Multipath cutover, downtime 0. IOPS ≥3x baseline here, "
-                    "≤1.2x before (both asserted). 40 ports, 64G FC, "
-                    "100 GbE, metadata reads +70% (Dell figures)."
+                    "Limit lifted; no path change. IOPS ≥3x baseline here, ≤1.2x "
+                    "before (both asserted). 40 ports, 64G FC, 100 GbE, metadata reads "
+                    "+70% (Dell figures)."
                 ),
             ),
             active_regions=[*_ELITE_SERVE, "cluster-mesh"],
@@ -648,7 +657,7 @@ def simulate() -> list[JoinState]:
             effective_tb=7000,
             elapsed_seconds=21900,
             data_on_elite_pct=_moved_pct(21900),
-            serving_front_end="elite",
+            served_by_elite_pct=_moved_pct(21900),
             cycle_cost=2,
         ),
         JoinState(
@@ -711,7 +720,7 @@ def simulate() -> list[JoinState]:
             effective_tb=7000,
             elapsed_seconds=22500,
             data_on_elite_pct=_moved_pct(22500),
-            serving_front_end="elite",
+            served_by_elite_pct=_moved_pct(22500),
         ),
         JoinState(
             step=10,
@@ -774,6 +783,6 @@ def simulate() -> list[JoinState]:
             effective_tb=7000,
             elapsed_seconds=23100,
             data_on_elite_pct=_moved_pct(23100),
-            serving_front_end="elite",
+            served_by_elite_pct=_moved_pct(23100),
         ),
     ]

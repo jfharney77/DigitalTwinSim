@@ -170,6 +170,92 @@ class PowerOnResponse(CamelModel):
     intro: str = ""
 
 
+class MarginRow(CamelModel):
+    """One limit on the rack at one setting (DCI-204, ``margins.py``)."""
+
+    id: Literal["slots", "power", "coolant", "air"]
+    label: str
+    nodes: int
+    capacity_watts: int | None = None
+    demand_watts: int | None = None
+    # Capacity over the demand of every slot filled, minus one, in percent.
+    margin_percent: float | None = None
+    binds_above_socket_watts: float | None = None
+    binds_below_flow_lpm: float | None = Field(default=None, alias="bindsBelowFlowLpm")
+    binding: bool = False
+    # False for a limit ``cores_supported`` does not count.
+    counted: bool = True
+    source: SourceLink | None = None
+
+
+class MarginResponse(CamelModel):
+    socket_watts: int
+    flow_lpm: int = Field(alias="flowLpm")
+    shelves_on: int
+    rows: list[MarginRow]
+    binding: Literal["slots", "power", "coolant"]
+    cores_supported: int
+    coolant_rise_c: float = Field(alias="coolantRiseC")
+    max_coolant_rise_c: float = Field(alias="maxCoolantRiseC")
+
+
+class ShelfLossRow(CamelModel):
+    shelves_on: int
+    nodes_reserve_held: int
+    cores_reserve_held: int
+    nodes_reserve_spent: int
+    cores_reserve_spent: int
+
+
+class MarginRequest(CamelModel):
+    socket_watts: int = Field(default=550, ge=400, le=700)
+    flow_lpm: int = Field(default=120, ge=60, le=160, alias="flowLpm")
+    shelves_on: int = Field(default=5, ge=3, le=5)
+
+
+class MarginsPage(CamelModel):
+    current: MarginResponse
+    socket_sweep: list[MarginResponse]
+    shelf_loss: list[ShelfLossRow]
+    notes: list[str]
+
+
+class PackingRow(CamelModel):
+    """One placement of the same work across the rack (TI-078, ``packing.py``)."""
+
+    id: Literal["spread", "packed-idle", "packed-off", "idle"]
+    label: str
+    nodes_on: int
+    nodes_off: int
+    it_watts: int
+    liquid_watts: int
+    air_watts: int
+    percent_of_full: float
+    coolant_rise_c: float = Field(alias="coolantRiseC")
+    cores_ready: int
+    # Minutes to get the powered-off cores back; 0 when nothing is off.
+    restore_minutes: int
+
+
+class PackingResponse(CamelModel):
+    busy: float
+    rows: list[PackingRow]
+    full_watts: int
+    idle_watts: int
+    idle_percent: float
+    # Packed-idle minus packed-off.
+    saving_watts: int
+
+
+class PackingRequest(CamelModel):
+    busy: float = Field(default=0.5, ge=0, le=1)
+
+
+class PackingPage(CamelModel):
+    current: PackingResponse
+    notes: list[str]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

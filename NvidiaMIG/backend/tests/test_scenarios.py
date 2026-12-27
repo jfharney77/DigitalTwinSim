@@ -19,6 +19,7 @@ from app.main import app as api
 from app.scenarios import (
     DEFAULT_SCENARIO_ID,
     PHASE_ORDER,
+    POWER_SCENARIO_ID,
     SCENARIO,
     SCENARIO_ID,
     SCENARIOS,
@@ -177,7 +178,9 @@ def test_the_reset_is_the_unique_longest_stage():
 def test_the_scenario_is_listed_and_served():
     client = TestClient(api)
     listed = client.get("/api/scenarios").json()
-    assert [s["id"] for s in listed] == [DEFAULT_SCENARIO_ID, SCENARIO_ID]
+    assert [s["id"] for s in listed] == [
+        DEFAULT_SCENARIO_ID, SCENARIO_ID, POWER_SCENARIO_ID,
+    ]
     assert listed == [s.model_dump(by_alias=True) for s in SCENARIOS]
     body = client.get(f"/api/slice?scenario={SCENARIO_ID}").json()
     assert [s["phase"] for s in body["trace"]] == PHASE_ORDER

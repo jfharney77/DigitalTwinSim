@@ -38,7 +38,8 @@ def camel(alias: str, **kwargs: Any) -> Any:
 
         cores_per_sm: Grid = camel("coresPerSM")
 
-    Verify the key against the component's ``frontend/src/types.ts`` by hand;
-    nothing else will.
+    ``python3 tools/check_wire_keys.py <Component>`` compares every served
+    key with the component's ``frontend/src/types.ts`` and fails on one that
+    differs only in case (``p_loss_5y`` is served as ``pLoss5Y``).
     """
     return Field(alias=alias, **kwargs)

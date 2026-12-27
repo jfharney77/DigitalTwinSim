@@ -87,7 +87,7 @@ The twin is deliberately not a claim that the card cannot be broken:
   reading now rests on NVIDIA's "Host-trusted" label and its mlxprivhost
   manual, not on inference alone. And BlueField-4 has a datasheet.
 
-## Invariants (`backend/tests/`, 128 tests)
+## Invariants (`backend/tests/`, 164 tests)
 
 - `hostCoresSpentOnInfrastructure == 0` on every step, recomputed from the task
   ledger and the drawing's geometry; the engine's zone table agrees with the
@@ -195,6 +195,78 @@ mode and for no other reason. The happy path is pinned by digest in
   (the weakest claim: a host that has pushed its own image can rewrite them,
   and the trace does not play that move), and the quarantine landing.
 
+## How long must a connection be? (TI-065)
+
+The trace's 1-to-1,000,000 split between the Arm cores and the pipeline is a
+property of its traffic. `app/slowpath.py` (pure) varies it: a panel on the
+`firstpacket` and `fastpath` steps, served by `GET /api/slowpath`, with a
+slider for packets per flow and a choice of frame size. At 400 Gb/s of
+1,538-byte frames (32.5 M packets/s), with the 11 cores the trace leaves free
+and 20 µs of core time per new flow, the cores accept 550,000 flows/s and the
+break-even is about 59 packets per flow. The free-core count is read from
+`_TASK_SPECS`. The trace is unchanged.
+
+- **The 20 µs is this twin's estimate.** No NVIDIA connection-setup rate for
+  BlueField-3 was found, so there is no sourced figure and no second
+  (rule-insertion) ceiling.
+- **One slow-path packet per flow**, as the trace draws it. NVIDIA's Virtual
+  Switch on BlueField page says only established connections can be offloaded,
+  so a real TCP handshake sends more.
+- 400 Gb/s is the fastest port rate in the datasheet; one such port is
+  modelled. The hardware pipeline's own packet-rate limit is not.
+
+## What the pipeline is worth (DCI-400)
+
+The first counter is 0 in DPU mode and 5 in NIC mode, and both come from a
+task list. The three tasks the pipeline does (overlay encapsulation, the
+stateful firewall, encryption on the wire) are 0 cores in every mode, and they
+are the ones whose cost grows with traffic. `app/datapath.py` (pure) prices
+them as host software, served by `GET /api/datapath` and drawn as a panel
+under the charts and as a fourth row in the mode table. The trace, the three
+mode rows and both hero counters do not read it; `/api/tenant` is byte for
+byte what it was.
+
+    packets/s         = link rate x load / (8 x (mean frame bytes + 20))
+    switching cores   = packets/s / packets/s per core
+    encryption cores  = packets/s x 8 x mean frame bytes / crypto rate per core
+
+| 400 Gb/s of | Packets/s | Switching (3 M/core, estimate) | Encryption (Intel, measured) | Data path | With the 5 control cores |
+|---|---|---|---|---|---|
+| 1,518-byte frames | 32.5 M | 10.8 | 5.4 | 16.2 | 21.2 of 64 |
+| 7:4:1 mix of 64, 594, 1,518 B (mean 361.8 B) | 130.9 M | 43.6 | 9.7 | 53.4 | 58.4 of 64 |
+| 64-byte frames | 595.2 M | 198.4 | 22.3 | 220.7 | 225.7: 161.7 short, 27% carried |
+| the mix at 50% load (the default) | 65.5 M | 21.8 | 4.9 | 26.7 | 31.7 of 64 |
+
+- **The switching rate is a setting, and its default is an estimate.** Measured:
+  Open vSwitch 3.0.0 with DPDK on one 2.3 GHz Xeon Gold 5118 core forwarded
+  1.8 M packets/s with connection tracking and 4.2 M without, on long-lived
+  connections with no overlay encapsulation
+  (https://people.redhat.com/~rjarry/posts/conntrack-benchmarking/). No
+  per-core figure with encapsulation and connection tracking together was
+  found, so 3 M packets/s is the twin's estimate, placed between the two. At
+  the measured 1.8 M the mix at full rate needs 82.5 data-path cores and the
+  host is 23.5 short.
+- **The encryption rate is measured, and it is a floor on cores.** Intel's DPDK
+  25.11 crypto report, Test Case 3, one core of a Xeon Platinum 8468H,
+  AES-GCM-128: 73.26 Gb/s of 1,500-byte buffers, 39.02 Gb/s at a 7:4:1 mix
+  and 13.65 Gb/s at 64 bytes
+  (https://fast.dpdk.org/doc/perf/DPDK_25_11_Intel_crypto_performance_report.pdf).
+  The test encrypts buffers in memory and moves no packets.
+- **"No offload" is the twin's third case, not what NIC mode means.** A
+  ConnectX adapter offloads virtual switching itself
+  (https://network.nvidia.com/files/doc-2020/sb-asap2.pdf), and NVIDIA says a
+  BlueField-3 in NIC mode functions as one.
+- **NVIDIA's own figure is shown, not used.** Its 2021 announcement says "up
+  to 300 CPU cores" and states no traffic, services or processor.
+- One direction of one 400 Gb/s port, all of it encrypted, cores scaling
+  without loss. The 64 host cores and the 5 control cores are the trace's
+  illustrative figures. The card's own small-packet limit is not modelled.
+- Where the catalogue item's table differs: it charged encryption on the wire
+  rate at a flat 5 GB/s per core (10.0 cores at every size). Preamble and gap
+  are never encrypted, so that rate gives 9.9, 9.5 and 7.6 cores, and Intel's
+  measured rates give 5.4, 9.7 and 22.3. The item's "about 21" data-path cores
+  at 1,518 bytes is 16.2 here; its "about 54" at the mix is 53.4.
+
 ## Flow markers
 
 The anatomy carries two `flowPaths` (`twinkit.flow`): packets forwarded to
@@ -213,7 +285,7 @@ cd NvidiaBlueField3/frontend && npm run build
 
 Trace endpoint: `GET /api/tenant` (`TenantResponse`: the trace, the mode
 comparison rows, the host's illustrative core count and the card's Arm core
-count). Also `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
+count). Also `/api/slowpath`, `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
 `/api/levels`, `/api/health`. Pages: `/` (one tenant), `#anatomy`,
 `#components`, `#usecases`, `#tour` and `#tour/<stepId>`; `#phase=<name>` and
 `#step=N` deep links.
@@ -272,6 +344,10 @@ count). Also `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
   rules; every packet and flow count; every timing, including the 20 seconds
   for the lockdown command.
 - The three organizations in the use cases (all representative).
+- In the data-path panel: 3 M packets/s per core for a software switch doing
+  overlay encapsulation and connection tracking together (an estimate between
+  two measured rates); one direction of traffic; every packet encrypted;
+  cores that scale without loss.
 
 **The twin's reading, labelled as such**
 
@@ -300,6 +376,9 @@ count). Also `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
 **Unpublished or not found**
 
 - Any NVIDIA sizing for Arm cores per service; boot time of the DPU.
+- A measured per-core rate for a software switch with overlay encapsulation
+  and connection tracking together; the traffic and services behind NVIDIA's
+  "up to 300 CPU cores".
 - BlueField-4 general availability as a card, and whether its modes differ.
 - How firmware flashing is restricted individually: NVIDIA's modes page lists
   it among the five, and the mlxprivhost manual has no flag for it.
@@ -344,3 +423,14 @@ count). Also `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
 ## Photos
 
 No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "BlueField DPU", "BlueField-3", "BlueField-2", "Mellanox BlueField", "Nvidia DPU", "SmartNIC" and "data processing unit DPU card", and through the categories "Mellanox", "Nvidia products" and "NVIDIA ConnectX-7 SmartNIC". Nothing showing a BlueField card of any generation was found, and no look-alike adapter is shown in its place.
+
+## The refusals on the map
+
+From the compromise on, the tenant page draws each attempt in the trace's
+`attempts` as an arrow from the host OS: a refused one stops at the PCIe link,
+the dropped packets cross it and stop in the pipeline, and in the
+left-in-DPU-mode scenario the allowed ones run on to what they reach. Sixteen
+cells in the Arm-cores block show `dpuArmCoresBusy`, and a bar on the pipeline
+shows `packetsViaArm` against `packetsFromHost`. The geometry is
+`frontend/src/attemptGlyphs.ts`, tested by `npm test`. Which region each channel
+reaches is the twin's reading; NVIDIA publishes no such map.

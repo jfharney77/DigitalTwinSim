@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from .airflow import estimate
 from .leveling import L
 from .models import PowerOnState
 
@@ -115,6 +116,8 @@ class Budget(NamedTuple):
     gpu_zone_load_watts: int
     gpu_zone_psus_live: int
     gpu_zone_capacity_watts: int
+    gpu_zone_grid_a_watts: int
+    gpu_zone_grid_b_watts: int
     gpu_zone_guaranteed_watts: int
     gpu_zone_headroom_watts: int
     grid_redundant: bool
@@ -200,6 +203,8 @@ def budget(
         gpu_zone_load_watts=load,
         gpu_zone_psus_live=gpu_a + gpu_b,
         gpu_zone_capacity_watts=(gpu_a + gpu_b) * rating,
+        gpu_zone_grid_a_watts=gpu_a * rating,
+        gpu_zone_grid_b_watts=gpu_b * rating,
         gpu_zone_guaranteed_watts=guaranteed,
         gpu_zone_headroom_watts=guaranteed - load,
         grid_redundant=guaranteed >= load,
@@ -238,6 +243,9 @@ def _state(
 ) -> PowerOnState:
     b = budget(population, cards, line_volts, failed)
     spec = POPULATIONS[population]
+    inlet = MAX_INLET_C[population if cards else "empty"]
+    fan = estimate(b.accel_watts, inlet)  # beside the nameplate ledger (DCI-244)
+    load_estimate = None if fan.zone_load_watts is None else round(fan.zone_load_watts)
     return PowerOnState(
         step=step,
         phase=phase,
@@ -250,12 +258,17 @@ def _state(
         cards=cards,
         card_cap_watts=spec.cap_watts,
         slots_covered=cards * spec.slots_per_card,
-        max_inlet_c=MAX_INLET_C[population if cards else "empty"],
+        max_inlet_c=inlet,
         powered=powered,
         line_volts=line_volts,
         gpu_fan_watts=GPU_FAN_WATTS,
         baseboard_watts=BASEBOARD_WATTS,
         nic_watts=NIC_WATTS,
+        gpu_fan_watts_estimate=None if fan.fan_watts is None else round(fan.fan_watts),
+        gpu_zone_load_estimate_watts=load_estimate,
+        gpu_zone_headroom_estimate_watts=(
+            None if load_estimate is None else b.gpu_zone_guaranteed_watts - load_estimate
+        ),
         **b._asdict(),
     )
 

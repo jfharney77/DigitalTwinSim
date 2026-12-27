@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { fetchAnatomy, fetchCatalog } from "../api";
 import { useLevel } from "../level";
 import { BlockView } from "./BlockView";
+import { TelemetryPanel } from "./TelemetryPanel";
 import type { CatalogCategory, SubsystemMap } from "../types";
 
 // The capabilities menu: every category is unlocked in a block of the
@@ -46,8 +47,8 @@ export function CatalogPage() {
       <div className="stage">
         {error && <div className="mini an-error">{error}</div>}
         {catalog.map((cat) => (
+          <Fragment key={cat.id}>
           <section
-            key={cat.id}
             id={`cat-${cat.id}`}
             className="an-card cat-section"
             onMouseEnter={() => setActiveCat(cat.id)}
@@ -65,6 +66,9 @@ export function CatalogPage() {
               ))}
             </div>
           </section>
+          {/* What the Datacenter tier's telemetry streaming costs (DCI-284). */}
+          {cat.id === "license" && <TelemetryPanel />}
+          </Fragment>
         ))}
       </div>
 

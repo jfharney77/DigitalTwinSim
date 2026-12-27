@@ -47,10 +47,19 @@ ordering, not a figure NVIDIA publishes.
 
 from __future__ import annotations
 
+from fractions import Fraction
 from math import gcd
 
 from .leveling import L
-from .models import ModeRow, PixelState
+from .models import (
+    FixedShareColumn,
+    LadderRow,
+    LadderTable,
+    ModeRow,
+    PixelState,
+    SceneLadder,
+    SpeedupRow,
+)
 
 #: The display: 3840 x 2160 at 240 Hz.
 OUTPUT_WIDTH_PX = 3840
@@ -93,6 +102,15 @@ SCENE_RENDER_US_1080P = {
     "heaviest": 28_000,
 }
 REFERENCE_RENDER_PIXELS = 1920 * 1080
+
+#: The part of a 1080p frame's render cost that does not scale with the number
+#: of pixels (geometry, skinning, shadow maps at their own resolution,
+#: simulation, culling, CPU submission). **Illustrative**, and 0 by default,
+#: which is the linear model every default number on this twin was built on.
+FIXED_SHARE = 0.0
+
+#: The shares the ``fixed-share`` what-if replays (illustrative).
+FIXED_SHARE_STEPS = (0.0, 0.2, 0.4, 0.6)
 
 #: GPU time the two models take, microseconds per rendered frame. These are
 #: NVIDIA's published figures, not illustrative ones, and all three are the
@@ -185,13 +203,39 @@ def hold_back_intervals(multiplier: int, generating: bool) -> int:
     return multiplier - 1 if generating else 0
 
 
-def render_us_per_frame(scene: str, render_w: int, render_h: int) -> int:
-    """Illustrative render time for one frame: the scene's 1080p cost scaled
-    by pixel count."""
-    us = SCENE_RENDER_US_1080P[scene] * render_w * render_h
-    if us % REFERENCE_RENDER_PIXELS:
+def render_us(scene: str, pixels: int, fixed_share: float = FIXED_SHARE) -> Fraction:
+    """Illustrative render time of one frame of ``pixels`` pixels, exactly, in
+    microseconds: ``t(p) = f*c1 + (1 - f)*c1 * p / p1``, anchored at the
+    scene's 1080p cost ``c1``. With ``f = 0`` the cost is linear in pixels."""
+    if not 0 <= fixed_share <= 1:
+        raise ValueError("the fixed share is a part of the frame, 0 to 1")
+    f = Fraction(str(fixed_share))
+    c1 = SCENE_RENDER_US_1080P[scene]
+    return c1 * (f + (1 - f) * Fraction(pixels, REFERENCE_RENDER_PIXELS))
+
+
+def render_us_per_frame(
+    scene: str, render_w: int, render_h: int, fixed_share: float = FIXED_SHARE
+) -> int:
+    """``render_us`` in the whole microseconds the GPU-time ledger is kept in.
+    Under the linear model every setting lands on a whole microsecond and
+    anything else is refused; with a fixed share the nearest one is used."""
+    us = render_us(scene, render_w * render_h, fixed_share)
+    if not fixed_share and us.denominator != 1:
         raise ValueError("render time does not land on a whole microsecond")
-    return us // REFERENCE_RENDER_PIXELS
+    return round(us)
+
+
+def speedup_vs_native(scene: str, mode: str, fixed_share: float = FIXED_SHARE) -> float:
+    """How many times faster a frame is with Super Resolution in ``mode`` than
+    the same frame rendered natively at 4K: ``t(p4K) / (t(p4K * s^2) + SR)``.
+    Native against itself is 1. No frame generation in this figure."""
+    if mode == "native":
+        return 1.0
+    w, h = render_size(mode)
+    native = render_us(scene, OUTPUT_FRAME_PIXELS, fixed_share)
+    upscaled = render_us(scene, w * h, fixed_share) + UPSCALE_US_PER_FRAME
+    return round(float(native / upscaled), 2)
 
 
 def generate_us_per_frame(multiplier: int) -> int:
@@ -202,11 +246,14 @@ def generate_us_per_frame(multiplier: int) -> int:
     return GENERATE_US_BASE + GENERATE_US_PER_GENERATED_FRAME * (multiplier - 1)
 
 
-def frame_us(scene: str, mode: str, multiplier: int, upscaling: bool, generating: bool) -> int:
+def frame_us(
+    scene: str, mode: str, multiplier: int, upscaling: bool, generating: bool,
+    fixed_share: float = FIXED_SHARE,
+) -> int:
     """GPU time one rendered frame costs with everything that runs for it:
     the render, Super Resolution if it is on, frame generation if it is on."""
     w, h = render_size(mode)
-    us = render_us_per_frame(scene, w, h)
+    us = render_us_per_frame(scene, w, h, fixed_share)
     if upscaling:
         us += UPSCALE_US_PER_FRAME
     if generating:
@@ -214,17 +261,22 @@ def frame_us(scene: str, mode: str, multiplier: int, upscaling: bool, generating
     return us
 
 
-def max_rendered_fps(scene: str, mode: str, multiplier: int, upscaling: bool, generating: bool) -> int:
+def max_rendered_fps(
+    scene: str, mode: str, multiplier: int, upscaling: bool, generating: bool,
+    fixed_share: float = FIXED_SHARE,
+) -> int:
     """Whole rendered frames that fit in the GPU's second. Nothing is tuned
     to make this land on a round number: with NVIDIA's model costs the
     standard scene at 4X fits 59, not 60."""
-    return SECOND_US // frame_us(scene, mode, multiplier, upscaling, generating)
+    return SECOND_US // frame_us(scene, mode, multiplier, upscaling, generating, fixed_share)
 
 
-def native_fps(scene: str) -> float:
+def native_fps(scene: str, fixed_share: float = FIXED_SHARE) -> float:
     """The counterfactual: frames per second when the whole second goes on
     rendering every output pixel of this scene."""
-    return SECOND_US / render_us_per_frame(scene, OUTPUT_WIDTH_PX, OUTPUT_HEIGHT_PX)
+    return SECOND_US / render_us_per_frame(
+        scene, OUTPUT_WIDTH_PX, OUTPUT_HEIGHT_PX, fixed_share
+    )
 
 
 _MODE_ROWS: list[tuple[str, str, str, int, str]] = [
@@ -245,39 +297,256 @@ _MODE_ROWS: list[tuple[str, str, str, int, str]] = [
 ]
 
 
+def _mode_row(rid: str, label: str, mode: str, mult: int, basis: str) -> ModeRow:
+    w, h = render_size(mode)
+    fps = PANEL_HZ // mult
+    led = pixel_ledger(w, h, fps, mult, upscaling=True, generating=mult > 1)
+    num, den = share(led["rendered"], led["displayed"])
+    hold = hold_back_intervals(mult, mult > 1)
+    return ModeRow(
+        id=rid,
+        label=label,
+        render_width_px=w,
+        render_height_px=h,
+        frame_multiplier=mult,
+        rendered_frames=fps,
+        rendered_pixels=led["rendered"],
+        upscaled_pixels=led["upscaled"],
+        generated_pixels=led["generated"],
+        displayed_pixels=led["displayed"],
+        share_num=num,
+        share_den=den,
+        input_sample_hz=float(fps),
+        hold_back_ms=round(hold * 1000 / PANEL_HZ, 3),
+        basis=basis,
+    )
+
+
 def mode_table() -> list[ModeRow]:
     """The same second of 4K at 240 Hz under seven settings, each at the
     rendered frame rate that would fill the panel. Every row's ledger sums
     to the panel. This is a table of what filling 240 slots asks of the
     renderer; it does not say a card reaches that rate, and the trace does
     not at 4X or 6X."""
-    rows: list[ModeRow] = []
-    for rid, label, mode, mult, basis in _MODE_ROWS:
-        w, h = render_size(mode)
-        fps = PANEL_HZ // mult
-        led = pixel_ledger(w, h, fps, mult, upscaling=True, generating=mult > 1)
-        num, den = share(led["rendered"], led["displayed"])
-        hold = hold_back_intervals(mult, mult > 1)
+    return [_mode_row(*row) for row in _MODE_ROWS]
+
+
+#: The settings the fixed-share what-if compares: Super Resolution only.
+_SHARE_ROWS: list[tuple[str, str, str, int, str]] = [
+    ("native", "Native 4K", "native", 1, "The comparison: every pixel rendered."),
+    ("quality", "Quality", "quality", 1, "2560 x 1440 rendered, Super Resolution to 4K."),
+    ("performance", "Performance", "performance", 1,
+     "1920 x 1080 rendered, Super Resolution to 4K."),
+    ("ultra-performance", "Ultra Performance", "ultra-performance", 1,
+     "1280 x 720 rendered, Super Resolution to 4K."),
+]
+
+
+def fixed_share_table(scene: str = "standard") -> list[FixedShareColumn]:
+    """The mode comparison at each illustrative fixed share: what native 4K
+    costs and how many times faster Super Resolution makes a frame."""
+    columns: list[FixedShareColumn] = []
+    for f in FIXED_SHARE_STEPS:
+        native = render_us(scene, OUTPUT_FRAME_PIXELS, f)
+        columns.append(
+            FixedShareColumn(
+                fixed_share=f,
+                native_ms=round(float(native) / 1000, 3),
+                native_fps=round(float(SECOND_US / native), 1),
+                rows=[
+                    SpeedupRow(
+                        **_mode_row(*row).model_dump(),
+                        speedup_vs_native=speedup_vs_native(scene, row[2], f),
+                    )
+                    for row in _SHARE_ROWS
+                ],
+            )
+        )
+    return columns
+
+
+#: Multipliers whose frame generation time NVIDIA publishes (2X and 4X); "off"
+#: runs no frame generation, so it needs none.
+_PUBLISHED_OR_NONE = (1, *NVIDIA_FG_US_4K_RTX_5090)
+
+
+def multiplier_ladder(scene: str = "standard") -> list[LadderRow]:
+    """Every frame-generation setting on one scene, Super Resolution in
+    Performance mode throughout, one row per multiplier 1 (off) to 6.
+
+    ``rendered = min(max_rendered_fps, 240 // multiplier)``: the card renders
+    what fits, and no more than the panel has slots for. **That second limit
+    is an assumption**: it takes V-Sync or a frame limiter holding the output
+    to 240 frames. NVIDIA's frame generation guides, as read, state no rule
+    that a fixed multiplier limits the rendered rate by itself, so ``card_fps``
+    carries what the card would render with nothing holding it back.
+
+    Read for that: the DLSS Frame Generation programming guide (310.7.0) and
+    the Streamline DLSS-G guide, which covers V-Sync and names the Reflex frame
+    limiter (https://github.com/NVIDIA-RTX/Streamline/blob/main/docs/ProgrammingGuideDLSS_G.md)."""
+    rows: list[LadderRow] = []
+    for m in MULTIPLIERS:
+        fits = max_rendered_fps(scene, "performance", m, True, m > 1)
+        rendered = min(fits, PANEL_HZ // m)
+        shown = rendered * m
         rows.append(
-            ModeRow(
-                id=rid,
-                label=label,
-                render_width_px=w,
-                render_height_px=h,
-                frame_multiplier=mult,
-                rendered_frames=fps,
-                rendered_pixels=led["rendered"],
-                upscaled_pixels=led["upscaled"],
-                generated_pixels=led["generated"],
-                displayed_pixels=led["displayed"],
-                share_num=num,
-                share_den=den,
-                input_sample_hz=float(fps),
-                hold_back_ms=round(hold * 1000 / PANEL_HZ, 3),
-                basis=basis,
+            LadderRow(
+                multiplier=m,
+                rendered_fps=rendered,
+                card_fps=fits,
+                panel_limited=rendered < fits,
+                frames_shown=shown,
+                added_wait_ms=round(
+                    hold_back_intervals(m, m > 1) * 1000 / shown, 3
+                ),
+                frames_added=shown - rows[-1].frames_shown if rows else 0,
+                reads_lost=rows[-1].rendered_fps - rendered if rows else 0,
+                cost_estimated=m not in _PUBLISHED_OR_NONE,
             )
         )
     return rows
+
+
+#: A step up the ladder that shows fewer extra frames a second than this, and
+#: reads input less often, buys next to nothing.
+SMALL_GAIN_FRAMES = 5
+
+#: The scenes of the ladder, lightest first.
+LADDER_SCENES = tuple(sorted(SCENE_RENDER_US_1080P, key=SCENE_RENDER_US_1080P.get))
+
+
+def small_gains(rows: list[LadderRow]) -> list[int]:
+    """Multipliers that add fewer than ``SMALL_GAIN_FRAMES`` frames a second
+    over the one below and lose input reads."""
+    return [
+        r.multiplier
+        for r in rows
+        if r.multiplier > 1
+        and r.frames_added < SMALL_GAIN_FRAMES
+        and r.reads_lost > 0
+    ]
+
+
+def _ladder_note(rows: list[LadderRow]) -> str:
+    """What this scene's ladder says, every number read from its rows."""
+    wasted = small_gains(rows)
+    off, top = rows[0], rows[-1]
+    if not wasted:
+        return L(
+            novice=(
+                "On this scene every higher setting puts clearly more "
+                "pictures on the screen, and every one also lets the game "
+                f"look at your mouse less often: from {off.rendered_fps} "
+                f"times a second with no made pictures to {top.rendered_fps} "
+                "at the highest setting."
+            ),
+            standard=(
+                "On this scene every step up the ladder shows more frames "
+                "and reads input less often: 6X shows "
+                f"{top.frames_shown - off.frames_shown} more frames a second "
+                "than generation off and reads input "
+                f"{off.rendered_fps} - {top.rendered_fps} = "
+                f"{off.rendered_fps - top.rendered_fps} fewer times."
+            ),
+            expert=(
+                f"Off to 6X: {off.frames_shown} -> {top.frames_shown} shown, "
+                f"input {off.rendered_fps} -> {top.rendered_fps} Hz."
+            ),
+        )
+    base = rows[wasted[0] - 2]
+    past = [rows[m - 1] for m in wasted]
+    parts = "; ".join(
+        f"{r.multiplier}X shows {r.frames_shown - base.frames_shown} more "
+        f"frames a second than {base.multiplier}X and reads input "
+        f"{base.rendered_fps - r.rendered_fps} fewer times"
+        for r in past
+    )
+    return L(
+        novice=(
+            f"At {base.multiplier} times the screen is already nearly full. "
+            "Going higher adds almost nothing you can see, and the game then "
+            f"looks at your mouse less often. {parts}."
+        ),
+        standard=f"Past {base.multiplier}X the panel is nearly full. {parts}.",
+        expert=(
+            f"Beyond {base.multiplier}X: "
+            + ", ".join(
+                f"{r.multiplier}X +{r.frames_shown - base.frames_shown} frames "
+                f"/ -{base.rendered_fps - r.rendered_fps} Hz input"
+                for r in past
+            )
+            + "."
+        ),
+    )
+
+
+def ladder_table() -> LadderTable:
+    """The ladder for every scene, with the prose around it."""
+    standard = multiplier_ladder("standard")
+    off, four = standard[0].rendered_fps, standard[3].rendered_fps
+    scenes = []
+    for scene in LADDER_SCENES:
+        rows = multiplier_ladder(scene)
+        scenes.append(
+            SceneLadder(
+                scene=scene,
+                render_ms=SCENE_RENDER_US_1080P[scene] / 1000,
+                native_fps=native_fps(scene),
+                rows=rows,
+                note=_ladder_note(rows),
+            )
+        )
+    return LadderTable(
+        title="Every frame generation setting, side by side",
+        pointer=L(
+            novice=(
+                "To judge this cost, compare with the made pictures switched "
+                "off. The card, still drawing small pictures and enlarging "
+                f"them, then looks at your mouse {off} times a second, against "
+                f"{four} at four times. The table under this text shows every "
+                "setting."
+            ),
+            standard=(
+                "The comparison you can act on is with generation off: the "
+                "same renderer with Super Resolution alone reads input "
+                f"{off} times a second, and 4X reads it {four} times. The "
+                "table under the trace gives every multiplier."
+            ),
+            expert=f"Generation off: {off} Hz input; 4X: {four} Hz. Table below.",
+        ),
+        basis=L(
+            novice=(
+                "This table assumes the game is told to send no more than 240 "
+                "pictures a second, the most the screen can show. Without that "
+                "the card would draw more, look at your mouse more often and "
+                "send pictures the screen cannot show whole. NVIDIA's guides, "
+                "as far as this page read them, do not say a setting does "
+                "this by itself. The drawing times are made up; NVIDIA gives "
+                "the network's time for 2X and 4X only. The added wait is not "
+                "the whole delay from a click to the screen."
+            ),
+            standard=(
+                "Performance mode on every row. The rendered rate is the "
+                "smaller of what fits in the GPU's second and 240 divided by "
+                "the multiplier. The second limit is an assumption: it takes "
+                "V-Sync or a frame limiter holding the output to 240 frames, "
+                "and the NVIDIA guides read for this twin state no rule that "
+                "a fixed multiplier does that itself; with nothing holding "
+                "it, the card would render its own figure and tear. Scene "
+                "times are illustrative, the 3X, 5X and 6X model times are "
+                "the twin's extension of NVIDIA's 2X and 4X figures, and the "
+                "added wait is the hold-back alone, not click-to-photon "
+                "latency."
+            ),
+            expert=(
+                "SR Performance; rendered = min(fit, 240 // m). The cap is "
+                "assumed (V-Sync or a limiter), not documented. Scene times "
+                "illustrative; 3X/5X/6X FG costs extrapolated. Added wait = "
+                "hold-back only."
+            ),
+        ),
+        scenes=scenes,
+    )
 
 
 #: Regions lit by each running stage. Derived, never authored per step.
@@ -1120,12 +1389,13 @@ def run_steps(steps: list[dict]) -> list[PixelState]:
         frames_out = led["rendered_frames"] + led["generated_frames"]
         num, den = share(led["rendered"], led["displayed"])
         hold = hold_back_intervals(s["mult"], s["generating"])
-        render_us = s["fps"] * render_us_per_frame(s["scene"], w, h)
+        fixed = s.get("fixed_share", FIXED_SHARE)
+        render_us = s["fps"] * render_us_per_frame(s["scene"], w, h, fixed)
         upscale_us = s["fps"] * UPSCALE_US_PER_FRAME if s["upscaling"] else 0
         generate_us = (
             s["fps"] * generate_us_per_frame(s["mult"]) if s["generating"] else 0
         )
-        cf_fps = native_fps(s["scene"])
+        cf_fps = native_fps(s["scene"], fixed)
         states.append(
             PixelState(
                 step=i,

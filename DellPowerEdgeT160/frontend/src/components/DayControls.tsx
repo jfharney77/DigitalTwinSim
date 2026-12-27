@@ -8,6 +8,7 @@ export function DayControls({
   onPause,
   onStep,
   onReset,
+  cut = false,
 }: {
   speed: number;
   running: boolean;
@@ -18,6 +19,7 @@ export function DayControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  cut?: boolean;
 }) {
   return (
     <div className="an-panel">
@@ -50,9 +52,9 @@ export function DayControls({
         {phaseLabel}
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        The year is a fixed trace computed by the backend; Run only plays
-        it back. Step walks one stage at a time, and the long stages (office
-        hours, and the wait for a part) stay on screen longer.
+        {cut
+          ? "The power cut is a fixed trace computed by the backend for the choices above; Run only plays it back. Step walks one stage at a time."
+          : "The year is a fixed trace computed by the backend; Run only plays it back. Step walks one stage at a time, and the long stages (office hours, and the wait for a part) stay on screen longer."}
       </div>
     </div>
   );

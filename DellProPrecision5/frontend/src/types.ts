@@ -141,3 +141,81 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// Where a model of a given size runs on each module, and its ceiling
+// (GET /api/fit, TI-020). The trace does not carry any of this.
+export type FitVerdict = "gpu" | "system" | "pages";
+
+export interface FitCell {
+  memoryGb: number;
+  where: FitVerdict;
+  tokensPerSecond: number | null;
+  estimate: boolean;
+}
+
+export interface FitRow {
+  modelGb: number;
+  sameSizeAsWorkingSet: boolean;
+  cells: FitCell[];
+}
+
+export interface FitResponse {
+  title: string;
+  intro: string;
+  note: string;
+  memorySpeedMtps: number;
+  busWidthBits: number;
+  peakGbps: number;
+  solderedPeerGbps: number;
+  osReservedGb: number;
+  ssdReadGbps: number;
+  gpuGb: number;
+  rows: FitRow[];
+}
+
+export interface SpeedPeer {
+  label: string;
+  capacity: string;
+  mtps: number;
+  peakGbPerS: number;
+  isThisModule: boolean;
+  modulePenaltyPercent: number;
+}
+
+export interface WorkloadRow {
+  label: string;
+  memoryShare: number;
+  shareIsEstimate: boolean;
+  timesLonger: number;
+  rateLossPercent: number;
+}
+
+export interface PassRow {
+  label: string;
+  memoryGb: number;
+  mtps: number;
+  soldered: boolean;
+  pagedGb: number;
+  secondsBest: number;
+  secondsLru: number;
+  timesSlowerBest: number;
+  timesSlowerLru: number;
+  secondsOneFaultAtATime: number | null;
+  estimate: boolean;
+}
+
+export interface MemSpeedResponse {
+  title: string;
+  intro: string;
+  note: string;
+  moduleMtps: number;
+  busBits: number;
+  workingSetGb: number;
+  ssdFaultGbPerS: number;
+  ssdFaultRateIsDefault: boolean;
+  ssdOneFaultGbPerS: number;
+  referencePassSeconds: number;
+  peers: SpeedPeer[];
+  workloads: WorkloadRow[];
+  passes: PassRow[];
+}

@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://chipsandcheese.com/p/hot-chips-2026-intels-diamond-rapids",
+  "label": null,
+  "publisher": "chipsandcheese.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "no published Diamond Rapids SNC modes (DCI-219)",
+   "1.6 TB/s of memory bandwidth for Diamond Rapids, double Granite Rapids; core count revised from 192 to 256 at Hot Chips (DCI-385)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://cloud.watch.impress.co.jp/docs/event/2110149.html",
   "label": "Impress Cloud Watch (Japanese): 18th-generation PowerEdge, R9810 as the P-core Diamond Rapids model",
   "publisher": "cloud.watch.impress.co.jp",
@@ -61,10 +75,13 @@
   "url": "https://www.storagereview.com/review/dell-poweredge-r770-review-modular-powerful-and-ai-ready",
   "label": "StorageReview: Dell PowerEdge R770 review (the two-socket comparison: sockets, cores, memory)",
   "publisher": "storagereview.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "R770: up to 86 P-cores per processor, 8-channel DDR5, up to 6,400 MT/s (DCI-385)"
+  ],
   "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  },
@@ -78,6 +95,20 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.theregister.com/hpc/2026/08/25/intel-diamond-rapids-xeon-7-cpu-deep-dive/5292427",
+  "label": null,
+  "publisher": "theregister.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "no published Diamond Rapids SNC modes (DCI-219)",
+   "16 channels of DDR5 at 8,000 MT/s, or 12,800 MT/s with MRDIMMs; no simultaneous multithreading; 256- and 192-core parts (DCI-385)"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  }
 ]

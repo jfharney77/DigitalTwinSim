@@ -61,8 +61,8 @@ def test_use_case_quantities_positive():
 
 def test_use_cases_have_narrative_and_rationale():
     ids = [uc.id for uc in USE_CASES]
-    # Four since DCI-124 added the rebalance card.
-    assert len(ids) == len(set(ids)) == 4
+    # Four since DCI-124 added the rebalance card, five since TI-130's delete.
+    assert len(ids) == len(set(ids)) == 5
     for uc in USE_CASES:
         assert len(uc.narrative) >= 2, f"{uc.id}: needs >=2 narrative paragraphs"
         assert uc.config, f"{uc.id}: empty config"

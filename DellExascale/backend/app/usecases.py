@@ -73,8 +73,8 @@ USE_CASES: list[UseCase] = [
                         "puts the bytes in GPU memory without a host-CPU bounce. "
                         "For checkpoints the same striping runs in reverse: "
                         "thousands of writers landing simultaneously across all "
-                        "servers, which is why the checkpoint pause is minutes "
-                        "instead of an hour."
+                        "servers, which is why the storage write of a "
+                        "checkpoint takes seconds rather than minutes."
                     ),
                     novice=(
                         "Lightning suits this because the job reads in exactly the way "
@@ -91,7 +91,8 @@ USE_CASES: list[UseCase] = [
                         "without first passing through the main processor. For "
                         "checkpoints the same thing happens in reverse: thousands of "
                         "writers send their pieces to all the servers at once. That is "
-                        "why the pause to save progress takes minutes and not an hour."
+                        "why writing the saved progress to storage takes seconds and "
+                        "not minutes."
                     ),
                     expert=(
                         "Clients fetch a layout once and pull stripes from every data "
@@ -99,7 +100,7 @@ USE_CASES: list[UseCase] = [
                         "servers (up to 6 TB/s per rack, Dell's claim) and metadata "
                         "never bottlenecks as clients scale. GPUDirect avoids the "
                         "host-CPU bounce. Checkpoints run the same striping in reverse,"
-                        " so the pause is minutes, not an hour."
+                        " so the storage write takes seconds, not minutes."
                     ),
                 )
             ),
@@ -191,8 +192,10 @@ USE_CASES: list[UseCase] = [
                         "to specific kernel versions, so every OS upgrade becomes a "
                         "storage project; specialist staff to keep it healthy; and "
                         "a metadata server that has become the system's political "
-                        "bottleneck, since one badly-behaved job doing millions of "
-                        "small file operations can slow the whole cluster."
+                        "bottleneck. The arithmetic is harsh: at 500,000 files "
+                        "opened a second (an illustrative rate), a job reading "
+                        "110 KB files gets 55 GB/s, even from data servers that "
+                        "could deliver 6 TB/s, and everyone else queues behind it."
                     ),
                     novice=(
                         "The customer here is a university computing centre. Its big "
@@ -205,16 +208,21 @@ USE_CASES: list[UseCase] = [
                         "operating system upgrade turns into a storage project. Keeping"
                         " the system healthy takes specialist staff. And the metadata "
                         "server, the part that tracks where every file is, has become "
-                        "the thing people argue about, because one badly behaved job "
-                        "that touches millions of small files can slow the whole "
-                        "machine for everybody."
+                        "the thing people argue about. Every file has to be opened "
+                        "there before any of it can be read. Suppose the server can "
+                        "open 500,000 files a second, a figure chosen here only as an "
+                        "example. A job reading small pictures of 110 KB each then "
+                        "gets 55 GB/s, even if the storage behind could deliver "
+                        "6 TB/s, about a hundred times more, and everybody else's "
+                        "work waits in the same queue."
                     ),
                     expert=(
                         "A university HPC centre running simulation and AI on one "
                         "machine, after a decade on a traditional parallel file system:"
                         " a proprietary client module pinned to kernel versions, "
-                        "specialist staff, and a metadata server that one "
-                        "small-file-heavy job can bog down for the whole cluster."
+                        "specialist staff, and a metadata server that caps 110 KB "
+                        "reads at 55 GB/s of a possible 6 TB/s (at an illustrative "
+                        "500,000 opens/s) and queues everyone else."
                     ),
                 )
             ),

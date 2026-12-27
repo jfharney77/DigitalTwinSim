@@ -652,7 +652,7 @@ POWERON_INTRO = L(
         "sun. Watch two things as you play. The counter for outside air "
         "passing through the box is zero on every step, because there is "
         "no opening. And the margin counter, which says how far the main "
-        "chip is from its temperature limit, shrinks to almost nothing on "
+        "chip is from its temperature limit, shrinks to a few degrees on "
         "the hot afternoon: sealing the box means the weather is the only "
         "place its heat can go."
     ),
@@ -703,6 +703,45 @@ POWERON_INTRO = L(
     ),
 )
 
+
+# What the weather panel says about its own numbers.
+WEATHER_NOTE = L(
+    novice=(
+        "Move the three sliders to repaint the box, turn it on its pole or "
+        "change the wind, and the hot afternoon is worked out again. These "
+        "are estimates from textbook formulas for a cloudless sky, not "
+        "measurements. The 46 °C rating is Dell's. How the margin depends "
+        "on paint and wind is this model's answer, and Dell has published "
+        "nothing about it."
+    ),
+    plain=(
+        "Paint, orientation and wind are the installer's levers. Each "
+        "replay is a clear-sky estimate with illustrative dimensions and "
+        "watts. The 46 °C rating is Dell's; the dependence on paint and "
+        "wind is the model's."
+    ),
+    standard=(
+        "Paint, orientation and wind are the installer's levers, and the "
+        "hot afternoon is replayed for each. This is a clear-sky estimate: "
+        "a shell balance with textbook correlations for wind convection, "
+        "sky temperature and sunlight, illustrative dimensions, and a "
+        "finned area calibrated to the twin's own resistance. The 46 °C "
+        "rating is Dell's; the paint and wind dependence is the model's. "
+        "Still-air convection from real fins can be weaker than the "
+        "correlation assumes, which would make the calm cases worse."
+    ),
+    technical=(
+        "Clear-sky estimate. h = 5.7 + 3.8v W/m²K over a calibrated 2.24 "
+        "m²; ε 0.9 over 0.415 m² to a Swinbank sky; Meinel beam, 100 W/m² "
+        "diffuse, albedo 0.2, 33.4° N at the June solstice; ASHRAE "
+        "hourly profile, 14 K range. Calm-air h may be optimistic for "
+        "fins. Only the 46 °C rating is Dell's."
+    ),
+    expert=(
+        "Clear-sky estimate from textbook correlations; only the 46 °C "
+        "rating is Dell's. Calm-air cases may be optimistic."
+    ),
+)
 
 # --- Flow paths (future_enhancements/11, adopted under 52) -------------------
 # Where the heat travels on this drawing, for the moving markers on the

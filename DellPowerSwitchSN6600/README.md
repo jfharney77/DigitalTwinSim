@@ -33,9 +33,9 @@ air-term-deleted identity; `DellPowerRack/` (a sibling being built in the
 same round) covers the rack family as a product.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,branches,flowloss,scenarios,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{RackView,AnatomyPage,
-           CatalogPage,UseCasePage,BringUpControls,BringUpCounters,LevelControl}.tsx
+           CatalogPage,UseCasePage,BringUpControls,BringUpCounters,BranchPanel,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -106,6 +106,106 @@ out in coolant, none to air"; the longest stage gets its own beat; the beats
 run coolant, then power, then links; the closing beat never states the rack
 as shipping.
 
+## One starved switch (DCI-205)
+
+The bring-up treats the eight switches as identical branches.
+`app/branches.py` lets one of them have `k` times the normal resistance, with
+`dp = R q^2` on a shared manifold, so flow goes as `1/sqrt(k)`.
+
+- `GET /api/branches` and the `#branches` page: pick a switch, a factor (1, 2,
+  3, 4, 9, 25 or 100) and a pump behaviour; eight bars of flow and rise, and
+  beside them what the rack meter sees.
+- `GET /api/bringup?scenario=starved-branch` (`#scenario=starved-branch`,
+  listed by `GET /api/scenarios`): the healthy trace plus one step with `k = 4`
+  on switch 5 under constant flow. Only that step carries `branchFlowLpm` and
+  `branchRiseC`. The healthy trace is unchanged.
+
+| k | holds flow: branch L/min, rise | rack | holds pressure: branch L/min, rise | rack L/min, mixed rise |
+|---|---|---|---|---|
+| 1 | 5.70, 8.7 °C | 45.6, 8.7 °C | 5.70, 8.7 °C | 45.6, 8.7 °C |
+| 2 | 4.18, 11.9 °C | 45.6, 8.7 °C | 4.03, 12.3 °C | 43.9, 9.1 °C |
+| 4 | 3.04, 16.4 °C | 45.6, 8.7 °C | 2.85, 17.5 °C | 42.8, 9.3 °C |
+| 9 | 2.07, 24.0 °C | 45.6, 8.7 °C | 1.90, 26.2 °C | 41.8, 9.5 °C |
+| 100 | 0.64, 77.5 °C | 45.6, 8.7 °C | 0.57, 87.3 °C | 40.5, 9.8 °C |
+
+- With the flow held, the rack's flow meter and mixed return do not move at any
+  factor. The manifold pressure difference does rise (16.5 psi healthy, 18.8
+  psi at `k = 4`), so a pressure gauge would show a change, without saying
+  which branch.
+- A 12 °C rise limit is reached at `k = 2.04` with flow held (1.89 with
+  pressure held); 15 °C at `k = 3.32` (2.95).
+- **NVIDIA's:** 5.7 L/min, 3.3 kW, 16.5 psi, 45 °C maximum supply. **The
+  twin's estimates:** the quadratic law (a bound only where the branch is
+  nearly closed), the two pump behaviours, the 12 and 15 °C limits, an ideal
+  manifold, and the coolant table below.
+- NVIDIA's liquid cooling specifications page was read again on 2026-12-12: it
+  states no maximum return temperature and no temperature rise. A web search
+  the same day found no Dell material saying whether its CDU holds flow or
+  pressure.
+
+## The warm side and the fill front on the map (DCI-381)
+
+`RackView` takes an optional `coolant` prop (the step's `coolantRiseC`,
+`branchRiseC`, `liquidWatts`, `flowLpm`, `switchesFlooded` and the playback's
+dwell progress). The bring-up page passes it; the tour and the anatomy page do
+not, and without it the map is drawn as before.
+
+- **Graded branches.** A line across each switch runs from the supply blue to
+  a colour taken from that branch's rise on a fixed 0 to 12 K scale; the return
+  stub, the return manifold and the lines after it take the same colour. With
+  no watts (fill, verify) the return side is blue. On the starved-branch step
+  each line takes its own `branchRiseC`.
+- **The fill front.** While playback dwells on `fill`, the loop is drawn grey
+  with a blue front that climbs the supply manifold (the first 30% of the
+  dwell) and then enters the switches one at a time from the bottom, reaching
+  the last on the dwell's last tick. Stepping by hand draws the end state. The
+  order is an illustration: neither NVIDIA nor Dell publishes a fill sequence,
+  and the page says so.
+- **The rise scale.** A 0 to 12 K bar beside the return manifold with a tick
+  at `coolantRiseC` and a label such as "+8.7 K at 26.4 kW, 45.6 L/min".
+
+The rises are the engine's, not the spec's hand-worked table:
+
+| Step | Rack watts | Spec (3.80 kJ/(kg K)) | Engine (`twinkit.fluids`, 3.903 kJ/(kg K) at 40 °C) |
+|---|---|---|---|
+| power | 960 | about 0.3 K | 0.3 K |
+| nos | 6,080 | about 2.1 K | 2.0 K |
+| linktrain | 23,392 | about 7.9 K | 7.7 K |
+| traffic, steady | 26,400 | about 9.0 K | 8.7 K |
+
+All of them are estimates: NVIDIA's flow and watts, and Dow's 30% propylene
+glycol table standing in for PG25. The 12 K scale top is the twin's choice
+(the starved-switch page's first limit). The helper is
+`frontend/src/coolantPaint.ts`, tested by `npm test` against
+`frontend/test/fixtures/rise.json`, which
+`backend/tests/test_frontend_fixture.py` keeps equal to the engine.
+
+## Pumps stop (TI-062)
+
+`GET /api/bringup?scenario=flow-lost` (`#scenario=flow-lost`) is the healthy
+trace, then `flowlost → heating → warning → shutdown → restore → reverify →
+repower → relink`. Only the added steps carry `coolantTempC`,
+`secondsSinceFlowLost`, `heatStoredKj` and `flowVerified`. `GET /api/flow-loss`
+serves the time over a grid of trapped coolant (0.34, 0.5, 1.0 L) and headroom
+(15, 20, 30, 40 K); `app/flowloss.py` holds the pure sum
+`ride_through_s = C × headroom / P`.
+
+- Default: C = 1.5 kg × 385 J/(kg·K) + 0.34 L of coolant = 1.93 kJ/K; at
+  3.3 kW and 30 K that is **17.5 s**. Offered settings run from 8.8 to 55.2 s.
+- The spec's worked case used 0.5 L and got about 23 s. NVIDIA's table gives
+  340 ml per switch, so that is the default; 0.5 L remains a setting.
+- **NVIDIA's:** 3.3 kW, 340 ml, ASIC bands (100 °C warning, 110 °C firmware
+  shutdown, 120 °C hardware), air SN6600 five fans N+1 (its replacement page
+  says 4+1, and also "full operation requires 2 total fan modules", which
+  disagrees and is not used).
+- **Estimates:** copper mass and specific heat, headroom, junction rising
+  degree for degree with the plate, constant power (no throttle), busbar
+  removed after the shutdown, restart timings, pump spin-down ignored, chassis
+  skin loss ignored. The time is a high estimate for the junction.
+- No published loss-of-flow behaviour was found (manual pages read and a web
+  search, 2026-12-12). CDU pump redundancy for Dell's networking PowerRack was
+  not confirmed; the page links `PhysicsCDU`, which models an N+1 set.
+
 ## Sourced, illustrative, unpublished
 
 **Sourced**
@@ -160,7 +260,8 @@ SN6600; 91.2 l/min and 52.8 kW for sixteen.
   verified-flow hold before the busbar is the twin's reading of NVIDIA's
   flood-before-power instruction.
 - What the switch does on loss of flow or a leak (not in the manual pages
-  read).
+  read; NVIDIA does publish ASIC temperature bands, used by the flow-lost
+  scenario).
 - Which network OS builds Dell supports on the SN6600-LD.
 - The networking PowerRack's rack model, power-shelf count and rating, and
   whether it carries its own CDU.

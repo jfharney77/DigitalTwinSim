@@ -16,11 +16,11 @@ Every constant lives in ``constants.py`` with a source field.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
-from twinkit.models import CamelModel
+from twinkit.models import CamelModel, camel
 
 
 # --- Constants (served to the UI so there is no second copy) -------------
@@ -96,6 +96,21 @@ class ArrayConfig(CamelModel):
     # (0.8 broad, 1.0 typical, 1.2 hot set), and the size of that volume.
     read_skew_alpha: float = Field(1.0, ge=0.0, le=2.0)
     hot_volume_tb: float = Field(20.0, gt=0, le=2000)
+    # Queue depth per drive (DCI-278): how many commands the controller lets
+    # each 7.2k drive hold so it can pick the nearest. None (the default) is
+    # the twin's pinned 80 IOPS and 10 ms; a number switches a 7.2k array to
+    # the drive model in app/queuedepth.py. Ignored, with a warning, on the
+    # 10k drive and SSDs. Left out of the wire form when None, so every
+    # served scenario from before is byte-identical.
+    queue_depth: int | None = Field(None, ge=1, le=32)
+
+    @model_serializer(mode="wrap")
+    def _omit_unset_queue_depth(self, handler: Any) -> Any:
+        out = handler(self)
+        if isinstance(out, dict) and self.queue_depth is None:
+            out.pop("queueDepth", None)
+            out.pop("queue_depth", None)
+        return out
 
 
 class Workload(CamelModel):
@@ -161,7 +176,7 @@ class SimState(CamelModel):
     served_write_kiops: float
     served_kiops: float
     throughput_mbps: float
-    latency_ms: float
+    latency_ms: float          # read and write latency, mixed by read share
     # The disk-side ledger — the IOPS-balance identity asserted in tests:
     # backend_disk_kiops == reads×read_cost + writes×write_penalty.
     backend_disk_kiops: float
@@ -209,7 +224,15 @@ class SimState(CamelModel):
     cache_warm_pct: float = 0.0
     cache_promote_mbps: float = 0.0
     cache_read_kiops: float = 0.0
+    # Read and write latency (TI-141); None while the array is offline.
+    # With two controllers a write is acknowledged from mirrored cache
+    # ("write-back") until that cache fills; with one, every write waits for
+    # the drives ("write-through"). ``cache_dirty_pct`` is how full of
+    # not-yet-written data the write cache is.
     read_latency_ms: float | None = None
+    write_latency_ms: float | None = None
+    write_cache_mode: Literal["write-back", "write-through"] | None = None
+    cache_dirty_pct: float = 0.0
 
 
 class LogEntry(CamelModel):
@@ -225,7 +248,7 @@ class DurabilityOption(CamelModel):
     usable_tb: float
     mttdl_years: float
     mttdl_years_no_ure: float
-    p_loss_5y: float
+    p_loss_5y: float = camel("pLoss5y")
 
 
 class Durability(CamelModel):
@@ -251,10 +274,10 @@ class Durability(CamelModel):
     mttdl_years_no_ure: float
     mttdl_years_correlated: float   # failures `correlated_factor` times likelier mid-rebuild
     correlated_factor: float
-    p_loss_1y: float
-    p_loss_5y: float
-    p_loss_1y_no_ure: float
-    p_loss_5y_no_ure: float
+    p_loss_1y: float = camel("pLoss1y")
+    p_loss_5y: float = camel("pLoss5y")
+    p_loss_1y_no_ure: float = camel("pLoss1yNoUre")
+    p_loss_5y_no_ure: float = camel("pLoss5yNoUre")
     ure_share: float                # share of losses that are the URE path
     dominant: Literal["ure", "failure"]
     dominant_text: str              # the dominant loss path, in words

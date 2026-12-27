@@ -1,0 +1,80 @@
+[
+ {
+  "url": "https://dl.dell.com/manuals/all-products/esuprt_networking_int/esuprt_networking_switches_series/networking-n2200-on_Install-Guide3_en-us.pdf",
+  "label": "Dell — PowerSwitch N2200-ON Series Warnings and Specifications, rev A01 (read 2026-12-18): 24 x 30 W and 24 x 60 W PoE ports, 326 W at 54 VDC without PoE, total PoE budget 2,160 W, two supply bays and one external power shelf connector, three fans",
+  "publisher": "Dell Technologies (dl.dell.com)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "N2248PX-ON: 24x 1G/2.5G ports at 30 W (802.3at) and 24x 1G/2.5G ports at 60 W (802.3bt Type 3)",
+   "4x SFP28 and 2x QSFP+ ports",
+   "2 power supply bays, 1 external power shelf (EPS) connector, 3 fans",
+   "326 W at 54 VDC without PoE",
+   "total PoE budget 2,160 W",
+   "100-240 VAC",
+   "0 to 45 C operating, derated 1 C per 125 m above 950 m",
+   "prints 'Maximum current draw per system 7A@110VAC 3.5A@220VAC', which does not agree with a 2,486 W maximum and is not used"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/manuals/all-products/esuprt_networking_int/esuprt_networking_switches_series/networking-n2200-on_Setup-Guide5_en-us.pdf",
+  "label": "Dell — PowerSwitch N2200-ON Series Getting Started Guide, OS 6.6.1 (read 2026-12-18): Table 1-1 gives the N2248PX-ON 624 W on one supply and 1,479 W on two, with the ports each turns on",
+  "publisher": "Dell Technologies (dl.dell.com)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "N2248PX-ON, one PSU: 624 W, '19x30W or 9x60W ports'",
+   "N2248PX-ON, two PSUs (2x1050W): 1,479 W, '32x30W and 7x60W ports at full power'",
+   "N2224PX-ON: 712 W and 1,567 W, which the same 0.95 sharing factor and a 238 W switch draw reproduce",
+   "the table names no line voltage; the twin reads both rows as 100-120 V",
+   "the text names a 1050 W internal supply where the weight table names a 1600 W one",
+   "boot takes about 60 seconds"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://cdn.blueally.com/netsolutionworks/datasheets/dell-networking-n2200-powerswitch-specsheet.pdf",
+  "label": "Dell — PowerSwitch N2200-ON Series spec sheet, as copied by a reseller (read 2026-12-18): 2,486 W maximum, 8,478 BTU/h, one 1600 W supply included, MPS-1S and MPS-3S shelves, power cords",
+  "publisher": "Dell Technologies, hosted by BlueAlly (cdn.blueally.com)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "N2248PX-ON maximum power consumption 2,486 W",
+   "maximum heat dissipation 8,478 BTU/h",
+   "1x 1600 W AC supply included; optional second 1600 W AC supply",
+   "MPS-1S and MPS-3S external power shelves",
+   "power cords C13 to NEMA 5-15 and C13 to C14",
+   "stacks up to 12 units"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/home/en-us/product-support/product/networking-n2200-on/docs",
+  "label": "Dell — PowerSwitch N2200-ON documentation index, home of the Installation Guide and the OS6 CLI guide (refused 403 on 2026-12-18; the 200-240 V budget rows, the power shelf rows, the 950 W and 1,600 W supply outputs and the 0.9 and 0.85 factors are quoted from DCI-382, not re-read)",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-au/shop/network-hardware-devices/dell-emc-powerswitch-n2248px-on/spd/networking-n2200-series/n2248pxn0302auoo",
+  "label": "Dell — PowerSwitch N2248PX-ON store page, Australia (redirected to the store home page on 2026-12-18; no price read. The CAD $7,959.00 figure is quoted from DCI-382, not re-read)",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]
