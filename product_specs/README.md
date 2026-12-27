@@ -1,6 +1,6 @@
-# Product specs: 50 more Dell products
+# Product specs: 55 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 40 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 45 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -62,3 +62,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 48 | [Precision 7875 Tower](DellPrecision7875Tower.md) | client | proposed | Gives its smallest processor every slot the largest one gets, so a machine built for cards need not pay for cores | `same-slots-eight-times-the-cores` |
 | 49 | [PowerEdge R260](DellPowerEdgeR260.md) | server | proposed | Gave up ten centimetres of its length to fit a cabinet on the wall, and its big disks no longer slide out | `the-door-closes` |
 | 50 | [Alienware 27 4K Dual-Resolution (AW2725QF)](DellAlienware27DualResolution.md) | client | proposed | Gives up three quarters of its picture to show it twice as often | `four-dots-act-as-one` |
+| 51 | [Secured Component Verification](DellSecuredComponentVerification.md) | resilience | proposed | Proves the server that arrived is the one that left the factory, and cannot tell a thief from your own technician | `the-list-was-closed-at-the-factory` |
+| 52 | [PowerEdge R4715](DellPowerEdgeR4715.md) | server | proposed | Does nine tenths of its best database work with three quarters of its cores | `the-last-eight-cores` |
+| 53 | [UltraSharp 32 4K QD-OLED (U3226Q)](DellUltraSharp32QDOLED.md) | client | proposed | Checks its own colours at night with a meter that folds out of its frame | `checked-while-nobody-watched` |
+| 54 | [Dell Pro Education 11 (PE11260)](DellProEducation11.md) | client | proposed | Changes a picked-apart keyboard with no more screws than it takes to open the case | `out-through-the-top` |
+| 55 | [PowerVault MD2424](DellPowerVaultMD2424.md) | storage | proposed | Holds 24 drives for one server and no other, so when that server dies the data is whole and nobody can read it | `whole-and-out-of-reach` |
