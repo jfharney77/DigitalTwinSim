@@ -1,8 +1,8 @@
 # DCI-385 Bandwidth per core in DellPowerEdgeR9810: 16 channels at 12,800 MT/s give 1,638.4 GB/s, 8.53 GB/s for each of 192 cores against the R770's 4.76, so the twin's 160-thread workload (409.6 GB/s of cache-line traffic) loads this socket's memory to about 31 % where the R770 runs at about 63 %, about 121 ns against 152 ns of loaded latency, and no thread count at the twin's access rate can saturate it (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-17
 
@@ -130,3 +130,6 @@ and a two-bar panel.
 - 2026-12-17: Proposed (catalog run, 00:00 ET slot, started from the
   channel). Constants read from `engine.py` on `5f368ec`; arithmetic by
   hand, latency constants estimates.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

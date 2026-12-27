@@ -1,8 +1,8 @@
 # DCI-330 What LPCAMM2's speed costs against what its upgrade saves, in DellProPrecision5: 8533 MT/s is at most 11.1 % slower than the XPS 14's soldered 9600, and 14.3 % faster than that laptop's soldered 16 GB at 7467, while the 24 GB the twin pages to the SSD makes each pass over the working set roughly 80 to 140 times slower (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -136,3 +136,4 @@ ratios are exact; the sourcing in step 1 is the only open part.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-383 How warm DellPowerEdgeXE9685L's coolant can be: a thermal chain from supply water to GPU die with the leakage feedback closed, so full clocks hold up to about 47 °C supply, a model without leakage reads the die 4.3 K cool at 45 °C, the loop amplifies any extra watt by 1.5 times near the 88 °C limit, a cold plate fouled to twice its convection resistance cuts the limit to about 33 °C, and the clock then falls to 0.96 at 50 °C and 0.81 at 60 °C (estimates, Deep reasoning)
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-17
 
@@ -263,3 +263,6 @@ writing.
 - 2026-12-17: Proposed (catalog run, 00:00 ET slot, started from the
   channel). GPU watts and flow from `engine.py` on `5f368ec`; every
   other constant an estimate; tables from a scratch prototype.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

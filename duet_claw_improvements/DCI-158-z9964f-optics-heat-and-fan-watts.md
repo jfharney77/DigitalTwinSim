@@ -1,8 +1,8 @@
 # DCI-158 How hot the 64 optics run in DellPowerSwitchZ9964F, and what the fans pay for it: at 27 °C inlet about 105 W of fans with the ports facing the cold aisle against 328 W facing the hot one, an inlet ceiling of 45 °C against 35 °C, and why the liquid-cooled FL saves 780 W only at its worst case
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-09
 
@@ -213,3 +213,4 @@ the everyday saving.
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
 - 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing thermal.py, ThermalPanel, spec_thermal.md and tools/z9964f_thermal_tables.py. Next step: commit the missing files, then check what is left against the acceptance criteria.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-166 Draw what each collective uses on DellPowerEdgeXE9785L's NodeView: one pair lights 1 of 28 links, one ring lights 8, and seven directed rings light all 28 in both directions
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-09
 
@@ -162,3 +162,4 @@ frontend change is one prop, one picker and a marker definition.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

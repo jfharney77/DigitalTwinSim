@@ -1,8 +1,8 @@
 # DCI-364 Draw each pin's current on NvidiaGeForceRTX5090's CardView: six bars against the 9.2 A rating (7.82 A each when the contacts are even; 19.85 A on two and 1.80 A on four when they are not), each wire tinted by its I² heat (6.4 times the even share on the two hot wires, 2.2 times in total), and the card's one 46.92 A reading beside them, the same in both cases
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -115,3 +115,6 @@ on CardView and the wire tint.
 - 2026-12-16: Proposed (catalog run, 08:00 ET slot, started from the
   channel). Figures from `NvidiaGeForceRTX5090/backend/app/engine.py` on
   `add-ai-factory-twins` at `5f368ec`; heat ratios derived here.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

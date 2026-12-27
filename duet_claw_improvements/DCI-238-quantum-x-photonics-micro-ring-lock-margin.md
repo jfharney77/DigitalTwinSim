@@ -1,8 +1,8 @@
 # DCI-238 Test NVIDIA's stated reason for liquid in NvidiaQuantumXPhotonics: a micro-ring lock model where the resonance moves about 0.06 nm per kelvin, the modulator's bias point sits only about 1.3 K from the resonance centre (past which the ring's slope flips and the lane drops), heater watts for all 576 rings stay under about 2 % of the 648 W interface budget at any plausible swing, so the binding constraint is how fast the package temperature moves against how fast the lock loop follows (all estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-12
 
@@ -196,3 +196,4 @@ code is moderate; the reasoning and verification passes are the cost.
 - 2026-12-12: Approved. John wrote "approve all" in the channel at
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

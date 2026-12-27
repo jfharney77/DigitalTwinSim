@@ -1,8 +1,8 @@
 # DCI-221 Draw where the heat goes on DellPowerEdgeXE8812's RackView: each board's cold-plate branch tinted by its coolant rise (0.1 °C at standby, 10.3 °C at full load), a branch stroke as thick as the board's 80 to 8,330 W, an island ring around each drawn board's four GPUs once fused (with "× 9" so the four drawn boards read as 36 domains), scale-out ticks when the SuperNICs join, and an empty "air" chute that stays at 0 W
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -146,3 +146,4 @@ to making the strokes, tints and rings legible at the default zoom.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-187 Dell UltraSharp 32 4K Thunderbolt Hub Monitor (U3225QE) as DellUltraSharp52's second monitor: the same 140 W hub on a 30.5 W screen, 3.68 W per megapixel against the U52's 4.04, and a 335 W maximum that is 11 times its typical draw because most of it is power passed on
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-10
 
@@ -146,3 +146,4 @@ twin's structure already separates the ledger, so no new physics.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

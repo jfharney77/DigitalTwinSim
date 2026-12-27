@@ -1,8 +1,8 @@
 # DCI-276 Draw the one cable's two budgets on DellThunderboltDock's DockView: power connectors as thick as their watts (314.5 W in at step 11, split 280 to the laptop, 16.5 downstream, 18 to the dock) under the adapter's 330 W line with the published 370.5 W ghosted past it, and the cable as a bundle of tunnels (96 Gb/s of displays, 10.8 PCIe, 2.5 Ethernet, 0.5 USB) inside lanes that flip from 80/80 to 120/40 when the third display arrives
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -170,3 +170,4 @@ tube needs a minimum zoom label fallback.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

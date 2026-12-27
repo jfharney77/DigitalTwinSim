@@ -1,8 +1,8 @@
 # DCI-291 Draw every uplink's load on DellPowerSwitchSN6000's FabricView: each leaf-spine line as thick as its load, the pair into leaf 2 drawn as one 142 % demand split 98 / 44 then 71 / 71, and PFC pause marks on the innocent uplinks into spine 1
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -209,3 +209,4 @@ contrast check (DCI-035).
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-309 What DellAlienwareArea51's fans can really push: give each intake bank a fan curve and its filter a resistance, so full speed makes about 6.8 Pa and 313 CFM instead of the twin's 16 Pa and 480 CFM, the 770 W exhaust rise is about 4.3 K rather than 2.8 K, and loaded filters take it to about 7 K while the case stays positive in both layouts (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -114,3 +114,4 @@ table, golden regeneration with notes, and text updates.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

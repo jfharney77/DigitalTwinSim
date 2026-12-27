@@ -1,8 +1,8 @@
 # DCI-326 Draw the chunks on DellPowerFlex's ClusterView: a ten-slot shelf of copies in every node, the ten chunks left with one copy when node-6 dies, each survivor sending exactly two of them in a directed rebuild mesh, and the twelve-slot shelves that show why the pool had to keep a sixth of its space free
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -166,3 +166,4 @@ check across the reading levels (1 h). No engine work.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

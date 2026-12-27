@@ -1,8 +1,8 @@
 # DCI-300 Bringing the rack back after an outage in PhysicsRackPower: every supply's inrush lands in the same few milliseconds when power returns, so the breaker's instant (magnetic) trip, not its slow thermal one, decides how many supplies may start together; per-outlet power-on delays of a second or two clear it, and the boot surge only threatens a phase already loaded near its full rating (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -181,3 +181,4 @@ one scenario and the sources pass.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

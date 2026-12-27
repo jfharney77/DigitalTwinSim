@@ -1,8 +1,8 @@
 # DCI-384 Draw the pair on DellPowerMax's ChassisView: a mirror seam between Node A and Node B with a tick on each side for every lit part (all 13 powered steps light both directors alike, computed from the trace, not typed), the vault path from each cache to its own vault flash on the vault step, the cache-mirroring link across the InfiniBand fabric once data services start, and 48 drive pips on the DME that light at the discovery step
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-17
 
@@ -115,3 +115,6 @@ layers in one component; no backend change.
 - 2026-12-17: Proposed (catalog run, 00:00 ET slot, started from the
   channel). Steps, regions and symmetry read by running the engine on
   `5f368ec`.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

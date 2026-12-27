@@ -1,8 +1,8 @@
 # DCI-262 PowerSwitch S3248T-ON twin: the 1GbE management switch that keeps every iDRAC reachable when the data fabric is down, where Dell's own figures add up exactly (48 × 1 + 4 × 10 + 2 × 100 Gb/s = 288 Gb/s, twice that is the 576 Gb/s fabric), so ports run out long before bandwidth does, and one 550 W supply carries the 212 W maximum at 39 % load
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-13
 
@@ -178,3 +178,4 @@ key figures.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

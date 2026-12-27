@@ -1,8 +1,8 @@
 # DCI-367 Dell Pro 7 Rechargeable Compact Keyboard and Mouse (KM746) twin: a keyboard that runs on a supercapacitor, where Dell's "3 months" and "five seconds for a full day" fix about 0.2 Wh in the cell, the five seconds hold only for a cell left at its cut-off (from 0 V the first 110 s or so go into reaching it), and the cell's own leakage takes about a sixth of the run time (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-16
 
@@ -150,3 +150,6 @@ panel.
   channel). dell.com US page read through a stored copy retrieved
   2026-11-07; every computed figure from a scratch prototype of the
   formulas above with the stated estimated constants.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

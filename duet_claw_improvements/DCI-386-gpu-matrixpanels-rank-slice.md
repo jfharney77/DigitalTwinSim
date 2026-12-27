@@ -1,8 +1,8 @@
 # DCI-386 Draw the slice each step consumes on the GPU twin's MatrixPanels: on a compute step, the A columns and B rows in `[k − r, k)` inside the active tiles get a bracket and a "k" tag, and the active C tile shows "+= rank-r" with the step's MAC count, so a 1-rank CUDA step reads as one outer product and a 16-rank tensor step as sixteen at once
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-17
 
@@ -135,3 +135,6 @@ some CSS and a legend line. No backend change.
 - 2026-12-17: Proposed (catalog run, 04:00 ET slot, started from the
   channel). Field names and step semantics read from `engine.py`,
   `types.ts` and `MatrixPanels.tsx` on `5f368ec`.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

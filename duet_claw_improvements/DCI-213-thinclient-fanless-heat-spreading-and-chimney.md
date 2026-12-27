@@ -1,8 +1,8 @@
 # DCI-213 Where a fanless thin client's heat goes, in DellThinClient: a 2 mm plastic shell spreads heat only about 6 mm from where it enters (8 % of the face does any work), so the box must be metal or vented; an aluminium top makes 88 % of it work and holds 7.7 W at a 48 °C touch limit in a 25 °C room but 3.6 W behind a warm monitor, long before the N150's 105 °C junction; and standing the vented box up cuts its air's temperature rise by 1.75 times
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-11
 
@@ -227,3 +227,4 @@ reading Dell's documents.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-163 PoE heat in the cable, not just the budget, in DellPowerSwitchE3200: 48 ports at 90 W lose about 18 W each in the cable, warm a 48-cable bundle by about 11 K, and only the power shelf lets every port run Class 8 at once
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-09
 
@@ -283,3 +283,4 @@ read-and-verify passes (~400k to 700k tokens).
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-284 What telemetry streaming costs in DellIDRAC: at one report a second a server sends about 0.8 Mb/s, so 48 servers use under 4 % of a 1 GbE management uplink, and the real bill is the 8.6 TB a day of JSON a 1,000-server fleet's collector must parse into about 48 GB of stored samples
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -138,3 +138,4 @@ report list and minimum intervals.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

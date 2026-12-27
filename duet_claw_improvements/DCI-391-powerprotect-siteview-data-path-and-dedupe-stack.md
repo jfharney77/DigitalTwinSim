@@ -1,8 +1,8 @@
 # DCI-391 Draw the data path on DellPowerProtect's SiteView: arrows from the workloads through PPDM and the production Data Domain, across the gap to the vault, CyberSense and the clean room, lit only on the step that uses them; a logical-over-stored stack on each Data Domain (500 TB written, 25 TB kept, 20 : 1); and a Retention Lock badge on the vault from the `airgap` step on
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-17
 
@@ -157,3 +157,6 @@ The geometry is simple because every region is an axis-aligned rect.
 - 2026-12-17: Proposed (catalog run, 08:00 ET slot, started from the
   channel). `SiteView.tsx`, `anatomy.py`, `models.py` and `engine.py`
   read on `add-ai-factory-twins` at `5f368ec`.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-349 The line DellSecureConnectGateway holds only stays held if something crosses the firewall more often than the firewall forgets: with a 60-second keep-alive no common idle timeout ever cuts it, but at 300 s behind a 4-minute cloud NAT about 28 % of Dell's requests land on a dead line and wait up to about 93 s, at 900 s about 74 % wait up to about 11.5 minutes, and the heartbeat on the other connection does not help, because the firewall keeps state per connection (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -189,3 +189,4 @@ publishes nothing, the item ships with labelled estimates.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

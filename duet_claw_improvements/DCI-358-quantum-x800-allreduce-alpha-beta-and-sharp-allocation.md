@@ -1,8 +1,8 @@
 # DCI-358 When SHARP pays and who gets it, in DellQuantumX800: an α–β–γ model of ring, recursive halving-doubling and in-network all-reduce turns the trace's flat 1,600 → 2,900 into a function of endpoints and message size (SHARP's edge is 2.0x on large buckets and 7 to 16x on 64 KiB ones at 512 to 4,096 endpoints), shows the twin's 1.81x fits only about 8 endpoints, and allocates the switches' limited aggregation trees by an exact search that beats "biggest job first" by 48 % in a three-job example (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-16
 
@@ -235,3 +235,6 @@ verification passes (several hundred thousand tokens).
   channel). Every figure in the tables comes from a scratch prototype of
   the formulas above with the stated estimated constants; trace values
   read from the engine at `add-ai-factory-twins` `5f368ec`.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

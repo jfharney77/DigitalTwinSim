@@ -1,8 +1,8 @@
 # DCI-295 When the utility asks PhysicsAIFactory to shed load: a 20 % cut in GPU power for an hour costs about 7 % of that hour's tokens through the clock, against about 23 % plus a restart and a rewind if GPUs are paused instead, and the clock alone can carry cuts up to about 72 % of GPU power
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -183,3 +183,4 @@ on the existing compare view.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

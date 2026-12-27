@@ -1,8 +1,8 @@
 # DCI-360 Open the tensor-core flash into a grid in the GPU twin: on each MMA step an R x C grid of multiply-accumulate cells where A's values march right and B's march down one cell a beat, so a 16 x 16 x 16 step takes 46 beats with the grid busy 34.8 % of them, and a double-buffered tile that streams four steps without refilling reaches 68.1 % (illustrative)
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -134,3 +134,6 @@ sub-step animation, and a tour step. The engine is untouched.
 - 2026-12-16: Proposed (catalog run, 04:00 ET slot, started from the
   channel). Beat counts from the formula above; field names read from the
   GPU twin at `add-ai-factory-twins` `5f368ec`.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

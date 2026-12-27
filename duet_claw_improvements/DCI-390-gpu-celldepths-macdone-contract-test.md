@@ -1,8 +1,8 @@
 # DCI-390 Hold the GPU twin's C panel to the engine's MAC count: move `cellDepths` out of `MatrixPanels` into a tested module and check, on real engine traces (serial, double-buffered, tensor path, rectangular, ragged tiles), that the sum of per-cell depths equals `macDone` at every cursor, so a future schedule that reorders k (such as Stream-K) cannot quietly make the C grid lie
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** S
 - **Added:** 2026-12-17
 
@@ -94,3 +94,6 @@ tests.
 - 2026-12-17: Proposed (catalog run, 04:00 ET slot, started from the
   channel). `cellDepths`, both engine paths and the existing node test
   read on `5f368ec`; the identity checked by reading the code, not run.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

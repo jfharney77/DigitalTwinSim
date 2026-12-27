@@ -1,8 +1,8 @@
 # DCI-380 A check that every twin's JSON keys match its frontend types: pydantic's camelizer writes `pLoss5Y` and `meanAmps60S` where PhysicsME5's and PhysicsRackPower's `types.ts` read `pLoss5y` and `meanAmps60s`, so seven fields reach their React panels as undefined today; `tools/check_wire_keys.py` finds them across 119 twins and fails CI on the next one
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** S
 - **Added:** 2026-12-16
 
@@ -110,3 +110,6 @@ real tool swaps the regex for imports and adds a fixture test.
   channel). Mismatches found by a scratch script using pydantic 2.13.5's
   `to_camel` over `add-ai-factory-twins` at `5f368ec`; usages read from
   `Instruments.tsx` and `PhaseMeters.tsx`.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

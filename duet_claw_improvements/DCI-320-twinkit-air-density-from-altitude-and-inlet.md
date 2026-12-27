@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Approved
+- **Status:** In progress
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -168,3 +168,4 @@ beyond the ideal gas law.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **In progress.** The shared air module is built on HarneyHome. Still missing: adopting it in the twins, which would change served temperatures and waits on John; the separate copy (`DigitalTwinSim-dci`) reports ten places moved with no served number changed. From HarneyHome's build reports; the code is not on GitHub.

@@ -1,8 +1,8 @@
 # DCI-272 Dell UltraSharp 32 6K Monitor (U3224KB) twin: pixels you can see from the chair. At 0.1134 mm a pixel stops being resolvable to 20/20 vision past 15.3 inches, against 24.6 inches for a 32-inch 4K panel and 26.6 for the U52, so 6K pays at a normal desk only as sharper text at 2x scaling (a 3072 × 1728 workspace), and the same picture needs compression on the Thunderbolt 4 cable but may not on the Mini DisplayPort 2.1 input
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-13
 
@@ -167,3 +167,4 @@ lines and the link arithmetic is closed form.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

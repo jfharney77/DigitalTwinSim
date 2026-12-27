@@ -1,8 +1,8 @@
 # DCI-247 PowerProtect Data Manager Appliance DM5500 twin: one 2U box holds the backup software and its storage, and has three capacities that differ (drives fitted, raw terabytes, licensed terabytes), where licensing rises in 12 TB steps, the 25th terabyte needs a second metadata cache SSD, and the last step to 256 TB is 16 TB
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-12
 
@@ -163,3 +163,4 @@ twin needs.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

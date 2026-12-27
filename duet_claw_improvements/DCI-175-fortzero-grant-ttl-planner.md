@@ -1,8 +1,8 @@
 # DCI-175 How long a grant should live in DellFortZero: a stolen grant is usable for T/2 on average without revocation and about the detection delay with it, every renewal is a policy decision, and the TTL that the policy engine can carry sets the floor
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -143,3 +143,4 @@ panel; no change to the engine's trace.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

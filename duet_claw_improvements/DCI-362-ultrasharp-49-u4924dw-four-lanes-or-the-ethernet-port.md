@@ -1,8 +1,8 @@
 # DCI-362 Dell UltraSharp 49 Curved USB-C Hub Monitor (U4924DW) twin: one USB-C cable, two ways to spend its four pairs, so 5120 × 1440 at 60 Hz in 1.07 billion colours (about 13.9 Gb/s) takes all four DisplayPort lanes and leaves the hub, its 2.5 GbE port included, on USB 2.0 (about 0.3 Gb/s usable), while "High Data Speed" gives the hub its speed and the picture only room for 8-bit colour (about 11.1 Gb/s, 86 % of two lanes' 12.96) (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-16
 
@@ -158,3 +158,6 @@ and docs, though the template and DCI-202's lane arithmetic carry much of it.
   ($1,499.99, Add to Cart); Dell KB 000131273 through a stored copy
   retrieved 2026-10-25; the KB 000210712 usage guide did not load. Link
   arithmetic derived here.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

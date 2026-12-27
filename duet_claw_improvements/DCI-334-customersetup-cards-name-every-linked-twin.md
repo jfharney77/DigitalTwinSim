@@ -1,8 +1,8 @@
 # DCI-334 Make CustomerSetup's gallery cards and README name every twin their page links: five cards leave out seven twins today (xAI-Colossus omits XE9680, TACC-Horizon Quantum-X800, McLaren NativeEdge, F1Soft PowerStore, NERSC-Doudna Exascale and PhysicsCDU), so generate the chips and the README column from the pages and test them
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** S
 - **Added:** 2026-12-15
 
@@ -93,3 +93,4 @@ pages.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

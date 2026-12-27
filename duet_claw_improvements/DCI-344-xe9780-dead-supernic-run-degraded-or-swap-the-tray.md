@@ -1,8 +1,8 @@
 # DCI-344 One dead SuperNIC on DellPowerEdgeXE9780: run degraded or swap the GPU tray now. With the NICs on the baseboard a repair takes all eight GPUs out, while running on seven ports sends two GPUs' scale-out traffic through one port; with communication a quarter of a training step and no overlap the job runs 20 % slower, so a restart on a spare node pays off after about 2.5 hours and a tray swap with no spare after about 22.5 hours, while a job that hides communication under arithmetic loses nothing until communication passes a third of the step (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -155,3 +155,4 @@ the main uncertainty.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

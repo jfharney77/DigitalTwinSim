@@ -1,8 +1,8 @@
 # DCI-298 What a dead fan really costs in PhysicsXR: fan curves meeting the chassis's resistance, air flowing backwards through the stopped fan, and the starved processor behind it, so one dead fan in the 1U XR8610t sled leaves the processor zone behind it about 43 % of its air (not the 75 % today's model gives everyone), pulling the dead fan without a blank leaves 28 %, and a back-flow flap keeps 61 % (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-14
 
@@ -275,3 +275,4 @@ estimate's sensitivity.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-251 Draw the AC ledger on DellPowerEdgeT560's TowerView: each cord as wide as the watts it carries (88 + 88 W at power-on, 142 + 143 W at work, 0 + 165 W after the cord pull), a socket gauge of 0.11 to 2.38 A against the 12 A continuous limit and the 15 A breaker, and each supply's load as a share of its 600 W
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -131,3 +131,4 @@ legible at the map's zoom levels.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-381 Draw the warm side and the fill on DellPowerSwitchSN6600's RackView: each switch branch graded from supply blue to a return colour set by the step's coolant rise (about 0.3 K in standby, 2.1 K with the network OS up, 7.9 K while links train and 9.0 K at full load, estimates), a fill front that climbs the supply manifold and walks into the eight branches during the long fill step, and a rise scale on the return manifold
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-17
 
@@ -134,3 +134,6 @@ only on DCI-125 for the backend to run.
   channel). Budgets, flows and dwell read from `engine.py` and
   `App.tsx` on `5f368ec`; rises computed by hand with the stated
   properties because the engine cannot import `twinkit.fluids` today.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

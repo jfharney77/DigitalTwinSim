@@ -1,8 +1,8 @@
 # DCI-363 When DellPERC13's supercapacitor stops covering the save: a cell ageing model (capacitance fade and resistance growth whose pace doubles about every 6.8 °C and every 0.2 V) turns the twin's flat 70 % into a date, and charging only as high as the save needs keeps write-back on for about 15 years at a 40 °C pack, against 6.8 years charged to full voltage and 8.7 at the best fixed voltage (2.45 V a cell) (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-16
 
@@ -215,3 +215,6 @@ design and checking passes (~400k to 700k tokens).
   on `add-ai-factory-twins` at `5f368ec`; every table figure from a scratch
   prototype of the formulas above with the stated estimated constants
   (weekly time step, bisection to 30 iterations, 5 ms integration step).
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

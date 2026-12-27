@@ -1,8 +1,8 @@
 # DCI-102 PowerEdge R360 twin: the server for a room that is not a data hall, where a warm closet takes out the 95 W processor, the boot card and the GPU, and the outlet decides the power supply
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-07
 
@@ -217,3 +217,4 @@ check and four scenarios (half a day).
 - 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

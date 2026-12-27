@@ -1,8 +1,8 @@
 # DCI-317 Dell 16 Plus 2-in-1 (DB06250) in PhysicsClient: the hinge sets the power limit. Five postures put different surfaces against a person and different vents against the room, so the same 17 W Core Ultra 5 226V holds its base power on a desk or in tent mode, about 12 W on a lap and about 9 W held as a 2.05 kg tablet, just above Intel's 8 W minimum assured power (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-14
 
@@ -188,3 +188,4 @@ physics beyond the existing contact model.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-376 Draw the chassis wall on DellPowerEdgeXE9680's ChassisView: a fence around the eight GPUs and the NVSwitch that closes at the fuse step, one rail from each GPU to its own NIC that lights when the NICs train, drawn nine times thinner than the NVLink spokes (900 GB/s against 100 GB/s both ways), and a wall gauge reading 7.2 TB/s inside against 0.8 TB/s out
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -108,3 +108,6 @@ part; the anatomy's fixed NIC rows make it a straight lane per rail.
 - 2026-12-16: Proposed (catalog run, 20:00 ET slot, started from the
   channel). Geometry read from `anatomy.py`, counters from `engine.py`
   on `5f368ec`.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

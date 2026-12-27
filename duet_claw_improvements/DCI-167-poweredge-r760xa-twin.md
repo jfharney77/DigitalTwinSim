@@ -1,8 +1,8 @@
 # DCI-167 PowerEdge R760xa twin: four double-width GPUs at the front of a 2U box, so the processors breathe the GPUs' exhaust, and each pair of GPUs belongs to one processor
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-09
 
@@ -164,3 +164,4 @@ thermal matrix and turning it into honest limits is most of the second.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

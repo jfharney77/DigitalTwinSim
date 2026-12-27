@@ -1,8 +1,8 @@
 # DCI-173 One Core Ultra 9 285K in three boxes: Intel's moving-average turbo budget, the heatsink's heat capacity and the supply rail as one model, where the tower holds 250 W, the 1U rack and slim boxes fall to 125 W after 36.5 s, and the 65 W cooler sinks to 65 W after 122 s
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-10
 
@@ -245,3 +245,4 @@ verification passes.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

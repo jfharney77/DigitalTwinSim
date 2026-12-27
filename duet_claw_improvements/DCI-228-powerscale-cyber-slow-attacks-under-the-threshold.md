@@ -1,8 +1,8 @@
 # DCI-228 How slow ransomware must go to stay under DellPowerScaleCybersecurity's lockout: a rate threshold set so the account's owner is falsely locked out once a year sits at the owner's rare copy bursts (about 1,500 to 2,150 events a window, estimate), so an attacker working at night can encrypt about 34,000 files a night unseen; a night baseline and a daily total cut that to about 1,350 files a day, and the trace's own 40-second signal would lock the owner out on about 200 of 250 working days
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-11
 
@@ -188,3 +188,4 @@ passes; the code itself is modest.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

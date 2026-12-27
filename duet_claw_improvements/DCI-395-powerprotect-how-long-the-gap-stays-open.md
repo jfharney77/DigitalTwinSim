@@ -1,8 +1,8 @@
 # DCI-395 How long DellPowerProtect's air gap has to stay open: the twin moves the first 25 TB copy in one hour, which needs about 56 Gb/s; on a 10 GbE replication link it is about 6.2 hours, while the twin's own daily growth (20 TB written, 1 TB kept) crosses in about 15 minutes, so the gap is open about 1 % of the day once the first copy is in (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-17
 
@@ -125,3 +125,6 @@ presets and a counter.
 - 2026-12-17: Proposed (catalog run, 08:00 ET slot, started from the
   channel). Trace figures read from `engine.py` on `5f368ec`;
   arithmetic by hand.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-308 A rate controller for NvidiaGeForceNOW's stream on a path that changes: detect the drop from queue delay, back off below the measured capacity, and climb back in steps no larger than the slack allows, so the twin's 42-to-24 Mbit/s drop costs 10 late frames instead of 38, false alarms stay near one in four minutes, and the climb back loses none where jumping straight to 4K loses hundreds (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-14
 
@@ -269,3 +269,4 @@ cross-checked between the closed form and a seeded simulation.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-392 Dell PowerSwitch S5224F-ON twin: a 1U top-of-rack switch with 24 × 25 GbE down and only four 100 GbE ports up, so 1.5 : 1 alone becomes 3 : 1 the moment two of the four carry the VLT interconnect, 32 MB of shared buffer is about 0.43 ms per server port, and Dell lists 200 W typical against 455 W maximum
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-17
 
@@ -160,3 +160,6 @@ and the usual sources, tour and catalog pages.
   channel). Product confirmed on dell.com (US product page and Canada
   S-series overview) and Dell's S5200-ON specification sheet, all read
   2026-12-17.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

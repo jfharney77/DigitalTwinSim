@@ -1,8 +1,8 @@
 # DCI-371 Draw the six seams on DellPowerProtectOne's PlatformView: a stitch between the two regions each seam joins, closed on the single platform and open with a hand-off mark on the two-product map, so "1 console, 0 hand-offs against 2 and 6" is read from the map, not only from the counters
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -149,3 +149,6 @@ behaviour changes.
 - 2026-12-16: Proposed (catalog run, 16:00 ET slot, started from the
   channel). Seams, phases and region ids read from `engine.py` and
   `anatomy.py` on `5f368ec`; region pairs are this item's proposal.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

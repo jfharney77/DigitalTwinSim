@@ -1,8 +1,8 @@
 # DCI-375 A time-remaining figure that holds still in DellXPS14: dividing the charge by the draw right now makes a three-minute compile drop the shown runtime from 9.9 to 1.4 hours and twenty minutes of video put it back at 17.8, while a 30-minute average of the draw reads 11.3, 10.1, 7.4 and 10.2 across the same stretch; the twin shows both and says what each is good for (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -119,3 +119,6 @@ small lab.
 - 2026-12-16: Proposed (catalog run, 16:00 ET slot, started from the
   channel). Figures computed here from the twin's step table on
   `5f368ec`.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

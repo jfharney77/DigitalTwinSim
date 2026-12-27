@@ -1,8 +1,8 @@
 # DCI-203 Deadline or buffer in NvidiaJetsonAGXThor: with 3.1 ms of slack a 4 % spread in inference time misses about one 50 ms tick in 33, NVIDIA's default 120W mode misses nine in ten if inference is GPU-bound, and the model's own 40-action chunks turn the per-tick deadline into a 38-tick buffer, where re-planning every second tick never runs dry in any power mode, cuts average module power from 101.5 to 72.8 W, and costs 25 ms of observation age
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-11
 
@@ -192,3 +192,4 @@ that the deadline depends on the design.
 - 2026-12-11: Approved. John wrote "approve all new features" in the
   channel at 04:17 UTC on 2026-12-12, covering every item then marked
   Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

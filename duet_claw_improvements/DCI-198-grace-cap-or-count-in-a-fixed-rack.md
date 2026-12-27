@@ -1,8 +1,8 @@
 # DCI-198 Cap or count in NvidiaGraceCPU's 20 kW rack: a voltage-frequency power model and a roofline under a fixed budget, where the right cap is always the highest frequency at which the chosen node count fits (a staircase, not a smooth optimum), memory-bound work gains 45 % from 48 capped nodes for free while compute-bound work gains 7 % at 28 % more cost per unit, and whether compute and memory overlap decides which side of the line a real code falls on
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-10
 
@@ -151,3 +151,4 @@ Expect 400k to 700k tokens of derivation and checking.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

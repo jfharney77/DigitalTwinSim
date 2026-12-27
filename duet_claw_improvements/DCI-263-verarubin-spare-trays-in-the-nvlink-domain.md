@@ -1,8 +1,8 @@
 # DCI-263 How many of NvidiaVeraRubinNVL72's 18 compute trays to hold back as spares: the NVLink domain ends at the rack, so a job cannot borrow a tray from next door, and a repairable k-out-of-18 model says one spare pays once a tray takes about 41 hours to come back (14 hours at three times the failure rate) and a second only past about 205 hours (68), with goodput tables for every case (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~300k to 600k tokens)
 - **Added:** 2026-12-13
 
@@ -267,3 +267,4 @@ public are where the reasoning goes (about 300k to 600k tokens).
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

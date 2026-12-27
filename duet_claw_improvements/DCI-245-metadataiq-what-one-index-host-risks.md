@@ -1,8 +1,8 @@
 # DCI-245 What one index host risks in DellPowerScaleMetadataIQ: 1,610 million documents are about 0.6 to 1.3 TB (estimate), 80 to 160 GB per shard on Dell's example 8 shards, and on a single host the replica has nowhere to go, so a lost disk means a 310-minute first build again unless the index was snapshotted (about 45 minutes to restore, estimate)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -142,3 +142,4 @@ copy; most care goes into sourcing Elastic's defaults.
 - 2026-12-12: Approved. John wrote "approve all" in the channel at
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

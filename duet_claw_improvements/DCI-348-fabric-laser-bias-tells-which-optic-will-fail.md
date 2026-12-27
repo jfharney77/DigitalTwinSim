@@ -1,8 +1,8 @@
 # DCI-348 Which optic will take a PhysicsFabric link down, read from its laser: under automatic power control a wearing laser draws more current and the light stays put, so a slow wear-out shows up years early in the bias and almost never in the margin (once its current is at the ceiling it takes about 2.2 times its whole life again to lose 1 dB of light), the optics that do fail are the ones whose temperature-corrected bias curve bends upward, which a 28-day curvature test catches in about 7 of 10 cases with a median of about 4 weeks' warning when the corrected reading is steady to 0.5 %, and both ends' readings tell a laser from a dirty connector (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 600k tokens)
 - **Added:** 2026-12-15
 
@@ -391,3 +391,4 @@ trends so no verdict contradicts the physics in section 2.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

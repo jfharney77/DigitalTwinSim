@@ -1,8 +1,8 @@
 # DCI-388 What the GPU twin's dtype does to the answer: round every product and partial sum in the trace's own order, so the C panel shows the numbers a bf16 accumulator really produces (on the twin's own operands 919 of 1,024 cells wrong at N = 32, worst 1.3 %, and 4,047 of 4,096 at N = 64, worst 2.7 %, while an fp16 accumulator stays exact below 2,048), prove that K-tiling alone does not change the error because C stays live across k-tiles, and show the √K blocking that does (relative error 7.3 % against 0.034 % at K = 4,096 in fp16, estimates from a seeded prototype)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-17
 
@@ -285,3 +285,6 @@ reach, each of which has its own order of operations.
   channel). Engine order read from `engine.py` on `5f368ec`; prototype
   run in a scratch directory (seed 386); bounds from Higham's text and
   Higham and Mary (2019).
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

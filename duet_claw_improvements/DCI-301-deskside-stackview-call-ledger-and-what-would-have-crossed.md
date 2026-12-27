@@ -1,8 +1,8 @@
 # DCI-301 Draw the boundary holding on DellDesksideAgenticAI's StackView: every tool call stays on the map as a dart through the policy band (two allowed, one stopped at the edge of the desk), the desk's token tally drawn beside the model (29,400 read, 3,300 generated), and the tokens two other configurations would have sent drawn dashed across the boundary at their real size (19,800 with outbound posts allowed, 29,400 with hosted inference)
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -144,3 +144,4 @@ tests, and an SVG change inside one component.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

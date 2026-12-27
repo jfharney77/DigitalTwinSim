@@ -1,8 +1,8 @@
 # DCI-279 Where DellProMaxGB300's 240-second model load comes from: 480 GB in 240 s is 2.0 GB/s, a page-fault loader's pace rather than the drives' (one Gen4 x4 drive reads it in about 69 s, four striped in about 17 s, estimates), so the twin names the loader and the drive layout as inputs, keeps 240 s as the default, and shows that with a parallel reader the 90 s boot, not the load, is the longest wait before the first token
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -181,3 +181,4 @@ only research is finding the drive model, which may not be published.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

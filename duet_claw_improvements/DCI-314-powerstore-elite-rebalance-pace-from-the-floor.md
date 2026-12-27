@@ -1,8 +1,8 @@
 # DCI-314 How fast DellPowerStoreElite's live rebalance may copy: the 85 % service floor becomes a cap on the copy's share of the prior array (15 %, whatever the hosts' queue depth), and with that cap 300 TB of reduced data takes about 44 hours, not the trace's 5.8 (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -159,3 +159,4 @@ step 1 decides whether the README needs correcting.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

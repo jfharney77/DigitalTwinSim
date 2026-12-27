@@ -1,8 +1,8 @@
 # DCI-232 PowerSwitch S5232F-ON as the spine for a row of S5248F-ON leaf pairs: its 32 ports of 100 GbE hold 16 leaves on two spines or 32 on four at the same 3:1, losing one spine halves a leaf's uplink with two spines and takes a quarter with four, and Dell's two pages give 4.8 and 2.4 billion packets a second for the same switch
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-12
 
@@ -156,3 +156,4 @@ two Dell documents.
 - 2026-12-12: Approved. John wrote "approve all" in the channel at
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

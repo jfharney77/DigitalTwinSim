@@ -1,8 +1,8 @@
 # DCI-282 Dell 100W USB-C GaN Ultra Slim Adapter (492-BDNJ) in PhysicsClient: the brick's own heat, a load curve in place of the flat 90 %, and why the adapter runs about 37 to 54 K above the room at 100 W but only 13 to 19 K at a 45 W working load
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-13
 
@@ -179,3 +179,4 @@ traces, a drawing change and the source work on Dell's pages.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

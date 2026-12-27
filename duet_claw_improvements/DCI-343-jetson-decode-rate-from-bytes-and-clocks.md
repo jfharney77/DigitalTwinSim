@@ -1,8 +1,8 @@
 # DCI-343 Where NvidiaJetsonOrinNanoSuper's tokens come from: a decode-time model of bytes over bandwidth plus work over each clock, fitted to NVIDIA's two published rates, shows the 25 W row raises the memory clock and the GPU clock by the same 1.50 times, so the same model writes about 41 tokens per second there (1.50 times the 15 W row), not the 39.2 (1.42 times) that today's straight line on the GPU clock gives; the fit also bounds the processor's share near zero, splits the gain about 65 % memory and 35 % GPU, and puts the 25 W row's energy per token 11 % above the 15 W row's, not 17 % (estimates)
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~300k to 500k tokens)
 - **Added:** 2026-12-15
 
@@ -246,3 +246,4 @@ pinned by two points.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

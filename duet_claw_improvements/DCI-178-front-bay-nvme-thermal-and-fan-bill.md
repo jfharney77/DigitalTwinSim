@@ -1,8 +1,8 @@
 # DCI-178 Forty drives in front of two 500 W processors: a front-bay NVMe thermal model in twinkit, adopted by DellPowerEdgeR7725, where the fan watts to keep the drives unthrottled grow as the 3.75th power of the inverse headroom, the binding part switches from processor to drives at about 16 to 18 W a drive, and fans held at the processors' need settle every drive at exactly that crossover power
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-10
 
@@ -216,3 +216,4 @@ the code itself is a few hundred lines.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

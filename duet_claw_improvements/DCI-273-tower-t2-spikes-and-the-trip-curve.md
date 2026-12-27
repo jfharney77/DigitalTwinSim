@@ -1,8 +1,8 @@
 # DCI-273 When a DellProMaxTowerT2 build that fits on average trips on a spike: the supply's over-power protection as a filtered threshold, a closed-form trip curve in spike height and duration, and the finding that microsecond spikes are harmless while 10 to 100 ms surges bind, so the tightest fitting build (500 W, Core Ultra 9 285 + RTX PRO 4500) trips if the card holds 1.64 times its rating for about 10 ms, while a 100 µs spike would need 7.7 times (estimates)
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~300k to 500k tokens: the filter
   derivation and its periodic steady state, checking the closed forms
   against a numerical simulation, reading Intel's ATX 3.1 design guide
@@ -276,3 +276,4 @@ verification passes and a careful read of two long design documents.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

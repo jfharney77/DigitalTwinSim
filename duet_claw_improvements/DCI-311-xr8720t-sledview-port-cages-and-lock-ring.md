@@ -1,8 +1,8 @@
 # DCI-311 Draw the 24 cages and the clock on DellPowerEdgeXR8720t's SledView: every SFP28 cage as its own cell, coloured by its job (18 fronthaul in three sector colours, 2 transport, 4 spare), lit when its link is up, and a lock ring on the timing block that closes in two halves (SyncE, then PTP) before any sector's cages may turn "on air"
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -159,3 +159,4 @@ where label space is tight. Fitting eight legible cages and a ring into a
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

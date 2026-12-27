@@ -1,8 +1,8 @@
 # DCI-243 When DellPowerScaleF910's 90 TB SmartPools move can run: a queueing model where the job takes a share of the bottleneck pool and clients see the rest, so a 5 ms 99th-percentile read target allows only a pause by day and MEDIUM impact by night, finishing in about 6.9 hours of one night, while HIGH breaks the target even at night and LOW by day takes three days (estimates)
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-12
 
@@ -221,3 +221,4 @@ passes on the spec before code.
 - 2026-12-12: Approved. John wrote "approve all" in the channel at
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

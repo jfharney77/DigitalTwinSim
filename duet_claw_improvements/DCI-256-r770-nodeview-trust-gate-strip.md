@@ -1,8 +1,8 @@
 # DCI-256 Draw the trust gate under DellPowerEdgeR770's NodeView: a strip on the trace's own clock (0 to 300 s) with the DC-SCM's 8 to 20 W alone for 90 s, a gate line at 74 s where the firmware is verified, the 15 module chips filling at 86 s, and the host's first watt at 92 s, so the 18 seconds of "verified but still dark" are visible
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -134,3 +134,4 @@ syncing the cursor.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

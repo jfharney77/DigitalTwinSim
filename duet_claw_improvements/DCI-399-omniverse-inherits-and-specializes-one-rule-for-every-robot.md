@@ -1,8 +1,8 @@
 # DCI-399 Inherits and specializes in NvidiaOmniverse's resolver: one safety opinion on the robots' class reaches every robot in the cell and beats the CAD asset (1.0 m/s over 2.0), but not a cell's own override (the first robot still reads 1.5 from sim.usda), while a specialized default loses to everything and shows only where nobody else authored
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-17
 
@@ -147,3 +147,6 @@ without disturbing the default trace, and the class row on the map.
 - 2026-12-17: Proposed (catalog run, 12:00 ET slot, started from the
   channel). Engine read on `5f368ec`; NVIDIA's Learn OpenUSD inherits page
   read 2026-12-17; composition table worked by hand from LIVERPS order.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

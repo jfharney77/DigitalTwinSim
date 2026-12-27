@@ -1,8 +1,8 @@
 # DCI-274 Is DellPowerEdgeR570's first-fit packing the fewest servers? A lower bound on every scenario proves it is in all 36, but only with two bounds: the volume bound (total demand over one server's capacity) is tight in 28, and the eight inference scenarios on 800 W supplies need a second one, because no two 380 W services fit in one server's 650 W, so six servers is the minimum, not the volume bound's four
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -148,3 +148,4 @@ twin's own tie-breaking order.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

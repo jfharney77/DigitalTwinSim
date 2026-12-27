@@ -1,8 +1,8 @@
 # DCI-356 Draw the one question and the four pipes on DellExascale's PlatformView: a layout token that goes to the metadata server and back once, four stripe pipes as wide as each data server's share (3,000 Gb/s each at first stripe, 12,000 at full feed, 9,000 flowing the other way at the checkpoint), and a sum bar that meets Dell's 6 TB/s line at 48,000 Gb/s
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-16
 
@@ -151,3 +151,6 @@ one overlay hook-up. No engine change.
 - 2026-12-16: Proposed (catalog run, 04:00 ET slot, started from the
   channel). Figures read from the engine at `add-ai-factory-twins`
   `5f368ec`.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

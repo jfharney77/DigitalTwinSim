@@ -1,8 +1,8 @@
 # DCI-328 How often DellPowerScaleMetadataIQ should export, worked out: the fixed cycle cost, not the changes, sets the floor (a 10 % job budget gives about 30 minutes, Dell's example), aligned schedules cut a fleet-wide answer's mean age from about 25.5 to 18.1 minutes while staggering them makes it 28.1, and one recursive permission change on Amsterdam's 420 M entries leaves the index 173 minutes old and the twin's "changes behind the index" about 486 times too low (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~300k to 500k tokens)
 - **Added:** 2026-12-15
 
@@ -244,3 +244,4 @@ roughly 300k to 500k tokens across design, verification and the tables.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

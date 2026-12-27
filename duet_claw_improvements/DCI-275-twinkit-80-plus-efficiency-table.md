@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Approved
+- **Status:** In progress
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -151,3 +151,4 @@ change need their narration and goldens checked.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **In progress.** Built on HarneyHome, with T160 and ProMaxSlim now on the shared table. Still missing: moving PhysicsClient, PhysicsCompute and PhysicsXR to it, which would change served numbers and waits on John. From HarneyHome's build reports; the code is not on GitHub.

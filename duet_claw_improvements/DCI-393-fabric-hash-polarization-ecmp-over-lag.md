@@ -1,8 +1,8 @@
 # DCI-393 Hash polarization in PhysicsFabric: when each spine is reached over a LAG and the LAG hashes with the same function as ECMP, a flow's spine fixes its member, so a 4-spine fabric with 2-member LAGs uses exactly half its uplink wires; the fraction used is 1 / gcd(S, m), a seed that enters a CRC as an initial value or XOR is no cure, and the worst wire carries 8.34 flows instead of 6.00 for 16 elephants per leaf (exact)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~300k to 600k tokens)
 - **Added:** 2026-12-17
 
@@ -221,3 +221,6 @@ the three-tier case is not.
   channel). `ecmp.py` and `engine.py` read on `5f368ec`; exact tables
   from a scratch rational-arithmetic script; Monte Carlo from a scratch
   CRC-32 / CRC-32C prototype, seed 391.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

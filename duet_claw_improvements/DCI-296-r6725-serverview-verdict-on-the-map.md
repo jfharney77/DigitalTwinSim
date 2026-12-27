@@ -1,8 +1,8 @@
 # DCI-296 Draw Dell's verdict on DellPowerEdgeR6725's ServerView: an inlet ruler on the front edge with the room's class and the cell's ceiling, each processor tagged by its watts against the store's 240 W heat-sink line, the fan wall tinted by the fan tier the cell names, and the cold-plate path drawn as "needed" when the cell says Require DLC
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -153,3 +153,4 @@ which keeps the golden trace untouched.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

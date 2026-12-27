@@ -1,8 +1,8 @@
 # DCI-259 An office day on DellAlienwareOLED39, light theme against dark: at a 200-nit page the twin's own model gives 110.5 W against 41.1 W and 1,384 against 274 nit-hours a day, so a light theme spends the wear budget about five times faster (8.7 years of working days against about 44) and costs about 139 kWh a year more; and a light page asked for 400 nits is held at 323 by the limiter while the dark one keeps its 1,300-nit ceiling (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -124,3 +124,4 @@ emission model, one endpoint and one page section.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

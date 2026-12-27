@@ -1,8 +1,8 @@
 # DCI-186 Draw what crosses the link on DellSafeID's VaultView: each step's messages as arrows on the one wire, a running tally at the boundary (196 bytes of commands in, 36 bytes of handles and results out, 0 credential bytes), set against the 93,248 bytes of fingerprint data that never leave the chip
 
 - **Category:** Visual
-- **Priority:** P1
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -131,3 +131,4 @@ one component and one call site. No engine change.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

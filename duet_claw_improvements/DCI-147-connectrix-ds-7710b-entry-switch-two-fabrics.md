@@ -1,8 +1,8 @@
 # DCI-147 Connectrix DS-7710B twin: an 8-to-24-port 64G Fibre Channel switch in 1U, where ports are a licence, the box has one power-and-fan unit by Dell's own page, and redundancy has to come from a second switch and a second fabric
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-09
 
@@ -165,3 +165,4 @@ use-case and tour pages, and a source hunt for the power unit.
 - 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-404 A clock for DellAlienware's battery: the m18 R2 on its 280 W brick at full load leans on the pack for 27.2 W, which the 97 Wh battery covers for about 2 hours 13 minutes from 85.4 % before the EC stops hybrid power at 20 % and trims the processor and graphics by 9.6 % to fit 280 W; the twin's steps today drain 1.5 times as long as they charge, because its percent changes are per step, not per minute
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-17
 
@@ -138,3 +138,6 @@ keeping the existing goldens fixed.
   channel). Figures from running `simulate()` on `5f368ec` for all three
   adapters; implied step lengths and runtimes computed by hand and by
   script.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

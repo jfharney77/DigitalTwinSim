@@ -1,8 +1,8 @@
 # DCI-373 Spread DellPowerProtectOne's weekly fulls across the nights: one night of all 240 fulls takes about 8.5 hours on 16 streams, splitting the bytes evenly still leaves nights from 3.1 to 5.9 hours because one 2.76 TB share runs on one stream, and only splitting the big jobs brings every night to 2.4 to 2.7 hours, a floor set by the largest database (estimates, Deep reasoning)
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-16
 
@@ -233,3 +233,6 @@ copy that separates the twin's estate from any customer's.
 - 2026-12-16: Proposed (catalog run, 16:00 ET slot, started from the
   channel). All figures from a scratch prototype (seed 371) on an
   illustrative estate; the twin's own engine has no sizes or streams.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

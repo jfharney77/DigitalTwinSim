@@ -1,8 +1,8 @@
 # DCI-400 What NvidiaBlueField3's hardware pipeline is worth in host cores: the three data-path tasks the twin prices at 0 cores cost the host about 21 cores at 400 Gb/s of 1,518-byte packets and about 54 of its 64 at a typical packet mix, because a software data path scales with packets per second, not with a task list (per-core rates are estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-17
 
@@ -146,3 +146,6 @@ bar.
 - 2026-12-17: Proposed (catalog run, 12:00 ET slot, started from the
   channel). Engine and anatomy read on `5f368ec`; line-rate packet counts
   computed by script; per-core rates are estimates.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

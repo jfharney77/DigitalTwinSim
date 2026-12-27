@@ -1,8 +1,8 @@
 # DCI-340 Flag components nothing imports in tools/check_twins.py: of 923 component files across 119 frontends, exactly five are dead today, the identical ComparePanel.tsx in PhysicsData, PhysicsFabric, PhysicsFleet, PhysicsResilience and PhysicsStorage, whose backends already declare a foil preset for every A/B pair the panel would draw
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** S
 - **Added:** 2026-12-15
 
@@ -108,3 +108,4 @@ fixture tests.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

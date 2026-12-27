@@ -1,8 +1,8 @@
 # DCI-324 What zoning style costs the director in DellConnectrixDCX7: on a full 384-port ED-DCX7 (320 hosts, 64 array ports, two array ports per host), one big zone makes a boot storm send 73,536 state-change notices and return about 18.9 million directory entries, against 640 notices and 4,160 entries with single-initiator or peer zones, and one flapping host link notifies 766 ports instead of 4
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -179,3 +179,4 @@ twenty-line simulator; the rest is an endpoint, a panel and a use case.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

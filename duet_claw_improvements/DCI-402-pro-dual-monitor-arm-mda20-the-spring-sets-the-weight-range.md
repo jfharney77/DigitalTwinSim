@@ -1,8 +1,8 @@
 # DCI-402 Dell Pro Dual Monitor Arm (MDA20) twin: a counterbalance, not a shelf. Each arm holds 2.2 to 10 kg because its spring's adjustable torque spans 4.55 to 1, a monitor stays where you leave it only within about ±0.4 kg of the tension setting at mid-height, and two 10 kg monitors at full reach put about 119 N·m on the desk clamp (estimates where marked); the suite's own U2724D at 4.49 kg fits, its 39-inch and 52-inch monitors do not
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Proposed
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-17
 
@@ -167,3 +167,6 @@ and a source pass over four monitor datasheets.
   2.2 to 10 kg, 266 / 548 mm, 53 mm clamp, 50.8 mm grommet); U2724D
   datasheet read 2026-12-17 (4.49 kg panel only, VESA 100 × 100). Arm
   geometry, friction and clamp plate are estimates.
+- 2026-12-27: Approved by John ("Yes, update the catalog", 11:29 UTC, in answer
+  to a question about approving DCI-351 to DCI-406).
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-297 Dell Pro Precision 7 T1 (PW7T1260) as DellProMaxTowerT2's 15-litre sibling: a 260 W Bronze or 360 W Platinum supply under a 65 W Core Ultra and up to a 145 W RTX PRO 4000 Blackwell, where the 360 W supply leaves the Core Ultra 9 285 about 125 W of its 182 W turbo once the card and the platform are paid for, and the 260 W supply cannot carry the card at all (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** L
 - **Added:** 2026-12-14
 
@@ -193,3 +193,4 @@ pages, which refused a direct fetch this run.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

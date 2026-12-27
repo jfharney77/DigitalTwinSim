@@ -1,8 +1,8 @@
 # DCI-169 An alert storm through DellSecureConnectGateway: when 400 servers raise the same alert, the last case opens after the collections, not the uplink, and the gateway's concurrency sets the wait
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-09
 
@@ -137,3 +137,4 @@ uncertain part.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

@@ -1,8 +1,8 @@
 # DCI-235 Where DellPowerScaleH710's 30-day and 180-day rules could come from: two read curves through the trace's own 400 and 12 reads a day agree up to day 30 and then disagree about thirteen-fold on what moving the file costs in waiting, about 3 hours for an exponential decay against about 41 hours over three years for a long tail, and the long tail never goes 180 days unread
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -138,3 +138,4 @@ tests, one endpoint, one chart panel and a use case.
 - 2026-12-12: Approved. John wrote "approve all" in the channel at
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

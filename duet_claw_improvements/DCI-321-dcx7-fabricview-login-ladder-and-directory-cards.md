@@ -1,8 +1,8 @@
 # DCI-321 Draw who knows whom on DellConnectrixDCX7's FabricView: a four-rung login ladder on every device (address, registered, zoned, session), the 24-bit address printed on each port once it has one, and a directory card on each host listing only the targets the name server told it about, with the probe's target struck through
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -177,3 +177,4 @@ links at the map's 105 × 75 aspect) and the tour pass.
   been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

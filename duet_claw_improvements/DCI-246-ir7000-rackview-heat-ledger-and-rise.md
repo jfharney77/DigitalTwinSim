@@ -1,8 +1,8 @@
 # DCI-246 Draw the heat ledger on DellIR7000's RackView: a cold-plate ribbon and a rear-door ribbon whose widths add to the IT load on every step (55 + 5, 137 + 13, 240 + 24 kW), flow arrows that run three steps before the first watt, and a rise gauge computed from the flow that reads 10.05, 10.05 and 10.08 K
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -135,3 +135,4 @@ already exists. Most of the time is layout, keeping ribbons readable at
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

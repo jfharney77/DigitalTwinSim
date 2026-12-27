@@ -1,8 +1,8 @@
 # DCI-258 A short on NvidiaKyber800VDC's 800 V bus, and the race the breaker runs: the bus capacitors ring into the fault at V/L = 800 A per microsecond toward a first peak of about 40 kA at 90 µs, a solid-state breaker that trips at 2,500 A and opens 2 µs later stops it at about 4.1 kA with about 8 J in the loop's inductance whatever the capacitance, a breaker that takes milliseconds lets all 1,280 J out, and the 54 V bus's own capacitors cannot even reach twice its rated current (estimates)
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** XL, **Deep reasoning** (~300k to 600k tokens: deriving and checking the RLC closed forms, the trip-and-delay algebra, a sensitivity study over C, L, R and delay, an independent ODE check, and careful sourcing of what NVIDIA and OCP say about protection)
 - **Added:** 2026-12-12
 
@@ -234,3 +234,4 @@ Token-heavy because of the derivations and checks.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

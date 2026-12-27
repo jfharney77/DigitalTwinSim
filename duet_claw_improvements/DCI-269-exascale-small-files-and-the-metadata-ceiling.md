@@ -1,8 +1,8 @@
 # DCI-269 Where DellExascale's metadata server comes back into the path: throughput is the lesser of the data servers' 6 TB/s and files opened per second times file size, so at 500,000 opens a second files under 12 MB never reach the 6 TB/s, a 110 KB image dataset gets 55 GB/s (0.9 %), and packing the same billion samples into 256 MB shards makes an epoch take 18 s instead of 33 minutes (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -149,3 +149,4 @@ the item treats it as an input.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

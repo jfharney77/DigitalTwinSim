@@ -1,8 +1,8 @@
 # DCI-271 Draw DellProMaxTowerT2's FitMatrix as bars: each build's peak as one stacked CPU + card + rest bar against its supply's rating line, the part that spills past the line marked (580, 57, 40 and 190 W over), and a small efficiency curve under TowerView whose dot rides the trace from 78.9 % at the 85 W idle step to 91.2 % at the 940 W peak
 
 - **Category:** Visual
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -158,3 +158,4 @@ hatched overflow.
   haven't been approved so far" in the channel at 17:40 UTC on
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.

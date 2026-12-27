@@ -1,8 +1,8 @@
 # DCI-189 How often SyncIQ can run in DellPowerScaleAzure: worst-case data loss as interval plus job time (about 25 hours nightly, 68 minutes hourly, 21 minutes every quarter hour), a fixed per-job cost that sets the floor near 5 minutes long before the 8 Gb/s link does, and a 1 TB burst that one 15-minute job cannot finish
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** Approved
+- **Priority:** — (implemented)
+- **Status:** Implemented (HarneyHome)
 - **Effort:** M
 - **Added:** 2026-12-10
 
@@ -126,3 +126,4 @@ a small control. The time goes on reading SyncIQ's schedule behaviour.
 - 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
   UTC on 2026-12-11, covering every item then marked Proposed; priority
   unchanged.
+- 2026-12-27: **Implemented** on HarneyHome, going by its build reports. The code is not on GitHub yet, so it was not checked here.
