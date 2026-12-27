@@ -1,6 +1,6 @@
-# Product specs: 55 more Dell products
+# Product specs: 60 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 45 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 50 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -67,3 +67,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 53 | [UltraSharp 32 4K QD-OLED (U3226Q)](DellUltraSharp32QDOLED.md) | client | proposed | Checks its own colours at night with a meter that folds out of its frame | `checked-while-nobody-watched` |
 | 54 | [Dell Pro Education 11 (PE11260)](DellProEducation11.md) | client | proposed | Changes a picked-apart keyboard with no more screws than it takes to open the case | `out-through-the-top` |
 | 55 | [PowerVault MD2424](DellPowerVaultMD2424.md) | storage | proposed | Holds 24 drives for one server and no other, so when that server dies the data is whole and nobody can read it | `whole-and-out-of-reach` |
+| 56 | [RecoverPoint for Virtual Machines](DellRecoverPointForVMs.md) | resilience | proposed | Winds a machine back to the minute before the mistake, and a busy day shortens how far back that goes | `the-minute-before` |
+| 57 | [OpenManage Secure Enterprise Key Manager](DellSecureEnterpriseKeyManager.md) | resilience | proposed | Keeps the keys to a server's drives in another building, so a stolen server cannot be read, and neither can your own if the keys are out of reach when it starts | `nobody-answers-in-the-garage` |
+| 58 | [Dell Pro Precision 9 T4](DellProPrecision9T4.md) | client | proposed | Runs a large model nearly three times as fast with a second graphics card, because only then does the model fit | `now-it-fits` |
+| 59 | [Dell 32 Plus 4K QD-OLED (S3225QC)](DellS3225QC.md) | client | proposed | Aims its sound at one head and follows it, so the best seat moves with you and there is only one | `the-spot-follows-you` |
+| 60 | [PowerSwitch SN5600D](DellPowerSwitchSN5600D.md) | network | proposed | Has no power supply of its own, so it is lighter and simpler, and goes dark with everything else on the same bar | `nothing-of-its-own` |
