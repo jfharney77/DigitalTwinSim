@@ -16,6 +16,7 @@ from pathlib import Path
 from app.anatomy import ANATOMY
 from app.engine import builds, curve, sensitivity, simulate
 from app.supply import supply_response
+from twinkit.golden import normalise
 
 FIXTURES = Path(__file__).resolve().parents[2] / "frontend" / "src" / "fixtures"
 
@@ -42,6 +43,9 @@ def test_the_saved_fixtures_are_what_the_backend_emits():
         if os.environ.get("REGEN_FIXTURES"):
             FIXTURES.mkdir(parents=True, exist_ok=True)
             path.write_text(_text(data), encoding="utf-8")
-        assert path.read_text(encoding="utf-8") == _text(data), (
+        # To 9 significant digits, as the golden stores: the last bits of exp
+        # and erfc differ between processors.
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        assert normalise(saved) == normalise(json.loads(_text(data))), (
             f"frontend/src/fixtures/{name} is stale; see this file's docstring"
         )

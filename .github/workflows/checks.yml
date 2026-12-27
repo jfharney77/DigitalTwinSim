@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PYTHON_DEPS: fastapi>=0.110 pydantic>=2.6 pytest>=8.0 httpx>=0.27 hypothesis>=6.100
+  PYTHON_DEPS: fastapi>=0.110 pydantic>=2.6 pytest>=8.0 httpx>=0.27 hypothesis>=6.100 pillow>=10
 
 jobs:
   registries:

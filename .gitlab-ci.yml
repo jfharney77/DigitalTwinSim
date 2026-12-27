@@ -235,7 +235,7 @@ pytest:
     # exactly the fastapi/pydantic/httpx installed below.
     LEARN_REQUIRE_TRACES: "1"
   before_script:
-    - pip install -q "fastapi>=0.110" "pydantic>=2.6" "pytest>=8.0" "httpx>=0.27" "hypothesis>=6.100"
+    - pip install -q "fastapi>=0.110" "pydantic>=2.6" "pytest>=8.0" "httpx>=0.27" "hypothesis>=6.100" "pillow>=10"
   script:
     - pytest -q "$SHARD"
 
