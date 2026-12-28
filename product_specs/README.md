@@ -1,6 +1,6 @@
-# Product specs: 85 more Dell products
+# Product specs: 90 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 75 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 80 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -97,3 +97,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 83 | [XPS 16 Creator Edition](DellXPS16CreatorEdition.md) | client | proposed | Has one memory where other fast laptops have two, a gift at 128 GB and a squeeze at 32 | `one-memory-for-everybody` |
 | 84 | [Live Optics](DellLiveOptics.md) | management | proposed | Adds up the same minute on every server, and asks for a quarter of what everybody's worst minutes add up to | `the-same-minute-everywhere` |
 | 85 | [Dell AIOps Incident Management](DellAIOpsIncidentManagement.md) | management | proposed | Folds 1,700 messages into 3 tickets, and with a careless rule folds two troubles into one | `fewer-is-not-better` |
+| 86 | [PowerEdge R8815](DellPowerEdgeR8815.md) | server | proposed | Holds 4.9 petabytes in one rack unit, so that one dead box is a day of copying | `one-lid-five-petabytes` |
+| 87 | [Enterprise SONiC Distribution by Dell](DellEnterpriseSONiC.md) | network | proposed | Restarts one part of a switch while the traffic runs on, except for the two parts everything leans on | `the-chip-keeps-its-map` |
+| 88 | [Dell AppSync](DellAppSync.md) | storage | proposed | Asks the database to hold still once, and makes all further copies from the copy | `hold-still-once` |
+| 89 | [OpenManage Ansible Modules](DellOpenManageAnsible.md) | management | proposed | Ask for a state and not for a step, so that running it twice changes nothing | `twice-is-the-same-as-once` |
+| 90 | [Alienware 25 560Hz QD-OLED (AW2527HX)](DellAlienware25QDOLED.md) | client | proposed | Makes the target a third wider by showing less of the world | `wider-target-narrower-world` |
