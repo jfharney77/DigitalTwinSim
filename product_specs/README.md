@@ -1,6 +1,6 @@
-# Product specs: 125 more Dell products
+# Product specs: 130 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 115 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 120 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -137,3 +137,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 123 | [Dell Data Processing Engine](DellDataProcessingEngine.md) | platform | proposed | Keeps nineteen workers waiting for the one that got the big pile | `the-last-pile-sets-the-time` |
 | 124 | [Dell Display and Peripheral Manager](DellDisplayPeripheralManager.md) | client | proposed | Passes your keyboard to the next computer over the network, and loses it when that computer has not started yet | `nobody-there-to-type` |
 | 125 | [Alienware 500Hz Gaming Monitor (AW2524H)](DellAlienwareAW2524H.md) | client | proposed | Times the whole way from click to light, because both ends pass through it | `both-ends-in-one-hand` |
+| 126 | [Dell Pro AI Studio](DellProAIStudio.md) | platform | proposed | Asks for a model by name and gets a different file on every kind of laptop | `one-name-three-files` |
+| 127 | [PowerProtect Backup Services](DellPowerProtectBackupServices.md) | resilience | proposed | Keeps a mailbox alive after the company has stopped paying for it | `day-thirty-one` |
+| 128 | [PowerScale PA110](DellPowerScalePA110.md) | storage | proposed | Joins a storage cluster without bringing a single drive, and helps only with what has been asked for before | `nothing-underneath` |
+| 129 | [Dell 280W USB-C GaN Adapter](DellUSBCAdapter280W.md) | client | proposed | Has forty watts more than its plug is allowed to promise, and only its own laptops ask for them | `forty-watts-off-the-book` |
+| 130 | [Dell Edge Gateway 3200](DellEdgeGateway3200.md) | edge | proposed | Restarts itself when it stops showing a sign of life, and can't tell a sign of life from work | `nobody-pressed-the-button` |
