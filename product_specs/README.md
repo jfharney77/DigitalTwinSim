@@ -1,6 +1,6 @@
-# Product specs: 90 more Dell products
+# Product specs: 95 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 80 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 85 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -102,3 +102,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 88 | [Dell AppSync](DellAppSync.md) | storage | proposed | Asks the database to hold still once, and makes all further copies from the copy | `hold-still-once` |
 | 89 | [OpenManage Ansible Modules](DellOpenManageAnsible.md) | management | proposed | Ask for a state and not for a step, so that running it twice changes nothing | `twice-is-the-same-as-once` |
 | 90 | [Alienware 25 560Hz QD-OLED (AW2527HX)](DellAlienware25QDOLED.md) | client | proposed | Makes the target a third wider by showing less of the world | `wider-target-narrower-world` |
+| 91 | [PowerSwitch SN5400](DellPowerSwitchSN5400.md) | network | proposed | Keeps its cables full even with very small packets, where a switch of the same size runs out of breath | `the-other-number` |
+| 92 | [Dell Pro Precision 9 T6](DellProPrecision9T6.md) | client | proposed | Has room for five graphics cards, and an ordinary wall outlet feeds three | `the-wall-counts-the-cards` |
+| 93 | [PowerProtect Data Domain Virtual Edition](DellDataDomainVirtualEdition.md) | resilience | proposed | Is full when its index is full, with half of its cheap storage still empty | `the-list-is-full-first` |
+| 94 | [OpenManage Enterprise Integration for VMware vCenter](DellOpenManageVMware.md) | management | proposed | Updates a whole cluster and stops no machine, if there is one server's worth of room to spare | `one-glass-at-a-time` |
+| 95 | [Dell Optimizer](DellOptimizer.md) | client | proposed | Locks the laptop a minute after you leave, and sometimes when you have only turned your head | `no-face-is-not-gone` |
