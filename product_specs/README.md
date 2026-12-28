@@ -1,6 +1,6 @@
-# Product specs: 110 more Dell products
+# Product specs: 115 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 100 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 105 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -122,3 +122,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 108 | [Dell Data Search Engine](DellDataSearchEngine.md) | platform | proposed | Searches in notes thirty times shorter than the originals, and then opens thirty originals to make sure | `thirty-from-the-cellar` |
 | 109 | [APEX PC as a Service](DellPCaaS.md) | lifecycle | proposed | Takes the laptop back while somebody else still wants it | `back-while-it-is-wanted` |
 | 110 | [Storage Direct Protection for PowerStore](DellStorageDirect.md) | resilience | proposed | Sends the nightly backup from the array straight to the vault, past the server that used to carry it | `no-porter` |
+| 111 | [Dell Pro 24 Monitor (E2426H)](DellE2426H.md) | client | proposed | Has a socket on which the picture arrives without pixels, and must guess where each one begins | `where-a-pixel-begins` |
+| 112 | [Dell Universal Dock D6000S](DellUniversalDockD6000S.md) | client | proposed | Gives any laptop three screens through a plain USB socket, by having the processor paint them | `only-what-moved` |
+| 113 | [PowerSwitch S4148U-ON](DellPowerSwitchS4148U.md) | network | proposed | Has 24 sockets that can belong to either of two networks, and the choice costs a restart | `either-or-in-fours` |
+| 114 | [Dell CloudLink](DellCloudLink.md) | resilience | proposed | Lets an encrypted machine start only if it asks from the right place | `asked-from-the-right-place` |
+| 115 | [SupportAssist for Business PCs](DellSupportAssistBusiness.md) | management | proposed | Sends for the repairer while the laptop still works, and is sometimes wrong | `a-sign-is-not-a-certainty` |
