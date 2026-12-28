@@ -1,6 +1,6 @@
-# Product specs: 105 more Dell products
+# Product specs: 110 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 95 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 100 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -117,3 +117,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 103 | [Dell Pro 5 Wired Fingerprint ESS Mouse (MS526C)](DellMouseMS526C.md) | client | proposed | Is let in where other plug-in fingerprint readers are turned away | `the-reader-shows-its-papers` |
 | 104 | [PowerProtect Cloud Snapshot Manager](DellCloudSnapshotManager.md) | resilience | proposed | Protects machines that did not exist when the rule was written, and passes over one with a spelling mistake | `born-with-the-right-word` |
 | 105 | [SmartFabric Storage Software](DellSmartFabricStorageSoftware.md) | network | proposed | Gives sixty servers one address to ask, and tells each only about the storage it may use | `ask-once-get-your-list` |
+| 106 | [OpenManage Mobile](DellOpenManageMobile.md) | management | proposed | Talks to a server that is on no network yet, if you stand in front of it and press a button | `within-one-metre` |
+| 107 | [Storage Resource Manager](DellStorageResourceManager.md) | storage | proposed | Asks both ends of the cable, and finds the storage that was given away and never used | `given-is-not-used` |
+| 108 | [Dell Data Search Engine](DellDataSearchEngine.md) | platform | proposed | Searches in notes thirty times shorter than the originals, and then opens thirty originals to make sure | `thirty-from-the-cellar` |
+| 109 | [APEX PC as a Service](DellPCaaS.md) | lifecycle | proposed | Takes the laptop back while somebody else still wants it | `back-while-it-is-wanted` |
+| 110 | [Storage Direct Protection for PowerStore](DellStorageDirect.md) | resilience | proposed | Sends the nightly backup from the array straight to the vault, past the server that used to carry it | `no-porter` |
