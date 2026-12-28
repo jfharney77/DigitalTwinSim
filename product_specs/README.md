@@ -1,6 +1,6 @@
-# Product specs: 120 more Dell products
+# Product specs: 125 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 110 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 115 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -132,3 +132,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 118 | [Dell Repository Manager](DellRepositoryManager.md) | management | proposed | Packs a suitcase of updates for servers that may never go online | `only-what-fits` |
 | 119 | [Dell 27 240Hz Monitor (SE2726HGS)](DellSE2726HGS.md) | client | proposed | Shows 240 pictures a second, and in one of its settings none of them is ever finished | `never-quite-there` |
 | 120 | [Wyse Management Suite](DellWyseManagementSuite.md) | management | proposed | Lets six voices speak about every setting, and the last one wins | `nearest-voice-wins` |
+| 121 | [Dell Pro Precision 5 16S (PW516260)](DellProPrecision516S.md) | client | proposed | Runs twice as long as its bigger sister on a smaller battery, because it leaves the hungry parts out | `the-smaller-battery-lasts` |
+| 122 | [Dell Data Protection Advisor](DellDataProtectionAdvisor.md) | management | proposed | Finds the machines that no backup ever failed on, because no backup was ever asked | `no-failure-because-no-attempt` |
+| 123 | [Dell Data Processing Engine](DellDataProcessingEngine.md) | platform | proposed | Keeps nineteen workers waiting for the one that got the big pile | `the-last-pile-sets-the-time` |
+| 124 | [Dell Display and Peripheral Manager](DellDisplayPeripheralManager.md) | client | proposed | Passes your keyboard to the next computer over the network, and loses it when that computer has not started yet | `nobody-there-to-type` |
+| 125 | [Alienware 500Hz Gaming Monitor (AW2524H)](DellAlienwareAW2524H.md) | client | proposed | Times the whole way from click to light, because both ends pass through it | `both-ends-in-one-hand` |
