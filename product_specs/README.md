@@ -1,6 +1,6 @@
-# Product specs: 115 more Dell products
+# Product specs: 120 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 105 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 110 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -127,3 +127,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 113 | [PowerSwitch S4148U-ON](DellPowerSwitchS4148U.md) | network | proposed | Has 24 sockets that can belong to either of two networks, and the choice costs a restart | `either-or-in-fours` |
 | 114 | [Dell CloudLink](DellCloudLink.md) | resilience | proposed | Lets an encrypted machine start only if it asks from the right place | `asked-from-the-right-place` |
 | 115 | [SupportAssist for Business PCs](DellSupportAssistBusiness.md) | management | proposed | Sends for the repairer while the laptop still works, and is sometimes wrong | `a-sign-is-not-a-certainty` |
+| 116 | [Unisphere for PowerMax](DellUnispherePowerMax.md) | storage | proposed | Keeps its promise to one program by making another wait | `somebody-has-to-wait` |
+| 117 | [XC Core XC770](DellXCCoreXC770.md) | server | proposed | Keeps a machine's data in the server where it runs, and lets it follow when the machine moves | `the-data-comes-after` |
+| 118 | [Dell Repository Manager](DellRepositoryManager.md) | management | proposed | Packs a suitcase of updates for servers that may never go online | `only-what-fits` |
+| 119 | [Dell 27 240Hz Monitor (SE2726HGS)](DellSE2726HGS.md) | client | proposed | Shows 240 pictures a second, and in one of its settings none of them is ever finished | `never-quite-there` |
+| 120 | [Wyse Management Suite](DellWyseManagementSuite.md) | management | proposed | Lets six voices speak about every setting, and the last one wins | `nearest-voice-wins` |
