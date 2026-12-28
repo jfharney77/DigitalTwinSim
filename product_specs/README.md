@@ -1,6 +1,6 @@
-# Product specs: 65 more Dell products
+# Product specs: 70 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 55 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 60 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -77,3 +77,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 63 | [PowerSwitch N3208PX-ON](DellPowerSwitchN3208PX.md) | network | proposed | Can power two hungry devices by itself and all eight with two bricks beside it | `the-bricks-are-the-budget` |
 | 64 | [Open Server Manager](DellOpenServerManager.md) | management | proposed | Can be swapped for iDRAC and back again, but only on a server that left the factory with the part for it | `chosen-on-the-order-form` |
 | 65 | [Dell Pro 7-in-1 Travel Hub (DA326)](DellProTravelHubDA326.md) | client | proposed | Takes its own share of the charger first, so a 100 watt charger is an 85 watt one | `the-hub-eats-first` |
+| 66 | [PowerEdge XR8610t](DellPowerEdgeXR8610t.md) | edge | proposed | Gives up two of three card slots so that twice as many servers fit in the box | `slots-traded-for-servers` |
+| 67 | [Connectrix MP-7850B](DellConnectrixMP7850B.md) | network | proposed | Answers "may I send" on this side of the ocean, so a far write takes one journey and not two | `the-question-stays-home` |
+| 68 | [AX-770 for Azure Local](DellAX770.md) | platform | proposed | Keeps running with one server gone and a drive dead in the other, and pays with three of every four terabytes | `the-last-copy-has-a-twin` |
+| 69 | [NetWorker](DellNetWorker.md) | resilience | proposed | Runs the backup without carrying it, because each machine sends its own new data straight to the store | `carries-nothing-cannot-be-missed` |
+| 70 | [Alienware 34 QD-OLED (AW3426DW)](DellAlienware34QDOLED.md) | client | proposed | Sets its red, green and blue side by side, so black letters lose their pink and green edges | `three-lamps-in-a-row` |
