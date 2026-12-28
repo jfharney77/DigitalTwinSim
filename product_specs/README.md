@@ -1,6 +1,6 @@
-# Product specs: 100 more Dell products
+# Product specs: 105 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 90 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 95 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -112,3 +112,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 98 | [Dell TechDirect](DellTechDirect.md) | management | proposed | Sends the spare part after three minutes of typing, and takes your word for what is broken | `three-minutes-if-you-know` |
 | 99 | [Dell SafeData with Absolute](DellSafeDataAbsolute.md) | resilience | proposed | Grows back after the disk has been wiped, provided somebody has planted it | `the-seed-has-to-be-planted` |
 | 100 | [PowerScale A3100](DellPowerScaleA3100.md) | storage | proposed | Lets you pull out four disks to change one, because no two of the four belong together | `one-of-each-colour` |
+| 101 | [PowerCool eRDHx](DellPowerCoolERDHx.md) | facility | proposed | Lets a rack breathe its own warm air in a circle, and so gets by without cold water | `warm-water-is-enough` |
+| 102 | [OpenManage Enterprise Power Manager](DellPowerManager.md) | management | proposed | Puts twenty servers behind a fuse made for thirteen, by promising each one less | `promise-less-fit-more` |
+| 103 | [Dell Pro 5 Wired Fingerprint ESS Mouse (MS526C)](DellMouseMS526C.md) | client | proposed | Is let in where other plug-in fingerprint readers are turned away | `the-reader-shows-its-papers` |
+| 104 | [PowerProtect Cloud Snapshot Manager](DellCloudSnapshotManager.md) | resilience | proposed | Protects machines that did not exist when the rule was written, and passes over one with a spelling mistake | `born-with-the-right-word` |
+| 105 | [SmartFabric Storage Software](DellSmartFabricStorageSoftware.md) | network | proposed | Gives sixty servers one address to ask, and tells each only about the storage it may use | `ask-once-get-your-list` |
