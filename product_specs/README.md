@@ -1,6 +1,6 @@
-# Product specs: 80 more Dell products
+# Product specs: 85 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 70 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 75 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -92,3 +92,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 78 | [PowerProtect DD9410](DellPowerProtectDD9410.md) | resilience | proposed | Pays for a second controller that does nothing all year, so that a dead one costs ten minutes and not the night | `ten-minutes-not-the-night` |
 | 79 | [Connectrix DS-8820B](DellConnectrixDS8820B.md) | network | proposed | Goes twice as fast with the newest optics, and those optics cannot talk to the oldest servers | `three-speeds-back-no-further` |
 | 80 | [Dell Pro 5 Wired ANC Headset (WH527)](DellPro5HeadsetWH527.md) | client | proposed | Silences the fan it can predict and lets through the colleague it cannot | `the-gap-is-where-words-are` |
+| 81 | [Connectrix DS-7730B](DellConnectrixDS7730B.md) | network | proposed | Puts two links into one hole, so that 128 fit where 112 would, and one pull takes out both | `two-links-one-hole` |
+| 82 | [Dell Pro Active Pen (PN526)](DellProActivePenPN526.md) | client | proposed | Speaks five languages because every screen listens for only one | `one-pen-every-screen` |
+| 83 | [XPS 16 Creator Edition](DellXPS16CreatorEdition.md) | client | proposed | Has one memory where other fast laptops have two, a gift at 128 GB and a squeeze at 32 | `one-memory-for-everybody` |
+| 84 | [Live Optics](DellLiveOptics.md) | management | proposed | Adds up the same minute on every server, and asks for a quarter of what everybody's worst minutes add up to | `the-same-minute-everywhere` |
+| 85 | [Dell AIOps Incident Management](DellAIOpsIncidentManagement.md) | management | proposed | Folds 1,700 messages into 3 tickets, and with a careless rule folds two troubles into one | `fewer-is-not-better` |
