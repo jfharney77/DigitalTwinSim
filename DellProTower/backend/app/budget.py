@@ -7,16 +7,17 @@ load into wall power on the supply's 80 PLUS curve.
 
 Every wattage carries a tag:
 
-``dell``      read on a Dell page or brochure (see ``sources.json``)
+``dell``      read on a Dell page (see ``sources.json``)
 ``maker``     read on the part maker's own page
-``estimate``  this twin's figure; Dell and the maker publish none
+``estimate``  this twin's figure; no page read for it gives one
 
-What is from where, in short. Dell: the two supplies and their 80 PLUS
-grades, the 65 W (60 W for the Core i3) processor figures, the card names.
+What is from where, in short. Dell: the two supplies' ratings, the 65 W
+of the Core Ultra processors, the card names.
 Makers: 50 W for the RTX A400 and 145 W for the GeForce RTX 5060 (NVIDIA),
-55 W for the Radeon RX 7400 (AMD). Estimates: 32 W for the Radeon RX 6300
-(AMD has no page for this OEM card), every "rest" row, every share of a
-part's power a step draws, the supplies' efficiency below 20 % load, and the
+55 W for the Radeon RX 7400 (AMD). Estimates: the supplies' 80 PLUS grades,
+60 W for the Core i3-14100, 65 W for the Core i5-14500 and i7-14700, 32 W
+for the Radeon RX 6300 (AMD has no page for this OEM card), every "rest" row,
+every share of a part's power a step draws, the supplies' efficiency below 20 % load, and the
 decision to hold the processor at its base power.
 
 Watts are carried as whole tenths (integers) so the ledger closes exactly.
@@ -67,12 +68,12 @@ SLOT_LIMIT_W = 75
 _ON_CONFIGURATOR = "on Dell's US configurator, 2026-12-19"
 
 CPUS: dict[str, Part] = {p.id: p for p in (
-    Part("i3-14100", "Intel Core i3-14100", 60, "dell",
-         "60 W in Dell's Pro Tower brochure (v1, January 2025)."),
-    Part("i5-14500", "Intel Core i5-14500", 65, "dell",
-         "65 W in Dell's Pro Tower brochure; the default build on dell.com."),
-    Part("i7-14700", "Intel Core i7-14700", 65, "dell",
-         "65 W in Dell's Pro Tower brochure."),
+    Part("i3-14100", "Intel Core i3-14100", 60, "estimate",
+         "60 W is this twin's estimate; no Dell page read for it gives the figure."),
+    Part("i5-14500", "Intel Core i5-14500", 65, "estimate",
+         "65 W is this twin's estimate; no Dell page read for it gives the figure. The default build on dell.com."),
+    Part("i7-14700", "Intel Core i7-14700", 65, "estimate",
+         "65 W is this twin's estimate; no Dell page read for it gives the figure."),
     Part("ultra5-235", "Intel Core Ultra 5 235", 65, "dell",
          "65W on Dell's US configurator."),
     Part("ultra7-265", "Intel Core Ultra 7 265", 65, "dell",

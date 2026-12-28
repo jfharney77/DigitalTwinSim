@@ -21,8 +21,12 @@ def test_every_figure_is_tagged():
     for part in [*b.CPUS.values(), *b.CARDS.values(), *b.REST.values()]:
         assert part.source in {"dell", "maker", "estimate"}, part.id
         assert part.note.strip(), part.id
-    # Dell gives the processor watts; no card wattage is Dell's.
-    assert {p.source for p in b.CPUS.values()} == {"dell"}
+    # Dell's configurator gives the Core Ultra watts; no Dell page read gives the
+    # 14th Gen ones, and no card wattage is Dell's.
+    assert {p.id: p.source for p in b.CPUS.values()} == {
+        "i3-14100": "estimate", "i5-14500": "estimate", "i7-14700": "estimate",
+        "ultra5-235": "dell", "ultra7-265": "dell",
+    }
     assert "dell" not in {c.source for c in b.CARDS.values()}
     assert {p.source for p in b.REST.values()} == {"estimate"}
 

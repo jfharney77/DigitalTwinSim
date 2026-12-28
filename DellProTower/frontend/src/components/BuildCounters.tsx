@@ -115,7 +115,8 @@ export function BuildCounters({
         <span>{state ? `t+${state.elapsedSeconds}s` : "t+0s"}</span>
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        Supply ratings and grades and the processor's watts are Dell's. Card
+        Supply ratings are Dell's; the supply grades are estimates. The parts
+        table says where the processor's watts come from. Card
         watts are their makers', except the RX 6300's, an estimate. The 35 W for everything else, each step's
         share of it, efficiency below 20% load and the timings are estimates.
         Efficiency above that is the 80 PLUS minimum for the grade at 115 V.

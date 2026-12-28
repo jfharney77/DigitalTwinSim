@@ -94,15 +94,15 @@ def build_tour(anatomy: TowerAnatomy) -> Tour:
             title="An order is a sum",
             script=L(
                 novice=(
-                    "Before anything is switched on, add the order up. The processor is rated at "
+                    "Before anything is switched on, add the order up. The processor is estimated at "
                     f"{cpu.dc_watts:g} watts. The graphics card in this order, a Radeon RX 7400, is listed "
                     f"at {card.dc_watts:g}. The board, memory, drive and fans are guessed at {rest:g}, because "
                     f"Dell gives no figure for them. That makes {planned:g} watts when everything is busy. "
-                    "Dell gives the processor figure. The card figure comes from AMD, who make it. The rest "
-                    "is this page's estimate."
+                    "The card figure comes from AMD, who make it. The processor figure and the rest are this "
+                    "page's estimates."
                 ),
                 standard=(
-                    f"The order at full load: {cpu.name} at {cpu.dc_watts:g} W (Dell), {card.name} at "
+                    f"The order at full load: {cpu.name} at {cpu.dc_watts:g} W (an estimate), {card.name} at "
                     f"{card.dc_watts:g} W (AMD's board power), and {rest:g} W estimated for board, memory, "
                     f"drive and fans. {planned:g} W in all. Dell publishes no card wattage, so that row is "
                     "the maker's."
@@ -259,7 +259,7 @@ def build_tour(anatomy: TowerAnatomy) -> Tour:
                 ),
                 standard=(
                     "Over-budget watts stayed at zero. Not from Dell: card wattages (makers' figures), "
-                    "efficiency (80 PLUS minimums), the 35 W rest (estimate), processor turbo limits "
+                    "efficiency (80 PLUS minimums), the supply grades, the processor's 65 W and the 35 W rest (estimates), processor turbo limits "
                     "(unpublished, so base power), and the card-to-supply rule (not found; the twin uses the "
                     "sum). Ask Dell the last one before ordering."
                 ),

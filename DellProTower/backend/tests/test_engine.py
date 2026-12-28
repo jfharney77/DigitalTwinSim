@@ -186,7 +186,7 @@ def test_the_parts_sum_to_the_planned_load_and_carry_their_tags():
     rows = parts(b.DEFAULT_CPU, b.DEFAULT_CARD)
     assert sum(r.watts for r in rows) == b.planned_dc_w(b.DEFAULT_CPU, b.DEFAULT_CARD)
     assert {r.id: r.source for r in rows} == {
-        "cpu": "dell", "card": "maker", "board": "estimate", "memory": "estimate", "drive": "estimate",
+        "cpu": "estimate", "card": "maker", "board": "estimate", "memory": "estimate", "drive": "estimate",
     }
 
 
