@@ -1,6 +1,6 @@
-# Product specs: 95 more Dell products
+# Product specs: 100 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 85 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 90 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -107,3 +107,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 93 | [PowerProtect Data Domain Virtual Edition](DellDataDomainVirtualEdition.md) | resilience | proposed | Is full when its index is full, with half of its cheap storage still empty | `the-list-is-full-first` |
 | 94 | [OpenManage Enterprise Integration for VMware vCenter](DellOpenManageVMware.md) | management | proposed | Updates a whole cluster and stops no machine, if there is one server's worth of room to spare | `one-glass-at-a-time` |
 | 95 | [Dell Optimizer](DellOptimizer.md) | client | proposed | Locks the laptop a minute after you leave, and sometimes when you have only turned your head | `no-face-is-not-gone` |
+| 96 | [Networking MXG610s](DellNetworkingMXG610s.md) | network | proposed | Is a switch that says it is not one, so that sixty chassis fit into a network with 56 seats | `takes-no-seat` |
+| 97 | [Dell Chromebook 11 (C1126M)](DellChromebook11.md) | client | proposed | Has its last day fixed before the first is sold, and buying late buys less | `the-clock-runs-in-the-box` |
+| 98 | [Dell TechDirect](DellTechDirect.md) | management | proposed | Sends the spare part after three minutes of typing, and takes your word for what is broken | `three-minutes-if-you-know` |
+| 99 | [Dell SafeData with Absolute](DellSafeDataAbsolute.md) | resilience | proposed | Grows back after the disk has been wiped, provided somebody has planted it | `the-seed-has-to-be-planted` |
+| 100 | [PowerScale A3100](DellPowerScaleA3100.md) | storage | proposed | Lets you pull out four disks to change one, because no two of the four belong together | `one-of-each-colour` |
