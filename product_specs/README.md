@@ -1,6 +1,6 @@
-# Product specs: 70 more Dell products
+# Product specs: 75 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 60 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 65 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -82,3 +82,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 68 | [AX-770 for Azure Local](DellAX770.md) | platform | proposed | Keeps running with one server gone and a drive dead in the other, and pays with three of every four terabytes | `the-last-copy-has-a-twin` |
 | 69 | [NetWorker](DellNetWorker.md) | resilience | proposed | Runs the backup without carrying it, because each machine sends its own new data straight to the store | `carries-nothing-cannot-be-missed` |
 | 70 | [Alienware 34 QD-OLED (AW3426DW)](DellAlienware34QDOLED.md) | client | proposed | Sets its red, green and blue side by side, so black letters lose their pink and green edges | `three-lamps-in-a-row` |
+| 71 | [Dell Pro 5 Collaboration Keyboard (KB525C)](DellProKB525C.md) | client | proposed | Has four meeting keys that work only while another company's program listens, and for one of the two that ended on a date | `the-key-only-asks` |
+| 72 | [Dell 86 4K Interactive Touch Monitor (P8624QT)](DellMonitorP8624QT.md) | client | proposed | Has pixels to spare for the whole class, and the last row still cannot read a worksheet | `the-letter-not-the-pixel` |
+| 73 | [Integrated Rack Controller](DellIntegratedRackController.md) | management | proposed | Lets a leak drip for up to five minutes, so that the servers can be shut down before their water is cut off | `dry-floor-or-clean-stop` |
+| 74 | [PowerProtect Data Manager](DellPowerProtectDataManager.md) | resilience | proposed | Copies a virtual machine without making it stand still, until an upgrade underneath takes that away | `copied-without-a-pause` |
+| 75 | [Container Storage Modules](DellContainerStorageModules.md) | platform | proposed | Moves an application off a dead server only after asking the storage whether the server is really dead | `the-array-knows` |
