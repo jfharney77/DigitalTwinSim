@@ -1,6 +1,6 @@
-# Product specs: 75 more Dell products
+# Product specs: 80 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 65 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 70 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -87,3 +87,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 73 | [Integrated Rack Controller](DellIntegratedRackController.md) | management | proposed | Lets a leak drip for up to five minutes, so that the servers can be shut down before their water is cut off | `dry-floor-or-clean-stop` |
 | 74 | [PowerProtect Data Manager](DellPowerProtectDataManager.md) | resilience | proposed | Copies a virtual machine without making it stand still, until an upgrade underneath takes that away | `copied-without-a-pause` |
 | 75 | [Container Storage Modules](DellContainerStorageModules.md) | platform | proposed | Moves an application off a dead server only after asking the storage whether the server is really dead | `the-array-knows` |
+| 76 | [PowerEdge R9815](DellPowerEdgeR9815.md) | server | proposed | Makes you choose between twice the memory and 1.6 times the speed, and the wrong one is the slower | `big-or-fast-never-both` |
+| 77 | [PowerStore 1200T](DellPowerStore1200T.md) | storage | proposed | Keeps one volume in two sites at once, and has settled beforehand which site gives way | `who-gives-way` |
+| 78 | [PowerProtect DD9410](DellPowerProtectDD9410.md) | resilience | proposed | Pays for a second controller that does nothing all year, so that a dead one costs ten minutes and not the night | `ten-minutes-not-the-night` |
+| 79 | [Connectrix DS-8820B](DellConnectrixDS8820B.md) | network | proposed | Goes twice as fast with the newest optics, and those optics cannot talk to the oldest servers | `three-speeds-back-no-further` |
+| 80 | [Dell Pro 5 Wired ANC Headset (WH527)](DellPro5HeadsetWH527.md) | client | proposed | Silences the fan it can predict and lets through the colleague it cannot | `the-gap-is-where-words-are` |
