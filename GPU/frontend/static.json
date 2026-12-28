@@ -2,6 +2,9 @@
  "skip": [
   "/api/live"
  ],
+ "goldenSkip": [
+  "/api/health"
+ ],
  "params": {
   "lesson": [
    "01_hello_thread",

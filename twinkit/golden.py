@@ -26,6 +26,7 @@ reading ``frontend/static.json`` and the store, in the helpers named so.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import itertools
 import json
@@ -54,6 +55,12 @@ HEAD_KEYS = ("phase", "t", "tH", "t_h", "tS", "t_s", "tMs", "time", "step", "id"
 ROW = 6
 #: At most this many numeric fields of the final step are kept in ``tail``.
 TAIL_FIELDS = 12
+#: A store larger than this on disk is written packed, without losing anything.
+COMPACT_OVER = 256 * 1024
+#: The parts of an entry a packed one may give as differences from another.
+DELTA_PARTS = ("keys", "fields", "tail")
+#: ... and those it leaves out when they are equal.
+SAME_PARTS = ("trace", "steps", "head")
 
 
 # --- canonical form ------------------------------------------------------------
@@ -126,7 +133,8 @@ def answers(app: Any, cfg: dict[str, Any] | None = None) -> list[tuple[str, Any]
     the same GET product (level x scenario x ``static.json`` params, default
     included), skipping the same prefixes, and the same prebaked POST bodies."""
     cfg = cfg or {}
-    skip = tuple(cfg.get("skip", []))
+    # ``goldenSkip`` is for an answer that depends on files git does not track.
+    skip = tuple(cfg.get("skip", [])) + tuple(cfg.get("goldenSkip", []))
     enumerated: dict[str, list[str]] = {"level": LEVELS, **cfg.get("params", {})}
     if "scenario" not in enumerated:
         status, listing = dispatch(app, "GET", "/api/scenarios", {})
@@ -355,15 +363,83 @@ def store_path(backend: Path) -> Path:
 
 
 def load_store(path: Path) -> dict[str, Any]:
-    return json.loads(Path(path).read_text())
+    store = json.loads(Path(path).read_text())
+    return {**store, "routes": _unpack(store["routes"])} if "routes" in store else store
+
+
+def _pack(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The same entries in fewer bytes; :func:`_unpack` gives them back exactly.
+
+    ``rows`` is written as base64 (``rows64``). An entry whose ``keys``,
+    ``fields`` or ``tail`` mostly repeat an entry already written in full names
+    it (``like``) and keeps only the values that differ. ``like`` and ``same``
+    are positions in the list. ``sha256`` is always written, so what a check
+    compares does not depend on this."""
+    at = {e["route"]: i for i, e in enumerate(entries)}
+    full: list[dict[str, Any]] = []
+    out = []
+    for entry in entries:
+        e = dict(entry)
+        if "same" in e:
+            e["same"] = at[e["same"]]
+        if e.get("rows"):
+            e["rows64"] = base64.b64encode(bytes.fromhex(e.pop("rows").replace(" ", ""))).decode()
+        best, best_size = None, len(json.dumps(e)) * 3 // 4  # worth a pointer only if a quarter goes
+        for base in full if "fields" in e else ():
+            if any(set(base.get(p, ())) != set(e.get(p, ())) for p in DELTA_PARTS):
+                continue
+            d = {**e, "like": at[base["route"]]}
+            for part in DELTA_PARTS:
+                if part in e:
+                    d[part] = {k: v for k, v in e[part].items() if base[part][k] != v}
+            for part in SAME_PARTS:
+                if base[part] == e[part]:
+                    del d[part]
+            size = len(json.dumps(d))
+            if size < best_size:
+                best, best_size = d, size
+        if best is None and "fields" in e:
+            full.append(e)
+        out.append(best or e)
+    return out
+
+
+def _unpack(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    out = []
+    for entry in entries:
+        e = dict(entry)
+        if isinstance(e.get("same"), int):
+            e["same"] = entries[e["same"]]["route"]
+        if "like" in e:
+            base = entries[e.pop("like")]
+            for part in DELTA_PARTS:
+                if part in base:
+                    e[part] = {**base[part], **e[part]}
+            for part in SAME_PARTS:
+                e.setdefault(part, base[part])
+        if "rows64" in e:
+            rows = base64.b64decode(e.pop("rows64")).hex()
+            e["rows"] = " ".join(rows[i:i + ROW] for i in range(0, len(rows), ROW))
+        out.append(e)
+    return out
+
+
+def _render(store: dict[str, Any]) -> str:
+    head = {k: v for k, v in store.items() if k != "routes"}
+    lines = [json.dumps(e, separators=(",", ":"), ensure_ascii=False) for e in store["routes"]]
+    return json.dumps(head, ensure_ascii=False)[:-1] + ',\n "routes": [\n  ' + ",\n  ".join(lines) + "\n ]\n}\n"
 
 
 def dump_store(path: Path, store: dict[str, Any]) -> None:
-    """One route per line, so the file's diff is the list of what moved."""
-    head = {k: v for k, v in store.items() if k != "routes"}
-    lines = [json.dumps(e, separators=(",", ":"), ensure_ascii=False) for e in store["routes"]]
-    text = json.dumps(head, ensure_ascii=False)[:-1] + ',\n "routes": [\n  ' + ",\n  ".join(lines) + "\n ]\n}\n"
-    assert json.loads(text) == store
+    """One route per line, so the file's diff is the list of what moved. A
+    store over ``COMPACT_OVER`` bytes is written packed (:func:`_pack`)."""
+    text = _render(store)
+    if len(text.encode()) > COMPACT_OVER:
+        packed = _pack(store["routes"])
+        assert _unpack(packed) == store["routes"]
+        text = _render({**store, "routes": packed})
+    else:
+        assert json.loads(text) == store
     Path(path).write_text(text)
 
 
