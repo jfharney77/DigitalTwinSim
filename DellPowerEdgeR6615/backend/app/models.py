@@ -186,6 +186,61 @@ class Options(CamelModel):
     default: BoardRequest
 
 
+class ThermalRequest(CamelModel):
+    """One build for Dell's thermal restriction matrix, by the ids
+    ``GET /api/thermal`` lists."""
+
+    cpu: str = "9224"
+    cage: str = "8x25-u2"
+    dimm_gb: int = 64
+    gpu: bool = False
+
+
+class ThermalReason(CamelModel):
+    """One cell the answer rests on."""
+
+    part: str
+    answer: str                  # as Dell prints it: "35 °C", "Require DLC", ...
+    max_inlet_c: float | None
+    table: str
+
+
+class ThermalVerdict(CamelModel):
+    request: ThermalRequest
+    ctdp_watts: int              # the manual's band, not the shop page's watts
+    cage_label: str
+    answer: Literal["air", "liquid", "not-supported", "not-listed"]
+    max_inlet_c: float | None    # at or below 900 m; null unless air cooling works
+    binding: str                 # the part that sets it; "" when both agree
+    reasons: list[ThermalReason]
+    text: str
+
+
+class ThermalCage(CamelModel):
+    id: str
+    front: str
+    rear: str
+    label: str
+    gpu: bool                    # Dell's GPU table has a column for it
+
+
+class ThermalRow(CamelModel):
+    label: str
+    ids: list[str]
+    note: str
+    cells: list[str]             # one per cage, in ``cages`` order
+
+
+class ThermalMatrix(CamelModel):
+    intro: str
+    warmer: str
+    source: str
+    default: ThermalRequest
+    cages: list[ThermalCage]
+    cpus: list[ThermalRow]
+    modules: list[ThermalRow]
+
+
 class CurvePoint(CamelModel):
     dimms: int
     dimm_gb: int

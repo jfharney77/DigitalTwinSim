@@ -54,6 +54,13 @@ SHELF_KW = [66, 132, 198]                # 2, 4 or 6 of Dell's 33 kW power shelv
 FanController = Literal["integral", "pi", "pi-fixed"]
 
 
+# DCI-275: the supply's efficiency at full load. "earlier" is the 94 % every
+# earlier trace used, which has no source; "certified" is the 91 % minimum of
+# an 80 PLUS Titanium supply (230 V internal redundant). The other points are
+# the same.
+PsuCurve = Literal["earlier", "certified"]
+
+
 class SystemConfig(CamelModel):
     """A wattage, a capacity or a flow below zero describes no machine, and a
     negative GPU TDP drove the silicon below absolute zero in the fatigue
@@ -82,6 +89,9 @@ class SystemConfig(CamelModel):
     # Left out of serialization while default, so earlier bodies and
     # digests are byte-identical.
     fan_controller: FanController = "integral"
+    # The supply's full-load point (DCI-275); left out of serialization on
+    # "earlier", so every earlier body and digest is byte-identical.
+    psu_curve: PsuCurve = "earlier"
 
     @model_serializer(mode="wrap")
     def _omit_default_fan_controller(self, handler):
@@ -89,6 +99,9 @@ class SystemConfig(CamelModel):
         if self.fan_controller == "integral":
             data.pop("fan_controller", None)
             data.pop("fanController", None)
+        if self.psu_curve == "earlier":
+            data.pop("psu_curve", None)
+            data.pop("psuCurve", None)
         return data
 
 

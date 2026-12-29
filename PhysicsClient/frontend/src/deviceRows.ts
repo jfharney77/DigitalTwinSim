@@ -10,8 +10,9 @@ export function isDeviceRow(c: DeviceConfig): boolean {
     c.restW != null || c.chassisBudgetW != null || c.shellAreaMm2 != null ||
     c.gpuCores != null || c.sinkMinW != null || c.sinkMaxW != null || !!c.convertible ||
     c.chargeCurve != null || c.adapterId != null ||
-    // A tower on a small internal supply of a stated class (DCI-297).
-    (c.formFactor === "desktop" && c.psuClass != null)
+    // A tower on a small internal supply of a stated class (DCI-297). "gold" is
+    // the ordinary tower's own opt-in (DCI-275), not a product.
+    (c.formFactor === "desktop" && c.psuClass != null && c.psuClass !== "gold")
   );
 }
 

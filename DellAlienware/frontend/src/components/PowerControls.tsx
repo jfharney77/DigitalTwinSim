@@ -1,6 +1,7 @@
 import { InfoDot } from "./InfoDot";
 import type {
   AdapterOption,
+  ChargeRule,
   LaptopProfile,
   ThermalMode,
   TraceScenario,
@@ -36,6 +37,8 @@ export function PowerControls({
   onThermalMode,
   workload,
   onWorkload,
+  chargeRule,
+  onChargeRule,
   speed,
   onSpeed,
   running,
@@ -61,6 +64,8 @@ export function PowerControls({
   onThermalMode: (m: ThermalMode) => void;
   workload: WorkloadKind;
   onWorkload: (w: WorkloadKind) => void;
+  chargeRule: ChargeRule;
+  onChargeRule: (r: ChargeRule) => void;
   speed: number;
   onSpeed: (s: number) => void;
   running: boolean;
@@ -289,6 +294,32 @@ export function PowerControls({
                 {w.name}
               </option>
             ))}
+          </select>
+        </label>
+
+        <label className="field">
+          <span className="field-head">
+            Charge rate
+            <InfoDot title="Charge rate">
+              <p>
+                The fixed rate is the one this twin has always used: 90 W on
+                ExpressCharge, 60 W on a standard charge, on any pack.
+              </p>
+              <p>
+                By pack size asks for a share of the battery's own capacity:
+                0.8 of it per hour on ExpressCharge, 0.5 on a standard charge.
+                A small and a large pack then reach 80% in the same time. The
+                standard share is an estimate.
+              </p>
+            </InfoDot>
+          </span>
+          <select
+            value={chargeRule}
+            disabled={fixedScript}
+            onChange={(e) => onChargeRule(e.target.value as ChargeRule)}
+          >
+            <option value="fixed">Fixed watts</option>
+            <option value="shared">By pack size</option>
           </select>
         </label>
       </div>

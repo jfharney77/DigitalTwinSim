@@ -39,6 +39,11 @@ How a constant is moved (``perturb``):
   1.025 or 1.1 rather than 0.525 or 2.1.
 * zero: not swept (no factor moves it).
 
+The supply's estimated light-load points (DCI-275) are swept with them. They
+are not in ``CONSTANTS``: ``constants.PSU_SUPPLY.light_load`` declares them
+and ``PSU_EFFICIENCY_CURVE`` holds them, so ``curve_points`` gives each one a
+name (``psu_efficiency_at_0pct_load``) and moving it edits that list in place.
+
 The middle two steps (0.8, 1.25; or ±2 K) are the "plausible error" range used
 for the load-bearing classification; the outer two are the moderate range.
 
@@ -68,6 +73,7 @@ import sys
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS_MD = ROOT / "docs" / "ESTIMATE_SENSITIVITY.md"
@@ -102,6 +108,43 @@ def override(constants: dict, name: str, new_value: float):
         yield constants[name]
     finally:
         constants[name] = original
+
+
+class CurvePoint(NamedTuple):
+    """One point of a supply's curve, dressed as a constant."""
+
+    value: float
+    unit: str
+    estimated: bool
+    index: int
+
+
+def curve_points(constants_module) -> dict[str, CurvePoint]:
+    """The supply-efficiency points an app estimates, by name: every
+    ``PSU_SUPPLY.light_load`` point, at its place in ``PSU_EFFICIENCY_CURVE``.
+    Empty for an app with no such curve."""
+    supply = getattr(constants_module, "PSU_SUPPLY", None)
+    curve = getattr(constants_module, "PSU_EFFICIENCY_CURVE", None)
+    if supply is None or curve is None:
+        return {}
+    loads = [x for x, _ in curve]
+    return {
+        f"psu_efficiency_at_{x * 100:g}pct_load":
+            CurvePoint(y, "fraction", supply.light_load_estimated, loads.index(x))
+        for x, y in supply.light_load
+    }
+
+
+@contextlib.contextmanager
+def override_point(curve: list, index: int, new_value: float):
+    """``override`` for one point of a curve: the engines hold the same list
+    object, so it is edited in place and put back in ``finally``."""
+    original = curve[index]
+    curve[index] = (original[0], new_value)
+    try:
+        yield curve[index]
+    finally:
+        curve[index] = original
 
 
 def _is_bounded_fraction(name: str, unit: str, v: float) -> bool:
@@ -388,7 +431,9 @@ def worker(twin: str, shard: int, shards: int) -> dict:
 
     CONST = K.CONSTANTS
     originals = {n: c.value for n, c in CONST.items()}
-    all_names = list(CONST)
+    points = curve_points(K)
+    curve_before = list(getattr(K, "PSU_EFFICIENCY_CURVE", []))
+    all_names = list(CONST) + list(points)
     names = all_names[shard::shards]
 
     # Every (lab, attempt) pair.
@@ -481,7 +526,7 @@ def worker(twin: str, shard: int, shards: int) -> dict:
 
     results = {}
     for name in names:
-        c = CONST[name]
+        c = points[name] if name in points else CONST[name]
         rec = {"value": _r(c.value), "unit": c.unit, "estimated": bool(c.estimated), "steps": {}}
         for f in FACTORS:
             nv, mode, clipped = perturb(name, c.unit, c.value, f)
@@ -490,7 +535,8 @@ def worker(twin: str, shard: int, shards: int) -> dict:
                 break
             if clipped:
                 rec["clipped"] = True
-            with override(CONST, name, nv):
+            with (override_point(K.PSU_EFFICIENCY_CURVE, c.index, nv) if name in points
+                  else override(CONST, name, nv)):
                 after = run_all()
             step = {"value": _r(nv), "moved": after["fingerprint"] != baseline["fingerprint"]}
             flips, near, errors = [], [], []
@@ -552,7 +598,8 @@ def worker(twin: str, shard: int, shards: int) -> dict:
     # final run reproduces the baseline exactly.
     final = run_all()
     restored = (final["fingerprint"] == baseline["fingerprint"]
-                and all(CONST[n].value == v for n, v in originals.items()))
+                and all(CONST[n].value == v for n, v in originals.items())
+                and list(getattr(K, "PSU_EFFICIENCY_CURVE", [])) == curve_before)
 
     lab_titles = {lab.id: lab.title for lab in labs.LABS}
     base_labs = {}
@@ -563,12 +610,12 @@ def worker(twin: str, shard: int, shards: int) -> dict:
         edge = {cid: _r(m) for cid, m in v["crit"].items()
                 if (v["passed"] and 0 < m < NEAR) or (not v["passed"] and v["failing"] == [cid] and -NEAR < m < 0)}
         base_labs[k] = {"passed": v["passed"], "failing": v["failing"], **({"knifeEdge": edge} if edge else {})}
-    import_time, never = _static_reads(backend / "app", set(all_names))
+    import_time, never = _static_reads(backend / "app", set(CONST))
     return {
         "twin": twin, "shard": shard, "restored": restored,
         "baselineFingerprint": baseline["fingerprint"],
         "constantsTotal": len(all_names),
-        "estimatedTotal": sum(1 for c in CONST.values() if c.estimated),
+        "estimatedTotal": sum(1 for c in [*CONST.values(), *points.values()] if c.estimated),
         "labTitles": lab_titles, "baselineLabs": base_labs,
         "baselineGuided": baseline["guided"],
         "pins": [{**m, "baseline": baseline["pins"][i]} for i, m in enumerate(pin_meta)],
@@ -704,6 +751,10 @@ def render(data: dict) -> str:
         "logit space (odds × the factor), so they stay inside their range. Multipliers above one "
         "(a 1.05 trip ratio, a PUE) by scaling the part above one. The middle two steps are the "
         "plausible-error range.")
+    add("")
+    add("Five apps also estimate how efficient a power supply is at light load, below the first load "
+        "80 PLUS certifies. Those points are swept too, under names like "
+        "`psu_efficiency_at_0pct_load` (DCI-275).")
     add("")
     add("- **Load-bearing**: a lab outcome or a scenario headline flips at ×0.8 or ×1.25 (or ±2 K).")
     add("- **Moderate**: flips only at ×0.5 or ×2 (or ±5 K).")

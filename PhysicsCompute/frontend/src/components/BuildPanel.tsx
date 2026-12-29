@@ -105,6 +105,17 @@ export function BuildPanel({
           </Row>
         </>
       )}
+      {p !== "xe9712" && (
+        <Row label="Supply efficiency at full load">
+          <select
+            value={config.psuCurve ?? "earlier"}
+            onChange={(e) => set({ psuCurve: e.target.value as "earlier" | "certified" })}
+          >
+            <option value="earlier">94% (earlier figure, no source)</option>
+            <option value="certified">91% (80 PLUS Titanium minimum)</option>
+          </select>
+        </Row>
+      )}
       {p === "xe9712" && (
         <>
           <Row label={`Compute trays (${config.trays})`}>

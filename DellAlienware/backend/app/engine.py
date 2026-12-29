@@ -23,9 +23,12 @@ scope guardrails, favor a correct mental model over measured numbers.
 
 from __future__ import annotations
 
+from twinkit import charge as charge_model
+
 from .leveling import L
 from .models import (
     AdapterOption,
+    ChargeRule,
     ChargeStage,
     Coverage,
     CoverageRow,
@@ -342,9 +345,24 @@ def hybrid_table(profile: LaptopProfile, scenario: Scenario) -> list[HybridRow]:
     return rows
 
 
-def _cc_rate(profile: LaptopProfile, adapter: AdapterOption) -> float:
-    """Constant-current charge power the charger IC will ask for."""
-    target = CC_EXPRESS_W if profile.battery.express_charge else CC_STANDARD_W
+def _cc_rate(
+    profile: LaptopProfile, adapter: AdapterOption, rule: ChargeRule = "fixed"
+) -> float:
+    """Constant-current charge power the charger IC will ask for.
+
+    On the "shared" rule (DCI-305) it is ``twinkit.charge``'s: 0.8 of the
+    pack's capacity per hour on ExpressCharge, 0.5 on a standard charge, so
+    the time to 80% does not depend on the pack's size.
+    """
+    if rule == "shared":
+        mode = charge_model.MODES[
+            "express" if profile.battery.express_charge else "standard"
+        ]
+        target = charge_model.requested_power_w(
+            charge_model.Pack(profile.battery.wh), 0.0, mode
+        )
+    else:
+        target = CC_EXPRESS_W if profile.battery.express_charge else CC_STANDARD_W
     return max(0.0, min(target, adapter.watts - EC_STANDBY_W))
 
 
@@ -379,7 +397,7 @@ def simulate(
     mode = scenario.thermal_mode
     budget = float(adapter.watts)
     recognized = adapter.recognized
-    cc_w = _cc_rate(profile, adapter)
+    cc_w = _cc_rate(profile, adapter, scenario.charge_rule)
     eta_d = ETA_DISCHARGE if clock else 1.0
     elapsed_s = 0.0
     # What the EC has granted (DCI-401): nothing until the handshake is over,
@@ -1714,7 +1732,7 @@ def analyze(
     minutes_to_80 = None
     start = scenario.start_battery_pct
     if adapter.recognized and start < 80.0 and any(s.charge_w > 0 for s in trace):
-        cc_w = _cc_rate(profile, adapter)
+        cc_w = _cc_rate(profile, adapter, scenario.charge_rule)
         if cc_w > 0:
             pct_per_min = cc_w / profile.battery.wh * 100.0 / 60.0
             minutes_to_80 = round((80.0 - start) / pct_per_min, 1)
@@ -1755,6 +1773,13 @@ def analyze(
         notes.append(
             f"ExpressCharge estimate: ~{minutes_to_80:.0f} min from "
             f"{start:g}% to 80% (illustrative)."
+        )
+    if scenario.charge_rule == "shared" and minutes_to_80 is not None:
+        share = 0.8 if profile.battery.express_charge else 0.5
+        notes.append(
+            f"Shared charge rule: the bulk charge asks for {share:g} of the "
+            f"pack's {profile.battery.wh:g} Wh per hour, not a fixed "
+            f"{CC_EXPRESS_W if profile.battery.express_charge else CC_STANDARD_W:g} W."
         )
 
     return Summary(

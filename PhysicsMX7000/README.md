@@ -145,3 +145,14 @@ every existing trace and golden digest is unchanged. `noisy-neighbor` rings 13 t
 constants are estimates and nothing here describes vendor firmware. The
 option is reachable through the API only; this app's build panel has no
 selector yet. Tests: `backend/tests/test_fan_loop.py`.
+
+## Air density (DCI-320)
+
+`Environment.airModel: "ideal-gas"` (the checkbox under Inlet) takes the air's
+density from the inlet's temperature at sea level (`twinkit.air.density`). The
+default, `"constant"`, is 1.2 kg/m³ at every inlet, and nothing served by
+default moves. At 35 °C the constant's exhaust rise is 4.5% low.
+
+The standard atmosphere's pressure formula (https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html) and
+the gas constant of dry air (https://en.wikipedia.org/wiki/Density_of_air) are as
+`twinkit/air.py` read them on 2026-12-19.

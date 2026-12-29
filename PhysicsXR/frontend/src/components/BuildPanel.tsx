@@ -155,7 +155,7 @@ export function BuildPanel({
           <Row label="Access side">
             <select value={config.access} onChange={(e) => set({ access: e.target.value as ServerConfig["access"] })}>
               <option value="front">Front-accessed</option>
-              <option value="rear">Rear-accessed (tables not transcribed)</option>
+              <option value="rear">Rear-accessed (up to 45 °C)</option>
             </select>
           </Row>
         </>
@@ -183,6 +183,15 @@ export function BuildPanel({
       <Row label="PSU capacity">
         <select value={config.psuCapacityW} onChange={(e) => set({ psuCapacityW: +e.target.value })}>
           {psuSizes.map((c) => <option key={c} value={c}>{c} W</option>)}
+        </select>
+      </Row>
+      <Row label="Supply efficiency at full load">
+        <select
+          value={config.psuCurve ?? "earlier"}
+          onChange={(e) => set({ psuCurve: e.target.value as "earlier" | "certified" })}
+        >
+          <option value="earlier">94% (earlier figure, no source)</option>
+          <option value="certified">91% (80 PLUS Titanium minimum)</option>
         </select>
       </Row>
 

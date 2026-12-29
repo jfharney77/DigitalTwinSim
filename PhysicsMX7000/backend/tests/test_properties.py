@@ -24,6 +24,7 @@ from fastapi.testclient import TestClient
 from hypothesis import Phase, given, settings
 from hypothesis import strategies as st
 
+from twinkit import air
 from app.constants import value as C
 from app.engine import simulate
 from app.main import app
@@ -183,6 +184,8 @@ def check_every_tick(scenario: Scenario) -> None:
     ei = 0
     cp = C("air_cp")
     kg_per_cfm = C("cfm_to_m3s") * C("air_density")
+    # DCI-320: on "ideal-gas" the density follows the tick's own inlet.
+    ideal = scenario.environment.air_model == "ideal-gas"
     was_on = True
     prev = None
     for s in trace:
@@ -261,7 +264,8 @@ def check_every_tick(scenario: Scenario) -> None:
             # rise is DC over mass flow times cp. The tolerance is the
             # rounding of the reported airflow and power.
             cfm = max(s.airflow_cfm, 1.0)
-            m_dot = cfm * kg_per_cfm
+            m_dot = cfm * (
+                C("cfm_to_m3s") * air.density(0.0, s.inlet_c) if ideal else kg_per_cfm)
             rise = s.dc_power_w / (m_dot * cp)
             tol = 0.011 + 0.051 / (m_dot * cp) + (
                 rise * 0.051 / cfm if s.airflow_cfm >= 1.0 else 0.0

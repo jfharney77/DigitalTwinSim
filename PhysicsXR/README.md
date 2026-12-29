@@ -157,17 +157,16 @@ without a card the drives or the optics can be the binding part. Above
   Reading NVIDIA's "ambient" as the air entering a passive card is the
   twin's, and the airflow behind it is an estimate.
 
-**Where the tables come from.** The technical guide DCI-107 was specified
-from (Rev. A03) still returns HTTP 403 to an automated read (2026-12-09 and
-2026-12-10), and so does Dell's PDF download host. On 2026-12-10 the
-*Installation and Service Manual*'s web topics on dell.com were read
-instead: "Thermal restriction matrix" (Tables 1 to 13), "Environmental
-specifications", "GPU specifications", "PSU specifications" and "Cooling
-fan specifications". The table numbers in the twin are the manual's.
-The tables arrive as flattened text, one cell per line with empty cells
-dropped and merged cells written once, so the column of a cell is inferred
-where a row has fewer cells than columns. What that settled and what it
-left open:
+**Where the tables come from.** The *Installation and Service Manual*'s web
+topics on dell.com: "Thermal restriction matrix" (Tables 1 to 13),
+"Environmental specifications", "GPU specifications", "PSU specifications"
+and "Cooling fan specifications". The table numbers in the twin are the
+manual's. They were first read on 2026-12-10 as flattened text, which lost
+the merged cells; on 2026-12-29 the page was opened in a browser and each
+table read as drawn, which closed the two points that had stayed open. The
+technical guide DCI-107 was specified from (Rev. A03) has never been
+fetched, and nothing in the twin rests on it but "N+1" (below). What the
+manual settled:
 
 - **Classes and slopes**: A2 10 to 35 °C (1 °C per 300 m above 900 m), A3
   5 to 40 °C (175 m), A4 5 to 45 °C (125 m), Edge1/Edge2 −5 to 55 °C
@@ -189,24 +188,23 @@ left open:
 - **Full-length cards remove the Edge classes.** Tables 4 to 6 have A2 to
   A4 columns only, so every full-length build is capped at 45 °C whatever
   else is fitted, and the card is named as the part that refuses Edge1.
-- **Table 6's card cells (open).** The text runs "… Not supported. /
-  Support up to 45°C. / A100 80G / A30 / A800 / Intel PVC 300 W / L40S
-  350 W / Support up to 40°C." The twin reads 45 °C for the A100, A30, A800
-  and Intel card and 40 °C for the L40S, as DCI-107 read the guide. All
-  five at 40 °C cannot be ruled out; every log line and rule that quotes
-  one of the four says so.
+- **Table 6's card cells.** One cell, "Support up to 45°C.", is merged across
+  the A100 80G, A30, A800 and Intel Ponte Vecchio rows; the L40S has its own
+  row at 40 °C. Until 2026-12-29 the log carried a caveat that the four might
+  read 40 °C; it is gone.
 - **A part with no row is unrestricted in that table's classes.** Table 6
   lists cards, U.2 drives and COMM cards only; Table 9 has no E3.S or SFP
   row. This is the twin's reading of Dell's convention.
-- **Rear-accessed, no full-length card (new).** "Rear accessed
+- **Rear-accessed, no full-length card.** "Rear accessed
   configuration supports only up to 45°C"; Table 7: 195 W and 225 W parts
   at A2 only, 185 W and below through A4 (read from the 5418Y row);
   Table 9: A2/L4 to 35 °C with processors of 205 W or less, M.2 and 2.5-inch
   NVMe to 35 °C, 70 °C optics not supported, 85 °C optics to 45 °C.
-- **Rear-accessed with full-length cards (open).** Table 12's card rows
-  flatten to "L40S 350 W / A100 80G / A800 / Intel PVC 300 W / PVC support
-  up to 40°C" with no order that fixes which cells are whose, so such a
-  build is still not listed and gets no ceiling.
+- **Rear-accessed with full-length cards** (added 2026-12-29). Table 12 holds
+  all five cards to 40 °C, so cabling the chassis from the rear costs an A30
+  or A100 build 5 °C; A2 and L4 cards beside them are not supported, and M.2
+  and 2.5-inch NVMe drives stop at 35 °C. Table 10 gives the processors the
+  same rows as Table 4. Before this, such a build had no ceiling.
 - **Not modelled from the manual**: the memory tables (2, 5, 8, 11; the
   twin has no DIMM size), "Two PSUs are needed in redundancy mode above
   50°C ambient", and the 1U-heat-sink rule (no operation above 45 °C).
@@ -229,7 +227,7 @@ Sources for this section (how each was read is in `sources.json`):
 - Manual, cooling fan specifications: https://www.dell.com/support/manuals/en-us/poweredge-xr7620/xr7620_ism/cooling-fan-specifications?guid=guid-3fb151bd-3118-42df-a365-a45d7706da0f&lang=en-us
 - NVIDIA A30 brief: https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-product-brief.pdf
 - NVIDIA A100 80GB PCIe brief: https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/PB-10577-001_v02.pdf
-- Technical guide, not opened (HTTP 403): https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr7620-techincal-guide.pdf
+- Technical guide, not opened: https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr7620-techincal-guide.pdf
 
 Card powers: the A30 (165 W) and A100 80GB (300 W) from NVIDIA's product
 briefs PB-10418-001_v03 and PB-10577-001_v03 (opened), which also give the
@@ -432,4 +430,10 @@ ideal gas.
 The supply's efficiency points are read from twinkit's 80 PLUS table
 (`PSU_SUPPLY` in `constants.py`). The 94% at full load is above Titanium's
 certified 91% and has no source; it is kept so the served numbers stay, and
-marked open. `PSU_CERTIFIED_CURVE` is the certified curve; no route uses it.
+marked open. `ServerConfig.psuCurve: "certified"` (the "Supply efficiency at
+full load" menu) runs the certified 91% instead: same DC watts, same fans,
+more watts at the wall above half load.
+
+The standard atmosphere's pressure formula (https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html) and
+the gas constant of dry air (https://en.wikipedia.org/wiki/Density_of_air) are as
+`twinkit/air.py` read them on 2026-12-19.

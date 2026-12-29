@@ -39,6 +39,7 @@ import type {
   PowerState,
   Scenario,
   Summary,
+  ChargeRule,
   ThermalMode,
   TraceScenario,
   WorkloadKind,
@@ -197,6 +198,7 @@ export function App() {
   const [startBatteryPct, setStartBatteryPct] = useState(30);
   const [thermalMode, setThermalMode] = useState<ThermalMode>("balanced");
   const [workload, setWorkload] = useState<WorkloadKind>("gaming");
+  const [chargeRule, setChargeRule] = useState<ChargeRule>("fixed");
 
   // Which adapter covers each machine (leveled note, level-free numbers).
   const [coverage, setCoverage] = useState<ProfileCoverage[]>([]);
@@ -288,7 +290,10 @@ export function App() {
     if (!profileId || !adapterId) return;
     let cancelled = false;
     simulate(
-      { profileId, adapterId, startBatteryPct, thermalMode, workload },
+      {
+        profileId, adapterId, startBatteryPct, thermalMode, workload,
+        ...(chargeRule === "shared" ? { chargeRule } : {}),
+      },
       liveTrace,
     )
       .then((resp) => {
@@ -301,7 +306,7 @@ export function App() {
         setSummary(resp.summary);
         setTraceInfo(resp.traceScenario ?? null);
         setError(null);
-        const key = [liveTrace, profileId, adapterId, startBatteryPct, thermalMode, workload].join("|");
+        const key = [liveTrace, profileId, adapterId, startBatteryPct, thermalMode, workload, chargeRule].join("|");
         const sameScenario = loadedScenario.current === key;
         // A new trace scenario is a new trace: it starts from the step its
         // link names, or from zero.
@@ -324,7 +329,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [profileId, adapterId, startBatteryPct, thermalMode, workload, level, liveTrace, stop]);
+  }, [profileId, adapterId, startBatteryPct, thermalMode, workload, chargeRule, level, liveTrace, stop]);
 
   useEffect(() => {
     fetchScenarios()
@@ -356,6 +361,7 @@ export function App() {
     setAdapterId(lab.start.adapterId);
     setStartBatteryPct(lab.start.startBatteryPct);
     setThermalMode(lab.start.thermalMode);
+    setChargeRule("fixed");
     setWorkload(lab.start.workload);
   }, []);
   const selectLab = useCallback(
@@ -425,6 +431,7 @@ export function App() {
     setAdapterId(TOUR_SCENARIO.adapterId);
     setStartBatteryPct(TOUR_SCENARIO.startBatteryPct);
     setThermalMode(TOUR_SCENARIO.thermalMode);
+    setChargeRule("fixed");
     setWorkload(TOUR_SCENARIO.workload);
   }, [page, profiles]);
 
@@ -435,6 +442,7 @@ export function App() {
     setAdapterId(ENDURANCE_SCENARIO.adapterId);
     setStartBatteryPct(ENDURANCE_SCENARIO.startBatteryPct);
     setThermalMode(ENDURANCE_SCENARIO.thermalMode);
+    setChargeRule("fixed");
     setWorkload(ENDURANCE_SCENARIO.workload);
   }, [page, traceId, profiles]);
 
@@ -742,6 +750,8 @@ export function App() {
               onStartBatteryPct={setStartBatteryPct}
               thermalMode={thermalMode}
               onThermalMode={setThermalMode}
+              chargeRule={chargeRule}
+              onChargeRule={setChargeRule}
               workload={workload}
               onWorkload={setWorkload}
               speed={speed}

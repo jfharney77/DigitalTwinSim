@@ -31,14 +31,13 @@ from .xr7620_rules import (
     MAX_DOUBLE_WIDE,
     READ_AS,
     REAR_CPU_MAX_W,
-    caveat,
     ceiling_c,
     describe,
 )
 
 XR7620_SOURCE = (
     "PowerEdge XR7620 Installation and Service Manual, {table} — "
-    + READ_AS + " on 2026-12-10"
+    "read on dell.com, 2026-12-29"
 )
 
 
@@ -87,8 +86,7 @@ def _xr7620_rules(scenario: Scenario) -> list[Validation]:
         level, message = "ok", f"{text} {env.inlet_c:g} °C ambient is inside it."
     out.append(Validation(
         rule_id="xr7620-ceiling", level=level, message=message,
-        source=XR7620_SOURCE.format(table=c.table or "thermal restriction matrix")
-        + (f" ({caveat(c)})" if caveat(c) != READ_AS else ""),
+        source=XR7620_SOURCE.format(table=c.table or "thermal restriction matrix"),
     ))
 
     # GPU specifications: how many double-width cards, and what one cable carries.
@@ -436,6 +434,18 @@ def validate(scenario: Scenario) -> list[Validation]:
         out.append(Validation(
             rule_id="fan-zoning", level="warning", message=message,
             source="estimate — twinkit.fannetwork, spec_fan_network.md",
+        ))
+    if cfg.psu_curve == "certified":
+        out.append(Validation(
+            rule_id="psu-certified", level="ok",
+            message=(
+                "Supplies at their certificate: 91% efficient at full load, "
+                "the least an 80 PLUS Titanium redundant supply may be. The "
+                "default uses 94% there, an earlier figure with no source. "
+                "The two agree up to half load."
+            ),
+            source="80 PLUS, 230 V internal redundant, Titanium "
+                   "(twinkit.eightyplus, read 2026-12-19)",
         ))
     if env.air_model == "ideal-gas":
         out.append(Validation(

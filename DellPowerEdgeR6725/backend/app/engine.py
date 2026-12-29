@@ -61,7 +61,7 @@ from .matrix import (
     conditions,
     verdict,
 )
-from .models import CoolingState, Order, TableConflict, VerdictCell
+from .models import AirModel, CoolingState, Order, TableConflict, VerdictCell
 
 # --- Published figures (Dell R6725 Installation and Service Manual, A06) ---
 SOCKETS = 2
@@ -160,17 +160,27 @@ def split(draw: Draw, liquid: bool) -> tuple[int, int]:
     return to_liquid, draw.system - to_liquid
 
 
-def airflow_m3s(air_watts: float, rise_k: float = AIR_RISE_K) -> float:
+def air_density(air_model: AirModel, inlet_c: float) -> float:
+    """kg/m^3: the constant every served trace uses, or (DCI-320, opt-in) dry
+    air at sea level and ``inlet_c``, the ideal gas in ``twinkit.air``."""
+    return air.density(0.0, inlet_c) if air_model == "ideal-gas" else RHO_AIR
+
+
+def airflow_m3s(
+    air_watts: float, rise_k: float = AIR_RISE_K, rho: float = RHO_AIR
+) -> float:
     """Volume of air per second that carries ``air_watts`` away while warming
     by ``rise_k``: V = Q / (rho * c_p * dT)."""
-    return air_watts / (RHO_AIR * CP_AIR * rise_k)
+    return air_watts / (rho * CP_AIR * rise_k)
 
 
-def face_velocity_ms(air_watts: float, area_m2: float = FACE_AREA_M2) -> float:
+def face_velocity_ms(
+    air_watts: float, area_m2: float = FACE_AREA_M2, rho: float = RHO_AIR
+) -> float:
     """Mean speed of that air through a face of ``area_m2``. The whole face
     is used; drives, bezels and connectors block part of a real one, so real
     speeds through the open area are higher."""
-    return airflow_m3s(air_watts) / area_m2
+    return airflow_m3s(air_watts, rho=rho) / area_m2
 
 
 def pick_psu(peak_watts: int) -> tuple[int, str]:
@@ -287,7 +297,9 @@ def build_order(
     )
 
 
-def _state(step: int, draw: Draw, liquid: bool, plates: int, **kw) -> CoolingState:
+def _state(
+    step: int, draw: Draw, liquid: bool, plates: int, rho: float = RHO_AIR, **kw
+) -> CoolingState:
     """Build a state, deriving the split and the airflow from the draw so no
     step can state them independently."""
     to_liquid, to_air = split(draw, liquid)
@@ -303,10 +315,10 @@ def _state(step: int, draw: Draw, liquid: bool, plates: int, **kw) -> CoolingSta
         cpu_to_liquid_watts=to_liquid,
         cpu_to_air_watts=draw.cpu - to_liquid,
         cold_plates=plates,
-        airflow_m3h=round(airflow_m3s(to_air) * 3600, 1),
-        face_velocity_ms=round(face_velocity_ms(to_air), 2),
-        face_velocity_two_u_ms=round(face_velocity_ms(to_air, FACE_AREA_TWO_U_M2), 2),
-        all_air_velocity_ms=round(face_velocity_ms(draw.system), 2),
+        airflow_m3h=round(airflow_m3s(to_air, rho=rho) * 3600, 1),
+        face_velocity_ms=round(face_velocity_ms(to_air, rho=rho), 2),
+        face_velocity_two_u_ms=round(face_velocity_ms(to_air, FACE_AREA_TWO_U_M2, rho), 2),
+        all_air_velocity_ms=round(face_velocity_ms(draw.system, rho=rho), 2),
         **kw,
     )
 
@@ -698,7 +710,7 @@ def _air_line(s: CoolingState) -> str:
     )
 
 
-def _run_steps(o: Order) -> list[CoolingState]:
+def _run_steps(o: Order, rho: float = RHO_AIR) -> list[CoolingState]:
     liquid = o.dlc_required
     plates = SOCKETS if liquid else 0
     full = full_draw(o.cpu_model, o.chassis_id)
@@ -712,7 +724,7 @@ def _run_steps(o: Order) -> list[CoolingState]:
     psu = f"two {_w(o.psu_watts)} W supplies ({o.psu_mode}, illustrative pick)"
 
     def state(i: int, draw: Draw, **kw) -> CoolingState:
-        return _state(i, draw, liquid, plates, **kw)
+        return _state(i, draw, liquid, plates, rho, **kw)
 
     # Numbers first, so the prose can only quote what the arithmetic produced.
     n4 = state(4, idle, phase="power-on", label="", description="", active_regions=[], elapsed_seconds=0)
@@ -969,12 +981,15 @@ def _run_steps(o: Order) -> list[CoolingState]:
 
 
 def simulate(
-    cpu: str = DEFAULT_CPU, chassis: str = DEFAULT_CHASSIS, ashrae: str = DEFAULT_ASHRAE
+    cpu: str = DEFAULT_CPU, chassis: str = DEFAULT_CHASSIS, ashrae: str = DEFAULT_ASHRAE,
+    air_model: AirModel = "constant",
 ) -> list[CoolingState]:
     """One order, from the processor pick to steady state, as pure data. A
-    refused order ends at the step that refuses it."""
+    refused order ends at the step that refuses it. ``air_model="ideal-gas"``
+    (DCI-320) sizes the airflow for air at the order's own class limit, the
+    warmest inlet the class allows, in place of 1.2 kg/m^3."""
     order = build_order(cpu, chassis, ashrae)
     steps = [_pick_step(order), _matrix_step(order), _class_step(order)]
     if not order.refused:
-        steps += _run_steps(order)
+        steps += _run_steps(order, air_density(air_model, order.class_max_inlet_c))
     return steps

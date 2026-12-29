@@ -511,3 +511,11 @@ part of the efficiency bar spent outside the engine, and tags a finished row
 another finished row beats on all four columns (`frontend/src/legGlyphs.ts`).
 On `three-engines` the CPU row is beaten by the NPU; the platform takes 24 %
 of the GPU's tokens per joule, 49 % of the NPU's and 38 % of the CPU's.
+
+## The tower's supply (DCI-275)
+
+The tower's default supply reads 90, 92 and 89% at 20, 50 and 100% load,
+labelled Gold-class. In the 80 PLUS table that is Gold at 230 V only; Gold at
+115 V is 87, 90 and 87%. `DeviceConfig.psuClass: "gold"` (the "PSU
+efficiency" menu) runs the 115 V figures. The default is unchanged: which
+outlet the label means is the owner's to settle.

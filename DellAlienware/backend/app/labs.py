@@ -747,5 +747,8 @@ def grade_scenario(lab_id: str, scenario: Scenario) -> LabResult:
     """
     lab = LABS_BY_ID[lab_id]
     profile, adapter = resolve(scenario)
+    # The labs were set on the fixed charge rate; the opt-in rule (DCI-305) is
+    # not one of their dials.
+    scenario = scenario.model_copy(update={"charge_rule": "fixed"})
     trace = simulate(profile, adapter, scenario)
     return grade(lab, measure(profile, adapter, scenario, trace))

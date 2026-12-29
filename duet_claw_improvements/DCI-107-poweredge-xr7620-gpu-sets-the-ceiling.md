@@ -1,8 +1,8 @@
 # DCI-107 PowerEdge XR7620 in PhysicsXR: the short-depth edge box that runs at 55 °C until you add a full-length GPU, and then the card, not the processor, sets the ceiling
 
 - **Category:** New product
-- **Priority:** P1
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-08
 
@@ -203,3 +203,8 @@ transcription.
   the channel at 23:31 UTC; moved to P1 at the top of the build list.
 - 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing xr7620_rules.py. Next step: commit the missing files, then check what is left against the acceptance criteria.
 - 2026-12-27: **In progress.** No change in the 2026-12-26 build. Still missing: re-reading Dell's XR7620 technical guide, which still refuses access. From HarneyHome's build reports; the code is not on GitHub.
+- 2026-12-29: **Implemented.** Dell's XR7620 Installation and Service Manual
+  opened in a browser, and its thermal restriction tables were read as drawn.
+  `PhysicsXR/backend/app/xr7620_rules.py` now carries them with no caveat about
+  ambiguous cells, and the rear-accessed chassis with full-length cards has its
+  own table: a 40 °C ceiling where the twin had none.

@@ -22,6 +22,8 @@ export interface SystemConfig {
   manifoldCapacityLpm: number;
   coolantSupplyC: number;
   coolantFlowLpm: number;
+  // The supply's full-load point (DCI-275): absent means the earlier 94%.
+  psuCurve?: "earlier" | "certified";
 }
 
 export interface Workload {

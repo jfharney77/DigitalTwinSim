@@ -8,6 +8,7 @@ from typing import Union
 
 from fastapi import HTTPException, Query
 
+from twinkit import air
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -19,6 +20,7 @@ from .engine import (
     CLOGGED,
     SCENARIOS,
     SESSION,
+    air_check,
     clog_symptoms,
     layouts,
     simulate,
@@ -27,6 +29,7 @@ from .engine import (
 from .fancurves import FanCurveResponse, fan_curve_response
 from .leveling import leveled, leveled_all
 from .models import (
+    AirCheckResponse,
     AirflowResponse,
     CatalogCategory,
     ClogResponse,
@@ -96,6 +99,28 @@ def get_fancurves(level: int = Level) -> FanCurveResponse:
     fills (DCI-309). A second answer beside the trace: ``/api/airflow`` does
     not change. Every fan and filter figure is an estimate."""
     return leveled(fan_curve_response(), level)
+
+
+@app.get("/api/aircheck", response_model=AirCheckResponse)
+def get_aircheck(
+    room_c: float = Query(30.0, ge=10, le=45, alias="roomC"),
+    altitude_m: float = Query(0.0, ge=0, le=3000, alias="altitudeM"),
+) -> AirCheckResponse:
+    """The session's exhaust rises with the air's density taken from the room
+    (DCI-320) beside the trace's constant 1.2 kg/m3. ``/api/airflow`` does not
+    change."""
+    return AirCheckResponse(
+        room_c=room_c, altitude_m=altitude_m,
+        constant_kg_m3=air.CONSTANT_DENSITY,
+        ideal_kg_m3=round(air.density(altitude_m, room_c), 4),
+        rows=air_check(room_c, altitude_m),
+        note=(
+            "Warmer or higher air is thinner, so the same fans carry less heat "
+            "and the exhaust runs warmer. The trace uses 1.2 kg/m³ in every "
+            "room, dry air near 20 °C at sea level. Fan flows, watts and the "
+            "case's openings are the same illustrative figures in both columns."
+        ),
+    )
 
 
 @app.get("/api/supply", response_model=SupplyResponse)

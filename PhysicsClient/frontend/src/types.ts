@@ -3,7 +3,7 @@
 
 export type Product = "alienware" | "promax" | "pro";
 export type FormFactor = "laptop" | "desktop" | "aio";
-export type PsuClass = "bronze" | "platinum";
+export type PsuClass = "bronze" | "gold" | "platinum";
 export type PerfMode = "quiet" | "balanced" | "performance";
 export type InferenceEngine = "cpu" | "gpu" | "npu";
 

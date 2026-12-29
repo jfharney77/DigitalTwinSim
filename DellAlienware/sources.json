@@ -65,9 +65,13 @@
   "url": "https://www.dell.com/support/kbdoc/en-us/000123069/how-to-troubleshoot-dell-laptop-battery-issues",
   "label": "Dell KB 000123069 — How to troubleshoot Dell laptop battery issues (charge modes, charge thresholds, the BIOS AC Adapter line)",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "ExpressCharge charges the battery to 80% in approximately one hour",
+   "Primarily AC Use limits the charge to 50-80%",
+   "Not on the page: an ExpressCharge Boost time, a charging temperature limit"
+  ],
   "citedIn": [
    "backend/app/diagnostics.py",
    "backend/app/usecases.py"
@@ -207,9 +211,12 @@
   "url": "https://www.dell.com/support/manuals/en-us/dell-wd19-130w-dock/wd19_userguide/dell-expresscharge-and-expresscharge-boost-overview?guid=guid-291d7a27-2ccb-4f0c-8c67-45869f58918d&lang=en-us",
   "label": "Dell — ExpressCharge and ExpressCharge Boost ratings",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "ExpressCharge: empty to 80% in about one hour and to 100% in about two hours, system off",
+   "ExpressCharge Boost: empty to 35% in 15 minutes, system off (the AC16250 manual says about 20)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -225,6 +232,51 @@
    "Maximum Turbo Power 115 W",
    "Minimum Assured Power 35 W",
    "10 cores (6 performance), launched Q4'24"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/alienware-aurora-ac16250-gaming-laptop/alienware-16-aurora-ac16250-owners-manual/power-adapter?guid=guid-f26b1c4b-c8be-4a81-9936-781588327ef5&lang=en-us",
+  "label": "Dell — Alienware 16 Aurora AC16250 Owner's Manual, Power adapter",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "130 W: 19.5 VDC, 6.67 A continuous, 1.80 A maximum input",
+   "180 W: 19.5 VDC, 9.23 A continuous, 2.34 A maximum input",
+   "Both: 7.40 mm external and 5.10 mm internal connector, 100 to 240 VAC, 50 to 60 Hz, 0 to 40 °C operating",
+   "Not on the page: how the laptop reads the adapter's wattage"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/alienware-aurora-ac16250-gaming-laptop/alienware-16-aurora-ac16250-owners-manual/power-adapter-requirements?guid=guid-3e75f5b2-3b5e-47d5-a4e8-e6695b60a1be&lang=en-us",
+  "label": "Dell — Alienware 16 Aurora AC16250 Owner's Manual, Power adapter requirements",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "RTX 5050, 5060 and 5070: 180 W is the optimal adapter; charging is slower below it",
+   "RTX 3050 and 4050: 130 W is the optimal adapter; minimum 90 W; USB Power Delivery supported; ExpressCharge needs at least 100 W"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/alienware-aurora-ac16250-gaming-laptop/alienware-16-aurora-ac16250-owners-manual/battery?guid=guid-432571cc-1a45-4977-87b4-41215431818a&lang=en-us",
+  "label": "Dell — Alienware 16 Aurora AC16250 Owner's Manual, Battery",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "3-cell 60 Wh and 6-cell 96 Wh, both 11.7 VDC",
+   "Standard charge about 3 hours, ExpressCharge about 2 hours, computer off",
+   "Charging 0 to 45 °C, discharging 0 to 70 °C"
   ],
   "citedIn": [
    "backend/app/anatomy.py"

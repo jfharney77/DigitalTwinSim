@@ -25,6 +25,7 @@ from .matrix import (
     STORE_HEATSINK_LINE_WATTS,
 )
 from .models import (
+    AirModel,
     CatalogCategory,
     ChassisOption,
     ClassOption,
@@ -67,7 +68,9 @@ def get_anatomy(level: int = Level) -> ServerAnatomy:
     return leveled(ANATOMY, level)
 
 
-def _cooling(cpu: str, chassis: str, ashrae: str, level: int) -> CoolingResponse:
+def _cooling(
+    cpu: str, chassis: str, ashrae: str, level: int, air_model: AirModel = "constant"
+) -> CoolingResponse:
     try:
         order = build_order(cpu, chassis, ashrae)
     except KeyError:
@@ -78,7 +81,7 @@ def _cooling(cpu: str, chassis: str, ashrae: str, level: int) -> CoolingResponse
     return leveled(
         CoolingResponse(
             order=order,
-            trace=simulate(cpu, chassis, ashrae),
+            trace=simulate(cpu, chassis, ashrae, air_model),
             viz=viz_for(order),
             intro_title=COOLING_INTRO_TITLE,
             intro=COOLING_INTRO,
@@ -107,8 +110,10 @@ def post_cooling(order: OrderRequest, level: int = Level) -> CoolingResponse:
     """The same trace with the order in the body. The page uses this for any
     order but the default, so the hosted static build can answer it with the
     engine itself (docs/STATIC_HOSTING.md): a GET query it did not enumerate
-    would be a 404 there, a POST body falls through to Pyodide."""
-    return _cooling(order.cpu, order.chassis, order.ashrae, level)
+    would be a 404 there, a POST body falls through to Pyodide.
+    ``airModel: "ideal-gas"`` (DCI-320) takes the air's density at the class
+    limit in place of 1.2 kg/m^3."""
+    return _cooling(order.cpu, order.chassis, order.ashrae, level, order.air_model)
 
 
 def _nearest(cpu: str, chassis: str, ashrae: str, keep: list[str], level: int) -> NearestResponse:

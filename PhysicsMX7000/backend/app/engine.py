@@ -35,6 +35,7 @@ the steady-state heat balance ΔT = DC/(ṁ·cp).
 
 from __future__ import annotations
 
+from twinkit import air as twin_air
 from twinkit.fancontrol import FanLoop, central_difference, settling_speed
 from twinkit.fancontrol import step as fan_step
 
@@ -92,13 +93,24 @@ def slot_shares(sleds: list[SledConfig], open_conductance: float) -> list[float]
     return [x / total for x in g]
 
 
+def air_density(env: Environment) -> float:
+    """kg/m³. The constant mode is the figure every earlier trace used; the
+    ideal-gas mode (DCI-320) is dry air at sea level and the inlet's own
+    temperature, ``twinkit.air.density``."""
+    if env.air_model == "ideal-gas":
+        return twin_air.density(0.0, env.inlet_c)
+    return C("air_density")
+
+
 def steady_sled_c(inlet_c: float, sled_w: float, rise_c: float,
                   alive_fans: int, rpm: float,
-                  share: float = 1.0 / SLED_COUNT) -> float:
+                  share: float = 1.0 / SLED_COUNT,
+                  density: float | None = None) -> float:
     """A sled's steady temperature at a held fan speed: the tick's slot air
     temperature plus the sled's own rise, with rpm free (DCI-098)."""
     cfm = C("fan_cfm") * alive_fans * (rpm / 100.0)
-    m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * C("air_density")
+    rho = C("air_density") if density is None else density
+    m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * rho
     m_slot = m_dot * share
     return inlet_c + sled_w / (m_slot * C("air_cp")) + rise_c
 
@@ -401,13 +413,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
 
             # --- Airflow & sled temperatures ------------------------------
             cfm = C("fan_cfm") * alive_fans * (rpm / 100.0)
-            m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * C("air_density")
+            rho = air_density(env)
+            m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * rho
             shares_by_slot = slot_shares(sleds, C("open_bay_conductance"))
 
             # Fan bill: each sled's standalone need on this tick, from the
             # same steady-state terms the temperature loop below uses.
             m_dot_full = (
-                C("fan_cfm") * alive_fans * C("cfm_to_m3s") * C("air_density")
+                C("fan_cfm") * alive_fans * C("cfm_to_m3s") * rho
             )
             needs: list[float | None] = [None] * SLED_COUNT
             rises = [0.0] * SLED_COUNT
@@ -472,7 +485,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             elif hottest >= 0:
                 def ss(u: float, _i: int = hottest) -> float:
                     return steady_sled_c(env.inlet_c, sled_w[_i], rises[_i],
-                                         alive_fans, u, shares_by_slot[_i])
+                                         alive_fans, u, shares_by_slot[_i], rho)
 
                 g_hat = 0.0
                 if loop.mode == "pi":

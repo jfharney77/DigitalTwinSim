@@ -1,8 +1,8 @@
 # DCI-242 PowerEdge R6615 twin: twelve slots, one DIMM per channel, so capacity has one knob (module size) and every build runs at 4,800 MT/s, a 460.8 GB/s ceiling from 192 GB to 3 TB, while Dell's thermal matrix says which 400 W processors need direct liquid cooling in a 1U box
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-12
 
@@ -175,3 +175,8 @@ checked against the source.
   17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
   covering every item then marked Proposed; priority unchanged.
 - 2026-12-27: **In progress.** The twin is built on HarneyHome. Still missing: the thermal picker, which needs Dell's R6615 thermal table (the page refuses access). From HarneyHome's build reports; the code is not on GitHub.
+- 2026-12-29: **Implemented.** Dell's R6615 manual opened in a browser and its
+  thermal restriction tables were transcribed into
+  `DellPowerEdgeR6615/backend/app/thermal.py` on the shared `Matrix`, with
+  `/api/thermal` and a picker on the page. A second transcription in the tests
+  has to agree cell by cell.

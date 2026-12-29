@@ -316,14 +316,23 @@ def psu_internal_c(wear: float, p_out_w: float) -> float:
 # --- airflow and heat (R760Thermal's physics) -------------------------------------
 
 
-def airflow_kgps(fan_fractions: list[float]) -> tuple[float, float]:
+def air_density(ideal_gas: bool = False) -> float:
+    """kg/m3 at the server's inlet: the constant the served scenario uses, or
+    (DCI-320, opt-in) dry air at sea level and ``inlet_c``, the ideal gas in
+    ``twinkit.air``."""
+    return air.density(0.0, C("inlet_c")) if ideal_gas else C("air_density")
+
+
+def airflow_kgps(
+    fan_fractions: list[float], ideal_gas: bool = False
+) -> tuple[float, float]:
     """(mass flow kg/s, CFM). Copied from DellPowerEdgeR760Thermal
     ``_airflow_kgps`` with one generalisation: that function multiplies one
     fan's flow by ``alive_fans * rpm_pct / 100``; this sums each fan's own
     speed fraction, which is the same number when every live fan turns alike.
     The drive, DIMM, blocked-intake and altitude terms are left at zero."""
     cfm = C("fan_cfm") * sum(fan_fractions)
-    m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * C("air_density")
+    m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * air_density(ideal_gas)
     return m_dot, cfm
 
 
@@ -559,10 +568,13 @@ def run_server(
     noise: bool = True,
     fan_spec: WearSpec = FAN_WEAR,
     psu_spec: WearSpec = PSU_WEAR,
+    ideal_gas: bool = False,
 ) -> ServerRun:
     """Sixty daily readings of one server with one wearing fan and one wearing
     supply. ``prediction=False`` is the counterfactual: the same wear and the
-    same noise, with nobody fitting a line."""
+    same noise, with nobody fitting a line. ``ideal_gas`` takes the air's
+    density from the inlet's temperature (DCI-320); the scenario the twin
+    serves leaves it off."""
     fan = Part("fan", fan_spec, seed, noise, prediction)
     psu = Part("psu", psu_spec, seed, noise, prediction)
     n_fans = int(C("fan_count"))
@@ -604,7 +616,7 @@ def run_server(
             outage_day = day
         speed = 0.0 if f.status == "failed" else fan_speed_ratio(f.wear)
         fractions = [duty / 100.0] * (n_fans - 1) + [duty / 100.0 * speed]
-        m_dot, cfm = airflow_kgps(fractions)
+        m_dot, cfm = airflow_kgps(fractions, ideal_gas)
         if host:
             share = dc / alive_psus
             healthy_in = share / psu_efficiency(share / C("psu_capacity_w"))

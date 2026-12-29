@@ -148,8 +148,8 @@ figures.
 - The spec's lab that reads pack health from a school-year aging profile
   (`twinkit/battery_aging.py` exists, with constants its own docstring calls
   unchecked). Health is an input here.
-- A shared `twinkit/charge.py` (DCI-305) does not exist; the charge model is
-  local to `backend/app/power.py`.
+- The charge model is local to `backend/app/power.py`; it is not ported to the
+  shared `twinkit/charge.py` (DCI-305), because that would change served numbers.
 
 ## Sources
 

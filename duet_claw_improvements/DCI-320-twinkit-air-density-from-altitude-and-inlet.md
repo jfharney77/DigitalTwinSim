@@ -1,8 +1,8 @@
 # DCI-320 One air in twinkit: density from the site's pressure and the inlet's own temperature, so the six air-cooled twins stop using 1.2 kg/m³ for every inlet. At 35 °C the twins' exhaust rises come out 4.5 % low, at PhysicsXR's 55 °C limit 10.4 % low and at its −25 °C limit 18.5 % high, and the "9 % per 1,000 m" rule understates the loss at a fixed inlet temperature (26 % at 2,500 m, not 22.5 %)
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -169,3 +169,8 @@ beyond the ideal gas law.
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
 - 2026-12-27: **In progress.** The shared air module is built on HarneyHome. Still missing: adopting it in the twins, which would change served temperatures and waits on John; the separate copy (`DigitalTwinSim-dci`) reports ten places moved with no served number changed. From HarneyHome's build reports; the code is not on GitHub.
+- 2026-12-29: **Implemented.** R760Thermal, PhysicsMX7000, R6725, Area-51 and
+  the iDRAC prognostics join PhysicsXR with the ideal-gas density as a setting,
+  each with the 20 °C test. The constant is still the default everywhere. Step
+  4, switching PhysicsXR's default, is decision 8 in `MERGE_SUMMARY.md` and was
+  not taken.

@@ -58,6 +58,9 @@ the R6715.
 - The R6715's figures are read from that twin's engine in a separate
   interpreter, and the test fails if either side moves.
 - The smaller heat sink is offered only at 240 W or less.
+- Every cell of Dell's thermal matrix matches a second, separate transcription.
+- No 240 W or 300 W processor ever needs liquid; every 400 W one does in the
+  ten-drive SAS cage.
 - A module size that was not read today says so in the API and on the page.
 - Engine, product data and tour are pure (AST-checked).
 
@@ -83,20 +86,23 @@ modules must be the same size, and the "3076 GB" in Dell's memory table come
 from the specification, whose author read the manual on 2026-12-12. Twelve 256
 GB modules are 3,072 GB, which is what the twin shows.
 
-**Not read: the thermal restriction matrix.** The specification asked for a
-picker that reproduces it cell by cell. Dell's site refused the manual (HTTP
-403), the search excerpt runs its columns together, and the specification
-itself warned that its own column mapping was ambiguous. The twin holds no
-cell, gives no room temperature and no liquid cooling verdict, and says so in
-the board panel. When the page can be read, transcribe it onto `Matrix` in
-`twinkit/restrictions.py` (see `docs/THERMAL_RESTRICTIONS.md`).
+**The thermal restriction matrix, read as drawn** (dell.com, opened in a
+browser 2026-12-29). `backend/app/thermal.py` holds Tables 2 and 3 on
+`twinkit.restrictions.Matrix`: 19 processor rows and 6 module sizes against 10
+drive arrangements, and the GPU table. `GET /api/thermal` serves the table and
+`POST /api/thermal` answers for one processor, module size, cage and GPU
+choice: an inlet limit, "needs direct liquid cooling" or "not supported", with
+the part that decides. Three things to know: a row is Dell's cTDP band, above
+the shop page's watts; the page prints 21 cores for the EPYC 9274F where the
+shop page says 24; and it gives no temperature for a build that needs liquid.
+The separate rules for 40 °C and 45 °C rooms are quoted, not modelled.
 
 **The twin's own.** Where the blocks sit on the map, the order slots are filled
 in (A1 upward), the two growth stories, and the year, 2023, which no page read
 states.
 
 **Two figures that differ.** Dell's US page lists the EPYC 9754 at 360 W. The
-manual's matrix was quoted as listing it under 400 W, a configurable limit.
+manual's matrix lists it in its 400 W rows, a configurable limit.
 
 ## What it leaves out
 

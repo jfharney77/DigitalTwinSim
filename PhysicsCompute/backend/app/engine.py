@@ -25,7 +25,7 @@ from twinkit.fancontrol import FanLoop, settling_speed
 from twinkit.fancontrol import central_difference, step as fan_step
 
 from . import fatigue, pace
-from .constants import PSU_EFFICIENCY_CURVE, value as C
+from .constants import PSU_CERTIFIED_CURVE, PSU_EFFICIENCY_CURVE, value as C
 from .models import (
     Environment,
     FatigueCycle,
@@ -62,6 +62,12 @@ def steady_air_c(inlet_c: float, rise_at_full_cooling: float, rpm: float) -> flo
     """An air-cooled part's steady temperature at a held fan speed: the
     tick's ``seat_in + P·R / cool`` with ``cool = 0.35 + 0.65·rpm``."""
     return inlet_c + rise_at_full_cooling / (0.35 + 0.65 * (rpm / 100.0))
+
+def supply_curve(cfg: SystemConfig) -> list[tuple[float, float]]:
+    """The supply's points this build asks for (DCI-275): the twin's earlier
+    ones, or the same grade at its certificate."""
+    return PSU_CERTIFIED_CURVE if cfg.psu_curve == "certified" else PSU_EFFICIENCY_CURVE
+
 
 def psu_efficiency(load_fraction: float,
                    curve: list[tuple[float, float]] | None = None) -> float:
@@ -480,7 +486,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 capacity = cfg.shelf_capacity_kw * 1000.0
             else:
                 capacity = alive_psus * cfg.psu_capacity_w
-                eff = psu_efficiency(min(dc / max(capacity, 1.0), 1.2))
+                eff = psu_efficiency(min(dc / max(capacity, 1.0), 1.2), supply_curve(cfg))
             ac = dc / eff if eff else 0.0
             if dc > C("psu_trip_fraction") * capacity:
                 overcurrent_s += DT

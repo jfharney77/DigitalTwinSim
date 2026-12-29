@@ -473,14 +473,13 @@ GUIDED_SCENARIOS = [
                     "drawn beside it and were not used to derive it. At "
                     "45 °C a further line sets the air the model delivers "
                     "to the cards against NVIDIA's 55 °C ambient rating for "
-                    "the A30. The cells are read from Dell's service manual "
-                    "as flattened web text, and the cards' 45 °C cell "
-                    "could also be read as 40 °C."
+                    "the A30. Cabled from the rear, the same cards stop "
+                    "at 40 °C (Table 12)."
                 ),
                 expert=(
                     "XR7620, 2 × A30, inlet 35→55 °C in 5 °C steps. Log "
                     "names the binding part per step: GPU, 45 °C, Table 6 "
-                    "(manual web text, column inferred); margin vs A30 "
+                    "(40 °C rear-accessed, Table 12); margin vs A30 "
                     "55 °C ambient at the 45 °C step."
                 ),
             ),

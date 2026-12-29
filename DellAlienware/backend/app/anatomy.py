@@ -778,8 +778,8 @@ AREA51_18_ANATOMY = Anatomy(
 # ---------------------------------------------------------------------------
 # Alienware 16 Aurora (AC16250) — a schematic, not a traced interior (DCI-342)
 # ---------------------------------------------------------------------------
-# Dell's owner's manual (the only place its interior is drawn) answers 403, so
-# nothing here is traced from the machine. The blocks sit where the 18-inch
+# Dell's owner's manual was read for its specification tables (2026-12-29); its
+# interior was not traced, so nothing here is drawn from the machine. The blocks sit where the 18-inch
 # floorplan puts them, because that is the vocabulary the trace lights. Each
 # description keeps to what Dell's product page says about the part and marks
 # what the twin assumes.
@@ -801,9 +801,10 @@ _AURORA_REGIONS: dict[str, tuple[str, str]] = {
     "dc-in": (
         "DC-in jack",
         "The power-adapter port, on the rear edge beside the two USB-C "
-        "ports and HDMI in Dell's ports view. The twin assumes a barrel plug "
-        "at 19.5 V with an ID pin, as on Dell's other barrel adapters; "
-        "Dell's manual for this machine was not read.",
+        "ports and HDMI in Dell's ports view. Dell's owner's manual gives "
+        "both adapters 19.5 V and a round plug 7.4 mm across, 5.1 mm inside. "
+        "That a pin in the plug names the adapter's wattage is the twin's "
+        "assumption, from Dell's other barrel adapters.",
     ),
     "cpu": (
         "CPU",
@@ -884,6 +885,9 @@ def _regions_aurora_16() -> list[Region]:
 
 
 _DELL_AURORA_16_URL = "https://www.dell.com/en-us/shop/laptop-computers/spd/alienware16auroraac16250"
+_DELL_AURORA_16_ADAPTER_URL = "https://www.dell.com/support/manuals/en-us/alienware-aurora-ac16250-gaming-laptop/alienware-16-aurora-ac16250-owners-manual/power-adapter?guid=guid-f26b1c4b-c8be-4a81-9936-781588327ef5&lang=en-us"
+_DELL_AURORA_16_REQUIRED_URL = "https://www.dell.com/support/manuals/en-us/alienware-aurora-ac16250-gaming-laptop/alienware-16-aurora-ac16250-owners-manual/power-adapter-requirements?guid=guid-3e75f5b2-3b5e-47d5-a4e8-e6695b60a1be&lang=en-us"
+_DELL_AURORA_16_BATTERY_URL = "https://www.dell.com/support/manuals/en-us/alienware-aurora-ac16250-gaming-laptop/alienware-16-aurora-ac16250-owners-manual/battery?guid=guid-432571cc-1a45-4977-87b4-41215431818a&lang=en-us"
 _INTEL_240H_URL = "https://www.intel.com/content/www/us/en/products/sku/241653/intel-core-7-processor-240h-24m-cache-up-to-5-20-ghz/specifications.html"
 
 AURORA_16_ANATOMY = Anatomy(
@@ -940,7 +944,7 @@ AURORA_16_ANATOMY = Anatomy(
     regions=_regions_aurora_16(),
     stats=[
         Stat(label="Adapter", value="130 W or 180 W (Dell's product page)"),
-        Stat(label="Adapter volts and plug", value="19.5 V barrel assumed · manual not read"),
+        Stat(label="Adapter volts and plug", value="19.5 V · 7.4 mm barrel (Dell's manual)"),
         Stat(label="Battery", value="3-cell 60 Wh or 6-cell 96 Wh"),
         Stat(label="CPU and GPU together", value="up to 115 W (Dell's figure)"),
         Stat(label="GPU power", value="up to 85 W · per-build figure unpublished"),
@@ -956,6 +960,18 @@ AURORA_16_ANATOMY = Anatomy(
         SourceLink(
             label="Intel — Core 7 240H specifications: 45 W base power, 115 W maximum turbo power",
             url=_INTEL_240H_URL,
+        ),
+        SourceLink(
+            label="Dell — Alienware 16 Aurora AC16250 Owner's Manual, Power adapter: 19.5 V, 6.67 A or 9.23 A, 7.40 mm plug",
+            url=_DELL_AURORA_16_ADAPTER_URL,
+        ),
+        SourceLink(
+            label="Dell — Alienware 16 Aurora AC16250 Owner's Manual, Power adapter requirements by graphics chip",
+            url=_DELL_AURORA_16_REQUIRED_URL,
+        ),
+        SourceLink(
+            label="Dell — Alienware 16 Aurora AC16250 Owner's Manual, Battery: 60 Wh and 96 Wh, both 11.7 V",
+            url=_DELL_AURORA_16_BATTERY_URL,
         ),
     ],
     photo=Photo(

@@ -1,8 +1,8 @@
 # DCI-342 Alienware 16 Aurora (AC16250) as DellAlienware's third laptop: Dell sells it with a 130 W or a 180 W adapter and a 60 Wh or 96 Wh battery, so with the Core 7 240H at Intel's 45 W base power and about 20 W for the rest of the machine, the 130 W brick leaves about 65 W for the graphics before the battery has to help, and a 35 W shortfall empties a 96 Wh pack to the twin's 20 % hybrid floor in about 2.2 hours while plugged in (estimates)
 
 - **Category:** New product
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** L
 - **Added:** 2026-12-15
 
@@ -195,3 +195,10 @@ the picker.
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
 - 2026-12-27: **In progress.** Built on HarneyHome on labelled estimates. Still missing: Dell's adapter figures for the Aurora, whose manual refuses access; John has not yet said whether the estimates may stay. From HarneyHome's build reports; the code is not on GitHub.
+- 2026-12-29: **Implemented.** Dell's AC16250 owner's manual opened. It gives
+  the figures the twin already assumed (19.5 V, 6.67 A and 9.23 A, a 7.40 mm
+  plug), so they are cited and no longer labelled estimates. The ID pin, the
+  charge rate, the rest-of-machine draw and per-build graphics power stay
+  labelled estimates; Dell publishes none of them. The manual gives the 60 Wh
+  pack 11.7 V where the twin serves 11.4 V; that number is left and the text
+  says so.

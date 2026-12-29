@@ -210,4 +210,29 @@ def test_efficiency_curves_read_the_80_plus_table_and_keep_their_points():
     eightyplus.assert_supply_curve_certified(PSU_EFFICIENCY_CURVE, "gold", "230v-internal")
     eightyplus.assert_supply_curve_certified(PSU_EFFICIENCY_CURVE, "platinum", "115v-internal")
     assert PSU_CLASS_CURVES == {"bronze": [(0.20, 0.82), (0.50, 0.85), (1.00, 0.82)],
+                                "gold": [(0.20, 0.87), (0.50, 0.90), (1.00, 0.87)],
                                 "platinum": [(0.20, 0.90), (0.50, 0.92), (1.00, 0.89)]}
+
+
+def test_the_tower_can_run_gold_at_115_v():
+    """DCI-275: the opt-in label, 87 / 90 / 87 %, beside the default's
+    90 / 92 / 89 %. Only the wall side moves, and a laptop never reads it."""
+    from app.engine import simulate
+    from app.models import DeviceConfig, Environment, Scenario, Workload
+    from app.validation import validate
+
+    def run(**cfg):
+        return simulate(Scenario(
+            config=DeviceConfig(**cfg), workload=Workload(cpu_pct=100, gpu_pct=100),
+            environment=Environment(), duration_s=120))[0]
+
+    tower = dict(form_factor="desktop", gpu_tgp_w=350, psu_capacity_w=1000)
+    default, gold = run(**tower), run(**tower, psu_class="gold")
+    for a, b in zip(default, gold, strict=True):
+        assert a.system_power_w == b.system_power_w
+        assert b.ac_input_w > a.ac_input_w
+    laptop = dict(form_factor="laptop")
+    assert run(**laptop) == run(**laptop, psu_class="gold")
+    ids = lambda **c: {v.rule_id for v in validate(Scenario(config=DeviceConfig(**c)))}
+    assert "psu-class" in ids(**tower, psu_class="gold")
+    assert "psu-class" not in ids(**tower) | ids(**laptop, psu_class="gold")
