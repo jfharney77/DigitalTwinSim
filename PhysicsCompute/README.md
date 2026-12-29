@@ -125,3 +125,13 @@ every existing trace and golden digest is unchanged. `starved` rings 21 times un
 constants are estimates and nothing here describes vendor firmware. The
 option is reachable through the API only; this app's build panel has no
 selector yet. Tests: `backend/tests/test_fan_loop.py`.
+
+## The supply's curve (DCI-275)
+
+The air servers' supply points are read from twinkit's 80 PLUS table
+(`PSU_SUPPLY` in `constants.py`, Titanium, 230 V internal redundant). The 94%
+at full load is above the certified 91% and has no source; it is kept so the
+served numbers stay, and marked open. `SystemConfig.psuCurve: "certified"`
+(the "Supply efficiency at full load" menu) runs the certified 91% instead:
+same DC watts, same fans, more watts at the wall above half load. The liquid
+rack's shelves do not read it.

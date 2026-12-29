@@ -133,7 +133,8 @@ Key points beyond the R760Thermal pattern:
   the library with an independent implementation under `tools/`.
 - **Air density (DCI-320)**: `Environment.air_model: "ideal-gas"` is opt-in
   and goes through `_air_density`, the only place the engine takes a density.
-  `PSU_SUPPLY` (DCI-275) keeps an unsourced 94% at full load, marked OPEN.
+  `PSU_SUPPLY` (DCI-275) keeps an unsourced 94% at full load, marked OPEN;
+  `ServerConfig.psu_curve: "certified"` opts into the 91% minimum.
 
 ### ports.json entry (merge by hand)
 

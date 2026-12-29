@@ -64,6 +64,33 @@ def test_override_works_on_plain_numbers():
     assert d["x"] == 1.5
 
 
+def test_the_supplys_light_load_points_are_swept_and_put_back():
+    """DCI-275 step 5: the points below the first certified load are guesses."""
+    from types import SimpleNamespace
+
+    from twinkit import eightyplus as ep
+
+    supply = ep.SupplyCurve(grade="gold", input="230v-internal",
+                            light_load=((0.0, 0.80), (0.10, 0.87)),
+                            light_load_source="estimate")
+    curve = ep.points(supply)
+    app = SimpleNamespace(PSU_SUPPLY=supply, PSU_EFFICIENCY_CURVE=curve)
+    points = S.curve_points(app)
+    assert {n: (p.value, p.index, p.estimated) for n, p in points.items()} == {
+        "psu_efficiency_at_0pct_load": (0.80, 0, True),
+        "psu_efficiency_at_10pct_load": (0.87, 1, True)}
+    assert S.curve_points(SimpleNamespace()) == {}
+    name, p = next(iter(points.items()))
+    new, mode, _ = S.perturb(name, p.unit, p.value, 0.5)
+    assert mode == "logit" and 0 < new < p.value
+    before = list(curve)
+    with pytest.raises(RuntimeError):
+        with S.override_point(curve, p.index, new):
+            assert ep.interpolate(curve, 0.0) == new
+            raise RuntimeError("engine blew up")
+    assert curve == before
+
+
 @pytest.mark.parametrize("f", S.FACTORS)
 def test_plain_constants_scale(f):
     v, mode, clipped = S.perturb("tau_s", "s", 40.0, f)

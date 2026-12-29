@@ -6,6 +6,8 @@ Each constant of each physics app with graded labs was moved one at a time, four
 
 How a constant moves: plain constants by ×0.5, ×0.8, ×1.25 and ×2. Absolute temperatures (targets, trips, limits in °C) by −5, −2, +2 and +5 K. Bounded fractions and percentages in logit space (odds × the factor), so they stay inside their range. Multipliers above one (a 1.05 trip ratio, a PUE) by scaling the part above one. The middle two steps are the plausible-error range.
 
+Five apps also estimate how efficient a power supply is at light load, below the first load 80 PLUS certifies. Those points are swept too, under names like `psu_efficiency_at_0pct_load` (DCI-275).
+
 - **Load-bearing**: a lab outcome or a scenario headline flips at ×0.8 or ×1.25 (or ±2 K).
 - **Moderate**: flips only at ×0.5 or ×2 (or ±5 K).
 - **Inert**: numbers move, no lab outcome or headline flips.

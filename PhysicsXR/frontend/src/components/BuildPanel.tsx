@@ -185,6 +185,15 @@ export function BuildPanel({
           {psuSizes.map((c) => <option key={c} value={c}>{c} W</option>)}
         </select>
       </Row>
+      <Row label="Supply efficiency at full load">
+        <select
+          value={config.psuCurve ?? "earlier"}
+          onChange={(e) => set({ psuCurve: e.target.value as "earlier" | "certified" })}
+        >
+          <option value="earlier">94% (earlier figure, no source)</option>
+          <option value="certified">91% (80 PLUS Titanium minimum)</option>
+        </select>
+      </Row>
 
       <Row label="Airflow behind the fans">
         <select

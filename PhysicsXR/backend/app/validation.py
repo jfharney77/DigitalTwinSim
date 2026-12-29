@@ -435,6 +435,18 @@ def validate(scenario: Scenario) -> list[Validation]:
             rule_id="fan-zoning", level="warning", message=message,
             source="estimate — twinkit.fannetwork, spec_fan_network.md",
         ))
+    if cfg.psu_curve == "certified":
+        out.append(Validation(
+            rule_id="psu-certified", level="ok",
+            message=(
+                "Supplies at their certificate: 91% efficient at full load, "
+                "the least an 80 PLUS Titanium redundant supply may be. The "
+                "default uses 94% there, an earlier figure with no source. "
+                "The two agree up to half load."
+            ),
+            source="80 PLUS, 230 V internal redundant, Titanium "
+                   "(twinkit.eightyplus, read 2026-12-19)",
+        ))
     if env.air_model == "ideal-gas":
         out.append(Validation(
             rule_id="air-ideal-gas", level="ok",

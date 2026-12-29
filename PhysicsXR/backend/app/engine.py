@@ -65,7 +65,9 @@ from twinkit.fancontrol import step as fan_step
 
 from .fanwall import BLANK, EMPTY, FLAP, LIVE, MIN_ZONE_CFM, STOPPED, FanWallModel
 
-from .constants import BATTERY_DISCHARGE_CURVE, PSU_EFFICIENCY_CURVE, value as C
+from .constants import (
+    BATTERY_DISCHARGE_CURVE, PSU_CERTIFIED_CURVE, PSU_EFFICIENCY_CURVE, value as C,
+)
 from .models import (
     Environment,
     LogEntry,
@@ -84,6 +86,12 @@ SECONDS_PER_HOUR = 3600.0
 # The units of the discharge curve's two columns (the units check reads them).
 ONE_VOLT = 1.0
 ONE_PCT = 1.0
+
+
+def supply_curve(cfg: ServerConfig) -> list[tuple[float, float]]:
+    """The supply's points this build asks for (DCI-275): the twin's earlier
+    ones, or the same grade at its certificate."""
+    return PSU_CERTIFIED_CURVE if cfg.psu_curve == "certified" else PSU_EFFICIENCY_CURVE
 
 
 def psu_efficiency(load_fraction: float,
@@ -685,7 +693,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 load_frac = dc / active_capacity
             else:
                 load_frac = dc / max(active_capacity, 1)
-            eff = psu_efficiency(min(load_frac, 1.2))
+            eff = psu_efficiency(min(load_frac, 1.2), supply_curve(cfg))
             ac = dc / eff
 
             # The brownout arithmetic: constant power, falling voltage,

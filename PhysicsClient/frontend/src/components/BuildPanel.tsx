@@ -302,6 +302,22 @@ export function BuildPanel({
           </select>
         </Row>
       )}
+      {!laptop && !aio && (config.psuClass == null || config.psuClass === "gold") && (
+        <Row label="PSU efficiency">
+          <select
+            value={config.psuClass ?? ""}
+            onChange={(e) => {
+              const next = { ...config };
+              if (e.target.value === "gold") next.psuClass = "gold";
+              else delete next.psuClass;
+              onChange(next);
+            }}
+          >
+            <option value="">90 / 92 / 89% (80 PLUS Gold at 230 V)</option>
+            <option value="gold">87 / 90 / 87% (80 PLUS Gold at 115 V)</option>
+          </select>
+        </Row>
+      )}
 
       <h2 style={{ marginTop: 12 }}>Configuration rules</h2>
       {problems.length === 0 && (

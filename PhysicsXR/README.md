@@ -430,4 +430,10 @@ ideal gas.
 The supply's efficiency points are read from twinkit's 80 PLUS table
 (`PSU_SUPPLY` in `constants.py`). The 94% at full load is above Titanium's
 certified 91% and has no source; it is kept so the served numbers stay, and
-marked open. `PSU_CERTIFIED_CURVE` is the certified curve; no route uses it.
+marked open. `ServerConfig.psuCurve: "certified"` (the "Supply efficiency at
+full load" menu) runs the certified 91% instead: same DC watts, same fans,
+more watts at the wall above half load.
+
+The standard atmosphere's pressure formula (https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html) and
+the gas constant of dry air (https://en.wikipedia.org/wiki/Density_of_air) are as
+`twinkit/air.py` read them on 2026-12-19.

@@ -93,6 +93,13 @@ FanZoning = Literal["common", "zone-first"]
 AirModel = Literal["constant", "ideal-gas"]
 
 
+# DCI-275: the supply's efficiency at full load. "earlier" is the 94 % every
+# earlier trace used, which has no source; "certified" is the 91 % minimum of
+# an 80 PLUS Titanium supply (230 V internal redundant). The other points are
+# the same.
+PsuCurve = Literal["earlier", "certified"]
+
+
 class ServerConfig(CamelModel):
     platform: Platform = "xr8000"
     cpu_tdp_w: int = 205          # must be in PLATFORM_TDP_TIERS (a rule)
@@ -134,6 +141,9 @@ class ServerConfig(CamelModel):
     # Left out of serialization on "common", so every earlier body and
     # digest is byte-identical. Only the network model reads it.
     fan_zoning: FanZoning = "common"
+    # The supply's full-load point (DCI-275); left out of serialization on
+    # "earlier", so every earlier body and digest is byte-identical.
+    psu_curve: PsuCurve = "earlier"
 
     @model_serializer(mode="wrap")
     def _omit_defaults(self, handler):
@@ -147,6 +157,9 @@ class ServerConfig(CamelModel):
         if self.fan_controller == "integral":
             data.pop("fan_controller", None)
             data.pop("fanController", None)
+        if self.psu_curve == "earlier":
+            data.pop("psu_curve", None)
+            data.pop("psuCurve", None)
         if self.feed == "ac":
             for key in ("feed", "cable_ohm", "cableOhm", "battery_ah",
                         "batteryAh", "battery_start_pct", "batteryStartPct"):

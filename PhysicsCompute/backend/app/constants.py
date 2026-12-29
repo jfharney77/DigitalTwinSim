@@ -411,7 +411,7 @@ PSU_SUPPLY = eightyplus.SupplyCurve(
 )
 PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = eightyplus.points(PSU_SUPPLY)
 #: Opt-in (DCI-275): the same supply at its certificate, 91 % at full load.
-#: No route serves it: ``engine.psu_efficiency(x, PSU_CERTIFIED_CURVE)``.
+#: ``SystemConfig.psu_curve = "certified"`` selects it.
 PSU_CERTIFIED_CURVE: list[tuple[float, float]] = eightyplus.points(
     PSU_SUPPLY._replace(above_minimum=(), above_minimum_reason=""))
 
