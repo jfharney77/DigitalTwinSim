@@ -1,6 +1,6 @@
-# Product specs: 180 more Dell products
+# Product specs: 185 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 170 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 175 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -192,3 +192,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 178 | [Virtual Edge Platform 1400](DellVirtualEdgePlatform1400.md) | edge | proposed | Becomes a router or a firewall by loading a program, and has sixteen cores for all of them together | `it-came-through-the-cable` |
 | 179 | [SRDF/A for PowerMax](DellSRDFAsynchronous.md) | resilience | proposed | Throws away half a parcel, so that the far copy is a little old and never torn | `half-a-parcel-in-the-bin` |
 | 180 | [PowerEdge 4820 Rack Enclosure](DellPowerEdge4820Rack.md) | facility | proposed | Holds six servers more, and doesn't get through the door standing up | `everything-out-again` |
+| 181 | [PowerEdge Smart Flow](DellPowerEdgeSmartFlow.md) | server | proposed | Gives up the two best drive bays so that its processors can breathe | `the-gap-is-the-part` |
+| 182 | [Dell FPM185 rack console](DellRackConsoleFPM185.md) | management | proposed | Is the only screen for sixteen servers, and shows one of them | `one-at-a-time` |
+| 183 | [Data Domain Cloud Tier](DellDataDomainCloudTier.md) | resilience | proposed | Sends sixty terabytes of old backups to the cloud and gets fifteen back at home | `sixty-up-fifteen-free` |
+| 184 | [Dell 100GbE to 4x25GbE breakout cable](DellBreakoutCable100To25.md) | network | proposed | Joins four servers to one port, and to one plug that must not be pulled | `one-plug-four-servers` |
+| 185 | [Dell Rugged Control Center](DellRuggedControlCenter.md) | client | proposed | Makes a laptop vanish with one key, but only as far as someone ticked the list beforehand | `the-list-not-the-key` |
