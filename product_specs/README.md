@@ -1,6 +1,6 @@
-# Product specs: 135 more Dell products
+# Product specs: 140 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 125 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 130 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -147,3 +147,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 133 | [Dell Command Secure BIOS Configuration](DellCommandSecureBIOS.md) | management | proposed | Changes a thousand PCs below Windows, and none of them holds anything worth stealing | `the-found-letter-opens-nothing` |
 | 134 | [AX-4510c for Azure Local](DellAX4510c.md) | edge | proposed | Runs where there is no internet, and after thirty days without it stops accepting anything new | `the-fifth-chair-is-roped-off` |
 | 135 | [PowerEdge XE9785](DellPowerEdgeXE9785.md) | server | proposed | Stands ten units tall so that air can cool it, and leaves half the rack empty because the power has run out | `room-but-no-power` |
+| 136 | [Dell Avamar](DellAvamar.md) | resilience | proposed | Backs up everything every night and sends almost nothing, and has to send all of it when you want it back | `do-you-know-this-one` |
+| 137 | [PowerSwitch N1108EP-ON](DellPowerSwitchN1108EP.md) | network | proposed | Has no power cord if you like, lives off the switch above it, and feeds others with what is left | `fed-and-feeding` |
+| 138 | [Dell Trusted Update Experience](DellTrustedUpdateExperience.md) | management | proposed | Holds a finished repair back until the second Tuesday, so that it comes together with all the others | `twelve-parcels-one-restart` |
+| 139 | [Virtual Storage Integrator](DellVirtualStorageIntegrator.md) | storage | proposed | Tells the storage array what VMware has thrown away, and can't know what Windows has | `two-books-one-shelf` |
+| 140 | [Latitude 7350 Detachable](DellLatitude7350Detachable.md) | client | proposed | Is quicker standing on a table than in your hands, with the same chip and the same work | `two-hands-cost-a-third` |
