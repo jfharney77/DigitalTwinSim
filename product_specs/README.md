@@ -1,6 +1,6 @@
-# Product specs: 170 more Dell products
+# Product specs: 175 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 160 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 165 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -182,3 +182,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 168 | [Dell Accidental Damage Service](DellAccidentalDamage.md) | lifecycle | proposed | Forgives one mishap a year, and doesn't let you save them up | `four-left-and-none-for-today` |
 | 169 | [PowerScale SmartQuotas](DellPowerScaleSmartQuotas.md) | storage | proposed | Promises 500 terabytes out of 200, and can be full while nobody has taken too much | `full-with-nobody-over` |
 | 170 | [Dell Peak Shift](DellPeakShift.md) | client | proposed | Takes a plugged-in laptop off the mains in the dearest hours, and hands it back half empty | `plugged-in-and-not-drawing` |
+| 171 | [PowerSwitch E3224F-ON](DellPowerSwitchE3224F.md) | network | proposed | Reaches the gatehouse that copper can't, and brings it no electricity | `a-line-and-no-light` |
+| 172 | [PowerEdge System Erase](DellSystemErase.md) | lifecycle | proposed | Empties ninety terabytes in seconds by forgetting a key, and nobody can change their mind | `the-letters-stay-and-the-key-goes` |
+| 173 | [PowerScale SmartConnect](DellPowerScaleSmartConnect.md) | storage | proposed | Sends every caller to a different door under one name, and four nodes need twelve doors to fail gently | `three-ways-and-not-one` |
+| 174 | [Dell Pro Premium Mouse MS900](DellPremiumMouseMS900.md) | client | proposed | Finds its way on a glass table by what is lying on it | `stars-in-the-glass` |
+| 175 | [Alienware 32 4K 165Hz OLED Monitor (AW3226Q)](DellAlienwareAW3226Q.md) | client | proposed | Leaves out the pictures that the graphics card wouldn't have drawn anyway | `the-same-forty-on-both` |
