@@ -1,6 +1,6 @@
-# Product specs: 140 more Dell products
+# Product specs: 145 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 130 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 135 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -152,3 +152,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 138 | [Dell Trusted Update Experience](DellTrustedUpdateExperience.md) | management | proposed | Holds a finished repair back until the second Tuesday, so that it comes together with all the others | `twelve-parcels-one-restart` |
 | 139 | [Virtual Storage Integrator](DellVirtualStorageIntegrator.md) | storage | proposed | Tells the storage array what VMware has thrown away, and can't know what Windows has | `two-books-one-shelf` |
 | 140 | [Latitude 7350 Detachable](DellLatitude7350Detachable.md) | client | proposed | Is quicker standing on a table than in your hands, with the same chip and the same work | `two-hands-cost-a-third` |
+| 141 | [ProSupport for Infrastructure](DellProSupportInfrastructure.md) | management | proposed | Starts its four hours when the talking ends, so the talking is the part you can shorten | `the-clock-waits-for-the-talk` |
+| 142 | [Dell Data Orchestration Engine](DellDataOrchestrationEngine.md) | platform | proposed | Asks people only about what it is unsure of, and so never hears where it is surely wrong | `sure-and-wrong-goes-to-nobody` |
+| 143 | [Dell Pro 24 Plus Touch Monitor (P2424HT)](DellMonitorP2424HT.md) | client | proposed | Takes the picture in by one cable and sends your finger out by another, which may end at a different computer | `one-way-out` |
+| 144 | [Connectrix MDS-9396V](DellConnectrixMDS9396V.md) | network | proposed | Divides one box into networks that never meet, and moves a port to the other side without anyone touching a cable | `the-border-is-a-number` |
+| 145 | [Keep Your Hard Drive](DellKeepYourHardDrive.md) | lifecycle | proposed | Leaves the broken drive with you, because it can't be wiped any more and mustn't be smashed | `cannot-wipe-must-not-smash` |
