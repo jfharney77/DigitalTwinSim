@@ -910,6 +910,156 @@
    "frontend": 5360,
    "proxyDefault": 8187,
    "backend": 8187
+  },
+  "DellPowerSwitchZ9864F": {
+   "frontend": 5361,
+   "proxyDefault": 8188,
+   "backend": 8188
+  },
+  "DellPowerSwitchSN5610": {
+   "frontend": 5362,
+   "proxyDefault": 8189,
+   "backend": 8189
+  },
+  "DellPowerSwitchN3248TE": {
+   "frontend": 5363,
+   "proxyDefault": 8190,
+   "backend": 8190
+  },
+  "DellPowerSwitchN1108EP": {
+   "frontend": 5364,
+   "proxyDefault": 8191,
+   "backend": 8191
+  },
+  "DellConnectrixMDS9396V": {
+   "frontend": 5365,
+   "proxyDefault": 8192,
+   "backend": 8192
+  },
+  "DellPowerPath": {
+   "frontend": 5366,
+   "proxyDefault": 8193,
+   "backend": 8193
+  },
+  "DellDiskLibraryDLm8700": {
+   "frontend": 5367,
+   "proxyDefault": 8194,
+   "backend": 8194
+  },
+  "DellObjectScaleX560": {
+   "frontend": 5368,
+   "proxyDefault": 8195,
+   "backend": 8195
+  },
+  "DellPowerStore1200T": {
+   "frontend": 5369,
+   "proxyDefault": 8196,
+   "backend": 8196
+  },
+  "DellPowerScaleSmartConnect": {
+   "frontend": 5370,
+   "proxyDefault": 8197,
+   "backend": 8197
+  },
+  "DellPowerScaleSmartQuotas": {
+   "frontend": 5371,
+   "proxyDefault": 8198,
+   "backend": 8198
+  },
+  "DellRecoverPointForVMs": {
+   "frontend": 5372,
+   "proxyDefault": 8199,
+   "backend": 8199
+  },
+  "DellPowerProtectDD9410": {
+   "frontend": 5373,
+   "proxyDefault": 8200,
+   "backend": 8200
+  },
+  "DellSRDFAsynchronous": {
+   "frontend": 5374,
+   "proxyDefault": 8201,
+   "backend": 8201
+  },
+  "DellDataDomainCloudTier": {
+   "frontend": 5375,
+   "proxyDefault": 8202,
+   "backend": 8202
+  },
+  "DellPowerEdgeR260": {
+   "frontend": 5376,
+   "proxyDefault": 8203,
+   "backend": 8203
+  },
+  "DellPowerEdgeSmartFlow": {
+   "frontend": 5377,
+   "proxyDefault": 8204,
+   "backend": 8204
+  },
+  "DellPowerEdgeXE7100": {
+   "frontend": 5378,
+   "proxyDefault": 8205,
+   "backend": 8205
+  },
+  "DellPowerEdgeXR8610t": {
+   "frontend": 5379,
+   "proxyDefault": 8206,
+   "backend": 8206
+  },
+  "DellPro14": {
+   "frontend": 5380,
+   "proxyDefault": 8207,
+   "backend": 8207
+  },
+  "DellPortableMonitorP1425": {
+   "frontend": 5381,
+   "proxyDefault": 8208,
+   "backend": 8208
+  },
+  "DellConferenceMonitorP5525QC": {
+   "frontend": 5382,
+   "proxyDefault": 8209,
+   "backend": 8209
+  },
+  "DellMonitorP8624QT": {
+   "frontend": 5383,
+   "proxyDefault": 8210,
+   "backend": 8210
+  },
+  "DellPeakShift": {
+   "frontend": 5384,
+   "proxyDefault": 8211,
+   "backend": 8211
+  },
+  "DellPowerManager": {
+   "frontend": 5385,
+   "proxyDefault": 8212,
+   "backend": 8212
+  },
+  "DellLiveOptics": {
+   "frontend": 5386,
+   "proxyDefault": 8213,
+   "backend": 8213
+  },
+  "DellLifecycleController": {
+   "frontend": 5387,
+   "proxyDefault": 8214,
+   "backend": 8214
+  },
+  "DellSystemErase": {
+   "frontend": 5388,
+   "proxyDefault": 8215,
+   "backend": 8215
+  },
+  "DellContainerStorageModules": {
+   "frontend": 5389,
+   "proxyDefault": 8216,
+   "backend": 8216
+  },
+  "DellAX770": {
+   "frontend": 5390,
+   "proxyDefault": 8217,
+   "backend": 8217
   }
  },
  "knownCollisions": {},

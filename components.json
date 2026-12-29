@@ -77,6 +77,19 @@
       }
     },
     {
+      "name": "DellAX770",
+      "directory": "DellAX770",
+      "family": "platform",
+      "status": "built",
+      "description": "Two servers that keep every piece of data four times, so that one can be off for an update while a drive dies in the other: the work goes on, and of four terabytes bought one holds something.",
+      "backendPort": 8217,
+      "frontendPort": 5390,
+      "traceEndpoint": "/api/both",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellAlienware",
       "directory": "DellAlienware",
       "family": "client",
@@ -248,6 +261,19 @@
       }
     },
     {
+      "name": "DellConferenceMonitorP5525QC",
+      "directory": "DellConferenceMonitorP5525QC",
+      "family": "client",
+      "status": "built",
+      "description": "A 55-inch meeting-room monitor that carries the room's computer in a holder in its back and powers it: one mains lead feeds the room where there were two, and that one lead then stops everything.",
+      "backendPort": 8209,
+      "frontendPort": 5382,
+      "traceEndpoint": "/api/leads",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellConnectrixDCX7",
       "directory": "DellConnectrixDCX7",
       "family": "network",
@@ -283,6 +309,32 @@
       }
     },
     {
+      "name": "DellConnectrixMDS9396V",
+      "directory": "DellConnectrixMDS9396V",
+      "family": "network",
+      "status": "built",
+      "description": "A 96-port Fibre Channel switch divided by number into networks that never meet: production grows by eight ports without a cable moving, a wrong cable becomes a wrong number, and both networks still stop with the one box.",
+      "backendPort": 8192,
+      "frontendPort": 5365,
+      "traceEndpoint": "/api/divide",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellContainerStorageModules",
+      "directory": "DellContainerStorageModules",
+      "family": "platform",
+      "status": "built",
+      "description": "Kubernetes storage modules that move a database off a silent server only after asking the array whether that server still writes: if it does, they leave it alone.",
+      "backendPort": 8216,
+      "frontendPort": 5389,
+      "traceEndpoint": "/api/silent",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellCyberDetect",
       "directory": "DellCyberDetect",
       "family": "resilience",
@@ -298,6 +350,19 @@
         "kind": "map",
         "src": "DellCyberDetect/frontend/public/thumb.svg"
       }
+    },
+    {
+      "name": "DellDataDomainCloudTier",
+      "directory": "DellDataDomainCloudTier",
+      "family": "resilience",
+      "status": "built",
+      "description": "Old backups moved from a deduplicating store to the cloud: 60 TB go up and 15 TB come free at home, because the rest of their pieces are shared with last night's backup and have to stay.",
+      "backendPort": 8202,
+      "frontendPort": 5375,
+      "traceEndpoint": "/api/move",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellDataLakehouse",
@@ -332,6 +397,19 @@
         "kind": "map",
         "src": "DellDesksideAgenticAI/frontend/public/thumb.svg"
       }
+    },
+    {
+      "name": "DellDiskLibraryDLm8700",
+      "directory": "DellDiskLibraryDLm8700",
+      "family": "storage",
+      "status": "built",
+      "description": "Disk storage that answers a mainframe as 3,072 tape drives and holds none: a tape marked scratch frees no room until space runs low or its time is up, which is also why one scratched by mistake can still come back.",
+      "backendPort": 8194,
+      "frontendPort": 5367,
+      "traceEndpoint": "/api/scratch",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellExascale",
@@ -402,6 +480,32 @@
       }
     },
     {
+      "name": "DellLifecycleController",
+      "directory": "DellLifecycleController",
+      "family": "management",
+      "status": "built",
+      "description": "The program on a PowerEdge board that gives a replaced card its predecessor's settings at the next start, and its predecessor's older firmware as well, unless somebody has turned that off.",
+      "backendPort": 8214,
+      "frontendPort": 5387,
+      "traceEndpoint": "/api/swap",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellLiveOptics",
+      "directory": "DellLiveOptics",
+      "family": "management",
+      "status": "built",
+      "description": "A free collector that adds up the same minute on every server: 344 virtual machines whose worst minutes add up to 4,454 operations a second need 1,219 together, and the answer is only as good as the week it watched.",
+      "backendPort": 8213,
+      "frontendPort": 5386,
+      "traceEndpoint": "/api/anatomy",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellMDR",
       "directory": "DellMDR",
       "family": "resilience",
@@ -417,6 +521,19 @@
         "why": "PhysicsResilience has an MDR personality, but a managed service's hand-off between customer and analyst has no narrative twin. Build after DellSecureConnectGateway's pattern."
       },
       "spec": "DellMDR/initial_spec.md"
+    },
+    {
+      "name": "DellMonitorP8624QT",
+      "directory": "DellMonitorP8624QT",
+      "family": "client",
+      "status": "built",
+      "description": "An 86-inch classroom touch monitor with pixels to spare: a whole worksheet is readable from five of 30 seats, because a letter's height and not its sharpness is what the back row runs out of.",
+      "backendPort": 8210,
+      "frontendPort": 5383,
+      "traceEndpoint": "/api/rows",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellNativeEdge",
@@ -457,6 +574,19 @@
       }
     },
     {
+      "name": "DellObjectScaleX560",
+      "directory": "DellObjectScaleX560",
+      "family": "storage",
+      "status": "built",
+      "description": "Object storage whose third site makes room: the same 24 nodes hold 864 TB in two places and 1,152 TB in three, because the third keeps the other two mixed together, and reading a lost site then means asking two.",
+      "backendPort": 8195,
+      "frontendPort": 5368,
+      "traceEndpoint": "/api/spread",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellOpenManageEnterprise",
       "directory": "DellOpenManageEnterprise",
       "family": "management",
@@ -490,6 +620,32 @@
         "src": "DellPERC13/frontend/public/photos/perc-4e-dc-bbu-640.webp",
         "credit": "\u00a9 Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
       }
+    },
+    {
+      "name": "DellPeakShift",
+      "directory": "DellPeakShift",
+      "family": "client",
+      "status": "built",
+      "description": "A laptop setting that runs the machine from its battery through the dearest three hours while the cable stays in: a third of the day's energy moves off the mains, and whoever unplugs at half past four leaves half empty.",
+      "backendPort": 8211,
+      "frontendPort": 5384,
+      "traceEndpoint": "/api/shift",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPortableMonitorP1425",
+      "directory": "DellPortableMonitorP1425",
+      "family": "client",
+      "status": "built",
+      "description": "A 14-inch travel monitor with no battery and no power supply: a 65 W charger plugged in through it gives the laptop 45 W, although the screen uses at most 7 of the other 20.",
+      "backendPort": 8208,
+      "frontendPort": 5381,
+      "traceEndpoint": "/api/share",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellPowerEdgeC6600",
@@ -559,6 +715,19 @@
         "src": "DellPowerEdgeMX7000/frontend/public/photos/m1000e-blades-640.webp",
         "credit": "ChrisDag \u00b7 CC BY 2.0 \u00b7 Wikimedia Commons"
       }
+    },
+    {
+      "name": "DellPowerEdgeR260",
+      "directory": "DellPowerEdgeR260",
+      "family": "server",
+      "status": "built",
+      "description": "A small server 102 mm shorter than the one before it, so a 600 mm wall cabinet closes over its cables: what went with the length is the big disks that slid out, and changing one now means switching the server off.",
+      "backendPort": 8203,
+      "frontendPort": 5376,
+      "traceEndpoint": "/api/depth",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellPowerEdgeR360",
@@ -1156,6 +1325,19 @@
       }
     },
     {
+      "name": "DellPowerEdgeSmartFlow",
+      "directory": "DellPowerEdgeSmartFlow",
+      "family": "server",
+      "status": "built",
+      "description": "A server front that gives two drive places to the air, so that two 350 W processors can be cooled without liquid: leaving the drives out is not enough, the place itself has to be open.",
+      "backendPort": 8204,
+      "frontendPort": 5377,
+      "traceEndpoint": "/api/front",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellPowerEdgeT160",
       "directory": "DellPowerEdgeT160",
       "family": "server",
@@ -1205,6 +1387,19 @@
         "kind": "map",
         "src": "DellPowerEdgeT560/frontend/public/thumb.svg"
       }
+    },
+    {
+      "name": "DellPowerEdgeXE7100",
+      "directory": "DellPowerEdgeXE7100",
+      "family": "server",
+      "status": "built",
+      "description": "Five-unit servers of 100 disks each, eight to a rack: the rack may stand with all eight, and from the seventh on it is too heavy to be rolled, on the twin's rack limits.",
+      "backendPort": 8205,
+      "frontendPort": 5378,
+      "traceEndpoint": "/api/load",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellPowerEdgeXE7740",
@@ -1380,6 +1575,19 @@
       }
     },
     {
+      "name": "DellPowerEdgeXR8610t",
+      "directory": "DellPowerEdgeXR8610t",
+      "family": "edge",
+      "status": "built",
+      "description": "A half-height server sled for the 2U XR8000 box: four fit where two tall ones did, with the same processor socket and memory slots, and two of its three card slots are what it gave up.",
+      "backendPort": 8206,
+      "frontendPort": 5379,
+      "traceEndpoint": "/api/sleds",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellPowerEdgeXR8720t",
       "directory": "DellPowerEdgeXR8720t",
       "family": "edge",
@@ -1431,6 +1639,19 @@
       }
     },
     {
+      "name": "DellPowerManager",
+      "directory": "DellPowerManager",
+      "family": "management",
+      "status": "built",
+      "description": "Power limits that put twenty servers behind a 12 kW fuse planned for thirteen: each is promised less, nothing is created, and at month end ten of them ask for 900 W and get 600.",
+      "backendPort": 8212,
+      "frontendPort": 5385,
+      "traceEndpoint": "/api/promise",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellPowerMax",
       "directory": "DellPowerMax",
       "family": "storage",
@@ -1448,6 +1669,19 @@
       }
     },
     {
+      "name": "DellPowerPath",
+      "directory": "DellPowerPath",
+      "family": "storage",
+      "status": "built",
+      "description": "Multipathing software that benches a path which fails one request in a hundred: nothing reports such a path as broken, a quarter of the traffic keeps meeting it, and three good paths carry all 36,000 requests a second better than four.",
+      "backendPort": 8193,
+      "frontendPort": 5366,
+      "traceEndpoint": "/api/flaky",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellPowerProtect",
       "directory": "DellPowerProtect",
       "family": "resilience",
@@ -1463,6 +1697,19 @@
         "kind": "map",
         "src": "DellPowerProtect/frontend/public/thumb.svg"
       }
+    },
+    {
+      "name": "DellPowerProtectDD9410",
+      "directory": "DellPowerProtectDD9410",
+      "family": "resilience",
+      "status": "built",
+      "description": "A backup store with a second controller that does nothing on every good night: when the first dies, about ten minutes are lost and not the night, except for jobs whose protocol cannot wait.",
+      "backendPort": 8200,
+      "frontendPort": 5373,
+      "traceEndpoint": "/api/takeover",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellPowerProtectDM5500",
@@ -1623,6 +1870,32 @@
       }
     },
     {
+      "name": "DellPowerScaleSmartConnect",
+      "directory": "DellPowerScaleSmartConnect",
+      "family": "storage",
+      "status": "built",
+      "description": "One name that sends 600 callers to four storage nodes: with one address a node, a failure puts all 150 callers on one neighbour, and with three addresses a node they go three ways.",
+      "backendPort": 8197,
+      "frontendPort": 5370,
+      "traceEndpoint": "/api/answer",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellPowerScaleSmartQuotas",
+      "directory": "DellPowerScaleSmartQuotas",
+      "family": "storage",
+      "status": "built",
+      "description": "Folder limits that promise 500 TB out of 200: nobody ever goes over a limit, and the cluster can still be full for everyone, so the number that matters is the alarm at 75% and the time left after it.",
+      "backendPort": 8198,
+      "frontendPort": 5371,
+      "traceEndpoint": "/api/promise",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellPowerStore",
       "directory": "DellPowerStore",
       "family": "storage",
@@ -1638,6 +1911,19 @@
         "kind": "map",
         "src": "DellPowerStore/frontend/public/thumb.svg"
       }
+    },
+    {
+      "name": "DellPowerStore1200T",
+      "directory": "DellPowerStore1200T",
+      "family": "storage",
+      "status": "built",
+      "description": "Two storage arrays that keep one volume in two buildings and have settled beforehand which one gives way: when the preferred side burns and there is no witness, everything stops beside a complete copy of the data.",
+      "backendPort": 8196,
+      "frontendPort": 5369,
+      "traceEndpoint": "/api/metro",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellPowerStoreElite",
@@ -1674,6 +1960,19 @@
       }
     },
     {
+      "name": "DellPowerSwitchN1108EP",
+      "directory": "DellPowerSwitchN1108EP",
+      "family": "network",
+      "status": "built",
+      "description": "An eight-port switch that needs no socket: it runs on power from the cable to the switch above it, passes on what is left to a phone, a radio or a camera, and goes dark whenever that switch does.",
+      "backendPort": 8191,
+      "frontendPort": 5364,
+      "traceEndpoint": "/api/feed",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellPowerSwitchN2248PX",
       "directory": "DellPowerSwitchN2248PX",
       "family": "network",
@@ -1689,6 +1988,19 @@
         "kind": "map",
         "src": "DellPowerSwitchN2248PX/frontend/public/thumb.svg"
       }
+    },
+    {
+      "name": "DellPowerSwitchN3248TE",
+      "directory": "DellPowerSwitchN3248TE",
+      "family": "network",
+      "status": "built",
+      "description": "A 48-port campus switch that joins up to twelve into one with a single name: seven cables join eight switches, and the eighth, from the last back to the first, is what keeps them one when a cable in the middle fails.",
+      "backendPort": 8190,
+      "frontendPort": 5363,
+      "traceEndpoint": "/api/stack",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellPowerSwitchS3248T",
@@ -1776,6 +2088,19 @@
       }
     },
     {
+      "name": "DellPowerSwitchSN5610",
+      "directory": "DellPowerSwitchSN5610",
+      "family": "network",
+      "status": "built",
+      "description": "A 64-port 800GbE switch with one 160 MB buffer for every port: one jammed port may hold 80 MB of it, twice what a divided buffer could give, and each further port that jams shrinks that share, on the twin's sharing rule.",
+      "backendPort": 8189,
+      "frontendPort": 5362,
+      "traceEndpoint": "/api/lend",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellPowerSwitchSN6000",
       "directory": "DellPowerSwitchSN6000",
       "family": "network",
@@ -1827,6 +2152,23 @@
       }
     },
     {
+      "name": "DellPowerSwitchZ9864F",
+      "directory": "DellPowerSwitchZ9864F",
+      "family": "network",
+      "status": "built",
+      "description": "A 2U switch with 64 cages of 800 Gb/s that runs out of ports before it runs out of speed: it can count 320, so splitting every cage into eight leaves 24 cages and 19.2 of the 51.2 Tb/s dark, and leaving 28 whole lights them all.",
+      "backendPort": 8188,
+      "frontendPort": 5361,
+      "traceEndpoint": "/api/split",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerSwitchZ9864F/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerSwitchZ9964F",
       "directory": "DellPowerSwitchZ9964F",
       "family": "network",
@@ -1859,6 +2201,19 @@
         "kind": "map",
         "src": "DellPrivateCloud/frontend/public/thumb.svg"
       }
+    },
+    {
+      "name": "DellPro14",
+      "directory": "DellPro14",
+      "family": "client",
+      "status": "built",
+      "description": "A laptop whose USB-C ports are on a small module held by three screws: a worn port costs the module and not the system board, and the board still has to come out to reach it, 34 screws in all.",
+      "backendPort": 8207,
+      "frontendPort": 5380,
+      "traceEndpoint": "/api/repair",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellPro14Premium",
@@ -2272,6 +2627,32 @@
       }
     },
     {
+      "name": "DellRecoverPointForVMs",
+      "directory": "DellRecoverPointForVMs",
+      "family": "resilience",
+      "status": "built",
+      "description": "A copy of a virtual machine that can be wound back to the minute before a mistake: the journal of writes has a fixed size, so one day of heavy writing cuts four days of history to one while it still reads full.",
+      "backendPort": 8199,
+      "frontendPort": 5372,
+      "traceEndpoint": "/api/rewind",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
+      "name": "DellSRDFAsynchronous",
+      "directory": "DellSRDFAsynchronous",
+      "family": "resilience",
+      "status": "built",
+      "description": "Replication that sends writes to a far site in whole sets of about fifteen seconds: when the first site is lost with a set half sent, the half is thrown away, so the far copy is a little old and never torn.",
+      "backendPort": 8201,
+      "frontendPort": 5374,
+      "traceEndpoint": "/api/cycle",
+      "aliases": [],
+      "decision": null,
+      "spec": null
+    },
+    {
       "name": "DellSafeBIOS",
       "directory": "DellSafeBIOS",
       "family": "resilience",
@@ -2338,6 +2719,19 @@
         "kind": "map",
         "src": "DellSmartFabricManager/frontend/public/thumb.svg"
       }
+    },
+    {
+      "name": "DellSystemErase",
+      "directory": "DellSystemErase",
+      "family": "lifecycle",
+      "status": "built",
+      "description": "Erasing 90 TB in seconds by making each self-encrypting disk forget its key: the data stays where it was as noise, an old disk still takes hours to overwrite, and nobody can change their mind.",
+      "backendPort": 8215,
+      "frontendPort": 5388,
+      "traceEndpoint": "/api/forget",
+      "aliases": [],
+      "decision": null,
+      "spec": null
     },
     {
       "name": "DellTelecomBlocks",
