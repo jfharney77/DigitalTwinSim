@@ -1,6 +1,6 @@
-# Product specs: 130 more Dell products
+# Product specs: 135 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 120 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 125 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -142,3 +142,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 128 | [PowerScale PA110](DellPowerScalePA110.md) | storage | proposed | Joins a storage cluster without bringing a single drive, and helps only with what has been asked for before | `nothing-underneath` |
 | 129 | [Dell 280W USB-C GaN Adapter](DellUSBCAdapter280W.md) | client | proposed | Has forty watts more than its plug is allowed to promise, and only its own laptops ask for them | `forty-watts-off-the-book` |
 | 130 | [Dell Edge Gateway 3200](DellEdgeGateway3200.md) | edge | proposed | Restarts itself when it stops showing a sign of life, and can't tell a sign of life from work | `nobody-pressed-the-button` |
+| 131 | [PowerVault LTO-9 Tape Drive](DellPowerVaultLTO9.md) | storage | proposed | Has to get to know every new cartridge, for up to two hours, before it writes the first byte | `the-new-tape-takes-the-night` |
+| 132 | [Connectrix MDS-9148V](DellConnectrixMDS9148V.md) | network | proposed | Reads the envelope of every request that passes, and can say whose fault the waiting is without asking anyone | `found-by-subtracting` |
+| 133 | [Dell Command Secure BIOS Configuration](DellCommandSecureBIOS.md) | management | proposed | Changes a thousand PCs below Windows, and none of them holds anything worth stealing | `the-found-letter-opens-nothing` |
+| 134 | [AX-4510c for Azure Local](DellAX4510c.md) | edge | proposed | Runs where there is no internet, and after thirty days without it stops accepting anything new | `the-fifth-chair-is-roped-off` |
+| 135 | [PowerEdge XE9785](DellPowerEdgeXE9785.md) | server | proposed | Stands ten units tall so that air can cool it, and leaves half the rack empty because the power has run out | `room-but-no-power` |
