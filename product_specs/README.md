@@ -1,6 +1,6 @@
-# Product specs: 145 more Dell products
+# Product specs: 150 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 135 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 140 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -157,3 +157,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 143 | [Dell Pro 24 Plus Touch Monitor (P2424HT)](DellMonitorP2424HT.md) | client | proposed | Takes the picture in by one cable and sends your finger out by another, which may end at a different computer | `one-way-out` |
 | 144 | [Connectrix MDS-9396V](DellConnectrixMDS9396V.md) | network | proposed | Divides one box into networks that never meet, and moves a port to the other side without anyone touching a cable | `the-border-is-a-number` |
 | 145 | [Keep Your Hard Drive](DellKeepYourHardDrive.md) | lifecycle | proposed | Leaves the broken drive with you, because it can't be wiped any more and mustn't be smashed | `cannot-wipe-must-not-smash` |
+| 146 | [PowerSwitch S4348T-ON](DellPowerSwitchS4348T.md) | network | proposed | Keeps the copper that is already in the walls, and pays for it in watts at every plug | `no-hole-drilled` |
+| 147 | [SupportAssist OS Recovery with BIOSConnect](DellSupportAssistOSRecovery.md) | resilience | proposed | Repairs a PC from a room on its own drive, and sends for itself when that room is gone too | `the-toolbox-was-in-the-same-house` |
+| 148 | [InsightIQ](DellInsightIQ.md) | storage | proposed | Remembers for years how high the peak was, and forgets after a day how long it lasted | `how-high-but-not-how-long` |
+| 149 | [Dell Enterprise Hub](DellEnterpriseHub.md) | platform | proposed | Counts only the answers that come in time, so a server that lets five hundred people in serves far fewer | `late-does-not-count` |
+| 150 | [Dell Pro 24 Plus 16:10 Monitor (P2425E)](DellMonitorP2425E.md) | client | proposed | Gives a page 120 lines more, and gives a film two black bars | `menus-pay-once` |
