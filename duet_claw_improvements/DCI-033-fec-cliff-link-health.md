@@ -1,8 +1,8 @@
 # DCI-033 The FEC cliff: a physical link-health model that predicts the gray link before it bites
 
 - **Category:** Intelligence
-- **Priority:** P1
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-04
 
@@ -298,3 +298,8 @@ which is where the tokens go.
 - 2026-12-06 00:00 ET check: **In progress** after John's `8a5be8a` on `add-ai-factory-twins`. Built in PhysicsFabric only (`PhysicsFabric/backend/app/linkphy.py`, `MODEL.md`); the acceptance criterion that `DellPowerSwitchSN6000`'s symbol-error counts come from margins is not met, and the model is not in `twinkit`. Next step: move `linkphy.py` into `twinkit`, then drive the SN6000 trace's counts from margins with its hero number re-checked.
 - 2026-12-12 00:00 ET check: still **In progress**. John's `15ddf9c5` touches it but adds no files; still missing twinkit/linkphy.py (the app copy was deleted) and docs/spec_linkphy.md. Next step: commit those files, then finish the rest.
 - 2026-12-27: **In progress.** Built on HarneyHome: two opt-in 200 Gb/s lane types. Still missing: the prediction step, which would renumber the links and course stops. From HarneyHome's build reports; the code is not on GitHub.
+- 2026-12-29: **Implemented.** Checked against the acceptance criteria: all
+  five are met. The SN6000 trace's counts come from margins, and the prediction
+  step is served beside the trace on `/api/linkforecast`, so no link or course
+  stop is renumbered. The served prose that says eight 200G lanes to a port is
+  decision 6 in `MERGE_SUMMARY.md` and was not changed.

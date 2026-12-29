@@ -1,8 +1,8 @@
 # DCI-313 Liquid-crystal response from the director equation, in twinkit: why a VA panel's dark greys take 100 ms to appear without help, what one frame of overdrive at 120 Hz fixes (every rise, but no fall into black), and why the same overdrive table held for a 48 Hz variable-refresh frame flashes a 4.6 % grey up to about 95 % of white (estimates)
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-14
 
@@ -237,3 +237,7 @@ is most of the tokens.
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
 - 2026-12-27: **In progress.** Built on HarneyHome: the settle-time route and the PhysicsDisplay response panel. Still missing: the fit to a measured monitor, for which no readable table was found. From HarneyHome's build reports; the code is not on GitHub.
+- 2026-12-29: **Implemented.** Checked against the acceptance criteria: all
+  five are met. The fit is to a published matrix from a laboratory VA cell
+  (Chen and others, Optica 3, 1033, 2016): 51 of 56 transitions within 25 %. No
+  measured matrix of a monitor was found, and the page says so.

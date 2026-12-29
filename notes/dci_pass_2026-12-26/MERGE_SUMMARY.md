@@ -52,7 +52,7 @@ Each keeps what is served today until it is settled. The per-item reports have t
 10. **Tower T2:** delete the duplicate T1 row in PhysicsClient? The 1.2x trip estimate would fail Intel's own test.
 11. **Two sentences the engines contradict:** PhysicsCompute's early GPU seat and R760Thermal's cpu2.
 12. **Size limits:** the R570 (484,759 bytes) and PhysicsClient (340,846) golden stores exceed 256 KiB. PhysicsDisplay's bundle is at its ceiling, PhysicsXR 99 %, ThinClient 98 %.
-13. **Dell pages that answer 403:** XR7620 and R6615 thermal tables, the Aurora manual, the R740 to R770 chassis pages. Saving the PDFs from a browser would unblock 107, 242 and 342.
+13. **Dell pages that answer 403:** XR7620 and R6615 thermal tables, the Aurora manual, the R740 to R770 chassis pages. Saving the PDFs from a browser would unblock 107, 242 and 342. **2026-12-29: settled for these three.** The XR7620 and R6615 manuals and the Aurora's owner's manual open now and were read; no PDF is needed. The R740 to R770 chassis pages were not tried again.
 
 ## Checks on the merged build, 2026-12-27
 
