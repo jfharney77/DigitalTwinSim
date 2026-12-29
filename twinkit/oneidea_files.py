@@ -204,6 +204,8 @@ def write(directory: Path) -> list[str]:
 
 def assert_files_current(directory: Path) -> None:
     """The README, sources, smoke manifest and title still say what the backend says."""
+    twin = Twin(directory)
+    assert twin.row["traceEndpoint"] == twin.route, f"components.json has {twin.row['traceEndpoint']}, the twin serves {twin.route}"
     old = stale(directory)
     assert not old, f"{directory.name}: {', '.join(old)} out of date; run: python3 scripts/idea_twins.py {directory.name}"
 

@@ -755,7 +755,7 @@ def trace_endpoint(directory: pathlib.Path) -> str | None:
     routes = [
         (path, model)
         for path, model in re.findall(
-            r'@app\.(?:get|post)\(\s*"(/api/[a-z_]+)"(?:,\s*response_model=(\w+))?',
+            r'@app\.(?:get|post)\(\s*"(/api/[a-z_-]+)"(?:,\s*response_model=(\w+))?',
             main.read_text(),
         )
         # /api/tour returns the shared TourResponse (narrated tour mode), not
