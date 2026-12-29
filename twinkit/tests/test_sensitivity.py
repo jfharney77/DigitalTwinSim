@@ -91,6 +91,18 @@ def test_the_supplys_light_load_points_are_swept_and_put_back():
     assert curve == before
 
 
+def test_every_app_with_a_supply_curve_has_its_points_in_the_report():
+    data = json.loads((ROOT / "docs" / "estimate_sensitivity.json").read_text())
+    have = {tw: sorted(n for n in t["constants"] if n.startswith("psu_efficiency_at_"))
+            for tw, t in data["twins"].items()}
+    assert {tw: n for tw, n in have.items() if n} == {
+        "DellPowerEdgeR760Thermal": ["psu_efficiency_at_0pct_load"],
+        "PhysicsClient": ["psu_efficiency_at_0pct_load", "psu_efficiency_at_10pct_load"],
+        "PhysicsCompute": ["psu_efficiency_at_0pct_load"],
+        "PhysicsMX7000": ["psu_efficiency_at_0pct_load", "psu_efficiency_at_10pct_load"],
+        "PhysicsXR": ["psu_efficiency_at_0pct_load"]}
+
+
 @pytest.mark.parametrize("f", S.FACTORS)
 def test_plain_constants_scale(f):
     v, mode, clipped = S.perturb("tau_s", "s", 40.0, f)

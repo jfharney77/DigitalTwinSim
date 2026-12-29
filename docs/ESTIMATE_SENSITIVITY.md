@@ -21,24 +21,24 @@ How to read a flip. Most references are the leanest build that passes (the fewes
 
 | App | Constants | Estimated | Load-bearing (estimated) | Load-bearing (sourced) | Moderate | Inert | Unread | Restored |
 |---|---|---|---|---|---|---|---|---|
-| DellPowerEdgeR760Thermal | 69 | 56 | 5 | 2 | 13 | 20 | 29 | yes |
+| DellPowerEdgeR760Thermal | 75 | 62 | 8 | 2 | 13 | 24 | 28 | yes |
 | PhysicsAIFactory | 20 | 20 | 9 | 0 | 2 | 2 | 7 | yes |
 | PhysicsCDU | 38 | 27 | 16 | 3 | 0 | 15 | 4 | yes |
-| PhysicsClient | 68 | 67 | 19 | 0 | 11 | 30 | 8 | yes |
-| PhysicsCompute | 64 | 53 | 16 | 2 | 6 | 23 | 17 | yes |
+| PhysicsClient | 75 | 73 | 19 | 0 | 11 | 36 | 9 | yes |
+| PhysicsCompute | 66 | 55 | 15 | 2 | 7 | 24 | 18 | yes |
 | PhysicsData | 16 | 11 | 5 | 0 | 1 | 7 | 3 | yes |
-| PhysicsDataDomain | 19 | 15 | 7 | 3 | 2 | 4 | 3 | yes |
-| PhysicsDisplay | 40 | 21 | 8 | 3 | 5 | 10 | 14 | yes |
-| PhysicsFabric | 52 | 25 | 3 | 6 | 1 | 27 | 15 | yes |
+| PhysicsDataDomain | 21 | 17 | 7 | 3 | 2 | 5 | 4 | yes |
+| PhysicsDisplay | 83 | 42 | 9 | 3 | 7 | 31 | 33 | yes |
+| PhysicsFabric | 67 | 38 | 3 | 6 | 1 | 27 | 30 | yes |
 | PhysicsFleet | 26 | 26 | 8 | 0 | 2 | 13 | 3 | yes |
-| PhysicsLifecycle | 29 | 28 | 9 | 0 | 2 | 16 | 2 | yes |
-| PhysicsME5 | 27 | 26 | 10 | 0 | 3 | 13 | 1 | yes |
-| PhysicsMX7000 | 41 | 32 | 10 | 5 | 8 | 7 | 11 | yes |
-| PhysicsRackPower | 32 | 24 | 3 | 1 | 3 | 20 | 5 | yes |
+| PhysicsLifecycle | 29 | 28 | 10 | 0 | 1 | 16 | 2 | yes |
+| PhysicsME5 | 31 | 30 | 10 | 0 | 3 | 18 | 0 | yes |
+| PhysicsMX7000 | 44 | 35 | 10 | 5 | 8 | 10 | 11 | yes |
+| PhysicsRackPower | 38 | 28 | 3 | 1 | 3 | 23 | 8 | yes |
 | PhysicsResilience | 13 | 13 | 5 | 0 | 0 | 4 | 4 | yes |
 | PhysicsStorage | 45 | 32 | 6 | 4 | 3 | 18 | 14 | yes |
-| PhysicsXR | 80 | 56 | 22 | 5 | 4 | 21 | 28 | yes |
-| **All** | **679** | **532** | **161** | **34** | **66** | **250** | **168** | |
+| PhysicsXR | 84 | 59 | 23 | 5 | 3 | 24 | 29 | yes |
+| **All** | **771** | **596** | **166** | **34** | **67** | **297** | **207** | |
 
 Apps with graded labs that were not swept, because their constants are not in a registry the sweep can move: DellAlienware, DellPowerSwitchE3200, DellPro7Webcam, DellThinClient, NvidiaGSync, NvidiaKyber800VDC, NvidiaMIG, NvidiaRunAI, NvidiaTriton. Their engines hold their numbers inline; covering them means moving those numbers into a `constants.py` first.
 
@@ -48,6 +48,7 @@ For each lab and each scenario headline, the estimated constants that flip it in
 
 - **DellPowerEdgeR760Thermal** lab `hot-aisle-lean-wall` (Hot aisle, lean wall): `cpu_r_th_hp` 1.25× (reference fails; estimate); `cpu_target_c` +2 K (reference fails; estimate); `fan_cfm_gold` 0.8× (reference fails; estimate); `fan_count` 0.8× (reference fails; **sourced**); `heatsink_flow_exponent` 1.25× (reference fails; estimate); `heatsink_ref_cfm` 1.25× (reference fails; estimate).
 - **DellPowerEdgeR760Thermal** lab `lose-a-fan` (Lose a fan, keep the clocks): `cpu_r_th_hp` 0.8× (gaming `max cpu preset at full load` passes; estimate); `cpu_r_th_hp` 1.25× (reference fails; estimate); `fan_count` 0.8× (gaming `replace the fan` passes; **sourced**); `fan_count` 0.8× (reference fails; **sourced**); `fan_count` 1.25× (reference fails; **sourced**).
+- **DellPowerEdgeR760Thermal** lab `ride-out-the-restart` (What has to be on the UPS for a ten-minute restart?): `cpu_r_th_hp` 1.25× (reference fails; estimate); `dimm_active_w` 1.25× (reference fails; estimate); `fan_cfm_std` 0.8× (reference fails; estimate); `fan_count` 0.8× (reference fails; **sourced**); `heatsink_ref_cfm` 1.25× (reference fails; estimate); `platform_base_w` 0.8× (reference fails; estimate); `platform_base_w` 1.25× (reference fails; estimate).
 - **DellPowerEdgeR760Thermal** lab `share-or-spare` (Idle server, two supplies: share or spare?): `psu_hot_spare_wake_fraction` 1.25× (reference fails; **sourced**).
 - **DellPowerEdgeR760Thermal** scenario `350w-problem`: `cpu_r_th_hp` 0.8× ("it settles under the 98 °C line with the fans still pinned" becomes False; estimate); `cpu_r_th_hp` 0.8× ("the CPUs throttle during the boost window" becomes False; estimate); `cpu_r_th_hp` 1.25× ("it settles under the 98 °C line with the fans still pinned" becomes False; estimate); `fan_count` 0.8× ("it settles under the 98 °C line with the fans still pinned" becomes False; **sourced**).
 - **DellPowerEdgeR760Thermal** scenario `kill-a-fan`: `fan_count` 0.8× ("five survivors draw more fan power than six did" becomes False; **sourced**); `fan_count` 1.25× ("five survivors draw more fan power than six did" becomes False; **sourced**).
@@ -56,6 +57,7 @@ For each lab and each scenario headline, the estimated constants that flip it in
 - **PhysicsCDU** lab `full-rack-lean-pumps` (Full rack, leanest pumps) (*course M5*): `chip_target_c` -2 K (reference fails; estimate); `cp_pg25` 1.25× (gaming `one notch too lean` passes; **sourced**); `fac_design_dt_c` 0.8× (gaming `one notch too lean` passes; estimate); `fac_design_dt_c` 0.8× (gaming `switch the controller off` passes; estimate); `fac_design_dt_c` 1.25× (reference fails; estimate); `flow_nominal_lpm` 0.8× (gaming `one notch too lean` passes; estimate); `flow_nominal_lpm` 0.8× (gaming `switch the controller off` passes; estimate); `flow_nominal_lpm` 0.8× (gaming `two pumps to save power` passes; estimate); `flow_nominal_lpm` 1.25× (reference fails; estimate); `group_kw` 0.8× (reference fails; estimate); `group_kw` 1.25× (reference fails; estimate); `hx_film_exponent` 1.25× (gaming `one notch too lean` passes; estimate); `hx_rated_kw` 0.8× (reference fails; **sourced**); `hx_rated_kw` 1.25× (gaming `one notch too lean` passes; **sourced**); `hx_rated_kw` 1.25× (gaming `switch the controller off` passes; **sourced**); `hx_split_primary` 0.8× (gaming `one notch too lean` passes; estimate); `hx_split_primary` 1.25× (reference fails; estimate); `hx_split_secondary` 0.8× (gaming `one notch too lean` passes; estimate); `hx_split_secondary` 1.25× (reference fails; estimate); `hx_split_wall` 0.8× (gaming `one notch too lean` passes; estimate); `hx_ua0_kw_per_k` 0.8× (reference fails; estimate); `hx_ua0_kw_per_k` 1.25× (gaming `one notch too lean` passes; estimate); `hx_ua0_kw_per_k` 1.25× (gaming `switch the controller off` passes; estimate); `hx_ua0_kw_per_k` 1.25× (gaming `two pumps to save power` passes; estimate); `pump_single_flow_lpm` 0.8× (reference fails; estimate); `r_chip_conduction_fraction` 0.8× (gaming `one notch too lean` passes; estimate); `r_chip_flow_exponent` 0.8× (reference fails; estimate); `r_chip_flow_exponent` 1.25× (gaming `one notch too lean` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `one notch too lean` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `switch the controller off` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `two pumps to save power` passes; estimate); `r_chip_k_per_kw` 1.25× (reference fails; estimate); `rho_pg25` 1.25× (gaming `one notch too lean` passes; **sourced**).
 - **PhysicsCDU** lab `pump-down-warm-day` (A pump down on a warm day): `chip_target_c` -2 K (reference fails; estimate); `fac_design_dt_c` 1.25× (reference fails; estimate); `flow_nominal_lpm` 1.25× (reference fails; estimate); `group_kw` 0.8× (reference fails; estimate); `group_kw` 1.25× (reference fails; estimate); `hx_rated_kw` 0.8× (reference fails; **sourced**); `hx_ua0_kw_per_k` 0.8× (reference fails; estimate); `hx_ua0_kw_per_k` 1.25× (gaming `switch the controller off and run hot` passes; estimate); `pump_max_kw` 1.25× (reference fails; estimate); `pump_parallel_exponent` 0.8× (reference fails; estimate); `pump_single_flow_lpm` 0.8× (reference fails; estimate); `pump_single_flow_lpm` 1.25× (gaming `ignore the pump budget` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `switch the controller off and run hot` passes; estimate); `r_chip_k_per_kw` 1.25× (reference fails; estimate).
 - **PhysicsCDU** lab `ride-the-flow-loss` (Ride out a facility flow loss): `chip_target_c` +2 K (reference fails; estimate); `chip_target_c` -2 K (reference fails; estimate); `cp_pg25` 0.8× (reference fails; **sourced**); `cp_pg25` 1.25× (gaming `coordinated at the default setpoint` passes; **sourced**); `cp_pg25` 1.25× (gaming `more flow instead of a colder loop` passes; **sourced**); `fac_design_dt_c` 0.8× (gaming `coordinated at the default setpoint` passes; estimate); `fac_design_dt_c` 0.8× (gaming `more flow instead of a colder loop` passes; estimate); `fac_design_dt_c` 1.25× (reference fails; estimate); `flow_nominal_lpm` 0.8× (gaming `coordinated at the default setpoint` passes; estimate); `flow_nominal_lpm` 0.8× (gaming `more flow instead of a colder loop` passes; estimate); `flow_nominal_lpm` 1.25× (reference fails; estimate); `group_kw` 0.8× (reference fails; estimate); `group_kw` 1.25× (reference fails; estimate); `hx_rated_kw` 0.8× (reference fails; **sourced**); `hx_rated_kw` 1.25× (gaming `coordinated at the default setpoint` passes; **sourced**); `hx_rated_kw` 1.25× (gaming `more flow instead of a colder loop` passes; **sourced**); `loop_volume_l` 0.8× (reference fails; estimate); `loop_volume_l` 1.25× (gaming `coordinated at the default setpoint` passes; estimate); `loop_volume_l` 1.25× (gaming `more flow instead of a colder loop` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `coordinated at the default setpoint` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `more flow instead of a colder loop` passes; estimate); `r_chip_k_per_kw` 1.25× (reference fails; estimate); `rho_pg25` 0.8× (reference fails; **sourced**); `rho_pg25` 1.25× (gaming `coordinated at the default setpoint` passes; **sourced**); `rho_pg25` 1.25× (gaming `more flow instead of a colder loop` passes; **sourced**).
+- **PhysicsCDU** lab `tank-on-discharge` (The tank on the wrong side of the pumps): `group_kw` 0.8× (reference fails; estimate).
 - **PhysicsCDU** scenario `fouled-exchanger`: `group_kw` 0.8× ("and the supply drifts above its setpoint" becomes False; estimate); `group_kw` 0.8× ("at the last fouling step the facility valve is wide open" becomes False; estimate); `hx_ua0_kw_per_k` 1.25× ("and the supply drifts above its setpoint" becomes False; estimate); `hx_ua0_kw_per_k` 1.25× ("at the last fouling step the facility valve is wide open" becomes False; estimate).
 - **PhysicsCDU** scenario `size-the-cdu`: `group_kw` 0.8× ("all six banks run uncapped" becomes False; estimate).
 - **PhysicsCDU** scenario `warm-water-day`: `group_kw` 0.8× ("the starved branch caps the load" becomes False; estimate).
@@ -67,14 +69,14 @@ For each lab and each scenario headline, the estimated constants that flip it in
 - **PhysicsClient** scenario `on-lap`: `budget_laptop_base_w` 0.8× ("fans ramp before the skin governor steps in" becomes False; estimate); `skin_r_th` 1.25× ("fans ramp before the skin governor steps in" becomes error: ValueError; estimate); `skin_r_th` 1.25× ("the skin governor engages only after the move on-lap" becomes False; estimate).
 - **PhysicsClient** scenario `quiet-cost`: `budget_laptop_base_w` 1.25× ("and costs GPU watts and FPS" becomes False; estimate); `budget_laptop_base_w` 1.25× ("quiet mode lowers the noise" becomes False; estimate); `skin_r_th` 1.25× ("and costs GPU watts and FPS" becomes False; estimate); `skin_r_th` 1.25× ("quiet mode lowers the noise" becomes False; estimate).
 - **PhysicsCompute** lab `starved-not-stalled` (Starved, not stalled): `gpu_r_th_sxm` 1.25× (reference fails; estimate); `util_exponent` 0.8× (reference fails; estimate).
-- **PhysicsCompute** lab `warm-water-pump-down` (Warm water, one pump down): `coolant_throttle_c` -2 K (reference fails; estimate); `gpu_r_th_liquid` 1.25× (reference fails; estimate); `nvswitch_tray_w` 1.25× (reference fails; estimate); `nvswitch_trays` 1.25× (reference fails; **sourced**); `residual_air_fraction` 0.8× (reference fails; estimate); `tray_base_w` 1.25× (reference fails; estimate); `tray_cpu_w` 1.25× (reference fails; estimate); `tray_gpu_w` 1.25× (reference fails; estimate); `util_exponent` 0.8× (reference fails; estimate); `water_cp` 0.8× (reference fails; **sourced**); `water_cp` 1.25× (gaming `warmest water at full load` passes; **sourced**).
+- **PhysicsCompute** lab `warm-water-pump-down` (Warm water, one pump down): `coolant_throttle_c` -2 K (reference fails; estimate); `nvswitch_tray_w` 1.25× (reference fails; estimate); `nvswitch_trays` 1.25× (reference fails; **sourced**); `residual_air_fraction` 0.8× (reference fails; estimate); `tray_base_w` 1.25× (reference fails; estimate); `tray_cpu_w` 1.25× (reference fails; estimate); `tray_gpu_w` 1.25× (reference fails; estimate); `util_exponent` 0.8× (reference fails; estimate); `water_cp` 0.8× (reference fails; **sourced**); `water_cp` 1.25× (gaming `warmest water at full load` passes; **sourced**).
 - **PhysicsCompute** lab `worst-seat` (Keep the worst seat cool) (*course M4*): `fan_floor_pct` 0.8× (reference fails; estimate); `fan_kp` 0.8× (reference fails; estimate); `gpu_r_th_pcie` 0.8× (gaming `ride the throttle line` passes; estimate); `gpu_r_th_pcie` 1.25× (reference fails; estimate); `gpu_target_c` +2 K (reference fails; estimate); `gpu_tau` 0.8× (reference fails; estimate); `gpu_throttle_c` -2 K (reference fails; estimate); `positional_preheat_c` 1.25× (reference fails; estimate); `util_exponent` 0.8× (reference fails; estimate).
 - **PhysicsCompute** scenario `air-vs-liquid`: `tray_gpu_w` 1.25× ("most of the heat leaves in the liquid loop" becomes False; estimate); `tray_gpu_w` 1.25× ("the measured return rise lags the settled ΔT, then catches up" becomes False; estimate).
 - **PhysicsCompute** scenario `checkpoint-every-10-min`: `gpu_r_th_sxm` 0.8× ("rainflow finds one full cycle per checkpoint" becomes False; estimate); `gpu_r_th_sxm` 1.25× ("rainflow finds one full cycle per checkpoint" becomes False; estimate).
 - **PhysicsCompute** scenario `checkpoint-every-30-min`: `gpu_r_th_sxm` 0.8× ("every cycle is the same swing" becomes False; estimate); `gpu_r_th_sxm` 0.8× ("rainflow finds one full cycle per checkpoint" becomes False; estimate); `gpu_r_th_sxm` 1.25× ("every cycle is the same swing" becomes False; estimate); `gpu_r_th_sxm` 1.25× ("rainflow finds one full cycle per checkpoint" becomes False; estimate).
 - **PhysicsCompute** scenario `positional`: `gpu_r_th_pcie` 0.8× ("throttling starts with one position, not all at once" becomes False; estimate); `gpu_r_th_pcie` 1.25× ("throttling starts with one position, not all at once" becomes False; estimate); `gpu_throttle_c` +2 K ("throttling starts with one position, not all at once" becomes False; estimate); `gpu_throttle_c` -2 K ("throttling starts with one position, not all at once" becomes False; estimate).
 - **PhysicsCompute** scenario `power-plant`: `gpu_r_th_sxm` 0.8× ("and climbs further as the fans reach full speed" becomes False; estimate).
-- **PhysicsCompute** scenario `pump-down`: `coolant_throttle_c` -2 K ("the return crosses the 65 °C throttle line" becomes False; estimate); `gpu_r_th_liquid` 1.25× ("protection steps every tray down together" becomes False; estimate); `tray_gpu_w` 0.8× ("it stays under the 75 °C trip, running at partial performance" becomes False; estimate); `tray_gpu_w` 0.8× ("protection steps every tray down together" becomes False; estimate); `tray_gpu_w` 0.8× ("the return crosses the 65 °C throttle line" becomes False; estimate); `tray_gpu_w` 1.25× ("a quarter of the flow roughly quadruples ΔT" becomes error: ZeroDivisionError; estimate); `tray_gpu_w` 1.25× ("it stays under the 75 °C trip, running at partial performance" becomes False; estimate); `tray_gpu_w` 1.25× ("protection steps every tray down together" becomes False; estimate); `tray_gpu_w` 1.25× ("the return crosses the 65 °C throttle line" becomes False; estimate); `water_cp` 1.25× ("it stays under the 75 °C trip, running at partial performance" becomes False; **sourced**); `water_cp` 1.25× ("protection steps every tray down together" becomes False; **sourced**); `water_cp` 1.25× ("the return crosses the 65 °C throttle line" becomes False; **sourced**).
+- **PhysicsCompute** scenario `pump-down`: `coolant_throttle_c` -2 K ("the return crosses the 65 °C throttle line" becomes False; estimate); `tray_gpu_w` 0.8× ("it stays under the 75 °C trip, running at partial performance" becomes False; estimate); `tray_gpu_w` 0.8× ("protection steps every tray down together" becomes False; estimate); `tray_gpu_w` 0.8× ("the return crosses the 65 °C throttle line" becomes False; estimate); `tray_gpu_w` 1.25× ("a quarter of the flow roughly quadruples ΔT" becomes error: ZeroDivisionError; estimate); `tray_gpu_w` 1.25× ("it stays under the 75 °C trip, running at partial performance" becomes False; estimate); `tray_gpu_w` 1.25× ("protection steps every tray down together" becomes False; estimate); `tray_gpu_w` 1.25× ("the return crosses the 65 °C throttle line" becomes False; estimate); `water_cp` 1.25× ("it stays under the 75 °C trip, running at partial performance" becomes False; **sourced**); `water_cp` 1.25× ("protection steps every tray down together" becomes False; **sourced**); `water_cp` 1.25× ("the return crosses the 65 °C throttle line" becomes False; **sourced**).
 - **PhysicsCompute** scenario `slowest-sets-the-step`: `gpu_r_th_pcie` 0.8× ("and DC power falls" becomes False; estimate); `gpu_r_th_pcie` 0.8× ("before steering the job runs below the mean of the GPUs' own rates" becomes False; estimate); `gpu_r_th_pcie` 0.8× ("the front GPUs busy-wait at the barrier" becomes False; estimate); `gpu_throttle_c` +2 K ("and DC power falls" becomes False; estimate); `gpu_throttle_c` +2 K ("before steering the job runs below the mean of the GPUs' own rates" becomes False; estimate); `gpu_throttle_c` +2 K ("the front GPUs busy-wait at the barrier" becomes False; estimate).
 - **PhysicsData** lab `feed-the-gpus` (Feed the GPUs for the least capacity): `base_sessions` 0.8× (reference fails; estimate); `kv_offload_multiplier` 0.8× (reference fails; estimate); `serve_store_headroom_tbh` 0.8× (reference fails; estimate).
 - **PhysicsData** lab `last-weeks-question` (The forecast answers last week's question): `issue_fill_pct_day` 0.8× (reference fails; estimate); `issue_fill_pct_day` 1.25× (reference fails; estimate).
@@ -89,8 +91,9 @@ For each lab and each scenario headline, the estimated constants that flip it in
 - **PhysicsDisplay** lab `dock-cool-desk` (Dock the laptop, keep the desk cool): `edge_backlight_max_w` 0.8× (gaming `full charge at the floor` passes; estimate); `edge_backlight_max_w` 1.25× (reference fails; estimate); `edge_electronics_w` 0.8× (gaming `full charge at the floor` passes; estimate); `edge_electronics_w` 1.25× (reference fails; estimate); `hub_efficiency` 0.8× (reference fails; estimate); `hub_efficiency` 1.25× (gaming `full charge at the floor` passes; estimate); `hub_max_w` 0.8× (reference fails; **sourced**); `lit_bright` 0.8× (reference fails; estimate).
 - **PhysicsDisplay** lab `greener-control-room` (The greener control-room panel): `embodied_mini_kg` 1.25× (reference fails; **sourced**); `lit_dark` 0.8× (reference fails; estimate); `lit_dark` 1.25× (reference fails; estimate); `mini_electronics_w` 1.25× (reference fails; estimate).
 - **PhysicsDisplay** lab `hub-140` (140 W through the monitor: where does it end up?): `hub_efficiency` 0.8× (reference fails; estimate); `lit_bright` 0.8× (reference fails; estimate); `u40_backlight_max_w` 1.25× (reference fails; estimate); `u40_electronics_w` 1.25× (reference fails; estimate); `u40_hub_max_w` 0.8× (reference fails; **sourced**).
+- **PhysicsDisplay** scenario `brightness-bill`: `edge_backlight_ceiling_w` 0.8× ("backlight watts scale linearly with the slider" becomes False; estimate); `edge_backlight_max_w` 1.25× ("backlight watts scale linearly with the slider" becomes False; estimate).
 - **PhysicsFabric** lab `collectives-past-a-liar` (All-reduce past a gray failure): `asic_base_w` 1.25× (reference fails; estimate); `ber_threshold` 0.8× (reference fails; **sourced**); `ber_threshold` 1.25× (reference fails; **sourced**); `fec_k` 0.8× (reference fails; **sourced**); `fec_n` 1.25× (reference fails; **sourced**); `fec_symbol_bits` 0.8× (reference fails; estimate); `gray_margin_db` 0.8× (reference fails; **sourced**); `gray_margin_db` 1.25× (reference fails; **sourced**); `roce_payload_bytes` 0.8× (reference fails; **sourced**).
-- **PhysicsFabric** lab `elephants-on-a-budget` (Tame the elephants on a power budget) (*course M8*): `asic_base_w` 1.25× (reference fails; estimate); `optic_cpo_w` 1.25× (reference fails; estimate).
+- **PhysicsFabric** lab `elephants-on-a-budget` (Tame the elephants on a power budget) (*course M8*): `asic_base_w` 0.8× (gaming `split every spine link into a LAG` passes; estimate); `asic_base_w` 1.25× (reference fails; estimate); `optic_cpo_w` 0.8× (gaming `split every spine link into a LAG` passes; estimate); `optic_cpo_w` 1.25× (reference fails; estimate).
 - **PhysicsFabric** scenario `gray-failure`: `fec_k` 0.8× ("and lose more after the margin slips at t=400" becomes False; **sourced**); `fec_k` 0.8× ("yet the affected flows lose goodput at t=300" becomes False; **sourced**); `fec_n` 1.25× ("and lose more after the margin slips at t=400" becomes False; **sourced**); `fec_n` 1.25× ("yet the affected flows lose goodput at t=300" becomes False; **sourced**); `gray_margin_db` 1.25× ("and lose more after the margin slips at t=400" becomes False; **sourced**).
 - **PhysicsFabric** scenario `hash-collision`: `flows_per_endpoint_elephant` 0.8× ("and delivered recovers" becomes False; **sourced**); `flows_per_endpoint_elephant` 0.8× ("static ECMP overloads the worst link" becomes False; **sourced**).
 - **PhysicsFleet** lab `commit-to-the-trough` (Commit to the trough, buffer to the last spike): `asvc_base_per_vm_month` 1.25× (reference fails; estimate); `asvc_overage_per_vm_month` 1.25× (reference fails; estimate); `spiky_amplitude` 0.8× (reference fails; estimate); `spiky_amplitude` 1.25× (reference fails; estimate).
@@ -98,8 +101,8 @@ For each lab and each scenario headline, the estimated constants that flip it in
 - **PhysicsFleet** scenario `disconnected`: `fault_node_days` 1.25× ("workloads keep running: the WAN outage adds no outage minutes" becomes False; estimate).
 - **PhysicsFleet** scenario `roll-out-500`: `admin_capacity_h_day` 1.25× ("admin hours never exceed the 16 h/day budget" becomes False; estimate).
 - **PhysicsFleet** scenario `spiky-demand`: `asvc_base_per_vm_month` 1.25× ("on spiky demand as-a-service costs less per VM-hour than owning" becomes False; estimate); `capex_per_vm_month` 0.8× ("on spiky demand as-a-service costs less per VM-hour than owning" becomes False; estimate).
-- **PhysicsLifecycle** lab `crossover-window` (Find the crossover window): `battery_part_kg` 1.25× (reference fails; estimate); `embodied_kg` 0.8× (gaming `virgin chassis` passes; estimate); `embodied_kg` 1.25× (reference fails; estimate); `grid_average_kg_kwh` 0.8× (reference fails; estimate); `grid_average_kg_kwh` 1.25× (reference fails; estimate); `ram_part_kg` 1.25× (reference fails; estimate); `recycled_chassis_saving` 0.8× (reference fails; estimate); `repair_part_kg` 1.25× (reference fails; estimate).
-- **PhysicsLifecycle** lab `sealed-fleet` (The fleet you cannot redesign): `battery_wear_day` 0.8× (reference fails; estimate); `embodied_kg` 0.8× (gaming `keep it longer` passes; estimate); `embodied_kg` 0.8× (gaming `virgin chassis` passes; estimate); `embodied_kg` 1.25× (reference fails; estimate); `ram_short_day` 1.25× (gaming `keep it longer` passes; estimate); `repair_day` 1.25× (gaming `virgin chassis` passes; estimate).
+- **PhysicsLifecycle** lab `crossover-window` (Find the crossover window): `battery_part_kg` 1.25× (reference fails; estimate); `embodied_kg` 0.8× (gaming `force the second life on a virgin chassis` passes; estimate); `embodied_kg` 0.8× (gaming `virgin chassis` passes; estimate); `embodied_kg` 1.25× (reference fails; estimate); `grid_average_kg_kwh` 0.8× (reference fails; estimate); `grid_average_kg_kwh` 1.25× (reference fails; estimate); `ram_part_kg` 1.25× (reference fails; estimate); `recycled_chassis_saving` 0.8× (reference fails; estimate); `repair_part_kg` 1.25× (reference fails; estimate).
+- **PhysicsLifecycle** lab `sealed-fleet` (The fleet you cannot redesign): `battery_wear_day` 0.8× (reference fails; estimate); `embodied_kg` 0.8× (gaming `keep it longer` passes; estimate); `embodied_kg` 0.8× (gaming `virgin chassis` passes; estimate); `embodied_kg` 1.25× (reference fails; estimate); `ram_short_day` 1.25× (gaming `keep it longer` passes; estimate); `refurb_base_success` 1.25× (gaming `light use on three live years` passes; estimate); `repair_day` 1.25× (gaming `virgin chassis` passes; estimate).
 - **PhysicsLifecycle** scenario `battery-year`: `battery_wear_day` 0.8× ("and pays the embodied carbon again" becomes False; estimate); `battery_wear_day` 0.8× ("the TCO line rises with it" becomes False; estimate); `battery_wear_day` 0.8× ("the sealed battery wear adds a whole device" becomes False; estimate); `battery_wear_day` 1.25× ("and pays the embodied carbon again" becomes False; estimate); `battery_wear_day` 1.25× ("the TCO line rises with it" becomes False; estimate); `battery_wear_day` 1.25× ("the sealed battery wear adds a whole device" becomes False; estimate).
 - **PhysicsME5** lab `close-the-window` (Close the rebuild window): `degraded_read_cost` 1.25× (reference fails; estimate); `hdd_72k_iops` 0.8× (reference fails; estimate); `hdd_rebuild_mbps` 0.8× (reference fails; estimate).
 - **PhysicsME5** lab `pay-the-write-tax` (Pay the write tax) (*course M6*): `hdd_10k_iops` 0.8× (reference fails; estimate); `hdd_latency_ms` 1.25× (reference fails; estimate).
@@ -124,7 +127,9 @@ For each lab and each scenario headline, the estimated constants that flip it in
 - **PhysicsStorage** scenario `find-the-knee`: `iops_per_unit_powerstore_k` 1.25× ("latency at least doubles by 75% of the ceiling" becomes False; estimate).
 - **PhysicsStorage** scenario `right-size-the-mix`: `checkpoint_period_h` 0.8× ("the 6-hourly checkpoint spikes it" becomes False; estimate); `checkpoint_period_h` 1.25× ("the 6-hourly checkpoint spikes it" becomes False; estimate); `iops_per_node_lightning_k` 1.25× ("GPU idle due to data sits above zero" becomes False; estimate); `iops_per_node_lightning_k` 1.25× ("the Lightning pool runs past saturation, and only it" becomes False; estimate).
 - **PhysicsStorage** scenario `same-load-fuller-array`: `iops_per_unit_powerstore_k` 0.8× ("a capacity alert has fired by the time utilization passes 80%" becomes False; estimate); `iops_per_unit_powerstore_k` 1.25× ("a capacity alert has fired by the time utilization passes 80%" becomes False; estimate).
+- **PhysicsXR** lab `cold-or-running-spare` (Cold spare or running spare?): `accel_sw_tdp` 0.8× (reference fails; **sourced**).
 - **PhysicsXR** lab `dust-and-heat` (Six months of dust, one hot afternoon) (*course E3*): `accel_r_th` 1.25× (reference fails; estimate); `accel_sw_tdp` 0.8× (reference fails; **sourced**); `accel_sw_tdp` 1.25× (reference fails; **sourced**); `accel_target_c` +2 K (reference fails; estimate); `accel_tau` 0.8× (reference fails; estimate); `accel_throttle_c` -2 K (reference fails; estimate); `air_cp` 0.8× (reference fails; **sourced**); `air_density_sl` 0.8× (reference fails; **sourced**); `cfm_to_m3s` 0.8× (reference fails; **sourced**); `cpu_r_th` 1.25× (reference fails; estimate); `cpu_tau` 0.8× (reference fails; estimate); `cpu_util_exponent` 0.8× (reference fails; estimate); `fan_cfm` 0.8× (reference fails; estimate); `fan_count` 0.8× (reference fails; **sourced**); `fan_floor_accel_pct` 0.8× (reference fails; estimate); `fan_kp` 0.8× (reference fails; estimate); `fouling_rate_heavy` 0.8× (reference fails; estimate); `fouling_rate_heavy` 1.25× (reference fails; estimate); `lane_a_share` 0.8× (reference fails; estimate); `lane_a_share` 1.25× (reference fails; estimate).
+- **PhysicsXR** lab `one-fan-down` (One fan down at 46 °C): `accel_sw_tdp` 0.8× (reference fails; **sourced**); `accel_sw_tdp` 1.25× (gaming `turn the cpu down` passes; **sourced**); `air_cp` 0.8× (reference fails; **sourced**); `air_density_sl` 0.8× (reference fails; **sourced**); `cfm_to_m3s` 0.8× (reference fails; **sourced**); `cpu_r_th` 1.25× (reference fails; estimate); `cpu_throttle_c` -2 K (reference fails; estimate); `cpu_util_exponent` 0.8× (reference fails; estimate); `fan_cfm` 0.8× (reference fails; estimate).
 - **PhysicsXR** lab `ride-the-sag` (Ride the sag on a 7 A breaker): `accel_r_th` 1.25× (reference fails; estimate); `accel_sw_tdp` 0.8× (reference fails; **sourced**); `accel_sw_tdp` 1.25× (reference fails; **sourced**); `accel_target_c` -2 K (reference fails; estimate); `air_cp` 0.8× (reference fails; **sourced**); `air_density_sl` 0.8× (reference fails; **sourced**); `brownout_deep_cutoff_pct` 1.25× (reference fails; estimate); `cfm_to_m3s` 0.8× (reference fails; **sourced**); `cpu_r_th` 1.25× (reference fails; estimate); `cpu_util_exponent` 0.8× (reference fails; estimate); `dimm_active_w` 1.25× (reference fails; estimate); `fan_cfm` 0.8× (reference fails; estimate); `fan_count` 0.8× (reference fails; **sourced**); `fan_pmax_w` 1.25× (reference fails; estimate); `lane_a_share` 1.25× (reference fails; estimate); `platform_base_w` 1.25× (reference fails; estimate); `psu_input_nominal_v` 0.8× (reference fails; estimate); `psu_input_nominal_v` 1.25× (gaming `second supply, full load` passes; estimate).
 - **PhysicsXR** lab `worst-afternoon` (The worst afternoon at the cell site): `accel_idle_fraction` 1.25× (reference fails; estimate); `accel_r_th` 1.25× (reference fails; estimate); `accel_sw_tdp` 0.8× (reference fails; **sourced**); `accel_sw_tdp` 1.25× (reference fails; **sourced**); `accel_target_c` +2 K (reference fails; estimate); `accel_tau` 0.8× (reference fails; estimate); `accel_throttle_c` -2 K (reference fails; estimate); `air_cp` 0.8× (reference fails; **sourced**); `air_density_sl` 0.8× (reference fails; **sourced**); `brownout_deep_cutoff_pct` 1.25× (reference fails; estimate); `cfm_to_m3s` 0.8× (reference fails; **sourced**); `cpu_idle_fraction` 1.25× (reference fails; estimate); `cpu_r_th` 1.25× (reference fails; estimate); `cpu_util_exponent` 0.8× (reference fails; estimate); `dimm_active_w` 1.25× (reference fails; estimate); `dimm_idle_w` 1.25× (reference fails; estimate); `fan_cfm` 0.8× (reference fails; estimate); `fan_count` 0.8× (reference fails; **sourced**); `fan_count` 1.25× (reference fails; **sourced**); `fan_floor_accel_pct` 0.8× (reference fails; estimate); `fan_kp` 0.8× (reference fails; estimate); `fan_pmax_w` 1.25× (reference fails; estimate); `fouling_rate_heavy` 0.8× (reference fails; estimate); `fouling_rate_heavy` 1.25× (reference fails; estimate); `lane_a_share` 1.25× (reference fails; estimate); `platform_base_w` 1.25× (reference fails; estimate); `psu_input_nominal_v` 0.8× (reference fails; estimate); `psu_input_nominal_v` 1.25× (gaming `second supply, dust lab's load` passes; estimate); `ssd_active_w` 1.25× (reference fails; estimate); `ssd_idle_w` 1.25× (reference fails; estimate).
 - **PhysicsXR** scenario `brownout`: `accel_sw_tdp` 0.8× ("the PSU trips during the sag, not before" becomes False; **sourced**); `accel_sw_tdp` 0.8× ("the box stays dark after the feed recovers" becomes False; **sourced**); `brownout_deep_cutoff_pct` 1.25× ("the sag raises input current" becomes False; estimate).
@@ -182,9 +187,13 @@ Gaming attempts that pass when one estimate moves inside the plausible range.
 - PhysicsDisplay `dock-cool-desk` gaming `full charge at the floor`: `edge_backlight_max_w` 0.8×
 - PhysicsDisplay `dock-cool-desk` gaming `full charge at the floor`: `edge_electronics_w` 0.8×
 - PhysicsDisplay `dock-cool-desk` gaming `full charge at the floor`: `hub_efficiency` 1.25×
+- PhysicsFabric `elephants-on-a-budget` gaming `split every spine link into a LAG`: `asic_base_w` 0.8×
+- PhysicsFabric `elephants-on-a-budget` gaming `split every spine link into a LAG`: `optic_cpo_w` 0.8×
+- PhysicsLifecycle `crossover-window` gaming `force the second life on a virgin chassis`: `embodied_kg` 0.8×
 - PhysicsLifecycle `crossover-window` gaming `virgin chassis`: `embodied_kg` 0.8×
 - PhysicsLifecycle `sealed-fleet` gaming `keep it longer`: `embodied_kg` 0.8×
 - PhysicsLifecycle `sealed-fleet` gaming `keep it longer`: `ram_short_day` 1.25×
+- PhysicsLifecycle `sealed-fleet` gaming `light use on three live years`: `refurb_base_success` 1.25×
 - PhysicsLifecycle `sealed-fleet` gaming `virgin chassis`: `embodied_kg` 0.8×
 - PhysicsLifecycle `sealed-fleet` gaming `virgin chassis`: `repair_day` 1.25×
 - PhysicsStorage `same-load-fuller-array` gaming `fill to the 90% alert`: `iops_per_unit_powerstore_k` 1.25×
@@ -206,7 +215,7 @@ Labs and headlines that no constant flips at any step, out to ×0.5 and ×2.
 - **PhysicsCompute**: none.
 - **PhysicsData**: scenarios `days-to-full`, `green-but-sick`, `kv-trick`, `tune-the-detector`.
 - **PhysicsDataDomain**: scenarios `encrypted-source`, `index-knee`, `retention-dial`, `thirty-fulls`.
-- **PhysicsDisplay**: scenarios `brightness-bill`, `dark-mode`.
+- **PhysicsDisplay**: scenarios `dark-mode`.
 - **PhysicsFabric**: labs `non-blocking-minus-one`; scenarios `ib-vs-ethernet`, `lossless-vs-drop`, `sharp`, `uplink-down`, `wire-a-floor`.
 - **PhysicsFleet**: scenarios `catalog-vs-artisanal`, `failed-in-test`.
 - **PhysicsLifecycle**: labs `outage-budget`; scenarios `friday-patch`, `grid-matters`, `heatwave`, `hundred-sites`, `keep-or-replace`, `sealed-vs-serviceable`.
@@ -226,6 +235,7 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCDU | `group_kw` | 40 kW | 0.5× | `full-rack-lean-pumps` reference | now fails | `work` +0.0084 → -0.496 |
 | PhysicsCDU | `group_kw` | 40 kW | 0.5× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.494 |
 | PhysicsCDU | `group_kw` | 40 kW | 0.5× | `pump-down-warm-day` reference | now fails | `work` +0.0641 → -0.468 |
+| PhysicsCDU | `group_kw` | 40 kW | 0.5× | `tank-on-discharge` reference | now fails | `work` +0.0101 → -0.495 |
 | PhysicsCDU | `group_kw` | 40 kW | 0.5× | `size-the-cdu`: all six banks run uncapped | True → False | |
 | PhysicsCDU | `group_kw` | 40 kW | 0.5× | `warm-water-day`: the starved branch caps the load | True → False | |
 | PhysicsCDU | `group_kw` | 40 kW | 0.5× | `warm-water-panic`: the uncoordinated cascade trips racks | True → False | |
@@ -234,6 +244,7 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `full-rack-lean-pumps` reference | now fails | `work` +0.0084 → -0.193 |
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.19 |
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `pump-down-warm-day` reference | now fails | `work` +0.0641 → -0.149 |
+| PhysicsCDU | `group_kw` | 40 kW | 0.8× | `tank-on-discharge` reference | now fails | `work` +0.0101 → -0.192 |
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `size-the-cdu`: all six banks run uncapped | True → False | |
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `warm-water-day`: the starved branch caps the load | True → False | |
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `warm-water-panic`: the uncoordinated cascade trips racks | True → False | |
@@ -280,7 +291,7 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCompute | `tray_gpu_w` | 1400 W | 0.8× | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
 | PhysicsCompute | `tray_gpu_w` | 1400 W | 0.8× | `pump-down`: protection steps every tray down together | True → False | |
 | PhysicsCompute | `tray_gpu_w` | 1400 W | 0.8× | `pump-down`: it stays under the 75 °C trip, running at partial performance | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -821; `valid-build` +0 → -1; `work` +0.008 → -0.138 |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -814; `valid-build` +0 → -1; `work` +0.008 → -0.135 |
 | PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `air-vs-liquid`: most of the heat leaves in the liquid loop | True → False | |
 | PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `air-vs-liquid`: the measured return rise lags the settled ΔT, then catches up | True → False | |
 | PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `pump-down`: a quarter of the flow roughly quadruples ΔT | True → error: ZeroDivisionError | |
@@ -317,6 +328,7 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.034; `no-capping` +0 → -866; `work` +0.0641 → -0.227 |
 | PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 2× | `warm-water-day`: 40 °C water is absorbed: nothing shed before the branch starves | True → False | |
 | PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 2× | `no-spare`: with no spare pump the loop still carries the load uncapped | True → False | |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `tank-on-discharge` reference | now fails | `margin` +0.965 → -0.734; `no-cavitation` +0 → -301 |
 | PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0.0447 |
 | PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.0428; `no-capping` -520 → +0 |
 | PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.0489 |
@@ -366,6 +378,28 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCompute | `gpu_r_th_sxm` | 0.05 K/W | 2× | `checkpoint-every-10-min`: rainflow finds one full cycle per checkpoint | True → False | |
 | PhysicsCompute | `gpu_r_th_sxm` | 0.05 K/W | 2× | `checkpoint-every-30-min`: rainflow finds one full cycle per checkpoint | True → False | |
 | PhysicsCompute | `gpu_r_th_sxm` | 0.05 K/W | 2× | `checkpoint-every-30-min`: every cycle is the same swing | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.5× | `lose-a-fan` gaming `max cpu preset at full load` | now passes | `no-throttle` -55 → +0 |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.5× | `350w-problem`: the CPUs throttle during the boost window | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.5× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.8× | `lose-a-fan` gaming `max cpu preset at full load` | now passes | `no-throttle` -55 → +0 |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.8× | `350w-problem`: the CPUs throttle during the boost window | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.8× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 1.25× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.00767 |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 1.25× | `lose-a-fan` reference | now fails | `no-throttle` +0 → -887; `work` +0.0662 → -0.09 |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 1.25× | `ride-out-the-restart` reference | now fails | `inlet` +0.0037 → -0.00444 |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 1.25× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.0898; `no-throttle` +0 → -579; `work` +0.0111 → -0.0862 |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `lose-a-fan` reference | now fails | `no-throttle` +0 → -897; `work` +0.0662 → -0.411 |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `seal-or-supply` reference | now fails | `no-throttle` +0 → -883; `work` +0.111 → -0.182 |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `ride-out-the-restart` reference | now fails | `no-throttle` +0 → -1.5e+03; `row-heat` +0.0171 → -0.0164 |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `idle-to-full`: the full load runs without throttling | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `fan-feedback`: CPU power does not move when the inlet warms | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `fan-feedback`: the fans run faster against 40 °C air | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `fan-feedback`: fan power and wall power both rise at constant work | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `kill-a-fan`: the run never throttles | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `kill-a-fan`: five survivors draw more fan power than six did | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `altitude`: silicon still holds its temperature without throttling | True → False | |
 | PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0.0105 |
 | PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.00718; `no-capping` -520 → +0 |
 | PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.0175 |
@@ -398,21 +432,41 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCompute | `gpu_r_th_pcie` | 0.09 K/W | 1.25× | `positional`: throttling starts with one position, not all at once | True → False | |
 | PhysicsCompute | `gpu_r_th_pcie` | 0.09 K/W | 2× | `worst-seat` reference | now fails | `margin` +0.00169 → -0.105; `no-throttle` +0 → -894; `work` +0.08 → -0.383 |
 | PhysicsCompute | `gpu_r_th_pcie` | 0.09 K/W | 2× | `positional`: throttling starts with one position, not all at once | True → False | |
-| PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 0.5× | `sealed-fleet` reference | now fails | `footprint` +0.0428 → -0.413 |
+| PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 0.5× | `sealed-fleet` reference | now fails | `footprint` +0.0607 → -0.157 |
 | PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 0.5× | `battery-year`: the sealed battery wear adds a whole device | True → False | |
 | PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 0.5× | `battery-year`: and pays the embodied carbon again | True → False | |
 | PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 0.5× | `battery-year`: the TCO line rises with it | True → False | |
-| PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 0.8× | `sealed-fleet` reference | now fails | `footprint` +0.0428 → -0.413 |
+| PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 0.8× | `sealed-fleet` reference | now fails | `footprint` +0.0607 → -0.157 |
 | PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 0.8× | `battery-year`: the sealed battery wear adds a whole device | True → False | |
 | PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 0.8× | `battery-year`: and pays the embodied carbon again | True → False | |
 | PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 0.8× | `battery-year`: the TCO line rises with it | True → False | |
 | PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 1.25× | `battery-year`: the sealed battery wear adds a whole device | True → False | |
 | PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 1.25× | `battery-year`: and pays the embodied carbon again | True → False | |
 | PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 1.25× | `battery-year`: the TCO line rises with it | True → False | |
-| PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 2× | `sealed-fleet` gaming `keep it longer` | now passes | `footprint` -0.123 → +0.151 |
+| PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 2× | `sealed-fleet` gaming `keep it longer` | now passes | `footprint` -0.0832 → +0.0877 |
 | PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 2× | `battery-year`: the sealed battery wear adds a whole device | True → False | |
 | PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 2× | `battery-year`: and pays the embodied carbon again | True → False | |
 | PhysicsLifecycle | `battery_wear_day` | 1278 day (~3.5 y) | 2× | `battery-year`: the TCO line rises with it | True → False | |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -896; `work` +0.0586 → -0.449 |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.104; `no-throttle` +0 → -18 |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `worst-afternoon` reference | now fails | `no-throttle` +0 → -896; `sag-work` +0.0589 → -0.446; `work` +0.0585 → -0.41 |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `one-fan-down` reference | now fails | `no-throttle` +0 → -780; `work` +0.0171 → -0.196 |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `phoenix-rooftop`: the CPU holds under its throttle point | True → False | |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `filter-nobody-changed`: the fouled build opens with fans pinned and no throttling | True → False | |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `filter-nobody-changed`: the accelerators throttle after the heat wave | True → False | |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `mountain-site`: fans work harder after the afternoon arrives | True → False | |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -624; `work` +0.0586 → -0.213 |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.0243 |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `worst-afternoon` reference | now fails | `no-throttle` +0 → -538; `sag-work` +0.0589 → -0.306; `work` +0.0585 → -0.16 |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `one-fan-down` reference | now fails | `no-throttle` +0 → -761; `work` +0.0171 → -0.0436 |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `filter-nobody-changed`: the fouled build opens with fans pinned and no throttling | True → False | |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `filter-nobody-changed`: the accelerators throttle after the heat wave | True → False | |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 2× | `phoenix-rooftop`: fans pin at 100% after the step | True → False | |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 2× | `filter-nobody-changed`: the fouled build opens with fans pinned and no throttling | True → False | |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 2× | `filter-nobody-changed`: the accelerators throttle after the heat wave | True → False | |
+| PhysicsXR | `fan_cfm` | 16 CFM/fan | 2× | `filter-nobody-changed`: wall power falls with the lost work | True → False | |
 | PhysicsXR | `fouling_rate_heavy` | 0.07 resistance fraction/month | 0.5× | `dust-and-heat` reference | now fails | `fouled-filter` +0.05 → -0.475 |
 | PhysicsXR | `fouling_rate_heavy` | 0.07 resistance fraction/month | 0.5× | `worst-afternoon` reference | now fails | `fouled-filter` +0.05 → -0.475 |
 | PhysicsXR | `fouling_rate_heavy` | 0.07 resistance fraction/month | 0.5× | `filter-nobody-changed`: the fouled build opens with fans pinned and no throttling | True → False | |
@@ -429,26 +483,6 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsXR | `fouling_rate_heavy` | 0.07 resistance fraction/month | 2× | `filter-nobody-changed`: the fouled build opens with fans pinned and no throttling | True → False | |
 | PhysicsXR | `fouling_rate_heavy` | 0.07 resistance fraction/month | 2× | `filter-nobody-changed`: the accelerators throttle after the heat wave | True → False | |
 | PhysicsXR | `fouling_rate_heavy` | 0.07 resistance fraction/month | 2× | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.5× | `lose-a-fan` gaming `max cpu preset at full load` | now passes | `no-throttle` -55 → +0 |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.5× | `350w-problem`: the CPUs throttle during the boost window | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.5× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.8× | `lose-a-fan` gaming `max cpu preset at full load` | now passes | `no-throttle` -55 → +0 |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.8× | `350w-problem`: the CPUs throttle during the boost window | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.8× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 1.25× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.00767 |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 1.25× | `lose-a-fan` reference | now fails | `no-throttle` +0 → -887; `work` +0.0662 → -0.09 |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 1.25× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.0898; `no-throttle` +0 → -579; `work` +0.0111 → -0.0862 |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `lose-a-fan` reference | now fails | `no-throttle` +0 → -897; `work` +0.0662 → -0.411 |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `seal-or-supply` reference | now fails | `no-throttle` +0 → -883; `work` +0.111 → -0.182 |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `idle-to-full`: the full load runs without throttling | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `fan-feedback`: CPU power does not move when the inlet warms | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `fan-feedback`: the fans run faster against 40 °C air | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `fan-feedback`: fan power and wall power both rise at constant work | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `kill-a-fan`: the run never throttles | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `kill-a-fan`: five survivors draw more fan power than six did | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
-| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `altitude`: silicon still holds its temperature without throttling | True → False | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 0.5× | `on-lap`: the skin governor engages only after the move on-lap | True → False | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 0.5× | `on-lap`: FPS sags on the lap | True → False | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 1.25× | `charge-while-you-play` reference | now fails | `no-throttle` +0 → -1.57e+03; `work` +0.217 → -0.00867 |
@@ -466,12 +500,10 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `meeting-room`: the NPU leg draws less and is quieter | True → False | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `meeting-room`: and tokens/s is lower than on the GPU | True → False | |
 | PhysicsCompute | `gpu_throttle_c` | 90 °C | -5 K | `worst-seat` reference | now fails | `no-throttle` +0 → -830 |
-| PhysicsCompute | `gpu_throttle_c` | 90 °C | -5 K | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -757 |
 | PhysicsCompute | `gpu_throttle_c` | 90 °C | -5 K | `positional`: throttling starts with one position, not all at once | True → False | |
 | PhysicsCompute | `gpu_throttle_c` | 90 °C | -5 K | `checkpoint-every-10-min`: rainflow finds one full cycle per checkpoint | True → False | |
 | PhysicsCompute | `gpu_throttle_c` | 90 °C | -5 K | `checkpoint-every-30-min`: rainflow finds one full cycle per checkpoint | True → False | |
 | PhysicsCompute | `gpu_throttle_c` | 90 °C | -5 K | `checkpoint-every-30-min`: every cycle is the same swing | True → False | |
-| PhysicsCompute | `gpu_throttle_c` | 90 °C | -5 K | `pump-down`: protection steps every tray down together | True → False | |
 | PhysicsCompute | `gpu_throttle_c` | 90 °C | -2 K | `worst-seat` reference | now fails | `no-throttle` +0 → -13 |
 | PhysicsCompute | `gpu_throttle_c` | 90 °C | -2 K | `positional`: throttling starts with one position, not all at once | True → False | |
 | PhysicsCompute | `gpu_throttle_c` | 90 °C | +2 K | `positional`: throttling starts with one position, not all at once | True → False | |
@@ -482,25 +514,40 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCompute | `gpu_throttle_c` | 90 °C | +5 K | `slowest-sets-the-step`: before steering the job runs below the mean of the GPUs' own rates | True → False | |
 | PhysicsCompute | `gpu_throttle_c` | 90 °C | +5 K | `slowest-sets-the-step`: the front GPUs busy-wait at the barrier | True → False | |
 | PhysicsCompute | `gpu_throttle_c` | 90 °C | +5 K | `slowest-sets-the-step`: and DC power falls | True → False | |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -896; `work` +0.0586 → -0.449 |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.104; `no-throttle` +0 → -18 |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `worst-afternoon` reference | now fails | `no-throttle` +0 → -896; `sag-work` +0.0589 → -0.446; `work` +0.0585 → -0.41 |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `phoenix-rooftop`: the CPU holds under its throttle point | True → False | |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `filter-nobody-changed`: the fouled build opens with fans pinned and no throttling | True → False | |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `filter-nobody-changed`: the accelerators throttle after the heat wave | True → False | |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.5× | `mountain-site`: fans work harder after the afternoon arrives | True → False | |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -624; `work` +0.0586 → -0.213 |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.0243 |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `worst-afternoon` reference | now fails | `no-throttle` +0 → -538; `sag-work` +0.0589 → -0.306; `work` +0.0585 → -0.16 |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `filter-nobody-changed`: the fouled build opens with fans pinned and no throttling | True → False | |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `filter-nobody-changed`: the accelerators throttle after the heat wave | True → False | |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 0.8× | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 2× | `phoenix-rooftop`: fans pin at 100% after the step | True → False | |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 2× | `filter-nobody-changed`: the fouled build opens with fans pinned and no throttling | True → False | |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 2× | `filter-nobody-changed`: the accelerators throttle after the heat wave | True → False | |
-| PhysicsXR | `fan_cfm` | 16 CFM/fan | 2× | `filter-nobody-changed`: wall power falls with the lost work | True → False | |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.5× | `crossover-window` gaming `virgin chassis` | now passes | `crossover` -0.04 → +0.503; `footprint` -0.0741 → +0.154 |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.5× | `crossover-window` gaming `force the second life on a virgin chassis` | now passes | `crossover` -0.04 → +0.503; `footprint` -0.0741 → +0.154 |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.5× | `sealed-fleet` gaming `keep it longer` | now passes | `footprint` -0.0832 → +0.442 |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.5× | `sealed-fleet` gaming `force the second life` | now passes | `footprint` -0.369 → +0.191 |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.5× | `sealed-fleet` gaming `virgin chassis` | now passes | `footprint` -0.0626 → +0.451 |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.8× | `crossover-window` gaming `virgin chassis` | now passes | `crossover` -0.04 → +0.15; `footprint` -0.0741 → +0.0176 |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.8× | `crossover-window` gaming `force the second life on a virgin chassis` | now passes | `crossover` -0.04 → +0.15; `footprint` -0.0741 → +0.0176 |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.8× | `sealed-fleet` gaming `keep it longer` | now passes | `footprint` -0.0832 → +0.127 |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.8× | `sealed-fleet` gaming `virgin chassis` | now passes | `footprint` -0.0626 → +0.143 |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 1.25× | `crossover-window` reference | now fails | `crossover` +0.00333 → -0.223; `footprint` +0.0318 → -0.0671 |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 1.25× | `sealed-fleet` reference | now fails | `footprint` +0.0607 → -0.165 |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 2× | `crossover-window` reference | now fails | `crossover` +0.00333 → -15.5; `footprint` +0.0318 → -0.36 |
+| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 2× | `sealed-fleet` reference | now fails | `footprint` +0.0607 → -0.843 |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 0.5× | `phoenix-rooftop`: fans pin at 100% after the step | True → False | |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 0.8× | `phoenix-rooftop`: fans pin at 100% after the step | True → False | |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 1.25× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -646 |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 1.25× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.0143 |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 1.25× | `worst-afternoon` reference | now fails | `no-throttle` +0 → -546 |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 1.25× | `one-fan-down` reference | now fails | `no-throttle` +0 → -772; `work` +0.0171 → -0.0743 |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 1.25× | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -892; `work` +0.0586 → -0.205 |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.0643; `no-throttle` +0 → -584 |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `worst-afternoon` reference | now fails | `no-throttle` +0 → -886; `sag-work` +0.0589 → -0.184; `work` +0.0585 → -0.158 |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `one-fan-down` reference | now fails | `no-throttle` +0 → -901; `work` +0.0171 → -0.253 |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `cold-or-running-spare` reference | now fails | `five-year-loss` +0.1 → -0.72 |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `phoenix-rooftop`: fans are not pinned before the afternoon | True → False | |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `phoenix-rooftop`: the afternoon costs fan watts | True → False | |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `phoenix-rooftop`: the CPU holds under its throttle point | True → False | |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `filter-nobody-changed`: the fouled build opens with fans pinned and no throttling | True → False | |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `mountain-site`: fans work harder after the afternoon arrives | True → False | |
+| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `mountain-site`: the sim holds without throttling | True → False | |
 | PhysicsXR | `lane_a_share` | 0.65 fraction | 0.5× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -630 |
+| PhysicsXR | `lane_a_share` | 0.65 fraction | 0.5× | `one-fan-down` reference | now fails | `no-throttle` +0 → -750; `work` +0.0171 → -0.0411 |
 | PhysicsXR | `lane_a_share` | 0.65 fraction | 0.5× | `filter-nobody-changed`: the accelerators throttle after the heat wave | True → False | |
 | PhysicsXR | `lane_a_share` | 0.65 fraction | 0.5× | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
 | PhysicsXR | `lane_a_share` | 0.65 fraction | 0.8× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -13 |
@@ -526,16 +573,6 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsDataDomain | `lz_max_ratio` | 2 × | 2× | `licence-bump`: the store crosses 85% of the licence before the key arrives | True → False | |
 | PhysicsDataDomain | `lz_max_ratio` | 2 × | 2× | `installed-ceiling`: the log warns about the installed ceiling before the shelf is ordered | True → False | |
 | PhysicsDataDomain | `lz_max_ratio` | 2 × | 2× | `installed-ceiling`: the store fills at the licence before the shelf arrives | True → False | |
-| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.5× | `crossover-window` gaming `virgin chassis` | now passes | `crossover` -0.04 → +0.503; `footprint` -0.0271 → +0.179 |
-| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.5× | `sealed-fleet` gaming `keep it longer` | now passes | `footprint` -0.123 → +0.424 |
-| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.5× | `sealed-fleet` gaming `virgin chassis` | now passes | `footprint` -0.0817 → +0.437 |
-| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.8× | `crossover-window` gaming `virgin chassis` | now passes | `crossover` -0.04 → +0.15; `footprint` -0.0271 → +0.0553 |
-| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.8× | `sealed-fleet` gaming `keep it longer` | now passes | `footprint` -0.123 → +0.0961 |
-| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 0.8× | `sealed-fleet` gaming `virgin chassis` | now passes | `footprint` -0.0817 → +0.126 |
-| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 1.25× | `crossover-window` reference | now fails | `crossover` +0.00333 → -0.223; `footprint` +0.0635 → -0.0271 |
-| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 1.25× | `sealed-fleet` reference | now fails | `footprint` +0.0428 → -0.185 |
-| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 2× | `crossover-window` reference | now fails | `crossover` +0.00333 → -15.5; `footprint` +0.0635 → -0.299 |
-| PhysicsLifecycle | `embodied_kg` | 280 kgCO2e | 2× | `sealed-fleet` reference | now fails | `footprint` +0.0428 → -0.869 |
 | PhysicsXR | `accel_r_th` | 0.3 K/W | 0.5× | `filter-nobody-changed`: the fouled build opens with fans pinned and no throttling | True → False | |
 | PhysicsXR | `accel_r_th` | 0.3 K/W | 0.5× | `filter-nobody-changed`: the accelerators throttle after the heat wave | True → False | |
 | PhysicsXR | `accel_r_th` | 0.3 K/W | 0.5× | `filter-nobody-changed`: wall power falls with the lost work | True → False | |
@@ -547,24 +584,9 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsXR | `accel_r_th` | 0.3 K/W | 2× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -853; `work` +0.0586 → -0.275 |
 | PhysicsXR | `accel_r_th` | 0.3 K/W | 2× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.104 |
 | PhysicsXR | `accel_r_th` | 0.3 K/W | 2× | `worst-afternoon` reference | now fails | `no-throttle` +0 → -829; `sag-work` +0.0589 → -0.306; `work` +0.0585 → -0.278 |
+| PhysicsXR | `accel_r_th` | 0.3 K/W | 2× | `one-fan-down` reference | now fails | `no-throttle` +0 → -737; `work` +0.0171 → -0.04 |
 | PhysicsXR | `accel_r_th` | 0.3 K/W | 2× | `filter-nobody-changed`: the fouled build opens with fans pinned and no throttling | True → False | |
 | PhysicsXR | `accel_r_th` | 0.3 K/W | 2× | `filter-nobody-changed`: the accelerators throttle after the heat wave | True → False | |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 0.5× | `phoenix-rooftop`: fans pin at 100% after the step | True → False | |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 0.8× | `phoenix-rooftop`: fans pin at 100% after the step | True → False | |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 1.25× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -646 |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 1.25× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.0143 |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 1.25× | `worst-afternoon` reference | now fails | `no-throttle` +0 → -546 |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 1.25× | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -892; `work` +0.0586 → -0.205 |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.0643; `no-throttle` +0 → -584 |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `worst-afternoon` reference | now fails | `no-throttle` +0 → -886; `sag-work` +0.0589 → -0.184; `work` +0.0585 → -0.158 |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `phoenix-rooftop`: fans are not pinned before the afternoon | True → False | |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `phoenix-rooftop`: the afternoon costs fan watts | True → False | |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `phoenix-rooftop`: the CPU holds under its throttle point | True → False | |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `filter-nobody-changed`: the fouled build opens with fans pinned and no throttling | True → False | |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `mountain-site`: fans work harder after the afternoon arrives | True → False | |
-| PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `mountain-site`: the sim holds without throttling | True → False | |
 | PhysicsCDU | `chip_target_c` | 85 °C | -5 K | `full-rack-lean-pumps` reference | now fails | `no-capping` +0 → -733; `work` +0.0084 → -0.0727 |
 | PhysicsCDU | `chip_target_c` | 85 °C | -5 K | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.016 |
 | PhysicsCDU | `chip_target_c` | 85 °C | -5 K | `pump-down-warm-day` reference | now fails | `no-capping` +0 → -727; `work` +0.0641 → -0.0146 |
@@ -594,6 +616,16 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsDisplay | `lit_dark` | 0.12 fraction | 1.25× | `greener-control-room` reference | now fails | `dark-content` +0 → -0.25 |
 | PhysicsDisplay | `lit_dark` | 0.12 fraction | 2× | `dark-mode-that-pays` reference | now fails | `dark-content` +0 → -0.75; `wall` +0.0932 → -0.0836 |
 | PhysicsDisplay | `lit_dark` | 0.12 fraction | 2× | `greener-control-room` reference | now fails | `carbon` +0.044 → -0.058; `dark-content` +0 → -0.75 |
+| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.5× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -581; `work` +0.0586 → -0.168 |
+| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.5× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.0243 |
+| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.5× | `worst-afternoon` reference | now fails | `breaker` +0 → -0.04; `no-throttle` +0 → -570; `sag-work` +0.0589 → -0.306; `work` +0.0585 → -0.172 |
+| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.5× | `one-fan-down` reference | now fails | `no-throttle` +0 → -745; `work` +0.0171 → -0.0407 |
+| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.8× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -12 |
+| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.8× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.00714 |
+| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.8× | `worst-afternoon` reference | now fails | `breaker` +0 → -0.0229; `no-throttle` +0 → -11 |
+| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.8× | `one-fan-down` reference | now fails | `no-throttle` +0 → -678; `work` +0.0171 → -0.0104 |
+| PhysicsXR | `cpu_util_exponent` | 1.4 — | 2× | `worst-afternoon` gaming `the dust lab's answer` | now passes | `breaker` -0.0571 → +0.00857; `sag-work` -0.777 → +0.116; `stays-up` -1 → +0; `work` -0.254 → +0.116 |
+| PhysicsXR | `cpu_util_exponent` | 1.4 — | 2× | `phoenix-rooftop`: fans pin at 100% after the step | True → False | |
 | PhysicsXR | `psu_input_nominal_v` | 120 V | 0.5× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.994 |
 | PhysicsXR | `psu_input_nominal_v` | 120 V | 0.5× | `worst-afternoon` reference | now fails | `breaker` +0 → -1 |
 | PhysicsXR | `psu_input_nominal_v` | 120 V | 0.8× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.246 |
@@ -612,6 +644,7 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.5× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00659; `no-capping` +0 → -734; `work` +0.0084 → -0.0698 |
 | PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.5× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.000422 |
 | PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.5× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00682; `no-capping` +0 → -769; `pump-budget` +0.05 → -0.55; `work` +0.0641 → -0.033 |
+| PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.5× | `tank-on-discharge` gaming `lower the rack instead` | now passes | `margin` -0.612 → +7.29; `no-cavitation` -301 → +0; `top-above-room` -301 → +0 |
 | PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.8× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00294; `no-capping` +0 → -439 |
 | PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.8× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00294; `no-capping` +0 → -343; `pump-budget` +0.05 → -0.485 |
 | PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 1.25× | `pump-down-warm-day` gaming `ignore the pump budget` | now passes | `pump-budget` -0.475 → +0.175 |
@@ -623,6 +656,13 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCompute | `util_exponent` | 1.3 — | 0.8× | `starved-not-stalled` reference | now fails | `overhead` +0.395 → -0.185 |
 | PhysicsCompute | `util_exponent` | 1.3 — | 0.8× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -684; `work` +0.008 → -0.0207 |
 | PhysicsCompute | `util_exponent` | 1.3 — | 2× | `worst-seat` gaming `ride the throttle line` | now passes | `margin` -0.0103 → +0.00113 |
+| PhysicsDisplay | `edge_backlight_max_w` | 29 W | 0.5× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.244 |
+| PhysicsDisplay | `edge_backlight_max_w` | 29 W | 0.5× | `greener-control-room` gaming `keep the edge-lit panel twelve years` | now passes | `carbon` -0.16 → +0.124 |
+| PhysicsDisplay | `edge_backlight_max_w` | 29 W | 0.8× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.0911 |
+| PhysicsDisplay | `edge_backlight_max_w` | 29 W | 1.25× | `dock-cool-desk` reference | now fails | `heat` +0.00342 → -0.124 |
+| PhysicsDisplay | `edge_backlight_max_w` | 29 W | 1.25× | `brightness-bill`: backlight watts scale linearly with the slider | True → False | |
+| PhysicsDisplay | `edge_backlight_max_w` | 29 W | 2× | `dock-cool-desk` reference | now fails | `heat` +0.00342 → -0.363 |
+| PhysicsDisplay | `edge_backlight_max_w` | 29 W | 2× | `brightness-bill`: backlight watts scale linearly with the slider | True → False | |
 | PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 0.5× | `hub-140` reference | now fails | `heat` +0.0378 → -0.336 |
 | PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 0.5× | `dock-cool-desk` reference | now fails | `heat` +0.00342 → -0.245 |
 | PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 0.8× | `hub-140` reference | now fails | `heat` +0.0378 → -0.0556 |
@@ -630,6 +670,14 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 1.25× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.0413 |
 | PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 2× | `hub-140` gaming `full brightness` | now passes | `heat` -0.145 → +0.0422 |
 | PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 2× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.12 |
+| PhysicsFabric | `asic_base_w` | 550 W | 0.5× | `elephants-on-a-budget` gaming `adaptive routing without CPO` | now passes | `power-budget` -0.257 → +0.155 |
+| PhysicsFabric | `asic_base_w` | 550 W | 0.5× | `elephants-on-a-budget` gaming `split every spine link into a LAG` | now passes | `power-budget` -0.017 → +0.396 |
+| PhysicsFabric | `asic_base_w` | 550 W | 0.5× | `collectives-past-a-liar` gaming `ethernet, more switches` | now passes | `switch-budget` -0.333 → +0.333 |
+| PhysicsFabric | `asic_base_w` | 550 W | 0.8× | `elephants-on-a-budget` gaming `split every spine link into a LAG` | now passes | `power-budget` -0.017 → +0.148 |
+| PhysicsFabric | `asic_base_w` | 550 W | 1.25× | `elephants-on-a-budget` reference | now fails | `power-budget` +0.031 → -0.175 |
+| PhysicsFabric | `asic_base_w` | 550 W | 1.25× | `collectives-past-a-liar` reference | now fails | `switch-budget` +0 → -0.25 |
+| PhysicsFabric | `asic_base_w` | 550 W | 2× | `elephants-on-a-budget` reference | now fails | `power-budget` +0.031 → -0.794 |
+| PhysicsFabric | `asic_base_w` | 550 W | 2× | `collectives-past-a-liar` reference | now fails | `switch-budget` +0 → -1 |
 | PhysicsResilience | `detect_threshold_base_h` | 60 h at sensitivity 1 | 1.25× | `slow-burn-on-a-budget` reference | now fails | `no-failed-restore` +0 → -1; `restore-after-contain` +1 → -3; `service` +0.0378 → -0.0411 |
 | PhysicsResilience | `detect_threshold_base_h` | 60 h at sensitivity 1 | 1.25× | `two-am-whole-clock` reference | now fails | `restore-after-contain` +0 → -2 |
 | PhysicsResilience | `detect_threshold_base_h` | 60 h at sensitivity 1 | 1.25× | `slow-burn`: content analysis fires within about 20 h of onset | True → False | |
@@ -648,14 +696,22 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsXR | `brownout_deep_cutoff_pct` | 60 % of nominal | 2× | `ride-the-sag` reference | now fails | `sag-work` +0.0746 → -1; `stays-up` +0 → -1; `work` +0.0746 → -0.464 |
 | PhysicsXR | `brownout_deep_cutoff_pct` | 60 % of nominal | 2× | `worst-afternoon` reference | now fails | `sag-work` +0.0589 → -1; `stays-up` +0 → -1; `work` +0.0585 → -0.295 |
 | PhysicsXR | `brownout_deep_cutoff_pct` | 60 % of nominal | 2× | `brownout`: the sag raises input current | True → False | |
-| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.5× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -581; `work` +0.0586 → -0.168 |
-| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.5× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.0243 |
-| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.5× | `worst-afternoon` reference | now fails | `breaker` +0 → -0.04; `no-throttle` +0 → -570; `sag-work` +0.0589 → -0.306; `work` +0.0585 → -0.172 |
-| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.8× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -12 |
-| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.8× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.00714 |
-| PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.8× | `worst-afternoon` reference | now fails | `breaker` +0 → -0.0229; `no-throttle` +0 → -11 |
-| PhysicsXR | `cpu_util_exponent` | 1.4 — | 2× | `worst-afternoon` gaming `the dust lab's answer` | now passes | `breaker` -0.0571 → +0.00857; `sag-work` -0.777 → +0.116; `stays-up` -1 → +0; `work` -0.254 → +0.116 |
-| PhysicsXR | `cpu_util_exponent` | 1.4 — | 2× | `phoenix-rooftop`: fans pin at 100% after the step | True → False | |
+| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 1.25× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.00467 |
+| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 1.25× | `ride-out-the-restart` reference | now fails | `inlet` +0.0037 → -0.00037 |
+| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.025 |
+| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `lose-a-fan` reference | now fails | `no-throttle` +0 → -894; `work` +0.0662 → -0.144 |
+| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `seal-or-supply` reference | now fails | `no-throttle` +0 → -860; `work` +0.111 → -0.00111 |
+| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `ride-out-the-restart` reference | now fails | `inlet` +0.0037 → -0.0196 |
+| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `fan-feedback`: CPU power does not move when the inlet warms | True → False | |
+| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `fan-feedback`: fan power and wall power both rise at constant work | True → False | |
+| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `kill-a-fan`: five survivors draw more fan power than six did | True → False | |
+| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
+| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `altitude`: silicon still holds its temperature without throttling | True → False | |
+| DellPowerEdgeR760Thermal | `platform_base_w` | 60 W | 0.5× | `ride-out-the-restart` reference | now fails | `row-heat` +0.0171 → -0.0276 |
+| DellPowerEdgeR760Thermal | `platform_base_w` | 60 W | 0.8× | `ride-out-the-restart` reference | now fails | `row-heat` +0.0171 → -0.000857 |
+| DellPowerEdgeR760Thermal | `platform_base_w` | 60 W | 1.25× | `ride-out-the-restart` reference | now fails | `inlet` +0.0037 → -0.00185 |
+| DellPowerEdgeR760Thermal | `platform_base_w` | 60 W | 2× | `psu-sweet-spot` reference | now fails | `headroom` +49.7 → -10.3 |
+| DellPowerEdgeR760Thermal | `platform_base_w` | 60 W | 2× | `ride-out-the-restart` reference | now fails | `inlet` +0.0037 → -0.0178 |
 | PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 0.5× | `spend-the-megawatt` gaming `fill the hall (the start, unchanged)` | now passes | `work` -0.11 → +0.142 |
 | PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 0.5× | `checkpoint-the-giant` gaming `buy all the storage there is` | now passes | `no-cap` -558 → +0; `work` -0.00356 → +0.0192 |
 | PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 0.5× | `warm-day`: the warm day caps GPU clocks | True → False | |
@@ -727,14 +783,7 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCompute | `coolant_throttle_c` | 65 °C | -5 K | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
 | PhysicsCompute | `coolant_throttle_c` | 65 °C | -2 K | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -771; `work` +0.008 → -0.121 |
 | PhysicsCompute | `coolant_throttle_c` | 65 °C | -2 K | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
-| PhysicsCompute | `coolant_throttle_c` | 65 °C | +5 K | `pump-down`: protection steps every tray down together | True → False | |
-| PhysicsCompute | `gpu_r_th_liquid` | 0.018 K/W | 1.25× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -771; `work` +0.008 → -0.00171 |
-| PhysicsCompute | `gpu_r_th_liquid` | 0.018 K/W | 1.25× | `pump-down`: protection steps every tray down together | True → False | |
-| PhysicsCompute | `gpu_r_th_liquid` | 0.018 K/W | 2× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -1.12e+03; `work` +0.008 → -0.147 |
-| PhysicsCompute | `gpu_r_th_liquid` | 0.018 K/W | 2× | `warm-water`: ΔT is unchanged by the supply excursion | True → False | |
-| PhysicsCompute | `gpu_r_th_liquid` | 0.018 K/W | 2× | `warm-water`: but stays under the 65 °C throttle line, nothing throttles | True → False | |
-| PhysicsCompute | `gpu_r_th_liquid` | 0.018 K/W | 2× | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
-| PhysicsCompute | `gpu_r_th_liquid` | 0.018 K/W | 2× | `pump-down`: protection steps every tray down together | True → False | |
+| PhysicsCompute | `coolant_throttle_c` | 65 °C | +5 K | `warm-water-pump-down` gaming `warmest water at full load` | now passes | `no-throttle` -815 → +0; `work` -0.0567 → +0.12 |
 | PhysicsData | `issue_fill_pct_day` | 2.5 %/day | 0.5× | `last-weeks-question` reference | now fails | `work` +0.0324 → -0.481 |
 | PhysicsData | `issue_fill_pct_day` | 2.5 %/day | 0.8× | `last-weeks-question` reference | now fails | `work` +0.0324 → -0.173 |
 | PhysicsData | `issue_fill_pct_day` | 2.5 %/day | 1.25× | `last-weeks-question` reference | now fails | `never-full` +0.00242 → -0.0526 |
@@ -747,11 +796,6 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsDataDomain | `entropy_alarm_delta` | 20 points | 0.8× | `late-alarm` gaming `one generation short` | now passes | `clean-copies` -0.143 → +2.29 |
 | PhysicsDataDomain | `entropy_alarm_delta` | 20 points | 1.25× | `late-alarm` reference | now fails | `clean-copies` +0 → -1 |
 | PhysicsDataDomain | `entropy_alarm_delta` | 20 points | 2× | `late-alarm` reference | now fails | `clean-copies` +0 → -1 |
-| PhysicsDisplay | `edge_backlight_max_w` | 29 W | 0.5× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.244 |
-| PhysicsDisplay | `edge_backlight_max_w` | 29 W | 0.5× | `greener-control-room` gaming `keep the edge-lit panel twelve years` | now passes | `carbon` -0.16 → +0.124 |
-| PhysicsDisplay | `edge_backlight_max_w` | 29 W | 0.8× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.0911 |
-| PhysicsDisplay | `edge_backlight_max_w` | 29 W | 1.25× | `dock-cool-desk` reference | now fails | `heat` +0.00342 → -0.124 |
-| PhysicsDisplay | `edge_backlight_max_w` | 29 W | 2× | `dock-cool-desk` reference | now fails | `heat` +0.00342 → -0.508 |
 | PhysicsDisplay | `edge_electronics_w` | 9 W | 0.5× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.107 |
 | PhysicsDisplay | `edge_electronics_w` | 9 W | 0.8× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.036 |
 | PhysicsDisplay | `edge_electronics_w` | 9 W | 1.25× | `dock-cool-desk` reference | now fails | `heat` +0.00342 → -0.0558 |
@@ -764,12 +808,10 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsDisplay | `mini_electronics_w` | 15 W | 1.25× | `greener-control-room` reference | now fails | `carbon` +0.044 → -0.054 |
 | PhysicsDisplay | `mini_electronics_w` | 15 W | 2× | `dark-mode-that-pays` reference | now fails | `wall` +0.0932 → -0.589 |
 | PhysicsDisplay | `mini_electronics_w` | 15 W | 2× | `greener-control-room` reference | now fails | `carbon` +0.044 → -0.349 |
-| PhysicsFabric | `asic_base_w` | 550 W | 0.5× | `elephants-on-a-budget` gaming `adaptive routing without CPO` | now passes | `power-budget` -0.257 → +0.155 |
-| PhysicsFabric | `asic_base_w` | 550 W | 0.5× | `collectives-past-a-liar` gaming `ethernet, more switches` | now passes | `switch-budget` -0.333 → +0.333 |
-| PhysicsFabric | `asic_base_w` | 550 W | 1.25× | `elephants-on-a-budget` reference | now fails | `power-budget` +0.031 → -0.175 |
-| PhysicsFabric | `asic_base_w` | 550 W | 1.25× | `collectives-past-a-liar` reference | now fails | `switch-budget` +0 → -0.25 |
-| PhysicsFabric | `asic_base_w` | 550 W | 2× | `elephants-on-a-budget` reference | now fails | `power-budget` +0.031 → -0.794 |
-| PhysicsFabric | `asic_base_w` | 550 W | 2× | `collectives-past-a-liar` reference | now fails | `switch-budget` +0 → -1 |
+| PhysicsFabric | `optic_cpo_w` | 6 W/port | 0.5× | `elephants-on-a-budget` gaming `split every spine link into a LAG` | now passes | `power-budget` -0.017 → +0.079 |
+| PhysicsFabric | `optic_cpo_w` | 6 W/port | 0.8× | `elephants-on-a-budget` gaming `split every spine link into a LAG` | now passes | `power-budget` -0.017 → +0.0214 |
+| PhysicsFabric | `optic_cpo_w` | 6 W/port | 1.25× | `elephants-on-a-budget` reference | now fails | `power-budget` +0.031 → -0.005 |
+| PhysicsFabric | `optic_cpo_w` | 6 W/port | 2× | `elephants-on-a-budget` reference | now fails | `power-budget` +0.031 → -0.113 |
 | PhysicsFleet | `admin_capacity_h_day` | 16 h/day | 0.5× | `two-person-ceiling` reference | now fails | `current` +0.00182 → -0.143 |
 | PhysicsFleet | `admin_capacity_h_day` | 16 h/day | 0.8× | `two-person-ceiling` reference | now fails | `current` +0.00182 → -0.0344 |
 | PhysicsFleet | `admin_capacity_h_day` | 16 h/day | 1.25× | `roll-out-500`: admin hours never exceed the 16 h/day budget | True → False | |
@@ -786,8 +828,8 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsFleet | `spiky_amplitude` | 1.5 × mean during spikes | 2× | `commit-to-the-trough` reference | now fails | `no-hard-outage` +0 → -2.34e+03; `served` +0 → -31 |
 | PhysicsLifecycle | `grid_average_kg_kwh` | 0.35 kgCO2e/kWh | 0.5× | `crossover-window` reference | now fails | `crossover` +0.00333 → -15.5 |
 | PhysicsLifecycle | `grid_average_kg_kwh` | 0.35 kgCO2e/kWh | 0.8× | `crossover-window` reference | now fails | `crossover` +0.00333 → -0.247 |
-| PhysicsLifecycle | `grid_average_kg_kwh` | 0.35 kgCO2e/kWh | 1.25× | `crossover-window` reference | now fails | `footprint` +0.0635 → -0.0694 |
-| PhysicsLifecycle | `grid_average_kg_kwh` | 0.35 kgCO2e/kWh | 2× | `crossover-window` reference | now fails | `footprint` +0.0635 → -0.472 |
+| PhysicsLifecycle | `grid_average_kg_kwh` | 0.35 kgCO2e/kWh | 1.25× | `crossover-window` reference | now fails | `footprint` +0.0318 → -0.102 |
+| PhysicsLifecycle | `grid_average_kg_kwh` | 0.35 kgCO2e/kWh | 2× | `crossover-window` reference | now fails | `footprint` +0.0318 → -0.503 |
 | PhysicsME5 | `degraded_read_cost` | 2 disk I/Os per host read | 1.25× | `close-the-window` reference | now fails | `window` +0.0417 → -0.0434 |
 | PhysicsME5 | `degraded_read_cost` | 2 disk I/Os per host read | 1.25× | `size-for-the-worst-day` reference | now fails | `latency` +0.0867 → -0.283; `never-saturated` +0 → -186 |
 | PhysicsME5 | `degraded_read_cost` | 2 disk I/Os per host read | 2× | `close-the-window` reference | now fails | `never-saturated` +0 → -667; `serves-throughout` +0 → -0.22; `window` +0.0417 → -0.158; `work` +0 → -0.145 |
@@ -857,6 +899,7 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsXR | `dimm_active_w` | 4 W | 1.25× | `worst-afternoon` reference | now fails | `breaker` +0 → -0.00857 |
 | PhysicsXR | `dimm_active_w` | 4 W | 2× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.0271 |
 | PhysicsXR | `dimm_active_w` | 4 W | 2× | `worst-afternoon` reference | now fails | `breaker` +0 → -0.03 |
+| PhysicsXR | `dimm_active_w` | 4 W | 2× | `one-fan-down` reference | now fails | `no-throttle` +0 → -724; `work` +0.0171 → -0.0129 |
 | PhysicsXR | `fan_floor_accel_pct` | 25 % rpm | 0.5× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -20 |
 | PhysicsXR | `fan_floor_accel_pct` | 25 % rpm | 0.5× | `worst-afternoon` reference | now fails | `no-throttle` +0 → -20 |
 | PhysicsXR | `fan_floor_accel_pct` | 25 % rpm | 0.5× | `fargo-february`: thermally a non-event: fans never leave their starting speed | True → False | |
@@ -879,27 +922,32 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | DellPowerEdgeR760Thermal | `cpu_target_c` | 85 °C | +5 K | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.0424 |
 | DellPowerEdgeR760Thermal | `cpu_target_c` | 85 °C | +5 K | `lose-a-fan` reference | now fails | `no-throttle` +0 → -10 |
 | DellPowerEdgeR760Thermal | `cpu_target_c` | 85 °C | +5 K | `altitude`: silicon still holds its temperature without throttling | True → False | |
+| DellPowerEdgeR760Thermal | `dimm_active_w` | 4 W | 0.5× | `ride-out-the-restart` reference | now fails | `row-heat` +0.0171 → -0.0219 |
+| DellPowerEdgeR760Thermal | `dimm_active_w` | 4 W | 1.25× | `ride-out-the-restart` reference | now fails | `inlet` +0.0037 → -0.00111 |
+| DellPowerEdgeR760Thermal | `dimm_active_w` | 4 W | 2× | `ride-out-the-restart` reference | now fails | `inlet` +0.0037 → -0.0152 |
 | DellPowerEdgeR760Thermal | `fan_cfm_gold` | 30 CFM/fan | 0.5× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.044 |
 | DellPowerEdgeR760Thermal | `fan_cfm_gold` | 30 CFM/fan | 0.5× | `lose-a-fan` reference | now fails | `no-throttle` +0 → -896; `work` +0.0662 → -0.237 |
 | DellPowerEdgeR760Thermal | `fan_cfm_gold` | 30 CFM/fan | 0.5× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
 | DellPowerEdgeR760Thermal | `fan_cfm_gold` | 30 CFM/fan | 0.8× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.00489 |
 | DellPowerEdgeR760Thermal | `fan_cfm_gold` | 30 CFM/fan | 2× | `lose-a-fan` gaming `max cpu preset at full load` | now passes | `no-throttle` -55 → +0 |
 | DellPowerEdgeR760Thermal | `fan_cfm_gold` | 30 CFM/fan | 2× | `350w-problem`: the CPUs throttle during the boost window | True → False | |
+| DellPowerEdgeR760Thermal | `fan_cfm_std` | 22 CFM/fan | 0.5× | `seal-or-supply` reference | now fails | `no-throttle` +0 → -881; `work` +0.111 → -0.11 |
+| DellPowerEdgeR760Thermal | `fan_cfm_std` | 22 CFM/fan | 0.5× | `ride-out-the-restart` reference | now fails | `inlet` +0.0037 → -0.0193; `no-throttle` +0 → -34 |
+| DellPowerEdgeR760Thermal | `fan_cfm_std` | 22 CFM/fan | 0.5× | `idle-to-full`: the full load runs without throttling | True → False | |
+| DellPowerEdgeR760Thermal | `fan_cfm_std` | 22 CFM/fan | 0.5× | `fan-feedback`: CPU power does not move when the inlet warms | True → False | |
+| DellPowerEdgeR760Thermal | `fan_cfm_std` | 22 CFM/fan | 0.5× | `fan-feedback`: the fans run faster against 40 °C air | True → False | |
+| DellPowerEdgeR760Thermal | `fan_cfm_std` | 22 CFM/fan | 0.5× | `fan-feedback`: fan power and wall power both rise at constant work | True → False | |
+| DellPowerEdgeR760Thermal | `fan_cfm_std` | 22 CFM/fan | 0.5× | `kill-a-fan`: the run never throttles | True → False | |
+| DellPowerEdgeR760Thermal | `fan_cfm_std` | 22 CFM/fan | 0.5× | `kill-a-fan`: five survivors draw more fan power than six did | True → False | |
+| DellPowerEdgeR760Thermal | `fan_cfm_std` | 22 CFM/fan | 0.5× | `altitude`: silicon still holds its temperature without throttling | True → False | |
+| DellPowerEdgeR760Thermal | `fan_cfm_std` | 22 CFM/fan | 0.8× | `ride-out-the-restart` reference | now fails | `inlet` +0.0037 → -0.00296 |
 | DellPowerEdgeR760Thermal | `heatsink_flow_exponent` | 0.65 — | 1.25× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.006 |
 | DellPowerEdgeR760Thermal | `heatsink_flow_exponent` | 0.65 — | 2× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.0424 |
+| DellPowerEdgeR760Thermal | `heatsink_flow_exponent` | 0.65 — | 2× | `ride-out-the-restart` reference | now fails | `inlet` +0.0037 → -0.000741 |
 | DellPowerEdgeR760Thermal | `heatsink_flow_exponent` | 0.65 — | 2× | `idle-to-full`: power steps up before the fans respond | True → False | |
 | DellPowerEdgeR760Thermal | `heatsink_flow_exponent` | 0.65 — | 2× | `idle-to-full`: CPU temperature rises before fan rpm does | True → False | |
 | DellPowerEdgeR760Thermal | `heatsink_flow_exponent` | 0.65 — | 2× | `idle-to-full`: the full load runs without throttling | True → False | |
 | DellPowerEdgeR760Thermal | `heatsink_flow_exponent` | 0.65 — | 2× | `altitude`: silicon still holds its temperature without throttling | True → False | |
-| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 1.25× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.00467 |
-| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.025 |
-| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `lose-a-fan` reference | now fails | `no-throttle` +0 → -894; `work` +0.0662 → -0.144 |
-| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `seal-or-supply` reference | now fails | `no-throttle` +0 → -860; `work` +0.111 → -0.00111 |
-| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `fan-feedback`: CPU power does not move when the inlet warms | True → False | |
-| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `fan-feedback`: fan power and wall power both rise at constant work | True → False | |
-| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `kill-a-fan`: five survivors draw more fan power than six did | True → False | |
-| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
-| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `altitude`: silicon still holds its temperature without throttling | True → False | |
 | PhysicsAIFactory | `bringup_h` | 24 h | 1.25× | `checkpoint-the-giant` reference | now fails | `work` +0.00966 → -0.000805 |
 | PhysicsAIFactory | `bringup_h` | 24 h | 2× | `checkpoint-the-giant` reference | now fails | `work` +0.00966 → -0.0321 |
 | PhysicsAIFactory | `clock_floor_fraction` | 0.5 fraction | 0.5× | `spend-the-megawatt` gaming `fill the hall (the start, unchanged)` | now passes | `work` -0.11 → +0.544 |
@@ -1027,9 +1075,12 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsDataDomain | `hdd_random_iops` | 100 reads/s per drive | 0.5× | `branch-box-memory` reference | now fails | `window` +0.00375 → -0.993 |
 | PhysicsDataDomain | `hdd_random_iops` | 100 reads/s per drive | 0.8× | `branch-box-memory` reference | now fails | `window` +0.00375 → -0.245 |
 | PhysicsDataDomain | `hdd_random_iops` | 100 reads/s per drive | 2× | `encrypted-tenant` gaming `long retention on the disk flagship` | now passes | `window` -0.431 → +0.284 |
+| PhysicsDisplay | `edge_backlight_ceiling_w` | 33.35 W | 0.5× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.0613 |
+| PhysicsDisplay | `edge_backlight_ceiling_w` | 33.35 W | 0.5× | `brightness-bill`: backlight watts scale linearly with the slider | True → False | |
+| PhysicsDisplay | `edge_backlight_ceiling_w` | 33.35 W | 0.8× | `brightness-bill`: backlight watts scale linearly with the slider | True → False | |
 | PhysicsDisplay | `u40_backlight_max_w` | 30.4 W | 0.5× | `hub-140` gaming `full brightness` | now passes | `heat` -0.145 → +0.132 |
 | PhysicsDisplay | `u40_backlight_max_w` | 30.4 W | 1.25× | `hub-140` reference | now fails | `heat` +0.0378 → -0.0549 |
-| PhysicsDisplay | `u40_backlight_max_w` | 30.4 W | 2× | `hub-140` reference | now fails | `heat` +0.0378 → -0.333 |
+| PhysicsDisplay | `u40_backlight_max_w` | 30.4 W | 2× | `hub-140` reference | now fails | `heat` +0.0378 → -0.329 |
 | PhysicsDisplay | `u40_electronics_w` | 12 W | 1.25× | `hub-140` reference | now fails | `heat` +0.0378 → -0.0167 |
 | PhysicsDisplay | `u40_electronics_w` | 12 W | 2× | `hub-140` reference | now fails | `heat` +0.0378 → -0.18 |
 | PhysicsFabric | `fec_symbol_bits` | 10 bits per symbol | 0.5× | `collectives-past-a-liar` reference | now fails | `gray-persists` +0.082 → -1; `gray-starts-early` +0.4 → -99 |
@@ -1037,14 +1088,11 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsFabric | `fec_symbol_bits` | 10 bits per symbol | 0.5× | `gray-failure`: and lose more after the margin slips at t=400 | True → False | |
 | PhysicsFabric | `fec_symbol_bits` | 10 bits per symbol | 0.8× | `collectives-past-a-liar` reference | now fails | `gray-persists` +0.082 → -1; `gray-starts-early` +0.4 → -99 |
 | PhysicsFabric | `fec_symbol_bits` | 10 bits per symbol | 2× | `collectives-past-a-liar` reference | now fails | `other-traffic` +0.055 → -0.0843 |
-| PhysicsFabric | `optic_cpo_w` | 6 W/port | 1.25× | `elephants-on-a-budget` reference | now fails | `power-budget` +0.031 → -0.005 |
-| PhysicsFabric | `optic_cpo_w` | 6 W/port | 2× | `elephants-on-a-budget` reference | now fails | `power-budget` +0.031 → -0.113 |
 | PhysicsFleet | `asvc_overage_per_vm_month` | 45 $/VM/month above base | 1.25× | `commit-to-the-trough` reference | now fails | `cost` +0.0319 → -0.0112 |
 | PhysicsFleet | `asvc_overage_per_vm_month` | 45 $/VM/month above base | 2× | `commit-to-the-trough` reference | now fails | `cost` +0.0319 → -0.141 |
 | PhysicsFleet | `asvc_overage_per_vm_month` | 45 $/VM/month above base | 2× | `spiky-demand`: on spiky demand as-a-service costs less per VM-hour than owning | True → False | |
 | PhysicsFleet | `capex_per_vm_month` | 24 $/VM/month of installed capacity | 0.5× | `spiky-demand`: on spiky demand as-a-service costs less per VM-hour than owning | True → False | |
 | PhysicsFleet | `capex_per_vm_month` | 24 $/VM/month of installed capacity | 0.8× | `spiky-demand`: on spiky demand as-a-service costs less per VM-hour than owning | True → False | |
-| PhysicsFleet | `fault_node_days` | 3000 node-days per fault | 0.5× | `two-person-ceiling` reference | now fails | `no-hard-outage` +0 → -2e+04 |
 | PhysicsFleet | `fault_node_days` | 3000 node-days per fault | 1.25× | `disconnected`: workloads keep running: the WAN outage adds no outage minutes | True → False | |
 | PhysicsFleet | `patch_node_auto_h` | 0.2 h/node | 1.25× | `two-person-ceiling` reference | now fails | `current` +0.00182 → -0.0344 |
 | PhysicsFleet | `patch_node_auto_h` | 0.2 h/node | 2× | `two-person-ceiling` reference | now fails | `current` +0.00182 → -0.143 |
@@ -1055,14 +1103,18 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsLifecycle | `battery_part_kg` | 12 kgCO2e | 2× | `crossover-window` reference | now fails | `crossover` +0.00333 → -0.0417 |
 | PhysicsLifecycle | `ram_part_kg` | 8 kgCO2e | 1.25× | `crossover-window` reference | now fails | `crossover` +0.00333 → -0.005 |
 | PhysicsLifecycle | `ram_part_kg` | 8 kgCO2e | 2× | `crossover-window` reference | now fails | `crossover` +0.00333 → -0.0267 |
-| PhysicsLifecycle | `ram_short_day` | 1642 day (~4.5 y) | 0.5× | `sealed-fleet` reference | now fails | `footprint` +0.0428 → -0.413 |
-| PhysicsLifecycle | `ram_short_day` | 1642 day (~4.5 y) | 1.25× | `sealed-fleet` gaming `keep it longer` | now passes | `footprint` -0.123 → +0.151 |
-| PhysicsLifecycle | `ram_short_day` | 1642 day (~4.5 y) | 2× | `sealed-fleet` gaming `keep it longer` | now passes | `footprint` -0.123 → +0.151 |
+| PhysicsLifecycle | `ram_short_day` | 1642 day (~4.5 y) | 0.5× | `sealed-fleet` reference | now fails | `footprint` +0.0607 → -0.157 |
+| PhysicsLifecycle | `ram_short_day` | 1642 day (~4.5 y) | 1.25× | `sealed-fleet` gaming `keep it longer` | now passes | `footprint` -0.0832 → +0.0877 |
+| PhysicsLifecycle | `ram_short_day` | 1642 day (~4.5 y) | 2× | `sealed-fleet` gaming `keep it longer` | now passes | `footprint` -0.0832 → +0.179 |
+| PhysicsLifecycle | `ram_short_day` | 1642 day (~4.5 y) | 2× | `sealed-fleet` gaming `virgin chassis` | now passes | `footprint` -0.0626 → +0.071 |
 | PhysicsLifecycle | `recycled_chassis_saving` | 0.12 fraction of embodied | 0.5× | `crossover-window` reference | now fails | `crossover` +0.00333 → -0.055 |
-| PhysicsLifecycle | `recycled_chassis_saving` | 0.12 fraction of embodied | 0.5× | `sealed-fleet` reference | now fails | `footprint` +0.0428 → -0.0156 |
 | PhysicsLifecycle | `recycled_chassis_saving` | 0.12 fraction of embodied | 0.8× | `crossover-window` reference | now fails | `crossover` +0.00333 → -0.02 |
-| PhysicsLifecycle | `repair_day` | 912 day (~2.5 y) | 1.25× | `sealed-fleet` gaming `virgin chassis` | now passes | `footprint` -0.0817 → +0.437 |
-| PhysicsLifecycle | `repair_day` | 912 day (~2.5 y) | 2× | `sealed-fleet` gaming `virgin chassis` | now passes | `footprint` -0.0817 → +0.437 |
+| PhysicsLifecycle | `recycled_chassis_saving` | 0.12 fraction of embodied | 2× | `sealed-fleet` gaming `keep it longer` | now passes | `footprint` -0.0832 → +0.029 |
+| PhysicsLifecycle | `refurb_base_success` | 0.35 fraction | 0.5× | `sealed-fleet` reference | now fails | `work` +0.0883 → -0.07 |
+| PhysicsLifecycle | `refurb_base_success` | 0.35 fraction | 1.25× | `sealed-fleet` gaming `light use on three live years` | now passes | `work` -0.01 → +0.0433 |
+| PhysicsLifecycle | `refurb_base_success` | 0.35 fraction | 2× | `sealed-fleet` gaming `light use on three live years` | now passes | `work` -0.01 → +0.165 |
+| PhysicsLifecycle | `repair_day` | 912 day (~2.5 y) | 1.25× | `sealed-fleet` gaming `virgin chassis` | now passes | `footprint` -0.0626 → +0.185 |
+| PhysicsLifecycle | `repair_day` | 912 day (~2.5 y) | 2× | `sealed-fleet` gaming `virgin chassis` | now passes | `footprint` -0.0626 → +0.185 |
 | PhysicsLifecycle | `repair_part_kg` | 6 kgCO2e | 1.25× | `crossover-window` reference | now fails | `crossover` +0.00333 → -0.00333 |
 | PhysicsLifecycle | `repair_part_kg` | 6 kgCO2e | 2× | `crossover-window` reference | now fails | `crossover` +0.00333 → -0.02 |
 | PhysicsME5 | `cache_page_mib` | 4 MiB | 1.25× | `smallest-read-cache` reference | now fails | `read-latency` +0 → -0.015 |
@@ -1073,6 +1125,7 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsME5 | `hdd_72k_iops` | 80 IOPS/drive | 0.8× | `close-the-window` reference | now fails | `window` +0.0417 → -0.0591 |
 | PhysicsME5 | `hdd_rebuild_mbps` | 50 MB/s | 0.5× | `close-the-window` reference | now fails | `protection-restored` +0 → -1; `window` +0.0417 → -0.741 |
 | PhysicsME5 | `hdd_rebuild_mbps` | 50 MB/s | 0.8× | `close-the-window` reference | now fails | `window` +0.0417 → -0.198 |
+| PhysicsME5 | `hdd_rebuild_mbps` | 50 MB/s | 2× | `close-the-window` gaming `deep drive queues on the 20 TB drives` | now passes | `window` -0.389 → +0.305 |
 | PhysicsME5 | `rebuild_reserve_frac` | 0.2 fraction of disk budget | 1.25× | `size-for-the-worst-day` reference | now fails | `latency` +0.0867 → -0.253 |
 | PhysicsME5 | `rebuild_reserve_frac` | 0.2 fraction of disk budget | 2× | `size-for-the-worst-day` reference | now fails | `latency` +0.0867 → -0.283; `never-saturated` +0 → -402 |
 | PhysicsMX7000 | `cpu_idle_fraction` | 0.15 fraction of TDP | 1.25× | `the-budget-is-a-wall` reference | now fails | `budget` +0.00628 → -0.032 |
@@ -1128,6 +1181,10 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsXR | `cpu_idle_fraction` | 0.15 fraction of TDP | 2× | `worst-afternoon` reference | now fails | `breaker` +0 → -0.00429 |
 | PhysicsXR | `cpu_tau` | 20 s | 0.5× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -12 |
 | PhysicsXR | `cpu_tau` | 20 s | 0.8× | `dust-and-heat` reference | now fails | `no-throttle` +0 → -11 |
+| PhysicsXR | `cpu_throttle_c` | 98 °C | -5 K | `dust-and-heat` reference | now fails | `no-throttle` +0 → -629 |
+| PhysicsXR | `cpu_throttle_c` | 98 °C | -5 K | `one-fan-down` reference | now fails | `no-throttle` +0 → -762; `work` +0.0171 → -0.0721 |
+| PhysicsXR | `cpu_throttle_c` | 98 °C | -5 K | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
+| PhysicsXR | `cpu_throttle_c` | 98 °C | -2 K | `one-fan-down` reference | now fails | `no-throttle` +0 → -736; `work` +0.0171 → -0.04 |
 | PhysicsXR | `dimm_idle_w` | 1.5 W | 1.25× | `worst-afternoon` reference | now fails | `breaker` +0 → -0.00286 |
 | PhysicsXR | `dimm_idle_w` | 1.5 W | 2× | `ride-the-sag` reference | now fails | `breaker` +0.00286 → -0.00857 |
 | PhysicsXR | `dimm_idle_w` | 1.5 W | 2× | `worst-afternoon` reference | now fails | `breaker` +0 → -0.0114 |
@@ -1141,7 +1198,7 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 
 Constants marked as sourced (`estimated=False`) that flip an outcome at ×0.8 or ×1.25. The number is not a guess, but the lab sits within 20 to 25 % of it, so a correction to the source or a different product generation would flip it. The weekly job fails on a new entry here (`--fail-on-sourced`).
 
-- DellPowerEdgeR760Thermal `fan_count` = 6 fans: 0.8×: `hot-aisle-lean-wall` reference; 0.8×: `lose-a-fan` reference; 0.8×: `lose-a-fan` gaming `replace the fan`; 0.8×: `kill-a-fan` five survivors draw more fan power than six did; 0.8×: `350w-problem` it settles under the 98 °C line with the fans still pinned; 1.25×: `lose-a-fan` reference; 1.25×: `kill-a-fan` five survivors draw more fan power than six did.
+- DellPowerEdgeR760Thermal `fan_count` = 6 fans: 0.8×: `hot-aisle-lean-wall` reference; 0.8×: `lose-a-fan` reference; 0.8×: `ride-out-the-restart` reference; 0.8×: `lose-a-fan` gaming `replace the fan`; 0.8×: `kill-a-fan` five survivors draw more fan power than six did; 0.8×: `350w-problem` it settles under the 98 °C line with the fans still pinned; 1.25×: `lose-a-fan` reference; 1.25×: `kill-a-fan` five survivors draw more fan power than six did.
 - DellPowerEdgeR760Thermal `psu_hot_spare_wake_fraction` = 0.5 × capacity: 1.25×: `share-or-spare` reference.
 - PhysicsCDU `cp_pg25` = 3.881 kJ/(kg·K): 0.8×: `ride-the-flow-loss` reference; 1.25×: `full-rack-lean-pumps` gaming `one notch too lean`; 1.25×: `ride-the-flow-loss` gaming `coordinated at the default setpoint`; 1.25×: `ride-the-flow-loss` gaming `more flow instead of a colder loop`.
 - PhysicsCDU `hx_rated_kw` = 220 kW: 0.8×: `full-rack-lean-pumps` reference; 0.8×: `ride-the-flow-loss` reference; 0.8×: `pump-down-warm-day` reference; 1.25×: `full-rack-lean-pumps` gaming `switch the controller off`; 1.25×: `full-rack-lean-pumps` gaming `one notch too lean`; 1.25×: `ride-the-flow-loss` gaming `coordinated at the default setpoint`; 1.25×: `ride-the-flow-loss` gaming `more flow instead of a colder loop`.
@@ -1170,29 +1227,29 @@ Constants marked as sourced (`estimated=False`) that flip an outcome at ×0.8 or
 - PhysicsStorage `ovh_raid5` = 0.125 fraction: 1.25×: `win-the-rebuild-race` reference.
 - PhysicsStorage `ovh_raid6` = 0.25 fraction: 0.8×: `same-load-fuller-array` gaming `fill to the 90% alert`; 0.8×: `same-load-fuller-array` gaming `one step too full`; 1.25×: `same-load-fuller-array` reference.
 - PhysicsStorage `wa_reference_used_pct` = 50 % used: 0.8×: `same-load-fuller-array` reference; 1.25×: `same-load-fuller-array` gaming `fill to the 90% alert`; 1.25×: `same-load-fuller-array` gaming `one step too full`.
-- PhysicsXR `accel_sw_tdp` = 75 W: 0.8×: `dust-and-heat` reference; 0.8×: `ride-the-sag` reference; 0.8×: `worst-afternoon` reference; 0.8×: `filter-nobody-changed` the fouled build opens with fans pinned and no throttling; 0.8×: `brownout` the PSU trips during the sag, not before; 0.8×: `brownout` the box stays dark after the feed recovers; 1.25×: `dust-and-heat` reference; 1.25×: `ride-the-sag` reference; 1.25×: `worst-afternoon` reference; 1.25×: `filter-nobody-changed` the fouled build opens with fans pinned and no throttling; 1.25×: `filter-nobody-changed` the accelerators throttle after the heat wave.
-- PhysicsXR `air_cp` = 1005 J/(kg·K): 0.8×: `dust-and-heat` reference; 0.8×: `ride-the-sag` reference; 0.8×: `worst-afternoon` reference; 0.8×: `filter-nobody-changed` the fouled build opens with fans pinned and no throttling; 0.8×: `filter-nobody-changed` the accelerators throttle after the heat wave; 0.8×: `filter-nobody-changed` the CPU stays under its 98 °C limit at full clocks.
-- PhysicsXR `air_density_sl` = 1.2 kg/m³: 0.8×: `dust-and-heat` reference; 0.8×: `ride-the-sag` reference; 0.8×: `worst-afternoon` reference; 0.8×: `filter-nobody-changed` the fouled build opens with fans pinned and no throttling; 0.8×: `filter-nobody-changed` the accelerators throttle after the heat wave; 0.8×: `filter-nobody-changed` the CPU stays under its 98 °C limit at full clocks.
-- PhysicsXR `cfm_to_m3s` = 0.000472 (m³/s)/CFM: 0.8×: `dust-and-heat` reference; 0.8×: `ride-the-sag` reference; 0.8×: `worst-afternoon` reference; 0.8×: `filter-nobody-changed` the fouled build opens with fans pinned and no throttling; 0.8×: `filter-nobody-changed` the accelerators throttle after the heat wave; 0.8×: `filter-nobody-changed` the CPU stays under its 98 °C limit at full clocks.
+- PhysicsXR `accel_sw_tdp` = 75 W: 0.8×: `dust-and-heat` reference; 0.8×: `ride-the-sag` reference; 0.8×: `worst-afternoon` reference; 0.8×: `one-fan-down` reference; 0.8×: `cold-or-running-spare` reference; 0.8×: `filter-nobody-changed` the fouled build opens with fans pinned and no throttling; 0.8×: `brownout` the PSU trips during the sag, not before; 0.8×: `brownout` the box stays dark after the feed recovers; 1.25×: `dust-and-heat` reference; 1.25×: `ride-the-sag` reference; 1.25×: `worst-afternoon` reference; 1.25×: `one-fan-down` gaming `turn the cpu down`; 1.25×: `filter-nobody-changed` the fouled build opens with fans pinned and no throttling; 1.25×: `filter-nobody-changed` the accelerators throttle after the heat wave.
+- PhysicsXR `air_cp` = 1005 J/(kg·K): 0.8×: `dust-and-heat` reference; 0.8×: `ride-the-sag` reference; 0.8×: `worst-afternoon` reference; 0.8×: `one-fan-down` reference; 0.8×: `filter-nobody-changed` the fouled build opens with fans pinned and no throttling; 0.8×: `filter-nobody-changed` the accelerators throttle after the heat wave; 0.8×: `filter-nobody-changed` the CPU stays under its 98 °C limit at full clocks.
+- PhysicsXR `air_density_sl` = 1.2 kg/m³: 0.8×: `dust-and-heat` reference; 0.8×: `ride-the-sag` reference; 0.8×: `worst-afternoon` reference; 0.8×: `one-fan-down` reference; 0.8×: `filter-nobody-changed` the fouled build opens with fans pinned and no throttling; 0.8×: `filter-nobody-changed` the accelerators throttle after the heat wave; 0.8×: `filter-nobody-changed` the CPU stays under its 98 °C limit at full clocks.
+- PhysicsXR `cfm_to_m3s` = 0.000472 (m³/s)/CFM: 0.8×: `dust-and-heat` reference; 0.8×: `ride-the-sag` reference; 0.8×: `worst-afternoon` reference; 0.8×: `one-fan-down` reference; 0.8×: `filter-nobody-changed` the fouled build opens with fans pinned and no throttling; 0.8×: `filter-nobody-changed` the accelerators throttle after the heat wave; 0.8×: `filter-nobody-changed` the CPU stays under its 98 °C limit at full clocks.
 - PhysicsXR `fan_count` = 4 fans: 0.8×: `dust-and-heat` reference; 0.8×: `ride-the-sag` reference; 0.8×: `worst-afternoon` reference; 0.8×: `filter-nobody-changed` the fouled build opens with fans pinned and no throttling; 0.8×: `filter-nobody-changed` the accelerators throttle after the heat wave; 0.8×: `filter-nobody-changed` the CPU stays under its 98 °C limit at full clocks; 1.25×: `worst-afternoon` reference.
 
 ## Moderate
 
 Flip an outcome only at ×0.5 or ×2 (±5 K).
 
-- DellPowerEdgeR760Thermal `air_cp` (sourced): 0.5× `hot-aisle-lean-wall` reference fails; 0.5× `lose-a-fan` reference fails; 0.5× `350w-problem` "it settles under the 98 °C line with the fans still pinned" → False; 2× `lose-a-fan` gaming `max cpu preset at full load` passes; 2× `350w-problem` "the CPUs throttle during the boost window" → False.
-- DellPowerEdgeR760Thermal `air_density_sl` (sourced): 0.5× `hot-aisle-lean-wall` reference fails; 0.5× `lose-a-fan` reference fails; 0.5× `350w-problem` "it settles under the 98 °C line with the fans still pinned" → False; 2× `lose-a-fan` gaming `max cpu preset at full load` passes; 2× `350w-problem` "the CPUs throttle during the boost window" → False.
+- DellPowerEdgeR760Thermal `air_cp` (sourced): 0.5× `hot-aisle-lean-wall` reference fails; 0.5× `lose-a-fan` reference fails; 0.5× `ride-out-the-restart` reference fails; 0.5× `350w-problem` "it settles under the 98 °C line with the fans still pinned" → False; 2× `lose-a-fan` gaming `max cpu preset at full load` passes; 2× `350w-problem` "the CPUs throttle during the boost window" → False.
+- DellPowerEdgeR760Thermal `air_density_sl` (sourced): 0.5× `hot-aisle-lean-wall` reference fails; 0.5× `lose-a-fan` reference fails; 0.5× `ride-out-the-restart` reference fails; 0.5× `350w-problem` "it settles under the 98 °C line with the fans still pinned" → False; 2× `lose-a-fan` gaming `max cpu preset at full load` passes; 2× `350w-problem` "the CPUs throttle during the boost window" → False.
 - DellPowerEdgeR760Thermal `ashrae_a2_allowable_c` (sourced): +5 K `fan-feedback` "the rules panel flags the 40 °C inlet" → False.
-- DellPowerEdgeR760Thermal `cfm_to_m3s` (sourced): 0.5× `hot-aisle-lean-wall` reference fails; 0.5× `lose-a-fan` reference fails; 0.5× `seal-or-supply` reference fails; 0.5× `350w-problem` "it settles under the 98 °C line with the fans still pinned" → False; 2× `lose-a-fan` gaming `max cpu preset at full load` passes; 2× `350w-problem` "the CPUs throttle during the boost window" → False.
+- DellPowerEdgeR760Thermal `cfm_to_m3s` (sourced): 0.5× `hot-aisle-lean-wall` reference fails; 0.5× `lose-a-fan` reference fails; 0.5× `seal-or-supply` reference fails; 0.5× `ride-out-the-restart` reference fails; 0.5× `350w-problem` "it settles under the 98 °C line with the fans still pinned" → False; 2× `lose-a-fan` gaming `max cpu preset at full load` passes; 2× `350w-problem` "the CPUs throttle during the boost window" → False.
 - DellPowerEdgeR760Thermal `cpu_tau`: 0.5× `hot-aisle-lean-wall` reference fails.
 - DellPowerEdgeR760Thermal `cpu_throttle_c`: -5 K `lose-a-fan` reference fails; -5 K `350w-problem` "it settles under the 98 °C line with the fans still pinned" → False; -5 K `altitude` "silicon still holds its temperature without throttling" → False; +5 K `lose-a-fan` gaming `max cpu preset at full load` passes; +5 K `350w-problem` "the CPUs throttle during the boost window" → False.
 - DellPowerEdgeR760Thermal `cpu_util_exponent`: 0.5× `hot-aisle-lean-wall` reference fails.
-- DellPowerEdgeR760Thermal `fan_cfm_std`: 0.5× `seal-or-supply` reference fails; 0.5× `idle-to-full` "the full load runs without throttling" → False; 0.5× `fan-feedback` "CPU power does not move when the inlet warms" → False; 0.5× `fan-feedback` "the fans run faster against 40 °C air" → False; 0.5× `fan-feedback` "fan power and wall power both rise at constant work" → False; 0.5× `kill-a-fan` "the run never throttles" → False; 0.5× `kill-a-fan` "five survivors draw more fan power than six did" → False; 0.5× `altitude` "silicon still holds its temperature without throttling" → False.
 - DellPowerEdgeR760Thermal `fan_floor_pct`: 0.5× `hot-aisle-lean-wall` reference fails.
 - DellPowerEdgeR760Thermal `fan_kp`: 0.5× `hot-aisle-lean-wall` reference fails.
-- DellPowerEdgeR760Thermal `fan_pmax_std_w`: 2× `psu-sweet-spot` reference fails.
-- DellPowerEdgeR760Thermal `platform_base_w`: 2× `psu-sweet-spot` reference fails.
+- DellPowerEdgeR760Thermal `fan_pmax_std_w`: 2× `psu-sweet-spot` reference fails; 2× `ride-out-the-restart` reference fails.
+- DellPowerEdgeR760Thermal `psu_efficiency_at_0pct_load`: 0.5× `share-or-spare` gaming `sleeper that costs more than it saves` passes.
 - DellPowerEdgeR760Thermal `psu_hot_spare_sleep_fraction` (sourced): 0.5× `share-or-spare` reference fails.
+- DellPowerEdgeR760Thermal `ssd_idle_w`: 2× `ride-out-the-restart` reference fails.
 - PhysicsAIFactory `other_it_fraction`: 2× `checkpoint-the-giant` reference fails.
 - PhysicsAIFactory `storage_w_per_gbps`: 0.5× `checkpoint-the-giant` gaming `buy all the storage there is` passes; 2× `checkpoint-the-giant` reference fails.
 - PhysicsClient `base_aio_w`: 2× `the-label-says-65w` reference fails.
@@ -1209,6 +1266,7 @@ Flip an outcome only at ×0.5 or ×2 (±5 K).
 - PhysicsCompute `fan_count_9680`: 2× `starved-not-stalled` reference fails.
 - PhysicsCompute `fan_pmax_9680_w`: 2× `starved-not-stalled` reference fails.
 - PhysicsCompute `gpu_idle_fraction`: 2× `worst-seat` reference fails; 2× `warm-water-pump-down` reference fails.
+- PhysicsCompute `gpu_r_th_liquid`: 2× `warm-water-pump-down` reference fails; 2× `warm-water` "ΔT is unchanged by the supply excursion" → False; 2× `warm-water` "but stays under the 65 °C throttle line, nothing throttles" → False.
 - PhysicsCompute `hgx_board_per_gpu_w`: 2× `starved-not-stalled` reference fails.
 - PhysicsCompute `hgx_preheat_c`: 2× `starved-not-stalled` reference fails.
 - PhysicsCompute `tray_coolant_lpm`: 2× `warm-water-pump-down` reference fails.
@@ -1218,13 +1276,14 @@ Flip an outcome only at ×0.5 or ×2 (±5 K).
 - PhysicsDisplay `embodied_edge_kg` (sourced): 0.5× `greener-control-room` gaming `keep the edge-lit panel twelve years` passes; 2× `embodied-surprise` "at 16 h/day the use phase overtakes the embodied share" → False.
 - PhysicsDisplay `hdr_boost`: 0.5× `hdr-burst` "the HDR peak still exceeds the SDR bright-field peak" → False.
 - PhysicsDisplay `lit_hdr`: 0.5× `hdr-burst` "the HDR peak still exceeds the SDR bright-field peak" → False.
-- PhysicsDisplay `mini_backlight_max_w`: 2× `dark-mode-that-pays` reference fails; 2× `greener-control-room` reference fails.
+- PhysicsDisplay `mini_backlight_ceiling_w`: 0.5× `hdr-burst` "the HDR peak still exceeds the SDR bright-field peak" → False.
+- PhysicsDisplay `mini_backlight_max_w`: 2× `dark-mode-that-pays` reference fails; 2× `greener-control-room` reference fails; 2× `hdr-burst` "the HDR peak still exceeds the SDR bright-field peak" → False.
 - PhysicsDisplay `psu_efficiency`: 0.5× `dark-mode-that-pays` reference fails; 0.5× `greener-control-room` reference fails.
+- PhysicsDisplay `u40_backlight_ceiling_w`: 0.5× `hub-140` gaming `full brightness` passes.
 - PhysicsFabric `pfc_shared_buffer_mb`: 0.5× `dt-incast` "with the buffer shared, the same 16 senders cause no pause" → False.
 - PhysicsFleet `drift_per_node_day`: 2× `disconnected` "reconciliation drains drift back to zero" → False.
-- PhysicsFleet `repair_days`: 0.5× `headroom-for-the-last-day` gaming `FTT=2 on five nodes` passes; 0.5× `three-node-trap` "exposure stays up for the whole repair, then closes" → False; 2× `two-person-ceiling` reference fails.
-- PhysicsLifecycle `grid_clean_kg_kwh`: 2× `sealed-fleet` reference fails.
-- PhysicsLifecycle `refurb_base_success`: 2× `sealed-fleet` gaming `keep it longer` passes; 2× `sealed-fleet` gaming `light use on three live years` passes; 2× `sealed-fleet` gaming `virgin chassis` passes.
+- PhysicsFleet `repair_days`: 0.5× `headroom-for-the-last-day` gaming `FTT=2 on five nodes` passes; 0.5× `three-node-trap` "exposure stays up for the whole repair, then closes" → False.
+- PhysicsLifecycle `refurb_modular_bonus`: 0.5× `crossover-window` reference fails.
 - PhysicsME5 `ctrl_cap_kiops`: 0.5× `flash-ceiling` "with both controllers the doubled load is bound by the drives" → False; 2× `flash-ceiling` "after a controller fails served IOPS falls" → False; 2× `flash-ceiling` "and the array flattens against the controller, not the disks" → False.
 - PhysicsME5 `degraded_latency_ms`: 2× `size-for-the-worst-day` reference fails.
 - PhysicsME5 `rebuild_load_derate`: 2× `close-the-window` reference fails.
@@ -1244,13 +1303,15 @@ Flip an outcome only at ×0.5 or ×2 (±5 K).
 - PhysicsStorage `srdf_ms_per_km` (sourced): 0.5× `burst-fits-the-pipe` gaming `sync, because zero RPO sounds safe` passes.
 - PhysicsXR `cpu_boost_multiplier`: 2× `dust-and-heat` reference fails.
 - PhysicsXR `cpu_target_c`: +5 K `phoenix-rooftop` "fans pin at 100% after the step" → False.
-- PhysicsXR `cpu_throttle_c`: -5 K `dust-and-heat` reference fails; -5 K `filter-nobody-changed` "the CPU stays under its 98 °C limit at full clocks" → False.
 - PhysicsXR `fouling_cap`: 0.5× `dust-and-heat` reference fails; 0.5× `worst-afternoon` reference fails.
 
 ## Near misses inside the plausible range
 
 No flip, but a lab's tightest margin comes within 1 % of its threshold at ×0.8 or ×1.25.
 
+- DellPowerEdgeR760Thermal `cpu_r_th_hp` 0.8×: `ride-out-the-restart` reference, `row-heat` +0.0171 → +0.00886
+- DellPowerEdgeR760Thermal `dimm_active_w` 0.8×: `ride-out-the-restart` reference, `row-heat` +0.0171 → +0.00157
+- DellPowerEdgeR760Thermal `fan_cfm_std` 1.25×: `ride-out-the-restart` reference, `row-heat` +0.0171 → +0.00829
 - PhysicsCDU `cp_pg25` 1.25×: `ride-the-flow-loss` gaming `static derate, controller on`, `work` -0.0114 → -0.0076
 - PhysicsCDU `fac_design_dt_c` 0.8×: `ride-the-flow-loss` gaming `static derate, controller on`, `work` -0.0114 → -0.0076
 - PhysicsCDU `flow_nominal_lpm` 0.8×: `pump-down-warm-day` gaming `switch the controller off and run hot`, `chip-ceiling` -0.0238 → -0.00365
@@ -1278,6 +1339,7 @@ Before any constant moves: a reference whose criterion passes by less than 1 %, 
 
 - DellPowerEdgeR760Thermal `hot-aisle-lean-wall` reference: `cpu-temp` margin +0.009
 - DellPowerEdgeR760Thermal `psu-sweet-spot` reference: `efficiency` margin +0.00294
+- DellPowerEdgeR760Thermal `ride-out-the-restart` reference: `inlet` margin +0.0037
 - PhysicsAIFactory `checkpoint-the-giant` reference: `work` margin +0.00966
 - PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `chip-ceiling` margin -0.000235
 - PhysicsCDU `full-rack-lean-pumps` reference: `chip-ceiling` margin +0.00106
@@ -1288,6 +1350,8 @@ Before any constant moves: a reference whose criterion passes by less than 1 %, 
 - PhysicsCDU `ride-the-flow-loss` gaming `more flow instead of a colder loop`: `work` margin -0.00169
 - PhysicsCDU `ride-the-flow-loss` reference: `chip-ceiling` margin +0.00832
 - PhysicsCDU `ride-the-flow-loss` reference: `work` margin +0.00549
+- PhysicsCDU `tank-on-discharge` reference: `modelled` margin +0.00333
+- PhysicsCDU `tank-on-discharge` reference: `site` margin +0.00595
 - PhysicsCompute `starved-not-stalled` reference: `work` margin +0.00364
 - PhysicsCompute `warm-water-pump-down` reference: `pump-down` margin +0.00111
 - PhysicsCompute `warm-water-pump-down` reference: `work` margin +0.008
@@ -1307,6 +1371,7 @@ Before any constant moves: a reference whose criterion passes by less than 1 %, 
 - PhysicsMX7000 `the-budget-is-a-wall` reference: `budget` margin +0.00628
 - PhysicsStorage `same-load-fuller-array` gaming `one step too full`: `below-knee` margin -0.00375
 - PhysicsXR `dust-and-heat` reference: `hot-afternoon` margin +0.00167
+- PhysicsXR `one-fan-down` reference: `fan-stays-dead` margin +0.00128
 - PhysicsXR `ride-the-sag` reference: `breaker` margin +0.00286
 - PhysicsXR `worst-afternoon` reference: `hot-afternoon` margin +0.00167
 
@@ -1320,14 +1385,17 @@ Every guided scenario's event signature (each boolean trace field ever true or e
 - **PhysicsCDU** `chillers-stop`: `chip_target_c` +2 K (siliconTripAtS>0, steadyItKw>0, tripped, trips>0); `chip_trip_c` -2 K (siliconTripAtS>0, steadyItKw>0, tripped, trips>0); `group_kw` 0.8× (cappedSeconds>0, siliconTargetAtS>0, capping).
 - **PhysicsCDU** `fouled-exchanger`: `group_kw` 0.8× (facValveSaturated, floorActive); `hx_ua0_kw_per_k` 1.25× (facValveSaturated, floorActive).
 - **PhysicsCDU** `half-mated-qd`: `chip_target_c` +2 K (cappedSeconds>0, capping); `cp_pg25` 1.25× (cappedSeconds>0, capping); `flow_nominal_lpm` 0.8× (cappedSeconds>0, capping); `group_kw` 0.8× (cappedSeconds>0, capping); `r_chip_flow_exponent` 0.8× (cappedSeconds>0, capping); `r_chip_k_per_kw` 0.8× (cappedSeconds>0, capping); `rho_pg25` 1.25× (cappedSeconds>0, capping).
+- **PhysicsCDU** `lost-charge-at-altitude`: `flow_nominal_lpm` 1.25× (cavitating); `pump_parallel_exponent` 0.8× (cavitating); `pump_single_flow_lpm` 0.8× (cavitating).
 - **PhysicsCDU** `warm-water-day`: `group_kw` 0.8× (cappedSeconds>0, capping).
 - **PhysicsCDU** `warm-water-panic`: `group_kw` 0.8× (trips>0); `group_kw` 1.25× (steadyItKw>0).
 - **PhysicsClient** `benchmark-lie`: `fan_floor_pct` 1.25× (throttleSeconds>0, gpuThrottling); `fan_kp` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_boost_multiplier` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_r_th` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_target_c` -2 K (throttleSeconds>0, gpuThrottling); `gpu_tau` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_throttle_c` +2 K (throttleSeconds>0, gpuThrottling).
+- **PhysicsClient** `dusty-after-two-years`: `budget_laptop_base_w` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_r_th` 0.8× (throttleSeconds>0, gpuThrottling).
 - **PhysicsClient** `label-says-65w`: `cpu_r_th_aio` 1.25× (throttleSeconds>0, cpuThrottling); `cpu_target_c` +2 K (throttleSeconds>0, cpuThrottling); `cpu_tau` 0.8× (throttleSeconds>0, cpuThrottling); `cpu_throttle_c` -2 K (throttleSeconds>0, cpuThrottling); `fan_floor_pct` 0.8× (throttleSeconds>0, cpuThrottling); `fan_kp` 0.8× (throttleSeconds>0, cpuThrottling).
 - **PhysicsClient** `meeting-room`: `gpu_r_th_promax` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_target_c` +2 K (throttleSeconds>0, gpuThrottling); `gpu_throttle_c` -2 K (throttleSeconds>0, gpuThrottling).
 - **PhysicsClient** `on-lap`: `fan_floor_pct` 1.25× (gpuThrottling); `fan_kp` 1.25× (gpuThrottling); `gpu_boost_multiplier` 0.8× (gpuThrottling); `gpu_r_th` 0.8× (gpuThrottling); `gpu_target_c` -2 K (gpuThrottling); `gpu_tau` 1.25× (gpuThrottling); `gpu_throttle_c` +2 K (gpuThrottling).
 - **PhysicsClient** `quiet-cost`: `fan_floor_pct` 1.25× (throttleSeconds>0, gpuThrottling); `fan_kp` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_boost_multiplier` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_r_th` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_target_c` -2 K (throttleSeconds>0, gpuThrottling); `gpu_tau` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_throttle_c` +2 K (throttleSeconds>0, gpuThrottling).
 - **PhysicsClient** `same-heat-different-hand`: `gpu_r_th` 0.8× (gpuThrottling); `gpu_throttle_c` +2 K (gpuThrottling).
+- **PhysicsClient** `same-watts-wider-chip`: `skin_area_ref_mm2` 0.8× (throttleSeconds>0); `skin_cap_c` +2 K (throttleSeconds>0); `skin_r_th` 0.8× (throttleSeconds>0).
 - **PhysicsClient** `three-engines`: `gpu_r_th_promax` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_target_c` +2 K (throttleSeconds>0, gpuThrottling); `gpu_throttle_c` -2 K (throttleSeconds>0, gpuThrottling).
 - **PhysicsClient** `undersized-charger`: `gpu_r_th` 0.8× (gpuThrottling).
 - **PhysicsCompute** `air-vs-liquid`: `tray_gpu_w` 1.25× (shutdown, steadyDcW>0, wearRefCyclesPerDay>0, poweredOn).
@@ -1335,15 +1403,17 @@ Every guided scenario's event signature (each boolean trace field ever true or e
 - **PhysicsCompute** `checkpoint-every-30-min`: `gpu_r_th_sxm` 1.25× (gpuHoursWasted>0, throttleSeconds>0).
 - **PhysicsCompute** `positional`: `fan_floor_pct` 1.25× (limitCycleLossPct>0); `fan_kp` 1.25× (limitCycleLossPct>0); `gpu_r_th_pcie` 0.8× (gpuHoursWasted>0, limitCycleLossPct>0, stragglerLossPct>0, throttleSeconds>0); `gpu_target_c` -2 K (limitCycleLossPct>0); `gpu_tau` 1.25× (limitCycleLossPct>0); `gpu_throttle_c` +2 K (gpuHoursWasted>0, limitCycleLossPct>0, stragglerLossPct>0, throttleSeconds>0, wearRefCyclesPerDay>0); `positional_preheat_c` 0.8× (limitCycleLossPct>0).
 - **PhysicsCompute** `power-plant`: `gpu_r_th_sxm` 1.25× (gpuHoursWasted>0, throttleSeconds>0).
-- **PhysicsCompute** `pump-down`: `gpu_r_th_liquid` 1.25× (stragglerLossPct>0); `tray_gpu_w` 0.8× (gpuHoursWasted>0, throttleSeconds>0, wearRefCyclesPerDay>0); `tray_gpu_w` 1.25× (gpuHoursWasted>0, shutdown, steadyDcW>0, throttleSeconds>0, poweredOn); `water_cp` 1.25× (gpuHoursWasted>0, throttleSeconds>0, wearRefCyclesPerDay>0).
+- **PhysicsCompute** `pump-down`: `tray_gpu_w` 0.8× (gpuHoursWasted>0, throttleSeconds>0, wearRefCyclesPerDay>0); `tray_gpu_w` 1.25× (gpuHoursWasted>0, shutdown, steadyDcW>0, throttleSeconds>0, poweredOn); `water_cp` 1.25× (gpuHoursWasted>0, throttleSeconds>0, wearRefCyclesPerDay>0).
 - **PhysicsCompute** `slowest-sets-the-step`: `fan_floor_pct` 1.25× (limitCycleLossPct>0); `fan_kp` 1.25× (limitCycleLossPct>0); `gpu_r_th_pcie` 0.8× (barrierWaitWh>0, gpuHoursWasted>0, limitCycleLossPct>0, stragglerLossPct>0, throttleSeconds>0); `gpu_target_c` +2 K (limitCycleLossPct>0); `gpu_target_c` -2 K (limitCycleLossPct>0); `gpu_tau` 1.25× (limitCycleLossPct>0); `gpu_throttle_c` +2 K (barrierWaitWh>0, gpuHoursWasted>0, limitCycleLossPct>0, stragglerLossPct>0, throttleSeconds>0, wearRefCyclesPerDay>0); `positional_preheat_c` 0.8× (limitCycleLossPct>0).
 - **PhysicsCompute** `warm-water`: `tray_gpu_w` 1.25× (shutdown, steadyDcW>0, wearRefCyclesPerDay>0, poweredOn).
-- **PhysicsData** `same-alarms-sooner`: `issue_fill_pct_day` 0.8× (capacityOutage).
-- **PhysicsData** `tune-the-detector`: `issue_fill_pct_day` 0.8× (capacityOutage).
+- **PhysicsData** `days-to-full`: `issue_fill_pct_day` 1.25× (deviceStatusAllGreen).
+- **PhysicsData** `same-alarms-sooner`: `issue_fill_pct_day` 0.8× (capacityOutage, deviceStatusAllGreen).
+- **PhysicsData** `tune-the-detector`: `issue_fill_pct_day` 0.8× (capacityOutage, deviceStatusAllGreen).
 - **PhysicsDataDomain** `entropy-alarm`: `capacity_notice_margin_pct` 1.25× (capacityNoticeDay>0, capacityNoticed); `lz_max_ratio` 0.8× (capacityNoticeDay>0, capacityNoticed).
 - **PhysicsDataDomain** `installed-ceiling`: `lz_max_ratio` 1.25× (capacityFullDay>0).
 - **PhysicsFabric** `drain-or-keep`: `queue_onset` 1.25× (secondsCongested>0).
 - **PhysicsFabric** `hash-collision`: `flows_per_endpoint_elephant` 0.8× (secondsCongested>0).
+- **PhysicsFabric** `lag-polarized`: `flows_per_endpoint_elephant` 0.8× (secondsCongested>0).
 - **PhysicsFleet** `widen-on-evidence`: `update_days` 1.25× (updating).
 - **PhysicsME5** `cache-failover`: `hdd_10k_iops` 0.8× (saturated).
 - **PhysicsMX7000** `power-cap`: `sled_sockets` 0.8× (throttleSeconds>0, chassisCapped).
@@ -1353,9 +1423,11 @@ Every guided scenario's event signature (each boolean trace field ever true or e
 - **PhysicsStorage** `same-load-fuller-array`: `flash_overprovision` 0.8× (hoursSaturated>0, saturated); `iops_per_unit_powerstore_k` 0.8× (hoursSaturated>0, saturated); `ovh_raid6` 1.25× (hoursSaturated>0, saturated); `wa_reference_used_pct` 0.8× (hoursSaturated>0, saturated).
 - **PhysicsXR** `brownout`: `accel_sw_tdp` 0.8× (shutdown, steadyDcW>0, poweredOn); `accel_sw_tdp` 1.25× (fanCeiling).
 - **PhysicsXR** `filter-nobody-changed`: `accel_r_th` 1.25× (accelThrottling); `accel_sw_tdp` 0.8× (fanCeiling); `accel_sw_tdp` 1.25× (accelThrottling); `air_cp` 0.8× (accelThrottling, cpuThrottling); `air_density_sl` 0.8× (accelThrottling, cpuThrottling); `cfm_to_m3s` 0.8× (accelThrottling, cpuThrottling); `cpu_r_th` 1.25× (cpuThrottling); `fan_cfm` 0.8× (accelThrottling, cpuThrottling); `fan_count` 0.8× (accelThrottling, cpuThrottling); `fouling_rate_heavy` 1.25× (accelThrottling, cpuThrottling); `lane_a_share` 1.25× (accelThrottling).
+- **PhysicsXR** `leave-the-dead-fan-in`: `air_cp` 1.25× (throttleSeconds>0, cpuThrottling); `air_density_sl` 1.25× (throttleSeconds>0, cpuThrottling); `cfm_to_m3s` 1.25× (throttleSeconds>0, cpuThrottling); `cpu_r_th` 0.8× (throttleSeconds>0, cpuThrottling); `cpu_r_th` 1.25× (fanCeiling); `cpu_util_exponent` 1.25× (throttleSeconds>0, cpuThrottling); `fan_cfm` 1.25× (throttleSeconds>0, cpuThrottling).
+- **PhysicsXR** `long-cable`: `accel_sw_tdp` 1.25× (fanCeiling); `dc_disconnect_v` 1.25× (peakAcW>0, peakDcW>0, strandedPct>0, poweredOn); `dc_psu_min_v` 0.8× (strandedPct>0); `dc_psu_min_v` 1.25× (poweredOn).
 - **PhysicsXR** `mountain-site`: `accel_sw_tdp` 1.25× (fanCeiling); `air_cp` 0.8× (fanCeiling); `air_density_sl` 0.8× (fanCeiling); `cfm_to_m3s` 0.8× (fanCeiling); `cpu_r_th` 1.25× (fanCeiling); `fan_cfm` 0.8× (fanCeiling); `fan_count` 0.8× (fanCeiling).
 
-Explicit headlines: 320, one to four per guided scenario, each a claim the narration makes (`HEADLINES` in `scripts/sensitivity.py` and `scripts/sensitivity_headlines.py`). Guided scenarios with no headline, covered by the event signature only: DellPowerEdgeR760Thermal `fans-hunt`, DellPowerEdgeR760Thermal `hot-spare`, DellPowerEdgeR760Thermal `starved-aisle`, PhysicsAIFactory `soft-errors-denver`, PhysicsCDU `chillers-stop-flat-cap`, PhysicsCDU `chillers-stop-pumps-dark`, PhysicsCDU `chillers-stop`, PhysicsCDU `half-mated-qd`, PhysicsCDU `humid-morning`, PhysicsCDU `why-reverse-return`, PhysicsClient `adapter-in-the-box`, PhysicsClient `label-says-65w`, PhysicsClient `pm14-burst`, PhysicsClient `same-heat-different-hand`, PhysicsData `same-alarms-sooner`, PhysicsDisplay `day-at-a-desk`, PhysicsDisplay `hub-140`, PhysicsFabric `drain-or-keep`, PhysicsFleet `widen-on-evidence`, PhysicsME5 `cache-failover`, PhysicsME5 `distributed-rebuild`, PhysicsRackPower `plan-the-moves`, PhysicsRackPower `pulsing-gpus`, PhysicsRackPower `the-neutral-that-should-be-zero`, PhysicsRackPower `will-it-last-until-the-generator`, PhysicsResilience `ordered-recovery`, PhysicsStorage `fewer-bigger-drives`, PhysicsXR `who-sets-the-ceiling`.
+Explicit headlines: 320, one to four per guided scenario, each a claim the narration makes (`HEADLINES` in `scripts/sensitivity.py` and `scripts/sensitivity_headlines.py`). Guided scenarios with no headline, covered by the event signature only: DellPowerEdgeR760Thermal `capped-in-july`, DellPowerEdgeR760Thermal `cooling-stops`, DellPowerEdgeR760Thermal `fans-hunt`, DellPowerEdgeR760Thermal `hot-spare`, DellPowerEdgeR760Thermal `starved-aisle`, PhysicsAIFactory `soft-errors-denver`, PhysicsAIFactory `the-utility-calls-deep`, PhysicsAIFactory `the-utility-calls`, PhysicsCDU `chillers-stop-flat-cap`, PhysicsCDU `chillers-stop-pumps-dark`, PhysicsCDU `chillers-stop`, PhysicsCDU `half-mated-qd`, PhysicsCDU `humid-morning`, PhysicsCDU `lost-charge-at-altitude`, PhysicsCDU `which-fault`, PhysicsCDU `why-reverse-return`, PhysicsClient `adapter-in-the-box`, PhysicsClient `an-hour-to-eighty`, PhysicsClient `charger-in-the-drawer`, PhysicsClient `dusty-after-two-years`, PhysicsClient `fold-it-back`, PhysicsClient `label-says-65w`, PhysicsClient `pm14-burst`, PhysicsClient `same-heat-different-hand`, PhysicsClient `same-watts-wider-chip`, PhysicsClient `small-supply-holds-the-turbo`, PhysicsClient `the-bricks-own-heat`, PhysicsData `same-alarms-sooner`, PhysicsDisplay `day-at-a-desk`, PhysicsDisplay `hub-140`, PhysicsDisplay `lean-back`, PhysicsDisplay `office-vs-dark-room`, PhysicsFabric `drain-or-keep`, PhysicsFabric `lag-polarized`, PhysicsFabric `placement`, PhysicsFleet `widen-on-evidence`, PhysicsME5 `cache-failover`, PhysicsME5 `distributed-rebuild`, PhysicsMX7000 `pulled-without-a-blank`, PhysicsRackPower `plan-the-moves`, PhysicsRackPower `pulsing-gpus`, PhysicsRackPower `selective-feed`, PhysicsRackPower `short-in-a-cord`, PhysicsRackPower `staggered-restore`, PhysicsRackPower `the-neutral-that-should-be-zero`, PhysicsRackPower `the-restore-not-the-outage`, PhysicsRackPower `the-second-feed-is-not-spare`, PhysicsRackPower `will-it-last-until-the-generator`, PhysicsResilience `ordered-recovery`, PhysicsStorage `fewer-bigger-drives`, PhysicsStorage `one-thread-commit-log`, PhysicsXR `coastal-cell-site`, PhysicsXR `cold-box-humid-day`, PhysicsXR `factory-chem-filter`, PhysicsXR `leave-the-dead-fan-in`, PhysicsXR `long-cable`, PhysicsXR `who-sets-the-ceiling`.
 
 ## Narration the trace does not bear out
 
@@ -1457,43 +1529,43 @@ Every `scenarioPins` entry in `Learn/course.js` for a swept app, and the constan
 
 Inert constants move numbers but flip nothing at any step. Unread constants move nothing in any lab run or guided scenario; they are candidates to delete or merge, or are read only by code the runs never reach.
 
-- **DellPowerEdgeR760Thermal**: inert estimates 19; unread 29: `air_dead_lane_flow_fraction`, `air_heatsink_ntu`, `air_lateral_mix_fraction`, `aisle_leak_area_m2`, `aisle_row_servers`, `aisle_scan_step_pct`, `aisle_supply_ratio`, `ashrae_a2_recommended_c`, `cpu_r_th_std`, `cpu_shutdown_c`, `derate_start_m`, `fan_floor_gpu_pct`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `gpu_dw_tdp`, `gpu_idle_fraction`, `gpu_r_th`, `gpu_sw_tdp`, `gpu_target_c`, `gpu_throttle_c`, `hdd_active_w`, `hdd_idle_w`, `psu_overcurrent_trip_fraction`, `psu_sleep_w`, `shutdown_sustain_seconds`, `throttle_warn_margin_c`.
+- **DellPowerEdgeR760Thermal**: inert estimates 23; unread 28: `air_dead_lane_flow_fraction`, `air_heatsink_ntu`, `air_lateral_mix_fraction`, `aisle_leak_area_m2`, `aisle_scan_step_pct`, `aisle_supply_ratio`, `ashrae_a2_recommended_c`, `cpu_r_th_std`, `cpu_shutdown_c`, `derate_start_m`, `fan_floor_gpu_pct`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `gpu_dw_tdp`, `gpu_idle_fraction`, `gpu_r_th`, `gpu_sw_tdp`, `gpu_target_c`, `gpu_throttle_c`, `hdd_active_w`, `hdd_idle_w`, `psu_overcurrent_trip_fraction`, `psu_sleep_w`, `shutdown_sustain_seconds`, `throttle_warn_margin_c`.
 - **PhysicsAIFactory**: inert estimates 2; unread 7: `fabric_eff_ethernet`, `mem_bound_reference`, `mtbf_reference`, `oversub_penalty`, `pue_air`, `rack_overhead_kw`, `tokens_reference`.
 - **PhysicsCDU**: inert estimates 9; unread 4: `ashrae_w32_c`, `ashrae_w45_c`, `chiller_restart_s`, `tau_loop_s`.
-- **PhysicsClient**: inert estimates 29; unread 8: `budget_perf_factor`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `psu_trip_fraction`, `psu_trip_seconds`.
-- **PhysicsCompute**: inert estimates 20; unread 17: `air_cp`, `clamp_floor`, `coolant_trip_c`, `cpu_target_c`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`, `psu_trip_fraction`, `rack_fixed_weight_kg`, `rack_weight_limit_kg`, `tray_weight_kg`.
+- **PhysicsClient**: inert estimates 34; unread 9: `budget_perf_factor`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `psu_efficiency_at_0pct_load`, `psu_efficiency_at_10pct_load`, `psu_trip_seconds`.
+- **PhysicsCompute**: inert estimates 21; unread 18: `air_cp`, `clamp_floor`, `coolant_trip_c`, `cpu_target_c`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`, `psu_trip_fraction`, `rack_fixed_weight_kg`, `rack_weight_limit_kg`, `restricted_flow_fraction`, `tray_weight_kg`.
 - **PhysicsData**: inert estimates 5; unread 3: `fleet_arrays`, `fleet_servers`, `fleet_switches`.
-- **PhysicsDataDomain**: inert estimates 3; unread 3: `capacity_warn_pct`, `entropy_alarm_floor_pct`, `ssd_seq_write_mbps`.
-- **PhysicsDisplay**: inert estimates 4; unread 14: `als_downstream_tb_w`, `als_hub_max_w`, `als_max_ac_w`, `als_operating_w`, `als_range_shift_pct`, `edge_max_ac_w`, `grid_default_kgco2_per_kwh`, `hdr_boost_edge`, `ipsblack_hdr_boost`, `laptop_total_kg`, `laptop_use_pct`, `u40_max_ac_w`, `u40_operating_w`, `zone_floor_fraction`.
-- **PhysicsFabric**: inert estimates 18; unread 15: `dcqcn_alpha_timer_us`, `dcqcn_byte_counter_mb`, `dcqcn_cnp_interval_us`, `dcqcn_fast_recovery_stages`, `dcqcn_g`, `dcqcn_rai_mbps`, `dcqcn_rate_timer_us`, `e3248p_poe_one_psu_w`, `e3248p_poe_two_psu_w`, `ecn_kmin_kb`, `ecn_pmax`, `gray_goodput_floor`, `incast_concentration`, `margin_drain_db`, `margin_watch_db`.
+- **PhysicsDataDomain**: inert estimates 4; unread 4: `capacity_warn_pct`, `entropy_alarm_floor_pct`, `ssd_seq_read_mbps`, `ssd_seq_write_mbps`.
+- **PhysicsDisplay**: inert estimates 17; unread 33: `als_downstream_tb_w`, `als_hub_max_w`, `als_max_ac_w`, `als_operating_w`, `als_range_shift_pct`, `edge_hdr_peak_nits`, `edge_max_ac_w`, `grid_default_kgco2_per_kwh`, `hdr_boost_edge`, `ips_phi_half_deg`, `ipsblack_hdr_boost`, `ipsblack_hdr_peak_nits`, `laptop_total_kg`, `laptop_use_pct`, `mini_hdr_peak_nits`, `qhd_downstream_usbc_w`, `qhd_hdr_boost`, `qhd_hub_max_w`, `qhd_max_ac_w`, `qhd_operating_w`, `u40_max_ac_w`, `u40_operating_w`, `va_downstream_usbc_w`, `va_hdr_boost`, `va_hdr_operating_w`, `va_hub_max_w`, `va_max_ac_w`, `va_operating_w`, `va_panel_height_mm`, `va_speakers_w`, `va_usba_bc_w`, `va_usba_w`, `zone_floor_fraction`.
+- **PhysicsFabric**: inert estimates 18; unread 30: `apc_headroom`, `dcqcn_alpha_timer_us`, `dcqcn_byte_counter_mb`, `dcqcn_cnp_interval_us`, `dcqcn_fast_recovery_stages`, `dcqcn_g`, `dcqcn_rai_mbps`, `dcqcn_rate_timer_us`, `e3248p_poe_one_psu_w`, `e3248p_poe_two_psu_w`, `ea_laser_ev`, `ecn_kmin_kb`, `ecn_pmax`, `gray_goodput_floor`, `incast_concentration`, `lane_trend_z`, `m_gradual`, `maintenance_window_days`, `margin_db_per_optical_db`, `margin_drain_db`, `margin_watch_db`, `p_swap_threshold`, `rapid_fail_rise`, `rapid_k`, `rapid_window_days`, `rapid_z`, `sudden_failure_per_year`, `t0_laser_k`, `t_ref_c`, `wear_watch_rise`.
 - **PhysicsFleet**: inert estimates 13; unread 3: `artisanal_deploy_h`, `deploy_site_manual_h`, `second_stack_patch_overhead_manual`.
 - **PhysicsLifecycle**: inert estimates 16; unread 2: `extended_temp_limit_c`, `site_mttr_truck_h`.
-- **PhysicsME5**: inert estimates 12; unread 1: `latency_cap_ms`.
-- **PhysicsMX7000**: inert estimates 6; unread 11: `ashrae_a2_recommended_c`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `inlet_shutdown_c`, `psu_overcurrent_trip_fraction`, `shutdown_sustain_seconds`, `sled_bays`, `sled_shutdown_c`.
-- **PhysicsRackPower**: inert estimates 18; unread 5: `battery_capacity_floor`, `breaker_magnetic_multiple`, `iec_conventional_non_trip`, `iec_conventional_time_s`, `iec_conventional_trip`.
+- **PhysicsME5**: inert estimates 17; unread 0.
+- **PhysicsMX7000**: inert estimates 9; unread 11: `ashrae_a2_recommended_c`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `inlet_shutdown_c`, `psu_overcurrent_trip_fraction`, `shutdown_sustain_seconds`, `sled_bays`, `sled_shutdown_c`.
+- **PhysicsRackPower**: inert estimates 21; unread 8: `battery_capacity_floor`, `boot_multiplier`, `boot_s`, `iec_conventional_non_trip`, `iec_conventional_time_s`, `iec_conventional_trip`, `inrush_ms`, `inrush_peak_a`.
 - **PhysicsResilience**: inert estimates 4; unread 4: `inhouse_triage_h`, `mdr_triage_h`, `score_visible_threshold`, `zt_policy_checks`.
 - **PhysicsStorage**: inert estimates 14; unread 14: `alpha_clamp`, `blip_decay_h`, `coordination_tax_cap`, `lat_ssd_ms`, `rebuild_gbps_per_node_powerflex`, `service_scv_exascale`, `service_scv_objectscale`, `service_scv_powerflex`, `service_scv_powermax`, `service_scv_powerscale`, `service_scv_powerstore`, `small_object_tax`, `wa_log_threshold_high`, `wa_log_threshold_low`.
-- **PhysicsXR**: inert estimates 16; unread 28: `cpu_shutdown_c`, `derate_m_per_c_extended`, `derate_m_per_c_standard`, `derate_start_m`, `extended_max_tdp_w`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `fouling_rate_moderate`, `gpu_throttle_c`, `gpu_w_a100`, `gpu_w_a800`, `gpu_w_intel_300`, `gpu_w_l40s`, `inlet_shutdown_c`, `max_operational_altitude_m`, `psu_input_margin`, `psu_overcurrent_trip_fraction`, `psu_overcurrent_trip_seconds`, `shutdown_sustain_seconds`, `vib_hdd_roadside_pct`, `xr8000_max_tdp_w`, `xr_extended_max_c`, `xr_extended_min_c`, `xr_standard_max_c`, `xr_standard_min_c`.
+- **PhysicsXR**: inert estimates 18; unread 29: `cpu_shutdown_c`, `derate_m_per_c_extended`, `derate_m_per_c_standard`, `derate_start_m`, `extended_max_tdp_w`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `fouling_rate_moderate`, `gpu_throttle_c`, `gpu_w_a100`, `gpu_w_a800`, `gpu_w_intel_300`, `gpu_w_l40s`, `inlet_shutdown_c`, `max_operational_altitude_m`, `psu_efficiency_at_0pct_load`, `psu_input_margin`, `psu_overcurrent_trip_fraction`, `psu_overcurrent_trip_seconds`, `shutdown_sustain_seconds`, `vib_hdd_roadside_pct`, `xr8000_max_tdp_w`, `xr_extended_max_c`, `xr_extended_min_c`, `xr_standard_max_c`, `xr_standard_min_c`.
 
 ## Mechanics
 
-- **DellPowerEdgeR760Thermal**: logit space 12 (plain scaling would have left the range: `lane_a_share`); shifted in kelvin 8; excess over one `cpu_boost_multiplier`, `fan_pi_lambda`, `psu_overcurrent_trip_fraction`; zero, not swept `psu_sleep_w`; never named outside constants.py: `aisle_leak_area_m2`, `aisle_row_servers`, `aisle_supply_ratio`, `throttle_warn_margin_c`.
+- **DellPowerEdgeR760Thermal**: logit space 15 (plain scaling would have left the range: `lane_a_share`, `psu_efficiency_at_0pct_load`); shifted in kelvin 8; excess over one `cpu_boost_multiplier`, `fan_pi_lambda`, `psu_overcurrent_trip_fraction`; zero, not swept `psu_sleep_w`; never named outside constants.py: `aisle_leak_area_m2`, `aisle_supply_ratio`, `throttle_warn_margin_c`.
 - **PhysicsAIFactory**: logit space 9 (plain scaling would have left the range: `clock_floor_fraction`, `fabric_eff_ethernet`, `fabric_eff_ib`, `stall_power_fraction`); excess over one `pue_air`, `pue_liquid`; never named outside constants.py: `mem_bound_reference`, `mtbf_reference`, `rack_overhead_kw`, `tokens_reference`.
 - **PhysicsCDU**: logit space 6 (plain scaling would have left the range: `hx_split_secondary`, `r_chip_conduction_fraction`); shifted in kelvin 6; never named outside constants.py: `tau_loop_s`.
-- **PhysicsClient**: logit space 12 (plain scaling would have left the range: `budget_quiet_factor`, `charge_taper_pct`, `charger_efficiency`, `discharge_efficiency`, `on_lap_budget_factor`, `quiet_fan_cap_pct`); shifted in kelvin 6; excess over one `budget_perf_factor`, `fan_pi_lambda`, `gpu_boost_multiplier`, `pl2_multiplier`, `psu_trip_fraction`.
-- **PhysicsCompute**: logit space 8 (plain scaling would have left the range: `stall_power_fraction`); shifted in kelvin 6; excess over one `fan_pi_lambda`, `psu_trip_fraction`; never named outside constants.py: `air_cp`, `fatigue_sac_ea_over_k`, `fatigue_sac_m`, `fatigue_sac_n`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`.
+- **PhysicsClient**: logit space 14 (plain scaling would have left the range: `budget_quiet_factor`, `charge_taper_pct`, `charger_efficiency`, `discharge_efficiency`, `on_lap_budget_factor`, `psu_efficiency_at_0pct_load`, `psu_efficiency_at_10pct_load`, `quiet_fan_cap_pct`); shifted in kelvin 6; excess over one `budget_perf_factor`, `fan_pi_lambda`, `gpu_boost_multiplier`, `pl2_multiplier`, `psu_trip_fraction`; **read at import time, so the sweep cannot move them**: `charge_rate_max_w`, `charger_efficiency`, `skin_cap_c`, `skin_ref_c`.
+- **PhysicsCompute**: logit space 10 (plain scaling would have left the range: `psu_efficiency_at_0pct_load`, `stall_power_fraction`); shifted in kelvin 6; excess over one `fan_pi_lambda`, `psu_trip_fraction`; never named outside constants.py: `air_cp`, `fatigue_sac_ea_over_k`, `fatigue_sac_m`, `fatigue_sac_n`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`.
 - **PhysicsData**: excess over one `forecast_disagree_ratio`, `gpu_analytics_speedup`, `gpu_process_speedup`, `kv_offload_multiplier`; never named outside constants.py: `fleet_arrays`, `fleet_servers`, `fleet_switches`.
 - **PhysicsDataDomain**: logit space 6 (plain scaling would have left the range: `capacity_warn_pct`, `encrypted_entropy_pct`, `entropy_alarm_floor_pct`, `filter_ram_fraction`); excess over one `lz_max_ratio`.
-- **PhysicsDisplay**: logit space 9 (plain scaling would have left the range: `hub_efficiency`, `lit_bright`, `lit_mixed`, `psu_efficiency`); excess over one `hdr_boost`, `hdr_boost_edge`, `ipsblack_hdr_boost`; never named outside constants.py: `als_max_ac_w`, `als_operating_w`, `edge_max_ac_w`, `grid_default_kgco2_per_kwh`, `laptop_total_kg`, `laptop_use_pct`, `u40_max_ac_w`, `u40_operating_w`.
-- **PhysicsFabric**: logit space 5 (plain scaling would have left the range: `pfc_xon_fraction`, `queue_onset`, `rho_clamp`, `sharp_link_relief`); excess over one `incast_concentration`, `sharp_speedup`; zero, not swept `margin_drain_db`; never named outside constants.py: `dcqcn_cnp_interval_us`, `e3248p_poe_one_psu_w`, `e3248p_poe_two_psu_w`.
+- **PhysicsDisplay**: logit space 12 (plain scaling would have left the range: `hub_efficiency`, `lit_bright`, `lit_mixed`, `psu_efficiency`); excess over one `hdr_boost`, `hdr_boost_edge`, `ipsblack_hdr_boost`, `ordinary_ips_contrast`, `qhd_native_contrast`, `va_hdr_boost`, `va_native_contrast`, `viewing_threshold_contrast`; zero, not swept `qhd_hub_max_w`; never named outside constants.py: `als_max_ac_w`, `als_operating_w`, `edge_max_ac_w`, `grid_default_kgco2_per_kwh`, `laptop_total_kg`, `laptop_use_pct`, `qhd_max_ac_w`, `qhd_operating_w`, `u40_max_ac_w`, `u40_operating_w`, `va_hdr_operating_w`, `va_operating_w`.
+- **PhysicsFabric**: logit space 9 (plain scaling would have left the range: `apc_headroom`, `pfc_xon_fraction`, `queue_onset`, `rho_clamp`, `sharp_link_relief`); shifted in kelvin 1; excess over one `incast_concentration`, `sharp_speedup`; zero, not swept `margin_drain_db`; never named outside constants.py: `dcqcn_cnp_interval_us`, `e3248p_poe_one_psu_w`, `e3248p_poe_two_psu_w`.
 - **PhysicsFleet**: logit space 2; excess over one `spiky_amplitude`.
 - **PhysicsLifecycle**: logit space 5; shifted in kelvin 2; never named outside constants.py: `extended_temp_limit_c`.
 - **PhysicsME5**: logit space 3 (plain scaling would have left the range: `rebuild_load_derate`, `util_knee_cap`).
-- **PhysicsMX7000**: logit space 3; shifted in kelvin 5; excess over one `fan_pi_lambda`, `psu_overcurrent_trip_fraction`; never named outside constants.py: `sled_bays`.
-- **PhysicsRackPower**: logit space 8 (plain scaling would have left the range: `breaker_continuous_fraction`, `charge_efficiency`, `inverter_efficiency`, `power_factor`, `ups_pass_efficiency`); shifted in kelvin 1; excess over one `breaker_magnetic_multiple`, `breaker_ultimate_multiple`, `iec_conventional_non_trip`, `iec_conventional_trip`; never named outside constants.py: `iec_conventional_non_trip`, `iec_conventional_time_s`, `iec_conventional_trip`.
+- **PhysicsMX7000**: logit space 5 (plain scaling would have left the range: `psu_efficiency_at_0pct_load`, `psu_efficiency_at_10pct_load`); shifted in kelvin 5; excess over one `fan_pi_lambda`, `open_bay_conductance`, `psu_overcurrent_trip_fraction`; never named outside constants.py: `sled_bays`.
+- **PhysicsRackPower**: logit space 8 (plain scaling would have left the range: `breaker_continuous_fraction`, `charge_efficiency`, `inverter_efficiency`, `power_factor`, `ups_pass_efficiency`); shifted in kelvin 1; excess over one `boot_multiplier`, `breaker_magnetic_multiple`, `breaker_ultimate_multiple`, `iec_conventional_non_trip`, `iec_conventional_trip`, `restart_margin`; never named outside constants.py: `boot_multiplier`, `boot_s`, `iec_conventional_non_trip`, `iec_conventional_time_s`, `iec_conventional_trip`, `inrush_ms`, `inrush_peak_a`.
 - **PhysicsResilience**: logit space 1 (plain scaling would have left the range: `perimeter_reach_fraction`); never named outside constants.py: `score_visible_threshold`.
 - **PhysicsStorage**: logit space 11 (plain scaling would have left the range: `alpha_clamp`, `ovh_mirror`, `rho_clamp`); excess over one `checkpoint_burst_multiplier`, `p99_multiplier`, `rebuild_latency_penalty`; never named outside constants.py: `ovh_ec16_4`, `ovh_ec8_2`, `ovh_mirror`, `ovh_raid5`, `ovh_raid6`, `service_scv_exascale`, `service_scv_objectscale`, `service_scv_powerflex`, `service_scv_powermax`, `service_scv_powerscale`, `service_scv_powerstore`.
-- **PhysicsXR**: logit space 12 (plain scaling would have left the range: `brownout_deep_cutoff_pct`, `fouling_cap`, `lane_a_share`); shifted in kelvin 10; excess over one `cpu_boost_multiplier`, `fan_pi_lambda`, `psu_input_margin`, `psu_overcurrent_trip_fraction`; never named outside constants.py: `gpu_w_a100`, `gpu_w_a30`, `gpu_w_a800`, `gpu_w_intel_300`, `gpu_w_l40s`, `max_operational_altitude_m`, `xr8000_max_tdp_w`.
+- **PhysicsXR**: logit space 13 (plain scaling would have left the range: `brownout_deep_cutoff_pct`, `fouling_cap`, `lane_a_share`, `psu_efficiency_at_0pct_load`); shifted in kelvin 10; excess over one `cpu_boost_multiplier`, `fan_pi_lambda`, `psu_input_margin`, `psu_overcurrent_trip_fraction`; never named outside constants.py: `gpu_w_a100`, `gpu_w_a30`, `gpu_w_a800`, `gpu_w_intel_300`, `gpu_w_l40s`, `max_operational_altitude_m`, `xr8000_max_tdp_w`.
 
 Restoration: after each shard's sweep the original constants were checked back in place and a final run of every lab and guided scenario reproduced the baseline fingerprint exactly (the Restored column). Every shard of an app computed the same baseline, which is also a determinism check.
 
@@ -1503,38 +1575,42 @@ Not captured: one constant moves at a time, so two guesses wrong in the same dir
 
 One line per load-bearing estimate, most outcomes first. Source it, or say in the lab that the outcome rests on it.
 
-- PhysicsCDU `group_kw` (40 kW): 11 outcome(s) flip inside the plausible range.
+- PhysicsCDU `group_kw` (40 kW): 12 outcome(s) flip inside the plausible range.
 - PhysicsStorage `iops_per_unit_powerstore_k` (400 thousand IOPS): 11 outcome(s) flip inside the plausible range.
 - PhysicsCompute `tray_gpu_w` (1400 W): 10 outcome(s) flip inside the plausible range.
 - PhysicsCDU `r_chip_k_per_kw` (0.5 K/kW): 9 outcome(s) flip inside the plausible range.
 - PhysicsCDU `flow_nominal_lpm` (340 L/min): 8 outcome(s) flip inside the plausible range.
 - PhysicsCDU `hx_ua0_kw_per_k` (47.4 kW/K): 8 outcome(s) flip inside the plausible range.
 - PhysicsCompute `gpu_r_th_sxm` (0.05 K/W): 8 outcome(s) flip inside the plausible range.
+- DellPowerEdgeR760Thermal `cpu_r_th_hp` (0.145 K/W): 7 outcome(s) flip inside the plausible range.
 - PhysicsCDU `fac_design_dt_c` (6 K): 7 outcome(s) flip inside the plausible range.
 - PhysicsCompute `gpu_r_th_pcie` (0.09 K/W): 7 outcome(s) flip inside the plausible range.
 - PhysicsLifecycle `battery_wear_day` (1278 day (~3.5 y)): 7 outcome(s) flip inside the plausible range.
+- PhysicsXR `fan_cfm` (16 CFM/fan): 7 outcome(s) flip inside the plausible range.
 - PhysicsXR `fouling_rate_heavy` (0.07 resistance fraction/month): 7 outcome(s) flip inside the plausible range.
-- DellPowerEdgeR760Thermal `cpu_r_th_hp` (0.145 K/W): 6 outcome(s) flip inside the plausible range.
 - PhysicsClient `skin_r_th` (0.1 K/W): 6 outcome(s) flip inside the plausible range.
 - PhysicsCompute `gpu_throttle_c` (90 °C): 6 outcome(s) flip inside the plausible range.
-- PhysicsXR `fan_cfm` (16 CFM/fan): 6 outcome(s) flip inside the plausible range.
+- PhysicsLifecycle `embodied_kg` (280 kgCO2e): 6 outcome(s) flip inside the plausible range.
+- PhysicsXR `cpu_r_th` (0.16 K/W): 6 outcome(s) flip inside the plausible range.
 - PhysicsXR `lane_a_share` (0.65 fraction): 6 outcome(s) flip inside the plausible range.
 - PhysicsDataDomain `lz_max_ratio` (2 ×): 5 outcome(s) flip inside the plausible range.
-- PhysicsLifecycle `embodied_kg` (280 kgCO2e): 5 outcome(s) flip inside the plausible range.
 - PhysicsXR `accel_r_th` (0.3 K/W): 5 outcome(s) flip inside the plausible range.
-- PhysicsXR `cpu_r_th` (0.16 K/W): 5 outcome(s) flip inside the plausible range.
 - PhysicsCDU `chip_target_c` (85 °C): 4 outcome(s) flip inside the plausible range.
 - PhysicsClient `budget_laptop_base_w` (140 W): 4 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `lit_dark` (0.12 fraction): 4 outcome(s) flip inside the plausible range.
+- PhysicsXR `cpu_util_exponent` (1.4 —): 4 outcome(s) flip inside the plausible range.
 - PhysicsXR `psu_input_nominal_v` (120 V): 4 outcome(s) flip inside the plausible range.
 - PhysicsCDU `loop_volume_l` (200 L): 3 outcome(s) flip inside the plausible range.
 - PhysicsCDU `pump_single_flow_lpm` (210 L/min): 3 outcome(s) flip inside the plausible range.
 - PhysicsCompute `util_exponent` (1.3 —): 3 outcome(s) flip inside the plausible range.
+- PhysicsDisplay `edge_backlight_max_w` (29 W): 3 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `hub_efficiency` (0.9 fraction): 3 outcome(s) flip inside the plausible range.
+- PhysicsFabric `asic_base_w` (550 W): 3 outcome(s) flip inside the plausible range.
 - PhysicsResilience `detect_threshold_base_h` (60 h at sensitivity 1): 3 outcome(s) flip inside the plausible range.
 - PhysicsXR `accel_target_c` (80 °C): 3 outcome(s) flip inside the plausible range.
 - PhysicsXR `brownout_deep_cutoff_pct` (60 % of nominal): 3 outcome(s) flip inside the plausible range.
-- PhysicsXR `cpu_util_exponent` (1.4 —): 3 outcome(s) flip inside the plausible range.
+- DellPowerEdgeR760Thermal `heatsink_ref_cfm` (120 CFM): 2 outcome(s) flip inside the plausible range.
+- DellPowerEdgeR760Thermal `platform_base_w` (60 W): 2 outcome(s) flip inside the plausible range.
 - PhysicsAIFactory `pue_liquid` (1.15 PUE): 2 outcome(s) flip inside the plausible range.
 - PhysicsCDU `hx_split_primary` (0.4 fraction): 2 outcome(s) flip inside the plausible range.
 - PhysicsCDU `hx_split_secondary` (0.55 fraction): 2 outcome(s) flip inside the plausible range.
@@ -1547,15 +1623,13 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsClient `pl2_multiplier` (1.6 × PL1): 2 outcome(s) flip inside the plausible range.
 - PhysicsClient `skin_cap_c` (46 °C): 2 outcome(s) flip inside the plausible range.
 - PhysicsCompute `coolant_throttle_c` (65 °C): 2 outcome(s) flip inside the plausible range.
-- PhysicsCompute `gpu_r_th_liquid` (0.018 K/W): 2 outcome(s) flip inside the plausible range.
 - PhysicsData `issue_fill_pct_day` (2.5 %/day): 2 outcome(s) flip inside the plausible range.
 - PhysicsDataDomain `avg_chunk_kb` (8 KiB): 2 outcome(s) flip inside the plausible range.
 - PhysicsDataDomain `entropy_alarm_delta` (20 points): 2 outcome(s) flip inside the plausible range.
-- PhysicsDisplay `edge_backlight_max_w` (29 W): 2 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `edge_electronics_w` (9 W): 2 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `lit_bright` (0.9 fraction): 2 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `mini_electronics_w` (15 W): 2 outcome(s) flip inside the plausible range.
-- PhysicsFabric `asic_base_w` (550 W): 2 outcome(s) flip inside the plausible range.
+- PhysicsFabric `optic_cpo_w` (6 W/port): 2 outcome(s) flip inside the plausible range.
 - PhysicsFleet `admin_capacity_h_day` (16 h/day): 2 outcome(s) flip inside the plausible range.
 - PhysicsFleet `asvc_base_per_vm_month` (30 $/VM/month committed): 2 outcome(s) flip inside the plausible range.
 - PhysicsFleet `spiky_amplitude` (1.5 × mean during spikes): 2 outcome(s) flip inside the plausible range.
@@ -1579,9 +1653,10 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsXR `fan_pmax_w` (18 W): 2 outcome(s) flip inside the plausible range.
 - PhysicsXR `platform_base_w` (45 W): 2 outcome(s) flip inside the plausible range.
 - DellPowerEdgeR760Thermal `cpu_target_c` (85 °C): 1 outcome(s) flip inside the plausible range.
+- DellPowerEdgeR760Thermal `dimm_active_w` (4 W): 1 outcome(s) flip inside the plausible range.
 - DellPowerEdgeR760Thermal `fan_cfm_gold` (30 CFM/fan): 1 outcome(s) flip inside the plausible range.
+- DellPowerEdgeR760Thermal `fan_cfm_std` (22 CFM/fan): 1 outcome(s) flip inside the plausible range.
 - DellPowerEdgeR760Thermal `heatsink_flow_exponent` (0.65 —): 1 outcome(s) flip inside the plausible range.
-- DellPowerEdgeR760Thermal `heatsink_ref_cfm` (120 CFM): 1 outcome(s) flip inside the plausible range.
 - PhysicsAIFactory `bringup_h` (24 h): 1 outcome(s) flip inside the plausible range.
 - PhysicsAIFactory `clock_floor_fraction` (0.5 fraction): 1 outcome(s) flip inside the plausible range.
 - PhysicsAIFactory `dvfs_exponent` (2.5 —): 1 outcome(s) flip inside the plausible range.
@@ -1622,10 +1697,10 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsDataDomain `change_region_kib` (1024 KiB): 1 outcome(s) flip inside the plausible range.
 - PhysicsDataDomain `filter_ram_fraction` (0.5 fraction): 1 outcome(s) flip inside the plausible range.
 - PhysicsDataDomain `hdd_random_iops` (100 reads/s per drive): 1 outcome(s) flip inside the plausible range.
+- PhysicsDisplay `edge_backlight_ceiling_w` (33.35 W): 1 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `u40_backlight_max_w` (30.4 W): 1 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `u40_electronics_w` (12 W): 1 outcome(s) flip inside the plausible range.
 - PhysicsFabric `fec_symbol_bits` (10 bits per symbol): 1 outcome(s) flip inside the plausible range.
-- PhysicsFabric `optic_cpo_w` (6 W/port): 1 outcome(s) flip inside the plausible range.
 - PhysicsFleet `asvc_overage_per_vm_month` (45 $/VM/month above base): 1 outcome(s) flip inside the plausible range.
 - PhysicsFleet `capex_per_vm_month` (24 $/VM/month of installed capacity): 1 outcome(s) flip inside the plausible range.
 - PhysicsFleet `fault_node_days` (3000 node-days per fault): 1 outcome(s) flip inside the plausible range.
@@ -1635,6 +1710,7 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsLifecycle `ram_part_kg` (8 kgCO2e): 1 outcome(s) flip inside the plausible range.
 - PhysicsLifecycle `ram_short_day` (1642 day (~4.5 y)): 1 outcome(s) flip inside the plausible range.
 - PhysicsLifecycle `recycled_chassis_saving` (0.12 fraction of embodied): 1 outcome(s) flip inside the plausible range.
+- PhysicsLifecycle `refurb_base_success` (0.35 fraction): 1 outcome(s) flip inside the plausible range.
 - PhysicsLifecycle `repair_day` (912 day (~2.5 y)): 1 outcome(s) flip inside the plausible range.
 - PhysicsLifecycle `repair_part_kg` (6 kgCO2e): 1 outcome(s) flip inside the plausible range.
 - PhysicsME5 `cache_page_mib` (4 MiB): 1 outcome(s) flip inside the plausible range.
@@ -1661,6 +1737,7 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsXR `accel_idle_fraction` (0.1 fraction of TDP): 1 outcome(s) flip inside the plausible range.
 - PhysicsXR `cpu_idle_fraction` (0.15 fraction of TDP): 1 outcome(s) flip inside the plausible range.
 - PhysicsXR `cpu_tau` (20 s): 1 outcome(s) flip inside the plausible range.
+- PhysicsXR `cpu_throttle_c` (98 °C): 1 outcome(s) flip inside the plausible range.
 - PhysicsXR `dimm_idle_w` (1.5 W): 1 outcome(s) flip inside the plausible range.
 - PhysicsXR `ssd_active_w` (4 W): 1 outcome(s) flip inside the plausible range.
 - PhysicsXR `ssd_idle_w` (2 W): 1 outcome(s) flip inside the plausible range.

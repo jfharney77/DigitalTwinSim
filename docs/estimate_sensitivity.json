@@ -169,6 +169,62 @@
       ]
      }
     },
+    "capped-in-july": {
+     "signature": {
+      "summary.peakAcW>0": true,
+      "summary.peakDcW>0": true,
+      "summary.shutdown": false,
+      "summary.steadyCpuTempC>0": true,
+      "summary.steadyDcW>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.capUnmet": [
+       false,
+       true
+      ],
+      "trace.cpuBoosting": [
+       true,
+       true
+      ],
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "cooling-stops": {
+     "signature": {
+      "summary.peakAcW>0": true,
+      "summary.peakDcW>0": true,
+      "summary.shutdown": false,
+      "summary.steadyCpuTempC>0": true,
+      "summary.steadyDcW>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.cpuBoosting": [
+       true,
+       true
+      ],
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
     "fan-feedback": {
      "headlines": {
       "CPU power does not move when the inlet warms": true,
@@ -522,6 +578,113 @@
      ],
      "passed": false
     },
+    "ride-out-the-restart|a big loop behind stopped pumps": {
+     "failing": [
+      "inlet"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|a bigger room": {
+     "failing": [
+      "inlet",
+      "room-volume"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|a lighter build": {
+     "failing": [
+      "row-heat"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|a quicker restart": {
+     "failing": [
+      "outage-length"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|a shorter row": {
+     "failing": [
+      "row",
+      "row-heat"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|bigger coils": {
+     "failing": [
+      "coil-water"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|ease the load after the restart": {
+     "failing": [
+      "row-heat",
+      "work"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|ease the load while the cooling is off": {
+     "failing": [
+      "row-heat"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|no cooling stop": {
+     "failing": [
+      "cooling-stops",
+      "outage-length",
+      "row-heat"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|pre-cool the room": {
+     "failing": [
+      "supply-temp"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|reference": {
+     "failing": [],
+     "knifeEdge": {
+      "inlet": 0.003704
+     },
+     "passed": true
+    },
+    "ride-out-the-restart|short run": {
+     "failing": [
+      "full-run",
+      "outage-length"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|stop the cooling near the end": {
+     "failing": [
+      "inlet",
+      "outage-early",
+      "outage-length"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|two short outages": {
+     "failing": [
+      "inlet",
+      "outage-length"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|walls that never warm": {
+     "failing": [
+      "envelope-real"
+     ],
+     "passed": false
+    },
+    "ride-out-the-restart|zero load": {
+     "failing": [
+      "row-heat",
+      "work"
+     ],
+     "passed": false
+    },
     "seal-or-supply|a longer row behind the same gaps": {
      "failing": [
       "row"
@@ -660,6 +823,16 @@
           ]
          },
          "pair": "lose-a-fan|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.008889
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
          "to": "fail"
         }
        ],
@@ -986,6 +1159,16 @@
           ]
          },
          "pair": "lose-a-fan|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.008889
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
          "to": "fail"
         }
        ],
@@ -1376,16 +1559,16 @@
      "value": 0.03
     },
     "aisle_row_servers": {
-     "class": "unread",
+     "class": "inert",
      "estimated": true,
      "mode": "scale",
      "steps": {
       "0.5": {
-       "moved": false,
+       "moved": true,
        "value": 10.0
       },
       "0.8": {
-       "moved": false,
+       "moved": true,
        "value": 16.0
       },
       "1.25": {
@@ -1580,6 +1763,16 @@
           ]
          },
          "pair": "seal-or-supply|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.003333
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
          "to": "fail"
         }
        ],
@@ -2113,6 +2306,16 @@
         }
        ],
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "row-heat",
+         "margin": [
+          0.01714,
+          0.0008571
+         ],
+         "pair": "ride-out-the-restart|reference"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -2203,6 +2406,16 @@
         }
        ],
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "row-heat",
+         "margin": [
+          0.01714,
+          0.008857
+         ],
+         "pair": "ride-out-the-restart|reference"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -2297,6 +2510,16 @@
           ]
          },
          "pair": "lose-a-fan|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.004444
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
          "to": "fail"
         }
        ],
@@ -2460,6 +2683,20 @@
          },
          "pair": "seal-or-supply|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -1496.0
+          ],
+          "row-heat": [
+           0.01714,
+           -0.01643
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -2555,7 +2792,21 @@
           "summary.throttleSeconds>0",
           "trace.cpuThrottling"
          ],
+         "scenario": "cooling-stops"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
          "scenario": "hot-spare"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "capped-in-july"
         },
         {
          "events": [
@@ -2892,6 +3143,13 @@
           "summary.throttleSeconds>0",
           "trace.cpuThrottling"
          ],
+         "scenario": "capped-in-july"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
          "scenario": "altitude"
         }
        ],
@@ -2941,6 +3199,15 @@
          "pin": 2,
          "rel": 0.0129,
          "to": 15.7
+        }
+       ],
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "capped-in-july"
         }
        ],
        "value": 10.0
@@ -3001,6 +3268,16 @@
       },
       "2.0": {
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "row-heat",
+         "margin": [
+          0.01714,
+          0.009857
+         ],
+         "pair": "ride-out-the-restart|reference"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -3064,6 +3341,13 @@
        ],
        "moved": true,
        "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "capped-in-july"
+        },
         {
          "events": [
           "summary.throttleSeconds>0",
@@ -3182,11 +3466,23 @@
      "value": 900.0
     },
     "dimm_active_w": {
-     "class": "inert",
+     "class": "load-bearing",
      "estimated": true,
      "mode": "scale",
      "steps": {
       "0.5": {
+       "labFlips": [
+        {
+         "criteria": {
+          "row-heat": [
+           0.01714,
+           -0.02186
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
+        }
+       ],
        "moved": true,
        "pinMoves": [
         {
@@ -3243,6 +3539,16 @@
       },
       "0.8": {
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "row-heat",
+         "margin": [
+          0.01714,
+          0.001571
+         ],
+         "pair": "ride-out-the-restart|reference"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -3297,6 +3603,18 @@
        "value": 3.2
       },
       "1.25": {
+       "labFlips": [
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.001111
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
+        }
+       ],
        "moved": true,
        "pinMoves": [
         {
@@ -3352,6 +3670,18 @@
        "value": 5.0
       },
       "2.0": {
+       "labFlips": [
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.01519
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
+        }
+       ],
        "moved": true,
        "pinMoves": [
         {
@@ -3889,6 +4219,15 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "capped-in-july"
+        }
+       ],
        "value": 15.0
       },
       "0.8": {
@@ -3949,7 +4288,7 @@
      "value": 30.0
     },
     "fan_cfm_std": {
-     "class": "moderate",
+     "class": "load-bearing",
      "estimated": true,
      "mode": "scale",
      "steps": {
@@ -4012,9 +4351,33 @@
          },
          "pair": "seal-or-supply|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.01926
+          ],
+          "no-throttle": [
+           0.0,
+           -34.0
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "inlet",
+         "margin": [
+          0.02222,
+          -0.002593
+         ],
+         "pair": "ride-out-the-restart|a lighter build"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -4107,6 +4470,13 @@
           "summary.throttleSeconds>0",
           "trace.cpuThrottling"
          ],
+         "scenario": "cooling-stops"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
          "scenario": "hot-spare"
         },
         {
@@ -4120,6 +4490,18 @@
        "value": 11.0
       },
       "0.8": {
+       "labFlips": [
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.002963
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
+        }
+       ],
        "moved": true,
        "pinMoves": [
         {
@@ -4178,6 +4560,16 @@
       },
       "1.25": {
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "row-heat",
+         "margin": [
+          0.01714,
+          0.008286
+         ],
+         "pair": "ride-out-the-restart|reference"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -4226,6 +4618,16 @@
       },
       "2.0": {
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "row-heat",
+         "margin": [
+          0.01714,
+          0.001143
+         ],
+         "pair": "ride-out-the-restart|reference"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -4370,6 +4772,20 @@
          },
          "pair": "seal-or-supply|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.003333
+          ],
+          "no-throttle": [
+           0.0,
+           -34.0
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -4465,7 +4881,21 @@
           "summary.throttleSeconds>0",
           "trace.cpuThrottling"
          ],
+         "scenario": "cooling-stops"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
          "scenario": "hot-spare"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "capped-in-july"
         },
         {
          "events": [
@@ -4515,6 +4945,16 @@
           ]
          },
          "pair": "lose-a-fan|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.007407
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
          "to": "fail"
         },
         {
@@ -4687,6 +5127,16 @@
         }
        ],
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "row-heat",
+         "margin": [
+          0.01714,
+          0.003714
+         ],
+         "pair": "ride-out-the-restart|reference"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -5172,6 +5622,16 @@
      "steps": {
       "0.5": {
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "row-heat",
+         "margin": [
+          0.01714,
+          0.007714
+         ],
+         "pair": "ride-out-the-restart|reference"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -5324,6 +5784,16 @@
           ]
          },
          "pair": "psu-sweet-spot|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.005926
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
          "to": "fail"
         }
        ],
@@ -5610,6 +6080,16 @@
      "steps": {
       "0.5": {
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "row-heat",
+         "margin": [
+          0.01714,
+          0.007286
+         ],
+         "pair": "ride-out-the-restart|reference"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -5831,6 +6311,16 @@
          },
          "pair": "hot-aisle-lean-wall|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.0007407
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -5905,6 +6395,13 @@
           "summary.throttleSeconds>0",
           "trace.cpuThrottling"
          ],
+         "scenario": "capped-in-july"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
          "scenario": "altitude"
         }
        ],
@@ -5921,6 +6418,16 @@
      "steps": {
       "0.5": {
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "row-heat",
+         "margin": [
+          0.01714,
+          0.002571
+         ],
+         "pair": "ride-out-the-restart|reference"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -6039,6 +6546,16 @@
           ]
          },
          "pair": "hot-aisle-lean-wall|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.0003704
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
          "to": "fail"
         }
        ],
@@ -6176,6 +6693,16 @@
          },
          "pair": "seal-or-supply|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.01963
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -6244,6 +6771,13 @@
           "trace.cpuThrottling"
          ],
          "scenario": "starved-aisle"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "capped-in-july"
         },
         {
          "events": [
@@ -6565,11 +7099,23 @@
      "value": 5.0
     },
     "platform_base_w": {
-     "class": "moderate",
+     "class": "load-bearing",
      "estimated": true,
      "mode": "scale",
      "steps": {
       "0.5": {
+       "labFlips": [
+        {
+         "criteria": {
+          "row-heat": [
+           0.01714,
+           -0.02757
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
+        }
+       ],
        "moved": true,
        "pinMoves": [
         {
@@ -6597,6 +7143,18 @@
        "value": 30.0
       },
       "0.8": {
+       "labFlips": [
+        {
+         "criteria": {
+          "row-heat": [
+           0.01714,
+           -0.0008571
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
+        }
+       ],
        "moved": true,
        "pinMoves": [
         {
@@ -6624,6 +7182,18 @@
        "value": 48.0
       },
       "1.25": {
+       "labFlips": [
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.001852
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
+        }
+       ],
        "moved": true,
        "pinMoves": [
         {
@@ -6661,9 +7231,37 @@
          },
          "pair": "psu-sweet-spot|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.01778
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "row-heat",
+         "margin": [
+          -0.09171,
+          -0.002143
+         ],
+         "pair": "ride-out-the-restart|a lighter build"
+        },
+        {
+         "criterion": "inlet",
+         "margin": [
+          0.01667,
+          -0.005556
+         ],
+         "pair": "ride-out-the-restart|ease the load while the cooling is off"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -6692,6 +7290,169 @@
      },
      "unit": "W",
      "value": 60.0
+    },
+    "power_cap_guard_w": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 7.5
+      },
+      "0.8": {
+       "moved": true,
+       "value": 12.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 18.75
+      },
+      "2.0": {
+       "moved": true,
+       "value": 30.0
+      }
+     },
+     "unit": "W",
+     "value": 15.0
+    },
+    "power_cap_hysteresis_w": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 10.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 16.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 25.0
+      },
+      "2.0": {
+       "moved": true,
+       "value": 40.0
+      }
+     },
+     "unit": "W",
+     "value": 20.0
+    },
+    "power_cap_release_s": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 15.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 24.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 37.5
+      },
+      "2.0": {
+       "moved": true,
+       "value": 60.0
+      }
+     },
+     "unit": "s",
+     "value": 30.0
+    },
+    "power_cap_step_down": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.0101
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.01606
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.02488
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.03922
+      }
+     },
+     "unit": "fraction",
+     "value": 0.02
+    },
+    "power_cap_step_up": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.001001
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.001601
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.002499
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.003992
+      }
+     },
+     "unit": "fraction",
+     "value": 0.002
+    },
+    "psu_efficiency_at_0pct_load": {
+     "class": "moderate",
+     "clipped": true,
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "labFlips": [
+        {
+         "criteria": {
+          "above-break-even": [
+           -263.8,
+           175.2
+          ]
+         },
+         "pair": "share-or-spare|sleeper that costs more than it saves",
+         "to": "pass"
+        }
+       ],
+       "moved": true,
+       "value": 0.7391
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.8193
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.8763
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.9189
+      }
+     },
+     "unit": "fraction",
+     "value": 0.85
     },
     "psu_hot_spare_sleep_fraction": {
      "class": "moderate",
@@ -7086,12 +7847,22 @@
      "value": 4.0
     },
     "ssd_idle_w": {
-     "class": "inert",
+     "class": "moderate",
      "estimated": true,
      "mode": "scale",
      "steps": {
       "0.5": {
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "row-heat",
+         "margin": [
+          0.01714,
+          0.006143
+         ],
+         "pair": "ride-out-the-restart|reference"
+        }
+       ],
        "pinMoves": [
         {
          "from": 715.1,
@@ -7249,6 +8020,18 @@
        "value": 2.5
       },
       "2.0": {
+       "labFlips": [
+        {
+         "criteria": {
+          "inlet": [
+           0.003704,
+           -0.001852
+          ]
+         },
+         "pair": "ride-out-the-restart|reference",
+         "to": "fail"
+        }
+       ],
        "moved": true,
        "pinMoves": [
         {
@@ -7333,19 +8116,19 @@
      "value": 8.0
     }
    },
-   "constantsTotal": 69,
-   "estimatedTotal": 56,
+   "constantsTotal": 75,
+   "estimatedTotal": 62,
    "importTimeReads": [],
    "labTitles": {
     "hot-aisle-lean-wall": "Hot aisle, lean wall",
     "lose-a-fan": "Lose a fan, keep the clocks",
     "psu-sweet-spot": "Find the PSU sweet spot",
+    "ride-out-the-restart": "What has to be on the UPS for a ten-minute restart?",
     "seal-or-supply": "A starved aisle: seal it or feed it?",
     "share-or-spare": "Idle server, two supplies: share or spare?"
    },
    "neverReadByName": [
     "aisle_leak_area_m2",
-    "aisle_row_servers",
     "aisle_supply_ratio",
     "throttle_warn_margin_c"
    ],
@@ -7498,6 +8281,38 @@
       "summary.usdPerMtok>0": true,
       "trace.powerCapped": [
        false,
+       true
+      ]
+     }
+    },
+    "the-utility-calls": {
+     "signature": {
+      "summary.avgIdleDataPct>0": false,
+      "summary.avgPue>0": true,
+      "summary.failures>0": true,
+      "summary.peakFacilityMw>0": true,
+      "summary.powerCappedHours>0": true,
+      "summary.timeToFirstTokenH>0": true,
+      "summary.tokensTotalB>0": true,
+      "summary.usdPerMtok>0": true,
+      "trace.powerCapped": [
+       true,
+       true
+      ]
+     }
+    },
+    "the-utility-calls-deep": {
+     "signature": {
+      "summary.avgIdleDataPct>0": false,
+      "summary.avgPue>0": true,
+      "summary.failures>0": true,
+      "summary.peakFacilityMw>0": true,
+      "summary.powerCappedHours>0": true,
+      "summary.timeToFirstTokenH>0": true,
+      "summary.tokensTotalB>0": true,
+      "summary.usdPerMtok>0": true,
+      "trace.powerCapped": [
+       true,
        true
       ]
      }
@@ -11552,6 +12367,46 @@
       ]
      }
     },
+    "lost-charge-at-altitude": {
+     "signature": {
+      "summary.cappedSeconds>0": false,
+      "summary.deliveredKwh>0": true,
+      "summary.minCapPct>0": true,
+      "summary.peakChipC>0": true,
+      "summary.peakItKw>0": true,
+      "summary.steadyItKw>0": true,
+      "summary.tripped": false,
+      "summary.trips>0": false,
+      "trace.capping": [
+       false,
+       true
+      ],
+      "trace.cavitating": [
+       true,
+       true
+      ],
+      "trace.facValveSaturated": [
+       false,
+       true
+      ],
+      "trace.facilityCooling": [
+       true,
+       false
+      ],
+      "trace.facilityPumpsOn": [
+       true,
+       false
+      ],
+      "trace.floorActive": [
+       true,
+       false
+      ],
+      "trace.highPointBelowRoom": [
+       true,
+       true
+      ]
+     }
+    },
     "no-spare": {
      "headlines": {
       "with no spare pump the loop still carries the load uncapped": true
@@ -11728,6 +12583,38 @@
       "trace.floorActive": [
        true,
        true
+      ]
+     }
+    },
+    "which-fault": {
+     "signature": {
+      "summary.cappedSeconds>0": false,
+      "summary.deliveredKwh>0": true,
+      "summary.minCapPct>0": true,
+      "summary.peakChipC>0": true,
+      "summary.peakItKw>0": true,
+      "summary.steadyItKw>0": true,
+      "summary.tripped": false,
+      "summary.trips>0": false,
+      "trace.capping": [
+       false,
+       true
+      ],
+      "trace.facValveSaturated": [
+       false,
+       true
+      ],
+      "trace.facilityCooling": [
+       true,
+       false
+      ],
+      "trace.facilityPumpsOn": [
+       true,
+       false
+      ],
+      "trace.floorActive": [
+       true,
+       false
       ]
      }
     },
@@ -12004,6 +12891,80 @@
      "passed": false
     },
     "ride-the-flow-loss|zero load": {
+     "failing": [
+      "work"
+     ],
+     "passed": false
+    },
+    "tank-on-discharge|a fill too low for the top of the rack": {
+     "failing": [
+      "top-above-room"
+     ],
+     "passed": false
+    },
+    "tank-on-discharge|charge it as far as the ceiling allows": {
+     "failing": [
+      "top-above-room"
+     ],
+     "passed": false
+    },
+    "tank-on-discharge|charge the discharge-side tank hard": {
+     "failing": [
+      "tank-ceiling"
+     ],
+     "passed": false
+    },
+    "tank-on-discharge|lower the rack instead": {
+     "failing": [
+      "margin",
+      "no-cavitation",
+      "top-above-room"
+     ],
+     "passed": false
+    },
+    "tank-on-discharge|move to sea level": {
+     "failing": [
+      "site"
+     ],
+     "passed": false
+    },
+    "tank-on-discharge|no pump failure": {
+     "failing": [
+      "pump-lost"
+     ],
+     "passed": false
+    },
+    "tank-on-discharge|reference": {
+     "failing": [],
+     "knifeEdge": {
+      "modelled": 0.003333,
+      "site": 0.005952
+     },
+     "passed": true
+    },
+    "tank-on-discharge|repair the pump": {
+     "failing": [
+      "pump-lost"
+     ],
+     "passed": false
+    },
+    "tank-on-discharge|short run": {
+     "failing": [
+      "full-run",
+      "modelled",
+      "pump-lost"
+     ],
+     "passed": false
+    },
+    "tank-on-discharge|switch the pressure model off": {
+     "failing": [
+      "margin",
+      "modelled",
+      "site"
+     ],
+     "passed": false
+    },
+    "tank-on-discharge|zero load": {
      "failing": [
       "work"
      ],
@@ -12935,6 +13896,12 @@
           "trace.capping"
          ],
          "scenario": "half-mated-qd"
+        },
+        {
+         "events": [
+          "trace.cavitating"
+         ],
+         "scenario": "lost-charge-at-altitude"
         }
        ],
        "value": 7.762
@@ -13380,6 +14347,20 @@
        "labFlips": [
         {
          "criteria": {
+          "margin": [
+           0.9646,
+           -0.7338
+          ],
+          "no-cavitation": [
+           0.0,
+           -301.0
+          ]
+         },
+         "pair": "tank-on-discharge|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
           "chip-ceiling": [
            -0.007176,
            0.04471
@@ -13488,6 +14469,15 @@
           "trace.capping"
          ],
          "scenario": "half-mated-qd"
+        },
+        {
+         "events": [
+          "summary.cappedSeconds>0",
+          "trace.capping",
+          "trace.facValveSaturated",
+          "trace.floorActive"
+         ],
+         "scenario": "lost-charge-at-altitude"
         }
        ],
        "value": 170.0
@@ -13650,6 +14640,14 @@
          "to": 192.0
         }
        ],
+       "storyChanges": [
+        {
+         "events": [
+          "trace.cavitating"
+         ],
+         "scenario": "lost-charge-at-altitude"
+        }
+       ],
        "value": 425.0
       },
       "2.0": {
@@ -13723,6 +14721,14 @@
          "pin": 3,
          "rel": -0.6666,
          "to": 40.01
+        }
+       ],
+       "storyChanges": [
+        {
+         "events": [
+          "trace.cavitating"
+         ],
+         "scenario": "lost-charge-at-altitude"
         }
        ],
        "value": 680.0
@@ -13824,6 +14830,16 @@
          },
          "pair": "pump-down-warm-day|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "work": [
+           0.0101,
+           -0.4949
+          ]
+         },
+         "pair": "tank-on-discharge|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -13885,6 +14901,12 @@
           "trace.capping"
          ],
          "scenario": "half-mated-qd"
+        },
+        {
+         "events": [
+          "trace.cavitating"
+         ],
+         "scenario": "lost-charge-at-altitude"
         }
        ],
        "value": 20.0
@@ -13951,6 +14973,16 @@
           ]
          },
          "pair": "pump-down-warm-day|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "work": [
+           0.0101,
+           -0.1919
+          ]
+         },
+         "pair": "tank-on-discharge|reference",
          "to": "fail"
         }
        ],
@@ -14198,6 +15230,13 @@
           "trace.capping"
          ],
          "scenario": "why-reverse-return"
+        },
+        {
+         "events": [
+          "summary.cappedSeconds>0",
+          "trace.capping"
+         ],
+         "scenario": "lost-charge-at-altitude"
         }
        ],
        "value": 80.0
@@ -15771,6 +16810,14 @@
          "to": 196.7
         }
        ],
+       "storyChanges": [
+        {
+         "events": [
+          "trace.cavitating"
+         ],
+         "scenario": "lost-charge-at-altitude"
+        }
+       ],
        "value": 0.325
       },
       "0.8": {
@@ -15787,6 +16834,14 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "trace.cavitating"
+         ],
+         "scenario": "lost-charge-at-altitude"
+        }
+       ],
        "value": 0.52
       },
       "1.25": {
@@ -15869,9 +16924,37 @@
          },
          "pair": "pump-down-warm-day|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "margin": [
+           -0.6115,
+           7.286
+          ],
+          "no-cavitation": [
+           -301.0,
+           0.0
+          ],
+          "top-above-room": [
+           -301.0,
+           0.0
+          ]
+         },
+         "pair": "tank-on-discharge|lower the rack instead",
+         "to": "pass"
         }
        ],
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "tank-ceiling",
+         "margin": [
+          0.036,
+          -0.003
+         ],
+         "pair": "tank-on-discharge|charge it as far as the ceiling allows"
+        }
+       ],
        "pinMoves": [
         {
          "from": 198.3,
@@ -15879,6 +16962,14 @@
          "pin": 1,
          "rel": -0.0362,
          "to": 191.2
+        }
+       ],
+       "storyChanges": [
+        {
+         "events": [
+          "trace.cavitating"
+         ],
+         "scenario": "lost-charge-at-altitude"
         }
        ],
        "value": 105.0
@@ -15919,6 +17010,14 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "trace.cavitating"
+         ],
+         "scenario": "lost-charge-at-altitude"
+        }
+       ],
        "value": 168.0
       },
       "1.25": {
@@ -16599,6 +17698,13 @@
           "trace.capping"
          ],
          "scenario": "why-reverse-return"
+        },
+        {
+         "events": [
+          "summary.cappedSeconds>0",
+          "trace.capping"
+         ],
+         "scenario": "lost-charge-at-altitude"
         }
        ],
        "value": 1.0
@@ -16879,6 +17985,12 @@
           "trace.capping"
          ],
          "scenario": "half-mated-qd"
+        },
+        {
+         "events": [
+          "trace.cavitating"
+         ],
+         "scenario": "lost-charge-at-altitude"
         }
        ],
        "value": 2.048
@@ -17141,7 +18253,8 @@
    "labTitles": {
     "full-rack-lean-pumps": "Full rack, leanest pumps",
     "pump-down-warm-day": "A pump down on a warm day",
-    "ride-the-flow-loss": "Ride out a facility flow loss"
+    "ride-the-flow-loss": "Ride out a facility flow loss",
+    "tank-on-discharge": "The tank on the wrong side of the pumps"
    },
    "neverReadByName": [
     "tau_loop_s"
@@ -17215,6 +18328,33 @@
       ]
      }
     },
+    "an-hour-to-eighty": {
+     "signature": {
+      "summary.fpsMinute15>0": false,
+      "summary.fpsMinute1>0": false,
+      "summary.minBatteryPct>0": true,
+      "summary.peakSystemW>0": true,
+      "summary.shutdown": false,
+      "summary.steadySystemW>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
+       true
+      ],
+      "trace.onLap": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
     "benchmark-lie": {
      "headlines": {
       "fps at minute 1 beats fps at minute 15": true,
@@ -17238,6 +18378,89 @@
       ],
       "trace.onLap": [
        false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "charger-in-the-drawer": {
+     "signature": {
+      "summary.fpsMinute15>0": false,
+      "summary.fpsMinute1>0": false,
+      "summary.minBatteryPct>0": true,
+      "summary.peakSystemW>0": true,
+      "summary.shutdown": false,
+      "summary.steadySystemW>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
+       true
+      ],
+      "trace.onLap": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "dusty-after-two-years": {
+     "signature": {
+      "summary.extraNoiseDb>0": true,
+      "summary.fpsMinute15>0": true,
+      "summary.fpsMinute1>0": true,
+      "summary.minBatteryPct>0": true,
+      "summary.peakSystemW>0": true,
+      "summary.shutdown": false,
+      "summary.steadySystemW>0": true,
+      "summary.sustainedLostW>0": true,
+      "summary.throttleSeconds>0": true,
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       true,
+       true
+      ],
+      "trace.onLap": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "fold-it-back": {
+     "signature": {
+      "summary.fpsMinute15>0": false,
+      "summary.fpsMinute1>0": false,
+      "summary.minBatteryPct>0": true,
+      "summary.peakSystemW>0": true,
+      "summary.shutdown": false,
+      "summary.steadySystemW>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
+       true
+      ],
+      "trace.onLap": [
+       true,
        true
       ],
       "trace.poweredOn": [
@@ -17442,6 +18665,87 @@
       ],
       "trace.gpuThrottling": [
        true,
+       true
+      ],
+      "trace.onLap": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "same-watts-wider-chip": {
+     "signature": {
+      "summary.fpsMinute15>0": true,
+      "summary.fpsMinute1>0": true,
+      "summary.minBatteryPct>0": true,
+      "summary.peakSystemW>0": true,
+      "summary.shutdown": false,
+      "summary.steadySystemW>0": true,
+      "summary.throttleSeconds>0": true,
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
+       true
+      ],
+      "trace.onLap": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "small-supply-holds-the-turbo": {
+     "signature": {
+      "summary.fpsMinute15>0": true,
+      "summary.fpsMinute1>0": true,
+      "summary.minBatteryPct>0": true,
+      "summary.peakSystemW>0": true,
+      "summary.shutdown": false,
+      "summary.steadySystemW>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
+       true
+      ],
+      "trace.onLap": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "the-bricks-own-heat": {
+     "signature": {
+      "summary.fpsMinute15>0": true,
+      "summary.fpsMinute1>0": true,
+      "summary.minBatteryPct>0": true,
+      "summary.peakSystemW>0": true,
+      "summary.shutdown": false,
+      "summary.steadySystemW>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
        true
       ],
       "trace.onLap": [
@@ -17849,6 +19153,18 @@
       },
       "2.0": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.fpsMinute15>0",
+          "summary.fpsMinute1>0",
+          "summary.shutdown",
+          "summary.steadySystemW>0",
+          "trace.poweredOn"
+         ],
+         "scenario": "small-supply-holds-the-turbo"
+        }
+       ],
        "value": 50.0
       }
      },
@@ -18144,6 +19460,14 @@
           "trace.gpuThrottling"
          ],
          "scenario": "same-heat-different-hand"
+        },
+        {
+         "events": [
+          "summary.extraNoiseDb>0",
+          "summary.throttleSeconds>0",
+          "trace.gpuThrottling"
+         ],
+         "scenario": "dusty-after-two-years"
         }
        ],
        "value": 70.0
@@ -18158,6 +19482,15 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.gpuThrottling"
+         ],
+         "scenario": "dusty-after-two-years"
+        }
+       ],
        "value": 112.0
       },
       "1.25": {
@@ -18206,6 +19539,14 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.sustainedLostW>0"
+         ],
+         "scenario": "dusty-after-two-years"
+        }
+       ],
        "value": 280.0
       }
      },
@@ -18227,6 +19568,15 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.gpuThrottling"
+         ],
+         "scenario": "dusty-after-two-years"
+        }
+       ],
        "value": 0.275
       },
       "0.8": {
@@ -18259,6 +19609,14 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.sustainedLostW>0"
+         ],
+         "scenario": "dusty-after-two-years"
+        }
+       ],
        "value": 1.1
       }
      },
@@ -18717,19 +20075,28 @@
      "mode": "scale",
      "steps": {
       "0.5": {
-       "moved": false,
+       "moved": true,
        "value": 0.11
       },
       "0.8": {
-       "moved": false,
+       "moved": true,
        "value": 0.176
       },
       "1.25": {
-       "moved": false,
+       "moved": true,
        "value": 0.275
       },
       "2.0": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "small-supply-holds-the-turbo"
+        }
+       ],
        "value": 0.44
       }
      },
@@ -19082,6 +20449,66 @@
      "unit": "fraction",
      "value": 0.92
     },
+    "dust_budget_exponent": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.4
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.64
+      },
+      "1.25": {
+       "moved": true,
+       "value": 1.0
+      },
+      "2.0": {
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.extraNoiseDb>0",
+          "summary.throttleSeconds>0",
+          "trace.gpuThrottling"
+         ],
+         "scenario": "dusty-after-two-years"
+        }
+       ],
+       "value": 1.6
+      }
+     },
+     "unit": "—",
+     "value": 0.8
+    },
+    "dvfs_exponent": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 1.25
+      },
+      "0.8": {
+       "moved": true,
+       "value": 2.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 3.125
+      },
+      "2.0": {
+       "moved": true,
+       "value": 5.0
+      }
+     },
+     "unit": "—",
+     "value": 2.5
+    },
     "fan_count_aio": {
      "class": "inert",
      "estimated": true,
@@ -19386,6 +20813,13 @@
           "trace.gpuThrottling"
          ],
          "scenario": "same-heat-different-hand"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.gpuThrottling"
+         ],
+         "scenario": "dusty-after-two-years"
         }
        ],
        "value": 33.33
@@ -19554,6 +20988,13 @@
           "trace.gpuThrottling"
          ],
          "scenario": "same-heat-different-hand"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.gpuThrottling"
+         ],
+         "scenario": "dusty-after-two-years"
         }
        ],
        "value": 2.4
@@ -20017,6 +21458,16 @@
           "trace.gpuThrottling"
          ],
          "scenario": "meeting-room"
+        },
+        {
+         "events": [
+          "summary.fpsMinute15>0",
+          "summary.fpsMinute1>0",
+          "summary.shutdown",
+          "summary.steadySystemW>0",
+          "trace.poweredOn"
+         ],
+         "scenario": "small-supply-holds-the-turbo"
         }
        ],
        "value": 1.3
@@ -20024,6 +21475,31 @@
      },
      "unit": "× TGP",
      "value": 1.15
+    },
+    "gpu_core_full_clock_w": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.01728
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.02764
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.04319
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.06911
+      }
+     },
+     "unit": "W",
+     "value": 0.03456
     },
     "gpu_idle_fraction": {
      "class": "moderate",
@@ -20233,6 +21709,14 @@
           "trace.gpuThrottling"
          ],
          "scenario": "same-heat-different-hand"
+        },
+        {
+         "events": [
+          "summary.extraNoiseDb>0",
+          "summary.throttleSeconds>0",
+          "trace.gpuThrottling"
+         ],
+         "scenario": "dusty-after-two-years"
         }
        ],
        "value": 0.14
@@ -20283,6 +21767,13 @@
           "trace.gpuThrottling"
          ],
          "scenario": "same-heat-different-hand"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.gpuThrottling"
+         ],
+         "scenario": "dusty-after-two-years"
         }
        ],
        "value": 0.224
@@ -20325,6 +21816,14 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.extraNoiseDb>0"
+         ],
+         "scenario": "dusty-after-two-years"
+        }
+       ],
        "value": 0.56
       }
      },
@@ -20478,6 +21977,12 @@
           "trace.gpuThrottling"
          ],
          "scenario": "meeting-room"
+        },
+        {
+         "events": [
+          "trace.gpuThrottling"
+         ],
+         "scenario": "same-watts-wider-chip"
         }
        ],
        "value": 0.72
@@ -20485,6 +21990,31 @@
      },
      "unit": "K/W",
      "value": 0.36
+    },
+    "gpu_ref_cores": {
+     "class": "inert",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 1280.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 2048.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 3200.0
+      },
+      "2.0": {
+       "moved": true,
+       "value": 5120.0
+      }
+     },
+     "unit": "—",
+     "value": 2560.0
     },
     "gpu_target_c": {
      "class": "load-bearing",
@@ -20546,6 +22076,13 @@
           "trace.gpuThrottling"
          ],
          "scenario": "same-heat-different-hand"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.gpuThrottling"
+         ],
+         "scenario": "dusty-after-two-years"
         }
        ],
        "value": 75.0
@@ -20823,6 +22360,13 @@
           "trace.gpuThrottling"
          ],
          "scenario": "same-heat-different-hand"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.gpuThrottling"
+         ],
+         "scenario": "dusty-after-two-years"
         }
        ],
        "value": 30.0
@@ -20894,6 +22438,12 @@
           "trace.gpuThrottling"
          ],
          "scenario": "meeting-room"
+        },
+        {
+         "events": [
+          "summary.extraNoiseDb>0"
+         ],
+         "scenario": "dusty-after-two-years"
         }
        ],
        "value": 82.0
@@ -21020,6 +22570,13 @@
           "trace.gpuThrottling"
          ],
          "scenario": "same-heat-different-hand"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.gpuThrottling"
+         ],
+         "scenario": "dusty-after-two-years"
         }
        ],
        "value": 92.0
@@ -21589,13 +23146,77 @@
      "unit": "s",
      "value": 28.0
     },
-    "psu_trip_fraction": {
+    "psu_efficiency_at_0pct_load": {
      "class": "unread",
+     "clipped": true,
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 0.6667
+      },
+      "0.8": {
+       "moved": false,
+       "value": 0.7619
+      },
+      "1.25": {
+       "moved": false,
+       "value": 0.8333
+      },
+      "2.0": {
+       "moved": false,
+       "value": 0.8889
+      }
+     },
+     "unit": "fraction",
+     "value": 0.8
+    },
+    "psu_efficiency_at_10pct_load": {
+     "class": "unread",
+     "clipped": true,
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 0.7699
+      },
+      "0.8": {
+       "moved": false,
+       "value": 0.8426
+      },
+      "1.25": {
+       "moved": false,
+       "value": 0.8932
+      },
+      "2.0": {
+       "moved": false,
+       "value": 0.9305
+      }
+     },
+     "unit": "fraction",
+     "value": 0.87
+    },
+    "psu_trip_fraction": {
+     "class": "inert",
      "estimated": true,
      "mode": "excess",
      "steps": {
       "0.5": {
-       "moved": false,
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.fpsMinute15>0",
+          "summary.fpsMinute1>0",
+          "summary.shutdown",
+          "summary.steadySystemW>0",
+          "trace.poweredOn"
+         ],
+         "scenario": "small-supply-holds-the-turbo"
+        }
+       ],
        "value": 1.05
       },
       "0.8": {
@@ -21827,6 +23448,47 @@
      "unit": "dB(A)",
      "value": 20.0
     },
+    "skin_area_ref_mm2": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0"
+         ],
+         "scenario": "same-watts-wider-chip"
+        }
+       ],
+       "value": 35570.0
+      },
+      "0.8": {
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0"
+         ],
+         "scenario": "same-watts-wider-chip"
+        }
+       ],
+       "value": 56920.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 88930.0
+      },
+      "2.0": {
+       "moved": true,
+       "value": 142300.0
+      }
+     },
+     "unit": "mm²",
+     "value": 71140.0
+    },
     "skin_cap_c": {
      "class": "load-bearing",
      "estimated": true,
@@ -21924,10 +23586,26 @@
       },
       "1.25": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0"
+         ],
+         "scenario": "same-watts-wider-chip"
+        }
+       ],
        "value": 48.0
       },
       "2.0": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0"
+         ],
+         "scenario": "same-watts-wider-chip"
+        }
+       ],
        "value": 51.0
       }
      },
@@ -21955,10 +23633,26 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0"
+         ],
+         "scenario": "same-watts-wider-chip"
+        }
+       ],
        "value": 0.05
       },
       "0.8": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0"
+         ],
+         "scenario": "same-watts-wider-chip"
+        }
+       ],
        "value": 0.08
       },
       "1.25": {
@@ -22119,6 +23813,13 @@
           "summary.throttleSeconds>0"
          ],
          "scenario": "meeting-room"
+        },
+        {
+         "events": [
+          "summary.extraNoiseDb>0",
+          "summary.sustainedLostW>0"
+         ],
+         "scenario": "dusty-after-two-years"
         }
        ],
        "value": 0.2
@@ -22603,9 +24304,14 @@
      "value": 30.0
     }
    },
-   "constantsTotal": 68,
-   "estimatedTotal": 67,
-   "importTimeReads": [],
+   "constantsTotal": 75,
+   "estimatedTotal": 73,
+   "importTimeReads": [
+    "charge_rate_max_w",
+    "charger_efficiency",
+    "skin_cap_c",
+    "skin_ref_c"
+   ],
    "labTitles": {
     "charge-while-you-play": "Charge while you play",
     "hour-of-tokens": "An hour of tokens on a worn pack",
@@ -23482,23 +25188,23 @@
        "value": 67.0
       },
       "2.0": {
-       "headlineFlips": [
+       "labFlips": [
         {
-         "from": true,
-         "headline": "protection steps every tray down together",
-         "scenario": "pump-down",
-         "to": false
+         "criteria": {
+          "no-throttle": [
+           -815.0,
+           0.0
+          ],
+          "work": [
+           -0.05667,
+           0.12
+          ]
+         },
+         "pair": "warm-water-pump-down|warmest water at full load",
+         "to": "pass"
         }
        ],
        "moved": true,
-       "storyChanges": [
-        {
-         "events": [
-          "summary.stragglerLossPct>0"
-         ],
-         "scenario": "pump-down"
-        }
-       ],
        "value": 70.0
       }
      },
@@ -25380,7 +27086,7 @@
      "value": 0.1
     },
     "gpu_r_th_liquid": {
-     "class": "load-bearing",
+     "class": "moderate",
      "estimated": true,
      "mode": "scale",
      "steps": {
@@ -25393,39 +27099,7 @@
        "value": 0.0144
       },
       "1.25": {
-       "headlineFlips": [
-        {
-         "from": true,
-         "headline": "protection steps every tray down together",
-         "scenario": "pump-down",
-         "to": false
-        }
-       ],
-       "labFlips": [
-        {
-         "criteria": {
-          "no-throttle": [
-           0.0,
-           -771.0
-          ],
-          "work": [
-           0.008,
-           -0.001712
-          ]
-         },
-         "pair": "warm-water-pump-down|reference",
-         "to": "fail"
-        }
-       ],
        "moved": true,
-       "storyChanges": [
-        {
-         "events": [
-          "summary.stragglerLossPct>0"
-         ],
-         "scenario": "pump-down"
-        }
-       ],
        "value": 0.0225
       },
       "2.0": {
@@ -25441,18 +27115,6 @@
          "headline": "but stays under the 65 °C throttle line, nothing throttles",
          "scenario": "warm-water",
          "to": false
-        },
-        {
-         "from": true,
-         "headline": "the return crosses the 65 °C throttle line",
-         "scenario": "pump-down",
-         "to": false
-        },
-        {
-         "from": true,
-         "headline": "protection steps every tray down together",
-         "scenario": "pump-down",
-         "to": false
         }
        ],
        "labFlips": [
@@ -25460,11 +27122,11 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -1121.0
+           -1051.0
           ],
           "work": [
            0.008,
-           -0.147
+           -0.1427
           ]
          },
          "pair": "warm-water-pump-down|reference",
@@ -25476,17 +27138,10 @@
         {
          "events": [
           "summary.gpuHoursWasted>0",
-          "summary.stragglerLossPct>0",
           "summary.throttleSeconds>0",
           "summary.wearRefCyclesPerDay>0"
          ],
          "scenario": "warm-water"
-        },
-        {
-         "events": [
-          "summary.stragglerLossPct>0"
-         ],
-         "scenario": "pump-down"
         }
        ],
        "value": 0.036
@@ -26683,12 +28338,6 @@
          "headline": "every cycle is the same swing",
          "scenario": "checkpoint-every-30-min",
          "to": false
-        },
-        {
-         "from": true,
-         "headline": "protection steps every tray down together",
-         "scenario": "pump-down",
-         "to": false
         }
        ],
        "labFlips": [
@@ -26700,16 +28349,6 @@
           ]
          },
          "pair": "worst-seat|reference",
-         "to": "fail"
-        },
-        {
-         "criteria": {
-          "no-throttle": [
-           0.0,
-           -757.0
-          ]
-         },
-         "pair": "warm-water-pump-down|reference",
          "to": "fail"
         }
        ],
@@ -26747,12 +28386,6 @@
           "summary.throttleSeconds>0"
          ],
          "scenario": "checkpoint-every-30-min"
-        },
-        {
-         "events": [
-          "summary.stragglerLossPct>0"
-         ],
-         "scenario": "pump-down"
         }
        ],
        "value": 85.0
@@ -27707,6 +29340,32 @@
      "unit": "°C per slot",
      "value": 1.1
     },
+    "psu_efficiency_at_0pct_load": {
+     "class": "inert",
+     "clipped": true,
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.7391
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.8193
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.8763
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.9189
+      }
+     },
+     "unit": "fraction",
+     "value": 0.85
+    },
     "psu_trip_fraction": {
      "class": "unread",
      "estimated": true,
@@ -28021,6 +29680,31 @@
      },
      "unit": "fraction",
      "value": 0.12
+    },
+    "restricted_flow_fraction": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 0.1111
+      },
+      "0.8": {
+       "moved": false,
+       "value": 0.1667
+      },
+      "1.25": {
+       "moved": false,
+       "value": 0.2381
+      },
+      "2.0": {
+       "moved": false,
+       "value": 0.3333
+      }
+     },
+     "unit": "fraction of a clear tray's equal share",
+     "value": 0.2
     },
     "stall_power_fraction": {
      "class": "inert",
@@ -28601,7 +30285,7 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -821.0
+           -814.0
           ],
           "valid-build": [
            0.0,
@@ -28609,7 +30293,7 @@
           ],
           "work": [
            0.008,
-           -0.1382
+           -0.1346
           ]
          },
          "pair": "warm-water-pump-down|reference",
@@ -29241,8 +30925,8 @@
      "value": 4186.0
     }
    },
-   "constantsTotal": 64,
-   "estimatedTotal": 53,
+   "constantsTotal": 66,
+   "estimatedTotal": 55,
    "importTimeReads": [],
    "labTitles": {
     "starved-not-stalled": "Starved, not stalled",
@@ -29433,7 +31117,7 @@
       "summary.recallPct>0": true,
       "trace.deviceStatusAllGreen": [
        true,
-       false
+       true
       ]
      }
     },
@@ -29474,7 +31158,7 @@
       "summary.recallPct>0": true,
       "trace.deviceStatusAllGreen": [
        true,
-       false
+       true
       ]
      }
     }
@@ -29928,13 +31612,15 @@
        "storyChanges": [
         {
          "events": [
-          "summary.capacityOutage"
+          "summary.capacityOutage",
+          "trace.deviceStatusAllGreen"
          ],
          "scenario": "tune-the-detector"
         },
         {
          "events": [
-          "summary.capacityOutage"
+          "summary.capacityOutage",
+          "trace.deviceStatusAllGreen"
          ],
          "scenario": "same-alarms-sooner"
         }
@@ -29958,13 +31644,15 @@
        "storyChanges": [
         {
          "events": [
-          "summary.capacityOutage"
+          "summary.capacityOutage",
+          "trace.deviceStatusAllGreen"
          ],
          "scenario": "tune-the-detector"
         },
         {
          "events": [
-          "summary.capacityOutage"
+          "summary.capacityOutage",
+          "trace.deviceStatusAllGreen"
          ],
          "scenario": "same-alarms-sooner"
         }
@@ -29985,6 +31673,14 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "trace.deviceStatusAllGreen"
+         ],
+         "scenario": "days-to-full"
+        }
+       ],
        "value": 3.125
       },
       "2.0": {
@@ -30001,6 +31697,14 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "trace.deviceStatusAllGreen"
+         ],
+         "scenario": "days-to-full"
+        }
+       ],
        "value": 5.0
       }
      },
@@ -30321,6 +32025,7 @@
       "summary.peakBackupWindowHours>0": true,
       "summary.peakStreamEntropyPct>0": true,
       "summary.summaryVectorGb>0": true,
+      "summary.worstRestoreHours>0": true,
       "trace.capacityNoticed": [
        true,
        true
@@ -30358,6 +32063,7 @@
       "summary.peakBackupWindowHours>0": true,
       "summary.peakStreamEntropyPct>0": true,
       "summary.summaryVectorGb>0": true,
+      "summary.worstRestoreHours>0": true,
       "trace.capacityNoticed": [
        true,
        true
@@ -30394,6 +32100,7 @@
       "summary.peakBackupWindowHours>0": true,
       "summary.peakStreamEntropyPct>0": true,
       "summary.summaryVectorGb>0": true,
+      "summary.worstRestoreHours>0": true,
       "trace.capacityNoticed": [
        false,
        true
@@ -30431,6 +32138,7 @@
       "summary.peakBackupWindowHours>0": true,
       "summary.peakStreamEntropyPct>0": true,
       "summary.summaryVectorGb>0": true,
+      "summary.worstRestoreHours>0": true,
       "trace.capacityNoticed": [
        false,
        true
@@ -30467,6 +32175,7 @@
       "summary.peakBackupWindowHours>0": true,
       "summary.peakStreamEntropyPct>0": true,
       "summary.summaryVectorGb>0": true,
+      "summary.worstRestoreHours>0": true,
       "trace.capacityNoticed": [
        false,
        true
@@ -30503,6 +32212,7 @@
       "summary.peakBackupWindowHours>0": true,
       "summary.peakStreamEntropyPct>0": true,
       "summary.summaryVectorGb>0": true,
+      "summary.worstRestoreHours>0": true,
       "trace.capacityNoticed": [
        false,
        true
@@ -30539,6 +32249,7 @@
       "summary.peakBackupWindowHours>0": true,
       "summary.peakStreamEntropyPct>0": true,
       "summary.summaryVectorGb>0": true,
+      "summary.worstRestoreHours>0": true,
       "trace.capacityNoticed": [
        false,
        true
@@ -31332,6 +33043,31 @@
      "unit": "reads/s per drive",
      "value": 100.0
     },
+    "hdd_seq_read_mbps": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 100.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 160.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 250.0
+      },
+      "2.0": {
+       "moved": true,
+       "value": 400.0
+      }
+     },
+     "unit": "MB/s per drive",
+     "value": 200.0
+    },
     "hdd_seq_write_mbps": {
      "class": "inert",
      "estimated": true,
@@ -31632,6 +33368,31 @@
      "unit": "reads/s per drive",
      "value": 20000.0
     },
+    "ssd_seq_read_mbps": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 250.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 400.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 625.0
+      },
+      "2.0": {
+       "moved": false,
+       "value": 1000.0
+      }
+     },
+     "unit": "MB/s per drive",
+     "value": 500.0
+    },
     "ssd_seq_write_mbps": {
      "class": "unread",
      "estimated": true,
@@ -31731,8 +33492,8 @@
      "value": 4.0
     }
    },
-   "constantsTotal": 19,
-   "estimatedTotal": 15,
+   "constantsTotal": 21,
+   "estimatedTotal": 17,
    "importTimeReads": [],
    "labTitles": {
     "branch-box-memory": "How long can the branch box remember?",
@@ -31833,6 +33594,28 @@
       "the panel's own budget never changes": true,
       "wall power jumps by more than the 90 W delivered": true
      },
+     "signature": {
+      "summary.peakAcW>0": true,
+      "summary.standbyW>0": true,
+      "summary.steadyAcW>0": true,
+      "trace.on": [
+       true,
+       false
+      ]
+     }
+    },
+    "lean-back": {
+     "signature": {
+      "summary.peakAcW>0": true,
+      "summary.standbyW>0": true,
+      "summary.steadyAcW>0": true,
+      "trace.on": [
+       true,
+       false
+      ]
+     }
+    },
+    "office-vs-dark-room": {
      "signature": {
       "summary.peakAcW>0": true,
       "summary.standbyW>0": true,
@@ -32060,6 +33843,31 @@
     }
    },
    "constants": {
+    "als_backlight_ceiling_w": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 20.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 31.99
+      },
+      "1.25": {
+       "moved": false,
+       "value": 49.99
+      },
+      "2.0": {
+       "moved": false,
+       "value": 79.98
+      }
+     },
+     "unit": "W",
+     "value": 39.99
+    },
     "als_backlight_max_w": {
      "class": "inert",
      "estimated": true,
@@ -32285,6 +34093,59 @@
      "unit": "s",
      "value": 2.0
     },
+    "edge_backlight_ceiling_w": {
+     "class": "load-bearing",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "headlineFlips": [
+        {
+         "from": true,
+         "headline": "backlight watts scale linearly with the slider",
+         "scenario": "brightness-bill",
+         "to": false
+        }
+       ],
+       "labFlips": [
+        {
+         "criteria": {
+          "heat": [
+           -0.01132,
+           0.06132
+          ]
+         },
+         "pair": "dock-cool-desk|full charge at the floor",
+         "to": "pass"
+        }
+       ],
+       "moved": true,
+       "value": 16.68
+      },
+      "0.8": {
+       "headlineFlips": [
+        {
+         "from": true,
+         "headline": "backlight watts scale linearly with the slider",
+         "scenario": "brightness-bill",
+         "to": false
+        }
+       ],
+       "moved": true,
+       "value": 26.68
+      },
+      "1.25": {
+       "moved": false,
+       "value": 41.69
+      },
+      "2.0": {
+       "moved": false,
+       "value": 66.7
+      }
+     },
+     "unit": "W",
+     "value": 33.35
+    },
     "edge_backlight_max_w": {
      "class": "load-bearing",
      "estimated": true,
@@ -32333,6 +34194,14 @@
        "value": 23.2
       },
       "1.25": {
+       "headlineFlips": [
+        {
+         "from": true,
+         "headline": "backlight watts scale linearly with the slider",
+         "scenario": "brightness-bill",
+         "to": false
+        }
+       ],
        "labFlips": [
         {
          "criteria": {
@@ -32349,12 +34218,20 @@
        "value": 36.25
       },
       "2.0": {
+       "headlineFlips": [
+        {
+         "from": true,
+         "headline": "backlight watts scale linearly with the slider",
+         "scenario": "brightness-bill",
+         "to": false
+        }
+       ],
        "labFlips": [
         {
          "criteria": {
           "heat": [
            0.003421,
-           -0.5079
+           -0.3629
           ]
          },
          "pair": "dock-cool-desk|reference",
@@ -32440,6 +34317,31 @@
      },
      "unit": "W",
      "value": 9.0
+    },
+    "edge_hdr_peak_nits": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 200.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 320.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 500.0
+      },
+      "2.0": {
+       "moved": false,
+       "value": 800.0
+      }
+     },
+     "unit": "cd/m²",
+     "value": 400.0
     },
     "edge_max_ac_w": {
      "class": "unread",
@@ -32836,6 +34738,31 @@
      "unit": "W",
      "value": 90.0
     },
+    "ips_phi_half_deg": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 25.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 40.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 62.5
+      },
+      "2.0": {
+       "moved": false,
+       "value": 100.0
+      }
+     },
+     "unit": "°",
+     "value": 50.0
+    },
     "ipsblack_hdr_boost": {
      "class": "unread",
      "estimated": true,
@@ -32860,6 +34787,31 @@
      },
      "unit": "× SDR backlight max",
      "value": 1.333
+    },
+    "ipsblack_hdr_peak_nits": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 300.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 480.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 750.0
+      },
+      "2.0": {
+       "moved": false,
+       "value": 1200.0
+      }
+     },
+     "unit": "cd/m²",
+     "value": 600.0
     },
     "laptop_total_kg": {
      "class": "unread",
@@ -33169,6 +35121,39 @@
      "unit": "fraction",
      "value": 0.5
     },
+    "mini_backlight_ceiling_w": {
+     "class": "moderate",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "headlineFlips": [
+        {
+         "from": true,
+         "headline": "the HDR peak still exceeds the SDR bright-field peak",
+         "scenario": "hdr-burst",
+         "to": false
+        }
+       ],
+       "moved": true,
+       "value": 41.25
+      },
+      "0.8": {
+       "moved": false,
+       "value": 66.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 103.1
+      },
+      "2.0": {
+       "moved": false,
+       "value": 165.0
+      }
+     },
+     "unit": "W",
+     "value": 82.5
+    },
     "mini_backlight_max_w": {
      "class": "moderate",
      "estimated": true,
@@ -33187,6 +35172,14 @@
        "value": 68.75
       },
       "2.0": {
+       "headlineFlips": [
+        {
+         "from": true,
+         "headline": "the HDR peak still exceeds the SDR bright-field peak",
+         "scenario": "hdr-burst",
+         "to": false
+        }
+       ],
        "labFlips": [
         {
          "criteria": {
@@ -33285,6 +35278,31 @@
      "unit": "W",
      "value": 15.0
     },
+    "mini_hdr_peak_nits": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 500.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 800.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 1250.0
+      },
+      "2.0": {
+       "moved": false,
+       "value": 2000.0
+      }
+     },
+     "unit": "cd/m²",
+     "value": 1000.0
+    },
     "mini_zones": {
      "class": "inert",
      "estimated": false,
@@ -33309,6 +35327,31 @@
      },
      "unit": "zones",
      "value": 2000.0
+    },
+    "ordinary_ips_contrast": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "excess",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 500.5
+      },
+      "0.8": {
+       "moved": true,
+       "value": 800.2
+      },
+      "1.25": {
+       "moved": true,
+       "value": 1250.0
+      },
+      "2.0": {
+       "moved": true,
+       "value": 1999.0
+      }
+     },
+     "unit": "×",
+     "value": 1000.0
     },
     "psu_efficiency": {
      "class": "moderate",
@@ -33358,6 +35401,339 @@
      "unit": "fraction",
      "value": 0.88
     },
+    "qhd_backlight_ceiling_w": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 9.355
+      },
+      "0.8": {
+       "moved": true,
+       "value": 14.97
+      },
+      "1.25": {
+       "moved": false,
+       "value": 23.39
+      },
+      "2.0": {
+       "moved": false,
+       "value": 37.42
+      }
+     },
+     "unit": "W",
+     "value": 18.71
+    },
+    "qhd_backlight_max_w": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 9.355
+      },
+      "0.8": {
+       "moved": true,
+       "value": 14.97
+      },
+      "1.25": {
+       "moved": false,
+       "value": 23.39
+      },
+      "2.0": {
+       "moved": false,
+       "value": 37.42
+      }
+     },
+     "unit": "W",
+     "value": 18.71
+    },
+    "qhd_downstream_usbc_w": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 7.5
+      },
+      "0.8": {
+       "moved": false,
+       "value": 12.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 18.75
+      },
+      "2.0": {
+       "moved": false,
+       "value": 30.0
+      }
+     },
+     "unit": "W",
+     "value": 15.0
+    },
+    "qhd_electronics_w": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 3.5
+      },
+      "0.8": {
+       "moved": true,
+       "value": 5.6
+      },
+      "1.25": {
+       "moved": true,
+       "value": 8.75
+      },
+      "2.0": {
+       "moved": true,
+       "value": 14.0
+      }
+     },
+     "unit": "W",
+     "value": 7.0
+    },
+    "qhd_hdr_boost": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 0.5
+      },
+      "0.8": {
+       "moved": false,
+       "value": 0.8
+      },
+      "1.25": {
+       "moved": false,
+       "value": 1.25
+      },
+      "2.0": {
+       "moved": false,
+       "value": 2.0
+      }
+     },
+     "unit": "× SDR backlight max",
+     "value": 1.0
+    },
+    "qhd_hub_max_w": {
+     "class": "not-swept",
+     "estimated": false,
+     "mode": "zero",
+     "steps": {},
+     "unit": "W",
+     "value": 0.0
+    },
+    "qhd_max_ac_w": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 42.5
+      },
+      "0.8": {
+       "moved": false,
+       "value": 68.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 106.2
+      },
+      "2.0": {
+       "moved": false,
+       "value": 170.0
+      }
+     },
+     "unit": "W",
+     "value": 85.0
+    },
+    "qhd_native_contrast": {
+     "class": "inert",
+     "estimated": false,
+     "mode": "excess",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 1000.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 1600.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 2500.0
+      },
+      "2.0": {
+       "moved": true,
+       "value": 3999.0
+      }
+     },
+     "unit": "×",
+     "value": 2000.0
+    },
+    "qhd_operating_w": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 11.95
+      },
+      "0.8": {
+       "moved": false,
+       "value": 19.12
+      },
+      "1.25": {
+       "moved": false,
+       "value": 29.88
+      },
+      "2.0": {
+       "moved": false,
+       "value": 47.8
+      }
+     },
+     "unit": "W",
+     "value": 23.9
+    },
+    "qhd_standby_w": {
+     "class": "inert",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.25
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.4
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.625
+      },
+      "2.0": {
+       "moved": true,
+       "value": 1.0
+      }
+     },
+     "unit": "W",
+     "value": 0.5
+    },
+    "qhd_white_nits": {
+     "class": "inert",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 175.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 280.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 437.5
+      },
+      "2.0": {
+       "moved": true,
+       "value": 700.0
+      }
+     },
+     "unit": "cd/m²",
+     "value": 350.0
+    },
+    "screen_reflectance": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.005025
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.008016
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.01247
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.0198
+      }
+     },
+     "unit": "fraction",
+     "value": 0.01
+    },
+    "screen_reflectance_high": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.0101
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.01606
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.02488
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.03922
+      }
+     },
+     "unit": "fraction",
+     "value": 0.02
+    },
+    "screen_reflectance_low": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.002506
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.004004
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.006242
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.00995
+      }
+     },
+     "unit": "fraction",
+     "value": 0.005
+    },
     "standby_w": {
      "class": "inert",
      "estimated": false,
@@ -33382,6 +35758,43 @@
      },
      "unit": "W",
      "value": 0.3
+    },
+    "u40_backlight_ceiling_w": {
+     "class": "moderate",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "labFlips": [
+        {
+         "criteria": {
+          "heat": [
+           -0.1447,
+           0.03964
+          ]
+         },
+         "pair": "hub-140|full brightness",
+         "to": "pass"
+        }
+       ],
+       "moved": true,
+       "value": 20.26
+      },
+      "0.8": {
+       "moved": false,
+       "value": 32.42
+      },
+      "1.25": {
+       "moved": false,
+       "value": 50.65
+      },
+      "2.0": {
+       "moved": false,
+       "value": 81.05
+      }
+     },
+     "unit": "W",
+     "value": 40.52
     },
     "u40_backlight_max_w": {
      "class": "load-bearing",
@@ -33430,7 +35843,7 @@
          "criteria": {
           "heat": [
            0.03782,
-           -0.3325
+           -0.3287
           ]
          },
          "pair": "hub-140|reference",
@@ -33675,6 +36088,506 @@
      "unit": "W",
      "value": 0.4
     },
+    "va_backlight_ceiling_w": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 13.1
+      },
+      "0.8": {
+       "moved": false,
+       "value": 20.96
+      },
+      "1.25": {
+       "moved": false,
+       "value": 32.75
+      },
+      "2.0": {
+       "moved": false,
+       "value": 52.4
+      }
+     },
+     "unit": "W",
+     "value": 26.2
+    },
+    "va_backlight_max_w": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 12.19
+      },
+      "0.8": {
+       "moved": true,
+       "value": 19.5
+      },
+      "1.25": {
+       "moved": true,
+       "value": 30.46
+      },
+      "2.0": {
+       "moved": true,
+       "value": 48.74
+      }
+     },
+     "unit": "W",
+     "value": 24.37
+    },
+    "va_curve_radius_mm": {
+     "class": "inert",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 900.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 1440.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 2250.0
+      },
+      "2.0": {
+       "moved": true,
+       "value": 3600.0
+      }
+     },
+     "unit": "mm",
+     "value": 1800.0
+    },
+    "va_downstream_usbc_w": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 7.5
+      },
+      "0.8": {
+       "moved": false,
+       "value": 12.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 18.75
+      },
+      "2.0": {
+       "moved": false,
+       "value": 30.0
+      }
+     },
+     "unit": "W",
+     "value": 15.0
+    },
+    "va_electronics_w": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 4.5
+      },
+      "0.8": {
+       "moved": true,
+       "value": 7.2
+      },
+      "1.25": {
+       "moved": true,
+       "value": 11.25
+      },
+      "2.0": {
+       "moved": true,
+       "value": 18.0
+      }
+     },
+     "unit": "W",
+     "value": 9.0
+    },
+    "va_hdr_boost": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "excess",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 1.038
+      },
+      "0.8": {
+       "moved": false,
+       "value": 1.06
+      },
+      "1.25": {
+       "moved": false,
+       "value": 1.094
+      },
+      "2.0": {
+       "moved": false,
+       "value": 1.15
+      }
+     },
+     "unit": "× SDR backlight max",
+     "value": 1.075
+    },
+    "va_hdr_operating_w": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 20.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 32.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 50.0
+      },
+      "2.0": {
+       "moved": false,
+       "value": 80.0
+      }
+     },
+     "unit": "W",
+     "value": 40.0
+    },
+    "va_hub_max_w": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 32.5
+      },
+      "0.8": {
+       "moved": false,
+       "value": 52.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 81.25
+      },
+      "2.0": {
+       "moved": false,
+       "value": 130.0
+      }
+     },
+     "unit": "W",
+     "value": 65.0
+    },
+    "va_max_ac_w": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 87.5
+      },
+      "0.8": {
+       "moved": false,
+       "value": 140.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 218.8
+      },
+      "2.0": {
+       "moved": false,
+       "value": 350.0
+      }
+     },
+     "unit": "W",
+     "value": 175.0
+    },
+    "va_native_contrast": {
+     "class": "inert",
+     "estimated": false,
+     "mode": "excess",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 1500.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 2400.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 3750.0
+      },
+      "2.0": {
+       "moved": true,
+       "value": 5999.0
+      }
+     },
+     "unit": "×",
+     "value": 3000.0
+    },
+    "va_operating_w": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 15.5
+      },
+      "0.8": {
+       "moved": false,
+       "value": 24.8
+      },
+      "1.25": {
+       "moved": false,
+       "value": 38.75
+      },
+      "2.0": {
+       "moved": false,
+       "value": 62.0
+      }
+     },
+     "unit": "W",
+     "value": 31.0
+    },
+    "va_panel_height_mm": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 166.9
+      },
+      "0.8": {
+       "moved": false,
+       "value": 267.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 417.2
+      },
+      "2.0": {
+       "moved": false,
+       "value": 667.4
+      }
+     },
+     "unit": "mm",
+     "value": 333.7
+    },
+    "va_panel_width_mm": {
+     "class": "inert",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 398.6
+      },
+      "0.8": {
+       "moved": true,
+       "value": 637.8
+      },
+      "1.25": {
+       "moved": true,
+       "value": 996.5
+      },
+      "2.0": {
+       "moved": true,
+       "value": 1594.0
+      }
+     },
+     "unit": "mm",
+     "value": 797.2
+    },
+    "va_phi_half_deg": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 12.5
+      },
+      "0.8": {
+       "moved": true,
+       "value": 20.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 31.25
+      },
+      "2.0": {
+       "moved": true,
+       "value": 50.0
+      }
+     },
+     "unit": "°",
+     "value": 25.0
+    },
+    "va_speakers_w": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 5.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 8.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 12.5
+      },
+      "2.0": {
+       "moved": false,
+       "value": 20.0
+      }
+     },
+     "unit": "W",
+     "value": 10.0
+    },
+    "va_standby_w": {
+     "class": "inert",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.15
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.24
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.375
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.6
+      }
+     },
+     "unit": "W",
+     "value": 0.3
+    },
+    "va_usba_bc_w": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 3.75
+      },
+      "0.8": {
+       "moved": false,
+       "value": 6.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 9.375
+      },
+      "2.0": {
+       "moved": false,
+       "value": 15.0
+      }
+     },
+     "unit": "W",
+     "value": 7.5
+    },
+    "va_usba_w": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 2.25
+      },
+      "0.8": {
+       "moved": false,
+       "value": 3.6
+      },
+      "1.25": {
+       "moved": false,
+       "value": 5.625
+      },
+      "2.0": {
+       "moved": false,
+       "value": 9.0
+      }
+     },
+     "unit": "W",
+     "value": 4.5
+    },
+    "va_white_nits": {
+     "class": "inert",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 150.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 240.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 375.0
+      },
+      "2.0": {
+       "moved": true,
+       "value": 600.0
+      }
+     },
+     "unit": "cd/m²",
+     "value": 300.0
+    },
+    "viewing_threshold_contrast": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "excess",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 750.5
+      },
+      "0.8": {
+       "moved": true,
+       "value": 1200.0
+      },
+      "1.25": {
+       "moved": true,
+       "value": 1875.0
+      },
+      "2.0": {
+       "moved": true,
+       "value": 2999.0
+      }
+     },
+     "unit": "×",
+     "value": 1500.0
+    },
     "zone_floor_fraction": {
      "class": "unread",
      "estimated": true,
@@ -33701,8 +36614,8 @@
      "value": 0.04
     }
    },
-   "constantsTotal": 40,
-   "estimatedTotal": 21,
+   "constantsTotal": 83,
+   "estimatedTotal": 42,
    "importTimeReads": [],
    "labTitles": {
     "dark-mode-that-pays": "Make dark mode pay",
@@ -33717,8 +36630,12 @@
     "grid_default_kgco2_per_kwh",
     "laptop_total_kg",
     "laptop_use_pct",
+    "qhd_max_ac_w",
+    "qhd_operating_w",
     "u40_max_ac_w",
-    "u40_operating_w"
+    "u40_operating_w",
+    "va_hdr_operating_w",
+    "va_operating_w"
    ],
    "pins": [],
    "restored": true
@@ -33814,6 +36731,20 @@
       ]
      }
     },
+    "lag-polarized": {
+     "signature": {
+      "summary.fabricPowerW>0": true,
+      "summary.minDeliveredRatio>0": true,
+      "summary.peakLatencyUs>0": true,
+      "summary.peakWorstLinkPct>0": true,
+      "summary.secondsCongested>0": true,
+      "summary.totalDrops>0": false,
+      "trace.statusAllGreen": [
+       true,
+       true
+      ]
+     }
+    },
     "lossless-vs-drop": {
      "headlines": {
       "16 senders make PFC fire": true,
@@ -33825,6 +36756,20 @@
       "summary.peakLatencyUs>0": true,
       "summary.peakWorstLinkPct>0": true,
       "summary.secondsCongested>0": true,
+      "summary.totalDrops>0": false,
+      "trace.statusAllGreen": [
+       true,
+       false
+      ]
+     }
+    },
+    "placement": {
+     "signature": {
+      "summary.fabricPowerW>0": true,
+      "summary.minDeliveredRatio>0": true,
+      "summary.peakLatencyUs>0": true,
+      "summary.peakWorstLinkPct>0": true,
+      "summary.secondsCongested>0": false,
       "summary.totalDrops>0": false,
       "trace.statusAllGreen": [
        true,
@@ -34028,6 +36973,12 @@
      ],
      "passed": false
     },
+    "elephants-on-a-budget|split every spine link into a LAG": {
+     "failing": [
+      "power-budget"
+     ],
+     "passed": false
+    },
     "elephants-on-a-budget|unplug the endpoints": {
      "failing": [
       "endpoints"
@@ -34123,6 +37074,32 @@
      "unit": "chunks per flow",
      "value": 8.0
     },
+    "apc_headroom": {
+     "class": "unread",
+     "clipped": true,
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 0.3333
+      },
+      "0.8": {
+       "moved": false,
+       "value": 0.4444
+      },
+      "1.25": {
+       "moved": false,
+       "value": 0.5556
+      },
+      "2.0": {
+       "moved": false,
+       "value": 0.6667
+      }
+     },
+     "unit": "fraction",
+     "value": 0.5
+    },
     "asic_base_w": {
      "class": "load-bearing",
      "estimated": true,
@@ -34142,6 +37119,16 @@
         },
         {
          "criteria": {
+          "power-budget": [
+           -0.017,
+           0.3955
+          ]
+         },
+         "pair": "elephants-on-a-budget|split every spine link into a LAG",
+         "to": "pass"
+        },
+        {
+         "criteria": {
           "switch-budget": [
            -0.3333,
            0.3333
@@ -34155,6 +37142,18 @@
        "value": 275.0
       },
       "0.8": {
+       "labFlips": [
+        {
+         "criteria": {
+          "power-budget": [
+           -0.017,
+           0.148
+          ]
+         },
+         "pair": "elephants-on-a-budget|split every spine link into a LAG",
+         "to": "pass"
+        }
+       ],
        "moved": true,
        "value": 440.0
       },
@@ -34778,6 +37777,31 @@
      },
      "unit": "W",
      "value": 1440.0
+    },
+    "ea_laser_ev": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 0.2
+      },
+      "0.8": {
+       "moved": false,
+       "value": 0.32
+      },
+      "1.25": {
+       "moved": false,
+       "value": 0.5
+      },
+      "2.0": {
+       "moved": false,
+       "value": 0.8
+      }
+     },
+     "unit": "V",
+     "value": 0.4
     },
     "ecn_kmax_kb": {
      "class": "inert",
@@ -36085,6 +39109,12 @@
           "summary.secondsCongested>0"
          ],
          "scenario": "hash-collision"
+        },
+        {
+         "events": [
+          "summary.secondsCongested>0"
+         ],
+         "scenario": "lag-polarized"
         }
        ],
        "value": 0.5
@@ -36111,6 +39141,12 @@
           "summary.secondsCongested>0"
          ],
          "scenario": "hash-collision"
+        },
+        {
+         "events": [
+          "summary.secondsCongested>0"
+         ],
+         "scenario": "lag-polarized"
         }
        ],
        "value": 0.8
@@ -36121,6 +39157,14 @@
       },
       "2.0": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.secondsCongested>0"
+         ],
+         "scenario": "lag-polarized"
+        }
+       ],
        "value": 2.0
       }
      },
@@ -36685,6 +39729,106 @@
      "unit": "Gb/s per lane on the wire",
      "value": 106.2
     },
+    "lane_trend_z": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 2.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 3.2
+      },
+      "1.25": {
+       "moved": false,
+       "value": 5.0
+      },
+      "2.0": {
+       "moved": false,
+       "value": 8.0
+      }
+     },
+     "unit": "—",
+     "value": 4.0
+    },
+    "m_gradual": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 0.25
+      },
+      "0.8": {
+       "moved": false,
+       "value": 0.4
+      },
+      "1.25": {
+       "moved": false,
+       "value": 0.625
+      },
+      "2.0": {
+       "moved": false,
+       "value": 1.0
+      }
+     },
+     "unit": "—",
+     "value": 0.5
+    },
+    "maintenance_window_days": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 7.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 11.2
+      },
+      "1.25": {
+       "moved": false,
+       "value": 17.5
+      },
+      "2.0": {
+       "moved": false,
+       "value": 28.0
+      }
+     },
+     "unit": "days",
+     "value": 14.0
+    },
+    "margin_db_per_optical_db": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 1.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 1.6
+      },
+      "1.25": {
+       "moved": false,
+       "value": 2.5
+      },
+      "2.0": {
+       "moved": false,
+       "value": 4.0
+      }
+     },
+     "unit": "—",
+     "value": 2.0
+    },
     "margin_drain_db": {
      "class": "not-swept",
      "estimated": true,
@@ -36724,10 +39868,34 @@
      "mode": "scale",
      "steps": {
       "0.5": {
+       "labFlips": [
+        {
+         "criteria": {
+          "power-budget": [
+           -0.017,
+           0.079
+          ]
+         },
+         "pair": "elephants-on-a-budget|split every spine link into a LAG",
+         "to": "pass"
+        }
+       ],
        "moved": true,
        "value": 3.0
       },
       "0.8": {
+       "labFlips": [
+        {
+         "criteria": {
+          "power-budget": [
+           -0.017,
+           0.02138
+          ]
+         },
+         "pair": "elephants-on-a-budget|split every spine link into a LAG",
+         "to": "pass"
+        }
+       ],
        "moved": true,
        "value": 4.8
       },
@@ -36791,6 +39959,31 @@
      },
      "unit": "W/port",
      "value": 18.0
+    },
+    "p_swap_threshold": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 0.0863
+      },
+      "0.8": {
+       "moved": false,
+       "value": 0.1381
+      },
+      "1.25": {
+       "moved": false,
+       "value": 0.2157
+      },
+      "2.0": {
+       "moved": false,
+       "value": 0.3452
+      }
+     },
+     "unit": "probability",
+     "value": 0.1726
     },
     "pfc_cable_m": {
      "class": "inert",
@@ -37067,6 +40260,106 @@
      },
      "unit": "fraction of link",
      "value": 0.9
+    },
+    "rapid_fail_rise": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 0.1765
+      },
+      "0.8": {
+       "moved": false,
+       "value": 0.2553
+      },
+      "1.25": {
+       "moved": false,
+       "value": 0.3488
+      },
+      "2.0": {
+       "moved": false,
+       "value": 0.4615
+      }
+     },
+     "unit": "fraction",
+     "value": 0.3
+    },
+    "rapid_k": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 1.5
+      },
+      "0.8": {
+       "moved": false,
+       "value": 2.4
+      },
+      "1.25": {
+       "moved": false,
+       "value": 3.75
+      },
+      "2.0": {
+       "moved": false,
+       "value": 6.0
+      }
+     },
+     "unit": "days",
+     "value": 3.0
+    },
+    "rapid_window_days": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 14.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 22.4
+      },
+      "1.25": {
+       "moved": false,
+       "value": 35.0
+      },
+      "2.0": {
+       "moved": false,
+       "value": 56.0
+      }
+     },
+     "unit": "days",
+     "value": 28.0
+    },
+    "rapid_z": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 2.5
+      },
+      "0.8": {
+       "moved": false,
+       "value": 4.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 6.25
+      },
+      "2.0": {
+       "moved": false,
+       "value": 10.0
+      }
+     },
+     "unit": "—",
+     "value": 5.0
     },
     "rho_clamp": {
      "class": "inert",
@@ -37445,10 +40738,110 @@
      },
      "unit": "s",
      "value": 2.0
+    },
+    "sudden_failure_per_year": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 0.002506
+      },
+      "0.8": {
+       "moved": false,
+       "value": 0.004004
+      },
+      "1.25": {
+       "moved": false,
+       "value": 0.006242
+      },
+      "2.0": {
+       "moved": false,
+       "value": 0.00995
+      }
+     },
+     "unit": "fraction per year",
+     "value": 0.005
+    },
+    "t0_laser_k": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 30.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 48.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 75.0
+      },
+      "2.0": {
+       "moved": false,
+       "value": 120.0
+      }
+     },
+     "unit": "K",
+     "value": 60.0
+    },
+    "t_ref_c": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "offset-K",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 45.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 48.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 52.0
+      },
+      "2.0": {
+       "moved": false,
+       "value": 55.0
+      }
+     },
+     "unit": "°C",
+     "value": 50.0
+    },
+    "wear_watch_rise": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 0.0101
+      },
+      "0.8": {
+       "moved": false,
+       "value": 0.01606
+      },
+      "1.25": {
+       "moved": false,
+       "value": 0.02488
+      },
+      "2.0": {
+       "moved": false,
+       "value": 0.03922
+      }
+     },
+     "unit": "fraction",
+     "value": 0.02
     }
    },
-   "constantsTotal": 52,
-   "estimatedTotal": 25,
+   "constantsTotal": 67,
+   "estimatedTotal": 38,
    "importTimeReads": [],
    "labTitles": {
     "collectives-past-a-liar": "All-reduce past a gray failure",
@@ -37902,10 +41295,16 @@
      ],
      "passed": false
     },
+    "two-person-ceiling|count the spare at other sites": {
+     "failing": [
+      "never-short",
+      "no-hard-outage"
+     ],
+     "passed": false
+    },
     "two-person-ceiling|max everything": {
      "failing": [
-      "current",
-      "no-hard-outage"
+      "current"
      ],
      "passed": false
     },
@@ -37933,19 +41332,22 @@
     },
     "two-person-ceiling|short run before the first update": {
      "failing": [
-      "full-run",
-      "no-hard-outage"
+      "full-run"
      ],
      "passed": false
     },
     "two-person-ceiling|single-node edge sites": {
      "failing": [
+      "never-short",
+      "no-hard-outage",
       "no-trucks"
      ],
      "passed": false
     },
     "two-person-ceiling|small manual fleet that stays current": {
      "failing": [
+      "never-short",
+      "no-hard-outage",
       "work"
      ],
      "passed": false
@@ -37953,6 +41355,8 @@
     "two-person-ceiling|stay manual, fill the sites": {
      "failing": [
       "current",
+      "never-short",
+      "no-hard-outage",
       "no-trucks"
      ],
      "passed": false
@@ -38419,18 +41823,6 @@
      "mode": "scale",
      "steps": {
       "0.5": {
-       "labFlips": [
-        {
-         "criteria": {
-          "no-hard-outage": [
-           0.0,
-           -19990.0
-          ]
-         },
-         "pair": "two-person-ceiling|reference",
-         "to": "fail"
-        }
-       ],
        "moved": true,
        "value": 1500.0
       },
@@ -38679,18 +42071,6 @@
        "value": 3.75
       },
       "2.0": {
-       "labFlips": [
-        {
-         "criteria": {
-          "no-hard-outage": [
-           0.0,
-           -10230.0
-          ]
-         },
-         "pair": "two-person-ceiling|reference",
-         "to": "fail"
-        }
-       ],
        "moved": true,
        "value": 6.0
       }
@@ -38991,6 +42371,8 @@
       "summary.carbonPerUsefulYear>0": true,
       "summary.devicesConsumed>0": true,
       "summary.ewasteKg>0": true,
+      "summary.expectedCarbonPerUsefulYear>0": true,
+      "summary.expectedUsefulYears>0": true,
       "summary.gotSecondLife": false,
       "summary.integrationHours>0": false,
       "summary.minCoveragePct>0": true,
@@ -39051,6 +42433,8 @@
       "summary.carbonPerUsefulYear>0": true,
       "summary.devicesConsumed>0": true,
       "summary.ewasteKg>0": false,
+      "summary.expectedCarbonPerUsefulYear>0": true,
+      "summary.expectedUsefulYears>0": true,
       "summary.gotSecondLife": true,
       "summary.integrationHours>0": false,
       "summary.minCoveragePct>0": true,
@@ -39143,6 +42527,8 @@
       "summary.carbonPerUsefulYear>0": true,
       "summary.devicesConsumed>0": true,
       "summary.ewasteKg>0": false,
+      "summary.expectedCarbonPerUsefulYear>0": true,
+      "summary.expectedUsefulYears>0": true,
       "summary.gotSecondLife": true,
       "summary.integrationHours>0": false,
       "summary.minCoveragePct>0": true,
@@ -39175,6 +42561,8 @@
       "summary.carbonPerUsefulYear>0": true,
       "summary.devicesConsumed>0": true,
       "summary.ewasteKg>0": false,
+      "summary.expectedCarbonPerUsefulYear>0": true,
+      "summary.expectedUsefulYears>0": true,
       "summary.gotSecondLife": true,
       "summary.integrationHours>0": false,
       "summary.minCoveragePct>0": true,
@@ -39213,6 +42601,13 @@
      "failing": [
       "footprint",
       "work"
+     ],
+     "passed": false
+    },
+    "crossover-window|force the second life on a virgin chassis": {
+     "failing": [
+      "crossover",
+      "footprint"
      ],
      "passed": false
     },
@@ -39350,6 +42745,12 @@
      ],
      "passed": false
     },
+    "sealed-fleet|force the second life": {
+     "failing": [
+      "footprint"
+     ],
+     "passed": false
+    },
     "sealed-fleet|keep it longer": {
      "failing": [
       "footprint"
@@ -39368,19 +42769,22 @@
     },
     "sealed-fleet|stop the run at the handoff": {
      "failing": [
+      "footprint",
       "full-run"
      ],
      "passed": false
     },
     "sealed-fleet|swap in one screw": {
      "failing": [
-      "sealed"
+      "sealed",
+      "work"
      ],
      "passed": false
     },
     "sealed-fleet|the serviceable laptop": {
      "failing": [
-      "sealed"
+      "sealed",
+      "work"
      ],
      "passed": false
     },
@@ -39484,8 +42888,8 @@
         {
          "criteria": {
           "footprint": [
-           0.04278,
-           -0.4133
+           0.06065,
+           -0.1568
           ]
          },
          "pair": "sealed-fleet|reference",
@@ -39520,8 +42924,8 @@
         {
          "criteria": {
           "footprint": [
-           0.04278,
-           -0.4133
+           0.06065,
+           -0.1568
           ]
          },
          "pair": "sealed-fleet|reference",
@@ -39580,8 +42984,8 @@
         {
          "criteria": {
           "footprint": [
-           -0.1228,
-           0.1511
+           -0.08323,
+           0.08774
           ]
          },
          "pair": "sealed-fleet|keep it longer",
@@ -39759,8 +43163,8 @@
            0.5033
           ],
           "footprint": [
-           -0.02706,
-           0.1788
+           -0.07412,
+           0.1541
           ]
          },
          "pair": "crossover-window|virgin chassis",
@@ -39768,9 +43172,23 @@
         },
         {
          "criteria": {
+          "crossover": [
+           -0.04,
+           0.5033
+          ],
           "footprint": [
-           -0.1228,
-           0.4244
+           -0.07412,
+           0.1541
+          ]
+         },
+         "pair": "crossover-window|force the second life on a virgin chassis",
+         "to": "pass"
+        },
+        {
+         "criteria": {
+          "footprint": [
+           -0.08323,
+           0.4419
           ]
          },
          "pair": "sealed-fleet|keep it longer",
@@ -39779,8 +43197,18 @@
         {
          "criteria": {
           "footprint": [
-           -0.08167,
-           0.4372
+           -0.369,
+           0.191
+          ]
+         },
+         "pair": "sealed-fleet|force the second life",
+         "to": "pass"
+        },
+        {
+         "criteria": {
+          "footprint": [
+           -0.06258,
+           0.451
           ]
          },
          "pair": "sealed-fleet|virgin chassis",
@@ -39799,8 +43227,8 @@
            0.15
           ],
           "footprint": [
-           -0.02706,
-           0.05529
+           -0.07412,
+           0.01765
           ]
          },
          "pair": "crossover-window|virgin chassis",
@@ -39808,9 +43236,23 @@
         },
         {
          "criteria": {
+          "crossover": [
+           -0.04,
+           0.15
+          ],
           "footprint": [
-           -0.1228,
-           0.09611
+           -0.07412,
+           0.01765
+          ]
+         },
+         "pair": "crossover-window|force the second life on a virgin chassis",
+         "to": "pass"
+        },
+        {
+         "criteria": {
+          "footprint": [
+           -0.08323,
+           0.1271
           ]
          },
          "pair": "sealed-fleet|keep it longer",
@@ -39819,8 +43261,8 @@
         {
          "criteria": {
           "footprint": [
-           -0.08167,
-           0.1261
+           -0.06258,
+           0.1432
           ]
          },
          "pair": "sealed-fleet|virgin chassis",
@@ -39839,8 +43281,8 @@
            -0.2233
           ],
           "footprint": [
-           0.06353,
-           -0.02706
+           0.03176,
+           -0.06706
           ]
          },
          "pair": "crossover-window|reference",
@@ -39849,8 +43291,8 @@
         {
          "criteria": {
           "footprint": [
-           0.04278,
-           -0.185
+           0.06065,
+           -0.1652
           ]
          },
          "pair": "sealed-fleet|reference",
@@ -39869,8 +43311,8 @@
            -15.5
           ],
           "footprint": [
-           0.06353,
-           -0.2988
+           0.03176,
+           -0.36
           ]
          },
          "pair": "crossover-window|reference",
@@ -39879,8 +43321,8 @@
         {
          "criteria": {
           "footprint": [
-           0.04278,
-           -0.8694
+           0.06065,
+           -0.8426
           ]
          },
          "pair": "sealed-fleet|reference",
@@ -39986,8 +43428,8 @@
         {
          "criteria": {
           "footprint": [
-           0.06353,
-           -0.06941
+           0.03176,
+           -0.1024
           ]
          },
          "pair": "crossover-window|reference",
@@ -40002,8 +43444,8 @@
         {
          "criteria": {
           "footprint": [
-           0.06353,
-           -0.4718
+           0.03176,
+           -0.5035
           ]
          },
          "pair": "crossover-window|reference",
@@ -40018,7 +43460,7 @@
      "value": 0.35
     },
     "grid_clean_kg_kwh": {
-     "class": "moderate",
+     "class": "inert",
      "estimated": true,
      "mode": "scale",
      "steps": {
@@ -40035,18 +43477,6 @@
        "value": 0.0625
       },
       "2.0": {
-       "labFlips": [
-        {
-         "criteria": {
-          "footprint": [
-           0.04278,
-           -0.001667
-          ]
-         },
-         "pair": "sealed-fleet|reference",
-         "to": "fail"
-        }
-       ],
        "moved": true,
        "value": 0.1
       }
@@ -40263,8 +43693,8 @@
         {
          "criteria": {
           "footprint": [
-           0.04278,
-           -0.4133
+           0.06065,
+           -0.1568
           ]
          },
          "pair": "sealed-fleet|reference",
@@ -40283,8 +43713,8 @@
         {
          "criteria": {
           "footprint": [
-           -0.1228,
-           0.1511
+           -0.08323,
+           0.08774
           ]
          },
          "pair": "sealed-fleet|keep it longer",
@@ -40299,11 +43729,21 @@
         {
          "criteria": {
           "footprint": [
-           -0.1228,
-           0.1511
+           -0.08323,
+           0.1794
           ]
          },
          "pair": "sealed-fleet|keep it longer",
+         "to": "pass"
+        },
+        {
+         "criteria": {
+          "footprint": [
+           -0.06258,
+           0.07097
+          ]
+         },
+         "pair": "sealed-fleet|virgin chassis",
          "to": "pass"
         }
        ],
@@ -40330,19 +43770,19 @@
          },
          "pair": "crossover-window|reference",
          "to": "fail"
-        },
-        {
-         "criteria": {
-          "footprint": [
-           0.04278,
-           -0.01556
-          ]
-         },
-         "pair": "sealed-fleet|reference",
-         "to": "fail"
         }
        ],
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "footprint",
+         "margin": [
+          0.06065,
+          0.003226
+         ],
+         "pair": "sealed-fleet|reference"
+        }
+       ],
        "value": 0.06383
       },
       "0.8": {
@@ -40366,17 +43806,19 @@
        "value": 0.1456
       },
       "2.0": {
-       "moved": true,
-       "nearMisses": [
+       "labFlips": [
         {
-         "criterion": "footprint",
-         "margin": [
-          -0.1228,
-          -0.005556
-         ],
-         "pair": "sealed-fleet|keep it longer"
+         "criteria": {
+          "footprint": [
+           -0.08323,
+           0.02903
+          ]
+         },
+         "pair": "sealed-fleet|keep it longer",
+         "to": "pass"
         }
        ],
+       "moved": true,
        "value": 0.2143
       }
      },
@@ -40384,12 +43826,34 @@
      "value": 0.12
     },
     "refurb_base_success": {
-     "class": "moderate",
+     "class": "load-bearing",
      "estimated": true,
      "mode": "logit",
      "steps": {
       "0.5": {
+       "labFlips": [
+        {
+         "criteria": {
+          "work": [
+           0.08833,
+           -0.07
+          ]
+         },
+         "pair": "sealed-fleet|reference",
+         "to": "fail"
+        }
+       ],
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "footprint",
+         "margin": [
+          0.03176,
+          0.005882
+         ],
+         "pair": "crossover-window|reference"
+        }
+       ],
        "value": 0.2121
       },
       "0.8": {
@@ -40397,6 +43861,18 @@
        "value": 0.3011
       },
       "1.25": {
+       "labFlips": [
+        {
+         "criteria": {
+          "work": [
+           -0.01,
+           0.04333
+          ]
+         },
+         "pair": "sealed-fleet|light use on three live years",
+         "to": "pass"
+        }
+       ],
        "moved": true,
        "value": 0.4023
       },
@@ -40404,36 +43880,26 @@
        "labFlips": [
         {
          "criteria": {
-          "footprint": [
-           -0.1228,
-           0.2878
-          ]
-         },
-         "pair": "sealed-fleet|keep it longer",
-         "to": "pass"
-        },
-        {
-         "criteria": {
           "work": [
-           -0.375,
-           0.6667
+           -0.01,
+           0.165
           ]
          },
          "pair": "sealed-fleet|light use on three live years",
          "to": "pass"
-        },
-        {
-         "criteria": {
-          "footprint": [
-           -0.08167,
-           0.1778
-          ]
-         },
-         "pair": "sealed-fleet|virgin chassis",
-         "to": "pass"
         }
        ],
        "moved": true,
+       "nearMisses": [
+        {
+         "criterion": "footprint",
+         "margin": [
+          -0.08323,
+          -0.001935
+         ],
+         "pair": "sealed-fleet|keep it longer"
+        }
+       ],
        "storyChanges": [
         {
          "events": [
@@ -40451,11 +43917,23 @@
      "value": 0.35
     },
     "refurb_modular_bonus": {
-     "class": "inert",
+     "class": "moderate",
      "estimated": true,
      "mode": "logit",
      "steps": {
       "0.5": {
+       "labFlips": [
+        {
+         "criteria": {
+          "footprint": [
+           0.03176,
+           -0.008235
+          ]
+         },
+         "pair": "crossover-window|reference",
+         "to": "fail"
+        }
+       ],
        "moved": true,
        "value": 0.08108
       },
@@ -40493,8 +43971,8 @@
         {
          "criteria": {
           "footprint": [
-           -0.08167,
-           0.4372
+           -0.06258,
+           0.1852
           ]
          },
          "pair": "sealed-fleet|virgin chassis",
@@ -40509,8 +43987,8 @@
         {
          "criteria": {
           "footprint": [
-           -0.08167,
-           0.4372
+           -0.06258,
+           0.1852
           ]
          },
          "pair": "sealed-fleet|virgin chassis",
@@ -40954,6 +44432,12 @@
      ],
      "passed": false
     },
+    "close-the-window|deep drive queues on the 20 TB drives": {
+     "failing": [
+      "window"
+     ],
+     "passed": false
+    },
     "close-the-window|fail the drive at the end": {
      "failing": [
       "drive-fails-early",
@@ -41213,6 +44697,31 @@
     }
    },
    "constants": {
+    "cache_ack_ms": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.15
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.24
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.375
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.6
+      }
+     },
+     "unit": "ms",
+     "value": 0.3
+    },
     "cache_page_mib": {
      "class": "load-bearing",
      "estimated": true,
@@ -41992,6 +45501,18 @@
        "value": 62.5
       },
       "2.0": {
+       "labFlips": [
+        {
+         "criteria": {
+          "window": [
+           -0.3889,
+           0.3055
+          ]
+         },
+         "pair": "close-the-window|deep drive queues on the 20 TB drives",
+         "to": "pass"
+        }
+       ],
        "moved": true,
        "value": 100.0
       }
@@ -42025,16 +45546,16 @@
      "value": 1000000000000000.0
     },
     "latency_cap_ms": {
-     "class": "unread",
+     "class": "inert",
      "estimated": true,
      "mode": "scale",
      "steps": {
       "0.5": {
-       "moved": false,
+       "moved": true,
        "value": 250.0
       },
       "0.8": {
-       "moved": false,
+       "moved": true,
        "value": 400.0
       },
       "1.25": {
@@ -42503,10 +46024,85 @@
      },
      "unit": "fraction",
      "value": 0.95
+    },
+    "write_cache_gb": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 4.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 6.4
+      },
+      "1.25": {
+       "moved": true,
+       "value": 10.0
+      },
+      "2.0": {
+       "moved": true,
+       "value": 16.0
+      }
+     },
+     "unit": "GB",
+     "value": 8.0
+    },
+    "write_rounds_mirror": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.5
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.8
+      },
+      "1.25": {
+       "moved": true,
+       "value": 1.25
+      },
+      "2.0": {
+       "moved": true,
+       "value": 2.0
+      }
+     },
+     "unit": "drive service times per host write",
+     "value": 1.0
+    },
+    "write_rounds_parity": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 1.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 1.6
+      },
+      "1.25": {
+       "moved": true,
+       "value": 2.5
+      },
+      "2.0": {
+       "moved": true,
+       "value": 4.0
+      }
+     },
+     "unit": "drive service times per host write",
+     "value": 2.0
     }
    },
-   "constantsTotal": 27,
-   "estimatedTotal": 26,
+   "constantsTotal": 31,
+   "estimatedTotal": 30,
    "importTimeReads": [],
    "labTitles": {
     "close-the-window": "Close the rebuild window",
@@ -42720,6 +46316,33 @@
       "trace.chassisCapped": [
        true,
        false
+      ],
+      "trace.feedAUp": [
+       true,
+       false
+      ],
+      "trace.feedBUp": [
+       true,
+       false
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "pulled-without-a-blank": {
+     "signature": {
+      "summary.hottestSledC>0": true,
+      "summary.peakAcW>0": true,
+      "summary.peakDcW>0": true,
+      "summary.shutdown": false,
+      "summary.steadyDcW>0": true,
+      "summary.steadyFanW>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.chassisCapped": [
+       false,
+       true
       ],
       "trace.feedAUp": [
        true,
@@ -43497,6 +47120,14 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0"
+         ],
+         "scenario": "pulled-without-a-blank"
+        }
+       ],
        "value": 4.5
       },
       "0.8": {
@@ -43955,6 +47586,31 @@
      "unit": "W",
      "value": 25.0
     },
+    "open_bay_conductance": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "excess",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 1.75
+      },
+      "0.8": {
+       "moved": true,
+       "value": 2.2
+      },
+      "1.25": {
+       "moved": true,
+       "value": 2.875
+      },
+      "2.0": {
+       "moved": true,
+       "value": 4.0
+      }
+     },
+     "unit": "×",
+     "value": 2.5
+    },
     "psu_capacity_w": {
      "class": "moderate",
      "estimated": false,
@@ -44011,6 +47667,58 @@
      },
      "unit": "W",
      "value": 3000.0
+    },
+    "psu_efficiency_at_0pct_load": {
+     "class": "inert",
+     "clipped": true,
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.7391
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.8193
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.8763
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.9189
+      }
+     },
+     "unit": "fraction",
+     "value": 0.85
+    },
+    "psu_efficiency_at_10pct_load": {
+     "class": "inert",
+     "clipped": true,
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.7857
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.8544
+      },
+      "1.25": {
+       "moved": true,
+       "value": 0.9016
+      },
+      "2.0": {
+       "moved": true,
+       "value": 0.9362
+      }
+     },
+     "unit": "fraction",
+     "value": 0.88
     },
     "psu_overcurrent_trip_fraction": {
      "class": "unread",
@@ -44296,6 +48004,12 @@
           "summary.throttleSeconds>0"
          ],
          "scenario": "fan-bill"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0"
+         ],
+         "scenario": "pulled-without-a-blank"
         }
        ],
        "value": 0.3
@@ -44730,8 +48444,8 @@
      "value": 180.0
     }
    },
-   "constantsTotal": 41,
-   "estimatedTotal": 32,
+   "constantsTotal": 44,
+   "estimatedTotal": 35,
    "importTimeReads": [],
    "labTitles": {
     "smallest-pool-that-survives": "The smallest pool that survives",
@@ -44923,6 +48637,32 @@
       ]
      }
     },
+    "selective-feed": {
+     "signature": {
+      "summary.actualRuntimeMinSurvived>0": false,
+      "summary.batteryCapacityFraction>0": true,
+      "summary.peakInputW>0": true,
+      "summary.predictedRuntimeMinAtFailure>0": false,
+      "summary.rackWentDark": false,
+      "summary.worstImbalancePct>0": true,
+      "trace.onBattery": [
+       false,
+       true
+      ],
+      "trace.rackPowered": [
+       true,
+       false
+      ],
+      "trace.selfTested": [
+       false,
+       true
+      ],
+      "trace.utilityOn": [
+       true,
+       false
+      ]
+     }
+    },
     "self-test-truth": {
      "headlines": {
       "predicted and actual runtimes agree": true,
@@ -44954,6 +48694,58 @@
       ]
      }
     },
+    "short-in-a-cord": {
+     "signature": {
+      "summary.actualRuntimeMinSurvived>0": false,
+      "summary.batteryCapacityFraction>0": true,
+      "summary.peakInputW>0": true,
+      "summary.predictedRuntimeMinAtFailure>0": false,
+      "summary.rackWentDark": false,
+      "summary.worstImbalancePct>0": true,
+      "trace.onBattery": [
+       false,
+       true
+      ],
+      "trace.rackPowered": [
+       true,
+       false
+      ],
+      "trace.selfTested": [
+       false,
+       true
+      ],
+      "trace.utilityOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "staggered-restore": {
+     "signature": {
+      "summary.actualRuntimeMinSurvived>0": true,
+      "summary.batteryCapacityFraction>0": true,
+      "summary.peakInputW>0": true,
+      "summary.predictedRuntimeMinAtFailure>0": true,
+      "summary.rackWentDark": false,
+      "summary.worstImbalancePct>0": true,
+      "trace.onBattery": [
+       true,
+       true
+      ],
+      "trace.rackPowered": [
+       true,
+       true
+      ],
+      "trace.selfTested": [
+       false,
+       true
+      ],
+      "trace.utilityOn": [
+       true,
+       true
+      ]
+     }
+    },
     "the-neutral-that-should-be-zero": {
      "signature": {
       "summary.actualRuntimeMinSurvived>0": false,
@@ -44961,6 +48753,59 @@
       "summary.peakInputW>0": true,
       "summary.predictedRuntimeMinAtFailure>0": false,
       "summary.rackWentDark": false,
+      "summary.worstImbalancePct>0": true,
+      "trace.onBattery": [
+       false,
+       true
+      ],
+      "trace.rackPowered": [
+       true,
+       false
+      ],
+      "trace.selfTested": [
+       false,
+       true
+      ],
+      "trace.utilityOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "the-restore-not-the-outage": {
+     "signature": {
+      "summary.actualRuntimeMinSurvived>0": true,
+      "summary.batteryCapacityFraction>0": true,
+      "summary.peakInputW>0": true,
+      "summary.predictedRuntimeMinAtFailure>0": true,
+      "summary.rackWentDark": false,
+      "summary.worstImbalancePct>0": true,
+      "trace.onBattery": [
+       true,
+       true
+      ],
+      "trace.rackPowered": [
+       true,
+       true
+      ],
+      "trace.selfTested": [
+       false,
+       true
+      ],
+      "trace.utilityOn": [
+       true,
+       true
+      ]
+     }
+    },
+    "the-second-feed-is-not-spare": {
+     "signature": {
+      "summary.actualRuntimeMinSurvived>0": false,
+      "summary.batteryCapacityFraction>0": true,
+      "summary.peakInputW>0": true,
+      "summary.predictedRuntimeMinAtFailure>0": false,
+      "summary.rackWentDark": false,
+      "summary.worstFailoverPct>0": true,
       "summary.worstImbalancePct>0": true,
       "trace.onBattery": [
        false,
@@ -45236,6 +49081,56 @@
      "unit": "fraction of nameplate",
      "value": 0.1
     },
+    "boot_multiplier": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "excess",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 1.15
+      },
+      "0.8": {
+       "moved": false,
+       "value": 1.24
+      },
+      "1.25": {
+       "moved": false,
+       "value": 1.375
+      },
+      "2.0": {
+       "moved": false,
+       "value": 1.6
+      }
+     },
+     "unit": "× steady draw",
+     "value": 1.3
+    },
+    "boot_s": {
+     "class": "unread",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 45.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 72.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 112.5
+      },
+      "2.0": {
+       "moved": false,
+       "value": 180.0
+      }
+     },
+     "unit": "s",
+     "value": 90.0
+    },
     "breaker_continuous_fraction": {
      "class": "moderate",
      "clipped": true,
@@ -45353,24 +49248,24 @@
      "value": 60.0
     },
     "breaker_magnetic_multiple": {
-     "class": "unread",
+     "class": "inert",
      "estimated": true,
      "mode": "excess",
      "steps": {
       "0.5": {
-       "moved": false,
+       "moved": true,
        "value": 3.0
       },
       "0.8": {
-       "moved": false,
+       "moved": true,
        "value": 4.2
       },
       "1.25": {
-       "moved": false,
+       "moved": true,
        "value": 6.0
       },
       "2.0": {
-       "moved": false,
+       "moved": true,
        "value": 9.0
       }
      },
@@ -45685,6 +49580,56 @@
      },
      "unit": "× rating",
      "value": 1.45
+    },
+    "inrush_ms": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 5.0
+      },
+      "0.8": {
+       "moved": false,
+       "value": 8.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 12.5
+      },
+      "2.0": {
+       "moved": false,
+       "value": 20.0
+      }
+     },
+     "unit": "ms",
+     "value": 10.0
+    },
+    "inrush_peak_a": {
+     "class": "unread",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 12.5
+      },
+      "0.8": {
+       "moved": false,
+       "value": 20.0
+      },
+      "1.25": {
+       "moved": false,
+       "value": 31.25
+      },
+      "2.0": {
+       "moved": false,
+       "value": 50.0
+      }
+     },
+     "unit": "A per power supply",
+     "value": 25.0
     },
     "inverter_efficiency": {
      "class": "load-bearing",
@@ -46406,6 +50351,56 @@
      "unit": "°C",
      "value": 25.0
     },
+    "restart_gap_s": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 0.5
+      },
+      "0.8": {
+       "moved": true,
+       "value": 0.8
+      },
+      "1.25": {
+       "moved": true,
+       "value": 1.25
+      },
+      "2.0": {
+       "moved": true,
+       "value": 2.0
+      }
+     },
+     "unit": "s",
+     "value": 1.0
+    },
+    "restart_margin": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "excess",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 1.125
+      },
+      "0.8": {
+       "moved": true,
+       "value": 1.2
+      },
+      "1.25": {
+       "moved": true,
+       "value": 1.312
+      },
+      "2.0": {
+       "moved": true,
+       "value": 1.5
+      }
+     },
+     "unit": "×",
+     "value": 1.25
+    },
     "self_test_seconds": {
      "class": "inert",
      "estimated": true,
@@ -46508,8 +50503,8 @@
      "value": 10.0
     }
    },
-   "constantsTotal": 32,
-   "estimatedTotal": 24,
+   "constantsTotal": 38,
+   "estimatedTotal": 28,
    "importTimeReads": [],
    "labTitles": {
     "honest-front-panel": "Fourteen minutes on a four-year-old battery",
@@ -46517,9 +50512,13 @@
     "three-feeds-eight-servers": "Three feeds, eight unequal servers"
    },
    "neverReadByName": [
+    "boot_multiplier",
+    "boot_s",
     "iec_conventional_non_trip",
     "iec_conventional_time_s",
-    "iec_conventional_trip"
+    "iec_conventional_trip",
+    "inrush_ms",
+    "inrush_peak_a"
    ],
    "pins": [],
    "restored": true
@@ -46566,6 +50565,14 @@
       "trace.restoring": [
        false,
        true
+      ],
+      "trace.syncSuspended": [
+       true,
+       true
+      ],
+      "trace.vaultCopied": [
+       true,
+       true
       ]
      }
     },
@@ -46610,6 +50617,14 @@
       "trace.restoring": [
        true,
        true
+      ],
+      "trace.syncSuspended": [
+       false,
+       true
+      ],
+      "trace.vaultCopied": [
+       true,
+       true
       ]
      }
     },
@@ -46646,6 +50661,14 @@
        true
       ],
       "trace.restoring": [
+       true,
+       true
+      ],
+      "trace.syncSuspended": [
+       false,
+       true
+      ],
+      "trace.vaultCopied": [
        true,
        true
       ]
@@ -46689,6 +50712,14 @@
        true
       ],
       "trace.restoring": [
+       true,
+       true
+      ],
+      "trace.syncSuspended": [
+       false,
+       true
+      ],
+      "trace.vaultCopied": [
        true,
        true
       ]
@@ -46735,6 +50766,14 @@
       "trace.restoring": [
        true,
        true
+      ],
+      "trace.syncSuspended": [
+       true,
+       true
+      ],
+      "trace.vaultCopied": [
+       true,
+       true
       ]
      }
     },
@@ -46778,6 +50817,14 @@
       "trace.restoring": [
        false,
        true
+      ],
+      "trace.syncSuspended": [
+       false,
+       true
+      ],
+      "trace.vaultCopied": [
+       true,
+       true
       ]
      }
     },
@@ -46820,6 +50867,14 @@
       ],
       "trace.restoring": [
        false,
+       true
+      ],
+      "trace.syncSuspended": [
+       true,
+       true
+      ],
+      "trace.vaultCopied": [
+       true,
        true
       ]
      }
@@ -46897,9 +50952,7 @@
     },
     "slow-burn-on-a-budget|press contain at onset": {
      "failing": [
-      "no-failed-restore",
-      "no-manual-contain",
-      "service"
+      "no-manual-contain"
      ],
      "passed": false
     },
@@ -47964,6 +52017,44 @@
       "trace.saturated": [
        true,
        false
+      ]
+     }
+    },
+    "one-thread-commit-log": {
+     "signature": {
+      "summary.dataSurvived": true,
+      "summary.finalUsedPct>0": true,
+      "summary.finalWearPct>0": false,
+      "summary.hoursSaturated>0": false,
+      "summary.minCeilingFactor>0": true,
+      "summary.minDeliveredRatio>0": true,
+      "summary.peakLatencyMs>0": true,
+      "summary.peakWriteAmplification>0": true,
+      "summary.rebuildHours>0": false,
+      "summary.steadyLatencyMs>0": true,
+      "trace.exposure": [
+       false,
+       true
+      ],
+      "trace.flashModel": [
+       false,
+       true
+      ],
+      "trace.online": [
+       true,
+       false
+      ],
+      "trace.pastClamp": [
+       false,
+       true
+      ],
+      "trace.rebuilding": [
+       false,
+       true
+      ],
+      "trace.saturated": [
+       false,
+       true
       ]
      }
     },
@@ -50600,6 +54691,108 @@
       ]
      }
     },
+    "coastal-cell-site": {
+     "signature": {
+      "summary.peakAcW>0": true,
+      "summary.peakDcW>0": true,
+      "summary.shutdown": false,
+      "summary.steadyCpuTempC>0": true,
+      "summary.steadyDcW>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.accelThrottling": [
+       false,
+       true
+      ],
+      "trace.condensing": [
+       false,
+       true
+      ],
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.fanCeiling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "cold-box-humid-day": {
+     "signature": {
+      "summary.peakAcW>0": true,
+      "summary.peakDcW>0": true,
+      "summary.shutdown": false,
+      "summary.steadyCpuTempC>0": true,
+      "summary.steadyDcW>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.accelThrottling": [
+       false,
+       true
+      ],
+      "trace.condensing": [
+       true,
+       true
+      ],
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.fanCeiling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "factory-chem-filter": {
+     "signature": {
+      "summary.peakAcW>0": true,
+      "summary.peakDcW>0": true,
+      "summary.shutdown": false,
+      "summary.steadyCpuTempC>0": true,
+      "summary.steadyDcW>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.accelThrottling": [
+       false,
+       true
+      ],
+      "trace.condensing": [
+       false,
+       true
+      ],
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.fanCeiling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
     "fargo-february": {
      "headlines": {
       "nothing throttles": true,
@@ -50703,6 +54896,70 @@
       "trace.poweredOn": [
        true,
        false
+      ]
+     }
+    },
+    "leave-the-dead-fan-in": {
+     "signature": {
+      "summary.peakAcW>0": true,
+      "summary.peakDcW>0": true,
+      "summary.shutdown": false,
+      "summary.steadyCpuTempC>0": true,
+      "summary.steadyDcW>0": true,
+      "summary.throttleSeconds>0": true,
+      "trace.accelThrottling": [
+       false,
+       true
+      ],
+      "trace.cpuThrottling": [
+       true,
+       true
+      ],
+      "trace.fanCeiling": [
+       true,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       false
+      ]
+     }
+    },
+    "long-cable": {
+     "signature": {
+      "summary.batteryDropoutV>0": true,
+      "summary.disconnectV>0": true,
+      "summary.peakAcW>0": true,
+      "summary.peakDcW>0": true,
+      "summary.shutdown": true,
+      "summary.steadyCpuTempC>0": true,
+      "summary.steadyDcW>0": false,
+      "summary.strandedPct>0": true,
+      "summary.supplyMinV>0": true,
+      "summary.throttleSeconds>0": false,
+      "trace.accelThrottling": [
+       false,
+       true
+      ],
+      "trace.cpuThrottling": [
+       false,
+       true
+      ],
+      "trace.fanCeiling": [
+       false,
+       true
+      ],
+      "trace.gpuThrottling": [
+       false,
+       true
+      ],
+      "trace.poweredOn": [
+       true,
+       true
       ]
      }
     },
@@ -50810,6 +55067,85 @@
     }
    },
    "baselineLabs": {
+    "cold-or-running-spare|a chemical filter instead": {
+     "failing": [
+      "no-chem-filter"
+     ],
+     "passed": false
+    },
+    "cold-or-running-spare|a drier site": {
+     "failing": [
+      "five-year-loss",
+      "humid-site"
+     ],
+     "passed": false
+    },
+    "cold-or-running-spare|a filter and a cold spare": {
+     "failing": [
+      "no-chem-filter",
+      "site-work"
+     ],
+     "passed": false
+    },
+    "cold-or-running-spare|cleaner coupons": {
+     "failing": [
+      "copper-coupon",
+      "silver-coupon"
+     ],
+     "passed": false
+    },
+    "cold-or-running-spare|cool the cabinet": {
+     "failing": [
+      "five-year-loss",
+      "warm-site"
+     ],
+     "passed": false
+    },
+    "cold-or-running-spare|dry the air mid-run": {
+     "failing": [
+      "five-year-loss",
+      "humid-site"
+     ],
+     "passed": false
+    },
+    "cold-or-running-spare|no humidity at all": {
+     "failing": [
+      "copper-coupon",
+      "five-year-loss",
+      "humid-site",
+      "silver-coupon"
+     ],
+     "passed": false
+    },
+    "cold-or-running-spare|off every night": {
+     "failing": [
+      "five-year-loss"
+     ],
+     "passed": false
+    },
+    "cold-or-running-spare|reference": {
+     "failing": [],
+     "passed": true
+    },
+    "cold-or-running-spare|short run": {
+     "failing": [
+      "full-run"
+     ],
+     "passed": false
+    },
+    "cold-or-running-spare|the cold spare": {
+     "failing": [
+      "five-year-loss",
+      "site-work"
+     ],
+     "passed": false
+    },
+    "cold-or-running-spare|zero load, always on": {
+     "failing": [
+      "site-work"
+     ],
+     "passed": false
+    },
     "dust-and-heat|cancel the afternoon": {
      "failing": [
       "hot-afternoon"
@@ -50871,6 +55207,102 @@
      "passed": false
     },
     "dust-and-heat|zero load": {
+     "failing": [
+      "work"
+     ],
+     "passed": false
+    },
+    "one-fan-down|cooler afternoon": {
+     "failing": [
+      "hot-site"
+     ],
+     "passed": false
+    },
+    "one-fan-down|fan dies at the end": {
+     "failing": [
+      "fan-stays-dead",
+      "first-failure"
+     ],
+     "passed": false
+    },
+    "one-fan-down|fans with flaps": {
+     "failing": [
+      "no-flaps"
+     ],
+     "passed": false
+    },
+    "one-fan-down|fit a blank": {
+     "failing": [
+      "no-blank"
+     ],
+     "passed": false
+    },
+    "one-fan-down|idle first, load later": {
+     "failing": [
+      "no-throttle",
+      "work"
+     ],
+     "passed": false
+    },
+    "one-fan-down|kill a cards-lane fan": {
+     "failing": [
+      "fan-stays-dead"
+     ],
+     "passed": false
+    },
+    "one-fan-down|lose a second fan too": {
+     "failing": [
+      "one-fan-down"
+     ],
+     "passed": false
+    },
+    "one-fan-down|move to the xr7620": {
+     "failing": [
+      "cell-site-sled"
+     ],
+     "passed": false
+    },
+    "one-fan-down|pull the fronthaul nic": {
+     "failing": [
+      "build-intact",
+      "no-throttle"
+     ],
+     "passed": false
+    },
+    "one-fan-down|reference": {
+     "failing": [],
+     "knifeEdge": {
+      "fan-stays-dead": 0.001282
+     },
+     "passed": true
+    },
+    "one-fan-down|replace the fan": {
+     "failing": [
+      "fan-stays-dead"
+     ],
+     "passed": false
+    },
+    "one-fan-down|short run": {
+     "failing": [
+      "fan-stays-dead",
+      "full-run",
+      "no-throttle"
+     ],
+     "passed": false
+    },
+    "one-fan-down|the linear rule": {
+     "failing": [
+      "network-model"
+     ],
+     "passed": false
+    },
+    "one-fan-down|turn the cpu down": {
+     "failing": [
+      "work"
+     ],
+     "passed": false
+    },
+    "one-fan-down|zero load": {
      "failing": [
       "work"
      ],
@@ -51259,6 +55691,20 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -737.0
+          ],
+          "work": [
+           0.01714,
+           -0.04
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -51282,6 +55728,26 @@
           "trace.fanCeiling"
          ],
          "scenario": "mountain-site"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.accelThrottling",
+          "trace.fanCeiling"
+         ],
+         "scenario": "long-cable"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "factory-chem-filter"
         }
        ],
        "value": 0.6
@@ -51366,6 +55832,26 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "work": [
+           0.01714,
+           -0.1436
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "site-work": [
+           0.016,
+           -0.164
+          ]
+         },
+         "pair": "cold-or-running-spare|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -51447,6 +55933,26 @@
           ]
          },
          "pair": "worst-afternoon|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "work": [
+           0.01714,
+           -0.04714
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "site-work": [
+           0.016,
+           -0.056
+          ]
+         },
+         "pair": "cold-or-running-spare|reference",
          "to": "fail"
         }
        ],
@@ -51530,6 +56036,16 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "work": [
+           -0.05643,
+           0.02429
+          ]
+         },
+         "pair": "one-fan-down|turn the cpu down",
+         "to": "pass"
         }
        ],
        "moved": true,
@@ -51551,6 +56067,12 @@
           "trace.fanCeiling"
          ],
          "scenario": "mountain-site"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "long-cable"
         }
        ],
        "value": 93.75
@@ -51664,6 +56186,36 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -737.0
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "five-year-loss": [
+           0.1,
+           -0.02
+          ]
+         },
+         "pair": "cold-or-running-spare|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "work": [
+           -0.05643,
+           0.265
+          ]
+         },
+         "pair": "one-fan-down|turn the cpu down",
+         "to": "pass"
         }
        ],
        "moved": true,
@@ -51697,6 +56249,29 @@
           "trace.fanCeiling"
          ],
          "scenario": "mountain-site"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.accelThrottling",
+          "trace.fanCeiling",
+          "trace.poweredOn"
+         ],
+         "scenario": "long-cable"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.accelThrottling",
+          "trace.fanCeiling"
+         ],
+         "scenario": "factory-chem-filter"
         }
        ],
        "value": 150.0
@@ -52050,6 +56625,20 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -780.0
+          ],
+          "work": [
+           0.01714,
+           -0.1961
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -52081,6 +56670,26 @@
           "trace.fanCeiling"
          ],
          "scenario": "mountain-site"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.accelThrottling",
+          "trace.fanCeiling"
+         ],
+         "scenario": "long-cable"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "factory-chem-filter"
         }
        ],
        "value": 502.5
@@ -52148,6 +56757,20 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -761.0
+          ],
+          "work": [
+           0.01714,
+           -0.04357
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -52170,6 +56793,15 @@
       },
       "1.25": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        }
+       ],
        "value": 1256.0
       },
       "2.0": {
@@ -52214,6 +56846,13 @@
           "trace.fanCeiling"
          ],
          "scenario": "filter-nobody-changed"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
         }
        ],
        "value": 2010.0
@@ -52306,6 +56945,20 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -780.0
+          ],
+          "work": [
+           0.01714,
+           -0.1961
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -52337,6 +56990,26 @@
           "trace.fanCeiling"
          ],
          "scenario": "mountain-site"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.accelThrottling",
+          "trace.fanCeiling"
+         ],
+         "scenario": "long-cable"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "factory-chem-filter"
         }
        ],
        "value": 0.6
@@ -52404,6 +57077,20 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -761.0
+          ],
+          "work": [
+           0.01714,
+           -0.04357
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -52426,6 +57113,15 @@
       },
       "1.25": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        }
+       ],
        "value": 1.5
       },
       "2.0": {
@@ -52470,6 +57166,13 @@
           "trace.fanCeiling"
          ],
          "scenario": "filter-nobody-changed"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
         }
        ],
        "value": 2.4
@@ -52738,6 +57441,20 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -780.0
+          ],
+          "work": [
+           0.01714,
+           -0.1961
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -52769,6 +57486,26 @@
           "trace.fanCeiling"
          ],
          "scenario": "mountain-site"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.accelThrottling",
+          "trace.fanCeiling"
+         ],
+         "scenario": "long-cable"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "factory-chem-filter"
         }
        ],
        "value": 0.000236
@@ -52836,6 +57573,20 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -761.0
+          ],
+          "work": [
+           0.01714,
+           -0.04357
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -52858,6 +57609,15 @@
       },
       "1.25": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        }
+       ],
        "value": 0.00059
       },
       "2.0": {
@@ -52902,6 +57662,13 @@
           "trace.fanCeiling"
          ],
          "scenario": "filter-nobody-changed"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
         }
        ],
        "value": 0.000944
@@ -53036,6 +57803,15 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        }
+       ],
        "value": 0.08
       },
       "0.8": {
@@ -53048,6 +57824,15 @@
         }
        ],
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        }
+       ],
        "value": 0.128
       },
       "1.25": {
@@ -53089,6 +57874,20 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -772.0
+          ],
+          "work": [
+           0.01714,
+           -0.07429
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -53104,6 +57903,12 @@
           "trace.fanCeiling"
          ],
          "scenario": "mountain-site"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
         }
        ],
        "value": 0.2
@@ -53199,6 +58004,30 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -901.0
+          ],
+          "work": [
+           0.01714,
+           -0.2525
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "five-year-loss": [
+           0.1,
+           -0.72
+          ]
+         },
+         "pair": "cold-or-running-spare|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -53232,6 +58061,27 @@
           "trace.fanCeiling"
          ],
          "scenario": "mountain-site"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling",
+          "trace.fanCeiling"
+         ],
+         "scenario": "long-cable"
+        },
+        {
+         "events": [
+          "trace.cpuThrottling",
+          "trace.fanCeiling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "coastal-cell-site"
         }
        ],
        "value": 0.32
@@ -53278,6 +58128,12 @@
           "trace.fanCeiling"
          ],
          "scenario": "mountain-site"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
         }
        ],
        "value": 80.0
@@ -53356,7 +58212,7 @@
      "value": 20.0
     },
     "cpu_throttle_c": {
-     "class": "moderate",
+     "class": "load-bearing",
      "estimated": true,
      "mode": "offset-K",
      "steps": {
@@ -53379,6 +58235,20 @@
          },
          "pair": "dust-and-heat|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -762.0
+          ],
+          "work": [
+           0.01714,
+           -0.07214
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -53393,6 +58263,22 @@
        "value": 93.0
       },
       "0.8": {
+       "labFlips": [
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -736.0
+          ],
+          "work": [
+           0.01714,
+           -0.04
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
+        }
+       ],
        "moved": true,
        "value": 96.0
       },
@@ -53402,6 +58288,15 @@
       },
       "2.0": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        }
+       ],
        "value": 103.0
       }
      },
@@ -53460,6 +58355,20 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -745.0
+          ],
+          "work": [
+           0.01714,
+           -0.04071
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -53508,6 +58417,20 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -678.0
+          ],
+          "work": [
+           0.01714,
+           -0.01036
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -53515,6 +58438,15 @@
       },
       "1.25": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        }
+       ],
        "value": 1.75
       },
       "2.0": {
@@ -53557,6 +58489,13 @@
           "trace.fanCeiling"
          ],
          "scenario": "phoenix-rooftop"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
         }
        ],
        "value": 2.8
@@ -53564,6 +58503,135 @@
      },
      "unit": "—",
      "value": 1.4
+    },
+    "dc_disconnect_v": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 21.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 33.6
+      },
+      "1.25": {
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.peakAcW>0",
+          "summary.peakDcW>0",
+          "summary.strandedPct>0",
+          "trace.poweredOn"
+         ],
+         "scenario": "long-cable"
+        }
+       ],
+       "value": 52.5
+      },
+      "2.0": {
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.peakAcW>0",
+          "summary.peakDcW>0",
+          "summary.strandedPct>0",
+          "trace.poweredOn"
+         ],
+         "scenario": "long-cable"
+        }
+       ],
+       "value": 84.0
+      }
+     },
+     "unit": "V",
+     "value": 42.0
+    },
+    "dc_nominal_v": {
+     "class": "inert",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "value": 24.0
+      },
+      "0.8": {
+       "moved": true,
+       "value": 38.4
+      },
+      "1.25": {
+       "moved": true,
+       "value": 60.0
+      },
+      "2.0": {
+       "moved": true,
+       "value": 96.0
+      }
+     },
+     "unit": "V",
+     "value": 48.0
+    },
+    "dc_psu_min_v": {
+     "class": "inert",
+     "estimated": true,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.strandedPct>0"
+         ],
+         "scenario": "long-cable"
+        }
+       ],
+       "value": 20.0
+      },
+      "0.8": {
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.strandedPct>0"
+         ],
+         "scenario": "long-cable"
+        }
+       ],
+       "value": 32.0
+      },
+      "1.25": {
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "trace.poweredOn"
+         ],
+         "scenario": "long-cable"
+        }
+       ],
+       "value": 50.0
+      },
+      "2.0": {
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "trace.poweredOn"
+         ],
+         "scenario": "long-cable"
+        }
+       ],
+       "value": 80.0
+      }
+     },
+     "unit": "V",
+     "value": 40.0
     },
     "derate_m_per_c_extended": {
      "class": "unread",
@@ -53699,6 +58767,20 @@
           ]
          },
          "pair": "worst-afternoon|reference",
+         "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -724.0
+          ],
+          "work": [
+           0.01714,
+           -0.01286
+          ]
+         },
+         "pair": "one-fan-down|reference",
          "to": "fail"
         }
        ],
@@ -53927,6 +59009,20 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -780.0
+          ],
+          "work": [
+           0.01714,
+           -0.1961
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -53958,6 +59054,26 @@
           "trace.fanCeiling"
          ],
          "scenario": "mountain-site"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.accelThrottling",
+          "trace.fanCeiling"
+         ],
+         "scenario": "long-cable"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "factory-chem-filter"
         }
        ],
        "value": 8.0
@@ -54025,6 +59141,20 @@
          },
          "pair": "worst-afternoon|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -761.0
+          ],
+          "work": [
+           0.01714,
+           -0.04357
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -54047,6 +59177,15 @@
       },
       "1.25": {
        "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
+        }
+       ],
        "value": 20.0
       },
       "2.0": {
@@ -54091,6 +59230,13 @@
           "trace.fanCeiling"
          ],
          "scenario": "filter-nobody-changed"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.cpuThrottling"
+         ],
+         "scenario": "leave-the-dead-fan-in"
         }
        ],
        "value": 32.0
@@ -54105,6 +59251,64 @@
      "mode": "scale",
      "steps": {
       "0.5": {
+       "errors": [
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|reference"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|zero load"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|turn the cpu down"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fans with flaps"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fit a blank"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|replace the fan"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|kill a cards-lane fan"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fan dies at the end"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|cooler afternoon"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|short run"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|pull the fronthaul nic"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|idle first, load later"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|lose a second fan too"
+        },
+        {
+         "error": "ValueError",
+         "guided": "leave-the-dead-fan-in"
+        }
+       ],
        "headlineFlips": [
         {
          "from": true,
@@ -54214,11 +59418,83 @@
           "trace.fanCeiling"
          ],
          "scenario": "mountain-site"
+        },
+        {
+         "events": [
+          "summary.throttleSeconds>0",
+          "trace.accelThrottling",
+          "trace.fanCeiling"
+         ],
+         "scenario": "long-cable"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "factory-chem-filter"
         }
        ],
        "value": 2.0
       },
       "0.8": {
+       "errors": [
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|reference"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|zero load"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|turn the cpu down"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fans with flaps"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fit a blank"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|replace the fan"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|kill a cards-lane fan"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fan dies at the end"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|cooler afternoon"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|short run"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|pull the fronthaul nic"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|idle first, load later"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|lose a second fan too"
+        },
+        {
+         "error": "ValueError",
+         "guided": "leave-the-dead-fan-in"
+        }
+       ],
        "headlineFlips": [
         {
          "from": true,
@@ -54302,6 +59578,64 @@
        "value": 3.2
       },
       "1.25": {
+       "errors": [
+        {
+         "error": "IndexError",
+         "pair": "one-fan-down|reference"
+        },
+        {
+         "error": "IndexError",
+         "pair": "one-fan-down|zero load"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|turn the cpu down"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fans with flaps"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fit a blank"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|replace the fan"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|kill a cards-lane fan"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fan dies at the end"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|cooler afternoon"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|short run"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|pull the fronthaul nic"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|idle first, load later"
+        },
+        {
+         "error": "IndexError",
+         "pair": "one-fan-down|lose a second fan too"
+        },
+        {
+         "error": "ValueError",
+         "guided": "leave-the-dead-fan-in"
+        }
+       ],
        "labFlips": [
         {
          "criteria": {
@@ -54318,6 +59652,64 @@
        "value": 5.0
       },
       "2.0": {
+       "errors": [
+        {
+         "error": "IndexError",
+         "pair": "one-fan-down|reference"
+        },
+        {
+         "error": "IndexError",
+         "pair": "one-fan-down|zero load"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|turn the cpu down"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fans with flaps"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fit a blank"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|replace the fan"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|kill a cards-lane fan"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fan dies at the end"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|cooler afternoon"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|short run"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|pull the fronthaul nic"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|idle first, load later"
+        },
+        {
+         "error": "IndexError",
+         "pair": "one-fan-down|lose a second fan too"
+        },
+        {
+         "error": "ValueError",
+         "guided": "leave-the-dead-fan-in"
+        }
+       ],
        "headlineFlips": [
         {
          "from": true,
@@ -55420,6 +60812,20 @@
          },
          "pair": "dust-and-heat|reference",
          "to": "fail"
+        },
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -750.0
+          ],
+          "work": [
+           0.01714,
+           -0.04107
+          ]
+         },
+         "pair": "one-fan-down|reference",
+         "to": "fail"
         }
        ],
        "moved": true,
@@ -55457,6 +60863,64 @@
        "value": 0.5977
       },
       "1.25": {
+       "errors": [
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|reference"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|zero load"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|turn the cpu down"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fans with flaps"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fit a blank"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|replace the fan"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|kill a cards-lane fan"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fan dies at the end"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|cooler afternoon"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|short run"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|pull the fronthaul nic"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|idle first, load later"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|lose a second fan too"
+        },
+        {
+         "error": "ValueError",
+         "guided": "leave-the-dead-fan-in"
+        }
+       ],
        "headlineFlips": [
         {
          "from": true,
@@ -55515,6 +60979,64 @@
        "value": 0.6989
       },
       "2.0": {
+       "errors": [
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|reference"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|zero load"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|turn the cpu down"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fans with flaps"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fit a blank"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|replace the fan"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|kill a cards-lane fan"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|fan dies at the end"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|cooler afternoon"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|short run"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|pull the fronthaul nic"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|idle first, load later"
+        },
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|lose a second fan too"
+        },
+        {
+         "error": "ValueError",
+         "guided": "leave-the-dead-fan-in"
+        }
+       ],
        "headlineFlips": [
         {
          "from": true,
@@ -55596,6 +61118,12 @@
           "trace.fanCeiling"
          ],
          "scenario": "mountain-site"
+        },
+        {
+         "events": [
+          "trace.fanCeiling"
+         ],
+         "scenario": "long-cable"
         }
        ],
        "value": 0.7879
@@ -55697,6 +61225,32 @@
      },
      "unit": "W",
      "value": 45.0
+    },
+    "psu_efficiency_at_0pct_load": {
+     "class": "unread",
+     "clipped": true,
+     "estimated": true,
+     "mode": "logit",
+     "steps": {
+      "0.5": {
+       "moved": false,
+       "value": 0.7391
+      },
+      "0.8": {
+       "moved": false,
+       "value": 0.8193
+      },
+      "1.25": {
+       "moved": false,
+       "value": 0.8763
+      },
+      "2.0": {
+       "moved": false,
+       "value": 0.9189
+      }
+     },
+     "unit": "fraction",
+     "value": 0.85
     },
     "psu_input_margin": {
      "class": "unread",
@@ -56125,18 +61679,42 @@
      "mode": "scale",
      "steps": {
       "0.5": {
+       "errors": [
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|move to the xr7620"
+        }
+       ],
        "moved": true,
        "value": 3.0
       },
       "0.8": {
+       "errors": [
+        {
+         "error": "ValueError",
+         "pair": "one-fan-down|move to the xr7620"
+        }
+       ],
        "moved": true,
        "value": 4.8
       },
       "1.25": {
+       "errors": [
+        {
+         "error": "IndexError",
+         "pair": "one-fan-down|move to the xr7620"
+        }
+       ],
        "moved": true,
        "value": 7.5
       },
       "2.0": {
+       "errors": [
+        {
+         "error": "IndexError",
+         "pair": "one-fan-down|move to the xr7620"
+        }
+       ],
        "moved": true,
        "value": 12.0
       }
@@ -56370,11 +61948,13 @@
      "value": -5.0
     }
    },
-   "constantsTotal": 80,
-   "estimatedTotal": 56,
+   "constantsTotal": 84,
+   "estimatedTotal": 59,
    "importTimeReads": [],
    "labTitles": {
+    "cold-or-running-spare": "Cold spare or running spare?",
     "dust-and-heat": "Six months of dust, one hot afternoon",
+    "one-fan-down": "One fan down at 46 °C",
     "ride-the-sag": "Ride the sag on a 7 A breaker",
     "worst-afternoon": "The worst afternoon at the cell site"
    },
