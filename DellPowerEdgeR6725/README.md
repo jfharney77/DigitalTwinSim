@@ -155,3 +155,14 @@ Altitude derating is stated, not applied. Table 37 and the air tables
 disagree in 16 cells (listed in `VERIFICATION.md`); the twin follows
 Table 37 for A2 and shows the air table's reading beside it (`conflict` on the
 order, absent where the two agree; `#order=9555/4x35/A2`).
+
+## Air density (DCI-320)
+
+`POST /api/cooling` with `airModel: "ideal-gas"` sizes the airflow for dry air
+at the order's own class limit (35 °C for A2) and sea level
+(`twinkit.air.density`): 4.8% more air for the same 20 K rise at A2. The
+default, `"constant"`, is 1.2 kg/m³, and the page asks only for that.
+
+The standard atmosphere's pressure formula (https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html) and
+the gas constant of dry air (https://en.wikipedia.org/wiki/Density_of_air) are as
+`twinkit/air.py` read them on 2026-12-19.

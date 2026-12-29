@@ -716,6 +716,21 @@ export function App() {
                 ASHRAE A2: recommended ≤27 °C
               </span>
             </label>
+            <label className="field air-model-toggle">
+              <span>
+                <input
+                  type="checkbox"
+                  checked={environment.airModel === "ideal-gas"}
+                  onChange={(e) => {
+                    const next = { ...environment };
+                    if (e.target.checked) next.airModel = "ideal-gas";
+                    else delete next.airModel;
+                    setEnvironment(next);
+                  }}
+                />{" "}
+                Air density from the inlet's temperature
+              </span>
+            </label>
             <label className="field">
               Duration {durationS}s
               <input

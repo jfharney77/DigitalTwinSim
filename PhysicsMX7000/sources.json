@@ -36,5 +36,32 @@
   "citedIn": [
    "README.md"
   ]
+ },
+ {
+  "url": "https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html",
+  "label": "Atmospheric Pressure vs. Elevation above Sea Level",
+  "publisher": "engineeringtoolbox.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "p = 101325 (1 - 2.25577e-5 h)^5.25588 Pa, the standard atmosphere's troposphere"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Density_of_air",
+  "label": "Density of air",
+  "publisher": "wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Specific gas constant of dry air, about 287.05 J/(kg·K)",
+   "Dry air at 20 °C and 101.325 kPa: 1.2041 kg/m³"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
  }
 ]

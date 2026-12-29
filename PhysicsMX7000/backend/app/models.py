@@ -111,8 +111,25 @@ class Workload(CamelModel):
     loads: list[SledLoad] = Field(default_factory=lambda: [SledLoad() for _ in range(SLED_COUNT)])
 
 
+# DCI-320: the air's density. "constant" is the 1.2 kg/m³ every earlier trace
+# used; "ideal-gas" is twinkit.air.density at sea level and the inlet's own
+# temperature (this twin has no altitude).
+AirModel = Literal["constant", "ideal-gas"]
+
+
 class Environment(CamelModel):
     inlet_c: float = Field(22, ge=15, le=45)
+    # Left out of serialization on "constant", so every earlier body and
+    # digest is byte-identical.
+    air_model: AirModel = "constant"
+
+    @model_serializer(mode="wrap")
+    def _omit_default_air_model(self, handler):
+        data = handler(self)
+        if self.air_model == "constant":
+            data.pop("air_model", None)
+            data.pop("airModel", None)
+        return data
 
 
 EventAction = Literal[

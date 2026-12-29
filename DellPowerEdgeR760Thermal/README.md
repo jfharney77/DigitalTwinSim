@@ -311,3 +311,17 @@ Derivation, the three routes to each number and the deviations from the
 catalog spec (its water rows are a one-lump limit; this model gives 75.8
 minutes where it prints 51, and 0.12 m³ where it prints 0.26):
 `spec_room_ride_through.md`.
+
+## Air density (DCI-320)
+
+`Environment.airModel: "ideal-gas"` (the checkbox under Altitude) takes the
+fans' air density from the site's standard pressure and the temperature the
+server breathes, recirculation included (`twinkit.air.density`). The default,
+`"constant"`, is 1.2 kg/m³ less 9% per 1,000 m at every inlet, and nothing
+served by default moves. At a 35 °C inlet the constant's exhaust rise is 4.5%
+low at sea level and 9.2% low at 2,500 m. The heat a room's own air stores
+(the ride-through) stays on the constant.
+
+The standard atmosphere's pressure formula (https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html) and
+the gas constant of dry air (https://en.wikipedia.org/wiki/Density_of_air) are as
+`twinkit/air.py` read them on 2026-12-19.

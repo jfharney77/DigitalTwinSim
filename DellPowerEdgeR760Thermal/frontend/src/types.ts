@@ -61,6 +61,8 @@ export interface Environment {
   rowServers?: number;
   supplyRatio?: number;
   leakAreaM2?: number;
+  // DCI-320: absent means the constant 1.2 kg/m³ less 9% per 1,000 m.
+  airModel?: "constant" | "ideal-gas";
   // The room and one loss of cooling (DCI-283). Absent: no room. Read by
   // POST /api/ridethrough, and by the engine only in a run with a
   // "cooling-stop" event (its sizes and onUps; the events give the times).

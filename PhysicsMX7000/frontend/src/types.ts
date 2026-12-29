@@ -38,6 +38,8 @@ export interface Workload {
 
 export interface Environment {
   inletC: number;
+  // DCI-320: absent means the constant 1.2 kg/m³.
+  airModel?: "constant" | "ideal-gas";
 }
 
 export type EventAction =
