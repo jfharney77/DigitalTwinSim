@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://nsrd.info/blog/2019/01/18/basics-estimating-cloud-tier-movement/",
+  "label": null,
+  "publisher": "nsrd.info",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The box can estimate beforehand how much would come free. \"The object storage requirements and cloud tier licensing will be different from the amount freed up.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ht/506168/data-domain-restorer-ddr-and-long-term-retention-ltr-to-the-cloud-frequently-asked-questions-faq-faqs",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "A rule picks backups older than a set age. They are copied up, checked, and only then count as moved.",
+   "\"Each cloud unit is a stand alone volume meaning that it is a self-contained deduplication unit.\" A system has at most two.",
+   "An old backup has to be fetched home before it can be read. From version 7.7 on some can be read directly from Amazon's cloud or Dell's ECS."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000019165/data-domain-an-introduction-to-long-term-retention-cloud-tier-cleaning-garbage-collection-on-data-domain-restorers-ddrs",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The clean-up at home runs once a week, on Tuesday at 06:00, unless changed. The one in the cloud runs after every fourth of those.",
+   "In the cloud a block is deleted only when nothing in it is needed any more. A block with even a little living data is kept whole."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-so/000005806/86158-cleanable-size-is-an-estimate",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Pieces that other backups still use stay: \"some (or many) may not be removed as other files are using them for deduplication\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000054303/data-domain-how-to-resolve-issues-with-high-space-utilisation-or-a-lack-of-available-capacity-on-data-domain-restorers-ddrs",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Room at home comes back only when the clean-up has run: \"the only way to reclaim space in the active tier from deleted or migrated files\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

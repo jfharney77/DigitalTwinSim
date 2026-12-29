@@ -1,0 +1,86 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-dd9410-and-dd9910",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The DD9410 can be bought alone or as an \"Active-Passive high availability configuration\". The two nodes are joined by four 25 Gb/s ports: two copy the protected memory across, and two let each node see that the other is alive."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000009653",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"The expected file system downtime for each failover is around 10 minutes.\" If a backup program gives up sooner, \"the clients time out and the user must manually resume workloads\". How long it waits can often be set."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000506042/how-to-reboot-ha-pairs-downtime-and-no-downtime-approach",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"HA failover does not provide zero downtime.\" Plan about 10 minutes, and about 10 more to change back."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dd-os-8.0/dd_p_8.0_spec_guide/dd9410-system-features?guid=guid-2641cbc5-0ac1-43f1-bf73-81f1f5d690a9&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "A single DD9410 has its five cache drives inside. In a pair they sit in a shelf outside, an FS240. The store holds 186 to 748 TB on its own shelves. Each controller has two processors of 16 cores and 768 GB of memory."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/enterprise-copy-data-management/pp-dm_19.12_ag/high-availability-powerprotect-dd-support?guid=guid-34572b78-a6b2-4365-a371-235f717ea179&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Backups by Dell's Data Manager that are running when the pair changes over go on."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/vxblock-system-1000/dell_emc_integrated_data_protection_product_guide/data-domain-high-availability-features?guid=guid-36fe4405-8a6a-4127-9742-9d0f398f7e38&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"Failover within 10 minutes for most operations\", by itself. \"Data Domain Boost applications may take longer than this.\" \"CIFS, DD VTL and NDMP must be manually restarted.\" Written for the family, not for this model."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

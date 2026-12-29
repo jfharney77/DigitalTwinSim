@@ -1,0 +1,139 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "trace",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".legend, .tw-legend",
+        ".tw-traceviz"
+      ],
+      "text": [
+        "Portable Monitor P1425",
+        "A screen with nothing inside to feed it",
+        "1 / 7"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#step=4",
+      "name": "the-act",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".ledger .ledger-total",
+        ".idea-whatif select"
+      ],
+      "text": [
+        "The laptop's charger, through the screen",
+        "What the charger can give",
+        "Your charger, your laptop"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".an-panel .stat",
+        ".an-sources a",
+        ".idea-facts li"
+      ],
+      "text": [
+        "Overview",
+        "Where the numbers come from",
+        "Dell Pro P 14 Portable Monitor (P1425)"
+      ]
+    },
+    {
+      "hash": "#anatomy/screen",
+      "name": "anatomy-part",
+      "svg": true,
+      "visible": [
+        ".an-kind"
+      ],
+      "text": [
+        "The P1425 screen"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "svg": true,
+      "visible": [
+        ".cat-section .cat-card",
+        ".cat-index button"
+      ],
+      "text": [
+        "The charger",
+        "Where the charger goes"
+      ],
+      "play": {
+        "click": ".cat-index button >> nth=2",
+        "watch": ".cat-map .mini",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr",
+        ".uc-tabs button"
+      ],
+      "text": [
+        "Build sheet"
+      ],
+      "play": {
+        "click": ".uc-tabs button:not(.active) >> nth=0",
+        "watch": ".an-hero h2",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A screen without a battery"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/the-screen-takes-its-cut",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The screen takes more than it uses"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

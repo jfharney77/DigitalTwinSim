@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/openmanage-enterprise-power-manager_users-guide4_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The guide for version 2.0 still says that the most restrictive limit is the one applied. It also says that the program can only be switched off once no rule is active.",
+   "A rule can be kept for certain hours and days. The brake \"throttles down the power to an extremely low level, impacting performance\". A rack group is given its capacity by hand, as \"the maximum defined power consumption of the physical group\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/solutions/openmanage/power-management.htm",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Power Manager sets limits \"for an individual server or groups of servers\", acts when it gets too hot, and has an emergency brake that slows servers or shuts them down. It comes with the OpenManage Enterprise Advanced license.",
+   "The page lists what is new in version 3.3. The program also finds idle servers and reads selected battery units and power strips."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000202926/poweredge-power-settings",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The server keeps the limit itself: it \"automatically adjusts its performance to remain below the power cap\", but \"can temporarily exceed this cap under moments of high demand\". It needs an iDRAC Enterprise or Datacenter license."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-hr/openmanage-enterprise-power-manager/pmp_1.0_ug/managing-power-policies?guid=guid-fa9ac0ae-dbcb-4b16-89c0-7b88c7ae107b&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The limit for a group is \"the sum of all the power cap values of the devices in the group\". With several rules on one server, \"the most restrictive power cap among the policies is applied\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.principledtechnologies.com/Dell/OpenManage-Power-Manager-1122.pdf",
+  "label": null,
+  "publisher": "Principled Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Setting a limit on eight servers took 49 seconds with Power Manager 3.0 and 288 seconds by hand."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

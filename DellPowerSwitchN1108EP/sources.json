@@ -1,0 +1,73 @@
+[
+ {
+  "url": "https://dl.dell.com/manuals/all-products/esuprt_networking_int/esuprt_networking_switches_series/networking-n1100-series_Setup-Guide_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The two ports towards the network are listed as PD, which means that they take power. There is no fan. The adapter gives at most 157 W for long, and this guide says 123 W of it for devices, where the sheets say 137."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/doccontent/shared-content/data-sheets/en/Documents/Dell-EMC-Networking-N1100-Series-Spec-Sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Eight ports that give power, up to PoE+, two more towards the network, two slots for glass fiber. The switch needs up to 19.51 W itself."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://netsolutionworks.com/datasheets/dell_emc_networking_N1108EP-ON_specsheet.pdf",
+  "label": null,
+  "publisher": "Dell N1108EP-ON spec sheet",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "For its devices the switch has \"25W with one 60W PoE uplink, 75W with two\" and \"up to 137W with external power adapter\". This is Dell's sheet, read at a reseller.",
+   "It can draw its power \"from an uplink PoE device without needing a dedicated power supply\". With cable and adapter together, one covers for the other."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/networking-general/how-to-disable-n1108ep-on-redundancy-poe-pass-through/66e45a09631be3413cd2d68d",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "A user's switch kept losing its feed from another maker's switch. Fed by a second N1108EP-ON it worked, and the user praised the design. Nobody in the thread names a wattage."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/work/shop/networking/power-switch-n1108ep/spd/networking-n1100-series/dn_n1108ep_12018",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "1,491.76 dollars on 2026-11-09. The page doesn't say whether the adapter is in the box."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

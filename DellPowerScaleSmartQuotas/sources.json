@@ -1,0 +1,34 @@
+[
+ {
+  "url": "https://www.dell.com/community/en/conversations/isilon/smartquotas-disk-size-reported-to-users/647f540af4ccf8a8ded73240",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Showing the limit as the size of a shared folder is an option of hard limits, according to an answer on Dell's forum."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h10575-wp-powerscale-onefs-smartquotas.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Dell's own example buys 200 TB and \"allocates 500 GB to each of 1,000 users\", which it calls \"effectively thin provisioning 500 TB\". An alarm tells the administrator to add nodes when the 200 TB is 75 percent full.",
+   "A hard limit can't be passed, a soft one can be passed until a grace period ends, and an advisory one only reports. Besides these there are quotas that only count.",
+   "Users can be shown the room their own limit leaves, in place of the free space of the whole cluster.",
+   "A quota can count what lies on the disks, protection included, or only the files.",
+   "Up to 500,000 quotas in a cluster from OneFS 8.2 on. The root user and system work can pass a limit. A folder that holds files can't be moved to a place with other limits."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

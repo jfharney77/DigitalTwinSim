@@ -1,0 +1,114 @@
+[
+ {
+  "url": "https://www.dell.com/community/en/conversations/recoverpoint/recoverpoint-for-vm-image-access-log/647f51cef4ccf8a8deae3c38",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "That log is by default 20% of the journal, according to one answer on Dell's forum from March 2015."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/dt/data-protection-suite-recoverpoint-for-virtual-machines",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-27",
+  "supports": [
+   "It protects virtual machines that run on VMware."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000208357/recoverpoint-for-virtual-machines-retention-policy-keeps-older-snapshots",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"It uses the entire Journal to keep as many snapshots as possible.\" The retention setting is a minimum and not a cap."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/recoverpoint-for-virtual-machines/rp4vms_vsphere_html5_admin_guide_6_0_3/protect-a-vm-in-a-new-group?guid=guid-1344bd56-a1d4-46e6-8e10-724d29d3c5da&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "In version 6.0.3 a new copy gets a journal of 10 GB and may lag by 25 seconds, unless changed. \"The larger the copy journal, the more history can be saved.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/recoverpoint-for-virtual-machines/rp_p_rp4vms_product_guide_6_0_3/copies?guid=guid-497d7042-fc3b-4735-9308-11b7dee9d31b&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The journal \"receives successive writes that are written to production\". Because their order is kept, writes can be applied or undone \"so that the copy image can reflect any point in time\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/recoverpoint-for-virtual-machines/rp_p_rp4vms_product_guide_6_0_3/snapshots?guid=guid-0ec4c1a8-f799-4a39-9de6-66b4402e5747&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Older history can be merged, for example into one point a day, so that a longer history fits."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/recoverpoint-for-virtual-machines/rp_p_rp4vms_vsphere_html5_administrators_guide/test-a-copy?guid=guid-c83b7d8f-5f47-4745-9040-9e72da6b222a&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "A copy can be opened at a moment you choose, for a test. What the test writes goes to a log, and when the log is full \"all writes to the copy fail\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/docu89973.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Merging is an option that has to be selected, and it leaves the last two days alone unless changed. A required window can be set, and \"you will be notified if the current window is less than the required window\". Read in the guide for version 5.2."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]
