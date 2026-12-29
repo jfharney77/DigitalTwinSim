@@ -204,14 +204,26 @@ configuration pages (`sources.json`):
 - Each build's graphics power. Dell gives only the 85 W ceiling, and both
   profiles run at it, which is the worst case for the small adapter.
 - How the 115 W cap is split when both chips ask for more: in proportion.
-- The adapters' 19.5 V, their current and the barrel plug with an ID pin,
-  taken from Dell's other barrel adapters. The trace's handshake prose rests
-  on this.
-- The packs' voltage, and a standard (not ExpressCharge) charge rate.
+- That the laptop reads the adapter's wattage from a pin in the plug, taken
+  from Dell's other barrel adapters. The trace's handshake prose rests on this.
+- The 60 Wh pack's 11.4 V. Dell's manual gives it 11.7 V. The served figure is
+  left as it was and labelled; nothing in the engine reads it.
+- A standard charge rate. The manual lists ExpressCharge on both packs, which
+  these two profiles do not model.
 
-**Not read:** Dell's owner's manual for the AC16250 (dell.com/support answers
-403), which is where the adapter, battery and GPU tables are. The anatomy
-`aurora-16` is therefore a schematic on the 18-inch floorplan, not a traced
+**Dell's owner's manual for the AC16250**, read 2026-12-29 (`sources.json`):
+
+- Power adapter: 130 W at 19.5 V and 6.67 A, 180 W at 19.5 V and 9.23 A, both
+  on a 7.40 mm barrel (5.10 mm inside). These are the figures the twin already
+  carried as an assumption.
+- Power adapter requirements: 180 W is the "optimal" adapter for the RTX 5050,
+  5060 and 5070, with slower charging below it; 130 W for the RTX 3050 and
+  4050, with a 90 W minimum and USB Power Delivery supported.
+- Battery: 60 Wh (3-cell) and 96 Wh (6-cell), both 11.7 V.
+- The graphics page gives memory sizes and no graphics power, so per-build TGP
+  stays unpublished.
+
+The anatomy `aurora-16` is a schematic on the 18-inch floorplan, not a traced
 interior, and its overview says so.
 
 **Where this differs from the spec.** The spec took Intel's 115 W turbo power
