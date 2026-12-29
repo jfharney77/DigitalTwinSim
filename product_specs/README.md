@@ -1,6 +1,6 @@
-# Product specs: 185 more Dell products
+# Product specs: 190 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 175 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 180 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -197,3 +197,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 183 | [Data Domain Cloud Tier](DellDataDomainCloudTier.md) | resilience | proposed | Sends sixty terabytes of old backups to the cloud and gets fifteen back at home | `sixty-up-fifteen-free` |
 | 184 | [Dell 100GbE to 4x25GbE breakout cable](DellBreakoutCable100To25.md) | network | proposed | Joins four servers to one port, and to one plug that must not be pulled | `one-plug-four-servers` |
 | 185 | [Dell Rugged Control Center](DellRuggedControlCenter.md) | client | proposed | Makes a laptop vanish with one key, but only as far as someone ticked the list beforehand | `the-list-not-the-key` |
+| 186 | [Data Domain Retention Lock](DellDataDomainRetentionLock.md) | resilience | proposed | Keeps a backup even from its owner, so a box locked full can only wait | `nobody-means-nobody` |
+| 187 | [PowerStore 500T](DellPowerStore500T.md) | storage | proposed | Gives all 25 of its slots to data, because it keeps the newest writes in memory and on a battery | `all-twenty-five` |
+| 188 | [PERC S160](DellPERCS160.md) | server | proposed | Is a RAID controller without a controller, and has to wait for the drives because it cannot remember | `never-believes-more-than-is-true` |
+| 189 | [Dell Management Portal](DellManagementPortal.md) | management | proposed | Gives every PC a password of its own, and puts all of them into one list | `one-leak-one-pc` |
+| 190 | [Dell Pro 3 Smartcard Keyboard (KB813)](DellProSmartcardKeyboardKB813.md) | client | proposed | Locks the PC when its owner takes the badge along, once somebody has told Windows to | `the-door-does-the-reminding` |
