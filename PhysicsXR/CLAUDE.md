@@ -80,14 +80,12 @@ Key points beyond the R760Thermal pattern:
   `twinkit.restrictions` (`ceiling_c(cfg, altitude_m)`); `lesson.py` adds the
   ceiling to the summary and the log after the engine has run, called from
   `main.py`. The engine never reads the tables. The cells come from the
-  **Installation and Service Manual's web topics** (read 2026-12-10 as
-  flattened text; table numbers are the manual's), not the technical guide,
-  which Dell still refuses. Two readings are the twin's and must stay
-  labelled: Table 6's 45 °C cell for the A100/A30/A800/Intel cards (could
-  be 40 °C; `caveat()` says so on every line) and "no row = unrestricted".
-  Matrices: `FRONT`, `FRONT_FULL` (full-length cards), `REAR` (no
-  full-length card; rear with a card is not listed). The README lists the
-  open points. `GET /api/anatomy?platform=xr7620` serves its own
+  **Installation and Service Manual's web topics** (read in a
+  browser 2026-12-29, merged cells as drawn; table numbers are the
+  manual's), not the technical guide, which was never fetched. One reading is
+  the twin's and must stay labelled: "no row = unrestricted".
+  Matrices: `FRONT`, `FRONT_FULL` (full-length cards), `REAR`, `REAR_FULL`
+  (Tables 10 and 12). `GET /api/anatomy?platform=xr7620` serves its own
   map on the same canvas. Adding a row is adding a `Cell` with its table
   number: `assert_matrix_sourced` fails on a cell without one.
 - **What the dust costs (DCI-071)**: `fan_power_clean_w` and `fan_ceiling`

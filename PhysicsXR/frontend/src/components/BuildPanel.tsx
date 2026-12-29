@@ -155,7 +155,7 @@ export function BuildPanel({
           <Row label="Access side">
             <select value={config.access} onChange={(e) => set({ access: e.target.value as ServerConfig["access"] })}>
               <option value="front">Front-accessed</option>
-              <option value="rear">Rear-accessed (tables not transcribed)</option>
+              <option value="rear">Rear-accessed (up to 45 °C)</option>
             </select>
           </Row>
         </>

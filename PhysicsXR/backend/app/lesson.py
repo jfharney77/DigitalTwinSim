@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from .models import LogEntry, Scenario, SimState, Summary
 from .constants import value as C
-from .xr7620_rules import GPU_LABELS, binding_label, caveat, ceiling_c, describe
+from .xr7620_rules import GPU_LABELS, READ_AS, binding_label, ceiling_c, describe
 
 #: The ambient operating range's top each card's maker publishes, in °C, and
 #: the document it is read from. Cards with no datasheet read are absent.
@@ -31,13 +31,13 @@ def ceiling_line(scenario: Scenario, inlet_c: float) -> tuple[str, str]:
     c = ceiling_c(cfg, altitude_m)
     text = describe(cfg, altitude_m)
     if c.limit_c is None:
-        return "warning", f"{text} ({caveat(c)})"
+        return "warning", f"{text} ({READ_AS})"
     over = inlet_c - c.limit_c
     if over > 0:
         return "warning", (
-            f"{text} The inlet is {inlet_c:g} °C, {over:.1f} °C over it. ({caveat(c)})"
+            f"{text} The inlet is {inlet_c:g} °C, {over:.1f} °C over it. ({READ_AS})"
         )
-    return "info", f"{text} The inlet is {inlet_c:g} °C, inside it. ({caveat(c)})"
+    return "info", f"{text} The inlet is {inlet_c:g} °C, inside it. ({READ_AS})"
 
 
 #: Time constants a step must last before its margin is read.

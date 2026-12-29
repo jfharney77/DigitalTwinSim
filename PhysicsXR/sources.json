@@ -222,15 +222,16 @@
   "url": "https://www.dell.com/support/manuals/en-us/poweredge-xr7620/xr7620_ism/thermal-restriction-matrix?guid=guid-639b17ea-dc02-471c-aa73-210a11193469&lang=en-us",
   "label": null,
   "publisher": "dell.com",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-10",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
   "supports": [
-   "Read through a web-fetch tool that returns the page as flattened text processed by a model: table captions, row labels and the short cell-text sequences of the rows used were asked for line by line; plain curl got HTTP 403 and was not pursued. Column alignment is inferred where a row has fewer cells than columns",
-   "Tables 1 and 4 (front processors, without and with full-length cards), 3 and 6 (front parts), 7 and 9 (rear, no full-length card); Table 12 read but not usable",
+   "Opened in a browser on 2026-12-29 and Tables 1, 3, 4, 6, 7, 9, 10 and 12 read as drawn, merged cells included; first read on 2026-12-10 as flattened text",
+   "Tables 1 and 4 (front processors, without and with full-length cards), 3 and 6 (front parts), 7 and 10 (rear processors), 9 and 12 (rear parts)",
    "Table 3: A2/L4 up to 45 °C; E3.S 45; U.2 NVMe 40 (Hynix PE8010 35); Micron 7400 960 GB 50, 480 GB 55; QSFP 70 °C-rated 50, 85 °C-rated 55; SFP 55",
-   "Table 6: A2/L4 'Only support up to 35°C with CPU ≤ 185 W'; A100 80G, A30, A800, Intel PVC 300 W 'Support up to 45°C' (the twin's reading; 40 °C possible); L40S 350 W 'Support up to 40°C'; no Edge columns",
+   "Table 6: A2/L4 'Only support up to 35°C with CPU ≤ 185 W'; one merged cell 'Support up to 45°C' for the A100 80G, A30, A800 and Intel PVC 300 W; L40S 350 W 'Support up to 40°C'; no Edge columns",
    "Table 1: 125 to 185 W parts STD through Edge2; 6526Y (195 W) through A4; 6448Y (225 W) A2 only. Table 4: 6526Y A2 only; 6448Y 'Not supported' twice",
    "Rear: 'Rear accessed configuration supports only up to 45°C'; Table 7 195/225 W A2 only, 5418Y (185 W) A2-A4; Table 9: A2/L4 35 °C with CPU ≤ 205 W, M.2 and 2.5-inch NVMe 35 °C, 70 °C optics not supported, 85 °C optics 45 °C",
+   "Table 12: A30, L40S, A100 80G, A800 'Support up to 40°C' and Intel PVC 300 W the same, 'Not supported' at A4; A2 and L4 not supported; BOSS M.2 and 2.5-inch NVMe 35 °C; 85 °C optics 45 °C. Table 10: the processor rows of Table 4",
    "Bullets not modelled: two PSUs in redundancy above 50 °C; hot-swap fans not supported; 1U heat sink not above 45 °C"
   ],
   "citedIn": [
@@ -255,9 +256,9 @@
   "label": null,
   "publisher": "delltechnologies.com",
   "howRead": "not-opened",
-  "dateAccessed": "2026-12-10",
+  "dateAccessed": "2026-12-29",
   "supports": [
-   "Not opened: HTTP 403 to an automated read on 2026-12-09 and again on 2026-12-10 (dl.dell.com also returned 403 for a manual PDF). The twin takes no table figure from it any more; the manual's web topics replaced it",
+   "Not opened: HTTP 403 to an automated read on 2026-12-09 and 2026-12-10, and an error from Dell's other address for it on 2026-12-29. The twin takes no table figure from it; the manual's web topics replaced it",
    "'N+1' fan redundancy is still only the guide's, as transcribed for DCI-107"
   ],
   "citedIn": [
