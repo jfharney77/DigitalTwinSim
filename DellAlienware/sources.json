@@ -65,9 +65,13 @@
   "url": "https://www.dell.com/support/kbdoc/en-us/000123069/how-to-troubleshoot-dell-laptop-battery-issues",
   "label": "Dell KB 000123069 — How to troubleshoot Dell laptop battery issues (charge modes, charge thresholds, the BIOS AC Adapter line)",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "ExpressCharge charges the battery to 80% in approximately one hour",
+   "Primarily AC Use limits the charge to 50-80%",
+   "Not on the page: an ExpressCharge Boost time, a charging temperature limit"
+  ],
   "citedIn": [
    "backend/app/diagnostics.py",
    "backend/app/usecases.py"
@@ -207,9 +211,12 @@
   "url": "https://www.dell.com/support/manuals/en-us/dell-wd19-130w-dock/wd19_userguide/dell-expresscharge-and-expresscharge-boost-overview?guid=guid-291d7a27-2ccb-4f0c-8c67-45869f58918d&lang=en-us",
   "label": "Dell — ExpressCharge and ExpressCharge Boost ratings",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "ExpressCharge: empty to 80% in about one hour and to 100% in about two hours, system off",
+   "ExpressCharge Boost: empty to 35% in 15 minutes, system off (the AC16250 manual says about 20)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

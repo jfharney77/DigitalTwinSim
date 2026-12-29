@@ -234,10 +234,11 @@ beside the real figures in `test_the_specs_tables_are_arithmetic_dells_limits_ru
 
 ## The charge rate beside the shared rule (DCI-305)
 
-`twinkit/charge.py` holds one laptop charge rule in pack-relative rates. This
-twin is not ported to it. The engine still charges at a fixed 90 W
-(ExpressCharge) or 60 W (standard), and `backend/tests/test_shared_charge.py`
-pins what that is on each pack and what the shared rule would give:
+`twinkit/charge.py` holds one laptop charge rule in pack-relative rates.
+`Scenario.chargeRule: "shared"` (the "Charge rate" menu, "By pack size") runs
+the bulk charge on it: 0.8 of the pack's capacity per hour on ExpressCharge,
+0.5 on a standard charge. The default, `"fixed"`, is still 90 W (ExpressCharge)
+or 60 W (standard), and `backend/tests/test_shared_charge.py` pins both:
 
 | Profile | Pack | Fixed rate | As a C-rate | Empty to 80 % | Shared rule |
 |---|---|---|---|---|---|
@@ -246,7 +247,9 @@ pins what that is on each pack and what the shared rule would give:
 | `aurora-16` | 96 Wh | 60 W | 0.62 C | 76.8 min | 96 min (48 W, standard, an estimate) |
 | `aurora-16-60wh` | 60 Wh | 60 W | 1.00 C | 48.0 min | 96 min (30 W, standard, an estimate) |
 
-A port would move every charging step's watts, the summary's
-`minutesTo80Pct` and the golden store, so it waits for the owner. The engine's
+Making it the default would move every charging step's watts, the summary's
+`minutesTo80Pct` and the golden store, so that waits for the owner. The labs
+always grade the fixed rate. Dell's KB 000123069, opened on 2026-12-29, gives
+80% in about an hour, which is the shared rule's ExpressCharge. The engine's
 comment that 90 W was "inferred from about 80 % in an hour on a 97 Wh pack" is
 off by its own arithmetic: that is 77.6 W.
