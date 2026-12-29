@@ -126,10 +126,9 @@ def test_heat_sinks_follow_the_shop_pages_240_w_line():
         assert "High Performance Heatsink, V2" in sinks and (len(sinks) == 2) == (c.watts <= 240)
 
 
-def test_the_twin_gives_no_ambient_or_liquid_verdict_it_did_not_read():
+def test_the_board_points_at_the_thermal_matrix():
     v = judge(BoardRequest(cpu="9684X"))
-    assert "refused" in v.thermal_note and "holds no cell" in v.thermal_note
-    assert not hasattr(product, "RESTRICTIONS")
+    assert "thermal restriction matrix" in v.thermal_note and "refused" not in v.thermal_note
 
 
 def test_modules_not_read_today_say_so():

@@ -150,6 +150,41 @@ export interface Options {
   default: BoardRequest;
 }
 
+export interface ThermalRequest {
+  cpu: string;
+  cage: string;
+  dimmGb: number;
+  gpu: boolean;
+}
+
+export interface ThermalVerdict {
+  request: ThermalRequest;
+  ctdpWatts: number;
+  cageLabel: string;
+  answer: "air" | "liquid" | "not-supported" | "not-listed";
+  maxInletC: number | null;
+  binding: string;
+  reasons: { part: string; answer: string; maxInletC: number | null; table: string }[];
+  text: string;
+}
+
+export interface ThermalRow {
+  label: string;
+  ids: string[];
+  note: string;
+  cells: string[];
+}
+
+export interface ThermalMatrix {
+  intro: string;
+  warmer: string;
+  source: string;
+  default: ThermalRequest;
+  cages: { id: string; front: string; rear: string; label: string; gpu: boolean }[];
+  cpus: ThermalRow[];
+  modules: ThermalRow[];
+}
+
 export interface CurvePoint {
   dimms: number;
   dimmGb: number;

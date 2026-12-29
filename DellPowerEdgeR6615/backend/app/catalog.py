@@ -37,7 +37,7 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(id="9174F", name="EPYC 9174F", summary="16 cores, 320 W.", details="28.8 GB/s of ceiling per core, the most on the page. Needs the High Performance Heatsink, V2."),
             CatalogOption(id="9224", name="EPYC 9224", summary="24 cores, 200 W. The page's selected processor.", details="19.2 GB/s per core. At 200 W it may use the smaller heat sink."),
             CatalogOption(id="9654", name="EPYC 9654", summary="96 cores, 360 W.", details="4.8 GB/s per core."),
-            CatalogOption(id="9754", name="EPYC 9754", summary="128 cores, 360 W.", details="3.6 GB/s per core. The manual's thermal matrix was quoted as listing it under 400 W, a higher configurable limit; that page was not read again."),
+            CatalogOption(id="9754", name="EPYC 9754", summary="128 cores, 360 W.", details="3.6 GB/s per core. The manual's thermal matrix lists it in its 400 W rows, a higher configurable limit, and asks for liquid cooling in the cages that take it."),
         ],
     ),
     CatalogCategory(
@@ -47,7 +47,7 @@ CATALOG: list[CatalogCategory] = [
             standard="Four fans and one of two heat sinks. The shop page ties the smaller one to processors of 240 W or less.",
             expert="4 x VHP; HPR HSK up to 240 W, V2 above.",
         ),
-        limits="Dell's thermal restriction matrix, with its room temperatures and liquid cooling requirements, could not be read for this twin.",
+        limits="Dell's thermal restriction matrix sets the room temperature by processor and drive cage, and asks for liquid cooling for some 400 W parts. It is on the first page, under the board.",
         region_ids=["fan1", "fan2", "fan3", "fan4", "cpu"],
         options=[
             CatalogOption(id="hs-v2", name="High Performance Heatsink, V2", summary="The page's selected heat sink; any processor.", details="The only one listed for processors above 240 W."),

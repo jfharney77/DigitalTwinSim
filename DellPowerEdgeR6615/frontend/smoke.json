@@ -30,13 +30,13 @@
     },
     {
       "hash": "#board=6/128/9684X", "name": "board-half", "svg": true,
-      "visible": [".board-panel", ".growth", ".heatsink"],
-      "text": ["Add 6 more 128 GB modules to empty slots. Nothing comes out.", "High Performance Heatsink, V2 only.", "Uneven board"]
+      "visible": [".board-panel", ".growth", ".heatsink", ".thermal-verdict"],
+      "text": ["Needs direct liquid cooling", "Add 6 more 128 GB modules to empty slots. Nothing comes out.", "High Performance Heatsink, V2 only.", "Uneven board"]
     },
     {
       "hash": "#board=12/256/9224", "name": "board-full", "svg": true,
       "visible": [".board-panel"],
-      "text": ["Not in this server", "Either High Performance Heatsink, V2 or High Performance Heatsink."]
+      "text": ["Not in this server", "Air cooling works with the inlet at up to 35 °C", "Either High Performance Heatsink, V2 or High Performance Heatsink."]
     },
     {
       "hash": "#anatomy", "name": "anatomy", "svg": true,

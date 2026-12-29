@@ -715,3 +715,45 @@ select:hover {
   margin: 0;
   color: var(--dell-muted);
 }
+
+/* Dell's thermal restriction matrix (DCI-242). */
+.thermal-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 20px;
+  margin-bottom: 10px;
+}
+.thermal-gpu {
+  font-size: 13px;
+}
+.thermal-verdict {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  border-left: 4px solid var(--dell-blue);
+}
+.thermal-liquid,
+.thermal-not-supported,
+.thermal-not-listed {
+  border-left-style: dashed;
+}
+.thermal-table {
+  margin: 10px 0;
+  font-size: 13px;
+}
+.thermal-scroll {
+  overflow-x: auto;
+}
+.thermal-table .tm-here {
+  font-weight: 600;
+}
+.thermal-table .tm-liquid,
+.thermal-table .tm-no {
+  color: var(--dell-muted);
+}
+.thermal-table tr.tm-here > * {
+  border-top: 1px solid var(--dell-blue);
+  border-bottom: 1px solid var(--dell-blue);
+}

@@ -1,6 +1,6 @@
 """FastAPI app: serves the PowerEdge R6615 anatomy, three traces, a verdict
-for any board, the contrast with the R6715, the catalog, use cases and the
-tour. Static data plus a pure engine: no state."""
+for any board, Dell's thermal restriction matrix, the contrast with the
+R6715, the catalog, use cases and the tour. Static data plus a pure engine: no state."""
 
 from __future__ import annotations
 
@@ -23,9 +23,13 @@ from .models import (
     PopulateResponse,
     ScenarioInfo,
     ServerAnatomy,
+    ThermalMatrix,
+    ThermalRequest,
+    ThermalVerdict,
     UseCase,
 )
 from .product import CPUS, MODULES, SLOTS
+from .thermal import table, verdict
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import GROW_VIZ, VIZ
@@ -83,6 +87,22 @@ def post_board(req: BoardRequest) -> BoardVerdict:
         return judge(req)
     except KeyError as e:
         raise HTTPException(status_code=404, detail=f"unknown board field {e}; see /api/options") from None
+
+
+@app.get("/api/thermal", response_model=ThermalMatrix)
+def get_thermal(level: int = Level) -> ThermalMatrix:
+    """Dell's thermal restriction matrix, cell by cell."""
+    return leveled(table(), level)
+
+
+@app.post("/api/thermal", response_model=ThermalVerdict)
+def post_thermal(req: ThermalRequest) -> ThermalVerdict:
+    """How warm the inlet may be for one processor, module size, drive cage
+    and GPU choice. An id ``GET /api/thermal`` does not list is a 404."""
+    try:
+        return verdict(req)
+    except KeyError as e:
+        raise HTTPException(status_code=404, detail=f"unknown build field {e}; see /api/thermal") from None
 
 
 @app.get("/api/options", response_model=Options)
