@@ -1,6 +1,6 @@
-# Product specs: 155 more Dell products
+# Product specs: 160 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 145 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 150 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -167,3 +167,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 153 | [PowerSwitch N3248TE-ON](DellPowerSwitchN3248TE.md) | network | proposed | Joins up to twelve switches into one with a single name, and needs a last cable back to the first so that they stay one | `the-cable-that-seems-to-do-nothing` |
 | 154 | [Dell Integrated Rack 5000](DellIntegratedRack5000.md) | facility | proposed | Keeps the width that all your other servers have, and pays for it in height and in waiting for the newest chips | `nothing-left-that-does-not-fit` |
 | 155 | [Alienware Pro Wireless Gaming Keyboard](DellAlienwareProKeyboard.md) | client | proposed | Spends nine tenths of its battery on being looked at, and one tenth on what you type | `the-wide-pipe-is-the-light` |
+| 156 | [PowerEdge XE7100](DellPowerEdgeXE7100.md) | server | proposed | Puts 800 disks into one rack, and then the rack may stand where it is but not be rolled anywhere | `the-seventh-one-stays-for-good` |
+| 157 | [SmartFabric Services](DellSmartFabricServices.md) | network | proposed | Does 99 of 100 network settings by itself, and in return takes away the keyboard for the last one | `nothing-typed-today` |
+| 158 | [Logistics Online Inventory Solution](DellLogisticsOnlineInventory.md) | management | proposed | Puts the spare part on your own shelf, so you do the waiting after the repair and not before | `the-van-drives-to-the-cupboard` |
+| 159 | [Dell SafeSupply Chain](DellSafeSupplyChain.md) | lifecycle | proposed | Seals the box so that you can see it was opened, and leaves the looking to you | `one-seal-inside-the-other` |
+| 160 | [Dell Pro 7 Conferencing Soundbar (SB725)](DellSoundbarSB725.md) | client | proposed | Keeps the office out of your call, and doesn't keep your call out of the office | `one-guard-two-doors` |
