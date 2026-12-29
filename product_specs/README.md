@@ -1,6 +1,6 @@
-# Product specs: 190 more Dell products
+# Product specs: 195 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 180 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 185 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -202,3 +202,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 188 | [PERC S160](DellPERCS160.md) | server | proposed | Is a RAID controller without a controller, and has to wait for the drives because it cannot remember | `never-believes-more-than-is-true` |
 | 189 | [Dell Management Portal](DellManagementPortal.md) | management | proposed | Gives every PC a password of its own, and puts all of them into one list | `one-leak-one-pc` |
 | 190 | [Dell Pro 3 Smartcard Keyboard (KB813)](DellProSmartcardKeyboardKB813.md) | client | proposed | Locks the PC when its owner takes the badge along, once somebody has told Windows to | `the-door-does-the-reminding` |
+| 191 | [PowerScale SyncIQ](DellPowerScaleSyncIQ.md) | storage | proposed | Copies a folder to another town so faithfully that it copies the mistakes too | `it-copies-the-deleting-too` |
+| 192 | [zDP for PowerMax](DellMainframeZDP.md) | resilience | proposed | Takes a picture of a mainframe's disks every few minutes, and the closer together the pictures, the sooner the oldest is forgotten | `half-the-gap-half-the-past` |
+| 193 | [Dell 100GbE SR1.2 transceiver](DellTransceiver100GSR12.md) | network | proposed | Sends light both ways through each fibre, so the glass already in the building carries six links and not one | `six-links-in-the-same-glass` |
+| 194 | [Dell Data Destruction service](DellDataDestruction.md) | lifecycle | proposed | Gives a list of every drive it shredded, and can't know of the one that nobody brought | `the-three-nobody-brought` |
+| 195 | [Dell Client Device Manager](DellClientDeviceManager.md) | management | proposed | Lets a few PCs meet a new update first, so that a bad one breaks six and not a hundred and twenty | `six-and-not-a-hundred-and-twenty` |
