@@ -1,6 +1,6 @@
-# Product specs: 175 more Dell products
+# Product specs: 180 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 165 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 170 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -187,3 +187,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 173 | [PowerScale SmartConnect](DellPowerScaleSmartConnect.md) | storage | proposed | Sends every caller to a different door under one name, and four nodes need twelve doors to fail gently | `three-ways-and-not-one` |
 | 174 | [Dell Pro Premium Mouse MS900](DellPremiumMouseMS900.md) | client | proposed | Finds its way on a glass table by what is lying on it | `stars-in-the-glass` |
 | 175 | [Alienware 32 4K 165Hz OLED Monitor (AW3226Q)](DellAlienwareAW3226Q.md) | client | proposed | Leaves out the pictures that the graphics card wouldn't have drawn anyway | `the-same-forty-on-both` |
+| 176 | [Dell Pro 17 Monitor (E1715S)](DellMonitorE1715S.md) | client | proposed | Is still nearly square, because the program it shows will never be rewritten | `both-columns-say-yes` |
+| 177 | [Dell Pro Slim Plus XE5](DellProSlimPlusXE5.md) | lifecycle | proposed | Stays the same for five years, so that others have to test only once | `nothing-happened-and-that-was-it` |
+| 178 | [Virtual Edge Platform 1400](DellVirtualEdgePlatform1400.md) | edge | proposed | Becomes a router or a firewall by loading a program, and has sixteen cores for all of them together | `it-came-through-the-cable` |
+| 179 | [SRDF/A for PowerMax](DellSRDFAsynchronous.md) | resilience | proposed | Throws away half a parcel, so that the far copy is a little old and never torn | `half-a-parcel-in-the-bin` |
+| 180 | [PowerEdge 4820 Rack Enclosure](DellPowerEdge4820Rack.md) | facility | proposed | Holds six servers more, and doesn't get through the door standing up | `everything-out-again` |

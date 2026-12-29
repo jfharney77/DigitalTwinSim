@@ -17,6 +17,7 @@ A server that holds a hundred disks is five units tall, and eight of them fit in
 | Eight in a rack of 42 units make 800 disks | read from Dell, summarised ([blog](https://www.dell.com/en-sg/blog/the-poweredge-xe7100-significantly-improves-scalability-and-efficiency/)) |
 | 142.81 kg at most, with everything in it | read from Dell, summarised ([technical guide](https://i.dell.com/sites/csdocuments/Product_Docs/en/poweredge-xe7100-xe7440-xe7420-technical-guide.pdf), December 2021). The guide also gives pounds, and there two digits seem to have changed places. The twin uses the kilograms |
 | A common rack weighs about 295 pounds, may carry 3,000 standing and 2,250 rolling | read in a review, summarised ([ServeTheHome](https://www.servethehome.com/dell-emc-poweredge-xe7100-100-drive-top-loading-storage-server/)). It is a rack of another make |
+| Dell's own NetShelter SX rack with 42 places has the same two limits, 3,000 pounds standing and 2,250 rolling, and weighs 124 kg | read from Dell, summarised ([rack page](https://www.dell.com/en-us/shop/povw/rack-enclosures)), added with batch 29. The twin still uses the reviewer's 134 kg |
 | That review also counts eight servers and leaves about 305 pounds. It used about 300 pounds for a server | read in the same review |
 | Whether the rack's own weight counts towards its limits | the review counts it, and the twin does too. To check with the rack's maker |
 | A disk weighs 0.7 kg | from memory |
@@ -62,6 +63,6 @@ Step 3 makes the claim: the rack is far from full and may no longer be rolled. S
 
 ## Open questions
 
-- Which rack does Dell recommend for eight of them, and what may it carry? That figure should replace the reviewer's.
+- Which rack does Dell recommend for eight of them? The limits of its usual one agree with the reviewer's.
 - What does the floor carry? 1,276 kg on four small feet is a question for the building.
 - Has the model been replaced? No later server with 100 disks was found.
