@@ -1,6 +1,6 @@
-# Product specs: 150 more Dell products
+# Product specs: 155 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 140 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 145 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -162,3 +162,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 148 | [InsightIQ](DellInsightIQ.md) | storage | proposed | Remembers for years how high the peak was, and forgets after a day how long it lasted | `how-high-but-not-how-long` |
 | 149 | [Dell Enterprise Hub](DellEnterpriseHub.md) | platform | proposed | Counts only the answers that come in time, so a server that lets five hundred people in serves far fewer | `late-does-not-count` |
 | 150 | [Dell Pro 24 Plus 16:10 Monitor (P2425E)](DellMonitorP2425E.md) | client | proposed | Gives a page 120 lines more, and gives a film two black bars | `menus-pay-once` |
+| 151 | [OpenManage Integration with ServiceNow](DellOpenManageServiceNow.md) | management | proposed | Keeps one fault from living in three lists that don't agree | `three-boards-one-word` |
+| 152 | [PowerVault RD1000](DellPowerVaultRD1000.md) | storage | proposed | Holds a copy that is newest while it is plugged in, and safe only when it isn't | `newest-or-safe` |
+| 153 | [PowerSwitch N3248TE-ON](DellPowerSwitchN3248TE.md) | network | proposed | Joins up to twelve switches into one with a single name, and needs a last cable back to the first so that they stay one | `the-cable-that-seems-to-do-nothing` |
+| 154 | [Dell Integrated Rack 5000](DellIntegratedRack5000.md) | facility | proposed | Keeps the width that all your other servers have, and pays for it in height and in waiting for the newest chips | `nothing-left-that-does-not-fit` |
+| 155 | [Alienware Pro Wireless Gaming Keyboard](DellAlienwareProKeyboard.md) | client | proposed | Spends nine tenths of its battery on being looked at, and one tenth on what you type | `the-wide-pipe-is-the-light` |
