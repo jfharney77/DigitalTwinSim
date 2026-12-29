@@ -1,6 +1,6 @@
 # DellPowerProtectDD9410
 
-A twin of Dell's PowerProtect Data Domain DD9410. Its one idea: **A backup store with a second controller that does nothing on every good night: when the first dies, about ten minutes are lost and not the night, except for jobs whose protocol cannot wait.**
+A twin of PowerProtect Data Domain DD9410. Its one idea: **A backup store with a second controller that does nothing on every good night: when the first dies, about ten minutes are lost and not the night, but only for backup programs that can wait that long.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

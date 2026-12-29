@@ -1,6 +1,6 @@
 # DellMonitorP8624QT
 
-A twin of Dell's Dell 86 4K Interactive Touch Monitor (P8624QT). Its one idea: **An 86-inch classroom touch monitor with pixels to spare: a whole worksheet is readable from five of 30 seats, because a letter's height and not its sharpness is what the back row runs out of.**
+A twin of Dell 86 4K Interactive Touch Monitor (P8624QT). Its one idea: **An 86-inch classroom touch monitor with pixels to spare: a whole worksheet is readable from five of 30 seats, because a letter's height and not its sharpness is what the back row runs out of.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

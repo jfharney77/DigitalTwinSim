@@ -1,6 +1,6 @@
 # DellPowerSwitchSN5610
 
-A twin of Dell's PowerSwitch SN5610. Its one idea: **A 64-port 800GbE switch with one 160 MB buffer for every port: one jammed port may hold 80 MB of it, twice what a divided buffer could give, and each further port that jams shrinks that share, on the twin's sharing rule.**
+A twin of PowerSwitch SN5610. Its one idea: **A 64-port 800GbE switch with one 160 MB buffer for every port: one jammed port may hold 80 MB of it, twice what a divided buffer could give, and each further port that jams shrinks that share, on the twin's sharing rule.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

@@ -1,6 +1,6 @@
 # DellPowerSwitchN1108EP
 
-A twin of Dell's PowerSwitch N1108EP-ON. Its one idea: **An eight-port switch that needs no socket: it runs on power from the cable to the switch above it, passes on what is left to a phone, a radio or a camera, and goes dark whenever that switch does.**
+A twin of PowerSwitch N1108EP-ON. Its one idea: **An eight-port switch that needs no socket: it runs on power from the cable to the switch above it, passes on what is left to a phone, a radio or a camera, and goes dark whenever that switch does.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

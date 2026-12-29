@@ -1,6 +1,6 @@
 # DellPro14
 
-A twin of Dell's Dell Pro 14 (PC14250). Its one idea: **A laptop whose USB-C ports are on a small module held by three screws: a worn port costs the module and not the system board, and the board still has to come out to reach it, 34 screws in all.**
+A twin of Dell Pro 14 (PC14250). Its one idea: **A laptop whose USB-C ports are on a small module held by three screws: a worn port costs the module and not the system board, and the board still has to come out to reach it, 34 screws in all.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

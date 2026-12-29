@@ -1,6 +1,6 @@
 # DellPowerPath
 
-A twin of Dell's PowerPath. Its one idea: **Multipathing software that benches a path which fails one request in a hundred: nothing reports such a path as broken, a quarter of the traffic keeps meeting it, and three good paths carry all 36,000 requests a second better than four.**
+A twin of PowerPath. Its one idea: **Multipathing software that benches a path which fails one request in a hundred: nothing reports such a path as broken, a quarter of the traffic keeps meeting it, and three good paths carry all 36,000 requests a second better than four.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

@@ -1,6 +1,6 @@
 # DellPowerEdgeR260
 
-A twin of Dell's PowerEdge R260. Its one idea: **A small server 102 mm shorter than the one before it, so a 600 mm wall cabinet closes over its cables: what went with the length is the big disks that slid out, and changing one now means switching the server off.**
+A twin of PowerEdge R260. Its one idea: **A small server 102 mm shorter than the one before it, so a 600 mm wall cabinet closes over its cables: what went with the length is the big disks that slid out, and changing one now means switching the server off.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

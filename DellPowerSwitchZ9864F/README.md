@@ -1,6 +1,6 @@
 # DellPowerSwitchZ9864F
 
-A twin of Dell's PowerSwitch Z9864F-ON. Its one idea: **A 2U switch with 64 cages of 800 Gb/s that runs out of ports before it runs out of speed: it can count 320, so splitting every cage into eight leaves 24 cages and 19.2 of the 51.2 Tb/s dark, and leaving 28 whole lights them all.**
+A twin of PowerSwitch Z9864F-ON. Its one idea: **A 2U switch with 64 cages of 800 Gb/s that runs out of ports before it runs out of speed: it can count 320, so splitting every cage into eight leaves 24 cages and 19.2 of the 51.2 Tb/s dark, and leaving 28 whole lights them all.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

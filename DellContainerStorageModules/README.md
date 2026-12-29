@@ -1,6 +1,6 @@
 # DellContainerStorageModules
 
-A twin of Dell's Container Storage Modules. Its one idea: **Kubernetes storage modules that move a database off a silent server only after asking the array whether that server still writes: if it does, they leave it alone.**
+A twin of Container Storage Modules. Its one idea: **A Kubernetes add-on that moves databases off a silent server only after asking the storage array whether that server still writes: if not, it is cut off first; if so, nothing moves and a person must look.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

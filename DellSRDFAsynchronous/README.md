@@ -1,6 +1,6 @@
 # DellSRDFAsynchronous
 
-A twin of Dell's SRDF/A for PowerMax. Its one idea: **Replication that sends writes to a far site in whole sets of about fifteen seconds: when the first site is lost with a set half sent, the half is thrown away, so the far copy is a little old and never torn.**
+A twin of SRDF/A for PowerMax. Its one idea: **Replication that sends writes to a far site in whole sets of about fifteen seconds: when the first site is lost with a set half sent, the half is thrown away, so the far copy is a little old and never torn.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

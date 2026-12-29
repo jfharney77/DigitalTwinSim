@@ -1,6 +1,6 @@
 # DellPowerSwitchN3248TE
 
-A twin of Dell's PowerSwitch N3248TE-ON. Its one idea: **A 48-port campus switch that joins up to twelve into one with a single name: seven cables join eight switches, and the eighth, from the last back to the first, is what keeps them one when a cable in the middle fails.**
+A twin of PowerSwitch N3248TE-ON. Its one idea: **A 48-port campus switch that joins up to twelve into one with a single name: seven cables join eight switches, and the eighth, from the last back to the first, is what keeps them one when a cable in the middle fails.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

@@ -1,6 +1,6 @@
 # DellSystemErase
 
-A twin of Dell's PowerEdge System Erase. Its one idea: **Erasing 90 TB in seconds by making each self-encrypting disk forget its key: the data stays where it was as noise, an old disk still takes hours to overwrite, and nobody can change their mind.**
+A twin of PowerEdge System Erase. Its one idea: **Erasing 90 TB in seconds by making each self-encrypting disk forget its key: the data stays where it was as noise, an old disk still takes hours to overwrite, and nobody can change their mind.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

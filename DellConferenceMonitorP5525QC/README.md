@@ -1,6 +1,6 @@
 # DellConferenceMonitorP5525QC
 
-A twin of Dell's Dell Pro P 55 4K Monitor (P5525QC). Its one idea: **A 55-inch meeting-room monitor that carries the room's computer in a holder in its back and powers it: one mains lead feeds the room where there were two, and that one lead then stops everything.**
+A twin of Dell Pro P 55 4K Monitor (P5525QC). Its one idea: **A 55-inch meeting-room monitor that carries the room's computer in a holder in its back and powers it: one mains lead feeds the room where there were two, and that one lead then stops everything.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

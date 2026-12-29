@@ -1,6 +1,6 @@
 # DellPeakShift
 
-A twin of Dell's Peak Shift. Its one idea: **A laptop setting that runs the machine from its battery through the dearest three hours while the cable stays in: a third of the day's energy moves off the mains, and whoever unplugs at half past four leaves half empty.**
+A twin of Peak Shift. Its one idea: **A laptop setting that runs the machine from its battery through the dearest three hours while the cable stays in: a third of the day's energy leaves the afternoon, and whoever unplugs at five leaves with half a battery.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

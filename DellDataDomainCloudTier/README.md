@@ -1,6 +1,6 @@
 # DellDataDomainCloudTier
 
-A twin of Dell's Data Domain Cloud Tier. Its one idea: **Old backups moved from a deduplicating store to the cloud: 60 TB go up and 15 TB come free at home, because the rest of their pieces are shared with last night's backup and have to stay.**
+A twin of Data Domain Cloud Tier. Its one idea: **Old backups moved from a deduplicating store to the cloud: 60 TB go up and 15 TB come free at home, because the rest of their pieces are shared with last night's backup and have to stay.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

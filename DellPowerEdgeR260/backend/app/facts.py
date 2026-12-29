@@ -31,8 +31,7 @@ _DRIVES = ("Dell PowerEdge R260 Installation and Service Manual, Drives",
 _INSIDE = ("Dell PowerEdge R260 Installation and Service Manual, Inside the system",
            "https://www.dell.com/support/manuals/en-us/poweredge-r260/r260_ism/inside-the-system?guid=guid-59b7fa82-f062-4da4-ae07-7cf34e8b2f4b&lang=en-us")
 _RAILS = ("Dell Enterprise Systems Rail Sizing and Rack Compatibility Matrix",
-          "https://www.delltechnologies.com/asset/en-us/services/services-for-isg-products/announcements-communications/"
-          "dell-technologies-enterprise-systems-rail-sizing-and-rack-compatibility-matrix.pdf")
+          "https://www.delltechnologies.com/asset/en-us/services/services-for-isg-products/announcements-communications/dell-technologies-enterprise-systems-rail-sizing-and-rack-compatibility-matrix.pdf")
 _R250_GUIDE = ("Dell EMC PowerEdge R250 Technical Guide, on a shop's site",
                "https://cdn.shopify.com/s/files/1/0248/8539/5502/files/dell-emc-poweredge-r250-technical-guide.pdf")
 _GUIDE = ("Dell PowerEdge R260 Technical Guide, on a reseller's site", "https://szerverplaza.eu/pdf/R260-Technical%20Guide.pdf")

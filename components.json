@@ -87,7 +87,11 @@
       "traceEndpoint": "/api/both",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellAX770/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellAlienware",
@@ -271,7 +275,11 @@
       "traceEndpoint": "/api/leads",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellConferenceMonitorP5525QC/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellConnectrixDCX7",
@@ -319,20 +327,28 @@
       "traceEndpoint": "/api/divide",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellConnectrixMDS9396V/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellContainerStorageModules",
       "directory": "DellContainerStorageModules",
       "family": "platform",
       "status": "built",
-      "description": "Kubernetes storage modules that move a database off a silent server only after asking the array whether that server still writes: if it does, they leave it alone.",
+      "description": "A Kubernetes add-on that moves databases off a silent server only after asking the storage array whether that server still writes: if not, it is cut off first; if so, nothing moves and a person must look.",
       "backendPort": 8216,
       "frontendPort": 5389,
       "traceEndpoint": "/api/silent",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellContainerStorageModules/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellCyberDetect",
@@ -362,7 +378,11 @@
       "traceEndpoint": "/api/move",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellDataDomainCloudTier/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellDataLakehouse",
@@ -409,7 +429,11 @@
       "traceEndpoint": "/api/scratch",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellDiskLibraryDLm8700/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellExascale",
@@ -484,13 +508,17 @@
       "directory": "DellLifecycleController",
       "family": "management",
       "status": "built",
-      "description": "The program on a PowerEdge board that gives a replaced card its predecessor's settings at the next start, and its predecessor's older firmware as well, unless somebody has turned that off.",
+      "description": "The program on a PowerEdge board that gives a replaced card its predecessor's settings at the next start, and by default its predecessor's firmware too, even when the new card came with a newer version.",
       "backendPort": 8214,
       "frontendPort": 5387,
       "traceEndpoint": "/api/swap",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellLifecycleController/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellLiveOptics",
@@ -503,7 +531,11 @@
       "traceEndpoint": "/api/anatomy",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellLiveOptics/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellMDR",
@@ -533,7 +565,11 @@
       "traceEndpoint": "/api/rows",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellMonitorP8624QT/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellNativeEdge",
@@ -584,7 +620,11 @@
       "traceEndpoint": "/api/spread",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellObjectScaleX560/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellOpenManageEnterprise",
@@ -626,13 +666,17 @@
       "directory": "DellPeakShift",
       "family": "client",
       "status": "built",
-      "description": "A laptop setting that runs the machine from its battery through the dearest three hours while the cable stays in: a third of the day's energy moves off the mains, and whoever unplugs at half past four leaves half empty.",
+      "description": "A laptop setting that runs the machine from its battery through the dearest three hours while the cable stays in: a third of the day's energy leaves the afternoon, and whoever unplugs at five leaves with half a battery.",
       "backendPort": 8211,
       "frontendPort": 5384,
       "traceEndpoint": "/api/shift",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPeakShift/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPortableMonitorP1425",
@@ -645,7 +689,11 @@
       "traceEndpoint": "/api/share",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPortableMonitorP1425/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerEdgeC6600",
@@ -727,7 +775,11 @@
       "traceEndpoint": "/api/depth",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR260/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerEdgeR360",
@@ -1329,13 +1381,17 @@
       "directory": "DellPowerEdgeSmartFlow",
       "family": "server",
       "status": "built",
-      "description": "A server front that gives two drive places to the air, so that two 350 W processors can be cooled without liquid: leaving the drives out is not enough, the place itself has to be open.",
+      "description": "A server front that gives two of ten drive places to the air, so that two 350 W processors can run without liquid in a room of 30 \u00b0C: covering the two places is not enough, they have to be open.",
       "backendPort": 8204,
       "frontendPort": 5377,
       "traceEndpoint": "/api/front",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeSmartFlow/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerEdgeT160",
@@ -1393,13 +1449,17 @@
       "directory": "DellPowerEdgeXE7100",
       "family": "server",
       "status": "built",
-      "description": "Five-unit servers of 100 disks each, eight to a rack: the rack may stand with all eight, and from the seventh on it is too heavy to be rolled, on the twin's rack limits.",
+      "description": "Servers of 100 disks and 143 kg, eight to a rack: the rack may stand with all eight, but with its switches and power strips in it the seventh server makes it too heavy to be rolled.",
       "backendPort": 8205,
       "frontendPort": 5378,
       "traceEndpoint": "/api/load",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeXE7100/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerEdgeXE7740",
@@ -1585,7 +1645,11 @@
       "traceEndpoint": "/api/sleds",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeXR8610t/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerEdgeXR8720t",
@@ -1649,7 +1713,11 @@
       "traceEndpoint": "/api/promise",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerManager/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerMax",
@@ -1679,7 +1747,11 @@
       "traceEndpoint": "/api/flaky",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerPath/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerProtect",
@@ -1703,13 +1775,17 @@
       "directory": "DellPowerProtectDD9410",
       "family": "resilience",
       "status": "built",
-      "description": "A backup store with a second controller that does nothing on every good night: when the first dies, about ten minutes are lost and not the night, except for jobs whose protocol cannot wait.",
+      "description": "A backup store with a second controller that does nothing on every good night: when the first dies, about ten minutes are lost and not the night, but only for backup programs that can wait that long.",
       "backendPort": 8200,
       "frontendPort": 5373,
       "traceEndpoint": "/api/takeover",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerProtectDD9410/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerProtectDM5500",
@@ -1880,7 +1956,11 @@
       "traceEndpoint": "/api/answer",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerScaleSmartConnect/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerScaleSmartQuotas",
@@ -1893,7 +1973,11 @@
       "traceEndpoint": "/api/promise",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerScaleSmartQuotas/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerStore",
@@ -1923,7 +2007,11 @@
       "traceEndpoint": "/api/metro",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerStore1200T/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerStoreElite",
@@ -1970,7 +2058,11 @@
       "traceEndpoint": "/api/feed",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerSwitchN1108EP/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerSwitchN2248PX",
@@ -2000,7 +2092,11 @@
       "traceEndpoint": "/api/stack",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerSwitchN3248TE/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerSwitchS3248T",
@@ -2098,7 +2194,11 @@
       "traceEndpoint": "/api/lend",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerSwitchSN5610/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPowerSwitchSN6000",
@@ -2213,7 +2313,11 @@
       "traceEndpoint": "/api/repair",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPro14/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellPro14Premium",
@@ -2637,7 +2741,11 @@
       "traceEndpoint": "/api/rewind",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellRecoverPointForVMs/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellSRDFAsynchronous",
@@ -2650,7 +2758,11 @@
       "traceEndpoint": "/api/cycle",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellSRDFAsynchronous/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellSafeBIOS",
@@ -2731,7 +2843,11 @@
       "traceEndpoint": "/api/forget",
       "aliases": [],
       "decision": null,
-      "spec": null
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellSystemErase/frontend/public/thumb.svg"
+      }
     },
     {
       "name": "DellTelecomBlocks",

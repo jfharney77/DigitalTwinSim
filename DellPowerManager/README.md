@@ -1,6 +1,6 @@
 # DellPowerManager
 
-A twin of Dell's OpenManage Enterprise Power Manager. Its one idea: **Power limits that put twenty servers behind a 12 kW fuse planned for thirteen: each is promised less, nothing is created, and at month end ten of them ask for 900 W and get 600.**
+A twin of OpenManage Enterprise Power Manager. Its one idea: **Power limits that put twenty servers behind a 12 kW fuse planned for thirteen: each is promised less, nothing is created, and at month end ten of them ask for 900 W and get 600.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

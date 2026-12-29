@@ -1,6 +1,6 @@
 # DellLiveOptics
 
-A twin of Dell's Live Optics. Its one idea: **A free collector that adds up the same minute on every server: 344 virtual machines whose worst minutes add up to 4,454 operations a second need 1,219 together, and the answer is only as good as the week it watched.**
+A twin of Live Optics. Its one idea: **A free collector that adds up the same minute on every server: 344 virtual machines whose worst minutes add up to 4,454 operations a second need 1,219 together, and the answer is only as good as the week it watched.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

@@ -1,6 +1,6 @@
 # DellLifecycleController
 
-A twin of Dell's Lifecycle Controller. Its one idea: **The program on a PowerEdge board that gives a replaced card its predecessor's settings at the next start, and its predecessor's older firmware as well, unless somebody has turned that off.**
+A twin of Lifecycle Controller. Its one idea: **The program on a PowerEdge board that gives a replaced card its predecessor's settings at the next start, and by default its predecessor's firmware too, even when the new card came with a newer version.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

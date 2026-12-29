@@ -2,7 +2,8 @@
 
 Per-component guidance lives in ``<Component>/CLAUDE.md`` and the long
 cross-cutting sections in ``docs/CLAUDE_REFERENCE.md``. A section that grows
-back into the root file fails here.
+back into the root file fails here. The component table is generated, one row to
+a twin, so its rows are not counted: they would make every new twin a failure.
 """
 
 from __future__ import annotations
@@ -10,12 +11,12 @@ from __future__ import annotations
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BUDGET = 320
+BUDGET = 140
 
 
 def test_the_root_file_is_within_its_budget():
-    lines = (ROOT / "CLAUDE.md").read_text().count("\n")
-    assert lines <= BUDGET, f"CLAUDE.md is {lines} lines; move detail to a component's CLAUDE.md"
+    lines = sum(not line.startswith("| `") for line in (ROOT / "CLAUDE.md").read_text().splitlines())
+    assert lines <= BUDGET, f"CLAUDE.md has {lines} lines outside its table; move detail to a component's CLAUDE.md"
 
 
 def test_the_root_file_says_where_the_rest_went():

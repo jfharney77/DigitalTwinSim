@@ -1,6 +1,6 @@
 # DellPowerScaleSmartConnect
 
-A twin of Dell's PowerScale SmartConnect. Its one idea: **One name that sends 600 callers to four storage nodes: with one address a node, a failure puts all 150 callers on one neighbour, and with three addresses a node they go three ways.**
+A twin of PowerScale SmartConnect. Its one idea: **One name that sends 600 callers to four storage nodes: with one address a node, a failure puts all 150 callers on one neighbour, and with three addresses a node they go three ways.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

@@ -1,6 +1,6 @@
 # DellDiskLibraryDLm8700
 
-A twin of Dell's Disk Library for mainframe DLm8700. Its one idea: **Disk storage that answers a mainframe as 3,072 tape drives and holds none: a tape marked scratch frees no room until space runs low or its time is up, which is also why one scratched by mistake can still come back.**
+A twin of Disk Library for mainframe DLm8700. Its one idea: **Disk storage that answers a mainframe as 3,072 tape drives and holds none: a tape marked scratch frees no room until space runs low or its time is up, which is also why one scratched by mistake can still come back.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

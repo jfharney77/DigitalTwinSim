@@ -1,6 +1,6 @@
 # DellPowerScaleSmartQuotas
 
-A twin of Dell's PowerScale SmartQuotas. Its one idea: **Folder limits that promise 500 TB out of 200: nobody ever goes over a limit, and the cluster can still be full for everyone, so the number that matters is the alarm at 75% and the time left after it.**
+A twin of PowerScale SmartQuotas. Its one idea: **Folder limits that promise 500 TB out of 200: nobody ever goes over a limit, and the cluster can still be full for everyone, so the number that matters is the alarm at 75% and the time left after it.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

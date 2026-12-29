@@ -1,6 +1,6 @@
 # DellConnectrixMDS9396V
 
-A twin of Dell's Connectrix MDS-9396V. Its one idea: **A 96-port Fibre Channel switch divided by number into networks that never meet: production grows by eight ports without a cable moving, a wrong cable becomes a wrong number, and both networks still stop with the one box.**
+A twin of Connectrix MDS-9396V. Its one idea: **A 96-port Fibre Channel switch divided by number into networks that never meet: production grows by eight ports without a cable moving, a wrong cable becomes a wrong number, and both networks still stop with the one box.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

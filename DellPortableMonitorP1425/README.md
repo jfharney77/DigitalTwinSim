@@ -1,6 +1,6 @@
 # DellPortableMonitorP1425
 
-A twin of Dell's Dell Pro P 14 Portable Monitor (P1425). Its one idea: **A 14-inch travel monitor with no battery and no power supply: a 65 W charger plugged in through it gives the laptop 45 W, although the screen uses at most 7 of the other 20.**
+A twin of Dell Pro P 14 Portable Monitor (P1425). Its one idea: **A 14-inch travel monitor with no battery and no power supply: a 65 W charger plugged in through it gives the laptop 45 W, although the screen uses at most 7 of the other 20.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

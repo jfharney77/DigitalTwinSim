@@ -126,7 +126,7 @@ class Twin:
         heads = [row.label for row in ledger.rows]
         out = [
             f"# {self.name}", "",
-            f"A twin of Dell's {a.name}. Its one idea: **{r['description']}**", "",
+            f"A twin of {a.name}. Its one idea: **{r['description']}**", "",
             "<!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->", "",
             f"Spec: [`product_specs/{self.name}.md`](../product_specs/{self.name}.md). Shared parts: `twinkit/oneidea.py` for the data, "
             "`IdeaTwin` in `packages/twin-ui` for the page.", "",

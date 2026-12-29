@@ -1,6 +1,6 @@
 # DellObjectScaleX560
 
-A twin of Dell's ObjectScale X560. Its one idea: **Object storage whose third site makes room: the same 24 nodes hold 864 TB in two places and 1,152 TB in three, because the third keeps the other two mixed together, and reading a lost site then means asking two.**
+A twin of ObjectScale X560. Its one idea: **Object storage whose third site makes room: the same 24 nodes hold 864 TB in two places and 1,152 TB in three, because the third keeps the other two mixed together, and reading a lost site then means asking two.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

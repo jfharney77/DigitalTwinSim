@@ -137,7 +137,8 @@
    "Dell's rails for the R240, R250 and R260 are 622 mm deep, need 594 mm or more between the front and rear posts, and do not let a server slide out for repair."
   ],
   "citedIn": [
-   "README.md"
+   "README.md",
+   "backend/app/facts.py"
   ]
  }
 ]

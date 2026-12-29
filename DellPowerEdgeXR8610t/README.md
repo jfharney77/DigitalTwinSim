@@ -1,6 +1,6 @@
 # DellPowerEdgeXR8610t
 
-A twin of Dell's PowerEdge XR8610t. Its one idea: **A half-height server sled for the 2U XR8000 box: four fit where two tall ones did, with the same processor socket and memory slots, and two of its three card slots are what it gave up.**
+A twin of PowerEdge XR8610t. Its one idea: **A half-height server sled for the 2U XR8000 box: four fit where two tall ones did, with the same processor socket and memory slots, and two of its three card slots are what it gave up.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

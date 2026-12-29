@@ -1,6 +1,6 @@
 # DellRecoverPointForVMs
 
-A twin of Dell's RecoverPoint for Virtual Machines. Its one idea: **A copy of a virtual machine that can be wound back to the minute before a mistake: the journal of writes has a fixed size, so one day of heavy writing cuts four days of history to one while it still reads full.**
+A twin of RecoverPoint for Virtual Machines. Its one idea: **A copy of a virtual machine that can be wound back to the minute before a mistake: the journal of writes has a fixed size, so one day of heavy writing cuts four days of history to one while it still reads full.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

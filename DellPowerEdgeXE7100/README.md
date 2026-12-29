@@ -1,6 +1,6 @@
 # DellPowerEdgeXE7100
 
-A twin of Dell's PowerEdge XE7100. Its one idea: **Five-unit servers of 100 disks each, eight to a rack: the rack may stand with all eight, and from the seventh on it is too heavy to be rolled, on the twin's rack limits.**
+A twin of PowerEdge XE7100. Its one idea: **Servers of 100 disks and 143 kg, eight to a rack: the rack may stand with all eight, but with its switches and power strips in it the seventh server makes it too heavy to be rolled.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

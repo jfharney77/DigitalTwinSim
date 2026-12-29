@@ -1,6 +1,6 @@
 # DellAX770
 
-A twin of Dell's AX-770 for Azure Local. Its one idea: **Two servers that keep every piece of data four times, so that one can be off for an update while a drive dies in the other: the work goes on, and of four terabytes bought one holds something.**
+A twin of AX-770 for Azure Local. Its one idea: **Two servers that keep every piece of data four times, so that one can be off for an update while a drive dies in the other: the work goes on, and of four terabytes bought one holds something.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

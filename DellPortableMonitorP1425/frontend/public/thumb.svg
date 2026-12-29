@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPortableMonitorP1425 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="25.5" y="26" width="269.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="30.8" y="31.4" width="118.4" height="86.1" rx="2" fill="#59626e"/>
+<rect x="176.1" y="31.4" width="113" height="86.1" rx="2" fill="#59626e"/>
+<rect x="116.9" y="139" width="86.1" height="29.6" rx="2" fill="#f25751"/>
+<rect x="36.2" y="42.1" width="32.3" height="70" rx="2" fill="#59626e"/>
+<rect x="30.8" y="139" width="70" height="29.6" rx="2" fill="#59626e"/>
+<rect x="219.2" y="139" width="70" height="29.6" rx="2" fill="#59626e"/>
+<rect x="82" y="42.1" width="26.9" height="70" rx="2" fill="#59626e"/>
+<rect x="219.2" y="42.1" width="26.9" height="70" rx="2" fill="#59626e"/>
+<rect x="259.6" y="42.1" width="24.2" height="70" rx="2" fill="#59626e"/>
+<rect x="122.3" y="42.1" width="21.5" height="29.6" rx="2" fill="#59626e"/>
+<rect x="181.5" y="42.1" width="21.5" height="29.6" rx="2" fill="#59626e"/>
+<rect x="122.3" y="82.5" width="21.5" height="29.6" rx="2" fill="#59626e"/>
+<rect x="181.5" y="82.5" width="21.5" height="29.6" rx="2" fill="#59626e"/>
+</g>
+</svg>

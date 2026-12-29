@@ -1,6 +1,6 @@
 # DellPowerStore1200T
 
-A twin of Dell's PowerStore 1200T. Its one idea: **Two storage arrays that keep one volume in two buildings and have settled beforehand which one gives way: when the preferred side burns and there is no witness, everything stops beside a complete copy of the data.**
+A twin of PowerStore 1200T. Its one idea: **Two storage arrays that keep one volume in two buildings and have settled beforehand which one gives way: when the preferred side burns and there is no witness, everything stops beside a complete copy of the data.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

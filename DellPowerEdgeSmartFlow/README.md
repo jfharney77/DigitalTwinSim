@@ -1,6 +1,6 @@
 # DellPowerEdgeSmartFlow
 
-A twin of Dell's PowerEdge Smart Flow. Its one idea: **A server front that gives two drive places to the air, so that two 350 W processors can be cooled without liquid: leaving the drives out is not enough, the place itself has to be open.**
+A twin of PowerEdge Smart Flow. Its one idea: **A server front that gives two of ten drive places to the air, so that two 350 W processors can run without liquid in a room of 30 °C: covering the two places is not enough, they have to be open.**
 
 <!-- Written by scripts/idea_twins.py from backend/app/. Edit those files, then run it. -->
 

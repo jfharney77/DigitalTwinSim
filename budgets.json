@@ -57,6 +57,16 @@
     "ceiling": 11303
    }
   },
+  "DellAX770": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 17643,
+    "ceiling": 21172
+   }
+  },
   "DellAlienware": {
    "bundleGzipBytes": {
     "current": 91082,
@@ -157,6 +167,16 @@
     "ceiling": 9446
    }
   },
+  "DellConferenceMonitorP5525QC": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 22097,
+    "ceiling": 26517
+   }
+  },
   "DellConnectrixDCX7": {
    "bundleGzipBytes": {
     "current": 84284,
@@ -177,6 +197,26 @@
     "ceiling": 13959
    }
   },
+  "DellConnectrixMDS9396V": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 33097,
+    "ceiling": 39717
+   }
+  },
+  "DellContainerStorageModules": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 25347,
+    "ceiling": 30417
+   }
+  },
   "DellCyberDetect": {
    "bundleGzipBytes": {
     "current": 84276,
@@ -185,6 +225,16 @@
    "traceBytes": {
     "current": 11033,
     "ceiling": 13240
+   }
+  },
+  "DellDataDomainCloudTier": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 28762,
+    "ceiling": 34515
    }
   },
   "DellDataLakehouse": {
@@ -205,6 +255,16 @@
    "traceBytes": {
     "current": 16458,
     "ceiling": 19750
+   }
+  },
+  "DellDiskLibraryDLm8700": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 42503,
+    "ceiling": 51004
    }
   },
   "DellExascale": {
@@ -247,6 +307,36 @@
     "ceiling": 10662
    }
   },
+  "DellLifecycleController": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 29767,
+    "ceiling": 35721
+   }
+  },
+  "DellLiveOptics": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 7803,
+    "ceiling": 9851
+   }
+  },
+  "DellMonitorP8624QT": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 33310,
+    "ceiling": 39972
+   }
+  },
   "DellNativeEdge": {
    "bundleGzipBytes": {
     "current": 83081,
@@ -267,6 +357,16 @@
     "ceiling": 23513
    }
   },
+  "DellObjectScaleX560": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 20284,
+    "ceiling": 24341
+   }
+  },
   "DellOpenManageEnterprise": {
    "bundleGzipBytes": {
     "current": 83345,
@@ -285,6 +385,26 @@
    "traceBytes": {
     "current": 24131,
     "ceiling": 28958
+   }
+  },
+  "DellPeakShift": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 51158,
+    "ceiling": 61390
+   }
+  },
+  "DellPortableMonitorP1425": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 36794,
+    "ceiling": 44153
    }
   },
   "DellPowerEdgeC6600": {
@@ -325,6 +445,16 @@
    "traceBytes": {
     "current": 17852,
     "ceiling": 21423
+   }
+  },
+  "DellPowerEdgeR260": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 45523,
+    "ceiling": 54628
    }
   },
   "DellPowerEdgeR360": {
@@ -677,6 +807,16 @@
     "ceiling": 18394
    }
   },
+  "DellPowerEdgeSmartFlow": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 31902,
+    "ceiling": 38283
+   }
+  },
   "DellPowerEdgeT160": {
    "bundleGzipBytes": {
     "current": 85731,
@@ -705,6 +845,16 @@
    "traceBytes": {
     "current": 19368,
     "ceiling": 23242
+   }
+  },
+  "DellPowerEdgeXE7100": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 55926,
+    "ceiling": 67112
    }
   },
   "DellPowerEdgeXE7740": {
@@ -807,6 +957,16 @@
     "ceiling": 19366
    }
   },
+  "DellPowerEdgeXR8610t": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 24618,
+    "ceiling": 29542
+   }
+  },
   "DellPowerEdgeXR8720t": {
    "bundleGzipBytes": {
     "current": 82128,
@@ -837,6 +997,16 @@
     "ceiling": 11148
    }
   },
+  "DellPowerManager": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 59242,
+    "ceiling": 71091
+   }
+  },
   "DellPowerMax": {
    "bundleGzipBytes": {
     "current": 83338,
@@ -847,6 +1017,16 @@
     "ceiling": 10477
    }
   },
+  "DellPowerPath": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 59971,
+    "ceiling": 71966
+   }
+  },
   "DellPowerProtect": {
    "bundleGzipBytes": {
     "current": 84510,
@@ -855,6 +1035,16 @@
    "traceBytes": {
     "current": 8124,
     "ceiling": 10172
+   }
+  },
+  "DellPowerProtectDD9410": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 32635,
+    "ceiling": 39162
    }
   },
   "DellPowerProtectDM5500": {
@@ -947,6 +1137,26 @@
     "ceiling": 17936
    }
   },
+  "DellPowerScaleSmartConnect": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 24500,
+    "ceiling": 29400
+   }
+  },
+  "DellPowerScaleSmartQuotas": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 56466,
+    "ceiling": 67760
+   }
+  },
   "DellPowerStore": {
    "bundleGzipBytes": {
     "current": 85463,
@@ -955,6 +1165,16 @@
    "traceBytes": {
     "current": 8789,
     "ceiling": 10837
+   }
+  },
+  "DellPowerStore1200T": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 25481,
+    "ceiling": 30578
    }
   },
   "DellPowerStoreElite": {
@@ -977,6 +1197,16 @@
     "ceiling": 9205
    }
   },
+  "DellPowerSwitchN1108EP": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 29548,
+    "ceiling": 35458
+   }
+  },
   "DellPowerSwitchN2248PX": {
    "bundleGzipBytes": {
     "current": 89381,
@@ -985,6 +1215,16 @@
    "traceBytes": {
     "current": 19084,
     "ceiling": 22901
+   }
+  },
+  "DellPowerSwitchN3248TE": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 43090,
+    "ceiling": 51708
    }
   },
   "DellPowerSwitchS3248T": {
@@ -1037,6 +1277,16 @@
     "ceiling": 18650
    }
   },
+  "DellPowerSwitchSN5610": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 63988,
+    "ceiling": 76786
+   }
+  },
   "DellPowerSwitchSN6000": {
    "bundleGzipBytes": {
     "current": 84677,
@@ -1067,6 +1317,16 @@
     "ceiling": 57740
    }
   },
+  "DellPowerSwitchZ9864F": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 19418,
+    "ceiling": 23302
+   }
+  },
   "DellPowerSwitchZ9964F": {
    "bundleGzipBytes": {
     "current": 83390,
@@ -1085,6 +1345,16 @@
    "traceBytes": {
     "current": 9214,
     "ceiling": 11262
+   }
+  },
+  "DellPro14": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 22643,
+    "ceiling": 27172
    }
   },
   "DellPro14Premium": {
@@ -1327,6 +1597,26 @@
     "ceiling": 21808
    }
   },
+  "DellRecoverPointForVMs": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 44375,
+    "ceiling": 53250
+   }
+  },
+  "DellSRDFAsynchronous": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 31146,
+    "ceiling": 37376
+   }
+  },
   "DellSafeBIOS": {
    "bundleGzipBytes": {
     "current": 83119,
@@ -1365,6 +1655,16 @@
    "traceBytes": {
     "current": 49998,
     "ceiling": 59998
+   }
+  },
+  "DellSystemErase": {
+   "bundleGzipBytes": {
+    "current": 86735,
+    "ceiling": 104082
+   },
+   "traceBytes": {
+    "current": 61158,
+    "ceiling": 73390
    }
   },
   "DellThinClient": {
