@@ -1,6 +1,6 @@
-# Product specs: 165 more Dell products
+# Product specs: 170 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 155 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 160 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -177,3 +177,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 163 | [Dell Connected Provisioning](DellConnectedProvisioning.md) | lifecycle | proposed | Loads a company's programs in the factory, and then the laptop mustn't lie on a shelf for half a year | `seven-gigabytes-before-the-door` |
 | 164 | [PowerScale CloudPools](DellPowerScaleCloudPools.md) | storage | proposed | Sends old files to the cloud and leaves a slip that still looks like the file when the cloud is gone | `gone-and-still-listed` |
 | 165 | [UltraSharp 32 8K Monitor UP3218K](DellUltraSharpUP3218K.md) | client | proposed | Gets its picture in two halves by two cables, and now and then wakes up with only one of them | `each-cable-its-half` |
+| 166 | [PowerSwitch S5296F-ON](DellPowerSwitchS5296F.md) | network | proposed | Serves two racks from one box, and so one restart silences both | `the-neighbour-goes-dark-too` |
+| 167 | [Dell Incident Recovery Retainer](DellIncidentRecoveryRetainer.md) | resilience | proposed | Hires the fire brigade before the fire, and after a quiet year the hours are gone | `nobody-had-to-be-found` |
+| 168 | [Dell Accidental Damage Service](DellAccidentalDamage.md) | lifecycle | proposed | Forgives one mishap a year, and doesn't let you save them up | `four-left-and-none-for-today` |
+| 169 | [PowerScale SmartQuotas](DellPowerScaleSmartQuotas.md) | storage | proposed | Promises 500 terabytes out of 200, and can be full while nobody has taken too much | `full-with-nobody-over` |
+| 170 | [Dell Peak Shift](DellPeakShift.md) | client | proposed | Takes a plugged-in laptop off the mains in the dearest hours, and hands it back half empty | `plugged-in-and-not-drawing` |
