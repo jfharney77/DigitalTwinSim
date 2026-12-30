@@ -1,6 +1,6 @@
-# Product specs: 200 more Dell products
+# Product specs: 205 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 190 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 195 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -212,3 +212,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 198 | [Data Domain Smart Scale](DellDataDomainSmartScale.md) | resilience | proposed | Gives several backup boxes one name, so that a full one can be emptied while nobody has to be told | `moved-and-nobody-told` |
 | 199 | [SmartFabric OS10 Zero-Touch Deployment](DellOS10ZeroTouch.md) | network | proposed | Lets forty switches set themselves up by doing what the first answer on the network tells them | `nobody-was-there` |
 | 200 | [Dell Pro Rugged 10 Tablet](DellProRugged10Tablet.md) | client | proposed | Has one hole for four kinds of plug, so what it can do outdoors is decided on the order form | `the-rain-closes-the-other-holes` |
+| 201 | [Dell Creator Edition Desktop](DellCreatorEditionDesktop.md) | client | proposed | Puts Windows and a 100 GB model in one small box, and gives up the socket for a second box | `no-socket-for-the-second` |
+| 202 | [Dell metro node](DellMetroNode.md) | storage | proposed | Stands between the servers and their storage, so that a whole array can be swapped at noon | `the-old-array-leaves-at-noon` |
+| 203 | [PowerScale SnapshotIQ](DellPowerScaleSnapshotIQ.md) | resilience | proposed | Keeps for a week whatever you delete, so clearing out a full cluster frees nothing today | `deleted-is-not-gone` |
+| 204 | [iDRAC Server Configuration Profile](DellServerConfigurationProfile.md) | management | proposed | Makes twenty servers alike with one file, and the same file empties a server that is already at work | `the-file-does-not-ask` |
+| 205 | [Dell SFP+ 10GBASE-T transceiver](DellTransceiver10GBaseT.md) | network | proposed | Gives a fibre switch a copper socket, with an arm a third as long as a real one | `thirty-metres-not-a-hundred` |
