@@ -1,6 +1,6 @@
-# Product specs: 235 more Dell products
+# Product specs: 240 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 225 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 230 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -247,3 +247,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 233 | [Dell Controlled Turbo](DellControlledTurbo.md) | server | proposed | Takes away the processor's fastest moments, so that no moment is a slow one | `the-load-changes-and-the-clock-does-not` |
 | 234 | [PowerEdge chassis intrusion detection](DellChassisIntrusion.md) | resilience | proposed | Notices that the lid was opened even with the plug pulled out, as long as a coin cell is still alive | `the-plug-was-out` |
 | 235 | [PowerSwitch Uplink Failure Detection](DellUplinkFailureDetection.md) | network | proposed | Switches off healthy ports, because the way behind them is dead and the servers can't see it | `forty-lights-out-on-purpose` |
+| 236 | [Dell SafeShutter](DellSafeShutter.md) | client | proposed | Shuts the camera's eye by itself after each call, so that nobody has to remember it, and opens it by itself as well | `nobody-had-to-remember` |
+| 237 | [PERC Patrol Read](DellPERCPatrolRead.md) | storage | proposed | Reads every disk once a week from end to end, because a bad spot is harmless until the day another disk dies | `found-while-everyone-is-well` |
+| 238 | [PowerSwitch storm control](DellStormControl.md) | network | proposed | Lets the first thousand cries through each second and throws the rest away, without listening to who is crying | `the-cable-is-still-in` |
+| 239 | [PowerEdge matched power supplies](DellMatchedPowerSupplies.md) | server | proposed | Refuses the stronger one, because it isn't the same as the one beside it | `plugged-in-and-turned-off` |
+| 240 | [Dell Ownership Transfer](DellOwnershipTransfer.md) | lifecycle | proposed | Hands over the repair contract with the laptop, if somebody remembers whose laptop it was | `one-line-on-a-form` |
