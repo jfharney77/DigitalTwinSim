@@ -47,9 +47,6 @@ MONITOR_TWINS = (
 #: Components the pattern below matches that hold no monitor profile, and why.
 NOT_MONITORS = {
     "DellProMonitorArmMDA20": "holds monitors and reads their records; it is not one",
-    "DellConferenceMonitorP5525QC": "a one-idea twin about a room's leads; it holds no monitor profiles to mount",
-    "DellMonitorP8624QT": "a one-idea twin about reading distance on a classroom wall; it holds no monitor profiles to mount",
-    "DellPortableMonitorP1425": "a one-idea twin about a travel screen's power; it holds no monitor profiles to mount",
     "NvidiaGSync": "six frame-pacing presets on an unnamed panel; no Dell monitor profile",
     "NvidiaIGX": "an edge computer; 'display' is where its video frame ends",
 }
@@ -83,6 +80,11 @@ def check(profile_ids, mounts) -> list[str]:
     return out
 
 
+def _is_one_idea(name: str) -> bool:
+    facts = ROOT / name / "backend" / "app" / "facts.py"
+    return facts.exists() and "twinkit.oneidea" in facts.read_text()
+
+
 def test_every_monitor_like_component_is_accounted_for():
     built = {
         c["name"]: c for c in _components()
@@ -92,6 +94,8 @@ def test_every_monitor_like_component_is_accounted_for():
         n for n, c in built.items()
         if LOOKS_LIKE_A_MONITOR.search(n + " " + (c.get("description") or ""))
     }
+    # A one-idea twin is about one thing its product does and holds no monitor profiles to mount.
+    looks -= {n for n in looks if _is_one_idea(n)}
     unaccounted = looks - set(MONITOR_TWINS) - set(NOT_MONITORS)
     assert not unaccounted, (
         f"{sorted(unaccounted)} read like monitor twins: add backend/app/mount.py and "

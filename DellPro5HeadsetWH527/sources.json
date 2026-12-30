@@ -1,0 +1,114 @@
+[
+ {
+  "url": "https://en.wikipedia.org/wiki/Noise-cancelling_headphones",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Cancelling works best on constant low sounds and is \"less effective on short/sharp sounds like voices\". Hybrid means microphones outside and inside."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://hub.sync.logitech.com/zonewireless/post/specifications---zone-wireless-WIuMK8gGql8QGov",
+  "label": null,
+  "publisher": "Logitech",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The Logitech Zone Wireless is worn \"Over the head, on ear\", like the WH527."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3548885",
+  "label": null,
+  "publisher": "Speech intelligibility band-importance study",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In two speech tests, the narrow bands that mattered most for understanding words were centred on 1,600 Hz and 1,370 Hz."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.allion.com/anc-headphone/",
+  "label": null,
+  "publisher": "Allion Labs",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Cushion alone, measured on one Logitech Zone Wireless: a little above 6 dB at 2 kHz and 33 dB at 7 kHz, and none given for low sounds. On that headset the electronics took off about 10 dB at 230 Hz and more than 2 dB below 600 Hz."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-au/shop/client-audio-video/apd/dell-pro-5-wired-anc-headset-wh527/95p2t/-",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On-ear headset of about 185 g with a 200 cm USB-C cable and buttons on the cable. Hybrid noise cancelling with microphones outside and inside the ear cup. Five microphones in all, one of them on an arm. No figure is given for how much noise is taken off."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-raises-the-bar-for-business-headsets-with-smarter-audio-and-lasting-comfort",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "$99.99. \"Desk-based professionals who want advanced noise cancellation without managing battery life.\" Ear cushions can be replaced."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.fizziq.org/en/glossary/active-noise-reduction/",
+  "label": null,
+  "publisher": "FizziQ glossary",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Good headphones reach 20 to 30 dB with electronics from 50 to 500 Hz and a few dB beyond 1 kHz. Voices lie between about 300 Hz and 3 kHz."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.mdpi.com/2624-599X/6/4/60/html",
+  "label": null,
+  "publisher": "Zatorska",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Electronics alone, measured on an over-ear headphone of about 305 euros: 19.0 dB at 63 Hz, 25.8 at 125, 24.4 at 250, 17.2 at 500, and nothing listed from 800 Hz up. Two other headphones, of about 330 and 90 euros, are in the same tables."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

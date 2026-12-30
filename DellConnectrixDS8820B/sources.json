@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://docs.broadcom.com/doc/G820-Switch-PB",
+  "label": null,
+  "publisher": "Broadcom",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The Brocade G820 has the same 56 ports, the same steps of 8 and the same power figures as Dell's sheet gives for the DS-8820B."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://kb.netapp.com/on-prem/Switches/Broadcom-KBs/Brocade_Switch_reports_No_Sync_due_to_mismatch_speeds",
+  "label": null,
+  "publisher": "NetApp Knowledge Base",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "When the speeds don't match, \"Switch shows no_sync for the port\" and \"replacing SFP does not resolve the problem\". The rest of the article needs a sign-in."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://techdocs.broadcom.com/us/en/fibre-channel-networking/switches/g820-switch/1-0/device-overview-g820.html",
+  "label": null,
+  "publisher": "Broadcom TechDocs",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"A 128G optical transceiver can autonegotiate to 128G, 64G, or 32G.\" \"A 64G optical transceiver can autonegotiate to 64G, 32G, or 16G.\" The link runs at the highest speed that the optics at both ends can agree on."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/dt/storage-connectrix-switches",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One rack unit, 24 ports and up to 56, up to 128 Gb/s."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-my/products/storage/technical-support/connectrix-b-series-ds-8820b-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "56 ports in one rack unit. It starts with 24, and four steps of 8 can be added. Ports sense 128G, 64G, 32G and 16G by themselves, depending on the optic installed.",
+   "Dell lists two optics: 128G for short distances, and 64G for short, long and extra long ones.",
+   "262 W with 28 of the 128G optics and 336 W with 56, both at half traffic. At most 478 W. Two supplies that back each other up."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,104 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/md2412_md2424_om/images/GUID-4AF63A41-577C-473F-8F18-DD657FBB86AA-low.png",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Where the outlined parts are in the machine"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/poweredge-rc-h740p,poweredge-rc-h840_Users-Guide_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Disks can be moved from one RAID card to another, the first card has to be offline, and the new card marks them as foreign. That is written for the generation of the PERC H840, one of the cards this shelf works with. Moving to an older generation of card is not supported.",
+   "The same guide says that what a card had accepted and not yet written is kept in the card's own memory without power, until the server starts again."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/storage-mdseries",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "From $11,399.01, on sale in Dell's US shop."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000225870/md24xx-series-foreign-configuration-on-all-drives",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Drives that a RAID card doesn't know are called foreign. Dell says that such a set \"can be imported immediately to get data access back\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/storage-md2424/md2412_md2424_om/connect-sas-cables?guid=guid-62b2dfc4-2213-49fc-9550-3df27b38475e&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Both EMMs must be connected to the server for the enclosure to function properly.\" An EMM is one of the two management modules, so there are always two cables.",
+   "Dell's names for the parts in its picture"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/storage-md2424/md2412_md2424_om/system-overview?guid=guid-cb28f57e-697e-48cb-81a5-7b0451fb03af&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "2U with 24 drives of 2.5 inches standing side by side, two management modules and two power supplies."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/storage-md2424/md24xx_sm/storage-enclosure-rules?guid=guid-21e333a5-afb7-40c9-a35c-1e95a5f47775&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"An enclosure can only be attached to a single server.\" Its drives can't be split between two.",
+   "Up to eight shelves on one PERC H965e, and one such card to a server."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

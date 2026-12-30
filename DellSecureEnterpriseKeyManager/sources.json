@@ -1,0 +1,78 @@
+[
+ {
+  "url": "https://cpl.thalesgroup.com/sites/default/files/content/integration_guides/field_document/2023-01/servers-solution-resources-users-guide77.pdf",
+  "label": null,
+  "publisher": "Enable OpenManage SEKM on Dell PowerEdge servers",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "During a warm restart drives keep their power and stay open. \"Only during a cold reboot will the drives lose power and become Foreign and Locked.\"",
+   "One main key server and up to eight spare addresses can be entered.",
+   "When no key comes, the card shows SEKM Failed. The iDRAC keeps trying by itself. If nothing has changed after five minutes, restart the server.",
+   "A replaced RAID card gets a new key from the key server, opens the drives with the old one and locks them again with the new."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/manuals/common/dell-emc-dfd-perc-sed-support-faq.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The drives \"are only locked after power is lost\".",
+   "\"PERC LKM protects against theft of drives.\" With this older way the RAID card keeps the key, so a server that is stolen whole can open its own drives."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000335175/idrac-sekm-secured-drives-behind-boss-n1-do-not-unlock-after-ac-power-cycle?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On some iDRAC9 servers with a BOSS-N1 boot card the key is asked for before the network is ready after a power cut, and the boot drives stay locked. An iDRAC reset helps."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000348267",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It needs a licence. With iDRAC10 the Enterprise and Datacenter licences include it, and with Core it is separate."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r6715/idrac10_1.xx_scg/secure-enterprise-key-manager-sekm-security?guid=guid-5875ac0c-63ab-4ab8-b445-37abe4401bac&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The key server makes a key for each storage controller. The iDRAC \"fetches and provides that key to the storage controller on every host boot\".",
+   "\"Because the keys used to lock and unlock the SEDs are not stored on the server, attackers cannot access data even if they steal a server.\"",
+   "The key server is another firm's product that speaks KMIP, a common language for keys."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

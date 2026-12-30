@@ -2123,6 +2123,303 @@
   "compose": {
    "hardware": false,
    "reason": "composition of other twins"
+  },
+  "DellPowerProtectDDReadyNode": {
+   "hardware": true,
+   "product": "PowerProtect Data Domain All-Flash Ready Node",
+   "model": [
+    "ready node"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProSmartDock": {
+   "hardware": true,
+   "product": "Dell Pro Smart Dock SD25",
+   "model": [
+    "sd25"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellLatitude7455": {
+   "hardware": true,
+   "product": "Latitude 7455",
+   "model": [
+    "7455"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProWebcamWB5023": {
+   "hardware": true,
+   "product": "Dell Pro Webcam WB5023",
+   "model": [
+    "wb5023"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPro24AllInOnePlus": {
+   "hardware": true,
+   "product": "Dell Pro 24 All-in-One Plus QB24250",
+   "model": [
+    "qb24250"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPrecision7875Tower": {
+   "hardware": true,
+   "product": "Precision 7875 Tower",
+   "model": [
+    "7875"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAlienware27DualResolution": {
+   "hardware": true,
+   "product": "Alienware 27 AW2725QF",
+   "model": [
+    "aw2725qf"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellSecuredComponentVerification": {
+   "hardware": false,
+   "reason": "a service: the map shows a list and a comparison, not a box"
+  },
+  "DellPowerEdgeR4715": {
+   "hardware": true,
+   "product": "PowerEdge R4715",
+   "model": [
+    "r4715"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellUltraSharp32QDOLED": {
+   "hardware": true,
+   "product": "UltraSharp 32 QD-OLED U3226Q",
+   "model": [
+    "u3226q"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProEducation11": {
+   "hardware": true,
+   "product": "Dell Pro Education 11 PE11260",
+   "model": [
+    "pe11260"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerVaultMD2424": {
+   "hardware": true,
+   "product": "PowerVault MD2424",
+   "model": [
+    "md2424"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellSecureEnterpriseKeyManager": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellProPrecision9T4": {
+   "hardware": true,
+   "product": "Dell Pro Precision 9 T4",
+   "model": [
+    "9 t4",
+    "pw9t4260"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellS3225QC": {
+   "hardware": true,
+   "product": "Dell 32 Plus 4K QD-OLED S3225QC",
+   "model": [
+    "s3225qc"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchSN5600D": {
+   "hardware": true,
+   "product": "PowerSwitch SN5600D",
+   "model": [
+    "sn5600d"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerFlexPublicCloud": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellProTravelHubDA326": {
+   "hardware": true,
+   "product": "Dell Pro 7-in-1 Travel Hub DA326",
+   "model": [
+    "da326"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellConnectrixMP7850B": {
+   "hardware": true,
+   "product": "Connectrix MP-7850B",
+   "model": [
+    "7850"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellNetWorker": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellAlienware34QDOLED": {
+   "hardware": true,
+   "product": "Alienware 34 AW3426DW",
+   "model": [
+    "aw3426dw"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProKB525C": {
+   "hardware": true,
+   "product": "Dell Pro 5 Collaboration Keyboard KB525C",
+   "model": [
+    "kb525c"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellIntegratedRackController": {
+   "hardware": true,
+   "product": "Integrated Rack Controller",
+   "model": [
+    "rack controller"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerProtectDataManager": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPowerEdgeR9815": {
+   "hardware": true,
+   "product": "PowerEdge R9815",
+   "model": [
+    "r9815"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellConnectrixDS8820B": {
+   "hardware": true,
+   "product": "Connectrix DS-8820B",
+   "model": [
+    "8820"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPro5HeadsetWH527": {
+   "hardware": true,
+   "product": "Dell Pro 5 Wired ANC Headset WH527",
+   "model": [
+    "wh527"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellConnectrixDS7730B": {
+   "hardware": true,
+   "product": "Connectrix DS-7730B",
+   "model": [
+    "7730"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
   }
  }
 }

@@ -1,0 +1,89 @@
+[
+ {
+  "url": "https://aws.amazon.com/marketplace/pp/B07FSQY1C9",
+  "label": null,
+  "publisher": "aws.amazon.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Up to 98% less network traffic together with a Data Domain, by Dell's own claim. The version there is 19.14, with a 90-day trial."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/networker_datadomainboost_integration_guide_19.10/images/GUID-73B1081C-AC34-40FC-9F77-DC71BA203F7A-low.png",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Where the outlined parts are in the machine"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000010035",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "When a machine goes the old way, NetWorker writes it in the log on its server: \"Unable to perform direct file save\", then \"setting up traditional save\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000068035/networker-client-direct-enabled-client-is-going-via-storage-node-rather-than-direct-to-the-dd",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The usual reason for going through the node is a firewall. Ports 111, 2049, 2051 and 2052 have to be open between the machine and the store."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/networker/networker_datadomainboost_integration_guide_19.10/client-direct-deduplication-environment?guid=guid-4481630b-ff35-431e-9c49-4b52e2f00829&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Client Direct is on by default. A machine without a direct connection to the store uses the way through the storage node, by itself.",
+   "Software on each machine finds out what the store already has, and sends only the rest.",
+   "Dell's names for the parts in its picture"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/networker/nw_p_ddboost_int_guide_19.8/client-direct-data-handling?guid=guid-27b75ec2-a097-461b-ace4-718e926a23cf&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "With Client Direct, backups and restores \"bypass the NetWorker storage node\". The node \"manages the devices that the clients use but does not handle the backup data\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

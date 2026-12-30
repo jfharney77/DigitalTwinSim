@@ -1,0 +1,73 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/refresh-14th-generation-poweredge-fleets-at-13-1-or-better-with-the-poweredge-r9815-technical-note",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Peak memory speed 1,024 GB/s with RDIMM and 1,638.4 GB/s with MRDIMM. The article is dated 11 November 2026."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r9815",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One 6th generation AMD EPYC processor with up to 256 cores. RDIMM up to 4 TB at up to 8,000 MT/s. MRDIMM up to 2 TB at up to 12,800 MT/s.",
+   "2U, up to 16 or 24 E3.S drives of the sixth PCIe generation, up to four fans, two supplies of 800 to 3,200 W, air or liquid cooling. The page speaks of \"1U compute density\" in another place."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-gb/poweredge-r9815/r9815_ism/general-memory-module-installation-guidelines?guid=guid-c083cc9e-310d-40ec-a1ff-0a5781bb4a4c&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"DIMM mixing configurations are not supported. All DIMM slots must be populated with the exact same DIMMs.\" 1, 2, 4, 8, 12 or 16 modules."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-gb/poweredge-r9815/r9815_ism/system-memory-guidelines?guid=guid-cdcb7b7e-7d3f-453b-aa01-3d5aa0d2a65b&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "16 memory channels with one slot on each. RDIMM in 32, 64, 96, 128 and 256 GB. MRDIMM in 64 and 128 GB, and the 128 GB one \"may not be available at product launch\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.servnetuk.com/datasheet/dell-poweredge-r9815",
+  "label": null,
+  "publisher": "Servnet UK",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A reseller quoting Dell's manual: in rooms rated for more heat than usual (classes A3 and A4), MRDIMMs and RDIMMs of 96 GB and more are not supported."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

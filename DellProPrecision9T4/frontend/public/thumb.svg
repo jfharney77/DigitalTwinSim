@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellProPrecision9T4 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="36.7" y="26" width="246.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="41.6" y="65.5" width="172.7" height="103.6" rx="2" fill="#59626e"/>
+<rect x="41.6" y="30.9" width="236.8" height="27.1" rx="2" fill="#59626e"/>
+<rect x="73.7" y="75.3" width="41.9" height="49.3" rx="2" fill="#a76ff6"/>
+<rect x="224.1" y="132.1" width="54.3" height="37" rx="2" fill="#59626e"/>
+<rect x="46.5" y="75.3" width="19.7" height="88.8" rx="2" fill="#a0e2fc"/>
+<rect x="130.4" y="75.3" width="78.9" height="22.2" rx="2" fill="#70bbfb"/>
+<rect x="130.4" y="109.9" width="78.9" height="22.2" rx="2" fill="#70bbfb"/>
+<rect x="224.1" y="65.5" width="54.3" height="27.1" rx="2" fill="#59626e"/>
+<rect x="224.1" y="100" width="54.3" height="24.7" rx="2" fill="#59626e"/>
+<rect x="73.7" y="139.5" width="41.9" height="24.7" rx="2" fill="#70bbfb"/>
+<rect x="130.4" y="141.9" width="34.5" height="22.2" rx="2" fill="#e3c24c"/>
+<rect x="174.8" y="141.9" width="34.5" height="22.2" rx="2" fill="#f25751"/>
+</g>
+</svg>

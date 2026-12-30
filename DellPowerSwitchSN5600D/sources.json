@@ -1,0 +1,114 @@
+[
+ {
+  "url": "https://cdn.blueally.com/netsolutionworks/datasheets/powerswitch-sn5610-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell PowerSwitch SN5610 spec sheet",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The SN5610 has four supplies, of which two may fail. For the SN5600D Dell's data sheet gives \"2 (1+1 redundant)\" supplies and a bar input of 40 to 60 volts in the same column. It also gives the 160 MB buffer. On the supplies this twin follows NVIDIA, who says the same in two places."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html",
+  "label": null,
+  "publisher": "NVIDIA DGX GB200 user guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A rack full of GPUs has more than one shelf: NVIDIA's own has eight, each with six supplies of 5.5 kW, on one bar structure."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn5000hw/fru-replacements",
+  "label": null,
+  "publisher": "NVIDIA SN5000 hardware manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The chapter on changing power supplies \"does not apply to the SN5600D system which is powered by a DC busbar\". On the others \"either unit may be extracted without bringing down the system\". The SN5600D runs with one of its four fans out."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn5000hw/introduction",
+  "label": null,
+  "publisher": "NVIDIA SN5000 hardware manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In NVIDIA's table the SN5600 has two power supplies and the SN5600D has none: it \"is powered by a DC busbar assembly\". Both have four fans, 64 cages of 800 Gb/s and 51.2 Tb/s."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn5000hw/sn5600d-ocp-21-adapter-tray-installation-instructions",
+  "label": null,
+  "publisher": "NVIDIA SN5000 hardware manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It fits a 19-inch rack of NVIDIA's MGX kind, and a 21-inch open rack with an adapter tray. The last step is to see that \"the busbar connection is fully plugged\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn5000hw/specifications",
+  "label": null,
+  "publisher": "NVIDIA SN5000 hardware manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "940 W typical with copper cables for both. The SN5600D takes 48 volts, from 40 to 60, and weighs 18.5 kg against 23.5 kg. The SN5600 takes 220 to 240 V from the wall. The SN5610 weighs 26.9 kg and draws 900 W with copper cables and 2,080 W with 64 optical modules."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/powerswitch-sn5600d",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Sold through Dell's sales desk, with no price shown."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-au/products/servers/technical-support/poweredge-xe9712-technical-guide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's 33 kW power shelf holds six supplies of 5,500 W that feed the bar of the rack. The guide says nothing about spares."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

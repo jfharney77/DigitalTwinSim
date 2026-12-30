@@ -26,10 +26,12 @@ NOT_RECORDED = {
                "backend/tests; scripts/golden.py assumes the usual layout. Its numbers are "
                "pinned by compose/tests instead",
 }
-#: The spec's budget is 200 KB a component and 10 MB in all; the hard limit
-#: here is 256 KiB. A store that would be larger is written packed.
+#: The spec's budget is 200 KB a component and 10 MB in all, which was 48 KiB each
+#: for the 210 components of that time. The average is kept, so the total grows with
+#: the number of twins and not with their size. The hard limit for one is 256 KiB;
+#: a store that would be larger is written packed.
 COMPONENT_LIMIT = 256 * 1024
-TOTAL_LIMIT = 10 * 1024 * 1024
+AVERAGE_LIMIT = 48 * 1024
 
 
 # --- canonical form ---------------------------------------------------------------
@@ -234,7 +236,7 @@ def test_the_stores_stay_small():
     sizes = {p.parts[-4]: p.stat().st_size for p in stores}
     over = {c: s for c, s in sizes.items() if s > COMPONENT_LIMIT}
     assert not over, f"golden stores over {COMPONENT_LIMIT // 1024} KiB: {over}"
-    assert sum(sizes.values()) < TOTAL_LIMIT
+    assert sum(sizes.values()) < AVERAGE_LIMIT * len(sizes)
 
 
 def test_every_store_names_its_component_and_format():

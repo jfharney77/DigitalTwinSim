@@ -1,0 +1,129 @@
+[
+ {
+  "url": "https://cinemaconfig.com/reference/qd-oled-triangular-subpixel",
+  "label": null,
+  "publisher": "CinemaConfig",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"The green subpixel positioned above the red and blue subpixels.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://heise.de/-11127454",
+  "label": null,
+  "publisher": "heise online",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "ClearType only knows red, green, blue. On the new panel the red stripe is a little taller than the green and the green than the blue."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/typography/cleartype/",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "ClearType, the sharpening in Windows, works \"by accessing the individual vertical color stripe elements in every pixel\", red, green and blue."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://pcmonitors.info/articles/qd-oled-and-woled-fringing-issues/",
+  "label": null,
+  "publisher": "PC Monitors",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In the triangle green sits above red and blue. Letters get magenta \"on upper surfaces\" and green at the bottom. On the new layout nothing is left above and below, and a thin line at upright edges can still be seen in places, such as the rim of the screen."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://tftcentral.co.uk/news/samsung-display-announce-mass-production-of-new-34-qd-oled-panel-with-v-stripe-sub-pixel-layout",
+  "label": null,
+  "publisher": "TFTCentral",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The lamps of the new panel stand \"vertically like pillars\", in place of \"the typical triangular sub-pixel arrangement\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://tftcentral.co.uk/reviews/dell-alienware-aw3426dw",
+  "label": null,
+  "publisher": "TFTCentral",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Perfect text rendering with none of the fringing.\" About 110 pixels to the inch, as on the models before."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/alienware-34-280hz-qd-oled-gaming-monitor-aw3426dw/apd/210-bwfr",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"RGB stripe subpixels\", 3440 x 1440 at 280 Hz, 0.2315 mm from pixel to pixel, 300 cd/m² typical and 1,300 at its peak, $799.99. Read from a copy of 2026-12-15.",
+   "Three years of warranty that include burn-in. Two HDMI 2.1, one DisplayPort 1.4, USB-C with up to 15 W."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.github.com/microsoft/PowerToys/issues/25595",
+  "label": null,
+  "publisher": "GitHub",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "ClearType \"is unaware\" of the triangle, and the lines at the top and bottom of letters stay in all of its modes."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.techspot.com/review/3145-dell-alienware-aw3426dw/",
+  "label": null,
+  "publisher": "TechSpot",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"You will not see the pink and green fringing artifacts that appeared on earlier QD-OLED monitors.\" Text is like that of an LCD with as many pixels to the inch. 27% brighter than the model before in an ordinary picture, from around 250 to more than 300 cd/m², and the same price."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

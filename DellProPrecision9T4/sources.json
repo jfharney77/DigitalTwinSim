@@ -1,0 +1,66 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/dell-pro-precision-9tower-t4-pw9t4260_sm/images/GUID-94CDCD67-36DD-41F0-88BC-66FD14932655-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Where the outlined parts are in the machine"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/spd/dellproprecision9t4pw9t4260",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "From $5,902. One RTX PRO 6000 Max-Q of 96 GB and 300 W adds $15,270; two add $30,820. Two cards of 48 GB add $17,900. The 600 W version of the 96 GB card costs the same as the other and is listed singly. The 2,400 W case adds $40. A stored copy of the page from 2026-12-28."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-precision-xl-pw9t4260-desktop/dell-pro-precision-9tower-t4-pw9t4260_sm/major-components-of-dell-pro-precision-9-t4-pw9t4260?guid=guid-b3969941-b83a-409c-9ff9-0d71c0f704ce&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The parts and their numbers on the picture.",
+   "Dell's names for the parts in its picture"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-pro-precision-9-t4-review",
+  "label": null,
+  "publisher": "StorageReview",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The model MiniMax M2.7, cut to 4 bits, is 129.3 GB, \"more than the 96GB on one RTX PRO 6000\".",
+   "\"On one card with the remainder in system memory, the T4 generated 30.3 tokens per second for one user.\" The first came after 16.2 seconds. Split across two cards: 83.7 a second, and 3.1 seconds.",
+   "A model of 60.9 GB, gpt-oss 120B, gave one user 166.9 tokens a second on one card and 170.6 split across two. The first came after 1.2 and 0.7 seconds.",
+   "With a copy of a model on each card, for many users at once, two cards did 1.85 to 2.02 times the work of one.",
+   "The machine tested: a Xeon 698X with 86 cores, two 300 W cards of 96 GB, 256 GB of memory in 8 of 16 slots, a 2,400 W supply. About $66,600 as configured.",
+   "Loading the 129.3 GB model took 40.5 seconds with one card and 27.6 with two.",
+   "Six slots, two of them Gen5 x16. 16 memory slots, up to 4 TB."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

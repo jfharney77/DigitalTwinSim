@@ -1,0 +1,87 @@
+[
+ {
+  "url": "https://gzhls.at/blob/ldb/8/4/2/2/85a0b056564f99d1df279c86eb8bbd4c188a.pdf",
+  "label": null,
+  "publisher": "Dell Pro Webcam WB5023 user's guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "If the user is within 2 meters, the camera follows one person. Lens, sensor, microphone, light, clip and tripod thread are the parts Dell labels."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-webcam-wb5023-2k-qhd/phk58/-",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "$119.99 in the United States. The sensor is named, a Sony STARVIS, and its number of points is not."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000203050/&",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Framing can wander when the user is more than 2 m away or looks down, so that the eyes are not seen."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000189066",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On the 4K model WB7022, framing works only while the camera is set to its full picture at 24 or 30 a second, and \"Auto Framing zoom-in will stop working at Full-HD resolution\". Nothing of the kind was found for the WB5023."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-in/products/electronics-and-accessories/technical-support/dell-pro-webcam-wb5023-product-guide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Digital zoom of up to 4 times, a view of 65 or 78 degrees, autofocus, and pictures of \"2K QHD\" at 24 or 30 a second and \"Full HD\" at up to 60."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Dell-Pro-2K-Webcam-WB5023-review-Zoom-and-Teams-certified-webcam-with-HDR-and-AI-Auto-Framing.654152.0.html",
+  "label": null,
+  "publisher": "Notebookcheck",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In pixels these are 2,560 × 1,440 and 1,920 × 1,080. USB 2.0 carries no more than Full HD at 60 a second.",
+   "\"There are few seconds of delay between the subject moving and the camera adjusting the framing.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerFlexPublicCloud anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="44.4" y="26" width="231.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="49" y="130.1" width="222" height="20.8" rx="2" fill="#59626e"/>
+<rect x="49" y="58.4" width="67.8" height="64.8" rx="2" fill="#59626e"/>
+<rect x="126.1" y="58.4" width="67.8" height="64.8" rx="2" fill="#59626e"/>
+<rect x="203.2" y="58.4" width="67.8" height="64.8" rx="2" fill="#59626e"/>
+<rect x="49" y="30.6" width="222" height="16.2" rx="2" fill="#59626e"/>
+<rect x="49" y="155.5" width="144.9" height="15" rx="2" fill="#59626e"/>
+<rect x="51.3" y="66.7" width="30.5" height="54.1" rx="2" fill="#70bbfb"/>
+<rect x="83.9" y="66.7" width="30.5" height="54.1" rx="2" fill="#70bbfb"/>
+<rect x="128.4" y="66.7" width="30.5" height="54.1" rx="2" fill="#70bbfb"/>
+<rect x="161" y="66.7" width="30.5" height="54.1" rx="2" fill="#70bbfb"/>
+<rect x="205.6" y="66.7" width="30.5" height="54.1" rx="2" fill="#70bbfb"/>
+<rect x="238.2" y="66.7" width="30.5" height="54.1" rx="2" fill="#70bbfb"/>
+<rect x="203.2" y="155.5" width="67.8" height="15" rx="2" fill="#59626e"/>
+</g>
+</svg>
