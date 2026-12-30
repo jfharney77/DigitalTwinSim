@@ -1,0 +1,73 @@
+[
+ {
+  "url": "https://www.dell.com/community/en/conversations/precision-mobile-workstations/peak-shift-not-respecting-minimum-battery-threshold/69b2c45a3cd05c59b01c79cd",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "In March 2026 the owner of a Precision 5560 wrote that the battery ran down to 4 percent although the level was set to 35. A Dell community manager answered that the schedule is no longer offered in Dell's Windows programs and is unlikely to return there. It can still be set in the BIOS."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-is/000146348/dell-command-powershell-provider-peak-shift-feature",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "From the start to the end time the laptop runs on its battery although it is plugged in, until the battery is down to a set level. Then it takes mains current again and does not charge. From the end time to \"charge start\" it uses the mains and still does not charge. After that it charges as usual.",
+   "The level can be set from 15 to 100 percent. Every day of the week has its own three times, and they have to come in the right order."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000177240/dell-command-powershell-provider",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Dell Command PowerShell Provider sets it on many laptops from afar. Version 2.10.2 is from July 2026."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-p514260-laptop/dell-pro-5-14-p514260-sm/bios-setup-options?guid=guid-e628b28f-7156-4549-b6f3-47a547dbb5ba&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The Dell Pro 5 14 has it too: \"Enables the computer to switch to battery power automatically during peak energy usage hours.\" Off when new."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pc14250-laptop/dell-pro-14-pc14250-owners-manual/bios-setup-options?guid=guid-de7dade5-0241-47e8-a5ce-eba92a224996&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "On the Dell Pro 14 of 2025 the setting is in the BIOS under Power, and it is switched off when the laptop is new."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

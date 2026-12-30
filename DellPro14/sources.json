@@ -1,0 +1,116 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/dell-pro-14-pc14250-owners-manual/images/GUID-C1CCC403-E051-4B14-A18F-DC1660F2F4F8-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Where the outlined parts are in the machine"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/cty/spd/dellpro14laptoppc14250",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Sold in the US from $1,143. The same page showed \"Sold Out\" near one of its buttons."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pc14250-laptop/dell-pro-14-pc14250-owners-manual/customer-replaceable-units-crus-and-field-replaceable-units-frus-list?guid=guid-7ff0baa7-ddd7-4e80-95e0-78179727a1d2&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The USB Type-C module, the system board and the heat sink are for an authorized technician. The base cover, battery, memory, SSD, wireless card and fan may be changed by the owner."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pc14250-laptop/dell-pro-14-pc14250-owners-manual/removing-the-battery?guid=guid-bcf5de27-ad1f-4d1f-94fc-d37d65554c8c&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Taking the battery out resets the BIOS settings, so Dell says to write them down first."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pc14250-laptop/dell-pro-14-pc14250-owners-manual/removing-the-system-board-for-computers-shipped-with-intel-core-ultra-200u-series?guid=guid-1fd5ac26-5c54-4c1a-a0ba-af2b7435f768&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Seven screws are listed for the system board: two at the left hinge, two that hold the module from the top side, and three that hold the board."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pc14250-laptop/dell-pro-14-pc14250-owners-manual/removing-the-usb-type-c-module?guid=guid-4fa72d5b-d0b8-4700-bdbc-1fd71754c93e&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"Turn the system board over and remove the three screws (M2x5) that secure the USB Type-C module to the bottom side of the system board.\" All the other parts, the system board included, come out first. The board can be lifted out with its heat sink still attached.",
+   "Dell's names for the parts in its picture"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pc14250-laptop/dell-pro-14-pc14250-owners-manual/screw-list?guid=guid-cc648b28-fbf9-4a6f-bb11-4c6c2fa3d08a&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Screws, part by part: base cover 9, battery 5, SSD 1, wireless card 1, fan 2, heat sink 4, display hinges 4, system board 7, USB Type-C module 3. The memory is held by clips."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-in/products/laptops-and-2-in-1s/technical-support/dell-pro-14-16-laptop-product-brochure.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The new USB-C port \"is a screwed-on connection for easier repairs and improved durability\", and Dell's own tests call it 4 times more durable than a soldered one. There are two USB-C ports, both able to charge the laptop, and a separate 4.5 mm round power socket."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

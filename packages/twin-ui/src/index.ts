@@ -124,3 +124,11 @@ export {
   resetPhotoVerdicts,
 } from "./components/photocompare";
 export type { PhotoComparisonProps, PhotoCompareStatus, RegionVerdict, Verdict } from "./components/photocompare";
+// IdeaTwin: the whole page of a one-idea twin (backend: twinkit/oneidea.py). A
+// twin passes its API, its reading-level store and its name; the map, the
+// trace, the ledger, the reader's what-if and the tour are data.
+export { IdeaTwin, IdeaMap, LedgerBook, LedgerStrip, WhatIfPanel } from "./components/ideatwin";
+export type {
+  IdeaApi, IdeaTwinProps, IdeaAnatomy, IdeaCategory, IdeaFact, IdeaLedger, IdeaLine, IdeaLook, IdeaRegion, IdeaResponse,
+  IdeaState, IdeaUseCase, IdeaWhatIf,
+} from "./components/ideatwin";

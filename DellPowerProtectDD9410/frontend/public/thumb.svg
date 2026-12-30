@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerProtectDD9410 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="26.7" y="26" width="266.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="32" y="139.3" width="256" height="29.3" rx="2" fill="#59626e"/>
+<rect x="218.7" y="31.3" width="69.3" height="96" rx="2" fill="#e3c24c"/>
+<rect x="224" y="79.3" width="58.7" height="42.7" rx="2" fill="#e3c24c"/>
+<rect x="120" y="31.3" width="66.7" height="37.3" rx="2" fill="#a9b1b6"/>
+<rect x="120" y="90" width="66.7" height="37.3" rx="2" fill="#a9b1b6"/>
+<rect x="224" y="42" width="58.7" height="29.3" rx="2" fill="#a76ff6"/>
+<rect x="32" y="31.3" width="56" height="29.3" rx="2" fill="#70bbfb"/>
+<rect x="32" y="67.3" width="56" height="29.3" rx="2" fill="#70bbfb"/>
+<rect x="32" y="103.3" width="56" height="24" rx="2" fill="#a9b1b6"/>
+</g>
+</svg>

@@ -1,0 +1,76 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/networking-n3200-on_install-guide3_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "This switch has a lamp named Stack Master: green on the one in charge, dark on the others. Its two 100 Gb/s ports are \"for stacking\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Shared-Content_data-Sheets_Documents/en/Stacking_Dell_Networking_N4000.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"It is therefore recommended to always use a ring topology when stacking.\" A chain that loses a middle switch or cable can end with \"multiple masters and ip address conflicts\". Said of the older N4000.",
+   "The switch in charge names the one that stands ready. When it fails there is \"no more than a 50 ms interruption\". Said of the N4000.",
+   "New software goes to the one in charge, which passes it on. Then \"All switches in the stack reloads.\" Said of the N4000."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-hk/shop/ipovw/networking-n3200-series",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The series was still shown on Dell's page for Hong Kong in October 2026."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000116644/dell-emc-networking-how-n2000-lub-n3000?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The steps for the older N2000 and N3000 end with a cable from the last switch back to the top one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/de-ch/products/networking/technical-support/dell-networking-n3200-powerswitch-specsheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "48 copper ports at 1 Gb/s, four at 10 Gb/s, and two at 100 Gb/s on the back for joining. One 550 W supply, a second one is extra.",
+   "Up to 12 switches of this series are looked after from one address, joined at 400 Gb/s.",
+   "The sheet of this series also promises firmware upgrades without time offline, and lists a way to run switches as a pair. It does not say that a joined pile can be upgraded that way."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

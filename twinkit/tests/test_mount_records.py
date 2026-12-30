@@ -47,6 +47,9 @@ MONITOR_TWINS = (
 #: Components the pattern below matches that hold no monitor profile, and why.
 NOT_MONITORS = {
     "DellProMonitorArmMDA20": "holds monitors and reads their records; it is not one",
+    "DellConferenceMonitorP5525QC": "a one-idea twin about a room's leads; it holds no monitor profiles to mount",
+    "DellMonitorP8624QT": "a one-idea twin about reading distance on a classroom wall; it holds no monitor profiles to mount",
+    "DellPortableMonitorP1425": "a one-idea twin about a travel screen's power; it holds no monitor profiles to mount",
     "NvidiaGSync": "six frame-pacing presets on an unnamed panel; no Dell monitor profile",
     "NvidiaIGX": "an edge computer; 'display' is where its video frame ends",
 }

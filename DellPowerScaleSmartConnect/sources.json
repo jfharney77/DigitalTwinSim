@@ -1,0 +1,49 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-network-design-considerations",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "SmartConnect answers the question for the cluster's name itself and returns the address of one of the nodes. (This page was read in a stored copy from 28 December.)",
+   "Addresses can be fixed or movable. A fixed one stays with its node, and if the node fails its callers have to ask again. A movable one goes to a node that still works.",
+   "Dell's example: four nodes with 150 callers each. With one address to a node, a failure leaves one node with 300 callers and the other two with 150. With three to a node, each of the three that are left has about 200.",
+   "The number in the example is the number of nodes times one less, so 12. Dell says that it illustrates the point and is not a rule for every cluster.",
+   "When an address moves, a Windows file session (SMB) ends and a new one starts. Reading is mostly unharmed, writing can be. Dell's SMB3 Continuous Availability works only with fixed addresses.",
+   "For fixed pools Dell advises that a computer should not keep the answer to a name at all (a time to live of zero). Some programs ask once and keep the address anyway."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-au/000242347/node-aggregate-link-down-with-smart-connect-manual-environment",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Whether movable addresses go home is a setting. If it is \"manual\", they stay where they went until someone gives the command."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-lt/000008416/onefs-how-smartconnect-connection-policies-distribute-client-connections?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Four ways to choose a node for the next caller: in turn, by number of connections, by network traffic, by processor use. In turn is the default. It does not move anyone who is already connected."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

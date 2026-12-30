@@ -1,0 +1,114 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/poweredge-xe7100_owners-manual_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "One server weighs 142.81 kg at most, \"with all sleds and drives\". The same table gives 341.84 pounds, which does not match; the twin uses the kilograms. When disks come out, Dell asks for each one's slot to be noted, so that it goes back into the same place."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Product_Docs/en/poweredge-xe7100-xe7440-xe7420-technical-guide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "100 disks of 3.5 inches in 5 rack units, on sliding rails, in a rack 1,070 mm deep. Inside is one wide server or two half ones."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-sg/blog/the-poweredge-xe7100-significantly-improves-scalability-and-efficiency/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Eight of them in a rack of 42 units make 800 disks."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/povw/rack-enclosures",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Dell's NetShelter SX rack of 42 units weighs 124 kg. It carries 1,360 kg standing (static load) and 1,020 kg while it is moved (dynamic load)."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.se.com/us/en/faqs/FA294888",
+  "label": null,
+  "publisher": "Schneider Electric",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The rack's maker: the rolling limit is for the equipment in the rack, on a level and smooth floor. To move a rack that is over it, equipment has to be taken out first. A third, separate limit applies to shipping."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.se.com/us/en/faqs/FA368023",
+  "label": null,
+  "publisher": "Schneider Electric",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The rack's maker again: no limit may be exceeded, and the limits \"do not include the weight of the cabinet\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.seagate.com/files/www-content/datasheets/pdfs/exos-x16-DS2011-1-1904US-en_IN.pdf",
+  "label": null,
+  "publisher": "seagate.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "A 3.5-inch disk of 16 TB weighs 670 g."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/dell-emc-poweredge-xe7100-100-drive-top-loading-storage-server/",
+  "label": null,
+  "publisher": "ServeTheHome",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Dell told the reviewer that its standard rack is fine for eight, standing, with a small margin, and that the rack's own weight counts. A network switch weighed about 22 pounds."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

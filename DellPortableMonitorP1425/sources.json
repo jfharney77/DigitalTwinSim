@@ -1,0 +1,59 @@
+[
+ {
+  "url": "https://dt-shop.sk/media/attachments/dell-pro-14-plus-portable-monitor-p1425-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Pro 14 Plus Portable Monitor P1425 data sheet",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "0.62 kg with its stand and cables. 1920 x 1200 at 60 Hz, 400 nits. In the box: the monitor and one 1 m USB-C cable, and no charger. Three years of exchange service."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://img.itbox.ua/prod_files/8/U1036058/6552/user_manual_monitor_Dell_P1425_210_BQTB_.pdf",
+  "label": null,
+  "publisher": "Dell P1425 User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Dell's guide on what passes through the screen: from a charger of 90 W or above up to 65 W, from 65 W up to 45 W, from 45 W up to 30 W, from less than 30 W up to 7.5 W. Nothing is said about sizes in between.",
+   "Without a charger the computer has to supply 7.0 W (5 V, 1.4 A). A computer that needs 90 W or more should have its charger plugged into itself. When the charger is pulled out of the screen, the screen goes blank. The two ports carry no USB data."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-pro-p-14-portable-monitor-p1425/p1425/-",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "$259.99. 5.4 W in use, 7 W at most, 0.3 W asleep. Two USB-C ports, each passing on up to 65 W. (Seen in a stored copy of 2026-12-25.)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000214598/dell-p1424h-monitor-usage-and-troubleshooting-guide",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The older P1424H also passes on up to 65 W. Its page gives no figures for smaller chargers."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,77 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/z9864f-on_install_pub/images/GUID-462C3AFD-285F-4C5D-9222-7DB372147473-low.png",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Where the outlined parts are in the machine"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/z9864f-on_install_pub/images/GUID-50321662-7B31-470E-BF33-D9333215F234-low.png",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Where the outlined parts are in the machine"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/networking-z9864f-on/z9864f-on_install_pub/introduction?guid=guid-20cc9fe6-045e-4a3b-b5b9-78f4a818b22d&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Port counts: 64 at 800G, 128 at 400G, 256 at 200G, 320 at 100G.",
+   "Two power supplies back each other up on 200 to 240 V only. On a low-voltage outlet the switch needs both.",
+   "Dell's names for the parts in its picture"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/dell-powerswitch-z9864f-on-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "64 cages of 800 Gb/s in 2U, for OSFP112 plugs. With split cables the switch stops at \"a maximum of 320 ports\".",
+   "165.2 MB of packet buffer in two halves. 1,500 W typical with copper cables on every port, 2,848 W at most.",
+   "Four fan modules, and the switch runs with one of them out. Air can be ordered in either direction."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-powerswitch-z9864f-on-800gbe-lab-report",
+  "label": null,
+  "publisher": "StorageReview",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"Dell's 320-port ceiling limiting 8x100G to 40 cages at once.\" The chip is one Broadcom Tomahawk 5."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

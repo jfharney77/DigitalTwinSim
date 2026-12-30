@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/instant-scramble-erase",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Each such disk has \"a built-in encryption/decryption engine\" that is always on. Its key \"is kept entirely within the drive, with no way of getting to it from the outside\". To erase, the disk throws the key away for good and makes a new one.",
+   "That takes seconds and \"is independent of the drives' capacity\". A disk without a key \"may require hours\". Afterwards a disk returns \"meaningless bytes until new data is written\", or zeros like a new one.",
+   "PowerEdge servers are sold with these disks as the default, as SATA, SAS and NVMe. They meet the \"purge\" level of the American guideline NIST SP 800-88."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-aw/000460243/power-edge?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The command racadm systemerase does the same and can also clear settings, stored drivers and the controller's own data. Disks without a key are overwritten, if they are SAS or SATA. Afterwards the server stays switched off. What was erased is written to the Lifecycle Log.",
+   "Where the keys come from a key server, that has to be switched off first, or disks may end up \"permanently locked\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000201526/secure-cryptographic-erase-drives-in-the-lifecycle-controller",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The way there is the server's own menu: F10, Hardware Configuration, Repurpose or Retire. Several warnings call it \"an unreversible process\". Then the server restarts."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000206412/instructions-on-how-to-securely-erase-m-2-ssds-installed-on-the-boss-adapter",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The small boot disks on a BOSS card are reached too. The \"physical erase\" in the card's own menu is something else: it leaves the data in place."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/hgst-ultrastar-he10-10tb-enterprise-hard-drive-review",
+  "label": null,
+  "publisher": "StorageReview",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "One 10 TB hard disk is rated at 249 MB/s."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

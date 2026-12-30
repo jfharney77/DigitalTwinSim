@@ -1,0 +1,144 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/dlm_p_user_guide_8700_u_dd_7_0/images/GUID-422D7F30-7B31-4942-984B-1769DED5FF42-low.png",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Where the outlined parts are in the machine"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/storage-mainframe",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Release 7.0 brought the models 2700 and 8700, with 32 Gb FICON to the mainframe and 25 GbE to the storage."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/disk-library-for-mainframe-dlm8700/dlm_p_user_guide_8700_u_dd_7_0/defining-dlm-devices-with-hcd?guid=guid-7768aec8-4ae4-4ce2-b87a-0b994c45cc91&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-27",
+  "supports": [
+   "The mainframe is told that the devices are 3490 or 3590 tape drives, 16 to a control unit."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/disk-library-for-mainframe-dlm8700/dlm_p_user_guide_8700_u_dd_7_0/delete-erase-scratch-volume-data?guid=guid-2262ec90-c8f8-4043-b368-21bee9f98e27&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "By default, erasing starts when a tape library directory is 85% full, takes the oldest scratched tapes first, and goes on until 5% of the space has been won back. Set to 100%, nothing is ever erased by itself. A time to live can be set as well, counted from the day of scratching. Data of a tape still in use is never erased."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/disk-library-for-mainframe-dlm8700/dlm_p_user_guide_8700_u_dd_7_0/dlm8700-architecture?guid=guid-9fe2cae1-2d7c-4210-932a-eca062e37334&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Behind the engines: two data switches, two switches for the people who run it, and by default up to four Data Domain and two PowerScale systems.",
+   "Dell's names for the parts in its picture"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/disk-library-for-mainframe-dlm8700/dlm_p_user_guide_8700_u_dd_7_0/scratch-volumes?guid=guid-4613daf6-1f1a-4ef8-99f7-21c2ee17b493&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"All the data in the scratched volume is retained at this time.\" After it has been erased, \"the data cannot be recovered\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/disk-library-for-mainframe-dlm8700/dlm_p_user_guide_8700_u_dd_7_0/space-erase-policy?guid=guid-72c909c2-277a-4f9a-8691-3c23e61b8a33&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The oldest go first \"so that the most recently scratched tapes can be available for some time before being erased\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/disk-library-for-mainframe-dlm8700/dlm_p_user_guide_8700_u_dd_7_0/tape-emulation?guid=guid-21b2ff15-574e-471f-9f07-1195b046f71e&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "One tape engine plays \"up to 512 virtual tape devices\", and six play up to 3,072."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/disk-library-for-mainframe-dlm8700/dlm_p_user_guide_8700_u_dd_7_0/tape-libraries?guid=guid-6c171551-561e-41d9-a167-6f71c9c815b1&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Each tape \"is stored as a single file on one file system\". A scratched tape can be used again for new data later."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/disk-library-for-mainframe-dlm8700/dlm_p_user_guide_8700_u_dd_7_0/vte?guid=guid-8765a2d5-ba4f-4efa-ad7a-aa233e8904f6&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Four FICON ports to an engine. A setup of several racks has one to eight engines."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

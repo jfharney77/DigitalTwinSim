@@ -1,0 +1,132 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/pexr8610t_ism_pub/images/GUID-7DF09D23-8E20-4885-B913-841DAA7D0428-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Where the outlined parts are in the machine"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/xr8000r_ism_pub/images/GUID-122297B9-726A-41C7-B4DB-BCB00948C9A2-low.png",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Where the outlined parts are in the machine"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-xr8000r",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The box is 2U high and 430 mm deep. Its power supplies are 1,400 or 1,800 W for the mains, listed as hot-swap and redundant, or 800 to 1,400 W for -48 to -60 V."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-xr8610t",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The flat sled, XR8610t: one processor with up to 32 cores, eight memory slots with up to 512 GB, one x16 slot for a card of up to 45 W, no accelerator listed. Two 25 Gb/s ports are an option. It starts from two small drives on a card."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-gb/oth-xr8000r/xr8000r_ism_pub/system-configurations-front-view-for-poweredge-xr8000r?guid=guid-97f8c8a5-5a60-4ae4-b262-6277098fe0b7&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The front of the box with two tall sleds and two supplies.",
+   "Dell's names for the parts in its picture"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-xr8610t/pexr8610t_ism_pub/system-configurations-front-view-for-poweredge-xr8610t?guid=guid-96501511-2c50-46fa-af4a-4ba45ebc2dad&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The parts on the front of the flat sled, twelve callouts.",
+   "Dell's names for the parts in its picture"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr8000-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "One slot in the flat sled, up to three in the tall one, the XR8620t. Up to four fans in the flat sled and eight in the tall one. \"Compute, power, sleds and chassis are serviceable separately.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr8000-technical-guide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The box takes four flat sleds, or two tall ones, or one tall and two flat. The flat sled is rated for -5 to 55 °C. Only the tall one can have a heater, for -20 to 65 °C."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.highendcompute.com.au/datasheets/poweredge-xr8620t-compute-sled.pdf",
+  "label": null,
+  "publisher": "Dell PowerEdge XR8620t technical guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Both sleds take the same processors, up to 205 W, and the same memory."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

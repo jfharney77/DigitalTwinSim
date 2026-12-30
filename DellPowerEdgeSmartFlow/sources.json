@@ -1,0 +1,91 @@
+[
+ {
+  "url": "https://delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r670-technical-guide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The model after the R660, the R670, still has a column for a SmartFlow front with eight drives."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/save-money-with-innovative-air-cooling-for-your-servers/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"The selection of Smart Flow chassis is automatic based on system hardware configuration.\" The page was read in a copy from 2026-10-30."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/improved-poweredge-server-thermal-capability-with-smart-flow",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Smart Flow servers \"replace middle storage slots with centralized airflow inlets\". Dell shows it on the R660, R760, R6625 and R7625."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r660-technical-guide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "R660 with ten 2.5-inch places at the front: processors above 270 W only up to 30 °C, and none above 300 W. In a room of up to 40 °C, none above 185 W. The largest memory modules or two drives at the back lower these limits further.",
+   "R660 with eight 2.5-inch places, a column Dell heads \"Smart Flow\" in the later of its two tables: above 300 W only up to 30 °C, and none above 350 W. Up to 40 °C, none above 205 W.",
+   "Four processor models (9480, 9470, 8470Q and 6458Q) are sold with liquid cooling only, whatever the front.",
+   "Up to four sets of fans, two processors, 32 memory slots, two supplies. At the back, three slots for cards, or fewer and two more drives."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.itpro.com/hardware/dell-poweredge-r660-review-power-to-the-rack",
+  "label": null,
+  "publisher": "ITPro",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "On the R660 the grille \"occupies the space for two SFF drive bays\". Two more drives can go into a cage at the back, in place of the middle card slots.",
+   "With the grille the full 8 TB of memory is allowed at the same limits, 300 W at 35 °C and 350 W at 30 °C.",
+   "Dell told the reviewer of 15% more air than with ten drives, and 20% less fan power than a standard R660 with eight. How that was measured isn't said."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.itpro.com/infrastructure/server-storage/370368/dell-poweredge-r760-review",
+  "label": null,
+  "publisher": "ITPro",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "On the R760 the grille takes the place of the whole middle cage of eight drives."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

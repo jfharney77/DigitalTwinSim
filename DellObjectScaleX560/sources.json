@@ -1,0 +1,114 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-objectscale-best-practices",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "A third site mixes what was written at two others, and a program that writes at one site only gets nothing from it. \"Replicate to all sites\" is off by default. Keep the total under 80% full: at 90% the pool stops taking writes. (Read in a stored copy from 23 December.)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-objectscale-overview-and-architecture-1",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Inside a site data is cut into 12 pieces with 4 more for protection. Newer releases also offer 24 and 4, and 24 and 2."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-objectscale-technical-faq",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "With more than two sites and \"Replicate to All Sites\" off, copies are mixed (XOR) \"to reduce overhead significantly\". At most eight sites. While a site is down some listings and writes may be interrupted. Cutting data in 12 and 4 needs five nodes, in 24 and 2 at least 14."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/storage-servers-and-networking-for-business/sf/objectscale",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Beside the X560 there are the XF960, all flash, and the X7700 with up to 102 disks in a node. No prices, only \"Contact Sales\". (Read in a stored copy from 14 December.)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000009497/ecs-storage-efficiency",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"To obtain the lower overhead, the same amount of data must be written at each site.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/ecs-appliance-/ecs_p_adminguide_3_5_0_1/ecs-data-protection?guid=guid-50b2aed0-96e1-4df0-bae0-9f6f813d6b3d&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Raw disk needed for each byte stored, for one to eight sites: 1.33, 2.67, 2.00, 1.77, 1.67, 1.60, 1.55, 1.52. The guide is for ECS 3.5, the earlier name of this software."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-in/products/storage/industry-market/h16344-ecs-high-availability-design.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "When a site is lost, the site that holds the mix fetches the other parts from their own sites and works the lost part out again. This takes longer the more sites there are. (A paper on ECS, read in a stored copy.)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/objectscale-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "X560: 2U nodes on the PowerEdge R760xd2, with 6, 12 or 24 disks and 48 to 576 TB each, one 1.6 TB cache drive, 256 GB of memory, two 1,400 W supplies and 25 GbE. At least five nodes. (Read in a stored copy.)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]
