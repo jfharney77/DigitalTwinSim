@@ -1,6 +1,6 @@
-# Product specs: 225 more Dell products
+# Product specs: 230 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 215 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 220 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -237,3 +237,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 223 | [PowerVault ME5 automated tiering](DellME5AutoTiering.md) | storage | proposed | Carries what you use now to the fast discs, sixteen megabytes a second, and arrives the next morning | `fast-the-next-morning` |
 | 224 | [PowerEdge Fault Resilient Memory](DellFaultResilientMemory.md) | server | proposed | Keeps a second copy of the one program that would take all the others down with it | `the-house-not-the-guests` |
 | 225 | [PowerEdge cooling for third-party cards](DellForeignCardCooling.md) | management | proposed | Turns the fans up for a card it doesn't know, because it can't ask how warm the card is | `loud-because-unsure` |
+| 226 | [Dell Pro 3 Wired Speakerphone (SP325)](DellSpeakerphoneSP325.md) | client | proposed | Is never empty, and seats whoever has the laptop in the middle of the table | `change-seats` |
+| 227 | [PowerScale Small File Storage Efficiency](DellOneFSSmallFiles.md) | storage | proposed | Packs small files into one box, because alone each of them has to be stored three times | `nothing-smaller-more-room` |
+| 228 | [PowerEdge HBA465i](DellHBA465i.md) | server | proposed | Hands you the drives just as they are, and all the care for them as well | `the-same-nothing-is-now-right` |
+| 229 | [Dell Onsite Diagnosis](DellOnsiteDiagnosis.md) | lifecycle | proposed | Sends someone who looks before anybody knows what is broken, and so comes without the part | `nobody-has-to-kneel` |
+| 230 | [Dell Telecom Infrastructure Automation Suite](DellTelecomAutomationSuite.md) | edge | proposed | Puts every server back to the plan, the one included that somebody saved by hand last night | `mend-the-plan` |
