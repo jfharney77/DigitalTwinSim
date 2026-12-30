@@ -136,8 +136,8 @@ class DeviceConfig(CamelModel):
     sink_min_w: float | None = Field(None, ge=0, le=330)
     sink_max_w: float | None = Field(None, ge=1, le=330)
     # DCI-305: which shared charge curve the pack follows (twinkit/charge.py),
-    # in pack-relative rates. None keeps the fixed charge_rate_max_w and the
-    # linear taper every earlier trace used.
+    # in pack-relative rates. None is "express"; naming a mode also puts the
+    # charge's stage on the trace.
     charge_curve: ChargeCurve | None = None
     # DCI-282: a named power brick (app/adapter.py) and where it is lying.
     # Set, its load-dependent loss replaces the flat charger_efficiency and

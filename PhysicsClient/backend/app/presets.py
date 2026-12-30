@@ -135,11 +135,11 @@ PV14_65W = PV14_30W.model_copy(update={"charger_w": 65})
 PV14_100W = PV14_30W.model_copy(update={"charger_w": 100})
 
 # Charging in pack-relative rates (DCI-305): the Alienware 16 build with the
-# 68 Wh tier pack, once on the simulator's fixed 90 W rule and once on the
-# shared curve in twinkit/charge.py. No product: the pair exists to show the
-# rule. Figures and sources in app/chargecurve.py.
-CHARGE_FIXED_68 = AW_LAPTOP.model_copy(update={"battery_wh": 68})
-CHARGE_EXPRESS_68 = CHARGE_FIXED_68.model_copy(update={"charge_curve": "express"})
+# 68 Wh tier pack and with the 97 Wh one, both naming the mode every laptop
+# here charges in. No product: the pair exists to show that the watts follow
+# the pack and the time does not. Figures and sources in app/chargecurve.py.
+CHARGE_EXPRESS_68 = AW_LAPTOP.model_copy(update={"battery_wh": 68, "charge_curve": "express"})
+CHARGE_EXPRESS_97 = CHARGE_EXPRESS_68.model_copy(update={"battery_wh": 97})
 
 # Dell 100W USB-C GaN Ultra Slim Adapter (492-BDNJ), DCI-282: the Pro Max 14
 # preset on its 100 W adapter, with the adapter named so its own loss curve
@@ -222,10 +222,10 @@ CONFIG_PRESETS += [
     ConfigPreset(id="pv14-100w", compare_preset_id="pv14-65w", name="Pro 14 Essential · 100 W charger", config=PV14_100W,
                  blurb="The same laptop on a 100 W charger. It still takes 53 W."),
     # DCI-305, DCI-282, DCI-297.
-    ConfigPreset(id="charge-fixed-68wh", compare_preset_id="charge-express-68wh", name="68 Wh pack · fixed 90 W charge", config=CHARGE_FIXED_68,
-                 blurb="The simulator's older rule: 90 W into any pack, 1.32 C on this one."),
-    ConfigPreset(id="charge-express-68wh", compare_preset_id="charge-fixed-68wh", name="68 Wh pack · express curve", config=CHARGE_EXPRESS_68,
-                 blurb="The shared curve: 0.8 C to 80 %, which is 54.4 W on this pack, then a taper that ends."),
+    ConfigPreset(id="charge-express-68wh", compare_preset_id="charge-express-97wh", name="68 Wh pack · express charge", config=CHARGE_EXPRESS_68,
+                 blurb="0.8 of the pack's capacity per hour to 80 %, which is 54.4 W on this pack, then a taper that ends."),
+    ConfigPreset(id="charge-express-97wh", compare_preset_id="charge-express-68wh", name="97 Wh pack · express charge", config=CHARGE_EXPRESS_97,
+                 blurb="The same rule on a bigger pack: 77.6 W, and 80 % at the same minute."),
     ConfigPreset(id="pm14-gan-desk", compare_preset_id="pm14-gan-cushion", name="Pro Max 14 · GaN 100 W adapter on a desk", config=PM14_GAN_DESK,
                  blurb="The adapter's own loss curve and surface temperature, lying on its base. Estimates."),
     ConfigPreset(id="pm14-gan-cushion", compare_preset_id="pm14-gan-desk", name="Pro Max 14 · GaN 100 W adapter on a cushion", config=PM14_GAN_CUSHION,
@@ -1065,12 +1065,12 @@ GUIDED_SCENARIOS += [
                     "at the same 50 W GPU setting (an estimate, Dell "
                     "publishes none). The burst draws 148 W from a 130 W "
                     "adapter, then the system holds 113 W until the skin "
-                    "reaches 46 °C at about t+267 s. The governor then "
+                    "reaches 46 °C at about t+266 s. The governor then "
                     "holds the GPU at 38 W on both. At equal watts below "
                     "the clock ceiling, clock goes as (P/N)^(1/2.5), so "
                     "render rate goes as N^0.6: 3,328 against 2,560 cores "
                     "is 1.17, not 1.30. The Pro Max 14's larger shell, on "
-                    "the same parts, reaches the cap at about t+418 s. In "
+                    "the same parts, reaches the cap at about t+419 s. In "
                     "a 22 °C room neither shell reaches it: the adapter is "
                     "the nearer limit. Only footprint is modeled, not the "
                     "4.9 mm of height."
@@ -1078,16 +1078,16 @@ GUIDED_SCENARIOS += [
                 technical=(
                     "35 °C ambient, stress, 130 W adapter, GPU set to 50 W "
                     "on both cards (estimate). Skin resistance 0.10 K/W x "
-                    "71,145/65,990 = 0.108 K/W. Skin cap at t+267 s; GPU "
+                    "71,145/65,990 = 0.108 K/W. Skin cap at t+266 s; GPU "
                     "38 W, CPU 34 W, system 90 W after it. Render rate "
                     "71.3 against 83.5 (100 = 2,560 cores at the clock "
                     "ceiling): ratio 1.17 = 1.30^0.6 at a DVFS exponent of "
                     "2.5 (1.14 at 2, 1.19 at 3). Reference shell caps at "
-                    "t+418 s. Height not modeled."
+                    "t+419 s. Height not modeled."
                 ),
                 expert=(
-                    "35 °C: skin cap at 267 s, GPU 38 W on both. Rate ratio "
-                    "1.30^0.6 = 1.17 (a = 2.5). MC14250 shell: 418 s. "
+                    "35 °C: skin cap at 266 s, GPU 38 W on both. Rate ratio "
+                    "1.30^0.6 = 1.17 (a = 2.5). MC14250 shell: 419 s. "
                     "GPU watts estimated."
                 ),
             ),
@@ -1129,7 +1129,7 @@ GUIDED_SCENARIOS += [
                     "watts into the battery. A half-minute processor burst "
                     "needs about 60 watts, so the battery supplies 30. On "
                     "a 65-watt charger the laptop takes 53 watts and "
-                    "charges at 44; the same burst then needs 7 from the "
+                    "charges at 43; the same burst then needs 7 from the "
                     "battery. A 100-watt charger gives exactly what the "
                     "65-watt one did. A 20-watt charger is below the "
                     "window and the model takes nothing from it, which is "
@@ -1141,7 +1141,8 @@ GUIDED_SCENARIOS += [
                     "the pack. A turbo burst (t+120 s, 28 s in this model) "
                     "takes the system to 60 W and the pack supplies 30 W. "
                     "On 65 W (t+240 s) the laptop takes its 53 W ceiling, "
-                    "the pack gets 44 W, and the same burst costs it 7 W. "
+                    "the pack gets 43 W, its own limit at 0.8 of 54 Wh per "
+                    "hour, and the same burst costs it 7 W. "
                     "On 100 W (t+420 s) every number is the same as on "
                     "65 W. On 20 W (t+510 s) the charger is under the 27 W "
                     "floor and the model takes nothing; Dell does not "
@@ -1153,14 +1154,14 @@ GUIDED_SCENARIOS += [
                 technical=(
                     "Charging window 27 to 53 W (dell.com UK), applied at "
                     "the port. 30 W: 9 W system, 21 W charge; burst 60 W, "
-                    "pack 30 W. 65 W: taken 53 W, charge 44 W; burst pack "
+                    "pack 30 W. 65 W: taken 53 W, charge 43 W; burst pack "
                     "7 W. 100 W: as 65 W. 20 W: below the floor, taken "
                     "0 W (model's rule), pack carries 9 W. PL1 15 W, PL2 "
                     "55 W (Intel). Rest of system 5 W, estimated."
                 ),
                 expert=(
                     "Sink 27-53 W. 30 W: +21 W; burst -30 W. 65 or 100 W: "
-                    "53 W taken, +44 W; burst -7 W. 20 W: 0 W taken (model)."
+                    "53 W taken, +43 W; burst -7 W. 20 W: 0 W taken (model)."
                 ),
             ),
         ],
@@ -1199,63 +1200,60 @@ GUIDED_SCENARIOS += [
                     "the charge reading shows. Going from 40 % to 80 % is "
                     "half the way, and it takes half the hour. After that "
                     "the watts start to fall, a little less each minute, "
-                    "until charging stops. Press compare to see the older "
-                    "rule this simulator used: 90 watts into any battery. "
-                    "On that rule this one is at 80 % after 18 minutes, far "
-                    "faster than Dell says. Dell's figure is quoted from "
-                    "another twin here; we could not open Dell's page today."
+                    "until charging stops. Press compare to see the same "
+                    "laptop with a bigger battery, 97 watt-hours. It takes "
+                    "about 78 watts, and it is at 80 % at the same minute. "
+                    "Until December 2026 this simulator pushed 90 watts "
+                    "into any battery, which filled this one to 80 % in 18 "
+                    "minutes, far faster than Dell says."
                 ),
                 plain=(
                     "A 68 Wh pack charges from 40 % with the machine idle. "
-                    "The charge follows a curve set by the pack's size: "
-                    "0.8 of its capacity per hour, which is 54.4 watts "
-                    "here and reaches 80 % at 30 minutes. Above 80 % the "
-                    "watts fall steadily, to 29 at 40 minutes, and "
-                    "charging ends. The compared build uses the simulator's "
-                    "older rule, a fixed 90 watts, and gets to 80 % in 18 "
-                    "minutes. Dell's 'about 80 % in an hour' is the figure "
-                    "the curve is fitted to; it is quoted, not re-read "
-                    "today."
+                    "The charge is set by the pack's size: 0.8 of its "
+                    "capacity per hour, which is 54.4 watts here and "
+                    "reaches 80 % at 30 minutes. Above 80 % the watts fall "
+                    "steadily, to 29 at 40 minutes, and charging ends. The "
+                    "compared build has a 97 Wh pack: it takes 77.6 watts "
+                    "and gets to 80 % at the same 30 minutes. Dell's 'about "
+                    "80 % in an hour' is the figure the rate is fitted to."
                 ),
                 standard=(
-                    "A 68 Wh pack from 40 %, idle, on a 240 W adapter. On "
-                    "the shared curve (twinkit/charge.py, express mode) the "
-                    "constant stretch is 0.8 C, 54.4 W on this pack, and "
-                    "80 % arrives at 30 min: half the stated hour for half "
-                    "the range. Above the knee the power falls in a "
-                    "straight line against charge level, 28.9 W at 90 %, "
-                    "to 5 % of the constant rate at 100 %; in time that is "
-                    "an exponential with a 15.8 min constant, and it ends "
-                    "47 min after the knee. The compared preset is the "
-                    "older rule, a fixed 90 W (1.32 C here) with a linear "
-                    "taper to zero: 80 % at 18 min. From empty the two "
-                    "rules take 60 and 36 min. The 0.8 C is fitted to "
-                    "Dell's 'about 80 % in an hour', quoted from the "
-                    "DellAlienware twin's citation; Dell's support page "
-                    "returned 403 today."
+                    "A 68 Wh pack from 40 %, idle, on a 240 W adapter. The "
+                    "charge rule every laptop here follows "
+                    "(twinkit/charge.py, express mode) holds 0.8 C, 54.4 W "
+                    "on this pack, and 80 % arrives at 30 min: half the "
+                    "stated hour for half the range. Above the knee the "
+                    "power falls in a straight line against charge level, "
+                    "28.9 W at 90 %, to 5 % of the constant rate at 100 %; "
+                    "in time that is an exponential with a 15.8 min "
+                    "constant, and it ends 47 min after the knee. The "
+                    "compared preset is a 97 Wh pack: 77.6 W, and 80 % at "
+                    "the same 30 min. The rule replaced a fixed 90 W, which "
+                    "was 1.32 C on 68 Wh and reached 80 % at 18 min. The "
+                    "0.8 C is fitted to Dell's 'about 80 % in an hour' (KB "
+                    "000123069)."
                 ),
                 technical=(
                     "68 Wh, start 40 %, idle (31 W system), 240 W adapter. "
                     "Express: CC 0.8 C = 54.4 W to the 80 % knee (30 min "
                     "from 40 %), CV as P = P0(1 - 0.95(s - 80)/20), tau "
-                    "15.8 min, done 47 min after the knee. Fixed rule: "
-                    "90 W = 1.32 C, 80 % at 18 min, taper to zero that "
-                    "never terminates. Rate source: Dell KB 000123069 via "
-                    "the Alienware twin, not re-read."
+                    "15.8 min, done 47 min after the knee. 97 Wh: 77.6 W, "
+                    "same times. The fixed 90 W it replaced was 1.32 C on "
+                    "68 Wh, 80 % at 18 min. Rate source: Dell KB 000123069."
                 ),
                 expert=(
-                    "68 Wh from 40 %: express 0.8 C = 54.4 W, 80 % at "
-                    "30 min, CV tau 15.8 min. Fixed 90 W = 1.32 C, 80 % at "
-                    "18 min. Rate quoted, not re-read."
+                    "0.8 C from 40 %: 68 Wh takes 54.4 W, 97 Wh takes "
+                    "77.6 W, both 80 % at 30 min; CV tau 15.8 min. Was a "
+                    "fixed 90 W: 1.32 C on 68 Wh, 80 % at 18 min."
                 ),
             ),
         ],
-        question="How many watts go into the 68 Wh pack on the curve, and how many minutes sooner does the fixed 90 W rule reach 80 %?",
+        question="How many watts go into the 68 Wh pack and the 97 Wh one, and at what minute does each reach 80 %?",
         scenario=Scenario(
             config=CHARGE_EXPRESS_68, workload=IDLE,
             environment=Environment(start_charge_pct=40), duration_s=2400,
         ),
-        compare_preset_id="charge-fixed-68wh",
+        compare_preset_id="charge-express-97wh",
     ),
     GuidedScenario(
         id="the-bricks-own-heat",
@@ -1289,7 +1287,7 @@ GUIDED_SCENARIOS += [
                     "minutes, 48 °C at twenty, 55 °C at thirty, on its "
                     "way to about 75 °C. When the load stops the adapter "
                     "is still charging the pack, so its loss falls "
-                    "gradually and it reads 53 °C ten minutes later. On a "
+                    "gradually and it reads 52 °C ten minutes later. On a "
                     "cushion the same adapter reaches 64 °C. Every figure "
                     "about the adapter is an estimate or quoted without "
                     "being re-read."
@@ -1307,10 +1305,11 @@ GUIDED_SCENARIOS += [
                     "55.5 °C at 30, with the steady 75.5 °C still far off. "
                     "From 30 min the laptop idles but the pack recharges, "
                     "so the adapter's output falls slowly and the surface "
-                    "is still 52.6 °C at 40 min. The compared preset sinks "
+                    "is still 51.7 °C at 40 min. The compared preset sinks "
                     "the brick into a cushion: 63.5 °C at 30 min and "
-                    "still rising after the load stops, toward a steady "
-                    "figure no real adapter would be allowed to reach. "
+                    "still rising for a few minutes after the load stops, "
+                    "toward a steady figure no real adapter would be "
+                    "allowed to reach. "
                     "Curve, film coefficient and heat capacity are "
                     "estimates; size and weight are quoted, not re-read."
                 ),

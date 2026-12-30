@@ -58,14 +58,14 @@ ENDURANCE_SCENARIO = TraceScenario(
             "The laptop is plugged into its 280 watt adapter and both chips "
             "are run flat out, which asks for 307 watts. The battery makes up "
             "the missing 27 watts. This trace keeps that going and puts a "
-            "clock on it: a little over two hours later the battery is down "
+            "clock on it: about two hours later the battery is down "
             "to 20%, the laptop stops borrowing from it, and both chips are "
             "slowed by about a tenth so the adapter can manage alone."
         ),
         standard=(
             "Full load held for two hours on the 280 W adapter. The system "
             "wants 307.2 W, so the pack supplies 27.2 W until it reaches the "
-            "20% floor, a little over two hours from 85%. Then the EC ends "
+            "20% floor, about two hours from 79%. Then the EC ends "
             "hybrid power and trims CPU and GPU by about a tenth to fit the "
             "adapter."
         ),

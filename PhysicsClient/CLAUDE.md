@@ -128,8 +128,9 @@ Key points beyond the R760Thermal pattern:
 
 - `charge_curve`, `adapter_id` and `adapter_placement` are left out of the wire
   while unset, as are the trace's `charge_stage` and three `adapter_*` fields.
-  Only the presets that name them use them; do not switch an existing preset
-  on without re-accepting its golden and saying why.
+  Only the presets that name an adapter use it. The charge rule itself is every
+  laptop's since 2026-12-30: an unset `charge_curve` means `express`, and there
+  is no watt constant for the charge rate to go back to.
 - The engine hands plain numbers to `twinkit/charge.py` and `app/adapter.py`
   through `ONE_W`, `ONE_WH`, `ONE_K` and `ONE_S` (declared in the units `SPEC`),
   because `float()` does not strip a unit in quantity mode.

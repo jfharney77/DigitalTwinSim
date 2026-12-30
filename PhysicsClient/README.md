@@ -424,7 +424,7 @@ footprint: this shell is 92.8% of the Pro Max 14's.
   watts here).
 - In a 22 °C room on a desk neither 14-inch shell reaches the 46 °C skin cap,
   so the scenario runs in a 35 °C room. There the MA14250 is skin-limited from
-  267 s and the wider MC14250 shell from 418 s.
+  266 s and the wider MC14250 shell from 419 s.
 
 **Dell Pro 14 Essential (PV14250), scenario `charger-in-the-drawer`.** The UK
 page says "Charger not included" and "This device charges at 27 - 53W".
@@ -443,28 +443,40 @@ the 54 Wh pack reaches 80% in about 108 minutes.
 
 ## Charge curve, adapter heat, a small tower and the engine bars (DCI-305, DCI-282, DCI-297, DCI-286)
 
-Four additions. Every earlier preset and scenario answers byte for byte as
-before: each new mechanic is a config field left out of the wire while unset.
+Four additions. The adapter, the tower and the bars are config fields left out
+of the wire while unset. The charge rule was one too until 2026-12-30, when it
+became every laptop's.
 
 **Charging in pack-relative rates (DCI-305).** `twinkit/charge.py` holds one
 charge rule: a constant rate that is a multiple of the pack's capacity, then a
 taper whose current falls exponentially to 5 % of the constant rate and ends.
-`DeviceConfig.charge_curve` (`standard`, `express`, `boost`) opts a build in,
-and the trace then carries `charge_stage`. Presets `charge-fixed-68wh` and
-`charge-express-68wh`, scenario `an-hour-to-eighty`.
+Every laptop here charges on it, in `express` mode unless
+`DeviceConfig.charge_curve` names `standard` or `boost`; a build that names its
+mode also carries `charge_stage`. Presets `charge-express-68wh` and
+`charge-express-97wh`, scenario `an-hour-to-eighty`.
 
-- Fixed 90 W on 68 Wh is 1.32 C: 80 % from empty in 36.3 minutes. The curve
-  gives 54.4 W and 60 minutes, for any pack size.
 - The express (0.8 C) and boost (1.05 C to 35 %) rates are fitted to two times
-  Dell states. They are quoted from the DellAlienware twin's citation of Dell
-  KB 000123069; dell.com/support returned 403 on 2026-12-19, so neither was
-  re-read. The standard rate (0.5 C), the 80 % knee, the 5 % termination share
-  and the temperature window are estimates.
-- **Regression note.** No existing trace moved. Only the two new presets use
-  the curve; every other laptop here still charges at `charge_rate_max_w` with
-  the linear taper. Moving them would change the charge watts and battery
-  level of every plugged-in run that starts below full, and is left to the
-  owner.
+  Dell states: Dell KB 000123069 and the AC16250 Owner's Manual, both read on
+  2026-12-29. The standard rate (0.5 C), the 80 % knee, the 5 % termination
+  share and the temperature window are estimates.
+- **Regression note, 2026-12-30.** Until then every laptop took a fixed 90 W
+  (`charge_rate_max_w`, now removed with `charge_taper_pct`) and tapered to
+  zero. The charge watts, the battery level and what follows from them (wall
+  draw, charging heat) moved wherever a pack charges:
+
+| Pack | Watts before | Watts now | Empty to 80 % before | Now |
+|---|---|---|---|---|
+| 54 Wh | 90 | 43.2 | 28.8 min | 60 min |
+| 68 Wh | 90 | 54.4 | 36.3 min | 60 min |
+| 72 Wh | 90 | 57.6 | 38.4 min | 60 min |
+| 90 Wh | 90 | 72.0 | 48.0 min | 60 min |
+| 96 Wh | 90 | 76.8 | 51.2 min | 60 min |
+| 97 Wh | 90 | 77.6 | 51.7 min | 60 min |
+
+  An adapter with less than that to spare still sets the rate, as before.
+- The lab `charge-while-you-play` asked for 30 to 75 % of a 90 Wh pack in half
+  an hour, which needs 81 W and the pack now takes 72. Its target is 65 %.
+- The preset `charge-fixed-68wh` is gone: it showed the rule this one replaced.
 - The pack's temperature is not modeled here, so the module's charge-inhibit
   window never acts in this app.
 

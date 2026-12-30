@@ -1,10 +1,10 @@
 """One laptop charge model, in pack-relative rates (DCI-305).
 
-Two twins charge a laptop pack at a fixed number of watts (90 W in
-``PhysicsClient`` and in ``DellAlienware``), so a small pack fills too fast:
-90 W is 1.32 C on a 68 Wh pack and 2 C on a 45 Wh one. Dell states its charge
-modes as a time to a state of charge, which does not depend on the pack's
-size. This module holds the rule in those terms:
+``PhysicsClient`` and ``DellAlienware`` charge every pack on this rule. Until
+2026-12-30 both pushed a fixed 90 W into any fast-charging pack, so a small one
+filled too fast: 90 W is 1.32 C on a 68 Wh pack and 2 C on a 45 Wh one. Dell
+states its charge modes as a time to a state of charge, which does not depend
+on the pack's size. This module holds the rule in those terms:
 
     from twinkit import charge
 
@@ -27,18 +27,14 @@ A caller's ``available_w`` (the adapter's surplus over the system's draw) caps
 the power at every level; the model never asks the adapter for more than is
 left. Charging stops outside the temperature window (:func:`inhibited`).
 
-**Where the rates come from.** The express and boost rates are the two times
-the DellAlienware twin cites from Dell KB 000123069 turned into C-rates:
-"about 80 % in an hour" is 0.80 C to 80 %, and "0 to 35 % in roughly 20
-minutes" is 1.05 C to 35 %. Dell's support site refused a request for that
-article on 2026-12-19 (HTTP 403), so both figures are quoted from the twin's
-citation and were not re-read; ``ChargeMode.source`` says so. Dell gives the
-times with the computer off and as typical. Read since, on 2026-12-29: that
-article says ExpressCharge reaches 80 % in about an hour and gives no Boost
-time; the Alienware 16 Aurora (AC16250) Owner's Manual gives Boost 0 to 35 %
-in about 20 minutes, the figure used here; the WD19 dock guide gives 80 % in
-about one hour and Boost 35 % in 15 minutes, a faster claim for another set of
-machines. The standard rate, the
+**Where the rates come from.** The express and boost rates are two times Dell
+states, turned into C-rates: "about 80 % in an hour" is 0.80 C to 80 %, and
+"0 to 35 % in roughly 20 minutes" is 1.05 C to 35 %. Read on 2026-12-29: Dell
+KB 000123069 says ExpressCharge reaches 80 % in about an hour and gives no
+Boost time; the Alienware 16 Aurora (AC16250) Owner's Manual gives Boost 0 to
+35 % in about 20 minutes, the figure used here; the WD19 dock guide gives 80 %
+in about one hour and Boost 35 % in 15 minutes, a faster claim for another set
+of machines. Dell gives the times with the computer off and as typical. The standard rate, the
 termination fraction and the temperature window are estimates.
 
 Pure: no I/O, no clock, no randomness. It imports only ``math`` and
@@ -52,16 +48,14 @@ import math
 from typing import NamedTuple
 
 __all__ = [
-    "ChargeMode", "Pack", "MODES", "KB_NOTE", "CHARGE_MIN_C", "CHARGE_MAX_C",
+    "ChargeMode", "Pack", "MODES", "KB_NOTE", "BOOST_NOTE", "CHARGE_MIN_C", "CHARGE_MAX_C",
     "CHARGE_RESUME_C", "TEMPERATURE_SOURCE", "capacity_wh", "active_mode",
     "stage", "requested_power_w", "charge_power_w", "surplus_w", "inhibited",
     "cv_tau_min", "time_to_pct", "fixed_watt_minutes", "c_rate_at",
 ]
 
-KB_NOTE = (
-    "Dell KB 000123069 as the DellAlienware twin cites it; dell.com/support "
-    "returned HTTP 403 on 2026-12-19, so the wording was not re-read"
-)
+KB_NOTE = "Dell KB 000123069, read 2026-12-29"
+BOOST_NOTE = "the Alienware 16 Aurora (AC16250) Owner's Manual, read 2026-12-29"
 
 
 class ChargeMode(NamedTuple):
@@ -95,7 +89,7 @@ MODES: dict[str, ChargeMode] = {
     ),
     "boost": ChargeMode(
         "boost", 1.05, 35.0, "express",
-        "fitted to '0 to 35 % in roughly 20 minutes', then the express rate: " + KB_NOTE,
+        "fitted to '0 to 35 % in roughly 20 minutes', then the express rate: " + BOOST_NOTE,
         False,
     ),
 }

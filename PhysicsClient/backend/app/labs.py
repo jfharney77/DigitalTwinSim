@@ -296,7 +296,7 @@ CHARGE_WHILE_YOU_PLAY = Lab(
             standard=(
                 "The pack is at 30% and the session is half an hour. Build an "
                 "Alienware laptop and a load that delivers at least 150 W of "
-                "compute the whole time and still ends the run at 75% charge "
+                "compute the whole time and still ends the run at 65% charge "
                 "or better — without the battery discharging for a single "
                 "second and without any throttling. Then deliver as much "
                 "compute as you can."
@@ -305,14 +305,14 @@ CHARGE_WHILE_YOU_PLAY = Lab(
                 "You sit down to play for half an hour with the battery at "
                 "30%. You want two things at once: a laptop that works hard "
                 "the whole time (at least 150 watts reaching its chips), and "
-                "a battery that is back up to 75% or more when you finish. "
+                "a battery that is back up to 65% or more when you finish. "
                 "The charger has to pay for both. The battery may never be "
                 "drained, not even for one second, and the laptop may never "
                 "slow itself down because of heat. Once that works, push the "
                 "amount of work as high as you can."
             ),
             expert=(
-                "30% → ≥75% in 1800 s, zero discharge ticks, zero clamp "
+                "30% → ≥65% in 1800 s, zero discharge ticks, zero clamp "
                 "ticks, work ≥ 150 W; maximize work."
             ),
         ),
@@ -323,9 +323,9 @@ CHARGE_WHILE_YOU_PLAY = Lab(
             L(standard="The battery never discharges — not while plugged in, and not by unplugging.",
               novice="The battery may never give power to the laptop during the run. That means you stay plugged in, and the charger must always be big enough for what the laptop is drawing, even during short bursts.",
               expert="Zero ticks with P_battery_discharge > 0."),
-            L(standard="End the run at 75% charge or more.",
-              novice="When the run ends, the battery gauge must read 75% or higher.",
-              expert="Final SoC ≥ 75%."),
+            L(standard="End the run at 65% charge or more.",
+              novice="When the run ends, the battery gauge must read 65% or higher.",
+              expert="Final SoC ≥ 65%."),
             L(standard="A laptop, no throttling or skin limiting, no validation errors, still powered on.",
               novice="It must be a laptop, it may never slow itself down because of heat, the rules panel may show no red errors, and it must still be on at the end.",
               expert="Laptop, zero clamp, zero errors, no power-off."),
@@ -365,27 +365,29 @@ CHARGE_WHILE_YOU_PLAY = Lab(
             ),
         ),
         Criterion(
-            id="ends-charged", label="Ends at 75% charge or more",
-            metric="endBatteryPct", op=">=", threshold=75, unit="%",
+            id="ends-charged", label="Ends at 65% charge or more",
+            metric="endBatteryPct", op=">=", threshold=65, unit="%",
             weight=2.0, explain_id="energy-identity", equation=EQ_SUPPLY,
             why=L(
                 standard=(
                     "P_charge is what is left of the charger after the system "
-                    "has eaten: charger − P_system, capped at 90 W. Going "
-                    "from 30% to 75% of a 90 Wh pack in half an hour needs "
-                    "about 81 W of charge the whole time, so the charger has "
-                    "to beat the system draw by roughly that much."
+                    "has eaten: charger − P_system, capped at 0.8 of the "
+                    "pack's capacity per hour, 72 W on 90 Wh. Going from 30% "
+                    "to 65% of that pack in half an hour needs about 63 W of "
+                    "charge the whole time, so the charger has to beat the "
+                    "system draw by roughly that much."
                 ),
                 novice=(
                     "The battery only gets what the laptop leaves over. If "
                     "the charger gives 240 watts and the laptop uses 230, "
                     "just 10 watts go into the battery. To go from 30% to "
-                    "75% in half an hour, a 90 watt-hour battery needs about "
-                    "81 watts going in the whole time (it cannot take more "
-                    "than 90). So the charger must be about 81 watts bigger "
+                    "65% in half an hour, a 90 watt-hour battery needs about "
+                    "63 watts going in the whole time (a battery this size "
+                    "takes no more than 72). So the charger must be about 63 "
+                    "watts bigger "
                     "than what the laptop is using."
                 ),
-                expert="P_charge = min(P_charger − P_system, 90 W); ≈81 W mean needed on 90 Wh.",
+                expert="P_charge = min(P_charger − P_system, 0.8 C = 72 W); ≈63 W mean needed on 90 Wh.",
             ),
         ),
         Criterion(
@@ -403,7 +405,7 @@ CHARGE_WHILE_YOU_PLAY = Lab(
             metric="durationS", op="<=", threshold=1800, unit="s",
             explain_id="energy-identity", equation=EQ_SUPPLY,
             why=L(
-                standard="Any surplus at all reaches 75% eventually. Half an hour is what turns the surplus into a number the charger has to hit.",
+                standard="Any surplus at all reaches 65% eventually. Half an hour is what turns the surplus into a number the charger has to hit.",
                 novice="Given enough time, even a tiny trickle fills a battery. The half-hour limit is what makes the size of the charger matter, so a longer run does not count.",
                 expert="Energy target over fixed time ⇒ a power floor on P_charge.",
             ),
@@ -435,9 +437,9 @@ CHARGE_WHILE_YOU_PLAY = Lab(
         L(standard="Watch the Charge and Battery discharge readouts. With the 240 W charger under the AAA load there is almost nothing left over for the pack — and for two seconds of the opening burst the pack is paying in.",
           novice="Look at the 'Charge' and 'Battery discharge' numbers in the instruments. The starting laptop has a 240 watt charger and uses almost all of it for the game, so very little is left to fill the battery. In the first seconds, during the turbo burst, the battery even has to help out.",
           expert="240 W − P_system ≈ 0 under AAA; the PL2 spike tips it negative."),
-        L(standard="The supply identity is a budget: charger = system + charge. You need about 81 W of charge, so the charger has to be roughly 81 W bigger than the system draw. Turning the load down fails the work floor; the other term is the charger.",
-          novice="Think of the charger as a wallet. Everything the laptop spends comes out of it, and only the change goes into the battery. You need about 81 watts of change. You could spend less by turning the game down, but then you fail the work goal. The other way is a bigger wallet: choose a bigger charger.",
-          expert="P_charger ≥ P_system + ~81 W. The work floor forbids shrinking P_system."),
+        L(standard="The supply identity is a budget: charger = system + charge. You need about 63 W of charge, so the charger has to be roughly 63 W bigger than the system draw. Turning the load down fails the work floor; the other term is the charger.",
+          novice="Think of the charger as a wallet. Everything the laptop spends comes out of it, and only the change goes into the battery. You need about 63 watts of change. You could spend less by turning the game down, but then you fail the work goal. The other way is a bigger wallet: choose a bigger charger.",
+          expert="P_charger ≥ P_system + ~63 W. The work floor forbids shrinking P_system."),
         L(standard="With the 330 W charger the power side closes; what is left is heat. A GPU at exactly 100% boosts to 1.15× TGP for 28 seconds and throttles. Try the 140 W GPU at 95% with the 65 W CPU tier.",
           novice="The 330 watt charger fixes the power problem. What remains is heat: at exactly 100% load the graphics chip bursts above its rating for the first half minute and overheats. Set the GPU dial to 95% instead of 100%, keep the 140 W graphics chip, and pick the 65 W processor for a little more work.",
           expert="330 W, 140 W TGP at 95% sidesteps the boost throttle; PL1 65 W adds work."),
@@ -744,8 +746,8 @@ WARM_LAP = Lab(
                     "P_charge is the charger's surplus over the system, and a "
                     "tenth of it becomes heat inside the chassis. Ten points "
                     "on a 90 Wh pack in twenty minutes needs about 27 W of "
-                    "charge; the 240 W charger pushes the full 90 W, and those "
-                    "extra 6 W of heat come straight out of the compute the "
+                    "charge; the 240 W charger pushes the full 72 W this pack "
+                    "takes, and those extra 4 W of heat come straight out of the compute the "
                     "skin cap allows."
                 ),
                 novice=(
@@ -754,11 +756,11 @@ WARM_LAP = Lab(
                     "of that turns into heat inside the case. You only need "
                     "about 27 watts of charging to gain ten points in twenty "
                     "minutes. A big 240 watt charger pushes the maximum "
-                    "90 watts instead, which makes about 9 watts of heat "
+                    "72 watts instead, which makes about 7 watts of heat "
                     "rather than 3. On a lap, where heat is the limit, those "
                     "extra watts of heat are watts of work you lose."
                 ),
-                expert="Q_charge = 0.1 × min(P_charger − P_system, 90 W) counts against the skin cap; ≈27 W suffices.",
+                expert="Q_charge = 0.1 × min(P_charger − P_system, 0.8 C = 72 W) counts against the skin cap; ≈27 W suffices.",
             ),
         ),
         Criterion(
@@ -806,8 +808,8 @@ WARM_LAP = Lab(
         L(standard="The skin cap is a ceiling on total internal heat — about 130 W on a lap at 22 °C — and it does not care which part made it. Turn the CPU and GPU dials down together until the skin settles just under 46 °C.",
           novice="The case temperature depends on all the heat inside the laptop added together, about 130 watts at most on a lap in a 22 °C room. It does not matter which chip makes the heat. Lower the CPU and GPU dials, a little at a time, until the skin temperature levels off just below 46 °C.",
           expert="Q_internal ≲ 132 W on-lap at 22 °C, source-agnostic. Tune the dials to sit under the cap."),
-        L(standard="Now look for heat that is not compute. At 50% the pack takes all the surplus a 240 W charger has — 90 W of charge, 9 W of heat. You only need about 27 W of charge to reach 60%. A 165 W charger covers the system, charges enough, and hands about 6 W of the skin's budget back to the chips.",
-          novice="Now find heat that does no work. The battery is charging, and a tenth of the charging power becomes heat. A 240 watt charger pours the maximum 90 watts into the battery, which is 9 watts of heat. You only need about 27 watts of charging to reach 60%. Pick the 165 watt charger: it still runs the laptop and charges the battery enough, but makes much less heat, and that freed-up heat allowance can go to the chips. With the 80 W graphics chip and the 65 W processor, try CPU 65% and GPU 70%.",
+        L(standard="Now look for heat that is not compute. At 50% the pack takes all the surplus a 240 W charger has — 72 W of charge, 7 W of heat. You only need about 27 W of charge to reach 60%. A 165 W charger covers the system, charges enough, and hands about 4 W of the skin's budget back to the chips.",
+          novice="Now find heat that does no work. The battery is charging, and a tenth of the charging power becomes heat. A 240 watt charger pours the maximum 72 watts into the battery, which is 7 watts of heat. You only need about 27 watts of charging to reach 60%. Pick the 165 watt charger: it still runs the laptop and charges the battery enough, but makes much less heat, and that freed-up heat allowance can go to the chips. With the 80 W graphics chip and the 65 W processor, try CPU 65% and GPU 70%.",
           expert="Right-size the charger: 165 W ⇒ P_charge ≈ 30 W, Q_charge ≈ 3 W. 80 W TGP + PL1 65 W at 65/70%."),
     ],
     start=_LAP_START.model_dump(by_alias=True),

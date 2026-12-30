@@ -35,9 +35,9 @@ def test_every_mode_says_where_its_rate_came_from():
     for m in MODES.values():
         assert m.source.strip()
     assert MODES["standard"].estimated
-    # The two Dell figures were not re-read on the build day, and say so.
-    for name in ("express", "boost"):
-        assert "000123069" in MODES[name].source and "403" in MODES[name].source
+    # Each Dell figure names the page it was read on.
+    assert "000123069" in MODES["express"].source
+    assert "AC16250" in MODES["boost"].source
 
 
 @pytest.mark.parametrize("wh", PACKS)

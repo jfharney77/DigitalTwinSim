@@ -34,7 +34,7 @@ SPEC = TwinUnits(
         "DT": "s", "CPU_FLOOR_W": "W", "DUST_WINDOW_S": "s",
         # DCI-305 / DCI-282: the units of the plain numbers handed to and
         # taken from twinkit/charge.py and app/adapter.py.
-        "ONE_W": "W", "ONE_WH": "Wh", "ONE_K": "K", "ONE_S": "s",
+        "ONE_W": "W", "ONE_WH": "Wh", "ONE_PCT": "%", "ONE_K": "K", "ONE_S": "s",
     }},
     # ``ram_w_per_16gb`` is written "W" but is watts per 16 GB populated; the
     # engine's ``ram_gb / 16.0`` counts 16 GB modules.

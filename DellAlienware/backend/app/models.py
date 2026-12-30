@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field, model_serializer
+from pydantic import Field
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -95,29 +95,12 @@ class LaptopProfile(CamelModel):
 # ---------------------------------------------------------------------------
 
 
-# DCI-305: how fast the bulk of the charge runs. "fixed" is the 90 W
-# (ExpressCharge) or 60 W (standard) every earlier trace used, whatever the
-# pack; "shared" is twinkit.charge's rule, a share of the pack's own capacity.
-ChargeRule = Literal["fixed", "shared"]
-
-
 class Scenario(CamelModel):
     profile_id: str
     adapter_id: str
     start_battery_pct: float = Field(ge=0, le=100)
     thermal_mode: ThermalMode
     workload: WorkloadKind
-    # Left out of serialization on "fixed", so every earlier body and digest
-    # is byte-identical.
-    charge_rule: ChargeRule = "fixed"
-
-    @model_serializer(mode="wrap")
-    def _omit_default_charge_rule(self, handler):
-        data = handler(self)
-        if self.charge_rule == "fixed":
-            data.pop("charge_rule", None)
-            data.pop("chargeRule", None)
-        return data
 
 
 class SimulateRequest(CamelModel):

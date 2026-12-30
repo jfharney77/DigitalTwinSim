@@ -276,8 +276,11 @@ client = TestClient(api)
 
 # sha256 over every non-prose field of the plug-in trace, across profiles,
 # adapters, modes, workloads and start levels. Computed from the engine as it
-# stood before diagnostics.py existed; a change here means the happy path moved.
-PLUG_IN_DIGEST = "8af618079aedaa701016e89ee1dc49c7857df75cce98636e9097527ebaddd642"
+# stood before diagnostics.py existed, and re-pinned once, on 2026-12-30, when
+# the pack's charge rate became the shared rule's (DCI-305): chargeW, acW and
+# batteryPct moved, and chargeStage where the pack no longer reaches the 94%
+# hold band. A change here means the happy path moved.
+PLUG_IN_DIGEST = "044631dfb07b32124ab070994ba6eee34d14d91581adb40e0fcb6b408cadcc1e"
 
 
 def test_plug_in_trace_numbers_are_byte_identical_to_before():

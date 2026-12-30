@@ -78,7 +78,7 @@ def test_the_duration_table_is_pinned():
         "s6-precharge": 918.9,
         "s6-charge-cc-1": 735.2,
         "s6-charge-cc-2": 735.2,
-        "s6-charge-cv": 350.1,
+        "s6-charge-cv": 406.0,
         "run": 73.5,
         "run-hybrid": 99.5,
     }
@@ -181,17 +181,16 @@ def test_endurance_script_is_the_m18_r2_on_280_w_at_full_load():
         "m18-r2", "barrel-280", 280.0, "fullLoad", "performance", 40.0)
 
 
-def test_endurance_reaches_the_floor_in_133_minutes_then_throttles():
+def test_endurance_reaches_the_floor_in_121_minutes_then_throttles():
     p, a, sc, trace, summary = _endurance()
     onset = next(s for s in trace if s.hybrid)
     assert onset.stage_id == "s9-hybrid"
-    assert (onset.battery_pct, onset.battery_w, onset.system_w) == (85.4, 27.2, 307.2)
-    # 65.4% of 97 Wh
-    assert summary.hybrid_wh_to_floor == pytest.approx(63.44, abs=0.005)
-    # 63.44 Wh x 0.95 / 27.2 W
-    assert summary.hybrid_minutes_to_floor == pytest.approx(132.9, abs=0.05)
-    assert summary.hybrid_minutes_to_floor == pytest.approx(133.0, abs=0.5)
-    assert summary.hybrid_minutes_ideal == pytest.approx(139.9, abs=0.05)
+    assert (onset.battery_pct, onset.battery_w, onset.system_w) == (79.4, 27.2, 307.2)
+    # 59.4% of 97 Wh
+    assert summary.hybrid_wh_to_floor == pytest.approx(57.62, abs=0.015)
+    # 57.62 Wh x 0.95 / 27.2 W
+    assert summary.hybrid_minutes_to_floor == pytest.approx(120.7, abs=0.05)
+    assert summary.hybrid_minutes_ideal == pytest.approx(127.1, abs=0.05)
     assert summary.eta_discharge == 0.95
     # (280 - 25) / (133.45 + 148.75)
     assert summary.throttle_scale == pytest.approx(0.9036, abs=0.0002)
@@ -200,12 +199,12 @@ def test_endurance_reaches_the_floor_in_133_minutes_then_throttles():
     assert [s.stage_id for s in marks] == [
         f"s10-hybrid-{m:g}m" for m in MARKS_MIN] + ["s10-hybrid-at-floor"]
     minutes = [(s.elapsed_s - onset.elapsed_s) / 60 for s in marks]
-    assert minutes == pytest.approx([30, 60, 90, 120, 132.9], abs=0.05)
-    assert [s.battery_pct for s in marks] == [70.6, 55.9, 41.1, 26.4, 20.0]
+    assert minutes == pytest.approx([30, 60, 90, 120, 120.7], abs=0.05)
+    assert [s.battery_pct for s in marks] == [64.6, 49.9, 35.1, 20.4, 20.0]
     for s in marks:
         assert (s.battery_w, s.ac_w, s.system_w, s.charge_w) == (27.2, 280.0, 307.2, 0.0)
         # the countdown on each mark agrees with the clock's own arrival
-        left = 132.9 - (s.elapsed_s - onset.elapsed_s) / 60
+        left = 120.7 - (s.elapsed_s - onset.elapsed_s) / 60
         assert s.minutes_to_floor == pytest.approx(max(left, 0), abs=0.25)
     assert marks[-1].minutes_to_floor == 0
 
@@ -242,7 +241,7 @@ def test_endurance_endpoint_is_a_fixed_script_and_says_what_is_estimated():
     assert body["traceScenario"]["id"] == ENDURANCE_ID
     assert body["traceScenario"]["kind"] == "what-if"
     assert "estimate" in body["traceScenario"]["illustrative"]
-    assert body["summary"]["hybridMinutesToFloor"] == 132.9
+    assert body["summary"]["hybridMinutesToFloor"] == 120.7
     assert body["summary"]["throttleScale"] == 0.9036
     assert any("estimated 95%" in n for n in body["summary"]["notes"])
     assert body["viz"] is not None and body["hybridTable"] == []
@@ -274,7 +273,7 @@ def test_endurance_module_is_pure():
 
 def test_budget_is_the_rating_or_the_capped_draw_at_steady():
     for adapter_id, budget, ceiling in [
-        ("barrel-280", 280.0, 90.0), ("barrel-360", 360.0, 90.0),
+        ("barrel-280", 280.0, 77.6), ("barrel-360", 360.0, 77.6),
         ("barrel-unknown", 60.0, 0.0),
     ]:
         p, a, sc = _m18(adapter_id, "fullLoad")
@@ -288,7 +287,7 @@ def test_the_six_rows_the_budget_drawing_is_specified_on():
     rows = {
         ("barrel-280", "fullLoad"): (280.0, 27.2, 0.0),
         ("barrel-360", "fullLoad"): (360.0, 0.0, 52.8),
-        ("barrel-360", "gaming"): (343.8, 0.0, 90.0),
+        ("barrel-360", "gaming"): (331.4, 0.0, 77.6),
         ("barrel-280", "gaming"): (280.0, 0.0, 26.2),
         ("barrel-unknown", "fullLoad"): (60.0, 0.0, 0.0),
     }
@@ -298,7 +297,7 @@ def test_the_six_rows_the_budget_drawing_is_specified_on():
         assert (last.ac_w, last.battery_w, last.charge_w) == want, (adapter_id, load)
     p, a, sc = _m18("barrel-360", "gaming")
     bulk = next(s for s in simulate(p, a, sc) if s.stage_id == "s6-charge-cc-1")
-    assert (bulk.ac_w, bulk.charge_w) == (93.0, 90.0)
+    assert (bulk.ac_w, bulk.charge_w) == (80.6, 77.6)
 
 
 def test_budget_is_zero_until_the_handshake_is_over_and_never_exceeded_after():

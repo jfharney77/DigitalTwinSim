@@ -158,7 +158,7 @@ def test_lab_three_is_a_three_way_tension():
     small = _metrics(_sc("m18-r2", "barrel-280", 30, "balanced", "fullLoad"))
     big = _metrics(_sc("m18-r2", "barrel-360", 30, "balanced", "fullLoad"))
     assert small["workW"] == big["workW"]
-    assert small["steadyChargeW"] < big["steadyChargeW"] == 90
+    assert small["steadyChargeW"] < big["steadyChargeW"] == 77.6
 
 
 def test_score_agrees_with_passed():

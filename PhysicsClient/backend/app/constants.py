@@ -172,15 +172,6 @@ CONSTANTS: dict[str, Constant] = {
         source="estimate — spec 07 names ~10%", estimated=True,
         blurb="Charging inefficiency that becomes heat inside the chassis.",
     ),
-    "charge_rate_max_w": Constant(
-        value=90, unit="W", source="estimate — ExpressCharge-class ceiling",
-        estimated=True,
-        blurb="Maximum power the charger may push into the pack.",
-    ),
-    "charge_taper_pct": Constant(
-        value=80, unit="%", source="estimate — Li-ion CV taper", estimated=True,
-        blurb="Charge level above which the charge rate tapers linearly to zero.",
-    ),
     "battery_health_r_heat_w": Constant(
         value=2.0, unit="W at full discharge",
         source="estimate — worn pack, higher internal resistance", estimated=True,

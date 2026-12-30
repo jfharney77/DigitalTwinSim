@@ -9,7 +9,8 @@ are not on any page read; the model's choices for both are labelled.
 
 from __future__ import annotations
 
-from .constants import value as C
+from twinkit import charge
+
 from .sheets import Fact, Sheet
 
 DELL_UK_URL = "https://www.dell.com/en-gb/shop/laptops/spd/dellproessential14laptoppv14250"
@@ -54,7 +55,7 @@ NOT_PUBLISHED = [
 NOTES = [
     "Dell's two country pages disagree on the panel (400 nits in the UK, 300 in the US) and the weight; each figure here names its page.",
     "On 2026-12-19 the US page listed the model at $1,349.00 with a buy button; the catalog item had read it as unavailable five days earlier. Both pages listed only the 54 Wh pack.",
-    "The charging taper above 80 % and the 90 W charge-rate limit are the simulator's estimates, shared by every laptop in it.",
+    "The pack takes at most 0.8 of its capacity per hour, 43.2 W on 54 Wh, and tapers above 80 %: the shared charge rule every laptop here follows, fitted to Dell's 'about 80 % in an hour'.",
     "The map drawn for this preset is the simulator's Pro Max interior, the only thin-laptop map it has. This machine has no discrete GPU.",
 ]
 
@@ -73,8 +74,9 @@ def available_w(charger_w: float) -> float:
 
 def charge_w(charger_w: float, system_w: float) -> float:
     """Watts into the pack below the taper: the surplus, up to the pack's
-    charge-rate limit."""
-    return max(0.0, min(available_w(charger_w) - system_w, C("charge_rate_max_w")))
+    own charge rate (twinkit/charge.py, express)."""
+    ask = charge.requested_power_w(charge.Pack(F("battery_wh")), 0.0, charge.MODES["express"])
+    return max(0.0, min(available_w(charger_w) - system_w, ask))
 
 
 def minutes_to_pct(charger_w: float, system_w: float, start_pct: float = 10.0,
@@ -82,7 +84,7 @@ def minutes_to_pct(charger_w: float, system_w: float, start_pct: float = 10.0,
     """Minutes from ``start_pct`` to ``end_pct`` at a steady system draw. Only
     below the taper (80 %), where the rate is constant. None if the pack does
     not gain."""
-    if end_pct > C("charge_taper_pct"):
+    if end_pct > charge.MODES["express"].knee_pct:
         raise ValueError("the constant-rate arithmetic stops at the taper")
     w = charge_w(charger_w, system_w)
     if w <= 0:

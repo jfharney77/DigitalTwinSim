@@ -25,12 +25,12 @@ const st = (
   phase: "steady" | "charge" | "off" = "steady",
 ) => ({ acW, systemW, chargeW, batteryW, budgetW, chargeCeilingW, phase });
 
-const full280 = st(280, 307.2, 0, 27.2, 280, 90);
-const full360 = st(360, 307.2, 52.8, 0, 360, 90);
-const game360 = st(343.8, 253.8, 90, 0, 360, 90);
-const game280 = st(280, 253.8, 26.2, 0, 280, 90);
+const full280 = st(280, 307.2, 0, 27.2, 280, 77.6);
+const full360 = st(360, 307.2, 52.8, 0, 360, 77.6);
+const game360 = st(331.4, 253.8, 77.6, 0, 360, 77.6);
+const game280 = st(280, 253.8, 26.2, 0, 280, 77.6);
 const fullUnknown = st(60, 60, 0, 0, 60, 0);
-const bulk = st(93, 3, 90, 0, 280, 90, "charge");
+const bulk = st(80.6, 3, 77.6, 0, 280, 77.6, "charge");
 
 describe("gaugeFill", () => {
   it("280 W at full load is full, with the pack's 27.2 W past the end", () => {
@@ -41,8 +41,8 @@ describe("gaugeFill", () => {
   it("360 W at full load is full with nothing over", () => {
     expect(gaugeFill(full360, B360)).toMatchObject({ fraction: 1, overflowW: 0, withheldW: 0 });
   });
-  it("360 W gaming is 95.5% full", () => {
-    expect(gaugeFill(game360, B360).fraction).toBeCloseTo(0.955, 3);
+  it("360 W gaming is 92.1% full", () => {
+    expect(gaugeFill(game360, B360).fraction).toBeCloseTo(0.9206, 3);
   });
   it("280 W gaming is full with nothing over", () => {
     expect(gaugeFill(game280, B280)).toMatchObject({ fraction: 1, overflowW: 0 });
@@ -52,9 +52,9 @@ describe("gaugeFill", () => {
     expect(g.fraction).toBeCloseTo(0.214, 3);
     expect(g).toMatchObject({ fillW: 60, withheldW: 220, overflowW: 0 });
   });
-  it("a bulk charge step is 93 W of the rating", () => {
-    expect(gaugeFill(bulk, B280)).toMatchObject({ fillW: 93, overflowW: 0, withheldW: 0 });
-    expect(gaugeFill(bulk, B360).fraction).toBeCloseTo(93 / 360, 6);
+  it("a bulk charge step is 80.6 W of the rating", () => {
+    expect(gaugeFill(bulk, B280)).toMatchObject({ fillW: 80.6, overflowW: 0, withheldW: 0 });
+    expect(gaugeFill(bulk, B360).fraction).toBeCloseTo(80.6 / 360, 6);
   });
   it("before the handshake nothing is over or withheld", () => {
     const unplugged = st(0, 3, 0, 3, 0, 0, "off");
@@ -75,7 +75,7 @@ describe("flowWidth", () => {
     expect(flowWidth(3)).toBeGreaterThan(FLOW_HAIRLINE);
   });
   it("is monotone in watts", () => {
-    const watts = [0, 3, 26.2, 27.2, 52.8, 60, 90, 253.8, 280, 307.2, 343.8, 360, 400];
+    const watts = [0, 3, 26.2, 27.2, 52.8, 60, 77.6, 253.8, 280, 307.2, 331.4, 360, 400];
     const widths = watts.map((w) => flowWidth(w));
     for (let i = 1; i < widths.length; i++) expect(widths[i]).toBeGreaterThan(widths[i - 1]);
   });
@@ -94,11 +94,11 @@ describe("flowWidth", () => {
 });
 
 describe("squeeze", () => {
-  it("draws a 90 W ghost behind 52.8 W on the 360 W brick at full load", () => {
-    expect(squeeze(full360)).toEqual({ liveW: 52.8, ghostW: 90, reason: "budget" });
+  it("draws a 77.6 W ghost behind 52.8 W on the 360 W brick at full load", () => {
+    expect(squeeze(full360)).toEqual({ liveW: 52.8, ghostW: 77.6, reason: "budget" });
   });
-  it("draws a 90 W ghost behind 26.2 W on the 280 W brick while gaming", () => {
-    expect(squeeze(game280)).toEqual({ liveW: 26.2, ghostW: 90, reason: "budget" });
+  it("draws a 77.6 W ghost behind 26.2 W on the 280 W brick while gaming", () => {
+    expect(squeeze(game280)).toEqual({ liveW: 26.2, ghostW: 77.6, reason: "budget" });
   });
   it("draws none at the full rate, on hybrid power, or with charging disabled", () => {
     expect(squeeze(game360)).toBeNull();
@@ -106,7 +106,7 @@ describe("squeeze", () => {
     expect(squeeze(fullUnknown)).toBeNull();
   });
   it("draws none before boot, where a lower rate is the taper and not the budget", () => {
-    expect(squeeze(st(34.5, 3, 31.5, 0, 280, 90, "charge"))).toBeNull();
+    expect(squeeze(st(30.2, 3, 27.2, 0, 280, 77.6, "charge"))).toBeNull();
   });
 });
 
@@ -117,7 +117,7 @@ describe("gaugeScale and gaugeSentence", () => {
     expect(g.ratingW * k).toBeCloseTo(17.5, 6);
     expect(g.overflowW * k).toBeCloseTo(1.7, 6);
     // Area-51 on a 100 W USB-C charger at full load: 263 W from the pack.
-    const wide = gaugeFill(st(100, 363, 0, 263, 100, 90), { watts: 100, recognized: true });
+    const wide = gaugeFill(st(100, 363, 0, 263, 100, 76.8), { watts: 100, recognized: true });
     expect((wide.ratingW + wide.overflowW) * gaugeScale(wide, 25)).toBeLessThanOrEqual(25);
     const huge = { ...wide, overflowW: 900 };
     expect((huge.ratingW + huge.overflowW) * gaugeScale(huge, 25)).toBeCloseTo(25, 6);
@@ -129,6 +129,6 @@ describe("gaugeScale and gaugeSentence", () => {
     expect(gaugeSentence(gaugeFill(fullUnknown, UNKNOWN))).toBe(
       "Adapter 60 of 280 watts, 220 withheld by the EC.",
     );
-    expect(gaugeSentence(gaugeFill(game360, B360))).toBe("Adapter 343.8 of 360 watts.");
+    expect(gaugeSentence(gaugeFill(game360, B360))).toBe("Adapter 331.4 of 360 watts.");
   });
 });
