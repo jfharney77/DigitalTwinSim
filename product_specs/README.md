@@ -1,6 +1,6 @@
-# Product specs: 255 more Dell products
+# Product specs: 260 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 245 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 250 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -267,3 +267,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 253 | [PowerStore import](DellPowerStoreImport.md) | storage | proposed | Moves a volume while it is being used, and keeps the old one up to date so that you can still turn back | `the-old-one-still-counts` |
 | 254 | [Dell Auto On Time](DellAutoOnTime.md) | client | proposed | Starts the computers before anybody comes, and knows neither holidays nor how to turn them off | `it-only-knows-how-to-wake` |
 | 255 | [iDRAC Automatic Certificate Enrollment](DellIDRACCertificateEnrollment.md) | management | proposed | Renews the identity papers of a thousand servers, until the office that issues them is closed | `nobody-renews-anything` |
+| 256 | [iDRAC video capture](DellIDRACVideoCapture.md) | management | proposed | Films the last three starts and the last crash, and keeps the starts only in its own short memory | `the-line-nobody-saw` |
+| 257 | [PowerSwitch 802.1X](DellPortSignIn.md) | network | proposed | Asks each device who it is before it may say anything else, and waits 90 seconds for printers that can't answer | `the-printer-says-nothing` |
+| 258 | [PowerStore volume group](DellPowerStoreVolumeGroup.md) | resilience | proposed | Takes the picture of five volumes in the same instant, because five good pictures don't make a good one | `one-shutter-for-five` |
+| 259 | [OneFS writable snapshots](DellOneFSWritableSnapshots.md) | storage | proposed | Give ten testers ten terabytes each out of the same ten, and hold on to the old state until the last has gone | `a-whole-library-and-three-sheets` |
+| 260 | [Dell USB-C hub monitor](DellMonitorOffCharging.md) | client | proposed | Goes dark when you turn it off, and goes on feeding the laptop all night | `dark-is-not-off` |
