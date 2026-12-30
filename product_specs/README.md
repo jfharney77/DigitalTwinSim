@@ -1,6 +1,6 @@
-# Product specs: 195 more Dell products
+# Product specs: 200 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 185 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 190 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -207,3 +207,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 193 | [Dell 100GbE SR1.2 transceiver](DellTransceiver100GSR12.md) | network | proposed | Sends light both ways through each fibre, so the glass already in the building carries six links and not one | `six-links-in-the-same-glass` |
 | 194 | [Dell Data Destruction service](DellDataDestruction.md) | lifecycle | proposed | Gives a list of every drive it shredded, and can't know of the one that nobody brought | `the-three-nobody-brought` |
 | 195 | [Dell Client Device Manager](DellClientDeviceManager.md) | management | proposed | Lets a few PCs meet a new update first, so that a bad one breaks six and not a hundred and twenty | `six-and-not-a-hundred-and-twenty` |
+| 196 | [Dell Migrate](DellMigrate.md) | lifecycle | proposed | Carries your files to the new PC and leaves every program behind, which matters most on the day the old PC is wiped | `everything-moved-nothing-runs` |
+| 197 | [Dell Image Assist](DellImageAssist.md) | management | proposed | Builds one Windows for twenty kinds of PC by leaving the drivers out, and trusts the factory to put them in | `fits-everywhere-because-it-lacks-something` |
+| 198 | [Data Domain Smart Scale](DellDataDomainSmartScale.md) | resilience | proposed | Gives several backup boxes one name, so that a full one can be emptied while nobody has to be told | `moved-and-nobody-told` |
+| 199 | [SmartFabric OS10 Zero-Touch Deployment](DellOS10ZeroTouch.md) | network | proposed | Lets forty switches set themselves up by doing what the first answer on the network tells them | `nobody-was-there` |
+| 200 | [Dell Pro Rugged 10 Tablet](DellProRugged10Tablet.md) | client | proposed | Has one hole for four kinds of plug, so what it can do outdoors is decided on the order form | `the-rain-closes-the-other-holes` |
