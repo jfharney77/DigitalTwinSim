@@ -1,6 +1,6 @@
-# Product specs: 210 more Dell products
+# Product specs: 215 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 200 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 205 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -222,3 +222,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 208 | [iDRAC System Lockdown Mode](DellIDRACLockdown.md) | management | proposed | Tells even the administrator no, so the next security update has to wait for somebody with the key | `the-lock-does-not-ask-why` |
 | 209 | [PowerMax data reduction](DellPowerMaxDataReduction.md) | storage | proposed | Leaves the busiest fifth of the data as it is, and packs what nobody has touched for a month a second time | `ten-terabytes-for-speed` |
 | 210 | [Data Domain Instant Access](DellDataDomainInstantAccess.md) | resilience | proposed | Starts lost machines straight out of the backup, and then they are living in the vault | `running-from-the-vault` |
+| 211 | [PowerScale F210](DellPowerScaleF210.md) | storage | proposed | Sets one box in three aside as insurance, and still only one when there are eight | `the-fourth-box-is-all-yours` |
+| 212 | [Dell Pro 7 13 2-in-1 (P703260)](DellPro13TwoInOne.md) | client | proposed | Asks on the day you buy it how much memory you will need in its last year | `open-and-nothing-to-add` |
+| 213 | [Dell QSA adapter](DellQSAAdapter.md) | network | proposed | Lets a small plug into a large port, and puts three quarters of the port to sleep | `one-lane-costs-four` |
+| 214 | [PowerScale SmartLock compliance mode](DellPowerScaleSmartLockCompliance.md) | resilience | proposed | Throws the cluster's master key away on the first day, and nobody can ever ask for it back | `the-key-is-in-the-ditch` |
+| 215 | [iDRAC Virtual Media](DellIDRACVirtualMedia.md) | management | proposed | Puts a disc into a server a thousand miles away, and then the server hangs on your laptop | `the-disc-is-on-the-kitchen-table` |
