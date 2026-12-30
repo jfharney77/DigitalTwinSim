@@ -1,6 +1,6 @@
-# Product specs: 230 more Dell products
+# Product specs: 235 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 220 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 225 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -242,3 +242,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 228 | [PowerEdge HBA465i](DellHBA465i.md) | server | proposed | Hands you the drives just as they are, and all the care for them as well | `the-same-nothing-is-now-right` |
 | 229 | [Dell Onsite Diagnosis](DellOnsiteDiagnosis.md) | lifecycle | proposed | Sends someone who looks before anybody knows what is broken, and so comes without the part | `nobody-has-to-kneel` |
 | 230 | [Dell Telecom Infrastructure Automation Suite](DellTelecomAutomationSuite.md) | edge | proposed | Puts every server back to the plan, the one included that somebody saved by hand last night | `mend-the-plan` |
+| 231 | [Alienware Pro Wireless Gaming Headset](DellAlienwareProHeadset.md) | client | proposed | Plays the game or the phone and never both, and is so good at silence that you don't hear the phone buzz | `one-door` |
+| 232 | [PowerScale SmartPools transfer limits](DellOneFSTransferLimits.md) | storage | proposed | Stops clearing up when the archive is nine tenths full, and leaves the old files where they are in the way | `stops-with-the-trolley-half-full` |
+| 233 | [Dell Controlled Turbo](DellControlledTurbo.md) | server | proposed | Takes away the processor's fastest moments, so that no moment is a slow one | `the-load-changes-and-the-clock-does-not` |
+| 234 | [PowerEdge chassis intrusion detection](DellChassisIntrusion.md) | resilience | proposed | Notices that the lid was opened even with the plug pulled out, as long as a coin cell is still alive | `the-plug-was-out` |
+| 235 | [PowerSwitch Uplink Failure Detection](DellUplinkFailureDetection.md) | network | proposed | Switches off healthy ports, because the way behind them is dead and the servers can't see it | `forty-lights-out-on-purpose` |
