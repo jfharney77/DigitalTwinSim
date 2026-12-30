@@ -1,6 +1,6 @@
-# Product specs: 215 more Dell products
+# Product specs: 220 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 205 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 210 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -227,3 +227,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 213 | [Dell QSA adapter](DellQSAAdapter.md) | network | proposed | Lets a small plug into a large port, and puts three quarters of the port to sleep | `one-lane-costs-four` |
 | 214 | [PowerScale SmartLock compliance mode](DellPowerScaleSmartLockCompliance.md) | resilience | proposed | Throws the cluster's master key away on the first day, and nobody can ever ask for it back | `the-key-is-in-the-ditch` |
 | 215 | [iDRAC Virtual Media](DellIDRACVirtualMedia.md) | management | proposed | Puts a disc into a server a thousand miles away, and then the server hangs on your laptop | `the-disc-is-on-the-kitchen-table` |
+| 216 | [Dell Long Life Cycle battery](DellLongLifeBattery.md) | client | proposed | Doesn't give a minute more on the first day, and two or three hours more in the third year | `same-size-other-years` |
+| 217 | [Dell Mixed Use SSD](DellMixedUseDrive.md) | storage | proposed | Shows you 640 gigabytes less, and lives two and a half times as long on them | `less-on-the-label` |
+| 218 | [PowerEdge TPM 2.0 module](DellTPMModule.md) | resilience | proposed | Binds itself for life to the first board it is plugged into, and when the board dies the server doesn't know itself | `a-repair-looks-like-a-theft` |
+| 219 | [iDRAC shared network port](DellIDRACSharedPort.md) | management | proposed | Saves one cable for each server, and goes quiet together with the server it is there to help | `the-same-door` |
+| 220 | [Dell Pro Plus Compact Keyboard (KB740)](DellCompactKeyboardKB740.md) | client | proposed | Types into any of three computers, and leaves it to you to know which | `hands-and-eyes-apart` |
