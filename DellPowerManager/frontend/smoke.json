@@ -1,0 +1,139 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "trace",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".legend, .tw-legend",
+        ".tw-traceviz"
+      ],
+      "text": [
+        "OME Power Manager",
+        "One rack, one fuse",
+        "1 / 8"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#step=5",
+      "name": "the-act",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".ledger .ledger-total",
+        ".idea-whatif select"
+      ],
+      "text": [
+        "The last day of the month",
+        "Behind the fuse",
+        "Fill the rack your way"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".an-panel .stat",
+        ".an-sources a",
+        ".idea-facts li"
+      ],
+      "text": [
+        "Overview",
+        "Where the numbers come from",
+        "OpenManage Enterprise Power Manager"
+      ]
+    },
+    {
+      "hash": "#anatomy/servers",
+      "name": "anatomy-part",
+      "svg": true,
+      "visible": [
+        ".an-kind"
+      ],
+      "text": [
+        "Twenty places in the rack, one column each"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "svg": true,
+      "visible": [
+        ".cat-section .cat-card",
+        ".cat-index button"
+      ],
+      "text": [
+        "Whom a limit covers",
+        "When two rules meet"
+      ],
+      "play": {
+        "click": ".cat-index button >> nth=2",
+        "watch": ".cat-map .mini",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr",
+        ".uc-tabs button"
+      ],
+      "text": [
+        "Build sheet"
+      ],
+      "play": {
+        "click": ".uc-tabs button:not(.active) >> nth=0",
+        "watch": ".an-hero h2",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Everything hangs on one fuse"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/promise-less-fit-more",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Promise less, fit more"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

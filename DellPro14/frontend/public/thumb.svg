@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPro14 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="25.5" y="26" width="269.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="165.4" y="31.4" width="59.2" height="86.1" rx="2" fill="#59626e"/>
+<rect x="240.7" y="31.4" width="48.4" height="86.1" rx="2" fill="#70bbfb"/>
+<rect x="30.8" y="130.9" width="88.8" height="37.7" rx="2" fill="#59626e"/>
+<rect x="165.4" y="130.9" width="59.2" height="37.7" rx="2" fill="#59626e"/>
+<rect x="30.8" y="31.4" width="24.2" height="86.1" rx="2" fill="#59626e"/>
+<rect x="60.4" y="31.4" width="24.2" height="86.1" rx="2" fill="#59626e"/>
+<rect x="240.7" y="130.9" width="48.4" height="37.7" rx="2" fill="#59626e"/>
+<rect x="170.8" y="42.1" width="48.4" height="32.3" rx="2" fill="#59626e"/>
+<rect x="170.8" y="81.2" width="48.4" height="30.9" rx="2" fill="#59626e"/>
+<rect x="246.1" y="42.1" width="37.7" height="32.3" rx="2" fill="#70bbfb"/>
+<rect x="246.1" y="81.2" width="37.7" height="30.9" rx="2" fill="#70bbfb"/>
+<rect x="90" y="31.4" width="29.6" height="25.3" rx="2" fill="#59626e"/>
+<rect x="125" y="31.4" width="29.6" height="25.3" rx="2" fill="#59626e"/>
+<rect x="90" y="61.8" width="29.6" height="25.3" rx="2" fill="#59626e"/>
+<rect x="125" y="61.8" width="29.6" height="25.3" rx="2" fill="#59626e"/>
+<rect x="90" y="92.2" width="29.6" height="25.3" rx="2" fill="#59626e"/>
+<rect x="125" y="92.2" width="29.6" height="25.3" rx="2" fill="#59626e"/>
+<rect x="125" y="130.9" width="29.6" height="16.1" rx="2" fill="#59626e"/>
+<rect x="125" y="152.5" width="29.6" height="16.1" rx="2" fill="#59626e"/>
+</g>
+</svg>

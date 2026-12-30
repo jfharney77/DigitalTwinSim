@@ -8,6 +8,45 @@ None of the 35 was a twin, an archived spec or an item in `duet_claw_improvement
 
 **Before building one of the 25:** no Dell page was opened for them. Each spec's table says which facts are from memory and which must be checked, and its last section says what would change the idea. Settle those first.
 
+## The one-idea twins
+
+Thirty more products were specified after the table below and built on 2026-12-29. They share `twinkit/oneidea.py`, its checks in `twinkit/oneidea_checks.py` and the `IdeaTwin` page in `packages/twin-ui`, so each twin is data. Start another with `scripts/idea_twins.py --new`. A change to a shared part reaches all of them, so rerun their suites, `scripts/idea_twins.py --check` and `scripts/golden.py --check`.
+
+Each line gives the idea and the tour's signature step.
+
+- [Connectrix MDS-9396V](DellConnectrixMDS9396V.md), network: divides one box into networks that never meet, and moves a port to the other side without anyone touching a cable. `the-border-is-a-number`
+- [PowerSwitch N1108EP-ON](DellPowerSwitchN1108EP.md), network: has no power cord if you like, lives off the switch above it, and feeds others with what is left. `fed-and-feeding`
+- [PowerSwitch N3248TE-ON](DellPowerSwitchN3248TE.md), network: joins up to twelve switches into one with a single name, and needs a last cable back to the first so that they stay one. `the-cable-that-seems-to-do-nothing`
+- [PowerSwitch SN5610](DellPowerSwitchSN5610.md), network: lends one jammed port far more than its share of the buffer, and takes it back when more ports jam. `one-tank-for-every-port`
+- [PowerSwitch Z9864F-ON](DellPowerSwitchZ9864F.md), network: runs out of ports before it runs out of speed, so cutting every cage into eighths leaves 24 of 64 dark. `ports-run-out-first`
+- [Disk Library for mainframe DLm8700](DellDiskLibraryDLm8700.md), storage: plays the part of a tape library so faithfully that a tape you have thrown away still takes up room. `thrown-away-and-still-there`
+- [ObjectScale X560](DellObjectScaleX560.md), storage: holds a third more on the same disks when they stand in three places and not two. `a-third-place-makes-room`
+- [PowerPath](DellPowerPath.md), storage: benches a path that fails one time in a hundred, because a path that is nearly fine hurts more than a dead one. `nearly-fine-is-worse`
+- [PowerScale SmartConnect](DellPowerScaleSmartConnect.md), storage: sends every caller to a different door under one name, and four nodes need twelve doors to fail gently. `three-ways-and-not-one`
+- [PowerScale SmartQuotas](DellPowerScaleSmartQuotas.md), storage: promises 500 terabytes out of 200, and can be full while nobody has taken too much. `full-with-nobody-over`
+- [PowerStore 1200T](DellPowerStore1200T.md), storage: keeps one volume in two sites at once, and has settled beforehand which site gives way. `who-gives-way`
+- [Data Domain Cloud Tier](DellDataDomainCloudTier.md), resilience: sends sixty terabytes of old backups to the cloud and gets fifteen back at home. `sixty-up-fifteen-free`
+- [PowerProtect DD9410](DellPowerProtectDD9410.md), resilience: pays for a second controller that does nothing all year, so that a dead one costs ten minutes and not the night. `ten-minutes-not-the-night`
+- [RecoverPoint for Virtual Machines](DellRecoverPointForVMs.md), resilience: winds a machine back to the minute before the mistake, and a busy day shortens how far back that goes. `the-minute-before`
+- [SRDF/A for PowerMax](DellSRDFAsynchronous.md), resilience: throws away half a parcel, so that the far copy is a little old and never torn. `half-a-parcel-in-the-bin`
+- [PowerEdge R260](DellPowerEdgeR260.md), server: gave up ten centimetres of its length to fit a cabinet on the wall, and its big disks no longer slide out. `the-door-closes`
+- [PowerEdge Smart Flow](DellPowerEdgeSmartFlow.md), server: gives up the two best drive bays so that its processors can breathe. `the-gap-is-the-part`
+- [PowerEdge XE7100](DellPowerEdgeXE7100.md), server: puts 800 disks into one rack, and then the rack may stand where it is but not be rolled anywhere. `the-seventh-one-stays-for-good`
+- [PowerEdge XR8610t](DellPowerEdgeXR8610t.md), edge: gives up two of three card slots so that twice as many servers fit in the box. `slots-traded-for-servers`
+- [Dell Pro P 55 4K Monitor (P5525QC)](DellConferenceMonitorP5525QC.md), client: carries the meeting room's computer in its own back and gives it power, so one mains lead feeds the room. `one-lead-to-the-wall`
+- [Dell 86 4K Interactive Touch Monitor (P8624QT)](DellMonitorP8624QT.md), client: has pixels to spare for the whole class, and the last row still cannot read a worksheet. `the-letter-not-the-pixel`
+- [Dell Peak Shift](DellPeakShift.md), client: takes a plugged-in laptop off the mains in the dearest hours, and hands it back half empty. `plugged-in-and-not-drawing`
+- [Dell Pro 14 Portable Monitor (P1425)](DellPortableMonitorP1425.md), client: has no power of its own, so it lives on the laptop's battery or takes a cut of the charger. `the-screen-takes-its-cut`
+- [Dell Pro 14 (PC14250)](DellPro14.md), client: holds its USB-C ports on with screws, so a broken port costs a small part and not a mainboard, which still has to come out to reach it. `three-screws-more-and-the-board-stays`
+- [Dell Lifecycle Controller](DellLifecycleController.md), management: makes a new part behave like the dead one, and to do so makes it older. `the-new-one-turns-old`
+- [Live Optics](DellLiveOptics.md), management: adds up the same minute on every server, and asks for a quarter of what everybody's worst minutes add up to. `the-same-minute-everywhere`
+- [OpenManage Enterprise Power Manager](DellPowerManager.md), management: puts twenty servers behind a fuse made for thirteen, by promising each one less. `promise-less-fit-more`
+- [PowerEdge System Erase](DellSystemErase.md), lifecycle: empties ninety terabytes in seconds by forgetting a key, and nobody can change their mind. `the-letters-stay-and-the-key-goes`
+- [AX-770 for Azure Local](DellAX770.md), platform: keeps running with one server gone and a drive dead in the other, and pays with three of every four terabytes. `the-last-copy-has-a-twin`
+- [Container Storage Modules](DellContainerStorageModules.md), platform: moves an application off a dead server only after asking the storage whether the server is really dead. `the-array-knows`
+
+## The first 35
+
 | # | Product | Family | Status | The one idea | Signature step |
 |---|---|---|---|---|---|
 | 1 | [PowerEdge R750](DellPowerEdgeR750.md) | server | built | The boot drives are in a card that slides out of the back, so replacing one costs no time off | `boot-drive-out-the-back` |

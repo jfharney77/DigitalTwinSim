@@ -1,0 +1,60 @@
+[
+ {
+  "url": "https://itzikr.wordpress.com/2023/10/05/dell-powerstore-3-6-is-here-winning-with-the-witness/",
+  "label": null,
+  "publisher": "Itzik Reich's blog",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "With a witness the other side stays online when the preferred one is lost, so long as the witness was \"Engaged\" at that moment. Once the two sides have parted, \"the witness can't be used for any decision\". If only the line breaks, the preferred side goes on. (A Dell engineer's blog.)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerstore-metro-volume-1",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Both sides of a Metro Volume can be written to. A server gets its answer only after the data is stored on both arrays.",
+   "When a side stops answering, the preferred one goes on. The other stops, and its paths become unavailable to the servers. Dell calls this polarization.",
+   "Without a witness, if the preferred array is lost, the volumes on the other one stay out of reach until a person promotes them. Doing that while the other side still works \"can result in data corruption\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerstore-replication-technologies",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The two arrays may be at most 5 ms apart, there and back. No distance is given. Copies that lag behind have no such limit and are \"primarily used to replicate data over long distances\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/powerstore-1200t",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The 1200T has \"Native Metro Volume\" with a \"3rd-site Witness\", two active nodes in 2U and 21 drive slots. No price is on the page."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellObjectScaleX560 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="34.6" y="26" width="250.8" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="39.6" y="31" width="70.2" height="62.7" rx="2" fill="#59626e"/>
+<rect x="127.4" y="31" width="70.2" height="62.7" rx="2" fill="#59626e"/>
+<rect x="39.6" y="106.3" width="70.2" height="62.7" rx="2" fill="#59626e"/>
+<rect x="127.4" y="106.3" width="70.2" height="62.7" rx="2" fill="#59626e"/>
+<rect x="210.2" y="106.3" width="70.2" height="62.7" rx="2" fill="#70bbfb"/>
+<rect x="213.2" y="114.3" width="64.2" height="26.1" rx="2" fill="#e3c24c"/>
+<rect x="210.2" y="31" width="70.2" height="19.1" rx="2" fill="#e3c24c"/>
+<rect x="210.2" y="54.1" width="70.2" height="19.1" rx="2" fill="#e3c24c"/>
+<rect x="210.2" y="77.2" width="70.2" height="19.1" rx="2" fill="#e3c24c"/>
+<rect x="213.2" y="142.9" width="31.1" height="11" rx="2" fill="#a76ff6"/>
+<rect x="246.3" y="142.9" width="31.1" height="11" rx="2" fill="#70bbfb"/>
+<rect x="213.2" y="155.9" width="31.1" height="11" rx="2" fill="#87e8a2"/>
+<rect x="246.3" y="155.9" width="31.1" height="11" rx="2" fill="#f25751"/>
+</g>
+</svg>

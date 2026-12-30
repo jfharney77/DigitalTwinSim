@@ -1,0 +1,60 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/tools/infrastructure-planning/live-optics",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "It is free, with no subscription and no license. Dell says that it takes system measurements and no personal data."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ae/000299135/live-optics-optical-prime-vmware-guest-vm-performance",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Dell's example has 344 virtual machines. Their peaks add up to 4,454 operations a second. Adding the curves first and taking the 95th percentile gives 1,219, \"73% lower\".",
+   "\"The more servers that are participating, the more inaccurate\" the adding of peaks becomes. In a smaller example, where nothing is left out, it asks for nearly 40% more than the 605 that were ever wanted at once.",
+   "Four hours are \"the bare minimum\". A run of 24 hours shows the backups."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ie/000296715/live-optics-optical-prime-faq",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The collector looks every 2 minutes, for 7 days at most. It sends what it found to Dell's Live Optics servers every 5 minutes, and a copy of it expires after 90 days. Server and disk names can be replaced with random ones."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000297861/live-optics-basics-optical-prime",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "It \"runs only in system memory\", \"does not install\", and changes nothing on the servers. The result can also be kept as a file on the spot."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

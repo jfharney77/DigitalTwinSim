@@ -10,7 +10,8 @@
     ".": "./src/index.ts",
     "./tokens.css": "./src/tokens.css",
     "./skin.css": "./src/skin.css",
-    "./shell.css": "./src/shell.css"
+    "./shell.css": "./src/shell.css",
+    "./idea.css": "./src/idea.css"
   },
   "scripts": {
     "gallery": "vite --config gallery/vite.config.ts",

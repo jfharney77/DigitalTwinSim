@@ -1,0 +1,60 @@
+[
+ {
+  "url": "https://dt-shop.sk/media/attachments/dell-55-4k-conference-room-monitor-p5525qc-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell 55 4K Conference Room Monitor P5525QC data sheet",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-27",
+  "supports": [
+   "The box holds a separate power lead for joining the computer to the screen."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://objects.icecat.biz/objects/mmo_122712307_1727960080_3584_4176901.pdf",
+  "label": null,
+  "publisher": "Dell P5525QC User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "On the back there is a holder \"to hold a Micro Form Factor OptiPlex PC\". The steps are to take it out, put the computer and its power adapter in, lay the cables in its hooks and slide it back.",
+   "Number 10 on the back: \"AC power for Micro Optiplex PC power adapter (power rating: 100-240V~50/60HZ 2.4A)\". Number 2 is a slot for a security cable lock, which is sold separately. The RJ45 socket is for remote management of the screen.",
+   "77.1 W in normal use and 300 W at most, the second with every USB port loaded. The screen's own mains inlet is rated at 8.3 A. Its USB ports work only while it is on or in standby."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-uk/shop/dell-55-4k-conference-room-monitor-p5525qc/apd/210-bntn/monitors-monitor-accessories",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-27",
+  "supports": [
+   "The same compartment on the UK page. The screen weighs 22.4 kg without its stand."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-pro-p-55-4k-monitor-p5525qc/p5525qc/-",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "$1,349.99. A \"lockable, powered compartment\" for a Dell Pro Micro. One USB-C lead from a laptop brings its picture and gives it up to 90 W. (Seen in a stored copy of 2026-12-22.)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

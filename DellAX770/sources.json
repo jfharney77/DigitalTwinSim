@@ -1,0 +1,88 @@
+[
+ {
+  "url": "https://learn.microsoft.com/en-us/azure/azure-local/concepts/nested-resiliency",
+  "label": null,
+  "publisher": "Nested resiliency for Azure Local",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"If two drives fail at the same time, or if a server goes down and a drive fails, volumes that use nested resiliency stay online and accessible\", unlike with a plain mirror.",
+   "Four copies, two in each server on different drives. A quarter of the space is usable. A mixed form with parity gives about 35 to 40%.",
+   "It is offered for exactly two servers. A plain mirror cannot be turned into it later: new space is made and the data moved. Each server needs at least four drives."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/azure/azure-local/concepts/plan-volumes",
+  "label": null,
+  "publisher": "Plan volumes on Azure Local",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Microsoft recommends it for two servers doing real work, and advises keeping one drive for each server free. A plain mirror across two servers gives half the space, and three copies, for three servers or more, a third."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/deployment-and-operations-guide-with-switchless-networking",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Two servers can be joined back to back for storage, with no switch between them. Up to four can do without one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/storage-servers-and-networking-for-business/sf/ax-system-for-azure-local",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The AX-770 is Dell's server for Azure Local with two Intel Xeon 6 processors and NVMe drives only, 245 TB at most."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/da-dk/000227068/calculating-cluster-shared-volume-disk-size?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Dell's own example for two servers uses the plain mirror: it takes off one drive for each server and halves the rest. The other form isn't mentioned there."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/fr-ch/products/converged-infrastructure/technical-support/ax-for-azure-local-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Up to 16 drives in a server, the largest of 15.36 TB. A cluster has 1 to 16 servers."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

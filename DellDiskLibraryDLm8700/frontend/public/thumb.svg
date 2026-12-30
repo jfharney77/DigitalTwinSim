@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellDiskLibraryDLm8700 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="25.5" y="26" width="269.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="203.1" y="31.4" width="86.1" height="137.2" rx="2" fill="#e3c24c"/>
+<rect x="206.3" y="40" width="79.7" height="96.9" rx="2" fill="#e3c24c"/>
+<rect x="92.7" y="31.4" width="59.2" height="83.4" rx="2" fill="#70bbfb"/>
+<rect x="30.8" y="31.4" width="37.7" height="83.4" rx="2" fill="#70bbfb"/>
+<rect x="206.3" y="141.7" width="79.7" height="23.7" rx="2" fill="#59626e"/>
+<rect x="30.8" y="128.3" width="37.7" height="40.4" rx="2" fill="#59626e"/>
+<rect x="165.4" y="31.4" width="24.2" height="37.7" rx="2" fill="#87e8a2"/>
+<rect x="165.4" y="77.1" width="24.2" height="37.7" rx="2" fill="#87e8a2"/>
+<rect x="96" y="40" width="25.6" height="22.6" rx="2" fill="#70bbfb"/>
+<rect x="123.1" y="40" width="25.6" height="22.6" rx="2" fill="#70bbfb"/>
+<rect x="96" y="64.7" width="25.6" height="22.6" rx="2" fill="#70bbfb"/>
+<rect x="123.1" y="64.7" width="25.6" height="22.6" rx="2" fill="#70bbfb"/>
+<rect x="96" y="89.5" width="25.6" height="22.6" rx="2" fill="#70bbfb"/>
+<rect x="123.1" y="89.5" width="25.6" height="22.6" rx="2" fill="#70bbfb"/>
+</g>
+<g fill="none" stroke-width="1.2" stroke-dasharray="4 3">
+<rect x="92.7" y="128.3" width="45.7" height="40.4" rx="2" stroke="#a9b1b6"/>
+<rect x="143.9" y="128.3" width="45.7" height="40.4" rx="2" stroke="#a9b1b6"/>
+</g>
+</svg>

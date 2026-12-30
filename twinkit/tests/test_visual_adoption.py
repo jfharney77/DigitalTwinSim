@@ -14,10 +14,11 @@ STATES = {"adopted", "planned", "na"}
 
 # What a frontend must contain for "adopted" to be true.
 EVIDENCE = {
-    "viz": re.compile(r"\b(TraceViz|TraceCharts|LedgerFlow)\b"),
+    # IdeaTwin is the whole page of a one-idea twin; it draws TraceViz and ControlPanel itself.
+    "viz": re.compile(r"\b(TraceViz|TraceCharts|LedgerFlow|IdeaTwin)\b"),
     "compare": re.compile(r"\bCompareView\b"),
     "flow": re.compile(r"\bFlowLayer\b"),
-    "phoneBar": re.compile(r"\b(tw-controls-bar|ControlPanel)\b"),
+    "phoneBar": re.compile(r"\b(tw-controls-bar|ControlPanel|IdeaTwin)\b"),
 }
 
 

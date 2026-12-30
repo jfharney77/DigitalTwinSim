@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://www.dell.com/community/VMAX/SRDF-A-cycle-switch/m-p/7125421",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The default was once 30 seconds and is 15 on newer arrays. A set also waits for the one before it to be received, according to an answer on Dell's forum."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/implementing-dell-srdf-sra-with-vmware-live-site-recovery",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Writes are sent to the far array in \"predefined timed cycles or delta sets\", so that a spot that changes several times in one set travels once.",
+   "If the first site is lost during a transfer, the partial set is discarded to keep the copy consistent. At most two cycles of data are lost.",
+   "The mode that waits for the far side at every write is meant for \"locations less than 200 km apart\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000064045/vmax3-srdf-a-falling-behind-and-unable-to-keep-up-with-minimum-cycle-switch-time",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"With the default 15 second cycle switch time.\" Written for the VMAX3, the array before the PowerMax."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powermax-8500/esd_p_srdf_intro/powermaxos-or-hypermax-os?guid=guid-c48b7646-ad94-4956-b783-5cda60b438f1&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "On a PowerMax one set is collected while one or more finished sets wait to be sent. Each set reaches the far side in one commit. The far side holds two: one being received and one being applied."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/docu95482.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The interval in which writes are collected can be configured, and the copy is kept consistent \"across any distance\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

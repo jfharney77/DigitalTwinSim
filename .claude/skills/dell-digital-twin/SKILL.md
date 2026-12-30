@@ -72,6 +72,8 @@ Stop and ask, or mark it as an open question, when the idea itself rests on some
 scripts/new_twin.py DellPowerEdgeR000 --template DellPowerEdgeR750 --family server
 ```
 
+**For a product whose idea is one count that never changes its total, use the one-idea library instead:** `scripts/idea_twins.py --new <Name> --title ... --family ... --act ... --about ...`, then write the seven data files as `DellPowerSwitchZ9864F` does. The page, the checks, the README and `sources.json` are shared or generated, so steps 5, 6 and 8 shrink to `anatomy.py`, `engine.py` and `LIVE_PICTURES`. Draw the map with `node scripts/idea_preview.mjs` and look at every step before calling it done. `new_twin.py` is for a twin that needs its own page.
+
 Use a PowerEdge template for a rack server. For a switch, array or PC pick the closest built twin (`DellPowerSwitchS5448F`, `DellPowerStore`, `DellProMaxTowerT2`). The script picks ports and registers the twin. A test it writes fails until the borrowed content is replaced; delete that test last.
 
 ## Step 5. Write the facts and the map (PowerEdge)

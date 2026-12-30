@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://dell.github.io/csm-docs/docs/concepts/resiliency/",
+  "label": null,
+  "publisher": "Dell Container Storage Modules documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "From Dell's documentation: Kubernetes guarantees \"that there will never be two copies of the same StatefulSet Pod running at the same time\", so it does not clean up such pods when their server fails.",
+   "From Dell's documentation: the module acts only on pods with a label. It works with PowerStore, PowerScale, PowerFlex, PowerMax and Unity XT. It must be switched off while the array is upgraded, and nobody should take its mark off a server by hand.",
+   "From Dell's documentation: use either this module or the way Kubernetes has for declaring a server dead, and not both."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dell.github.io/csm-docs/docs/getting-started/installation/helm/modules/resiliency/powerflex",
+  "label": null,
+  "publisher": "Dell Container Storage Modules documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "For PowerFlex that question is asked by default. The array notices a lost connection in about two seconds and watches for writes over five."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dell.github.io/csm-docs/v1/concepts/resiliency/design/",
+  "label": null,
+  "publisher": "Dell Container Storage Modules documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "From the design page: if this is switched on, the array is asked whether the disks \"are still doing I/O. If so, cleanup is aborted\". Otherwise the server is cut off from the disks first, and the pods are deleted after that."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.redhat.com/en/documentation/openshift_container_platform/4.21/html/storage/ephemeral-storage-csi-vol-detach-non-graceful-shutdown",
+  "label": null,
+  "publisher": "Red Hat",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "In OpenShift an administrator can mark a server as out of service, and its databases then start elsewhere. The page warns against it while the server is still running, because the files can be damaged."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/protect-red-hat-openshift-stateful-applications-with-dell-container-storage-module-on-dell-powerstore",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Kubernetes calls a server lost after \"typically 40 seconds\". Dell's test shuts a server down, and the database stays down until an administrator steps in, or until the module moves it. The paper gives no time for the move."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

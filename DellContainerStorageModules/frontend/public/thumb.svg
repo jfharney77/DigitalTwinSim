@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellContainerStorageModules anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="29" y="26" width="261.9" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="34.3" y="125.5" width="251.5" height="43.2" rx="2" fill="#59626e"/>
+<rect x="34.3" y="31.2" width="180.7" height="21" rx="2" fill="#59626e"/>
+<rect x="34.3" y="67.9" width="55" height="43.2" rx="2" fill="#70bbfb"/>
+<rect x="97.1" y="67.9" width="55" height="43.2" rx="2" fill="#70bbfb"/>
+<rect x="160" y="67.9" width="55" height="43.2" rx="2" fill="#70bbfb"/>
+<rect x="233.3" y="67.9" width="49.8" height="43.2" rx="2" fill="#a9b1b6"/>
+<rect x="36.9" y="134.7" width="49.8" height="31.4" rx="2" fill="#e3c24c"/>
+<rect x="99.8" y="134.7" width="49.8" height="31.4" rx="2" fill="#e3c24c"/>
+<rect x="162.6" y="134.7" width="49.8" height="31.4" rx="2" fill="#e3c24c"/>
+<rect x="233.3" y="134.7" width="49.8" height="31.4" rx="2" fill="#59626e"/>
+<rect x="233.3" y="31.2" width="49.8" height="21" rx="2" fill="#59626e"/>
+</g>
+</svg>

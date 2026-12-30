@@ -1,0 +1,115 @@
+[
+ {
+  "url": "https://cdn.blueally.com/netsolutionworks/datasheets/powerswitch-sn5610-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell PowerSwitch SN5610 spec sheet",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "64 cages of 800 Gb/s in 2U, two small 25 Gb/s ports, and a \"fully shared 160 megabyte\" packet buffer. This is Dell's sheet, read at a reseller.",
+   "Four power supplies, of which two may fail, five fans, of which one may, and 200 to 240 V only."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.ansible.com/projects/ansible/latest/collections/dellemc/enterprise_sonic/sonic_qos_buffer_module.html",
+  "label": null,
+  "publisher": "Dell Enterprise SONiC modules for Ansible",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Dell's own network software has the same kind of setting for a buffer, a \"dynamic threshold\" from -6 to 3. The page does not say what is set at the factory."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-519/Layer-1-and-Switch-Ports/Quality-of-Service/",
+  "label": null,
+  "publisher": "NVIDIA Cumulus Linux 5.19",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "NVIDIA's network software gives all of the buffer to one pool by default. It can also mark data early by how much of the shared buffer is in use."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/onyxum/3103100/shared-buffers",
+  "label": null,
+  "publisher": "NVIDIA Onyx user manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "A queue may grow while it is smaller than a set number, called alpha, times the space still free in the pool. Alpha runs from 1/128 to 64, and that older system set most ports to 8."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn5000hw/introduction",
+  "label": null,
+  "publisher": "NVIDIA SN5000 hardware manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-27",
+  "supports": [
+   "At most 256 ports: a cage splits in two or in four."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn5000hw/specifications",
+  "label": null,
+  "publisher": "NVIDIA SN5000 hardware manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "900 W typical with copper cables, 2.08 kW with 64 optical modules. NVIDIA allows a room of up to 35 °C; Dell's sheet says 40 °C."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/powerswitch-sn5610",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-27",
+  "supports": [
+   "Sold through Dell's sales desk, with no price shown."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/nvidia-spectrum-sn5600-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "\"A fully shared and monolithic packet buffer across all ports\", 160 MB, said of the SN5600, which has the same chip."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

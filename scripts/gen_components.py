@@ -555,6 +555,97 @@ EDITORIAL: dict[str, tuple[str, str, str]] = {
 
     "DellPowerEdgeR940": ("server", "built",
             "A 3U server that grows from two processors to four by adding a floor: an expansion module with two more sockets and 24 more memory slots sits on top of the first two."),
+
+    # The one-idea twins: shared parts in twinkit/oneidea.py, started by scripts/idea_twins.py --new.
+    "DellPowerSwitchZ9864F": ("network", "built",
+            "A 2U switch with 64 cages of 800 Gb/s that runs out of ports before it runs out of speed: it can count 320, so splitting every cage into eight leaves 24 cages and 19.2 of the 51.2 Tb/s dark, and leaving 28 whole lights them all."),
+
+    "DellPowerSwitchSN5610": ("network", "built",
+            "A 64-port 800GbE switch with one 160 MB buffer for every port: one jammed port may hold 80 MB of it, twice what a divided buffer could give, and each further port that jams shrinks that share, on the twin's sharing rule."),
+
+    "DellPowerSwitchN3248TE": ("network", "built",
+            "A 48-port campus switch that joins up to twelve into one with a single name: seven cables join eight switches, and the eighth, from the last back to the first, is what keeps them one when a cable in the middle fails."),
+
+    "DellPowerSwitchN1108EP": ("network", "built",
+            "An eight-port switch that needs no socket: it runs on power from the cable to the switch above it, passes on what is left to a phone, a radio or a camera, and goes dark whenever that switch does."),
+
+    "DellConnectrixMDS9396V": ("network", "built",
+            "A 96-port Fibre Channel switch divided by number into networks that never meet: production grows by eight ports without a cable moving, a wrong cable becomes a wrong number, and both networks still stop with the one box."),
+
+    "DellPowerPath": ("storage", "built",
+            "Multipathing software that benches a path which fails one request in a hundred: nothing reports such a path as broken, a quarter of the traffic keeps meeting it, and three good paths carry all 36,000 requests a second better than four."),
+
+    "DellDiskLibraryDLm8700": ("storage", "built",
+            "Disk storage that answers a mainframe as 3,072 tape drives and holds none: a tape marked scratch frees no room until space runs low or its time is up, which is also why one scratched by mistake can still come back."),
+
+    "DellObjectScaleX560": ("storage", "built",
+            "Object storage whose third site makes room: the same 24 nodes hold 864 TB in two places and 1,152 TB in three, because the third keeps the other two mixed together, and reading a lost site then means asking two."),
+
+    "DellPowerStore1200T": ("storage", "built",
+            "Two storage arrays that keep one volume in two buildings and have settled beforehand which one gives way: when the preferred side burns and there is no witness, everything stops beside a complete copy of the data."),
+
+    "DellPowerScaleSmartConnect": ("storage", "built",
+            "One name that sends 600 callers to four storage nodes: with one address a node, a failure puts all 150 callers on one neighbour, and with three addresses a node they go three ways."),
+
+    "DellPowerScaleSmartQuotas": ("storage", "built",
+            "Folder limits that promise 500 TB out of 200: nobody ever goes over a limit, and the cluster can still be full for everyone, so the number that matters is the alarm at 75% and the time left after it."),
+
+    "DellRecoverPointForVMs": ("resilience", "built",
+            "A copy of a virtual machine that can be wound back to the minute before a mistake: the journal of writes has a fixed size, so one day of heavy writing cuts four days of history to one while it still reads full."),
+
+    "DellPowerProtectDD9410": ("resilience", "built",
+            "A backup store with a second controller that does nothing on every good night: when the first dies, about ten minutes are lost and not the night, but only for backup programs that can wait that long."),
+
+    "DellSRDFAsynchronous": ("resilience", "built",
+            "Replication that sends writes to a far site in whole sets of about fifteen seconds: when the first site is lost with a set half sent, the half is thrown away, so the far copy is a little old and never torn."),
+
+    "DellDataDomainCloudTier": ("resilience", "built",
+            "Old backups moved from a deduplicating store to the cloud: 60 TB go up and 15 TB come free at home, because the rest of their pieces are shared with last night's backup and have to stay."),
+
+    "DellPowerEdgeR260": ("server", "built",
+            "A small server 102 mm shorter than the one before it, so a 600 mm wall cabinet closes over its cables: what went with the length is the big disks that slid out, and changing one now means switching the server off."),
+
+    "DellPowerEdgeSmartFlow": ("server", "built",
+            "A server front that gives two of ten drive places to the air, so that two 350 W processors can run without liquid in a room of 30 °C: covering the two places is not enough, they have to be open."),
+
+    "DellPowerEdgeXE7100": ("server", "built",
+            "Servers of 100 disks and 143 kg, eight to a rack: the rack may stand with all eight, but with its switches and power strips in it the seventh server makes it too heavy to be rolled."),
+
+    "DellPowerEdgeXR8610t": ("edge", "built",
+            "A half-height server sled for the 2U XR8000 box: four fit where two tall ones did, with the same processor socket and memory slots, and two of its three card slots are what it gave up."),
+
+    "DellPro14": ("client", "built",
+            "A laptop whose USB-C ports are on a small module held by three screws: a worn port costs the module and not the system board, and the board still has to come out to reach it, 34 screws in all."),
+
+    "DellPortableMonitorP1425": ("client", "built",
+            "A 14-inch travel monitor with no battery and no power supply: a 65 W charger plugged in through it gives the laptop 45 W, although the screen uses at most 7 of the other 20."),
+
+    "DellConferenceMonitorP5525QC": ("client", "built",
+            "A 55-inch meeting-room monitor that carries the room's computer in a holder in its back and powers it: one mains lead feeds the room where there were two, and that one lead then stops everything."),
+
+    "DellMonitorP8624QT": ("client", "built",
+            "An 86-inch classroom touch monitor with pixels to spare: a whole worksheet is readable from five of 30 seats, because a letter's height and not its sharpness is what the back row runs out of."),
+
+    "DellPeakShift": ("client", "built",
+            "A laptop setting that runs the machine from its battery through the dearest three hours while the cable stays in: a third of the day's energy leaves the afternoon, and whoever unplugs at five leaves with half a battery."),
+
+    "DellPowerManager": ("management", "built",
+            "Power limits that put twenty servers behind a 12 kW fuse planned for thirteen: each is promised less, nothing is created, and at month end ten of them ask for 900 W and get 600."),
+
+    "DellLiveOptics": ("management", "built",
+            "A free collector that adds up the same minute on every server: 344 virtual machines whose worst minutes add up to 4,454 operations a second need 1,219 together, and the answer is only as good as the week it watched."),
+
+    "DellLifecycleController": ("management", "built",
+            "The program on a PowerEdge board that gives a replaced card its predecessor's settings at the next start, and by default its predecessor's firmware too, even when the new card came with a newer version."),
+
+    "DellSystemErase": ("lifecycle", "built",
+            "Erasing 90 TB in seconds by making each self-encrypting disk forget its key: the data stays where it was as noise, an old disk still takes hours to overwrite, and nobody can change their mind."),
+
+    "DellContainerStorageModules": ("platform", "built",
+            "A Kubernetes add-on that moves databases off a silent server only after asking the storage array whether that server still writes: if not, it is cut off first; if so, nothing moves and a person must look."),
+
+    "DellAX770": ("platform", "built",
+            "Two servers that keep every piece of data four times, so that one can be off for an update while a drive dies in the other: the work goes on, and of four terabytes bought one holds something."),
 }
 
 #: Former directory names. scripts/dev.sh and scripts/smoke.sh accept them, so a
@@ -664,7 +755,7 @@ def trace_endpoint(directory: pathlib.Path) -> str | None:
     routes = [
         (path, model)
         for path, model in re.findall(
-            r'@app\.(?:get|post)\(\s*"(/api/[a-z_]+)"(?:,\s*response_model=(\w+))?',
+            r'@app\.(?:get|post)\(\s*"(/api/[a-z_-]+)"(?:,\s*response_model=(\w+))?',
             main.read_text(),
         )
         # /api/tour returns the shared TourResponse (narrated tour mode), not

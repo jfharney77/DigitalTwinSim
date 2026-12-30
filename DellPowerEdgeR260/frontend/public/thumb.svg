@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerEdgeR260 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="58.6" y="84.9" width="165.7" height="85" rx="2" fill="#70bbfb"/>
+<rect x="58.6" y="30.1" width="218.6" height="46.6" rx="2" fill="#59626e"/>
+<rect x="116.1" y="39.7" width="157.9" height="34.3" rx="2" fill="#59626e"/>
+<rect x="61.3" y="94.5" width="37" height="72.6" rx="2" fill="#e3c24c"/>
+<rect x="237.6" y="84.9" width="29.1" height="85" rx="2" fill="#59626e"/>
+<rect x="27.1" y="30.1" width="15.3" height="139.8" rx="2" fill="#87e8a2"/>
+<rect x="266.8" y="84.9" width="24.8" height="85" rx="2" fill="#59626e"/>
+<rect x="44.9" y="30.1" width="13.2" height="139.8" rx="2" fill="#87e8a2"/>
+<rect x="61.3" y="39.7" width="49.3" height="34.3" rx="2" fill="#e3c24c"/>
+<rect x="103.8" y="94.5" width="21.9" height="72.6" rx="2" fill="#e3c24c"/>
+<rect x="154.5" y="94.5" width="66.9" height="19.2" rx="2" fill="#f25751"/>
+<rect x="224.2" y="84.9" width="13.4" height="85" rx="2" fill="#59626e"/>
+<rect x="154.5" y="136.2" width="66.9" height="14.8" rx="2" fill="#59626e"/>
+<rect x="154.5" y="154.5" width="66.9" height="12.6" rx="2" fill="#59626e"/>
+<rect x="277.2" y="30.1" width="14.4" height="46.6" rx="2" fill="#59626e"/>
+<rect x="154.5" y="117.3" width="38.4" height="15.3" rx="2" fill="#59626e"/>
+<rect x="131.2" y="94.5" width="17.8" height="22.7" rx="2" fill="#a0e2fc"/>
+<rect x="131.2" y="119.5" width="17.8" height="22.7" rx="2" fill="#a0e2fc"/>
+<rect x="131.2" y="144.4" width="17.8" height="22.7" rx="2" fill="#a0e2fc"/>
+<rect x="196.7" y="117.3" width="24.7" height="15.3" rx="2" fill="#59626e"/>
+</g>
+</svg>
