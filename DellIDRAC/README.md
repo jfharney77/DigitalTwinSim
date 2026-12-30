@@ -311,3 +311,13 @@ breaks first as the interval shortens.
   tour's step cap in `tests/test_tour.py` went from nine to ten for it (5 min
   4 s in all, inside the shared 2 to 6 minutes). The panel still links the
   wear scenario.
+
+## Air density in the prognostics (DCI-320)
+
+`prognostics.run_server(ideal_gas=True)` takes the air's density from the 22 °C
+inlet (`twinkit.air.density`) in place of 1.2 kg/m³. Only the exhaust moves, by
+0.3% of its rise. The served scenario leaves it off.
+
+The standard atmosphere's pressure formula (https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html) and
+the gas constant of dry air (https://en.wikipedia.org/wiki/Density_of_air) are as
+`twinkit/air.py` read them on 2026-12-19.

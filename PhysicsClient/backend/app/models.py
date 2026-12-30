@@ -39,7 +39,7 @@ Product = Literal["alienware", "promax", "pro"]     # "pro": Dell Pro (DCI-162)
 # panel is a load on that supply.
 FormFactor = Literal["laptop", "desktop", "aio"]
 # The 80 PLUS class of an internal supply; None keeps the tower's curve.
-PsuClass = Literal["bronze", "platinum"]
+PsuClass = Literal["bronze", "gold", "platinum"]
 PerfMode = Literal["quiet", "balanced", "performance"]
 InferenceEngine = Literal["cpu", "gpu", "npu"]
 

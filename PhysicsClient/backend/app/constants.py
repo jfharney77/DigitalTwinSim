@@ -494,9 +494,11 @@ PSU_CURVE_SOURCE = "estimate — 80 Plus Gold-class approximation"
 # supply must meet to carry the badge, not measurements of Dell's supply; the
 # curve is flat below 20 % (an estimate: the programme sets nothing there).
 # The rows are read from twinkit's 80 PLUS table (DCI-275); same points.
+# "gold" is the tower's opt-in: Gold at 115 V, 87 / 90 / 87 %, beside the
+# default PSU_SUPPLY above, whose 90 / 92 / 89 % is Gold at 230 V only.
 PSU_CLASS_CURVES: dict[str, list[tuple[float, float]]] = {
     grade: eightyplus.points(eightyplus.SupplyCurve(grade=grade, input="115v-internal"))
-    for grade in ("bronze", "platinum")
+    for grade in ("bronze", "gold", "platinum")
 }
 PSU_CLASS_SOURCE = (
     "80 PLUS 115 V internal non-redundant thresholds (Wikipedia, '80 Plus', "

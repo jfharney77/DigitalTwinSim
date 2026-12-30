@@ -38,7 +38,7 @@ from typing import Mapping, NamedTuple
 from twinkit import air
 
 from .leveling import L
-from .models import AirflowState, ClogState, LayoutRow, Scenario, SymptomRow
+from .models import AirCheckRow, AirflowState, ClogState, LayoutRow, Scenario, SymptomRow
 
 
 class FanBank(NamedTuple):
@@ -132,12 +132,34 @@ def vent_split(passive_out_cfm: int) -> dict[str, int]:
     return out
 
 
-def exhaust_rise(heat_w: int, cfm: int) -> float:
+def exhaust_rise(
+    heat_w: int, cfm: int, density: float = air.CONSTANT_DENSITY, digits: int = 1
+) -> float:
     """How much warmer the air leaves than it entered, in kelvin, once the
-    step has settled: Q = m_dot * cp * dT, rearranged."""
+    step has settled: Q = m_dot * cp * dT, rearranged. ``density`` is air's,
+    in kg/m3: the constant every step of the trace uses, or (DCI-320) the
+    room's own from ``twinkit.air.density``."""
     if cfm <= 0:
         return 0.0
-    return round(heat_w / (AIR_W_PER_CFM_K * cfm), 1)
+    w_per_cfm_k = (AIR_W_PER_CFM_K if density == air.CONSTANT_DENSITY
+                   else density * air.CP_AIR * 0.000471947)
+    return round(heat_w / (w_per_cfm_k * cfm), digits)
+
+
+def air_check(room_c: float, altitude_m: float) -> list[AirCheckRow]:
+    """The session's exhaust rises on the trace's constant density and on dry
+    air at this room (DCI-320). A table beside the trace and not a setting on
+    it, because the narration quotes the constant's figures."""
+    density = air.density(altitude_m, room_c)
+    return [
+        AirCheckRow(
+            step=s.step, phase=s.phase, label=s.label,
+            heat_watts=s.heat_watts, intake_cfm=s.intake_cfm,
+            constant_rise_c=exhaust_rise(s.heat_watts, s.intake_cfm, digits=2),
+            ideal_rise_c=exhaust_rise(s.heat_watts, s.intake_cfm, density, 2),
+        )
+        for s in simulate() if s.intake_cfm > 0
+    ]
 
 
 def bank_cfm(bank: FanBank, fan_percent: int, clog: float = 0.0) -> int:

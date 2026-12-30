@@ -16,6 +16,7 @@ import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { ServerView } from "./components/ServerView";
 import { BoardControls, BoardPanel, PopulateCounters } from "./components/BoardPanel";
+import { ThermalPanel } from "./components/ThermalPanel";
 import { CeilingCurve } from "./components/CeilingCurve";
 import { boardFromHash, boardHash } from "./boardHash";
 import { LevelControl } from "./components/LevelControl";
@@ -466,6 +467,7 @@ export function App() {
               />
             )}
             {verdict && <BoardPanel verdict={verdict} />}
+            {current && <ThermalPanel board={current} onBoard={pickBoard} />}
           </div>
 
           <aside className="controls">

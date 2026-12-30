@@ -1,1 +1,1 @@
-{"postBodies": {"/api/board": [{"dimms": 12, "dimmGb": 64, "cpu": "9224"}]}}
+{"postBodies": {"/api/board": [{"dimms": 12, "dimmGb": 64, "cpu": "9224"}], "/api/thermal": [{"cpu": "9224", "cage": "8x25-u2", "dimmGb": 64, "gpu": false}, {"cpu": "9754", "cage": "8x25-u2", "dimmGb": 64, "gpu": false}, {"cpu": "9354", "cage": "4x35", "dimmGb": 64, "gpu": false}, {"cpu": "9354", "cage": "8x25-u2", "dimmGb": 64, "gpu": true}]}}

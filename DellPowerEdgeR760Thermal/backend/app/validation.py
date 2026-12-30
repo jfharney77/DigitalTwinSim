@@ -217,4 +217,17 @@ def validate(scenario: Scenario) -> list[Validation]:
             source="Dell R760 environmental specifications — ASHRAE A2: 1 °C per 300 m above 900 m",
         ))
 
+    if env.air_model == "ideal-gas":
+        out.append(Validation(
+            rule_id="air-ideal-gas", level="ok",
+            message=(
+                "Air density from the site's standard pressure and the inlet's "
+                "own temperature (dry air, ideal gas): warmer air is thinner "
+                "and carries less heat per CFM. The default uses one figure, "
+                "1.2 kg/m³ less 9% per 1,000 m, for every inlet."
+            ),
+            source="U.S. Standard Atmosphere 1976 (troposphere) and R = 287.05 "
+                   "J/(kg·K), as twinkit.air cites them",
+        ))
+
     return out

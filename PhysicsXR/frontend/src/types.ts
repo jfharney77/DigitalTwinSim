@@ -53,6 +53,8 @@ export interface ServerConfig {
   fanBackflow?: FanBackflow;
   // DCI-298 §5: absent means one speed for every fan.
   fanZoning?: FanZoning;
+  // The supply's full-load point (DCI-275): absent means the earlier 94%.
+  psuCurve?: "earlier" | "certified";
 }
 
 export type AirflowModel = "linear" | "network";

@@ -1,8 +1,8 @@
 # DCI-268 Which of DellPowerScaleH710's sixty drives to retire before they fail: a three-state SMART model calibrated on published fleet data, where a flag raises a drive's yearly failure odds from about 0.4 % to about 22 %, retiring on growth alone catches half the failures with one false retirement in twelve years, and the right policy depends on what an unplanned rebuild costs, not on data loss, unless the drives share a bad batch (estimates)
 
 - **Category:** Intelligence (**Deep reasoning**)
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** XL, **Deep reasoning** (~300k to 500k tokens: calibration,
   a policy proof, a backtest against public SMART data and a scheduler)
 - **Added:** 2026-12-13
@@ -326,3 +326,14 @@ verification on top of the code.
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
 - 2026-12-27: **In progress.** The policy model is built on HarneyHome. Still missing: the backtest on about 1 GB of public Backblaze data, which waits on John's OK for the download in the main folder; the separate copy (`DigitalTwinSim-dci`) reports its own backtest as built. From HarneyHome's build reports; the code is not on GitHub.
+- 2026-12-29: **Implemented.** The backtest was built on 2026-12-26 on
+  Backblaze's Q3 2026 data (2026-07-01 to 2026-09-30, 363,169 drives of 2 to 24
+  TB, 32,313,068 drive-days, 1,102 failures) and is served on
+  `/api/drive-health/backtest`. As the last criterion asks, **it supersedes
+  this spec's numbers**: fleet failure rate 1.245 % a year; 83.9 % of failed
+  drives and 8.84 % of working drive-days flagged (76.7 % and 4.2 % here);
+  P(fail within a year) 10.7 % for a flagged drive and 0.22 % for a clean one
+  (21.8 % and 0.37 % here); policy crossovers 0.262, 1.364 and 3.488 (0.210,
+  0.538 and 1.195 here). The quarter could not check the absorption
+  probabilities, because growing is not a one-way state in the data. The model
+  the page serves by default is still the 2016-anchor calibration.

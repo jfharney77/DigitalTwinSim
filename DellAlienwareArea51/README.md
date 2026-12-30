@@ -294,3 +294,14 @@ losses included, and the supply alone loses about that or more.
   <https://en.wikipedia.org/wiki/ATX>
 
 Tests: `tests/test_supply.py`, `twinkit/tests/test_psu.py`.
+
+## Air density (DCI-320)
+
+`GET /api/aircheck?roomC=&altitudeM=` works the session's exhaust rises on dry
+air at the room's temperature and height (`twinkit.air.density`) beside the
+trace's constant 1.2 kg/m³. It is a table and not a setting on the trace,
+because the narration quotes the constant's figures. The page does not call it.
+
+The standard atmosphere's pressure formula (https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html) and
+the gas constant of dry air (https://en.wikipedia.org/wiki/Density_of_air) are as
+`twinkit/air.py` read them on 2026-12-19.

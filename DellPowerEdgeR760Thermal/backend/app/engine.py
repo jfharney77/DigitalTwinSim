@@ -39,6 +39,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import NamedTuple
 
+from twinkit import air as twin_air
 from twinkit import roomthermal as rt
 from twinkit.aisle import AisleParams, AislePoint, point as aisle_point
 from twinkit.aisle import solve_pressure as aisle_pressure
@@ -205,15 +206,26 @@ def _airflow_penalty(cfg: ServerConfig, env: Environment) -> float:
     return penalty
 
 
+def air_density(env: Environment, inlet_c: float | None = None) -> float:
+    """kg/m³ of the air the fans move. The constant mode is the figure every
+    earlier trace used; the ideal-gas mode (DCI-320) is dry air at the site's
+    standard pressure and the temperature breathed: ``inlet_c`` where
+    recirculation has warmed it, else the environment's own."""
+    if env.air_model == "ideal-gas":
+        return twin_air.density(
+            env.altitude_m, env.inlet_c if inlet_c is None else inlet_c)
+    return C("air_density_sl") * (
+        1.0 - C("altitude_density_per_km") * env.altitude_m / 1000.0
+    )
+
+
 def _airflow_kgps(cfg: ServerConfig, env: Environment, rpm_pct: float,
-                  alive_fans: int) -> tuple[float, float]:
+                  alive_fans: int, inlet_c: float | None = None) -> tuple[float, float]:
     """(mass flow kg/s, volumetric CFM) at the current fan state."""
     cfm_per = C("fan_cfm_gold") if cfg.fan_kit == "gold" else C("fan_cfm_std")
     penalty = _airflow_penalty(cfg, env)
     cfm = cfm_per * alive_fans * (rpm_pct / 100.0) * max(0.0, 1.0 - penalty)
-    density = C("air_density_sl") * (
-        1.0 - C("altitude_density_per_km") * env.altitude_m / 1000.0
-    )
+    density = air_density(env, inlet_c)
     m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * density  # floor avoids div-by-0
     return m_dot, cfm
 
@@ -244,7 +256,7 @@ def die_steady(cfg: ServerConfig, env: Environment, rpm: float, alive_fans: int,
         C("cpu_r_th_hp") if cfg.heatsink == "high-performance" else C("cpu_r_th_std")
     )
     cp = C("air_cp")
-    m_dot, cfm = _airflow_kgps(cfg, env, rpm, alive_fans)
+    m_dot, cfm = _airflow_kgps(cfg, env, rpm, alive_fans, inlet_c)
     if share is not None:
         # The fans deliver less against a starved aisle, more into
         # a pressurised one.
@@ -328,9 +340,7 @@ def aisle_params(cfg: ServerConfig, env: Environment, alive_fans: int,
     curve's shut-off is the R760 fan wall's at full speed."""
     cfm_per = C("fan_cfm_gold") if cfg.fan_kit == "gold" else C("fan_cfm_std")
     cfm_full = cfm_per * alive_fans * max(0.0, 1.0 - _airflow_penalty(cfg, env))
-    density = C("air_density_sl") * (
-        1.0 - C("altitude_density_per_km") * env.altitude_m / 1000.0
-    )
+    density = air_density(env)
     return AisleParams(
         heat_w=env.row_servers * server_heat_w,
         supply_c=env.inlet_c,
@@ -418,7 +428,7 @@ def aisle_steady_error(cfg: ServerConfig, env: Environment, wl: Workload,
     params = aisle_params(cfg, env, alive_fans, dc)
     pt = aisle_point(params, rpm / 100.0)
     share = aisle_flow_share(params, pt)
-    m_dot, cfm = _airflow_kgps(cfg, env, rpm, alive_fans)
+    m_dot, cfm = _airflow_kgps(cfg, env, rpm, alive_fans, pt.inlet_c)
     m_dot = m_dot * share
     cfm = cfm * share
     front_out = pt.inlet_c + drive_w / (m_dot * cp)

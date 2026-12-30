@@ -2,10 +2,9 @@
 type, and the platform they rate.
 
 The worked table below is DCI-107's, row for row, with the table numbers of
-the Installation and Service Manual the cells were read from on 2026-12-10
-(the spec quoted the technical guide's, which Dell's server refuses). The
-manual's tables arrive as flattened web text; ``app/xr7620_rules.py`` names
-the two readings that are the twin's.
+the Installation and Service Manual the cells were read from (the spec quoted
+the technical guide's, which could not be fetched). The manual's page was
+opened in a browser on 2026-12-29, so merged cells are read as drawn.
 """
 
 from __future__ import annotations
@@ -31,7 +30,7 @@ from app.presets import (
     XR7620_VIDEO,
 )
 from app.validation import validate
-from app.xr7620_rules import FRONT, FRONT_FULL, REAR, ceiling_c, describe, matrix_for, parts_of
+from app.xr7620_rules import FRONT, FRONT_FULL, REAR, REAR_FULL, ceiling_c, describe, matrix_for, parts_of
 from twinkit.testing import (
     TraceProfile,
     assert_derate,
@@ -92,10 +91,10 @@ def test_every_cell_names_its_table_and_every_class_its_slope():
         ("Edge1", 1500, 42.5), ("Edge2", 1500, 47.5),
         ("A2", 900, 35.0), ("Edge2", 3048, 28.15),
     ]
-    for matrix in (FRONT, FRONT_FULL, REAR):
+    for matrix in (FRONT, FRONT_FULL, REAR, REAR_FULL):
         assert_matrix_sourced(matrix)
         assert "Installation and Service Manual" in matrix.source
-        assert "flattened" in matrix.source
+        assert "in a browser" in matrix.source
         ids = {c.id for c in matrix.classes}
         assert_derate(matrix, [c for c in cases if c[0] in ids])
     assert [c.id for c in REAR.classes] == ["A2", "A3", "A4"], "rear: up to 45 °C only"
@@ -161,12 +160,67 @@ def test_the_rear_side_without_full_length_cards_is_read():
     assert (seventy.limit_c, seventy.part, seventy.table) == (None, "qsfp70", "Table 9")
 
 
+#: Table 6 (front) and Table 12 (rear) as drawn on Dell's page: the highest
+#: inlet each full-length card is supported to, °C.
+CARD_CEILINGS = {
+    "a100": (45, 40), "a30": (45, 40), "a800": (45, 40), "intel-300": (45, 40),
+    "l40s": (40, 40),
+}
+
+
+@pytest.mark.parametrize("card, front_c, rear_c", [(k, *v) for k, v in CARD_CEILINGS.items()])
+def test_every_full_length_cards_cell_front_and_rear(card, front_c, rear_c):
+    assert set(CARD_CEILINGS) == set(rules.GPU_WATTS)
+    cool = dict(accels_double_wide=2, gpu_model=card)
+    front = ceiling_c(build(**cool))
+    assert (front.limit_c, front.part, front.table) == (front_c, card, "Table 6")
+    rear = ceiling_c(build(access="rear", **cool))
+    assert (rear.limit_c, rear.part, rear.table) == (rear_c, card, "Table 12")
+
+
+def test_the_rear_side_with_full_length_cards_is_read():
+    """Tables 10 and 12."""
+    cards = dict(access="rear", accels_double_wide=2, gpu_model="a30")
+    assert ceiling_c(build(cpu_tdp_w=165, **cards)).limit_c == 40
+    warm = ceiling_c(build(cpu_tdp_w=195, **cards))
+    assert (warm.limit_c, warm.part, warm.table) == (35, "cpu-195", "Table 10")
+    hot = ceiling_c(build(cpu_tdp_w=225, **cards))
+    assert (hot.limit_c, hot.verdict, hot.table) == (None, "not-supported", "Table 10")
+    small = ceiling_c(build(accels_single_wide=1, **cards))
+    assert (small.limit_c, small.part, small.table) == (
+        None, "a2-l4-beside-full-length", "Table 12")
+    for media in ("u2-nvme", "micron-7400-960", "micron-7400-480"):
+        cold = ceiling_c(build(storage_media=media, **cards))
+        assert (cold.limit_c, cold.part, cold.table) == (35, media, "Table 12"), media
+    assert ceiling_c(build(optics="qsfp70", **cards)).verdict == "not-supported"
+    # 1 °C per 175 m above 900 m: Table 12's 40 °C falls in A3.
+    assert round(ceiling_c(build(**cards), 1500).limit_c, 1) == 36.6
+
+
+#: Tables 1, 4, 7 and 10 as drawn: the highest class each processor row is
+#: supported at, by chassis side and full-length card. None = refused.
+CPU_ROWS = {
+    ("front", 0): {125: 55, 165: 55, 195: 45, 225: 35},
+    ("front", 1): {125: 45, 165: 45, 195: 35, 225: None},
+    ("rear", 0): {125: 45, 165: 45, 195: 35, 225: 35},
+    ("rear", 1): {125: 45, 165: 45, 195: 35, 225: None},
+}
+
+
+def test_the_processor_rows_match_the_four_tables_cell_by_cell():
+    for (side, cards), rows in CPU_ROWS.items():
+        matrix = rules.MATRICES[(side, bool(cards))]
+        for watts, top in rows.items():
+            cells = matrix.parts[f"cpu-{watts}"]
+            ok = [c for c in matrix.classes
+                  if c.id in cells and cells[c.id].verdict == "std"]
+            assert (max(c.max_c for c in ok) if ok else None) == top, (side, cards, watts)
+
+
 def test_what_the_tables_do_not_list_gets_no_ceiling():
-    rear = ceiling_c(build(access="rear", accels_double_wide=2, gpu_model="a30"))
-    assert rear.limit_c is None and rear.verdict == "not-listed"
-    assert "not listed" in describe(build(access="rear", accels_double_wide=2, gpu_model="a30"))
     spinning = ceiling_c(build(drive_type="hdd"))
-    assert (spinning.limit_c, spinning.part) == (None, "hdd")
+    assert (spinning.limit_c, spinning.part, spinning.verdict) == (None, "hdd", "not-listed")
+    assert "not listed" in describe(build(drive_type="hdd"))
 
 
 def test_describe_names_the_part_the_table_and_the_assumption():
@@ -229,7 +283,11 @@ def test_the_ceiling_rule_follows_the_inlet_and_the_altitude():
     assert over.level == "warning" and "1.0 °C over" in over.message
     high = rule(XR7620_VIDEO, "xr7620-ceiling", inlet_c=45, altitude_m=1500)
     assert high.level == "warning" and "40.2 °C" in high.message
-    assert rule(build(access="rear", accels_double_wide=2), "xr7620-ceiling").level == "error"
+    rear = build(access="rear", accels_double_wide=2)
+    assert rule(rear, "xr7620-ceiling", inlet_c=40).level == "ok"
+    assert rule(rear, "xr7620-ceiling", inlet_c=41).level == "warning"
+    refused = rear.model_copy(update={"accels_single_wide": 1})
+    assert rule(refused, "xr7620-ceiling").level == "error"
     for v in validate(Scenario(config=XR7620_VIDEO)):
         assert v.source.strip(), v.rule_id
     assert rule(XR7620_VIDEO, "altitude", altitude_m=1500) is None, "the class slopes replace it"
@@ -335,8 +393,9 @@ def test_the_guided_scenarios_log_names_the_binding_part_at_each_step():
     assert [e.t for e in lines] == [t for t, _ in steps]
     for entry, (_, inlet) in zip(lines, steps):
         assert "45.0 °C" in entry.message and "NVIDIA A30 (full-length GPU)" in entry.message
-        assert "Table 6" in entry.message and "flattened web text" in entry.message
-        assert "could also be read as 40 °C" in entry.message
+        assert "Table 6" in entry.message
+        assert "Installation and Service Manual" in entry.message
+        assert "could also be read" not in entry.message, "the drawn page settles the cell"
         assert f"The inlet is {inlet} °C" in entry.message
         assert entry.severity == ("warning" if inlet > 45 else "info")
     assert "5.0 °C over it" in lines[3].message and "10.0 °C over it" in lines[4].message

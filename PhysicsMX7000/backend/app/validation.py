@@ -195,4 +195,17 @@ def validate(scenario: Scenario) -> list[Validation]:
             source=BLANKS_SOURCE,
         ))
 
+    if env.air_model == "ideal-gas":
+        out.append(Validation(
+            rule_id="air-ideal-gas", level="ok",
+            message=(
+                "Air density from sea-level pressure and the inlet's "
+                "own temperature (dry air, ideal gas): warmer air is thinner "
+                "and carries less heat per CFM. The default uses one figure, "
+                "1.2 kg/m³, for every inlet."
+            ),
+            source="U.S. Standard Atmosphere 1976 (troposphere) and R = 287.05 "
+                   "J/(kg·K), as twinkit.air cites them",
+        ))
+
     return out

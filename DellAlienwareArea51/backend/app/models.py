@@ -158,6 +158,27 @@ class AirflowState(CamelModel):
     cycle_cost: int = 1
 
 
+class AirCheckRow(CamelModel):
+    """One step's exhaust rise on two air densities (DCI-320)."""
+
+    step: int
+    phase: str
+    label: str
+    heat_watts: int
+    intake_cfm: int
+    constant_rise_c: float
+    ideal_rise_c: float
+
+
+class AirCheckResponse(CamelModel):
+    room_c: float
+    altitude_m: float
+    constant_kg_m3: float
+    ideal_kg_m3: float
+    rows: list[AirCheckRow]
+    note: str
+
+
 class LayoutRow(CamelModel):
     """The same case with its fans arranged another way, at full speed. A sum
     and a sign: fans in minus fans out decides whether the leaks blow out

@@ -1,8 +1,8 @@
 # DCI-275 One 80 PLUS table in twinkit: eight twins carry their own supply-efficiency curves, and two of them disagree with their own labels (PhysicsClient's "Gold-class" curve is Platinum's 90 / 92 / 89 %, and PhysicsCompute's and PhysicsXR's "Titanium-class" curves give 94 % at full load where Titanium's 230 V redundant minimum is 91 %), so the grades become one cited table and each twin names a grade, an input voltage and its own light-load estimate
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -152,3 +152,9 @@ change need their narration and goldens checked.
   2026-12-13, covering every item then marked Proposed; priority
   unchanged.
 - 2026-12-27: **In progress.** Built on HarneyHome, with T160 and ProMaxSlim now on the shared table. Still missing: moving PhysicsClient, PhysicsCompute and PhysicsXR to it, which would change served numbers and waits on John. From HarneyHome's build reports; the code is not on GitHub.
+- 2026-12-29: **Implemented.** All eight twins read `twinkit/eightyplus.py`.
+  PhysicsCompute and PhysicsXR gain `psuCurve: "certified"` (91 % at full load)
+  and PhysicsClient `psuClass: "gold"` (87 / 90 / 87 % at 115 V), each off by
+  default, and step 5 is built: the estimated light-load points are in the
+  DCI-050 sweep. The defaults are decision 2 in `MERGE_SUMMARY.md` and are
+  unchanged.

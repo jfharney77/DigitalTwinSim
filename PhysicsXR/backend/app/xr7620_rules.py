@@ -4,30 +4,32 @@ highest inlet temperature the tables support for one build, the part that
 sets it, and the table that says so.
 
 **Source.** The *PowerEdge XR7620 Installation and Service Manual*, read on
-2026-12-10 as web pages on dell.com: the "Thermal restriction matrix" topic
+2026-12-10 and 2026-12-29 as web pages on dell.com: the "Thermal restriction matrix" topic
 (Tables 1 to 13), "Environmental specifications", "GPU specifications",
 "PSU specifications" and "Cooling fan specifications". The table numbers
 below are the manual's. The *Technical Guide* that DCI-107 was specified
-from (Rev. A03, December 2024; its Tables 20, 48, 49, 51, 54, 55) still
-returns HTTP 403 to an automated read and was not used.
+from (Rev. A03, December 2024; its Tables 20, 48, 49, 51, 54, 55)
+could not be fetched (last tried 2026-12-29) and was not used.
 
-**How the tables were read.** The page's tables arrive as flattened text:
-cell texts in order, empty cells dropped, merged cells written once. Where a
-row's cells were fewer than its columns, the column each belongs to is
-inferred. Two readings are the twin's, not the page's:
+**How the tables were read.** On 2026-12-29 the page was opened in a browser
+and each table was read as drawn, merged cells and all. Before that
+(2026-12-10) only its flattened text had been read, in which a merged cell is
+written once and an empty one is dropped, and two points stayed open. Both are
+settled by the drawn page:
 
-* **Table 6, the four 300 W-class cards.** The text runs "Nvidia GPU L4 /
-  Only support up to 35°C with CPU ≤ 185 W. / Not supported. / Support up to
-  45°C. / Nvidia GPU A100 80G / A30 / A800 / Intel Ponte Vecchio (PVC)
-  300 W / Nvidia GPU L40S 350 W / Support up to 40°C." The twin reads the
-  45 °C cell as the A100, A30, A800 and PVC rows' merged cell and the 40 °C
-  cell as the L40S's, which is also how DCI-107's spec read the guide. The
-  other reading, all five cards at 40 °C, cannot be ruled out from the text;
-  every line that quotes one of the four cards says so (``caveat``).
-* **A part with no row in a table is unrestricted in that table's classes.**
-  Table 6 lists cards, U.2 drives and COMM cards only, so E3.S drives,
-  Micron M.2 drives and optics beside full-length cards take the class
-  ceiling. Table 9 does the same for E3.S and SFP on the rear-accessed side.
+* **Table 6, the four 300 W-class cards.** One cell, "Support up to 45°C.",
+  is merged across the A100 80G, A30, A800 and Intel Ponte Vecchio rows and
+  all three columns. "Support up to 40°C." is the L40S's own row.
+* **Table 12, the rear-accessed side with full-length cards.** "Support up to
+  40°C." is merged across the A30, L40S, A100 80G and A800 rows at A2 and A3,
+  the Intel card's row says the same in its own cell, and "Not supported." is
+  merged down all five at A4. The A2 and L4 rows are refused outright.
+
+One reading is still the twin's, not the page's. **A part with no row in a
+table is unrestricted in that table's classes.** Table 6 lists cards, U.2
+drives and COMM cards only, so E3.S drives, Micron M.2 drives and optics
+beside full-length cards take the class ceiling. Table 9 has no E3.S or SFP
+row, and Table 12 no E3.S row.
 
 **What the manual settles.**
 
@@ -45,12 +47,10 @@ inferred. Two readings are the twin's, not the page's:
   and A4 columns only, so every full-length card is not supported at Edge1
   and Edge2 (Table 6).
 * **The rear-accessed side.** "Rear accessed configuration supports only up
-  to 45°C" (the bullet list under Table 12), and Tables 7 to 9 have A2 to A4
-  columns. Without full-length cards the twin carries Tables 7 and 9. With
-  full-length cards (Tables 10 to 12) the card rows did not survive
-  flattening in a readable order ("Nvidia GPU L40S 350 W / A100 80G / A800 /
-  Intel PVC 300 W / PVC support up to 40°C"), so a rear-accessed build with a
-  full-length card is still not listed.
+  to 45°C" (the bullet list under Table 12), and Tables 7 to 12 have A2 to A4
+  columns. Without full-length cards the twin carries Tables 7 and 9, with
+  them Tables 10 and 12: the same cards that run at 45 °C cabled from the
+  front stop at 40 °C cabled from the rear.
 
 One assumption is the shared module's, not the manual's: the manual gives an
 altitude slope for each class and none for a part's own ceiling, so a part
@@ -66,18 +66,15 @@ from twinkit.restrictions import Ceiling, Cell, EnvClass, Matrix, build_ceiling
 
 MANUAL = (
     "PowerEdge XR7620 Installation and Service Manual, dell.com web topics "
-    "(read 2026-12-10 as flattened text; where a row has fewer cells than "
-    "columns, the column is inferred)"
+    "(read 2026-12-29 in a browser, each table as drawn)"
 )
 MANUAL_URL = "https://www.dell.com/support/manuals/en-us/poweredge-xr7620/xr7620_ism/thermal-restriction-matrix?guid=guid-639b17ea-dc02-471c-aa73-210a11193469&lang=en-us"
-#: Not read: Dell's asset server returns HTTP 403 to an automated read.
+#: Not read: Dell's asset server did not serve it to an automated read.
 GUIDE_URL = "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr7620-techincal-guide.pdf"
 #: What the read-out says beside every figure from this module.
-READ_AS = "Dell's manual, read as flattened web text"
-#: The four cards whose Table 6 cell could be read as 40 °C instead.
-AMBIGUOUS_CARDS = ("a30", "a100", "a800", "intel-300")
-#: The other reading of their cell, in °C.
-AMBIGUOUS_ALT_C = 40
+READ_AS = "Dell's Installation and Service Manual"
+#: The cards that share Table 6's 45 °C cell.
+CARDS_300W = ("a30", "a100", "a800", "intel-300")
 
 ENV = "Environmental specifications"
 #: The manual's five classes. Edge1 and Edge2 share the range -5 to 55 °C and
@@ -204,7 +201,7 @@ FRONT_FULL = Matrix(
            for k in ("e3s", "micron-7400-960", "micron-7400-480", "qsfp70", "qsfp85", "sfp")},
     },
     ceilings={
-        **{k: Cell("max:45", "", "Table 6") for k in AMBIGUOUS_CARDS},
+        **{k: Cell("max:45", "", "Table 6") for k in CARDS_300W},
         "l40s": Cell("max:40", "", "Table 6"),
         "a2-l4-beside-full-length": Cell(
             "max:35", f"CPU ≤ {FULL_LENGTH_CPU_MAX_W} W", "Table 6"
@@ -215,9 +212,7 @@ FRONT_FULL = Matrix(
 
 _REAR_CLASSES = tuple(c for c in CLASSES if c.id in ASHRAE)
 
-#: Rear-accessed, no full-length card: Tables 7 (processors) and 9. A card
-#: id is in neither table, so a rear build with a full-length card is not
-#: listed (Table 12 could not be read in order).
+#: Rear-accessed, no full-length card: Tables 7 (processors) and 9.
 REAR = Matrix(
     product="PowerEdge XR7620, rear-accessed, no full-length card",
     source=MANUAL,
@@ -239,8 +234,35 @@ REAR = Matrix(
     },
 )
 
+_NO_ROW_12 = "no row in Table 12: unrestricted at A2 to A4 (the twin's reading)"
+
+#: Rear-accessed with full-length cards: Tables 10 (processors) and 12.
+REAR_FULL = Matrix(
+    product="PowerEdge XR7620, rear-accessed, with full-length cards",
+    source=MANUAL,
+    classes=_REAR_CLASSES,
+    parts={
+        "cpu-125": _row("Table 10", ASHRAE, ASHRAE),
+        "cpu-165": _row("Table 10", ASHRAE, ASHRAE),
+        "cpu-195": _row("Table 10", ("A2",), ASHRAE),
+        "cpu-225": _row("Table 10", (), ASHRAE),
+        **{k: _row("Table 12", ("A2", "A3"), ASHRAE) for k in GPU_WATTS},
+        "a2-l4-beside-full-length": _row("Table 12", (), ASHRAE),
+        "qsfp70": {c: Cell("not-supported", "70 °C optics", "Table 12") for c in ASHRAE},
+        **{k: _row("Table 12", ("A2",), ASHRAE)
+           for k in ("u2-nvme", "micron-7400-960", "micron-7400-480")},
+        "e3s": _free("Table 12", ASHRAE, _NO_ROW_12),
+    },
+    ceilings={
+        **{k: Cell("max:40", "", "Table 12") for k in GPU_WATTS},
+        **{k: Cell("max:35", "", "Table 12")
+           for k in ("u2-nvme", "micron-7400-960", "micron-7400-480")},
+        **{k: Cell("max:45", "", "Table 12") for k in ("qsfp85", "sfp")},
+    },
+)
+
 MATRICES = {("front", False): FRONT, ("front", True): FRONT_FULL,
-            ("rear", False): REAR, ("rear", True): REAR}
+            ("rear", False): REAR, ("rear", True): REAR_FULL}
 
 
 def matrix_for(cfg: object) -> Matrix:
@@ -271,16 +293,6 @@ def ceiling_c(cfg: object, altitude_m: float = 0) -> Ceiling:
     in °C, the binding part (``""`` when the class itself binds), its table
     and note. ``limit_c`` is None when a part is refused or not listed."""
     return build_ceiling(matrix_for(cfg), parts_of(cfg), altitude_m)
-
-
-def caveat(ceiling: Ceiling) -> str:
-    """How far to trust the cell that binds, in words for a log line."""
-    if ceiling.part in AMBIGUOUS_CARDS and ceiling.table == "Table 6":
-        return (
-            f"{READ_AS}; this card's Table 6 cell could also be read as "
-            f"{AMBIGUOUS_ALT_C} °C"
-        )
-    return READ_AS
 
 
 def binding_label(ceiling: Ceiling) -> str:

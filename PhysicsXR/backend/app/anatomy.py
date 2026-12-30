@@ -289,8 +289,9 @@ def _gpu_bay(i: int) -> ThermalRegion:
             "two at most. The bay sits behind the processors, so the card "
             "inhales air they have already heated. In Dell's restriction "
             "tables a full-length card lowers the build's inlet ceiling "
-            "from 55 °C to 45 °C, or to 40 °C for the L40S (Table 6; the "
-            "45 °C cell's column is inferred from flattened text). NVIDIA "
+            "from 55 °C to 45 °C, or to 40 °C for the L40S (Table 6), "
+            "and to 40 °C for every card on the rear-accessed chassis "
+            "(Table 12). NVIDIA "
             "rates the A30 for 0 to 55 °C ambient and the A100 80GB for 0 "
             "to 50 °C; the temperature drawn here is the model's estimate."
         ),
@@ -320,9 +321,8 @@ XR7620_ANATOMY = ChassisMap(
             "A high site takes more off, since thin air carries less heat. "
             "The rule panel on the left names the part that sets the limit "
             "for the build you have picked. The table figures come from "
-            "Dell's service manual web pages, whose tables lose their "
-            "columns when read as text; where a cell had to be placed by "
-            "judgement, the page says so beside it."
+            "Dell's own service manual for this server. The same cards in "
+            "the version cabled from the rear are held to 40 degrees."
         ),
         standard=(
             "A short-depth 2U XR7620 as thermal zones, front (x=0) to rear: "
@@ -334,16 +334,16 @@ XR7620_ANATOMY = ChassisMap(
             "with L40S, and each class loses ground above 900 m at its own "
             "slope. The Configuration rules panel names the binding part "
             "and its table. The cells are read from the Installation and "
-            "Service Manual's web text, whose columns are flattened, so the "
-            "four 300 W-class cards' 45 °C cell could also read 40 °C; the "
-            "temperatures are this model's estimates and were not used to "
-            "derive the tables."
+            "Service Manual; its rear-accessed tables hold every "
+            "full-length card to 40 °C. The temperatures are this model's "
+            "estimates and were not used to derive the tables."
         ),
         expert=(
             "XR7620, 2U short-depth: filter, drives, 6 fans, 2 sockets, 2 "
             "double-width bays in CPU exhaust. Ceiling per build from "
-            "Dell's restriction tables (service manual web text, columns "
-            "inferred): Edge2 55 °C, full-length cards 45 °C, L40S 40 °C; "
+            "Dell's restriction tables (service manual, Tables 1 to 12): "
+            "Edge2 55 °C, full-length cards 45 °C, L40S 40 °C, any "
+            "full-length card rear-accessed 40 °C; "
             "per-class altitude slopes above 900 m. Temperatures are model "
             "estimates."
         ),
@@ -453,13 +453,13 @@ XR7620_ANATOMY = ChassisMap(
         ),
     ],
     sources=[
-        {"label": "Dell PowerEdge XR7620 Installation and Service Manual, thermal restriction matrix (Tables 1 to 13), read 2026-12-10 as flattened web text; environmental, GPU, PSU and fan topics beside it",
+        {"label": "Dell PowerEdge XR7620 Installation and Service Manual, thermal restriction matrix (Tables 1 to 13), read in a browser 2026-12-29; environmental, GPU, PSU and fan topics beside it",
          "url": "https://www.dell.com/support/manuals/en-us/poweredge-xr7620/xr7620_ism/thermal-restriction-matrix?guid=guid-639b17ea-dc02-471c-aa73-210a11193469&lang=en-us"},
         {"label": "NVIDIA A30 product brief PB-10418-001_v03 (0 to 55 °C ambient, 165 W)",
          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-product-brief.pdf"},
         {"label": "NVIDIA A100 80GB PCIe product brief PB-10577-001_v03 (0 to 50 °C ambient, 300 W)",
          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/PB-10577-001_v02.pdf"},
-        {"label": "Dell PowerEdge XR7620 Technical Guide, Rev. A03, December 2024. Not opened: HTTP 403 to an automated read on 2026-12-09 and 2026-12-10; the twin uses the manual instead.",
+        {"label": "Dell PowerEdge XR7620 Technical Guide, Rev. A03, December 2024. Not opened: refused to automated reads on 2026-12-09, 2026-12-10 and 2026-12-29; the twin uses the manual instead.",
          "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr7620-techincal-guide.pdf"},
         {"label": "Improvement spec DCI-107 (this repo): the transcription and its three recorded disagreements",
          "url": "../duet_claw_improvements/DCI-107-poweredge-xr7620-gpu-sets-the-ceiling.md"},

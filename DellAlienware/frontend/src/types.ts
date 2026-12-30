@@ -109,7 +109,11 @@ export interface Scenario {
   startBatteryPct: number; // 0..100
   thermalMode: ThermalMode;
   workload: WorkloadKind;
+  // DCI-305: absent means the fixed 90 W or 60 W.
+  chargeRule?: ChargeRule;
 }
+
+export type ChargeRule = "fixed" | "shared";
 
 export interface SimulateRequest {
   scenario: Scenario;

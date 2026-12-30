@@ -451,12 +451,20 @@ AURORA_REST_W = 20.0  # estimate
 AURORA_CPU_W = 45.0  # Dell: "Up to 45W CPU Thermal Design Power"
 AURORA_GPU_W = 85.0  # Dell: "Up to 85W Total Graphics Power"
 
-_AURORA_UNREAD = (
-    " Dell's product page gives this adapter's wattage and weight and nothing "
-    "else. The voltage, current and plug shown here are the twin's assumption, "
-    "taken from Dell's other barrel adapters; Dell's owner's manual was not "
-    "read."
-)
+_AURORA_ADAPTER = {
+    130: (
+        " Dell's owner's manual rates it at 19.5 V and 6.67 A, on a round "
+        "plug 7.4 mm across. That the laptop reads the wattage from a pin in "
+        "the plug is the twin's assumption, from Dell's other barrel "
+        "adapters."
+    ),
+    180: (
+        " Dell's owner's manual rates it at 19.5 V and 9.23 A, on a round "
+        "plug 7.4 mm across, and calls 180 W the best size for every RTX "
+        "50-series build: a smaller adapter works but charges the battery "
+        "more slowly."
+    ),
+}
 
 
 def _aurora_130(required: bool) -> AdapterOption:
@@ -493,7 +501,7 @@ def _aurora_130(required: bool) -> AdapterOption:
                 "W, so at that limit the battery supplies 5 W. Under a game "
                 "it has nothing spare to charge the battery."
                 + tail_std
-                + _AURORA_UNREAD
+                + _AURORA_ADAPTER[130]
             ),
             novice=(
                 "The smaller of the two power adapters Dell lists for this "
@@ -506,7 +514,7 @@ def _aurora_130(required: bool) -> AdapterOption:
                 "up those 5 watts. While a game is running there is nothing "
                 "left over to charge the battery."
                 + tail_novice
-                + _AURORA_UNREAD
+                + _AURORA_ADAPTER[130]
             ),
             expert=(
                 "130 W brick: 65 W of graphics beside a 45 W processor and "
@@ -514,7 +522,7 @@ def _aurora_130(required: bool) -> AdapterOption:
                 "system wants 135 W and the pack supplies 5 W. No charge "
                 "headroom under a game."
                 + tail_std
-                + _AURORA_UNREAD
+                + _AURORA_ADAPTER[130]
             ),
         ),
     )
@@ -536,7 +544,8 @@ def _aurora_unknown() -> AdapterOption:
                 "adapter as 'Unknown', stops charging and caps both chips. "
                 "This assumes the 16 Aurora identifies its adapter the way "
                 "Dell's other barrel adapters are identified; Dell's "
-                "owner's manual was not read."
+                "owner's manual gives the plug's size and not how the "
+                "laptop reads the wattage."
             ),
             novice=(
                 "The same 130 watt adapter, but the thin pin in the middle "
@@ -546,13 +555,14 @@ def _aurora_unknown() -> AdapterOption:
                 "refuses to charge the battery and slows both chips down to "
                 "be safe. The twin assumes this laptop checks its adapter "
                 "the same way Dell's other round-plug adapters are checked. "
-                "Dell's owner's manual for it was not read."
+                "Dell's owner's manual gives the size of the plug and does "
+                "not say how the check works."
             ),
             expert=(
                 "130 W brick, ID pin unreadable: 'Unknown' adapter, no "
                 "charge, capped CPU and GPU. Assumes the same adapter ID "
-                "scheme as Dell's other barrel adapters; the manual was not "
-                "read."
+                "scheme as Dell's other barrel adapters; the manual gives the "
+                "plug's size only."
             ),
         ),
     )
@@ -579,8 +589,10 @@ AURORA_16 = LaptopProfile(
             "graphics and up to 45 W for the processor. This build has the "
             "RTX 5060 and the 6-cell 96 Wh battery. Dell does not publish "
             "each build's graphics power, so the 85 W here is the family's "
-            "ceiling. The 20 W for the rest of the machine, the battery "
-            "voltage and the standard charge rate are the twin's estimates."
+            "ceiling. The battery's 11.7 V is from Dell's owner's "
+            "manual. The 20 W for the rest of the machine and the standard "
+            "charge rate are the twin's estimates; the manual says the pack "
+            "also takes ExpressCharge, which is not modelled here."
         ),
         novice=(
             "Dell's lowest-priced 16-inch Alienware gaming laptop (model "
@@ -591,16 +603,19 @@ AURORA_16 = LaptopProfile(
             "the processor. This version has the RTX 5060 graphics chip and "
             "the larger battery, which holds 96 watt-hours. Dell does not "
             "say how many watts each graphics chip is given, so the twin "
-            "uses the 85 watt ceiling. Three numbers here are the twin's "
+            "uses the 85 watt ceiling. The battery's voltage, 11.7 volts, "
+            "is in Dell's owner's manual. Two numbers here are the twin's "
             "own estimates and not Dell's: about 20 watts for the screen, "
-            "memory, storage and fans, the battery's voltage, and how fast "
-            "the battery charges."
+            "memory, storage and fans, and how fast the battery charges. "
+            "Dell's manual also lists a faster charging mode, ExpressCharge, "
+            "which the twin leaves out for this laptop."
         ),
         expert=(
             "AC16250, RTX 5060, 6-cell 96 Wh, 130 W or 180 W brick. Dell: "
             "115 W combined cap, 85 W TGP and 45 W CPU ceilings; per-build "
-            "TGP unpublished. Rest of machine (20 W), pack voltage and "
-            "charge rate are estimates."
+            "TGP unpublished. Pack 11.7 V (manual). Rest of machine (20 "
+            "W) and charge rate are estimates; the pack's ExpressCharge "
+            "modes are not modelled."
         ),
     ),
     adapters=[
@@ -621,7 +636,7 @@ AURORA_16 = LaptopProfile(
                     "battery charges while a game runs and never has to "
                     "help. Its page does not say whether this graphics chip "
                     "ships with it."
-                    + _AURORA_UNREAD
+                    + _AURORA_ADAPTER[180]
                 ),
                 novice=(
                     "The larger of the two power adapters, 180 watts. Dell "
@@ -633,14 +648,14 @@ AURORA_16 = LaptopProfile(
                     "and it keeps charging while a game runs. Dell's page "
                     "does not say whether a laptop with this graphics chip "
                     "comes with this adapter."
-                    + _AURORA_UNREAD
+                    + _AURORA_ADAPTER[180]
                 ),
                 expert=(
                     "180 W brick, required by Dell on the RTX 5070. 45 W "
                     "over the 135 W worst case (115 W cap plus an estimated "
                     "20 W rest): no hybrid, charge headroom under load. "
                     "Pairing with this GPU unstated."
-                    + _AURORA_UNREAD
+                    + _AURORA_ADAPTER[180]
                 ),
             ),
         ),
@@ -669,8 +684,9 @@ AURORA_16_60WH = LaptopProfile(
             "this chassis, so the twin runs it at the family's 85 W "
             "ceiling, which makes this the worst case for the small brick "
             "and the small battery. The 20 W for the rest of the machine, "
-            "the battery voltage and the standard charge rate are the "
-            "twin's estimates."
+            "the 11.4 V battery voltage and the standard charge rate are "
+            "the twin's estimates. Dell's owner's manual gives this pack "
+            "11.7 V; no sum in the twin uses the voltage."
         ),
         novice=(
             "The cheapest version of the 16 Aurora. It has the RTX 4050 "
@@ -683,15 +699,17 @@ AURORA_16_60WH = LaptopProfile(
             "assumes the most Dell allows any Aurora, 85 watts, so what "
             "you see here is the hardest case for the small adapter and "
             "the small battery. About 20 watts for the rest of the "
-            "machine, the battery's voltage and the charging speed are "
-            "the twin's estimates, not Dell's figures."
+            "machine, the battery's 11.4 volts and the charging speed are "
+            "the twin's estimates, not Dell's figures. Dell's owner's "
+            "manual says 11.7 volts for this battery. Nothing the twin "
+            "works out uses the voltage."
         ),
         expert=(
             "AC16250 base build: RTX 4050, 3-cell 60 Wh, 130 W brick "
             "(required by Dell). 115 W combined cap; the RTX 4050's TGP is "
             "unpublished and run at the 85 W family ceiling as a worst "
-            "case. Rest of machine, pack voltage and charge rate are "
-            "estimates."
+            "case. Rest of machine, pack voltage (11.4 V; Dell's manual: "
+            "11.7 V, used in no sum) and charge rate are estimates."
         ),
     ),
     adapters=[_aurora_130(required=True), _aurora_unknown()],

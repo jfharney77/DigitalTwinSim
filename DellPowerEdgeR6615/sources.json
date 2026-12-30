@@ -54,13 +54,41 @@
   "url": "https://www.dell.com/support/manuals/en-us/oth-r6615/r6615_ism/thermal-restriction-matrix?guid=guid-d0ae2e2f-8333-40c8-b1b7-bda5d0226263&lang=en-us",
   "label": "R6615 Installation and Service Manual: thermal restriction matrix",
   "publisher": "dell.com",
-  "howRead": "search-excerpt",
-  "dateAccessed": "2026-12-19",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-29",
   "supports": [
-   "That a matrix by processor and drive cage exists and that some 400 W entries read Require DLC. No cell is used: the excerpt ran its columns together"
+   "Table 2 (air cooling, no GPU): 19 processor rows and 6 module sizes against 10 drive arrangements, read as drawn with the merged cells",
+   "Table 3 (air cooling, GPU): 240, 300 and 400 W bands and the module sizes against 5 front cages without rear drives",
+   "Prints 21 cores for the EPYC 9274F, where the shop page says 24"
   ],
   "citedIn": [
    "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/oth-r6615/r6615_ism/environmental-specifications?guid=guid-c04cbf5d-5317-454f-a2ca-a354f9940d65&lang=en-us",
+  "label": "R6615 Installation and Service Manual: environmental specifications",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "ASHRAE A2: 10 to 35 °C at or below 900 m, then 1 °C less per 300 m"
+  ],
+  "citedIn": [
+   "backend/app/thermal.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/oth-r6615/r6615_ism/thermal-air-restrictions?guid=guid-8cd7890c-755c-4bba-8b39-05f08839b591&lang=en-us",
+  "label": "R6615 Installation and Service Manual: thermal air restrictions",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Air cooling at A3 (40 °C): no processor above 240 W; at A4 (45 °C): none above 200 W. The list's other rows are not modelled"
+  ],
+  "citedIn": [
+   "backend/app/thermal.py"
   ]
  }
 ]

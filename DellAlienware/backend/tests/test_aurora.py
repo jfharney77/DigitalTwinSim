@@ -7,6 +7,7 @@ table is pinned beside them where the two differ.
 from __future__ import annotations
 
 import itertools
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -74,7 +75,28 @@ def test_the_estimates_are_named_as_estimates_in_the_catalog_text():
     for p in (AURORA, AURORA_60):
         assert "estimate" in p.description
         for a in p.adapters:
-            assert "manual was not read" in a.description, a.id
+            # Reading the wattage off a pin is still an assumption, said once.
+            assert "assum" in a.description or a.watts == 180, a.id
+            assert "not read" not in a.description, a.id
+
+
+def test_the_adapters_and_packs_against_dells_owners_manual():
+    """AC16250 Owner's Manual, read 2026-12-29: Power adapter, Battery."""
+    manual = {130: (19.5, 6.67), 180: (19.5, 9.23)}
+    for p in (AURORA, AURORA_60):
+        for a in p.adapters:
+            assert a.connector == "barrel"
+            assert (a.voltage, a.amps) == manual[a.watts]
+            assert a.voltage * a.amps == pytest.approx(a.watts, rel=0.01)
+            if a.recognized:
+                assert "owner's manual rates it at 19.5 V" in a.description
+    assert AURORA.battery.voltage == 11.7
+    # The manual gives the 60 Wh pack 11.7 V too. The profile still serves the
+    # 11.4 V it was built with, labelled, and no sum in the engine reads it.
+    assert AURORA_60.battery.voltage == 11.4
+    assert "11.7 V" in AURORA_60.description and "estimates" in AURORA_60.description
+    engine = Path(__file__).parents[1] / "app" / "engine.py"
+    assert "battery.voltage" not in engine.read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("profile", [AURORA, AURORA_60], ids=lambda p: p.id)

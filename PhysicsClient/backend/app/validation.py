@@ -8,7 +8,7 @@ scenario, not an error). Pure module: no FastAPI, no IO.
 from __future__ import annotations
 
 from .constants import value as C
-from .constants import POSTURE_RULES
+from .constants import POSTURE_RULES, PSU_CLASS_SOURCE
 from .engine import sink_available_w, thermal_budget_w
 from .models import Environment, Scenario, Validation
 
@@ -224,6 +224,17 @@ def validate(scenario: Scenario) -> list[Validation]:
                 ),
                 source="estimate",
             ))
+
+    if cfg.form_factor == "desktop" and cfg.psu_class == "gold":
+        out.append(Validation(
+            rule_id="psu-class", level="ok",
+            message=(
+                "Supply read as 80 PLUS Gold on a 115 V outlet: 87, 90 and "
+                "87% at 20, 50 and 100% load, flat below 20%. The default "
+                "tower uses 90, 92 and 89%, which is Gold only at 230 V."
+            ),
+            source=PSU_CLASS_SOURCE,
+        ))
 
     # Rule 6 — worn battery advisory.
     if laptop and cfg.battery_health_pct < 90:

@@ -289,6 +289,11 @@ class CoolingResponse(CamelModel):
     intro: str = ""
 
 
+# DCI-320: "constant" is the 1.2 kg/m^3 every served trace uses; "ideal-gas"
+# is dry air at the order's class limit.
+AirModel = Literal["constant", "ideal-gas"]
+
+
 class OrderRequest(CamelModel):
     """The body of ``POST /api/cooling``: one processor, chassis and class,
     by the ids ``GET /api/options`` lists. Defaults are the default order."""
@@ -296,6 +301,17 @@ class OrderRequest(CamelModel):
     cpu: str = "9755"
     chassis: str = "10x25"
     ashrae: str = "A2"
+    # Left out of serialization on "constant", so the orders the use cases
+    # carry are unchanged.
+    air_model: AirModel = "constant"
+
+    @model_serializer(mode="wrap")
+    def _omit_default_air_model(self, handler):
+        data = handler(self)
+        if self.air_model == "constant":
+            data.pop("air_model", None)
+            data.pop("airModel", None)
+        return data
 
 
 class CpuOption(CamelModel):

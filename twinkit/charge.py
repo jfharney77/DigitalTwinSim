@@ -33,7 +33,12 @@ the DellAlienware twin cites from Dell KB 000123069 turned into C-rates:
 minutes" is 1.05 C to 35 %. Dell's support site refused a request for that
 article on 2026-12-19 (HTTP 403), so both figures are quoted from the twin's
 citation and were not re-read; ``ChargeMode.source`` says so. Dell gives the
-times with the computer off and as typical. The standard rate, the
+times with the computer off and as typical. Read since, on 2026-12-29: that
+article says ExpressCharge reaches 80 % in about an hour and gives no Boost
+time; the Alienware 16 Aurora (AC16250) Owner's Manual gives Boost 0 to 35 %
+in about 20 minutes, the figure used here; the WD19 dock guide gives 80 % in
+about one hour and Boost 35 % in 15 minutes, a faster claim for another set of
+machines. The standard rate, the
 termination fraction and the temperature window are estimates.
 
 Pure: no I/O, no clock, no randomness. It imports only ``math`` and

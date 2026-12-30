@@ -10,16 +10,15 @@ Read on 2026-12-19:
   supplies, "Up to 4 hot plug fans" and "1U rack server".
 
 Dell's Installation and Service Manual and technical guide refused the reader
-(HTTP 403), so nothing here was read from them today. Two things come only
+that day (HTTP 403), so nothing here was read from them then. Two things come only
 from a search engine's excerpt of the manual and say so wherever they appear:
 how many DIMMs are allowed, and the sentence about unbalanced memory. The
 96 and 128 GB modules are quoted from the catalogue item this twin was built
 from, whose author read the manual on 2026-12-12; they were not read again.
 
-The manual's thermal restriction matrix was not read, so this module holds no
-ambient temperature, no liquid cooling verdict and no
-``twinkit.restrictions.Matrix``. The one cooling rule it does hold is the shop
-page's: which heat sink goes with which processor.
+The manual's thermal restriction matrix was opened in a browser on 2026-12-29
+and lives in ``thermal.py``. The one cooling rule held here is the shop page's:
+which heat sink goes with which processor.
 
 Pure: imports only ``typing``.
 """
@@ -100,10 +99,8 @@ FEWEST_CORES = "9174F"   # 16
 MOST_CORES = "9754"      # 128
 
 MATRIX_NOTE = (
-    "Not answered here: how warm the room may be, or whether a processor needs liquid cooling. "
-    "Dell's manual settles both in a thermal restriction matrix by processor and drive cage. "
-    "Dell's site refused that page on 2026-12-19, so the twin holds no cell of it. A search "
-    "excerpt shows some 400 W entries reading Require DLC (direct liquid cooling)."
+    "Both depend on the drive cage as well as the processor. Dell's thermal restriction matrix "
+    "answers for each pair; pick a cage under \"How warm may the room be?\"."
 )
 
 

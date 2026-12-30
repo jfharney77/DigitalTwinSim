@@ -8,6 +8,9 @@ import type {
   PopulateResponse,
   ScenarioInfo,
   ServerAnatomy,
+  ThermalMatrix,
+  ThermalRequest,
+  ThermalVerdict,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -54,6 +57,22 @@ export async function fetchBoard(board: BoardRequest): Promise<BoardVerdict> {
     body: JSON.stringify(board),
   });
   if (!r.ok) throw new Error(`board ${r.status}`);
+  return r.json();
+}
+
+export async function fetchThermalMatrix(): Promise<ThermalMatrix> {
+  const r = await apiFetch(url("/thermal"));
+  if (!r.ok) throw new Error(`thermal ${r.status}`);
+  return r.json();
+}
+
+export async function fetchThermal(build: ThermalRequest): Promise<ThermalVerdict> {
+  const r = await apiFetch(`${BASE}/thermal`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(build),
+  });
+  if (!r.ok) throw new Error(`thermal ${r.status}`);
   return r.json();
 }
 

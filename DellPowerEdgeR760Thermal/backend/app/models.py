@@ -157,6 +157,13 @@ class RoomSettings(CamelModel):
     restart_after_s: int | None = Field(600, ge=30, le=7200)
 
 
+# DCI-320: the density of the air the fans move. "constant" is the 1.2 kg/m³
+# less 9 % per 1,000 m every earlier trace used; "ideal-gas" is
+# twinkit.air.density at the site's standard pressure and the temperature the
+# server breathes.
+AirModel = Literal["constant", "ideal-gas"]
+
+
 class Environment(CamelModel):
     inlet_c: float = Field(22, ge=15, le=45)
     altitude_m: int = Field(0, ge=0, le=3000)
@@ -176,6 +183,8 @@ class Environment(CamelModel):
     # The room and one loss of cooling (DCI-283). None: no room, and the
     # key is left off the wire.
     room: RoomSettings | None = None
+    # Left off the wire on "constant", like the settings above.
+    air_model: AirModel = "constant"
 
     @model_serializer(mode="wrap")
     def _omit_default_aisle(self, handler):
@@ -195,6 +204,9 @@ class Environment(CamelModel):
         # DCI-283: an environment with no room serializes as it did before.
         if self.room is None:
             data.pop("room", None)
+        if self.air_model == "constant":
+            data.pop("air_model", None)
+            data.pop("airModel", None)
         return data
 
 

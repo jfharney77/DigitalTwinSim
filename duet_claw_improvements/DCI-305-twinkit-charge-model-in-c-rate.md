@@ -153,3 +153,10 @@ golden updates that must be explained one by one.
   on 2026-12-15), covering every item then marked Proposed; priority
   unchanged.
 - 2026-12-27: **In progress.** The shared charge curve is built on HarneyHome. Still missing: moving Alienware and Chromebook14 to it, which would change served numbers and waits on John. From HarneyHome's build reports; the code is not on GitHub.
+- 2026-12-29: **In progress.** DellAlienware gains `chargeRule: "shared"`, off
+  by default, beside PhysicsClient's `chargeCurve`. Dell's KB 000123069 (80 %
+  in about an hour), the AC16250 manual (Boost 35 % in about 20 minutes) and
+  the WD19 dock guide (Boost 35 % in 15 minutes) were read. Still missing: the
+  first criterion, that neither twin keeps a watt constant for the charge rate.
+  It needs the shared rule made the default, which changes served numbers and
+  waits on John.

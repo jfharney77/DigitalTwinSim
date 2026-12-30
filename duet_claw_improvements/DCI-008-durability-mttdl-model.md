@@ -1,8 +1,8 @@
 # DCI-008 Durability model: MTTDL and the odds of data loss
 
 - **Category:** Intelligence
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** XL, deep reasoning (about 500k to 1M tokens of derivation and verification)
 - **Added:** 2026-12-04
 
@@ -102,3 +102,9 @@ implementation and review.
 - 2026-12-06 00:00 ET check: **In progress** after John's `8a5be8a` on `add-ai-factory-twins`. Partly built: `PhysicsME5/backend/app/durability.py` and `MODEL.md` exist; still missing the shared `twinkit/durability.py`, the PowerScale protection explorer and cross-node erasure coding. Next step: lift ME5's `durability.py` into `twinkit/durability.py` with its tests, then build the PowerScale explorer on it.
 - 2026-12-12 00:00 ET check: still **In progress**. John's `15ddf9c5` touches it but adds no files; still missing twinkit/durability.py, PowerScale app/protection.py and ProtectionPage.tsx. Next step: commit those files, then finish the rest.
 - 2026-12-27: **In progress.** Built on HarneyHome: mirroring from 2x to 8x and neighborhoods, on a new PowerScale route. Still missing: the five-level text on the existing `/api/protection` route, which would change what it serves, and Dell's own neighborhood sizes (its page refused access, so 20 is an estimate). From HarneyHome's build reports; the code is not on GitHub.
+- 2026-12-29: **Implemented.** Checked against the acceptance criteria: all
+  five are met by `twinkit/durability.py` and its tests, and `/api/durability`
+  prices mirrors, neighborhoods and outages that end. Dell's Info Hub page on
+  neighborhoods now redirects to a landing page, so the sizes still rest on a
+  Dell engineer's blog, as labelled. The five-level text on `/api/protection`
+  (step 5) is decision 5 in `MERGE_SUMMARY.md` and was not taken.
