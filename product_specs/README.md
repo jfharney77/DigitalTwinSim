@@ -1,6 +1,6 @@
-# Product specs: 250 more Dell products
+# Product specs: 255 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 240 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 245 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -262,3 +262,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 248 | [Dell ComfortView Plus](DellComfortViewPlus.md) | client | proposed | Takes almost a third off one blue and leaves the page white, and is judged by the mix and not by the amount | `the-blue-steps-aside` |
 | 249 | [PERC capacity expansion](DellPERCCapacityExpansion.md) | storage | proposed | Adds a disk to an array that is in use, and has to move everything on it to do so | `every-stripe-is-carried` |
 | 250 | [Data Domain low-bandwidth optimization](DellDataDomainLowBandwidth.md) | resilience | proposed | Halves what goes over a slow line, and makes a fast one slower | `send-only-the-word` |
+| 251 | [PERC Replace Member](DellPERCReplaceMember.md) | server | proposed | Copies a disk while it is still alive, so the array never stands without protection | `copied-while-it-still-lives` |
+| 252 | [PowerSwitch port security](DellPortSecurity.md) | network | proposed | Lets each socket know one device, and can't tell that device from another that uses its name | `a-badge-is-not-a-face` |
+| 253 | [PowerStore import](DellPowerStoreImport.md) | storage | proposed | Moves a volume while it is being used, and keeps the old one up to date so that you can still turn back | `the-old-one-still-counts` |
+| 254 | [Dell Auto On Time](DellAutoOnTime.md) | client | proposed | Starts the computers before anybody comes, and knows neither holidays nor how to turn them off | `it-only-knows-how-to-wake` |
+| 255 | [iDRAC Automatic Certificate Enrollment](DellIDRACCertificateEnrollment.md) | management | proposed | Renews the identity papers of a thousand servers, until the office that issues them is closed | `nobody-renews-anything` |
