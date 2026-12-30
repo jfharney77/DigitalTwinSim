@@ -125,7 +125,7 @@ def test_each_beat_pins_the_step_it_narrates():
     assert "battery will have to supplement" in budget.description
     charge = _state("charge-ramp")
     assert charge.phase == "charge" and charge.charge_stage == "cc"
-    assert charge.charge_w == 90.0
+    assert charge.charge_w == 77.6
     hybrid = _state("hybrid-power")
     assert hybrid.hybrid and hybrid.battery_w > 0
     assert hybrid.ac_w == 280.0

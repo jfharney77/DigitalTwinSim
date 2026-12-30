@@ -364,14 +364,15 @@ def build_tour(anatomy: Anatomy) -> Tour:
         ),
         TourStep(
             id="charge-ramp",
-            title="Ninety watts into the pack",
+            title="An hour to eighty percent",
             script=L(
                 novice=(
                     "Before the laptop is even switched on, the adapter starts "
                     "filling the battery, a 97 watt-hour pack of six lithium-ion "
                     "cells across the front of the machine. The charging circuit "
-                    "pushes a steady 90 watts or so into it, and this is where the "
-                    "battery percentage climbs quickly. Dell calls this "
+                    "pushes a steady 78 watts or so into it, sized so that the "
+                    "battery reaches 80% in about an hour, and this is where "
+                    "the percentage climbs quickly. Dell calls this "
                     "ExpressCharge. Near the top it changes approach: it holds the "
                     "voltage steady and lets the flow shrink, which is why the last "
                     "fifth of any charge takes so long. A nearly empty battery "
@@ -381,7 +382,8 @@ def build_tour(anatomy: Anatomy) -> Tour:
                 standard=(
                     "With the machine still off, the charger fills the 97 Wh "
                     "six-cell lithium-ion pack. This is the constant-current bulk "
-                    "stage: a steady ~90 W while cell voltage rises, the regime "
+                    "stage: a steady ~78 W while cell voltage rises, 0.8 of the "
+                    "pack's capacity per hour, the regime "
                     "Dell sells as ExpressCharge and rates at roughly 80% in an "
                     "hour with the computer off. "
                     "Near the top the charger switches to constant voltage and the "
@@ -390,7 +392,7 @@ def build_tour(anatomy: Anatomy) -> Tour:
                     "illustrative."
                 ),
                 expert=(
-                    "Powered-off charge, 97 Wh 6-cell pack: CC bulk ~90 W "
+                    "Powered-off charge, 97 Wh 6-cell pack: CC bulk ~78 W, 0.8 C "
                     "(ExpressCharge, ~80% in 1 h), then CV taper; precharge only "
                     "below 10%. Illustrative."
                 ),
@@ -419,7 +421,7 @@ def build_tour(anatomy: Anatomy) -> Tour:
                     "chips instead, to protect the battery. How long that takes "
                     "depends on the gap. With both chips flat out the gap is 27 "
                     "watts, and the Hybrid endurance trace on the power path "
-                    "page times it: a little over two hours."
+                    "page times it: about two hours."
                 ),
                 standard=(
                     "The OS is up and a game is running in Full Speed mode (fans "
@@ -431,14 +433,14 @@ def build_tour(anatomy: Anatomy) -> Tour:
                     "draining while plugged in. The books still balance on every "
                     "step, AC plus battery equals system plus charge. Below about "
                     "20% the EC disables hybrid and throttles instead. The Hybrid "
-                    "endurance trace puts a clock on that for a 27 W gap: a "
-                    "little over two hours, on an estimated discharge efficiency."
+                    "endurance trace puts a clock on that for a 27 W gap: "
+                    "about two hours, on an estimated discharge efficiency."
                 ),
                 expert=(
                     "Hybrid: ~294 W demand vs 280 W adapter; pack supplies ~14 W "
                     "in parallel. acW + batteryW == systemW + chargeW holds every "
                     "step. Disabled below ~20%; throttle instead. Hybrid "
-                    "endurance trace: 27 W gap, ~133 min to the floor at an "
+                    "endurance trace: 27 W gap, ~121 min to the floor at an "
                     "estimated 95%."
                 ),
             ),

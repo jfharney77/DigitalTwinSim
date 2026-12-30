@@ -28,7 +28,6 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 
 | ID | Title | Category | Priority | Status | Effort | Added | Spec |
 |---|---|---|---|---|---|---|---|
-| DCI-305 | One laptop charge model in twinkit, in pack-relative rates: PhysicsClient and DellAlienware push a fixed 90 W into any ExpressCharge pack, so a 68 Wh pack reaches 80 % in about 36 minutes instead of Dell's "about an hour"; one CC/CV model fitted to Dell's two stated points fixes both and serves the new laptop twins | Other | P2 | In progress | M | 2026-12-14 | [spec](DCI-305-twinkit-charge-model-in-c-rate.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -333,6 +332,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-302 | Dell Chromebook 14 (CC14260) twin: a 6 W N150 and a 45 Wh pack that ends a seven-hour school day at about 38 % new and 22 % at 80 % health, and a 30-unit cart on one 15 A circuit that can ExpressCharge the whole class at once (about 1.26 of 1.44 kW) but must stagger Boost (about 1.66 kW; 26 units at most) (estimates) | New product | — | Implemented (HarneyHome) | L | 2026-12-14 | [spec](DCI-302-dell-chromebook-14-classroom-day-and-the-cart.md) |
 | DCI-303 | Prefill in NvidiaTriton's in-flight batching, chunked or split: a 5.6 ms decode step hides about 175 prompt tokens of arithmetic, so prompts up to about 1,900 tokens cost nothing at full decode load; at 4,096 tokens one GPU doing both serves 8.0 requests/s at a 15.1 ms token gap, a split pool 5.0 per GPU at 10.1 ms, so splitting buys the token gap, not throughput (estimates) | Intelligence | — | Implemented (HarneyHome) | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-14 | [spec](DCI-303-triton-prefill-chunked-or-split.md) |
 | DCI-304 | Fix the source, not the query, in DellDataLakehouse: rewriting the CSV `returns` table once as Iceberg partitioned by reason cuts it from 90 GB to about 0.5 GB a query, the query from 138.3 to about 48.8 GB and 70.5 to about 27.6 s, and pays back on the second run (estimates) | Intelligence | — | Implemented (HarneyHome) | M | 2026-12-14 | [spec](DCI-304-lakehouse-rewrite-the-csv-table.md) |
+| DCI-305 | One laptop charge model in twinkit, in pack-relative rates: PhysicsClient and DellAlienware push a fixed 90 W into any ExpressCharge pack, so a 68 Wh pack reaches 80 % in about 36 minutes instead of Dell's "about an hour"; one CC/CV model fitted to Dell's two stated points fixes both and serves the new laptop twins | Other | — | Implemented | M | 2026-12-14 | [spec](DCI-305-twinkit-charge-model-in-c-rate.md) |
 | DCI-306 | Draw the addresses the slot keeps on DellPowerEdgeMX7000's ChassisView: a four-line address card on every slot lane (two virtual MACs, two virtual WWPNs), lit while the fabrics see them and hollow while the bay is empty, with the replacement sled's own factory addresses drawn struck through under slot 3 | Visual | — | Implemented (HarneyHome) | M | 2026-12-14 | [spec](DCI-306-mx7000-chassisview-slot-address-cards.md) |
 | DCI-307 | Dell Pro Compact Silent Keyboard and Mouse (KM555) twin: "up to 36 months" is set by the hours the keyboard stays awake, not by typing (37.2 months at 8 h on weekdays, 27.5 left awake all week), while the mouse on one AA reaches 36 months only below about 28 minutes of movement a day and lasts about 12 months at two hours (estimates) | New product | — | Implemented (HarneyHome) | L | 2026-12-14 | [spec](DCI-307-dell-pro-km555-keyboard-and-mouse-battery-years.md) |
 | DCI-308 | A rate controller for NvidiaGeForceNOW on a changing path: detect the drop from queue delay (8 ms, false alarms about one in 263 s at 2 ms jitter), back off to 0.75 of the measured rate (10 late frames instead of the twin's 38), and climb back in steps bounded by the slack, so a path that stays bad loses no frames where jumping back to 4K loses 230 to 430 in 10 s (estimates) | Intelligence | — | Implemented (HarneyHome) | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-14 | [spec](DCI-308-geforce-now-rate-control-detect-back-off-climb.md) |
@@ -435,21 +435,14 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-405 | A mount record on every monitor twin: panel weight without stand, VESA pattern and Dell's source in one shared `twinkit` type, with a repo check that every monitor profile carries one (no monitor twin records either figure today) | Other | — | Implemented (HarneyHome) | S | 2026-12-17 | [spec](DCI-405-monitor-twins-mount-records.md) |
 | DCI-406 | A page of its own that draws the PowerEdge R740, R750, R760 and R770 to one scale: the width and length of every part, the gaps between parts, and what moved (supplies 5 mm apart in the R740 and 271 mm in the R770; memory slots 9.2 to 7.5 mm apart), with every figure marked published, standard, measured or estimate | Visual | — | Implemented (HarneyHome) | M | 2026-12-22 | [spec](DCI-406-server-layouts-r740-to-r770.md) |
 
-Rows are in build order: the item with a part still missing first, then
-the 405 Implemented items in ID order. 406 items in all: 405 Implemented
-(52 in John's `8a5be8a`, DCI-035 in his `15ddf9c5`, 343 built on HarneyHome
-and merged on 2026-12-27, and 9 finished on 2026-12-29) and 1 In progress.
-Nothing is Proposed, Approved, Suspended or Declined.
+Rows are in ID order. 406 items in all, all Implemented (52 in John's
+`8a5be8a`, DCI-035 in his `15ddf9c5`, 343 built on HarneyHome and merged on
+2026-12-27, 9 finished on 2026-12-29 and DCI-305 on 2026-12-30). Nothing is In
+progress, Proposed, Approved, Suspended or Declined.
 
 ## Next to build
 
-One item has a part missing, and it waits on a decision and not on code.
-
-- **DCI-305 (In progress):** the shared charge rule is a setting on
-  PhysicsClient (`chargeCurve`) and, since 2026-12-29, on DellAlienware
-  (`chargeRule`). Still missing: making it the default in both, so that
-  neither keeps a watt constant for the charge rate. That changes served
-  numbers and waits on John. DellChromebook14 keeps its own charge model.
+No item has a part missing.
 
 Four Implemented items meet their acceptance criteria and still carry a
 choice for John, because the default he sees today was left alone. Each is in
@@ -464,6 +457,12 @@ choice for John, because the default he sees today was left alone. Each is in
   NVIDIA's manual says four (decision 6).
 
 ## Status notes
+
+- **2026-12-30, DCI-305 (John).** Not a scheduled batch. Asked "Should the
+  charging rule go on?", John wrote "yes" on 2026-12-30. The shared charge rule
+  is now how every pack in PhysicsClient and DellAlienware charges, and both
+  fixed watt constants are gone. The numbers that moved are in each twin's
+  README. 406 items: 406 Implemented.
 
 - **2026-12-29, the last ten open items (John).** Not a scheduled batch. John
   wrote "Approve and implement all digitaltwinsim improvements" on

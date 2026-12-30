@@ -64,6 +64,9 @@ def test_every_figure_names_its_source_and_estimates_say_so(sheet):
         assert f.source.strip(), name
         if f.estimated:
             assert f.source.startswith("estimate"), name
+        elif sheet.id == "charge-curve":
+            # Dell's two times, read when the rule became the default.
+            assert "read 2026-12-29" in f.source, name
         elif f.source.startswith("quoted, not re-read"):
             # A figure a page refused to serve on the build day (DCI-305,
             # 282, 297): it says who read it and when, and is never worded
@@ -262,12 +265,12 @@ def test_dci292_same_watts_wider_chip():
     assert (t1[-1].gpu_power_w, t1[-1].render_rate_pct, t2[-1].render_rate_pct) == (38.0, 71.3, 83.5)
     # The smaller shell reaches the cap sooner than the Pro Max 14's.
     first = lambda tr: next(s.t for s in tr if s.pl_state == "skin-limited")
-    assert (first(t1), first(ref)) == (267, 418)
+    assert (first(t1), first(ref)) == (266, 419)
     # What the item expected and the engine does not give: the clamped
     # machines do not rest in the footprint ratio, because the governor has
     # hysteresis and each rests below its own ceiling.
     heat = lambda tr: sum(s.system_power_w for s in tr[450:]) / len(tr[450:])
-    assert heat(t1) / heat(ref) == pytest.approx(0.84, abs=0.01)
+    assert heat(t1) / heat(ref) == pytest.approx(0.86, abs=0.01)
     assert heat(t1) < float(skin_ceiling_w(PMP14_1000_130W, 35.0))
 
 
@@ -299,13 +302,17 @@ def test_dci287_the_charge_table():
     for charger, want in SPEC_TABLE_MIN.items():
         got = [pv14.minutes_to_pct(charger, w) for w in (6.0, 9.0, 20.0)]
         for g, w in zip(got, want):
+            # The item assumed no limit from the pack; at 0.8 of 54 Wh per hour
+            # (DCI-305) it takes 43.2 W at most, so its 48 min is 52.5 here.
+            w = max(w, 52.5)
             # The item gives hours to one decimal below 45 W: 3 minutes each way.
             assert g == pytest.approx(w, abs=3.0 if charger < 45 else 1.0), (charger, got)
     assert pv14.minutes_to_pct(65, 9) == pv14.minutes_to_pct(100, 9)
     assert pv14.minutes_to_pct(20, 9) is None
     assert pv14.minutes_to_pct(30, 9) == pytest.approx(108.0)
-    # "From 45 to 65 W saves 10 to 22 minutes": 9.9 at idle, 22.0 at 20 W.
-    assert pv14.minutes_to_pct(45, 6) - pv14.minutes_to_pct(65, 6) == pytest.approx(9.9, abs=0.05)
+    # The item's "from 45 to 65 W saves 10 to 22 minutes" is 5.7 at idle, where
+    # the pack's own rate binds, and still 22.0 at 20 W.
+    assert pv14.minutes_to_pct(45, 6) - pv14.minutes_to_pct(65, 6) == pytest.approx(5.7, abs=0.05)
     assert pv14.minutes_to_pct(45, 20) - pv14.minutes_to_pct(65, 20) == pytest.approx(22.0, abs=0.05)
 
 
@@ -335,7 +342,7 @@ def test_dci287_from_65_w_up_the_charger_makes_no_difference():
     a = _charge_run(PV14_65W, OFFICE, 3300)
     b = _charge_run(PV14_100W, OFFICE, 3300)
     assert [s.model_dump() for s in a] == [s.model_dump() for s in b]
-    assert a[100].adapter_available_w == 53.0 and a[100].charge_w == 44.0
+    assert a[100].adapter_available_w == 53.0 and a[100].charge_w == 43.2
     t80 = next(s.t for s in a if s.battery_pct >= 80)
     assert t80 / 60 == pytest.approx(pv14.minutes_to_pct(65, 9.0), abs=1)
     c = _charge_run(PV14_45W, OFFICE, 4000)
@@ -361,7 +368,7 @@ def test_dci287_the_charger_in_the_drawer():
     trace, log, _ = run(g.scenario)
     took = {t: trace[t].adapter_available_w for t in (60, 300, 450, 550)}
     assert took == {60: 30.0, 300: 53.0, 450: 53.0, 550: 0.0}
-    assert (trace[60].charge_w, trace[300].charge_w, trace[450].charge_w) == (21.0, 44.0, 44.0)
+    assert (trace[60].charge_w, trace[300].charge_w, trace[450].charge_w) == (21.0, 43.2, 43.2)
     assert (trace[130].battery_discharge_w, trace[340].battery_discharge_w) == (30.1, 7.1)
     # Under the floor: nothing from the wall, the pack carries the laptop,
     # and the log says the behaviour is the model's.

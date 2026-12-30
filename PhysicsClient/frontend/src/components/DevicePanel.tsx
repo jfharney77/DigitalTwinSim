@@ -264,9 +264,6 @@ export function DevicePanel({
       {t.chargePacks && (
         <div className="device-block" data-block="charge-curve">
           {charging && <div className="device-live charge-live">{charging}.</div>}
-          {!charging && (
-            <div className="mini">This build charges on the older rule: a fixed 90 W into any pack, tapering above 80%.</div>
-          )}
           {ghost && ghostName && state && (
             <div className="device-live">
               {ghostName} beside it: pack at {ghost.batteryPct.toFixed(0)}% taking {ghost.chargeW.toFixed(1)} W,
@@ -275,7 +272,7 @@ export function DevicePanel({
           )}
           <table className="device-table">
             <thead>
-              <tr><th>Pack</th><th>Fixed 90 W is</th><th>to 80%</th><th>Express curve</th><th>to 80%</th><th>Boost to 35%</th></tr>
+              <tr><th>Pack</th><th>Earlier 90 W was</th><th>to 80%</th><th>Express rule</th><th>to 80%</th><th>Boost to 35%</th></tr>
             </thead>
             <tbody>
               {t.chargePacks.map((r) => (
@@ -292,8 +289,8 @@ export function DevicePanel({
           </table>
           <div className="mini">
             Times are from empty with an ample adapter and the machine off. The express and boost
-            rates are fitted to two times Dell states; they are quoted from the DellAlienware twin
-            and were not re-read. Above 80% the curve tapers with a {t.chargeTaperTauMin} minute
+            rates are fitted to two times Dell states. Every laptop here charges on this rule; until
+            30 December 2026 each took 90 W whatever its pack. Above 80% the charge tapers with a {t.chargeTaperTauMin} minute
             time constant and ends.
           </div>
         </div>

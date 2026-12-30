@@ -14,14 +14,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import adapter, chargecurve, gan100, pw7t1
-from app.constants import value as C
+from app.constants import CONSTANTS, value as C
 from app.engine import simulate
 from app.main import app
-from app.models import DeviceConfig, Environment, Scenario, SimEvent, SimState
+from app.models import BATTERY_WH, DeviceConfig, Environment, Scenario, SimEvent, SimState
 from app.presets import (
     AW_LAPTOP,
     CHARGE_EXPRESS_68,
-    CHARGE_FIXED_68,
+    CHARGE_EXPRESS_97,
     CONFIG_PRESETS,
     GUIDED_SCENARIOS,
     IDLE,
@@ -78,16 +78,36 @@ def charge_run(cfg: DeviceConfig, seconds: int = 4200, start: int = 1):
                              environment=Environment(start_charge_pct=start)))[0]
 
 
-def test_the_fixed_rule_fills_a_small_pack_too_fast():
-    """The catalog item's table: 90 W is 1.32 C on 68 Wh and reaches 80 % in
-    36.3 minutes from empty. The engine, from 1 %, agrees."""
-    trace = charge_run(CHARGE_FIXED_68)
-    assert trace[600].charge_w == 90.0
-    assert "chargeStage" not in trace[600].model_dump(by_alias=True)
-    from_one = charge.fixed_watt_minutes(68, 90.0, 79.0)          # 35.8 min
-    assert first_t(trace, 80) / 60 == pytest.approx(from_one, abs=0.1)
-    # The linear taper to zero is still charging at 70 minutes.
-    assert 0 < trace[4200].charge_w < 3 and trace[4200].battery_pct < 100
+def test_a_laptop_that_names_no_mode_charges_in_express():
+    """The default since 2026-12-30: the same watts and levels as a build that
+    names the mode, without the stage on the wire."""
+    plain = charge_run(AW_LAPTOP.model_copy(update={"battery_wh": 68}))
+    named = charge_run(CHARGE_EXPRESS_68)
+    assert plain[600].charge_w == 54.4
+    assert "chargeStage" not in plain[600].model_dump(by_alias=True)
+    assert [s.model_dump(exclude={"charge_stage"}) for s in plain] == [
+        s.model_dump(exclude={"charge_stage"}) for s in named]
+
+
+def test_no_watt_constant_sets_the_charge_rate():
+    for name in ("charge_rate_max_w", "charge_taper_pct"):
+        assert name not in CONSTANTS
+
+
+def test_every_pack_the_builder_offers_takes_the_stated_hour():
+    """The acceptance criterion: each pack in BATTERY_WH, from 1 % on an
+    ample adapter, is at 80 % in 60 ± 1 min, and at 35 % in 20 ± 1 in boost."""
+    for wh in BATTERY_WH:
+        cfg = AW_LAPTOP.model_copy(update={"battery_wh": wh, "charger_w": 330})
+        assert first_t(charge_run(cfg, 3700, start=1), 80) / 60 == pytest.approx(60, abs=1), wh
+        boost = cfg.model_copy(update={"charge_curve": "boost"})
+        assert first_t(charge_run(boost, 1300, start=1), 35) / 60 == pytest.approx(20, abs=1), wh
+
+
+def test_two_packs_side_by_side_reach_80_at_the_same_minute():
+    small, big = charge_run(CHARGE_EXPRESS_68, 2400, 40), charge_run(CHARGE_EXPRESS_97, 2400, 40)
+    assert (small[600].charge_w, big[600].charge_w) == (54.4, 77.6)
+    assert first_t(small, 80) == first_t(big, 80) == pytest.approx(1800, abs=2)
 
 
 def test_the_curve_takes_the_stated_hour_whatever_the_pack():
@@ -197,8 +217,8 @@ def test_the_trace_carries_the_brick_and_follows_the_first_order_lag():
     # Half an hour of full load is still 20 K short of the steady 75.5 C.
     assert trace[1799].adapter_surface_c < 22 + 53.5 - 19
     # After the work stops the pack recharges, so the loss falls slowly.
-    assert trace[1860].adapter_loss_w > 4.5 and trace[2400].adapter_loss_w < 3
-    assert trace[2400].adapter_surface_c == pytest.approx(52.55, abs=0.05)
+    assert trace[1860].adapter_loss_w > 3.7 and trace[2400].adapter_loss_w < 3
+    assert trace[2400].adapter_surface_c == pytest.approx(51.74, abs=0.05)
     # The flat 0.90 reads 111.1 W for the same 100 W.
     flat = simulate(Scenario(config=PM14_100W, workload=STRESS, duration_s=60))[0][-1]
     assert flat.ac_input_w == 111.1
@@ -210,8 +230,9 @@ def test_the_cushion_runs_hotter_from_the_same_loss():
     cushion, _, _ = simulate(g.scenario.model_copy(update={"config": PM14_GAN_CUSHION}))
     assert all(a.adapter_loss_w == b.adapter_loss_w for a, b in zip(desk, cushion))
     assert cushion[1799].adapter_surface_c == pytest.approx(63.5, abs=0.1)
-    # Still rising ten minutes after the load stops; the desk brick is cooling.
-    assert cushion[2400].adapter_surface_c > cushion[1799].adapter_surface_c
+    # Still rising a few minutes after the load stops; the desk brick is cooling.
+    assert max(cushion, key=lambda s: s.adapter_surface_c).t == pytest.approx(2010, abs=60)
+    assert cushion[2400].adapter_surface_c == pytest.approx(63.3, abs=0.1)
     assert desk[2400].adapter_surface_c < desk[1799].adapter_surface_c
     assert all(c.adapter_surface_c >= d.adapter_surface_c for c, d in zip(cushion, desk))
     # An hour of full load, for the record: 68.0 C on the desk, 88.8 C on the cushion.
@@ -335,15 +356,15 @@ def test_the_sheets_and_presets_are_served():
     assert devices["pro-precision-7-t1"]["tables"]["allowance"][1]["rest90"]["allowanceW"] == 125
     presets = {p["id"]: p for p in client.get("/api/presets/configs").json()}
     assert presets["charge-express-68wh"]["config"]["chargeCurve"] == "express"
-    assert "chargeCurve" not in presets["charge-fixed-68wh"]["config"]
+    assert presets["charge-express-97wh"]["config"]["batteryWh"] == 97
     assert presets["pm14-gan-cushion"]["config"]["adapterPlacement"] == "cushion"
     body = BY_ID["the-bricks-own-heat"].scenario.model_dump(by_alias=True)
     r = client.post("/api/simulate", json=body).json()
     assert r["trace"][600]["adapterSurfaceC"] == 37.0
-    # The guided charge run: 40 % to 80 % in half the stated hour, 18 min on the fixed rule.
+    # The guided charge run: 40 % to 80 % in half the stated hour, on either pack.
     g = BY_ID["an-hour-to-eighty"].scenario
     assert first_t(simulate(g)[0], 80) / 60 == pytest.approx(30.0, abs=0.1)
-    fixed = simulate(g.model_copy(update={"config": CHARGE_FIXED_68}))[0]
-    assert first_t(fixed, 80) / 60 == pytest.approx(18.1, abs=0.1)
+    big = simulate(g.model_copy(update={"config": CHARGE_EXPRESS_97}))[0]
+    assert first_t(big, 80) / 60 == pytest.approx(30.0, abs=0.1)
     assert simulate(g)[0][2400].charge_w == pytest.approx(28.9, abs=0.1)
     assert client.post("/api/simulate", json={"config": {"adapterId": "no-such-brick"}}).status_code == 422

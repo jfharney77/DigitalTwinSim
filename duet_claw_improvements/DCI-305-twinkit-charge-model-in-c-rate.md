@@ -1,8 +1,8 @@
 # DCI-305 One laptop charge model in twinkit, in pack-relative rates: PhysicsClient and DellAlienware both push a fixed 90 W into any ExpressCharge pack, so PhysicsClient's 68 Wh pack reaches 80 % in about 36 minutes instead of Dell's "about an hour" and a 45 Wh pack would take 24; one CC/CV model fitted to Dell's two stated points (80 % in about 60 min, 35 % in about 20 min with Boost) fixes both and serves the new laptop twins
 
 - **Category:** Other
-- **Priority:** P2
-- **Status:** In progress
+- **Priority:** — (implemented)
+- **Status:** Implemented
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -160,3 +160,15 @@ golden updates that must be explained one by one.
   first criterion, that neither twin keeps a watt constant for the charge rate.
   It needs the shared rule made the default, which changes served numbers and
   waits on John.
+- 2026-12-30: **Implemented.** John answered "yes" to "Should the charging
+  rule go on?". The rule is the default in both twins and the opt-in settings
+  are gone: `charge_rate_max_w` and `charge_taper_pct` leave PhysicsClient,
+  `CC_EXPRESS_W`, `CC_STANDARD_W` and `Scenario.chargeRule` leave
+  DellAlienware, and the failure walk's taper is the module's. Every pack in
+  `BATTERY_WH` reaches 80 % in 60 minutes in express and 35 % in 20 in boost
+  (`test_every_pack_the_builder_offers_takes_the_stated_hour`). Three labs
+  were re-set or re-worded because the old rate was in their targets. Each
+  README has the before and after. Two things follow from the charge that the
+  third criterion does not name: the battery level after a charge, and what is
+  read from that level. DellChromebook14 keeps its own charge model, which is
+  outside the acceptance criteria.

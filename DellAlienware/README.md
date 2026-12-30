@@ -107,7 +107,7 @@ not publish the power path's efficiency. Each state then carries `dtS` and
 
 The durations are derived from the per-step constants on the m18 R2's 97 Wh
 pack, so the clocked trace shows the same percents there to 0.1%: bulk charge
-735.2 s, taper 350.1 s, precharge 918.9 s, a running step that charges 73.5 s,
+735.2 s, taper 406.0 s, precharge 918.9 s, a running step that charges 73.5 s,
 a hybrid step 99.5 s. The last two differ because the old constants did; the
 clock shows that as two step lengths and no longer as two rates. The steps
 before the charge (1 to 2 s) are illustrative.
@@ -115,13 +115,13 @@ before the charge (1 to 2 s) are illustrative.
 `/#scenario=hybrid-endurance` (`POST /api/simulate?scenario=hybrid-endurance`,
 `app/endurance.py`) is a fixed script on that clock: the m18 R2, 280 W adapter,
 Performance mode, full load, from 40%. It ignores the request's machine and
-dials. The system wants 307.2 W, the pack supplies 27.2 W from 85.4%, and the
+dials. The system wants 307.2 W, the pack supplies 27.2 W from 79.4%, and the
 trace stops at 30, 60, 90 and 120 minutes of hybrid power, at the floor, and on
 the throttled state:
 
-- 65.4% of 97 Wh is 63.44 Wh to the 20% floor.
-- At 27.2 W through the estimated 95% discharge path that is 132.9 minutes;
-  with no loss, 139.9 minutes (the figure the plug-in trace's own countdown
+- 59.4% of 97 Wh is 57.62 Wh to the 20% floor.
+- At 27.2 W through the estimated 95% discharge path that is 120.7 minutes;
+  with no loss, 127.1 minutes (the figure the plug-in trace's own countdown
   shows, which assumes no loss).
 - At the floor the EC scales CPU and GPU by 0.9036: 133.4 to 120.6 W and 148.8
   to 134.4 W, 280 W from the adapter.
@@ -232,24 +232,37 @@ and 2.2 hours on 96 Wh. Dell's page caps both chips at 115 W together, so the
 largest shortfall the engine produces is 5 W. The spec's arithmetic is pinned
 beside the real figures in `test_the_specs_tables_are_arithmetic_dells_limits_rule_out`.
 
-## The charge rate beside the shared rule (DCI-305)
+## The charge rate (DCI-305)
 
-`twinkit/charge.py` holds one laptop charge rule in pack-relative rates.
-`Scenario.chargeRule: "shared"` (the "Charge rate" menu, "By pack size") runs
-the bulk charge on it: 0.8 of the pack's capacity per hour on ExpressCharge,
-0.5 on a standard charge. The default, `"fixed"`, is still 90 W (ExpressCharge)
-or 60 W (standard), and `backend/tests/test_shared_charge.py` pins both:
+Every pack charges on `twinkit/charge.py`'s rule: 0.8 of its capacity per hour
+on ExpressCharge, 0.5 on a standard charge, never more than the adapter has
+left. ExpressCharge is fitted to Dell's "about 80% in an hour" (KB 000123069,
+read 2026-12-29). The standard share is an estimate: it fills a pack in 2.9
+hours, where the 16 Aurora's manual says about 3. The failure walk's taper is
+the rule's too.
 
-| Profile | Pack | Fixed rate | As a C-rate | Empty to 80 % | Shared rule |
+**One machine is faster than the rule.** Dell rates the 18 Area-51's
+ExpressCharge 2 at 0 to 80% in 35 minutes (the figure on its battery card),
+about 131 W into 96 Wh. The twin gives it the same hour as every other
+ExpressCharge pack, 60 minutes where it gave 51 before. A faster mode for that
+machine is not built.
+
+**Regression note, 2026-12-30.** Until then the bulk rate was a fixed 90 W
+(ExpressCharge) or 60 W (standard) into any pack:
+
+| Profile | Pack | Rate before | Rate now | Empty to 80 % before | Now |
 |---|---|---|---|---|---|
-| `m18-r2` | 97 Wh | 90 W | 0.93 C | 51.7 min | 60 min (77.6 W) |
-| `area51-18` | 96 Wh | 90 W | 0.94 C | 51.2 min | 60 min (76.8 W) |
-| `aurora-16` | 96 Wh | 60 W | 0.62 C | 76.8 min | 96 min (48 W, standard, an estimate) |
-| `aurora-16-60wh` | 60 Wh | 60 W | 1.00 C | 48.0 min | 96 min (30 W, standard, an estimate) |
+| `m18-r2` | 97 Wh | 90 W | 77.6 W | 51.7 min | 60 min |
+| `area51-18` | 96 Wh | 90 W | 76.8 W | 51.2 min | 60 min |
+| `aurora-16` | 96 Wh | 60 W | 48 W | 76.8 min | 96 min |
+| `aurora-16-60wh` | 60 Wh | 60 W | 30 W | 48.0 min | 96 min |
 
-Making it the default would move every charging step's watts, the summary's
-`minutesTo80Pct` and the golden store, so that waits for the owner. The labs
-always grade the fixed rate. Dell's KB 000123069, opened on 2026-12-29, gives
-80% in about an hour, which is the shared rule's ExpressCharge. The engine's
-comment that 90 W was "inferred from about 80 % in an hour on a 97 Wh pack" is
-off by its own arithmetic: that is 77.6 W.
+What moved with it: `chargeW`, `acW` while charging and `batteryPct` after it
+on the plug-in trace, the summary's `minutesTo80Pct`, and the countdowns that
+start from that level. A run whose pack ends near the 94% hold band or the 20%
+floor can now land on the other side of it. No system, CPU or GPU watt moved
+for any other reason. The m18 R2 now reaches the load at
+79.4%, not 85.4%, so the hybrid-endurance trace lasts 120.7 minutes, not 132.9.
+Two labs were set on the old rate: `charge-play-quiet` now asks for 42.5 points
+of charge, not 49.5, and `travel-charger` needs a start of about 51%, not 46%.
+`backend/tests/test_shared_charge.py` pins the rates.

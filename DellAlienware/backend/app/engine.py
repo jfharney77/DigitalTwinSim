@@ -28,7 +28,6 @@ from twinkit import charge as charge_model
 from .leveling import L
 from .models import (
     AdapterOption,
-    ChargeRule,
     ChargeStage,
     Coverage,
     CoverageRow,
@@ -73,10 +72,6 @@ CPU_IDLE_FLOOR_W = 6.0  # a booted OS never truly reaches 0 W on the CPU
 # budget power it cannot verify.
 THROTTLED_CPU_W = 25.0
 THROTTLED_GPU_W = 10.0
-# ExpressCharge constant-current bulk rate [inferred from "~80% in 1 h" on
-# a 97 Wh pack]; Standard-charge packs get a gentler rate.
-CC_EXPRESS_W = 90.0
-CC_STANDARD_W = 60.0
 HOLD_BAND_PCT = 94.0  # above this, charging holds off (anti-cycling band)
 HYBRID_FLOOR_PCT = 20.0  # below this, hybrid disables and the system throttles
 # How long a session the served trace looks ahead for the floor (illustrative).
@@ -109,6 +104,14 @@ CV_FRAC = 0.35
 CV_PCT = 3.0
 
 
+def _bulk_w(wh: float, express: bool) -> float:
+    """The constant-current power a pack of ``wh`` is charged at (DCI-305):
+    ``twinkit.charge``'s 0.8 of its capacity per hour on ExpressCharge and 0.5
+    on a standard charge, so the time to 80% does not depend on its size."""
+    mode = charge_model.MODES["express" if express else "standard"]
+    return charge_model.requested_power_w(charge_model.Pack(wh), 0.0, mode)
+
+
 def _charge_s(pct: float, watts: float) -> float:
     """Seconds for ``watts`` at the charger to add ``pct`` to the reference pack."""
     return round(pct * CLOCK_REF_WH / 100.0 / (ETA_CHARGE * watts) * 3600.0, 1)
@@ -135,7 +138,7 @@ CLOCK_DT_S: dict[str, float] = {
     "s6-precharge": _charge_s(PRECHARGE_PCT, PRECHARGE_W),
     "s6-charge-cc-1": _charge_s(PCT_PER_W_BULK, 1.0),
     "s6-charge-cc-2": _charge_s(PCT_PER_W_BULK, 1.0),
-    "s6-charge-cv": _charge_s(CV_PCT, CC_EXPRESS_W * CV_FRAC),
+    "s6-charge-cv": _charge_s(CV_PCT, _bulk_w(CLOCK_REF_WH, True) * CV_FRAC),
     # A running step that charges (or moves nothing), and one on hybrid power.
     "run": _charge_s(PCT_PER_W_TOPUP, 1.0),
     "run-hybrid": _drain_s(PCT_PER_W_HYBRID, 1.0),
@@ -345,25 +348,12 @@ def hybrid_table(profile: LaptopProfile, scenario: Scenario) -> list[HybridRow]:
     return rows
 
 
-def _cc_rate(
-    profile: LaptopProfile, adapter: AdapterOption, rule: ChargeRule = "fixed"
-) -> float:
-    """Constant-current charge power the charger IC will ask for.
-
-    On the "shared" rule (DCI-305) it is ``twinkit.charge``'s: 0.8 of the
-    pack's capacity per hour on ExpressCharge, 0.5 on a standard charge, so
-    the time to 80% does not depend on the pack's size.
-    """
-    if rule == "shared":
-        mode = charge_model.MODES[
-            "express" if profile.battery.express_charge else "standard"
-        ]
-        target = charge_model.requested_power_w(
-            charge_model.Pack(profile.battery.wh), 0.0, mode
-        )
-    else:
-        target = CC_EXPRESS_W if profile.battery.express_charge else CC_STANDARD_W
-    return max(0.0, min(target, adapter.watts - EC_STANDBY_W))
+def _cc_rate(profile: LaptopProfile, adapter: AdapterOption) -> float:
+    """Constant-current charge power the charger IC will ask for: the pack's
+    own rate, or what the adapter has left once the EC is fed."""
+    battery = profile.battery
+    return max(0.0, min(_bulk_w(battery.wh, battery.express_charge),
+                        adapter.watts - EC_STANDBY_W))
 
 
 def simulate(
@@ -397,7 +387,7 @@ def simulate(
     mode = scenario.thermal_mode
     budget = float(adapter.watts)
     recognized = adapter.recognized
-    cc_w = _cc_rate(profile, adapter, scenario.charge_rule)
+    cc_w = _cc_rate(profile, adapter)
     eta_d = ETA_DISCHARGE if clock else 1.0
     elapsed_s = 0.0
     # What the EC has granted (DCI-401): nothing until the handshake is over,
@@ -842,6 +832,8 @@ def simulate(
     # charger are the only consumers, so nearly the whole budget can go to
     # the pack.
     if not recognized:
+        # What the pack would be charged at from a supply the EC trusts.
+        ask_w = _bulk_w(profile.battery.wh, profile.battery.express_charge)
         emit(
             phase="charge",
             stage_id="s6-charge-disabled",
@@ -849,7 +841,7 @@ def simulate(
             description=L(
                 novice=(
                     "Because the adapter could not be identified, the controller keeps "
-                    "the charging stage switched off altogether. Pushing 90 watts into "
+                    f"the charging stage switched off altogether. Pushing {ask_w:.0f} watts into "
                     "a lithium battery from a supply whose real capability is unknown "
                     "is a fire risk, and the firmware will not take it. Windows will "
                     "later report 'plugged in, not charging'. The battery simply holds "
@@ -857,14 +849,14 @@ def simulate(
                 ),
                 plain=(
                     "With the adapter unidentified, the EC keeps the charging stage "
-                    "off entirely: pushing 90 W into a lithium pack from a supply of "
+                    f"off entirely: pushing {ask_w:.0f} W into a lithium pack from a supply of "
                     "unverified capability is a fire risk it will not take. Windows "
                     "will later show 'plugged in, not charging'. The battery holds at "
                     f"{pct:.0f}%."
                 ),
                 standard=(
                     "With the adapter unidentified, the EC keeps the charging "
-                    "stage off entirely: pushing 90 W into a lithium pack from "
+                    f"stage off entirely: pushing {ask_w:.0f} W into a lithium pack from "
                     "a supply of unverified capability is a fire risk it will "
                     "not take. Windows will later show 'plugged in, not "
                     "charging'. The battery simply holds at "
@@ -872,12 +864,12 @@ def simulate(
                 ),
                 technical=(
                     "Adapter unidentified, so the charging stage stays disabled — "
-                    "delivering 90 W into a lithium pack from a supply of unverified "
+                    f"delivering {ask_w:.0f} W into a lithium pack from a supply of unverified "
                     "capability is not a risk the firmware accepts. Presents as "
                     f"'plugged in, not charging'. Pack holds at {pct:.0f}%."
                 ),
                 expert=(
-                    "Unidentified adapter: charging stage disabled. 90 W into lithium "
+                    f"Unidentified adapter: charging stage disabled. {ask_w:.0f} W into lithium "
                     "from an unverified source is refused by firmware. Presents as "
                     f"'plugged in, not charging'; pack holds at {pct:.0f}%."
                 ),
@@ -1732,7 +1724,7 @@ def analyze(
     minutes_to_80 = None
     start = scenario.start_battery_pct
     if adapter.recognized and start < 80.0 and any(s.charge_w > 0 for s in trace):
-        cc_w = _cc_rate(profile, adapter, scenario.charge_rule)
+        cc_w = _cc_rate(profile, adapter)
         if cc_w > 0:
             pct_per_min = cc_w / profile.battery.wh * 100.0 / 60.0
             minutes_to_80 = round((80.0 - start) / pct_per_min, 1)
@@ -1773,13 +1765,6 @@ def analyze(
         notes.append(
             f"ExpressCharge estimate: ~{minutes_to_80:.0f} min from "
             f"{start:g}% to 80% (illustrative)."
-        )
-    if scenario.charge_rule == "shared" and minutes_to_80 is not None:
-        share = 0.8 if profile.battery.express_charge else 0.5
-        notes.append(
-            f"Shared charge rule: the bulk charge asks for {share:g} of the "
-            f"pack's {profile.battery.wh:g} Wh per hour, not a fixed "
-            f"{CC_EXPRESS_W if profile.battery.express_charge else CC_STANDARD_W:g} W."
         )
 
     return Summary(

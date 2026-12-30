@@ -34,6 +34,8 @@ firmware thresholds, so the exact knee, limit and rates here are stand-ins.
 
 from __future__ import annotations
 
+from twinkit import charge as charge_model
+
 from .engine import (
     CPU_IDLE_FLOOR_W,
     HYBRID_FLOOR_PCT,
@@ -240,16 +242,13 @@ TRACE_SCENARIOS: dict[str, TraceScenario] = {
 def taper_w(cc_w: float, pct: float) -> float:
     """Charge power the cells accept at ``pct`` on the constant-voltage leg.
 
-    Linear from the full constant-current rate at the knee down to the
-    termination floor, then zero at 100%. A straight line stands in for the
-    real exponential decay; what matters is that it only ever falls.
+    The shared rule's taper (``twinkit.charge``, DCI-305): from the full
+    constant-current rate at the knee to the termination share at 100%, where
+    it stops. In time that is an exponential fall of the current.
     """
-    if pct >= 100.0:
-        return 0.0
-    if pct <= TAPER_KNEE_PCT:
-        return cc_w
-    frac = (100.0 - pct) / (100.0 - TAPER_KNEE_PCT)
-    return cc_w * max(TERMINATION_FRAC, frac)
+    pack = charge_model.Pack(1.0, termination_frac=TERMINATION_FRAC)
+    mode = charge_model.MODES["express"]
+    return cc_w * charge_model.requested_power_w(pack, pct, mode) / mode.cc_c_rate
 
 
 def walk_adapters(

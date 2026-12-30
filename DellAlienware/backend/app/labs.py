@@ -134,13 +134,15 @@ EXPLAINS: list[Explain] = [
             standard=(
                 "While the system runs, the pack is charged only from the "
                 "headroom: the adapter's rating minus what the system is "
-                "drawing, up to the 90 W constant-current rate. No headroom, "
-                "no charge. Above 94% the charger holds off entirely, so the "
+                "drawing, up to the pack's own constant-current rate (0.8 of "
+                "its capacity per hour on ExpressCharge, 78 W on 97 Wh). No "
+                "headroom, no charge. Above 94% the charger holds off entirely, so the "
                 "pack does not micro-cycle."
             ),
             novice=(
                 "The laptop feeds itself first and the battery second. The "
-                "battery can take up to 90 watts, but it only gets what the "
+                "battery can take up to about 78 watts, a rate set by its "
+                "size, but it only gets what the "
                 "charger brick has left over after the processor, graphics "
                 "chip and screen have taken theirs. If the game uses nearly "
                 "the whole brick, the battery charges slowly or not at all. "
@@ -148,7 +150,7 @@ EXPLAINS: list[Explain] = [
                 "purpose, because topping up a nearly full lithium battery "
                 "again and again wears it out."
             ),
-            expert="Top-up = min(90 W CC, rating − system); 94–100% hold band charges nothing.",
+            expert="Top-up = min(0.8 C CC, rating − system); 94–100% hold band charges nothing.",
         ),
     ),
     Explain(
@@ -435,7 +437,7 @@ FIT_THE_BRICK = Lab(
             why=L(
                 standard=(
                     "The pack gets the adapter's leftovers: 280 W minus "
-                    "system power, up to 90 W. It also gets nothing once it "
+                    "system power, up to 78 W. It also gets nothing once it "
                     "reaches the 94% hold band, so a run that starts nearly "
                     "full ends with the charger off."
                 ),
@@ -555,15 +557,15 @@ TRAVEL_CHARGER = Lab(
         par=88.9, worst=75, unit="min", explain_id="hybrid-runtime", equation=EQ_RUNTIME,
     ),
     hints=[
-        L(standard="Read the steady-state battery watts in the start scenario: about 104 W from a pack that ends near 65%. Put those two numbers in the runtime equation.",
-          novice="Run the starting setup to the end and read two numbers: how many watts the battery is giving (about 104) and how full it is (about 65%). The spare charge is 65 − 20 = 45% of 96 watt-hours, about 43 watt-hours. At 104 watts that lasts about 25 minutes. You need three times that.",
-          expert="Start: ~104 W supplement from ~65% → ~25 min."),
+        L(standard="Read the steady-state battery watts in the start scenario: about 104 W from a pack that ends near 60%. Put those two numbers in the runtime equation.",
+          novice="Run the starting setup to the end and read two numbers: how many watts the battery is giving (about 104) and how full it is (about 60%). The spare charge is 60 − 20 = 40% of 96 watt-hours, about 38 watt-hours. At 104 watts that lasts about 22 minutes. You need more than three times that.",
+          expert="Start: ~104 W supplement from ~60% → ~22 min."),
         L(standard="The supplement is system power minus 100 W, so every watt you take off the silicon comes straight off the battery. Quiet with the gaming workload needs about 50 W of help and still clears the work floor; Quiet at full load needs 79 W and does not last.",
           novice="The battery supplies whatever the laptop wants above 100 watts. So each watt you save comes directly off the battery's share. In the 'Quiet' thermal mode a game needs only about 50 watts of help and still does enough work to pass. The 'Full load' workload in Quiet needs about 79 watts of help, which runs the battery down too fast.",
           expert="Quiet + gaming: ~50 W supplement, work ≈ 96 W. Quiet + full load: 79 W, too short."),
-        L(standard="Then fix the numerator. The pack charges at up to 90 W before boot, so a start of 50% reaches the load near 90%; 30% does not get there. A full pack at the start gives the longest runtime.",
-          novice="Now look at how full the battery is. Before the laptop boots, the charger has the battery to itself and fills it quickly, so starting at 50% gets you to about 90% by the time the game starts. Starting at 30% does not get high enough. Starting with a full battery gives the longest time of all.",
-          expert="Pre-boot CC lifts the pack ~40 points; start ≥ ~45% to pass, 100% for par."),
+        L(standard="Then fix the numerator. The pack charges at up to 77 W before boot, so a start of 60% reaches the load above 90%; 50% just misses. A full pack at the start gives the longest runtime.",
+          novice="Now look at how full the battery is. Before the laptop boots, the charger has the battery to itself and fills it quickly, so starting at 60% gets you above 90% by the time the game starts. Starting at 50% just misses. Starting with a full battery gives the longest time of all.",
+          expert="Charging before the load lifts the pack ~35 points; start ≥ ~51% to pass, 100% for par."),
     ],
     start=_TRAVEL_START.model_dump(by_alias=True),
 )
@@ -597,14 +599,14 @@ CHARGE_PLAY_QUIET = Lab(
                 "all three together."
             ),
             expert=(
-                "Pack gain ≥ 49.5 points (full CC throughout), work ≥ 160 W, "
+                "Pack gain ≥ 42.5 points (full CC throughout), work ≥ 160 W, "
                 "fan ≤ 75%, no hybrid; maximize work."
             ),
         ),
         constraints=[
-            L(standard="The pack gains at least 49.5 percentage points over the run.",
-              novice="The battery must end the run at least 49.5 points higher than it started (for example, from 30% to 79.5%).",
-              expert="End − start ≥ 49.5 points."),
+            L(standard="The pack gains at least 42.5 percentage points over the run.",
+              novice="The battery must end the run at least 42.5 points higher than it started (for example, from 30% to 72.5%).",
+              expert="End − start ≥ 42.5 points."),
             L(standard="Fan duty under load never above 75%.",
               novice="While the laptop is working, the fans must never go above 75%.",
               expert="max(fan%) ≤ 75 over load and steady."),
@@ -621,27 +623,27 @@ CHARGE_PLAY_QUIET = Lab(
     criteria=[
         _work(160),
         Criterion(
-            id="pack-gain", label="Pack gains at least 49.5 points",
-            metric="packGainPct", op=">=", threshold=49.5, unit="points",
+            id="pack-gain", label="Pack gains at least 42.5 points",
+            metric="packGainPct", op=">=", threshold=42.5, unit="points",
             weight=2.0, explain_id="charge-headroom", equation=EQ_CHARGE,
             why=L(
                 standard=(
-                    "49.5 points is what the pack gains when it gets the full "
-                    "90 W at every step. That needs 90 W of headroom under "
+                    "42.5 points is about what the pack gains when it gets the full "
+                    "78 W this pack takes at every step. That needs 78 W of headroom under "
                     "load — adapter rating minus system power — and a start "
                     "low enough that the 94% hold band never cuts the "
                     "charge off."
                 ),
                 novice=(
                     "The battery only gains this much if it is charged at "
-                    "its full 90 watts at every step, including while the "
-                    "laptop is working hard. For that, the charger needs 90 "
+                    "its full 78 watts at every step, including while the "
+                    "laptop is working hard. For that, the charger needs 78 "
                     "watts to spare after the laptop has taken its share. It "
                     "also means you must start low enough: a battery that "
                     "reaches 94% stops charging, and then it cannot gain "
                     "the full amount."
                 ),
-                expert="Requires rating − P_system ≥ 90 W at every loaded step and no 94% cutoff.",
+                expert="Requires rating − P_system ≥ 78 W at every loaded step and no 94% cutoff.",
             ),
         ),
         Criterion(
@@ -673,15 +675,15 @@ CHARGE_PLAY_QUIET = Lab(
         par=174, worst=160, unit="W", explain_id="thermal-cap", equation=EQ_CAP,
     ),
     hints=[
-        L(standard="Grade the start scenario and look at what fails: only the pack gain. Balanced at full load draws about 241 W, so a 280 W adapter has 39 W left for a pack that wants 90 W.",
-          novice="Grade the starting setup first. Only one line fails: the battery did not gain enough. In 'Balanced' at full load the laptop draws about 241 watts. A 280 watt charger then has only 39 watts left for a battery that could take 90.",
-          expert="Start fails on headroom only: 280 − 241 = 39 W < 90 W."),
-        L(standard="There are two ways to find 90 W of headroom: draw less, or supply more. Drawing less means Quiet, which misses the work floor. A bigger adapter does not make the laptop faster; it makes the leftovers bigger.",
-          novice="To give the battery 90 spare watts you can either make the laptop use less or give it a bigger charger. Using less means the 'Quiet' mode, and that does too little work to pass. A bigger charger does not make the laptop any faster. What it does is leave more power over for the battery.",
+        L(standard="Grade the start scenario and look at what fails: only the pack gain. Balanced at full load draws about 241 W, so a 280 W adapter has 39 W left for a pack that wants 78 W.",
+          novice="Grade the starting setup first. Only one line fails: the battery did not gain enough. In 'Balanced' at full load the laptop draws about 241 watts. A 280 watt charger then has only 39 watts left for a battery that could take 78.",
+          expert="Start fails on headroom only: 280 − 241 = 39 W < 78 W."),
+        L(standard="There are two ways to find 78 W of headroom: draw less, or supply more. Drawing less means Quiet, which misses the work floor. A bigger adapter does not make the laptop faster; it makes the leftovers bigger.",
+          novice="To give the battery 78 spare watts you can either make the laptop use less or give it a bigger charger. Using less means the 'Quiet' mode, and that does too little work to pass. A bigger charger does not make the laptop any faster. What it does is leave more power over for the battery.",
           expert="Quiet fails the work floor; raise the rating instead of cutting the load."),
-        L(standard="On the 360 W adapter, Performance gaming would do more work but its fans start at 60% and pass 75%. Balanced at full load does nearly as much work at 72% fans, because full load in a lower mode asks for more than gaming does. Start below 45% so the pack never reaches the hold band.",
-          novice="With the 360 watt charger, 'Performance' with a game would do the most work, but its fans go far past 75%. 'Balanced' with the 'Full load' workload does nearly as much work and keeps the fans at about 72%, because full load uses all of the processor's allowance where a game uses only part. Start the battery below 45% so it never reaches 94% and stops charging.",
-          expert="360 W + Balanced + full load: 241 W system, 90 W charge, 72% fans; start < 45%."),
+        L(standard="On the 360 W adapter, Performance gaming would do more work but its fans start at 60% and pass 75%. Balanced at full load does nearly as much work at 72% fans, because full load in a lower mode asks for more than gaming does. Start at 50% or below so the pack never reaches the hold band.",
+          novice="With the 360 watt charger, 'Performance' with a game would do the most work, but its fans go far past 75%. 'Balanced' with the 'Full load' workload does nearly as much work and keeps the fans at about 72%, because full load uses all of the processor's allowance where a game uses only part. Start the battery at 50% or below so it never reaches 94% and stops charging.",
+          expert="360 W + Balanced + full load: 241 W system, 78 W charge, 72% fans; start ≤ 50%."),
     ],
     start=_QUIET_START.model_dump(by_alias=True),
 )
@@ -747,8 +749,5 @@ def grade_scenario(lab_id: str, scenario: Scenario) -> LabResult:
     """
     lab = LABS_BY_ID[lab_id]
     profile, adapter = resolve(scenario)
-    # The labs were set on the fixed charge rate; the opt-in rule (DCI-305) is
-    # not one of their dials.
-    scenario = scenario.model_copy(update={"charge_rule": "fixed"})
     trace = simulate(profile, adapter, scenario)
     return grade(lab, measure(profile, adapter, scenario, trace))

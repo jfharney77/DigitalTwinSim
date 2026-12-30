@@ -58,11 +58,16 @@ DT = 1.0  # sim timestep, seconds
 
 CPU_FLOOR_W = 8.0  # the allocator never starves the CPU below this
 DUST_WINDOW_S = 60  # the dust comparison averages this much of the run
+# The charge mode of a laptop that names none (DCI-305): Dell's "about 80 % in
+# an hour", whatever the pack holds.
+DEFAULT_CHARGE_MODE = "express"
+
 # The units of the plain numbers the shared helpers (twinkit/charge.py,
 # app/adapter.py) take and return. Dividing by one strips a unit and
 # multiplying puts it back, so the units check follows the hand-over.
 ONE_W = 1.0
 ONE_WH = 1.0
+ONE_PCT = 1.0
 ONE_K = 1.0
 ONE_S = 1.0
 
@@ -320,10 +325,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     if env.posture is not None:
         env.on_lap = env.posture == "lap"
     has_sink = cfg.sink_min_w is not None or cfg.sink_max_w is not None
-    # A pack on the shared charge curve (DCI-305), in pack-relative rates.
+    # Every pack charges on the shared rule (DCI-305), in pack-relative rates.
     curve = (
-        charge_model.MODES[cfg.charge_curve]
-        if (cfg.charge_curve is not None and laptop) else None
+        charge_model.MODES[cfg.charge_curve or DEFAULT_CHARGE_MODE]
+        if laptop else None
     )
     # A named power brick (DCI-282): its own loss curve and temperature.
     brick_spec = (
@@ -563,24 +568,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     if system_w <= supply_w:
                         adapter_dc = system_w
                         surplus = supply_w - system_w
-                        if energy_wh < capacity_wh and curve is not None:
+                        if energy_wh < capacity_wh:
                             # The shared rule: a C-rate below the knee, an
                             # exponential taper above it, never more than
                             # the adapter has left.
                             ask = ONE_W * charge_model.requested_power_w(
-                                pack, float(100.0 * energy_wh / capacity_wh), curve
+                                pack, float(100.0 * energy_wh / capacity_wh / ONE_PCT), curve
                             )
                             charge_w = min(surplus, ask)
-                            adapter_dc += charge_w
-                        elif energy_wh < capacity_wh:
-                            pct = 100.0 * energy_wh / capacity_wh
-                            taper = 1.0
-                            if pct > C("charge_taper_pct"):
-                                taper = max(
-                                    0.0,
-                                    (100.0 - pct) / (100.0 - C("charge_taper_pct")),
-                                )
-                            charge_w = min(surplus, C("charge_rate_max_w") * taper)
                             adapter_dc += charge_w
                     else:
                         # Undersized charger: the pack covers the deficit
@@ -776,8 +771,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             rise = ONE_K * brick.surface_rise_k(brick_spec, brick_out, brick_place)
             tau = ONE_S * brick.tau_s(brick_spec, brick_place)
             t_brick += (env.ambient_c + rise - t_brick) * DT / tau
+        # Reported only by a build that names its mode.
         stage = None
-        if curve is not None:
+        if curve is not None and cfg.charge_curve is not None:
             if charge_w > 0:
                 stage = charge_model.stage(float(batt_pct), curve)
             else:
