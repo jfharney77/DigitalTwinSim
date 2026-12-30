@@ -24,7 +24,7 @@ How to read a flip. Most references are the leanest build that passes (the fewes
 | DellPowerEdgeR760Thermal | 75 | 62 | 8 | 2 | 13 | 24 | 28 | yes |
 | PhysicsAIFactory | 20 | 20 | 9 | 0 | 2 | 2 | 7 | yes |
 | PhysicsCDU | 38 | 27 | 16 | 3 | 0 | 15 | 4 | yes |
-| PhysicsClient | 75 | 73 | 19 | 0 | 11 | 36 | 9 | yes |
+| PhysicsClient | 73 | 71 | 18 | 0 | 11 | 35 | 9 | yes |
 | PhysicsCompute | 66 | 55 | 15 | 2 | 7 | 24 | 18 | yes |
 | PhysicsData | 16 | 11 | 5 | 0 | 1 | 7 | 3 | yes |
 | PhysicsDataDomain | 21 | 17 | 7 | 3 | 2 | 5 | 4 | yes |
@@ -38,7 +38,7 @@ How to read a flip. Most references are the leanest build that passes (the fewes
 | PhysicsResilience | 13 | 13 | 5 | 0 | 0 | 4 | 4 | yes |
 | PhysicsStorage | 45 | 32 | 6 | 4 | 3 | 18 | 14 | yes |
 | PhysicsXR | 84 | 59 | 23 | 5 | 3 | 24 | 29 | yes |
-| **All** | **771** | **596** | **166** | **34** | **67** | **297** | **207** | |
+| **All** | **769** | **594** | **165** | **34** | **67** | **296** | **207** | |
 
 Apps with graded labs that were not swept, because their constants are not in a registry the sweep can move: DellAlienware, DellPowerSwitchE3200, DellPro7Webcam, DellThinClient, NvidiaGSync, NvidiaKyber800VDC, NvidiaMIG, NvidiaRunAI, NvidiaTriton. Their engines hold their numbers inline; covering them means moving those numbers into a `constants.py` first.
 
@@ -62,7 +62,7 @@ For each lab and each scenario headline, the estimated constants that flip it in
 - **PhysicsCDU** scenario `size-the-cdu`: `group_kw` 0.8× ("all six banks run uncapped" becomes False; estimate).
 - **PhysicsCDU** scenario `warm-water-day`: `group_kw` 0.8× ("the starved branch caps the load" becomes False; estimate).
 - **PhysicsCDU** scenario `warm-water-panic`: `group_kw` 0.8× ("the uncoordinated cascade trips racks" becomes False; estimate).
-- **PhysicsClient** lab `charge-while-you-play` (Charge while you play) (*course M11*): `charge_rate_max_w` 0.8× (reference fails; estimate); `fan_floor_pct` 1.25× (gaming `big charger, exactly 100% GPU` passes; estimate); `fan_kp` 1.25× (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_boost_multiplier` 0.8× (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_r_th` 0.8× (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_r_th` 1.25× (reference fails; estimate); `gpu_target_c` +2 K (reference fails; estimate); `gpu_target_c` -2 K (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_tau` 1.25× (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_throttle_c` +2 K (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_throttle_c` -2 K (reference fails; estimate); `skin_cap_c` -2 K (reference fails; estimate); `skin_r_th` 1.25× (reference fails; estimate).
+- **PhysicsClient** lab `charge-while-you-play` (Charge while you play) (*course M11*): `fan_floor_pct` 1.25× (gaming `big charger, exactly 100% GPU` passes; estimate); `fan_kp` 1.25× (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_boost_multiplier` 0.8× (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_r_th` 0.8× (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_r_th` 1.25× (reference fails; estimate); `gpu_target_c` +2 K (reference fails; estimate); `gpu_target_c` -2 K (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_tau` 1.25× (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_throttle_c` +2 K (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_throttle_c` -2 K (reference fails; estimate); `skin_cap_c` -2 K (reference fails; estimate); `skin_r_th` 1.25× (reference fails; estimate).
 - **PhysicsClient** lab `hour-of-tokens` (An hour of tokens on a worn pack): `base_laptop_w` 1.25× (reference fails; estimate); `npu_max_w` 1.25× (reference fails; estimate); `tokps_npu` 0.8× (reference fails; estimate).
 - **PhysicsClient** lab `warm-lap-no-clamp` (Warm lap, no clamp): `base_laptop_w` 1.25× (reference fails; estimate); `charge_heat_fraction` 1.25× (reference fails; estimate); `cpu_util_exponent` 0.8× (reference fails; estimate); `cpu_util_exponent` 1.25× (reference fails; estimate); `nvme_w_each` 1.25× (reference fails; estimate); `pl2_multiplier` 0.8× (reference fails; estimate); `pl2_multiplier` 1.25× (reference fails; estimate); `ram_w_per_16gb` 1.25× (reference fails; estimate); `skin_cap_c` -2 K (reference fails; estimate); `skin_r_th` 1.25× (reference fails; estimate).
 - **PhysicsClient** scenario `benchmark-lie`: `budget_laptop_base_w` 1.25× ("the shared budget arbitrates between CPU and GPU" becomes False; estimate).
@@ -211,7 +211,7 @@ Labs and headlines that no constant flips at any step, out to ×0.5 and ×2.
 - **DellPowerEdgeR760Thermal**: scenarios `psu-sweet-spot`, `recirculation`.
 - **PhysicsAIFactory**: scenarios `checkpoint-goldilocks`, `stand-up`.
 - **PhysicsCDU**: scenarios `one-pump-down`.
-- **PhysicsClient**: scenarios `render-on-battery`, `undersized-charger`.
+- **PhysicsClient**: scenarios `render-on-battery`.
 - **PhysicsCompute**: none.
 - **PhysicsData**: scenarios `days-to-full`, `green-but-sick`, `kv-trick`, `tune-the-detector`.
 - **PhysicsDataDomain**: scenarios `encrypted-source`, `index-knee`, `retention-dial`, `thirty-fulls`.
@@ -485,18 +485,19 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsXR | `fouling_rate_heavy` | 0.07 resistance fraction/month | 2× | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 0.5× | `on-lap`: the skin governor engages only after the move on-lap | True → False | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 0.5× | `on-lap`: FPS sags on the lap | True → False | |
-| PhysicsClient | `skin_r_th` | 0.1 K/W | 1.25× | `charge-while-you-play` reference | now fails | `no-throttle` +0 → -1.57e+03; `work` +0.217 → -0.00867 |
-| PhysicsClient | `skin_r_th` | 0.1 K/W | 1.25× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -1.01e+03; `work` +0.0299 → -0.244 |
+| PhysicsClient | `skin_r_th` | 0.1 K/W | 1.25× | `charge-while-you-play` reference | now fails | `no-throttle` +0 → -1.56e+03 |
+| PhysicsClient | `skin_r_th` | 0.1 K/W | 1.25× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -1.01e+03; `work` +0.0299 → -0.242 |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 1.25× | `on-lap`: the skin governor engages only after the move on-lap | True → False | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 1.25× | `on-lap`: fans ramp before the skin governor steps in | True → error: ValueError | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 1.25× | `quiet-cost`: quiet mode lowers the noise | True → False | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 1.25× | `quiet-cost`: and costs GPU watts and FPS | True → False | |
-| PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `charge-while-you-play` reference | now fails | `no-throttle` +0 → -1.71e+03; `work` +0.217 → -0.445 |
-| PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -1.12e+03; `work` +0.0299 → -0.674 |
+| PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `charge-while-you-play` reference | now fails | `no-throttle` +0 → -1.71e+03; `work` +0.217 → -0.44 |
+| PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -1.12e+03; `work` +0.0299 → -0.656 |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `on-lap`: the skin governor engages only after the move on-lap | True → False | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `on-lap`: fans ramp before the skin governor steps in | True → error: ValueError | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `quiet-cost`: quiet mode lowers the noise | True → False | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `quiet-cost`: and costs GPU watts and FPS | True → False | |
+| PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `undersized-charger`: the battery ends lower than it started | True → False | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `meeting-room`: the NPU leg draws less and is quieter | True → False | |
 | PhysicsClient | `skin_r_th` | 0.1 K/W | 2× | `meeting-room`: and tokens/s is lower than on the GPU | True → False | |
 | PhysicsCompute | `gpu_throttle_c` | 90 °C | -5 K | `worst-seat` reference | now fails | `no-throttle` +0 → -830 |
@@ -771,13 +772,13 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsClient | `pl2_multiplier` | 1.6 × PL1 | 0.8× | `warm-lap-no-clamp` reference | now fails | `work` +0.0299 → -0.0144 |
 | PhysicsClient | `pl2_multiplier` | 1.6 × PL1 | 1.25× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -790 |
 | PhysicsClient | `pl2_multiplier` | 1.6 × PL1 | 2× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -801 |
-| PhysicsClient | `skin_cap_c` | 46 °C | -5 K | `charge-while-you-play` reference | now fails | `no-throttle` +0 → -1.58e+03; `work` +0.217 → -0.00333 |
-| PhysicsClient | `skin_cap_c` | 46 °C | -5 K | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -1.01e+03; `work` +0.0299 → -0.3 |
+| PhysicsClient | `skin_cap_c` | 46 °C | -5 K | `charge-while-you-play` reference | now fails | `no-throttle` +0 → -1.57e+03 |
+| PhysicsClient | `skin_cap_c` | 46 °C | -5 K | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -1.01e+03; `work` +0.0299 → -0.287 |
 | PhysicsClient | `skin_cap_c` | 46 °C | -5 K | `on-lap`: the skin governor engages only after the move on-lap | True → False | |
 | PhysicsClient | `skin_cap_c` | 46 °C | -5 K | `on-lap`: fans ramp before the skin governor steps in | True → error: ValueError | |
 | PhysicsClient | `skin_cap_c` | 46 °C | -5 K | `quiet-cost`: quiet mode lowers the noise | True → False | |
 | PhysicsClient | `skin_cap_c` | 46 °C | -5 K | `quiet-cost`: and costs GPU watts and FPS | True → False | |
-| PhysicsClient | `skin_cap_c` | 46 °C | -2 K | `charge-while-you-play` reference | now fails | `no-throttle` +0 → -1.31e+03 |
+| PhysicsClient | `skin_cap_c` | 46 °C | -2 K | `charge-while-you-play` reference | now fails | `no-throttle` +0 → -1.24e+03 |
 | PhysicsClient | `skin_cap_c` | 46 °C | -2 K | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -901; `work` +0.0299 → -0.0979 |
 | PhysicsCompute | `coolant_throttle_c` | 65 °C | -5 K | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -829; `work` +0.008 → -0.198 |
 | PhysicsCompute | `coolant_throttle_c` | 65 °C | -5 K | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
@@ -993,8 +994,6 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCDU | `r_chip_conduction_fraction` | 0.6 fraction | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00129 |
 | PhysicsClient | `charge_heat_fraction` | 0.1 fraction of charge W | 1.25× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -481 |
 | PhysicsClient | `charge_heat_fraction` | 0.1 fraction of charge W | 2× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -729; `work` +0.0299 → -0.0206 |
-| PhysicsClient | `charge_rate_max_w` | 90 W | 0.5× | `charge-while-you-play` reference | now fails | `ends-charged` +0.0671 → -0.267 |
-| PhysicsClient | `charge_rate_max_w` | 90 W | 0.8× | `charge-while-you-play` reference | now fails | `ends-charged` +0.0671 → -0.0664 |
 | PhysicsClient | `fan_floor_pct` | 20 % rpm | 0.5× | `charge-while-you-play` reference | now fails | `no-throttle` +0 → -8 |
 | PhysicsClient | `fan_floor_pct` | 20 % rpm | 1.25× | `charge-while-you-play` gaming `big charger, exactly 100% GPU` | now passes | `no-throttle` -7 → +0 |
 | PhysicsClient | `fan_floor_pct` | 20 % rpm | 2× | `charge-while-you-play` gaming `big charger, exactly 100% GPU` | now passes | `no-throttle` -7 → +0 |
@@ -1532,7 +1531,7 @@ Inert constants move numbers but flip nothing at any step. Unread constants move
 - **DellPowerEdgeR760Thermal**: inert estimates 23; unread 28: `air_dead_lane_flow_fraction`, `air_heatsink_ntu`, `air_lateral_mix_fraction`, `aisle_leak_area_m2`, `aisle_scan_step_pct`, `aisle_supply_ratio`, `ashrae_a2_recommended_c`, `cpu_r_th_std`, `cpu_shutdown_c`, `derate_start_m`, `fan_floor_gpu_pct`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `gpu_dw_tdp`, `gpu_idle_fraction`, `gpu_r_th`, `gpu_sw_tdp`, `gpu_target_c`, `gpu_throttle_c`, `hdd_active_w`, `hdd_idle_w`, `psu_overcurrent_trip_fraction`, `psu_sleep_w`, `shutdown_sustain_seconds`, `throttle_warn_margin_c`.
 - **PhysicsAIFactory**: inert estimates 2; unread 7: `fabric_eff_ethernet`, `mem_bound_reference`, `mtbf_reference`, `oversub_penalty`, `pue_air`, `rack_overhead_kw`, `tokens_reference`.
 - **PhysicsCDU**: inert estimates 9; unread 4: `ashrae_w32_c`, `ashrae_w45_c`, `chiller_restart_s`, `tau_loop_s`.
-- **PhysicsClient**: inert estimates 34; unread 9: `budget_perf_factor`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `psu_efficiency_at_0pct_load`, `psu_efficiency_at_10pct_load`, `psu_trip_seconds`.
+- **PhysicsClient**: inert estimates 33; unread 9: `budget_perf_factor`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `psu_efficiency_at_0pct_load`, `psu_efficiency_at_10pct_load`, `psu_trip_seconds`.
 - **PhysicsCompute**: inert estimates 21; unread 18: `air_cp`, `clamp_floor`, `coolant_trip_c`, `cpu_target_c`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`, `psu_trip_fraction`, `rack_fixed_weight_kg`, `rack_weight_limit_kg`, `restricted_flow_fraction`, `tray_weight_kg`.
 - **PhysicsData**: inert estimates 5; unread 3: `fleet_arrays`, `fleet_servers`, `fleet_switches`.
 - **PhysicsDataDomain**: inert estimates 4; unread 4: `capacity_warn_pct`, `entropy_alarm_floor_pct`, `ssd_seq_read_mbps`, `ssd_seq_write_mbps`.
@@ -1552,7 +1551,7 @@ Inert constants move numbers but flip nothing at any step. Unread constants move
 - **DellPowerEdgeR760Thermal**: logit space 15 (plain scaling would have left the range: `lane_a_share`, `psu_efficiency_at_0pct_load`); shifted in kelvin 8; excess over one `cpu_boost_multiplier`, `fan_pi_lambda`, `psu_overcurrent_trip_fraction`; zero, not swept `psu_sleep_w`; never named outside constants.py: `aisle_leak_area_m2`, `aisle_supply_ratio`, `throttle_warn_margin_c`.
 - **PhysicsAIFactory**: logit space 9 (plain scaling would have left the range: `clock_floor_fraction`, `fabric_eff_ethernet`, `fabric_eff_ib`, `stall_power_fraction`); excess over one `pue_air`, `pue_liquid`; never named outside constants.py: `mem_bound_reference`, `mtbf_reference`, `rack_overhead_kw`, `tokens_reference`.
 - **PhysicsCDU**: logit space 6 (plain scaling would have left the range: `hx_split_secondary`, `r_chip_conduction_fraction`); shifted in kelvin 6; never named outside constants.py: `tau_loop_s`.
-- **PhysicsClient**: logit space 14 (plain scaling would have left the range: `budget_quiet_factor`, `charge_taper_pct`, `charger_efficiency`, `discharge_efficiency`, `on_lap_budget_factor`, `psu_efficiency_at_0pct_load`, `psu_efficiency_at_10pct_load`, `quiet_fan_cap_pct`); shifted in kelvin 6; excess over one `budget_perf_factor`, `fan_pi_lambda`, `gpu_boost_multiplier`, `pl2_multiplier`, `psu_trip_fraction`; **read at import time, so the sweep cannot move them**: `charge_rate_max_w`, `charger_efficiency`, `skin_cap_c`, `skin_ref_c`.
+- **PhysicsClient**: logit space 13 (plain scaling would have left the range: `budget_quiet_factor`, `charger_efficiency`, `discharge_efficiency`, `on_lap_budget_factor`, `psu_efficiency_at_0pct_load`, `psu_efficiency_at_10pct_load`, `quiet_fan_cap_pct`); shifted in kelvin 6; excess over one `budget_perf_factor`, `fan_pi_lambda`, `gpu_boost_multiplier`, `pl2_multiplier`, `psu_trip_fraction`; **read at import time, so the sweep cannot move them**: `charger_efficiency`, `skin_cap_c`, `skin_ref_c`.
 - **PhysicsCompute**: logit space 10 (plain scaling would have left the range: `psu_efficiency_at_0pct_load`, `stall_power_fraction`); shifted in kelvin 6; excess over one `fan_pi_lambda`, `psu_trip_fraction`; never named outside constants.py: `air_cp`, `fatigue_sac_ea_over_k`, `fatigue_sac_m`, `fatigue_sac_n`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`.
 - **PhysicsData**: excess over one `forecast_disagree_ratio`, `gpu_analytics_speedup`, `gpu_process_speedup`, `kv_offload_multiplier`; never named outside constants.py: `fleet_arrays`, `fleet_servers`, `fleet_switches`.
 - **PhysicsDataDomain**: logit space 6 (plain scaling would have left the range: `capacity_warn_pct`, `encrypted_entropy_pct`, `entropy_alarm_floor_pct`, `filter_ram_fraction`); excess over one `lz_max_ratio`.
@@ -1671,7 +1670,6 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsCDU `pump_parallel_exponent` (0.65 —): 1 outcome(s) flip inside the plausible range.
 - PhysicsCDU `r_chip_conduction_fraction` (0.6 fraction): 1 outcome(s) flip inside the plausible range.
 - PhysicsClient `charge_heat_fraction` (0.1 fraction of charge W): 1 outcome(s) flip inside the plausible range.
-- PhysicsClient `charge_rate_max_w` (90 W): 1 outcome(s) flip inside the plausible range.
 - PhysicsClient `fan_floor_pct` (20 % rpm): 1 outcome(s) flip inside the plausible range.
 - PhysicsClient `fan_kp` (1.2 %rpm per K per tick): 1 outcome(s) flip inside the plausible range.
 - PhysicsClient `gpu_boost_multiplier` (1.15 × TGP): 1 outcome(s) flip inside the plausible range.

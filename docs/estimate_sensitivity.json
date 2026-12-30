@@ -19741,81 +19741,6 @@
      "unit": "fraction of charge W",
      "value": 0.1
     },
-    "charge_rate_max_w": {
-     "class": "load-bearing",
-     "estimated": true,
-     "mode": "scale",
-     "steps": {
-      "0.5": {
-       "labFlips": [
-        {
-         "criteria": {
-          "ends-charged": [
-           0.06707,
-           -0.2665
-          ]
-         },
-         "pair": "charge-while-you-play|reference",
-         "to": "fail"
-        }
-       ],
-       "moved": true,
-       "value": 45.0
-      },
-      "0.8": {
-       "labFlips": [
-        {
-         "criteria": {
-          "ends-charged": [
-           0.06707,
-           -0.0664
-          ]
-         },
-         "pair": "charge-while-you-play|reference",
-         "to": "fail"
-        }
-       ],
-       "moved": true,
-       "value": 72.0
-      },
-      "1.25": {
-       "moved": true,
-       "value": 112.5
-      },
-      "2.0": {
-       "moved": true,
-       "value": 180.0
-      }
-     },
-     "unit": "W",
-     "value": 90.0
-    },
-    "charge_taper_pct": {
-     "class": "inert",
-     "clipped": true,
-     "estimated": true,
-     "mode": "logit-%",
-     "steps": {
-      "0.5": {
-       "moved": true,
-       "value": 66.67
-      },
-      "0.8": {
-       "moved": true,
-       "value": 76.19
-      },
-      "1.25": {
-       "moved": true,
-       "value": 83.33
-      },
-      "2.0": {
-       "moved": true,
-       "value": 88.89
-      }
-     },
-     "unit": "%",
-     "value": 80.0
-    },
     "charger_efficiency": {
      "class": "inert",
      "clipped": true,
@@ -23526,11 +23451,7 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -1578.0
-          ],
-          "work": [
-           0.2173,
-           -0.003333
+           -1573.0
           ]
          },
          "pair": "charge-while-you-play|reference",
@@ -23544,7 +23465,7 @@
           ],
           "work": [
            0.0299,
-           -0.3
+           -0.2866
           ]
          },
          "pair": "warm-lap-no-clamp|reference",
@@ -23560,7 +23481,7 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -1314.0
+           -1236.0
           ]
          },
          "pair": "charge-while-you-play|reference",
@@ -23687,11 +23608,7 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -1571.0
-          ],
-          "work": [
-           0.2173,
-           -0.008667
+           -1565.0
           ]
          },
          "pair": "charge-while-you-play|reference",
@@ -23705,7 +23622,7 @@
           ],
           "work": [
            0.0299,
-           -0.2443
+           -0.2423
           ]
          },
          "pair": "warm-lap-no-clamp|reference",
@@ -23743,6 +23660,12 @@
         },
         {
          "from": true,
+         "headline": "the battery ends lower than it started",
+         "scenario": "undersized-charger",
+         "to": false
+        },
+        {
+         "from": true,
          "headline": "the NPU leg draws less and is quieter",
          "scenario": "meeting-room",
          "to": false
@@ -23759,11 +23682,11 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -1713.0
+           -1712.0
           ],
           "work": [
            0.2173,
-           -0.4453
+           -0.44
           ]
          },
          "pair": "charge-while-you-play|reference",
@@ -23777,7 +23700,7 @@
           ],
           "work": [
            0.0299,
-           -0.6742
+           -0.6557
           ]
          },
          "pair": "warm-lap-no-clamp|reference",
@@ -24304,10 +24227,9 @@
      "value": 30.0
     }
    },
-   "constantsTotal": 75,
-   "estimatedTotal": 73,
+   "constantsTotal": 73,
+   "estimatedTotal": 71,
    "importTimeReads": [
-    "charge_rate_max_w",
     "charger_efficiency",
     "skin_cap_c",
     "skin_ref_c"
