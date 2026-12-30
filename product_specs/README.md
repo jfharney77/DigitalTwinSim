@@ -1,6 +1,6 @@
-# Product specs: 240 more Dell products
+# Product specs: 245 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 230 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 235 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -252,3 +252,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 238 | [PowerSwitch storm control](DellStormControl.md) | network | proposed | Lets the first thousand cries through each second and throws the rest away, without listening to who is crying | `the-cable-is-still-in` |
 | 239 | [PowerEdge matched power supplies](DellMatchedPowerSupplies.md) | server | proposed | Refuses the stronger one, because it isn't the same as the one beside it | `plugged-in-and-turned-off` |
 | 240 | [Dell Ownership Transfer](DellOwnershipTransfer.md) | lifecycle | proposed | Hands over the repair contract with the laptop, if somebody remembers whose laptop it was | `one-line-on-a-form` |
+| 241 | [Dell Premium Panel Exchange](DellPremiumPanelExchange.md) | client | proposed | Takes a monitor back for one bright dot, and leaves you with five dark ones | `one-lit-dot-goes-back` |
+| 242 | [PowerSwitch LACP fallback](DellLACPFallback.md) | network | proposed | Lets a server without an operating system in by one of its two cables, and chooses that cable only once | `one-door-chosen-once` |
+| 243 | [PowerScale access zones](DellPowerScaleAccessZones.md) | storage | proposed | Give two companies one storage cluster, because employee number 1001 works at both | `one-number-two-people` |
+| 244 | [PowerEdge Prepare to Remove](DellNVMePrepareToRemove.md) | server | proposed | Asks a fast drive to finish before you pull it, and needs a helper inside the operating system to do the asking | `blink-means-now` |
+| 245 | [Dell Extended Battery Service](DellExtendedBatteryService.md) | lifecycle | proposed | Replaces a worn battery once, and with that the cover is over, however long you paid for | `cover-ends-with-the-battery` |
