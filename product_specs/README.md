@@ -1,6 +1,6 @@
-# Product specs: 245 more Dell products
+# Product specs: 250 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 235 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 240 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -257,3 +257,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 243 | [PowerScale access zones](DellPowerScaleAccessZones.md) | storage | proposed | Give two companies one storage cluster, because employee number 1001 works at both | `one-number-two-people` |
 | 244 | [PowerEdge Prepare to Remove](DellNVMePrepareToRemove.md) | server | proposed | Asks a fast drive to finish before you pull it, and needs a helper inside the operating system to do the asking | `blink-means-now` |
 | 245 | [Dell Extended Battery Service](DellExtendedBatteryService.md) | lifecycle | proposed | Replaces a worn battery once, and with that the cover is over, however long you paid for | `cover-ends-with-the-battery` |
+| 246 | [iDRAC inlet temperature history](DellIDRACHeatAllowance.md) | management | proposed | Gives a server 876 warm hours a year, and counts how many of them are used | `no-hour-was-forbidden` |
+| 247 | [PowerSwitch sFlow](DellSFlow.md) | network | proposed | Looks at one packet in 32,768, and that is enough to know who fills the line, but not who knocked | `one-in-32768-is-enough` |
+| 248 | [Dell ComfortView Plus](DellComfortViewPlus.md) | client | proposed | Takes almost a third off one blue and leaves the page white, and is judged by the mix and not by the amount | `the-blue-steps-aside` |
+| 249 | [PERC capacity expansion](DellPERCCapacityExpansion.md) | storage | proposed | Adds a disk to an array that is in use, and has to move everything on it to do so | `every-stripe-is-carried` |
+| 250 | [Data Domain low-bandwidth optimization](DellDataDomainLowBandwidth.md) | resilience | proposed | Halves what goes over a slow line, and makes a fast one slower | `send-only-the-word` |
