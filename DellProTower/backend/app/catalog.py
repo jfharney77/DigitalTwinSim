@@ -34,7 +34,7 @@ def _supply(supply_id: str) -> CatalogOption:
             f"80 PLUS {s.grade.capitalize()} asks for at least {marks} (115 V). "
             + (f"The twin refuses an order for the {', '.join(refused)} on it. " if refused
                else "Every card in this catalog fits on it. ")
-            + "Dell names the wattage and the grade and publishes no efficiency curve."
+            + "Dell names the wattage; the grade is an estimate, and Dell publishes no efficiency curve."
         ),
     )
 
@@ -65,7 +65,7 @@ def _card(card_id: str) -> CatalogOption:
 def _cpu(cpu_id: str) -> CatalogOption:
     c = b.CPUS[cpu_id]
     return CatalogOption(
-        id=c.id, name=c.name, summary=f"{c.dc_watts:g} W (Dell's figure).",
+        id=c.id, name=c.name, summary=f"{c.dc_watts:g} W ({_TAG[c.source].split(';')[0]}).",
         details=(
             f"{c.note} It leaves {b.card_allowance_w(cpu_id, b.SMALL):g} W for a card on the 180 W supply "
             f"and {b.card_allowance_w(cpu_id, b.LARGE):g} W on the 360 W one. Its turbo limits in this "
@@ -108,11 +108,11 @@ CATALOG: list[CatalogCategory] = [
     CatalogCategory(
         id="memory-storage", name="Memory and drives",
         blurb="Two DDR5 slots, one M.2 slot and two bays. Their watts are estimates.",
-        limits="Up to 64 GB in two UDIMMs; one M.2 2230/2280 SSD; one 3.5-inch bay; one optical bay.",
+        limits="Up to 64 GB in two UDIMMs (an estimate); one M.2 2230/2280 SSD; one 3.5-inch bay; one optical bay.",
         region_ids=["ddr5", "m2", "hdd-bay", "odd-bay"],
         options=[
             CatalogOption(id="mem-2", name="Two DDR5 modules", summary="Counted at 6 W, an estimate.",
-                          details="The trace assumes both slots filled. Dell sells 8 to 64 GB."),
+                          details="The trace assumes both slots filled. The 64 GB limit is an estimate."),
             CatalogOption(id="ssd-m2", name="M.2 NVMe SSD", summary="Counted at 4 W, an estimate.",
                           details="The boot drive of every order here."),
             CatalogOption(id="bays", name="3.5-inch and optical bays", summary="Empty in the orders here.",

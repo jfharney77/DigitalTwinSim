@@ -14,23 +14,6 @@
   ]
  },
  {
-  "url": "https://www.cbismb.com/topic/2025/0422/pdf/dell-pro-tower.pdf",
-  "label": "Dell — Pro Tower brochure (Intel), v1 January 2025, reseller mirror: 180 W Bronze and 360 W Platinum, 14.6 L, processor wattages, Gen3 slots; this early edition lists only the RX 6300 for the Tower",
-  "publisher": "cbismb.com",
-  "howRead": "mirror",
-  "dateAccessed": "2026-12-19",
-  "supports": [
-   "Power, Pro Tower: 180 W Bronze internal power supply unit; 360 W Platinum internal power supply unit (Tower Plus: 260 W Bronze, 360 W Platinum)",
-   "14.6L chassis; up to 64GB DDR5 memory, 2 slots; 3 PCIe slots",
-   "Processors: i7 14700, i5 14600, i5 14500, Ultra 7 265, Ultra 5 245/235 at 65 W; i3 14100 at 60 W; Intel 300 at 46 W",
-   "Discrete graphics for the Pro Tower in this edition: AMD Radeon RX 6300 2 GB only (the Plus adds the GeForce RTX 4060)",
-   "The copy is marked 'v1 01/2025' and carries an 'NDA Required' line on its cover; it is a reseller's public copy of an early edition"
-  ],
-  "citedIn": [
-   "backend/app/anatomy.py"
-  ]
- },
- {
   "url": "https://www.clearesult.com/80plus/80plus-psu-ratings-explained",
   "label": "CLEAResult — 80 PLUS ratings: the Bronze and Platinum minimums at 115 V",
   "publisher": "clearesult.com",

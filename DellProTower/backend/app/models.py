@@ -32,7 +32,7 @@ RegionKind = Literal[
 
 BuildPhase = Literal["pick", "supply", "refused", "post", "idle", "office", "full"]
 
-#: Where a wattage came from. ``dell``: a Dell page or brochure. ``maker``:
+#: Where a wattage came from. ``dell``: a Dell page. ``maker``:
 #: the part maker's own page. ``estimate``: this twin's figure.
 SourceTag = Literal["dell", "maker", "estimate"]
 
