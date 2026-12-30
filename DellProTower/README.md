@@ -41,12 +41,10 @@ scripts/dev.sh DellProTower        # backend :8171, frontend :5344
 | Graphics options: Radeon RX 6300 2 GB, RTX A400 4 GB, Radeon RX 7400 8 GB, integrated | dell.com US configurator |
 | Base options "with 180W PSU" and "with 360W PSU" | dell.com US configurator |
 | 2 full-height Gen3 PCIe x1, 1 full-height Gen3 PCIe x16, 1 M.2 2230/2280, 1 SATA HDD slot, 1 SATA ODD slot | dell.com UK product page |
-| 180 W Bronze and 360 W Platinum; 14.6 L; 64 GB in 2 slots; 65 W processors (60 W for the Core i3-14100) | Dell's Pro Tower brochure (Intel), v1 January 2025, on a reseller's mirror |
 
-Dell's own copy of the brochure returned 403 on 2026-12-19 and was not re-read. Two things follow.
+Dell's own copy of the brochure returned 403 on 2026-12-19 and was not re-read.
 
-- The GeForce RTX 5060 is in the twin because the catalog item (DCI-257) read it in the brochure on 2026-12-13. It was not on the US configurator on 2026-12-19, and the January 2025 edition on the mirror lists only the Radeon RX 6300 for the Tower. The UI says so wherever the card appears, and no use case sells it.
-- The mirror's copy carries an "NDA Required" line on its cover. It is a reseller's public page; whether to keep citing it is the owner's call.
+- The GeForce RTX 5060 is in the twin because the catalog item (DCI-257) read it in the brochure on 2026-12-13. It was not on the US configurator on 2026-12-19. The UI says so wherever the card appears, and no use case sells it.
 
 ### Makers' figures, read 2026-12-19
 
@@ -62,6 +60,7 @@ The 80 PLUS minimums (Bronze 82 / 85 / 82 %, Platinum 90 / 92 / 89 % at 20 / 50 
 
 ### Estimates (labelled in the code and the UI)
 
+- The supply grades (180 W Bronze, 360 W Platinum), the 14.6 L volume, the 64 GB memory limit, and the processor watts of the Core i3-14100 (60 W), i5-14500 and i7-14700 (65 W each). No Dell page read for this twin gives them.
 - Radeon RX 6300: 32 W. AMD has no page for this OEM card, and no other page read gives a figure.
 - Everything that is neither processor nor card: 35 W at full load (board, ports and fans 25 W, two DIMMs 6 W, M.2 SSD 4 W).
 - The share of each part's power that the post, idle and office steps draw (`engine.SHARES`), and the clock.

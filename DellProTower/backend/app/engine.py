@@ -96,6 +96,11 @@ def _pick(cpu: str, card: str, supply: str) -> tuple[str, str]:
     planned = _g(b.planned_dc_w(cpu, card))
     rest = _g(b.REST_W)
     cw, kw = _g(c.dc_watts), _g(k.dc_watts)
+    dells = c.source == "dell"
+    cpu_n = f"is rated by Dell at {cw} watts" if dells else f"is estimated at {cw} watts"
+    cpu_p = "Dell's figure" if dells else "an estimate"
+    cpu_s = "Dell" if dells else "an estimate"
+    cpu_t = "Dell" if dells else "estimate"
     if card == "integrated":
         card_n = "There is no graphics card in this order, so the card's line is 0 watts."
         card_s = "No card is ordered, so its row is 0 W."
@@ -108,24 +113,24 @@ def _pick(cpu: str, card: str, supply: str) -> tuple[str, str]:
     return "The order, added up", L(
         novice=(
             f"Before anything is switched on, add up what the parts in this order use when they are busy. "
-            f"The processor, an {c.name}, is rated by Dell at {cw} watts. {card_n} Everything else, which is "
+            f"The processor, an {c.name}, {cpu_n}. {card_n} Everything else, which is "
             f"the circuit board, the memory, the drive and the fans, is guessed at {rest} watts because Dell "
             f"publishes no figure for it. Together that is {planned} watts. This is power inside the "
             "computer, after the supply has converted it, and it is the number the supply has to be able to "
             "give."
         ),
         plain=(
-            f"The order at its busiest, before power-on. The {c.name} is {cw} W, Dell's figure. {card_s} "
+            f"The order at its busiest, before power-on. The {c.name} is {cw} W, {cpu_p}. {card_s} "
             f"Board, memory, drive and fans are an estimate of {rest} W. The total is {planned} W of DC "
             "power, which is what the supply must be able to deliver."
         ),
         standard=(
-            f"The order at full load: {c.name} at its {cw} W base power (Dell). {card_s} Board, memory, "
+            f"The order at full load: {c.name} at its {cw} W base power ({cpu_s}). {card_s} Board, memory, "
             f"drive and fans are estimated at {rest} W. The sum is {planned} W DC. The "
             "processor is held at base power because Dell does not publish its turbo limits in this chassis."
         ),
         technical=(
-            f"Planned DC = cpu {cw} W (Dell, base power) + {card_t} + rest {rest} W (estimate: board 25, "
+            f"Planned DC = cpu {cw} W ({cpu_t}, base power) + {card_t} + rest {rest} W (estimate: board 25, "
             f"memory 6, drive 4) = {planned} W. Turbo excluded: Dell's PL2 for this chassis is unpublished."
         ),
         expert=f"Planned DC {planned} W = {cw} + {kw} + {rest}. CPU at base power.",

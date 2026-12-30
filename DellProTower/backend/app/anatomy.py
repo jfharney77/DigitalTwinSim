@@ -30,7 +30,6 @@ _FRONT_SCALE = 0.17
 PRODUCT_PAGE = "https://www.dell.com/en-us/shop/desktop-computers/spd/dellprotowerqct1250"
 UK_PAGE = "https://www.dell.com/en-uk/shop/desktop-computers/dell-pro-tower-desktop/spd/dell-pro-qct1250-desktop"
 BROCHURE = "https://www.delltechnologies.com/asset/en-us/products/desktops-and-all-in-ones/technical-support/dell-pro-tower-product-brochure-intel.pdf"
-BROCHURE_MIRROR = "https://www.cbismb.com/topic/2025/0422/pdf/dell-pro-tower.pdf"
 NVIDIA_A400 = "https://www.nvidia.com/en-us/products/workstations/rtx-a400/"
 NVIDIA_5060 = "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/"
 AMD_7400 = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7400.html"
@@ -134,13 +133,13 @@ ANATOMY = TowerAnatomy(
         _r("cpu", "cpu", _O["cpu"].label, 3, 21.5, 19, 9, L(
             standard=_O["cpu"].description,
             novice=(
-                "The processor, the chip that does the computing. Dell rates it at 65 watts, and this page "
-                "counts it at that figure."
+                "The processor, the chip that does the computing. This page counts it at 65 watts, "
+                "an estimate."
             ),
         )),
         _r("ddr5", "memory", "DDR5 × 2", 26, 14, 10, 16.5, L(
             standard=(
-                "Two DDR5 UDIMM slots, up to 64 GB. Counted at 6 W for two modules under load, an estimate."
+                "Two DDR5 UDIMM slots, up to 64 GB (an estimate). Counted at 6 W for two modules under load, an estimate."
             ),
             novice="The memory, in two slots. This page guesses 6 watts for both.",
         )),
@@ -200,9 +199,9 @@ ANATOMY = TowerAnatomy(
     stats=[
         Stat(label="Model", value="Dell Pro Tower (QCT1250)"),
         Stat(label="Size", value=f"{HEIGHT_MM:g} × {WIDTH_MM:g} × {DEPTH_MM:g} mm, {VOLUME_L} L, 5.44 to 6.78 kg"),
-        Stat(label="Supplies", value="180 W Bronze or 360 W Platinum, internal"),
-        Stat(label="Processors", value="Intel Core i3-14100 (60 W) to Core i7-14700 and Core Ultra 7 265 (65 W)"),
-        Stat(label="Memory", value="2 DDR5 UDIMM slots, up to 64 GB"),
+        Stat(label="Supplies", value="180 W Bronze or 360 W Platinum, internal (the grades are estimates)"),
+        Stat(label="Processors", value="Intel Core i3-14100 (60 W) to Core i7-14700 (65 W), estimates; Core Ultra 7 265 (65 W, Dell)"),
+        Stat(label="Memory", value="2 DDR5 UDIMM slots, up to 64 GB (the limit is an estimate)"),
         Stat(label="Slots", value="1 full-height Gen3 PCIe x16; 2 full-height Gen3 PCIe x1"),
         Stat(label="Storage", value="1 M.2 2230/2280 SSD slot; 1 SATA 3.5-inch bay; 1 optical bay"),
         Stat(label="Cards on Dell's US configurator, 2026-12-19",
@@ -215,7 +214,6 @@ ANATOMY = TowerAnatomy(
         SourceLink(label="Dell — Pro Tower Desktop (QCT1250) US product page and configurator: processors, cards, the two supply options, ports, size and weight (read 2026-12-19)", url=PRODUCT_PAGE),
         SourceLink(label="Dell — Pro Tower Desktop (QCT1250) UK product page: the slot and bay list (read 2026-12-19)", url=UK_PAGE),
         SourceLink(label="Dell — Pro Tower product brochure (Intel): refused the request on 2026-12-19; its four-card list is quoted from a reading on 2026-12-13, not re-read", url=BROCHURE),
-        SourceLink(label="Dell — Pro Tower brochure (Intel), v1 January 2025, reseller mirror: 180 W Bronze and 360 W Platinum, 14.6 L, processor wattages, Gen3 slots; this early edition lists only the RX 6300 for the Tower", url=BROCHURE_MIRROR),
         SourceLink(label="NVIDIA — RTX A400: maximum power 50 W", url=NVIDIA_A400),
         SourceLink(label="NVIDIA — GeForce RTX 5060: total graphics power 145 W, one PCIe 8-pin, required system power 550 W", url=NVIDIA_5060),
         SourceLink(label="AMD — Radeon RX 7400: typical board power 55 W, minimum PSU recommendation 450 W", url=AMD_7400),
@@ -230,6 +228,7 @@ def intro(cpu: str = b.DEFAULT_CPU, card: str = b.DEFAULT_CARD,
     s, c, k = b.SUPPLIES[supply], b.CPUS[cpu], b.CARDS[card]
     planned = b.planned_dc_w(cpu, card)
     allow = b.card_allowance_w(cpu, supply)
+    cpu_from = "Dell's" if c.source == "dell" else "an estimate"
     if b.fits(cpu, card, supply):
         title = L(
             novice=f"The {s.rated_w} watt supply decides which graphics card fits, and how much power turns to heat",
@@ -249,7 +248,8 @@ def intro(cpu: str = b.DEFAULT_CPU, card: str = b.DEFAULT_CARD,
                 f"The order is {c.name}, {k.name.split(',')[0]} and the {s.name} supply: {planned:g} W at full load. Each "
                 "step keeps one ledger, processor plus card plus board, memory and drive, against the "
                 "rating, and shows wall watts and the heat left in the supply beside the other supply's. "
-                "Supply ratings, grades and processor watts are Dell's; card watts are their makers' (the RX 6300's is an estimate); the "
+                f"Supply ratings are Dell's, the supply grades are estimates and the processor watts are {cpu_from}; "
+                "card watts are their makers' (the RX 6300's is an estimate); the "
                 "35 W rest, the per-step shares and efficiency below 20% load are estimates."
             ),
             expert=(
