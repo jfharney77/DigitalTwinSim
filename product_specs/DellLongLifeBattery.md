@@ -1,7 +1,7 @@
 # Dell Long Life Cycle battery: doesn't give a minute more on the first day, and two or three hours more in the third year
 
 - **Twin:** `DellLongLifeBattery` · **Family:** client · **Status:** proposed
-- **Nearest twin:** `DellPro5WirelessHeadset` follows a pack that one can change oneself. `DellXPS14` follows a single day. This one compares two packs of the same size over three years, in a laptop that nobody opens.
+- **Nearest twin:** `DellPro5WirelessHeadset` follows a pack that one can change oneself. `DellXPS14` follows a single day. `DellChromebook14` lists this battery as an option and says that what it changes isn't published, and `PhysicsClient` has a model of how a pack ages. This one compares two packs of the same size over three years, in a laptop that nobody opens.
 
 ## The idea
 
@@ -64,4 +64,5 @@ Step 5 makes the claim. The pack is no fuller than any other was on its first da
 
 - How many charges does Dell itself name, and how much is left after them? The numbers in the twin come from a customer, and it must not be built on them.
 - Does the pack also age more slowly when it lies still? For a laptop that is always at the socket, that is the question that counts.
+- Should the twin use the ageing model that `PhysicsClient` already has, in place of a straight line? It counts time as well as charges, and then the two packs would lie closer together.
 - What does it cost to have the ordinary pack changed in the third year? That would make the 20 dollars something one can compare.
