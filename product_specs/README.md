@@ -1,6 +1,6 @@
-# Product specs: 205 more Dell products
+# Product specs: 210 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 195 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 200 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -217,3 +217,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 203 | [PowerScale SnapshotIQ](DellPowerScaleSnapshotIQ.md) | resilience | proposed | Keeps for a week whatever you delete, so clearing out a full cluster frees nothing today | `deleted-is-not-gone` |
 | 204 | [iDRAC Server Configuration Profile](DellServerConfigurationProfile.md) | management | proposed | Makes twenty servers alike with one file, and the same file empties a server that is already at work | `the-file-does-not-ask` |
 | 205 | [Dell SFP+ 10GBASE-T transceiver](DellTransceiver10GBaseT.md) | network | proposed | Gives a fibre switch a copper socket, with an arm a third as long as a real one | `thirty-metres-not-a-hundred` |
+| 206 | [Dell Pro P 43 Huddle Monitor (P4326QEB)](DellHuddleMonitorP4326QEB.md) | client | proposed | Shows the far end everyone at the table, and is only built to hear those within three metres | `larger-is-not-louder` |
+| 207 | [PowerEdge static rails](DellPowerEdgeStaticRails.md) | server | proposed | Carry the server in racks where no other rail fits, and never let it be opened there | `everything-fits-nothing-opens` |
+| 208 | [iDRAC System Lockdown Mode](DellIDRACLockdown.md) | management | proposed | Tells even the administrator no, so the next security update has to wait for somebody with the key | `the-lock-does-not-ask-why` |
+| 209 | [PowerMax data reduction](DellPowerMaxDataReduction.md) | storage | proposed | Leaves the busiest fifth of the data as it is, and packs what nobody has touched for a month a second time | `ten-terabytes-for-speed` |
+| 210 | [Data Domain Instant Access](DellDataDomainInstantAccess.md) | resilience | proposed | Starts lost machines straight out of the backup, and then they are living in the vault | `running-from-the-vault` |
