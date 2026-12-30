@@ -1,6 +1,6 @@
-# Product specs: 220 more Dell products
+# Product specs: 225 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 210 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 215 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -232,3 +232,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 218 | [PowerEdge TPM 2.0 module](DellTPMModule.md) | resilience | proposed | Binds itself for life to the first board it is plugged into, and when the board dies the server doesn't know itself | `a-repair-looks-like-a-theft` |
 | 219 | [iDRAC shared network port](DellIDRACSharedPort.md) | management | proposed | Saves one cable for each server, and goes quiet together with the server it is there to help | `the-same-door` |
 | 220 | [Dell Pro Plus Compact Keyboard (KB740)](DellCompactKeyboardKB740.md) | client | proposed | Types into any of three computers, and leaves it to you to know which | `hands-and-eyes-apart` |
+| 221 | [Dell Pro 5 Webcam 2K (WB526)](DellWebcamWB526.md) | client | proposed | Bows to show the paper on your desk, and can't see you while it does | `straight-but-not-sharper` |
+| 222 | [Networking MX5108n](DellNetworkingMX5108n.md) | network | proposed | Has one port for each of the eight servers in its chassis, and none for the ninth | `eight-and-not-nine` |
+| 223 | [PowerVault ME5 automated tiering](DellME5AutoTiering.md) | storage | proposed | Carries what you use now to the fast discs, sixteen megabytes a second, and arrives the next morning | `fast-the-next-morning` |
+| 224 | [PowerEdge Fault Resilient Memory](DellFaultResilientMemory.md) | server | proposed | Keeps a second copy of the one program that would take all the others down with it | `the-house-not-the-guests` |
+| 225 | [PowerEdge cooling for third-party cards](DellForeignCardCooling.md) | management | proposed | Turns the fans up for a card it doesn't know, because it can't ask how warm the card is | `loud-because-unsure` |
