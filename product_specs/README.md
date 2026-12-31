@@ -1,6 +1,6 @@
-# Product specs: 305 more Dell products
+# Product specs: 310 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 295 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 300 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -317,3 +317,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 303 | [PowerEdge slot bifurcation](DellSlotBifurcation.md) | server | proposed | Splits one wide slot into four narrow ones, and if nobody says so, three of four drives aren't there | `three-lit-houses-nobody-rings` |
 | 304 | [Dell keyboard backlight](DellKeyboardBacklight.md) | client | proposed | Comes on when you press a key, which is just after you needed it to find one | `the-light-comes-after-the-key` |
 | 305 | [PowerStore file extension filtering](DellPowerStoreFileFilter.md) | storage | proposed | Turns away films and known ransomware by the last letters of their names, and never looks inside | `a-pen-on-a-string` |
+| 306 | [PERC RAID puncture](DellRAIDPuncture.md) | storage | proposed | Goes on with two holes in the data so that the rest is safe again, and no new disk ever closes them | `five-new-balls-two-old-knots` |
+| 307 | [Dell multipack](DellLaptopMultipack.md) | lifecycle | proposed | Brings six laptops in one box, and is thrifty only as long as all six go to the same place | `one-egg-without-a-carton` |
+| 308 | [OneFS antivirus](DellOneFSAntivirus.md) | storage | proposed | Remembers which files are clean, and has to forget it all every time it learns something new | `the-stamps-turn-grey` |
+| 309 | [Dell monitor with HDR on](DellMonitorHDRDesktop.md) | client | proposed | Makes the whole desktop look pale, because it saves its brightest light for a film that isn't running | `room-for-a-sun-in-a-spreadsheet` |
+| 310 | [PowerSwitch native VLAN](DellNativeVLAN.md) | network | proposed | Puts everything that arrives without a label into one network, and each end of the cable decides alone which | `one-sign-changed-two-networks-joined` |
