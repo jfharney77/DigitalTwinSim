@@ -1,6 +1,6 @@
-# Product specs: 300 more Dell products
+# Product specs: 305 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 290 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 295 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -312,3 +312,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 298 | [PowerEdge 512e drives](DellSector512e.md) | storage | proposed | Say that their pages are small although they are eight times as large, and pay for it with every note that is out of line | `one-strip-too-low` |
 | 299 | [PowerEdge exhaust temperature limit](DellExhaustLimit.md) | server | proposed | Keeps the air behind the server cool for the people there, and does it only by blowing more of it | `cooler-air-more-heat` |
 | 300 | [VxRail satellite node](DellVxRailSatelliteNode.md) | edge | proposed | Is one server alone in a shop, looked after by a cluster hundreds of miles away that can't stand in for it | `the-flag-turns-grey-the-light-burns-on` |
+| 301 | [Data Domain fastcopy](DellDataDomainFastcopy.md) | resilience | proposed | Makes a second copy of forty terabytes in moments, and it is the same forty terabytes | `eighty-by-the-cards-forty-on-the-shelf` |
+| 302 | [PowerSwitch access list](DellOS10AccessList.md) | network | proposed | Ends with a line that nobody wrote, so forbidding one thing forbids everything | `the-line-nobody-wrote` |
+| 303 | [PowerEdge slot bifurcation](DellSlotBifurcation.md) | server | proposed | Splits one wide slot into four narrow ones, and if nobody says so, three of four drives aren't there | `three-lit-houses-nobody-rings` |
+| 304 | [Dell keyboard backlight](DellKeyboardBacklight.md) | client | proposed | Comes on when you press a key, which is just after you needed it to find one | `the-light-comes-after-the-key` |
+| 305 | [PowerStore file extension filtering](DellPowerStoreFileFilter.md) | storage | proposed | Turns away films and known ransomware by the last letters of their names, and never looks inside | `a-pen-on-a-string` |
