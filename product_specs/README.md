@@ -1,6 +1,6 @@
-# Product specs: 265 more Dell products
+# Product specs: 270 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 255 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 260 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -277,3 +277,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 263 | [PowerEdge drive blank](DellDriveBlank.md) | server | proposed | Closes an empty slot with a piece of plastic, because air takes the easy way and forgets the drives | `a-part-for-what-is-missing` |
 | 264 | [Data Domain encryption](DellDataDomainEncryption.md) | resilience | proposed | Locks what comes in from now on, and leaves the old backups open until somebody sends the cleaners round | `on-means-from-now-on` |
 | 265 | [Dell Wireless Radio Control](DellWirelessRadioControl.md) | client | proposed | Turns off the Wi-Fi as soon as a cable is in, and doesn't ask whether the cable leads anywhere | `never-in-two-networks` |
+| 266 | [PERC fast initialization](DellPERCInitialization.md) | storage | proposed | Hands over a new array after a minute, and goes on making it for days while you use it | `open-before-it-is-done` |
+| 267 | [PowerSwitch port mirroring](DellPortMirroring.md) | network | proposed | Copies a line into a port of the same speed, and a line is two lines | `two-lanes-up-one-ramp` |
+| 268 | [OneFS SMB encryption](DellOneFSSMBEncryption.md) | resilience | proposed | Seals the line for every computer that can, and then has to say what becomes of the ones that can't | `the-lamp-is-green-and-eight-are-open` |
+| 269 | [Dell BIOS update](DellBIOSUpdateBitLocker.md) | client | proposed | Opens as usual or stops at a 48-digit number, depending on who delivered it | `nobody-told-the-lock` |
+| 270 | [Dell cable lock](DellCableLock.md) | client | proposed | Holds the laptop and falls out of the monitor, because the two slots aren't the same | `as-many-locks-as-things` |
