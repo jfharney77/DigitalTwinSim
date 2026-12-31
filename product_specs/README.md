@@ -1,6 +1,6 @@
-# Product specs: 320 more Dell products
+# Product specs: 325 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 310 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 315 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -332,3 +332,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 318 | [Dell uniformity compensation](DellUniformityCompensation.md) | client | proposed | Makes the screen even by darkening the good places, and does it by a chart from the factory that never grows older | `everything-as-dark-as-the-darkest` |
 | 319 | [PowerEdge with its cover off](DellOpenCoverLimit.md) | server | proposed | Allows five minutes, so the new fan has to be in your hand before the lid is | `the-part-before-the-lid` |
 | 320 | [iDRAC IP blocking](DellIDRACIPBlocking.md) | management | proposed | Shuts out the address after a few wrong passwords, and with it everybody else who comes from there | `nine-shut-out-with-one` |
+| 321 | [PowerScale NFS groups](DellNFSSixteenGroups.md) | storage | proposed | Hears only sixteen of the groups you belong to, because that is all your computer may say | `four-keys-in-the-drawer` |
+| 322 | [Dell laptop diagnostic light](DellLaptopBlinkCodes.md) | client | proposed | Counts its trouble out in amber and white when there is no screen, and says how far it got, not what is broken | `it-stops-at-the-first-door` |
+| 323 | [PowerEdge system ID light](DellServerIDLight.md) | server | proposed | Blinks blue at the front and at the back at once, so that you come round the rack to the same server | `the-same-box-on-both-sides` |
+| 324 | [PowerSwitch Energy Efficient Ethernet](DellEnergyEfficientEthernet.md) | network | proposed | Puts a port to sleep between two packets, and waking it takes longer than sending the packet | `the-carpet-is-longer-than-the-packet` |
+| 325 | [Dell PC storage mode](DellStorageControllerMode.md) | client | proposed | Makes Windows lose its own disk when one word in the BIOS is changed, though nothing on the disk has changed | `the-other-key-is-inside-the-drawer` |
