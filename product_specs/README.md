@@ -1,6 +1,6 @@
-# Product specs: 315 more Dell products
+# Product specs: 320 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 305 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 310 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -327,3 +327,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 313 | [PowerEdge one-time boot](DellOneTimeBoot.md) | server | proposed | Is a wish the server forgets after one start, so that it is installed once and not every time | `the-slip-falls-into-the-basket` |
 | 314 | [PowerVault tape cleaning](DellTapeCleaning.md) | storage | proposed | Is best left to the drive, because every cleaning wears the head and uses one of fifty | `forty-times-for-nothing` |
 | 315 | [Dell BIOS downgrade](DellBIOSDowngrade.md) | client | proposed | Works until one update closes a hole, and that update shuts every older version out for good | `nine-ways-back-gone-at-once` |
+| 316 | [OneFS clock skew](DellOneFSClockSkew.md) | storage | proposed | Turns away the right password when the clock is five minutes off, so a wrong time looks like a wrong password | `eight-hundred-right-passwords-refused` |
+| 317 | [PowerSwitch DHCP relay](DellDHCPRelay.md) | network | proposed | Carries a new computer's call for an address to a distant office, and the sender on the envelope decides which drawer it gets one from | `the-sender-picks-the-drawer` |
+| 318 | [Dell uniformity compensation](DellUniformityCompensation.md) | client | proposed | Makes the screen even by darkening the good places, and does it by a chart from the factory that never grows older | `everything-as-dark-as-the-darkest` |
+| 319 | [PowerEdge with its cover off](DellOpenCoverLimit.md) | server | proposed | Allows five minutes, so the new fan has to be in your hand before the lid is | `the-part-before-the-lid` |
+| 320 | [iDRAC IP blocking](DellIDRACIPBlocking.md) | management | proposed | Shuts out the address after a few wrong passwords, and with it everybody else who comes from there | `nine-shut-out-with-one` |
