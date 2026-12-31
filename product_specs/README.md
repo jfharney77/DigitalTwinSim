@@ -1,6 +1,6 @@
-# Product specs: 285 more Dell products
+# Product specs: 290 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 275 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 280 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -297,3 +297,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 283 | [PowerSwitch voice VLAN](DellVoiceVLAN.md) | network | proposed | Gives a phone a lane of its own on a cable it shares with a PC, as long as the phone wears the right label | `without-its-label-a-phone-is-a-computer` |
 | 284 | [PowerStore performance policy](DellPowerStorePerformancePolicy.md) | storage | proposed | Ranks volumes as high, medium or low, and changes nothing until somebody agrees to be low | `everybody-is-high` |
 | 285 | [Dell ambient light sensor](DellAmbientLightSensor.md) | client | proposed | Sets the screen by the light that falls on it, and can't see the bright window you are looking at | `it-looks-at-you-and-not-with-you` |
+| 286 | [Dell laptop screen self-test](DellScreenSelfTest.md) | client | proposed | Shows five plain colours without Windows, so that one knows whether the screen is ill or what is sent to it | `the-plates-are-clean` |
+| 287 | [iDRAC secure default password](DellIDRACDefaultPassword.md) | resilience | proposed | Gives every server a password of its own, and hangs it on a tag at the front | `the-key-hangs-beside-the-door` |
+| 288 | [OneFS Job Engine](DellOneFSJobEngine.md) | storage | proposed | Has three places for housekeeping, and leaves two of them empty if the work is all of one kind | `two-keys-on-the-hook-and-two-at-the-door` |
+| 289 | [PowerSwitch FEC setting](DellFECSetting.md) | network | proposed | Lets both ends of a cable mend broken bits, and turns the light off if they don't mend them in the same way | `the-better-setting-puts-out-the-lights` |
+| 290 | [Dell RTC reset](DellRTCReset.md) | client | proposed | Brings back a laptop that seems dead if you hold its power button for half a minute, and does nothing if you let go too early or too late | `twenty-three-seconds-longer` |
