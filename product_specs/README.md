@@ -1,6 +1,6 @@
-# Product specs: 290 more Dell products
+# Product specs: 295 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 280 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 285 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -302,3 +302,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 288 | [OneFS Job Engine](DellOneFSJobEngine.md) | storage | proposed | Has three places for housekeeping, and leaves two of them empty if the work is all of one kind | `two-keys-on-the-hook-and-two-at-the-door` |
 | 289 | [PowerSwitch FEC setting](DellFECSetting.md) | network | proposed | Lets both ends of a cable mend broken bits, and turns the light off if they don't mend them in the same way | `the-better-setting-puts-out-the-lights` |
 | 290 | [Dell RTC reset](DellRTCReset.md) | client | proposed | Brings back a laptop that seems dead if you hold its power button for half a minute, and does nothing if you let go too early or too late | `twenty-three-seconds-longer` |
+| 291 | [OS10 transaction mode](DellOS10Transaction.md) | network | proposed | Collects a switch's changes in a draft until you say go, but there is only one draft for everybody | `half-a-sentence-goes-live` |
+| 292 | [Dell BIOS password](DellBIOSPassword.md) | client | proposed | Can be undone by Dell if you prove that the PC is yours, unless you have forbidden even that | `the-bolt-shuts-dell-out-too` |
+| 293 | [Dell swollen laptop battery](DellSwollenBattery.md) | client | proposed | First shows itself as a touchpad that sticks up, and has to be run empty before anybody takes it out | `empty-it-before-you-open-it` |
+| 294 | [PowerEdge F1/F2 prompt](DellF1Prompt.md) | server | proposed | Holds a server at the door over a small fault until somebody presses a key, even at 2 AM with nobody there | `whole-and-warm-and-waiting` |
+| 295 | [OneFS SmartThrottling](DellOneFSSmartThrottling.md) | storage | proposed | Lets housekeeping work as hard as it likes until people begin to wait, and listens to the people instead of the disks | `the-broom-listens-to-the-clock` |
