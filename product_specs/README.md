@@ -1,6 +1,6 @@
-# Product specs: 270 more Dell products
+# Product specs: 275 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 260 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 265 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -282,3 +282,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 268 | [OneFS SMB encryption](DellOneFSSMBEncryption.md) | resilience | proposed | Seals the line for every computer that can, and then has to say what becomes of the ones that can't | `the-lamp-is-green-and-eight-are-open` |
 | 269 | [Dell BIOS update](DellBIOSUpdateBitLocker.md) | client | proposed | Opens as usual or stops at a 48-digit number, depending on who delivered it | `nobody-told-the-lock` |
 | 270 | [Dell cable lock](DellCableLock.md) | client | proposed | Holds the laptop and falls out of the monitor, because the two slots aren't the same | `as-many-locks-as-things` |
+| 271 | [PowerEdge NIC partitioning](DellNICPartitioning.md) | server | proposed | Shares out what a server sends, and has no say in what it is sent | `no-gate-on-the-way-in` |
+| 272 | [PowerSwitch MTU](DellSwitchMTU.md) | network | proposed | Lets every small packet through and drops the big ones without a word, at the one switch that nobody set | `the-ping-works-and-the-file-does-not` |
+| 273 | [OneFS SmartFlash](DellOneFSSmartFlash.md) | storage | proposed | Remembers what the memory has just forgotten, so on its first day it knows nothing | `empty-on-the-first-day` |
+| 274 | [Dell Wake-on-LAN](DellWakeOnLAN.md) | client | proposed | Calls a sleeping computer over the network, and the setting that lets it sleep best also puts its ear to sleep | `told-to-listen-and-deaf` |
+| 275 | [Dell desktop dust filter](DellDesktopDustFilter.md) | client | proposed | Reminds you by the calendar and not by the dust, even if there is no filter | `the-same-day-for-everyone` |
