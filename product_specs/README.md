@@ -1,6 +1,6 @@
-# Product specs: 310 more Dell products
+# Product specs: 315 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 300 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 305 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -322,3 +322,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 308 | [OneFS antivirus](DellOneFSAntivirus.md) | storage | proposed | Remembers which files are clean, and has to forget it all every time it learns something new | `the-stamps-turn-grey` |
 | 309 | [Dell monitor with HDR on](DellMonitorHDRDesktop.md) | client | proposed | Makes the whole desktop look pale, because it saves its brightest light for a film that isn't running | `room-for-a-sun-in-a-spreadsheet` |
 | 310 | [PowerSwitch native VLAN](DellNativeVLAN.md) | network | proposed | Puts everything that arrives without a label into one network, and each end of the cable decides alone which | `one-sign-changed-two-networks-joined` |
+| 311 | [PowerSwitch BPDU guard](DellBPDUGuard.md) | network | proposed | Turns a desk's port off as soon as another switch speaks on it, and takes the people behind it off the network too | `one-sentence-shuts-the-door` |
+| 312 | [Alienware hybrid graphics](DellAlienwareHybridGraphics.md) | client | proposed | Lets the big graphics chip sleep by sending its pictures the long way round, and the long way is slower | `same-chip-shorter-road` |
+| 313 | [PowerEdge one-time boot](DellOneTimeBoot.md) | server | proposed | Is a wish the server forgets after one start, so that it is installed once and not every time | `the-slip-falls-into-the-basket` |
+| 314 | [PowerVault tape cleaning](DellTapeCleaning.md) | storage | proposed | Is best left to the drive, because every cleaning wears the head and uses one of fifty | `forty-times-for-nothing` |
+| 315 | [Dell BIOS downgrade](DellBIOSDowngrade.md) | client | proposed | Works until one update closes a hole, and that update shuts every older version out for good | `nine-ways-back-gone-at-once` |
