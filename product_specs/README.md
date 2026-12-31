@@ -1,6 +1,6 @@
-# Product specs: 260 more Dell products
+# Product specs: 265 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 250 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 255 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -272,3 +272,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 258 | [PowerStore volume group](DellPowerStoreVolumeGroup.md) | resilience | proposed | Takes the picture of five volumes in the same instant, because five good pictures don't make a good one | `one-shutter-for-five` |
 | 259 | [OneFS writable snapshots](DellOneFSWritableSnapshots.md) | storage | proposed | Give ten testers ten terabytes each out of the same ten, and hold on to the old state until the last has gone | `a-whole-library-and-three-sheets` |
 | 260 | [Dell USB-C hub monitor](DellMonitorOffCharging.md) | client | proposed | Goes dark when you turn it off, and goes on feeding the laptop all night | `dark-is-not-off` |
+| 261 | [PowerStore Write Protect Mode](DellPowerStoreWriteProtect.md) | storage | proposed | Stops every write when the last space is gone, and needs a little space before it can win any back | `the-last-write-stops-them-all` |
+| 262 | [PowerSwitch DHCP snooping](DellDHCPSnooping.md) | network | proposed | Believes an address only if it comes through the right door, and so can lock out the real office that gives them | `trust-the-door-not-the-voice` |
+| 263 | [PowerEdge drive blank](DellDriveBlank.md) | server | proposed | Closes an empty slot with a piece of plastic, because air takes the easy way and forgets the drives | `a-part-for-what-is-missing` |
+| 264 | [Data Domain encryption](DellDataDomainEncryption.md) | resilience | proposed | Locks what comes in from now on, and leaves the old backups open until somebody sends the cleaners round | `on-means-from-now-on` |
+| 265 | [Dell Wireless Radio Control](DellWirelessRadioControl.md) | client | proposed | Turns off the Wi-Fi as soon as a cable is in, and doesn't ask whether the cable leads anywhere | `never-in-two-networks` |
