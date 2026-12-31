@@ -6,7 +6,7 @@ is left over. The total never moves: a longer server takes its length from the c
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, look, number, readout, step, what_if
 
 from .facts import CABINET_MM, CABLE_MM, R250_MM, R260_CABLED_MM, R260_MM
 from .leveling import L
@@ -148,5 +148,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="The servers and their parts",
+    second="Room the cables need",
+    good="Fits, with room to spare",
+    warn="Does not fit, or has failed",
+    ledger={"Server": "on", "Cables": "second", "Left over": "good"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

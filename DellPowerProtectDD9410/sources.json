@@ -4,9 +4,10 @@
   "label": null,
   "publisher": "Dell Technologies",
   "howRead": "summarised",
-  "dateAccessed": "2026-12-29",
+  "dateAccessed": "2026-12-30",
   "supports": [
-   "The DD9410 can be bought alone or as an \"Active-Passive high availability configuration\". The two nodes are joined by four 25 Gb/s ports: two copy the protected memory across, and two let each node see that the other is alive."
+   "The DD9410 can be bought alone or as an \"Active-Passive high availability configuration\". The two nodes are joined by four 25 Gb/s ports: two copy the protected memory across, and two let each node see that the other is alive.",
+   "RAID 6 survives two failed disks, and each shelf has a spare drive that steps in. This protection is separate from the controllers."
   ],
   "citedIn": [
    "README.md",

@@ -6,9 +6,9 @@ import app.engine
 import app.facts
 import app.usecases
 from app.anatomy import ANATOMY
-from app.engine import ACT_PHASE, WHAT_IF, simulate
+from app.engine import ACT_PHASE, COLOURS, WHAT_IF, simulate
 from twinkit.oneidea import SETUP
-from twinkit.oneidea_checks import assert_trace, assert_what_if
+from twinkit.oneidea_checks import assert_colours, assert_story_in_what_if, assert_trace, assert_what_if
 from twinkit.testing import TraceProfile, assert_deterministic, assert_engine_is_pure, assert_trace_invariants
 
 
@@ -22,8 +22,23 @@ def test_the_act_keeps_one_ledger_and_every_reading_fits_its_block():
     assert_trace(simulate(), ANATOMY, ACT_PHASE, moving_total=getattr(app.engine, "MOVING_TOTAL", ""))
 
 
+def test_the_ledger_and_the_map_use_one_set_of_colours():
+    assert_colours(COLOURS, simulate(), WHAT_IF)
+
+
 def test_every_what_if_is_answered():
     assert_what_if(WHAT_IF)
+
+
+def test_the_story_and_the_what_if_agree():
+    # Each step beside the menu choices that describe the same situation.
+    assert_story_in_what_if(simulate(), WHAT_IF, {
+        "On the train, the laptop pays": "0-0-1",
+        "A phone charger helps a little": "1-0-1",
+        "The laptop's charger, through the screen": "3-0-1",
+        "The same charger, into the laptop": "3-1-1",
+        "A bigger charger, through the screen": "4-0-1",
+    })
 
 
 def test_the_modules_that_make_claims_are_pure():

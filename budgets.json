@@ -2039,8 +2039,8 @@
   },
   "PhysicsFabric": {
    "bundleGzipBytes": {
-    "current": 80292,
-    "ceiling": 96351
+    "current": 96905,
+    "ceiling": 116286
    },
    "traceBytes": {
     "current": 1125406,
@@ -2119,8 +2119,8 @@
   },
   "PhysicsXR": {
    "bundleGzipBytes": {
-    "current": 75050,
-    "ceiling": 90060
+    "current": 90068,
+    "ceiling": 108082
    },
    "traceBytes": {
     "current": 537376,

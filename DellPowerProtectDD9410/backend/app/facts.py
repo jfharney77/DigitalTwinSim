@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, illustrative, worked_out
+from twinkit.oneidea import from_dell, illustrative, worked_out
 
 #: Dell's figure for a change of controller.
 TAKEOVER_MIN = 10
@@ -36,8 +36,9 @@ FACTS = [
               "manually resume workloads\". How long it waits can often be set.", *_UPGRADE, "2026-12-29"),
     from_dell("Backups by Dell's Data Manager that are running when the pair changes over go on.", *_MANAGER, "2026-12-29"),
     worked_out("Eight hours are 480 minutes. A failure after 120 leaves 360, and ten minutes of silence leave 350."),
-    from_memory("What the second controller can't help with: a broken shelf beyond what its spare drives cover, a power cut in the whole room, or somebody deleting the "
-                "wrong backup."),
+    from_dell("RAID 6 survives two failed disks, and each shelf has a spare drive that steps in. This protection is separate from the controllers.", *_PAPER, "2026-12-30"),
+    worked_out("Both controllers use the same disks in the same room. So a second one doesn't help with a third failed disk in a group, a power cut in the room, or a "
+               "backup deleted by mistake."),
     illustrative("The night from midnight to 08:00, the failure at 02:00, a backup program that waits 30 minutes, a person who comes at 08:00, and the two customers on "
                  "the use-case page."),
 ]

@@ -29,7 +29,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Publishing needs Pages switched on for the repository (Settings, Pages), which
+  # is the owner's choice. While it is off, stop here in seconds with a notice
+  # rather than build for twenty minutes and fail (IMP-278).
+  enabled:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      on: ${{ steps.ask.outputs.on }}
+    steps:
+      - id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if out=$(gh api "repos/$GITHUB_REPOSITORY/pages" 2>&1); then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          elif grep -q "HTTP 404" <<<"$out"; then
+            echo "on=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Site not published::GitHub Pages is off for this repository, so nothing was built. Turn it on under Settings, Pages (source: GitHub Actions) to publish."
+          else
+            echo "$out"
+            echo "::error::Could not ask whether GitHub Pages is on."
+            exit 1
+          fi
+
   build:
+    needs: enabled
+    if: needs.enabled.outputs.on == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

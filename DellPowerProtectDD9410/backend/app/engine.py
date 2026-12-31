@@ -6,7 +6,7 @@ second controller, and standing still until a person comes.
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import FAILS_AT_MIN, NIGHT_MIN, PATIENCE_MIN, TAKEOVER_MIN
 from .leveling import L
@@ -167,5 +167,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="At work",
+    second="Waiting, in case it is needed",
+    good="Backups that are running",
+    warn="Dead, stopped or interrupted",
+    ledger={"Backing up": "good", "Waiting for the second controller": "warn", "Standing still until a person comes": "off"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

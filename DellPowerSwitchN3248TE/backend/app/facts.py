@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, illustrative, worked_out
+from twinkit.oneidea import from_dell, illustrative, worked_out
 
 #: Copper ports for desks on one switch, and the most switches that join into one.
 SOCKETS = 48
@@ -32,7 +32,14 @@ FACTS = [
               *_SHEET, "2026-12-29"),
     from_dell("The steps for the older N2000 and N3000 end with a cable from the last switch back to the top one.", *_HOWTO, "2026-12-29"),
     from_dell("The series was still shown on Dell's page for Hong Kong in October 2026.", *_HK, "2026-12-29"),
-    from_memory("That the N3248TE-ON picks a new switch in charge and restarts as the N4000 does. Both run the same line of network software. Check it with Dell."),
+    from_dell("This switch can run three systems: OS6, OS10 or SONiC. Written by a Dell moderator in July 2024.",
+              "Dell community, N3248TE-ON",
+              "https://www.dell.com/community/en/conversations/networking-general/n3248te-on-dac-100g-vlt-domain/668fbfe745b2fb6eebfb8b94", "2026-12-30"),
+    from_dell("OS10 can't join switches into a stack. Written by a Dell moderator in October 2023, about another switch.",
+              "Dell community, stacking and OS10",
+              "https://www.dell.com/community/en/conversations/networking-general/stack-2x-4148t-on-switches/652eb3fb35c28c5d4c079fe9", "2026-12-30"),
+    illustrative("The twin assumes that this switch runs OS6, and that it hands over and restarts the way Dell describes for the older N4000. Dell's guide for this "
+                 "model could not be opened."),
     worked_out("8 × 48 = 384 sockets. A chain of eight has 7 cables and a ring has 8. One cut turns a ring into a chain of eight, and a chain into two pieces."),
     illustrative("The office with eight switches, the name and address on the plate, and which cable fails."),
 ]

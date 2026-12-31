@@ -11,6 +11,9 @@ runs in the browser.
 from __future__ import annotations
 
 import importlib
+import atexit
+import functools
+import tempfile
 import json
 import pathlib
 import re
@@ -34,9 +37,20 @@ finally:
 COMPONENTS = {c["name"]: c for c in json.loads((ROOT / "components.json").read_text())["components"]}
 
 
+@functools.lru_cache(maxsize=1)
+def _written() -> pathlib.Path:
+    """The two files as the generator writes them now. They are built, not stored
+    (IMP-281), so the tests make their own copy, once, and never read the checkout's."""
+    out = pathlib.Path(tempfile.mkdtemp(prefix="glossary-"))
+    atexit.register(shutil.rmtree, out, ignore_errors=True)
+    run = subprocess.run([sys.executable, "scripts/gen_glossary.py", "--out", str(out)], cwd=ROOT, capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout + run.stderr
+    return out
+
+
+@functools.lru_cache(maxsize=1)
 def _files() -> tuple[dict, dict]:
-    return (json.loads((ROOT / "glossary.json").read_text(encoding="utf-8")),
-            json.loads((ROOT / "glossary-index.json").read_text(encoding="utf-8")))
+    return tuple(json.loads((_written() / name).read_text(encoding="utf-8")) for name in ("glossary.json", "glossary-index.json"))
 
 
 # --- term() ------------------------------------------------------------------
@@ -295,10 +309,15 @@ def test_a_definition_in_a_region_or_a_use_case_is_located_but_not_indexed():
 # --- the generated files -------------------------------------------------------
 
 
-def test_glossary_files_are_current():
-    run = subprocess.run([sys.executable, "scripts/gen_glossary.py", "--check"],
-                         cwd=ROOT, capture_output=True, text=True)
-    assert run.returncode == 0, run.stdout + run.stderr
+def test_the_files_made_from_every_twins_text_are_built_and_never_stored():
+    """Two branches that each change a twin's text would both rewrite them, and every merge would conflict (IMP-281)."""
+    made = ["glossary.json", "glossary-index.json", "crossrefs.json"]
+    stored = subprocess.run(["git", "ls-files", *made], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    assert stored == []
+    ignored = (ROOT / ".gitignore").read_text().splitlines()
+    assert all(f"/{name}" in ignored for name in made)
+    build = (ROOT / "scripts" / "build_site.sh").read_text()
+    assert "gen_glossary.py" in build and "gen_crossrefs.py" in build, "the hosted site has to make them itself"
 
 
 def test_every_entry_has_a_definition_a_twin_and_a_label():
@@ -400,7 +419,7 @@ def test_the_page_search_returns_every_term_and_agrees_with_the_generator(tmp_pa
         const only = S.searchDocs(ready, "coolant", { tour: true }).every((x) => ready.index.kinds[ready.index.docs[x.doc][1]] === "tour");
         process.stdout.write(JSON.stringify({ out, extra, only, snippet: S.snippet("a b c coolant d e f", ["coolant"], 12) }));
     '''), encoding="utf-8")
-    run = subprocess.run([node, "run.js", str(ROOT / "glossary.json"), str(ROOT / "glossary-index.json")],
+    run = subprocess.run([node, "run.js", str(_written() / "glossary.json"), str(_written() / "glossary-index.json")],
                          cwd=tmp_path, capture_output=True, text=True)
     assert run.returncode == 0, run.stderr
     got = json.loads(run.stdout)

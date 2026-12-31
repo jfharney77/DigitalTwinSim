@@ -6,7 +6,7 @@ what is still to come. The total is the day's work and never moves.
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import (BATTERY_WH, CHARGE_EFFICIENCY, CHARGE_START, CHEAPER_AT_NIGHT, DAY_END, DAY_START, FLOOR, LAPTOPS, LOAD_W, PEAK_END, PEAK_START, WORK_DAYS)
 from .leveling import L
@@ -177,5 +177,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="From the wall, or an hour with no charging",
+    second="Power from the battery, and the clock",
+    good="An ordinary hour, or charging",
+    warn="A dear hour, a shut gate or a cost",
+    ledger={"From the wall": "on", "From the battery": "second", "Still to come": "rest"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

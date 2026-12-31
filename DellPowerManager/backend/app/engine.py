@@ -10,7 +10,7 @@ from __future__ import annotations
 from itertools import groupby
 from typing import NamedTuple
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import BUSY, BUSY_W, BY_LABEL, BY_LIMIT, FIRST_W, FUSE_W, LABEL_W, PLACES, QUIET_W, USUAL_W
 from .leveling import L
@@ -209,5 +209,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Power drawn now",
+    second="Promised by the rules, not drawn",
+    good="A rule that is in force",
+    warn="Held back by a rule",
+    ledger={"Drawn now": "on", "Promised, not drawn": "second", "Promised to nobody": "rest"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

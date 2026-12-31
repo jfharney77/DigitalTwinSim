@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: Three servers with four databases each, every database with a disk of its own. Illustrative.
 SERVERS, EACH = 3, 4
@@ -32,7 +32,9 @@ FACTS = [
               "for the move.", *_PAPER, "2026-12-29"),
     from_other("In OpenShift an administrator can mark a server as out of service, and its databases then start elsewhere. The page warns against it while the server is still running, because the files can be damaged.",
                *_REDHAT, "2026-12-29"),
-    from_memory("Programs that keep nothing on a disk are started again elsewhere by Kubernetes itself. Two copies of such a program do no harm."),
+    from_other("Kubernetes itself replaces ordinary copies of a program when their server fails.",
+               "Kubernetes, ReplicaSet",
+               "https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/", "2026-12-30"),
     illustrative("The three servers with four databases each, and the two bad days."),
     worked_out("3 times 4 is 12 databases. With one server gone 8 are left, the other two servers take 2 each, and then they carry 6."),
 ]

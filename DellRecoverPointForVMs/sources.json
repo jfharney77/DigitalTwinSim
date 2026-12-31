@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://futurumgroup.com/wp-content/uploads/documents/EGL1_Dell_RecoverPoint-2.pdf",
+  "label": null,
+  "publisher": "Futurum Group",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A piece of software in the VMware host copies each write. Virtual helper machines, called vRPAs, pass the copies on. One helper can both send and receive."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/community/en/conversations/recoverpoint/recoverpoint-for-vm-image-access-log/647f51cef4ccf8a8deae3c38",
   "label": null,
   "publisher": "Dell Technologies",

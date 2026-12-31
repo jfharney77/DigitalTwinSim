@@ -61,7 +61,8 @@ const shownFam = await page.locator(".edge:not([hidden])").count();
 if (shownFam !== expectFam) problems.push(`family "${fam}": ${shownFam} lines shown, ${expectFam} expected`);
 
 const iso = await page.locator("#isolated").innerText();
-for (const id of data.isolated) if (!iso.includes(id)) problems.push(`isolated component ${id} is not listed`);
+const nameOf = new Map(data.nodes.map((x) => [x.id, x.name]));
+for (const id of data.isolated) if (!iso.includes(nameOf.get(id))) problems.push(`isolated component ${id} is not listed`);
 if (!data.isolated.length && !/No component is isolated/.test(iso)) problems.push("the isolated line is missing");
 
 if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });

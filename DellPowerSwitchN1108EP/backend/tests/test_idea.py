@@ -48,3 +48,15 @@ def test_without_a_cable_and_without_the_adapter_nothing_runs():
 def test_the_switch_serves_itself_first():
     for c in WHAT_IF.cells:
         assert c.ledger.rows[1].value == 0 or c.ledger.rows[0].value == SELF_W
+
+
+def test_the_bar_is_the_ledger_and_the_camera_fits_only_with_the_second_cable():
+    for s in _act().values():
+        (b,) = s.bars
+        rows = [r.value for r in s.ledger.rows]
+        by_tone = [sum(p.share for p in b.parts if p.tone == t) * ALL_W for t in ("on", "second", "good")]
+        assert all(abs(x - y) < 1e-6 for x, y in zip(by_tone, rows)), s.label
+    one, two = (_act()[k].bars[0] for k in ("Two devices run, with no socket anywhere", "The camera needs a second cable"))
+    (camera,) = one.outlines
+    assert camera.start + camera.share > one.marks[1].at and "camera" in camera.label
+    assert not two.outlines and any("camera" in p.label for p in two.parts)

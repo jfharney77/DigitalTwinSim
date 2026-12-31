@@ -43,15 +43,12 @@ Under the map the reader sets "The old backups need" (4 choices) and "Of that, n
 **Read elsewhere**
 
 - The box can estimate beforehand how much would come free. "The object storage requirements and cloud tier licensing will be different from the amount freed up." [nsrd.info, Estimating Cloud Tier movement, 2019](https://nsrd.info/blog/2019/01/18/basics-estimating-cloud-tier-movement/), read 2026-12-29.
+- Amazon charges a fee per gigabyte for reading data back from its cheaper storage classes. The twin leaves that out. [AWS, Amazon S3 storage classes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html), read 2026-12-30.
 
 **Worked out from those**
 
 - Because a cloud unit shares pieces only within itself, it has to hold every piece the old backups need, also those that are still at home. Dell's articles say the first half; the second half follows.
 - The old backups need 60 TB. 45 of them are needed by newer backups as well, so 15 come free, 85 stay, and the cloud holds 60. That is 145 TB for what was 100, and four in the cloud for each one that came free.
-
-**From memory, not checked**
-
-- Cloud providers usually charge for reading data back. The twin leaves that out.
 
 **Chosen for this example**
 

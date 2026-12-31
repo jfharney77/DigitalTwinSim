@@ -6,7 +6,7 @@ leads that cross the room. Leads move; none vanishes.
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import BEHIND, LEADS, ROOM, USB_C_W, WALL
 from .leveling import L
@@ -164,5 +164,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Mains power",
+    second="Network, picture and the visitor's cable",
+    good="Where the computer runs",
+    warn="Failed, pulled out or dark",
+    ledger={"To the wall": "on", "Behind the screen": "good", "Across the room": "second"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

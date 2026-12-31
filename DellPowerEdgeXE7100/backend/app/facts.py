@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: One server with everything in it, and what is in it.
 SERVER_KG = 142.81
@@ -48,8 +48,13 @@ FACTS = [
     worked_out("The sources disagree on whether the rack's own 124 kg count. The twin counts them for standing, as Dell told the reviewer, and not for rolling, as the maker says. Counted both "
                "times, six servers may still be rolled and seven may not, so the story stays the same."),
     worked_out("With seven servers and nothing else at all in it, the rack would be 20 kg under the rolling limit. One pair of switches uses that up."),
-    from_memory("A power strip for a rack weighs about 5 kg. Two of them and two switches make the 30 kg of this twin. Rails and cables would come on top."),
-    from_memory("The XE7100 came out in 2020. Dell's support pages still have it, and no shop page was found, so it may be off sale."),
+    from_other("One tall power strip for a rack, with 24 outlets, weighs 5.17 kg.",
+               "CyberPower PDU30MVT24F",
+               "https://www.cyberpowersystems.com/product/pdus/metered/pdu30mvt24f/", "2026-12-30"),
+    illustrative("Two strips of 5 kg and two switches of 10 kg make 30 kg. Rails and cables would come on top."),
+    from_other("The XE7100 came out in October 2020.",
+               "TechTarget, Dell EMC PowerEdge XE7100",
+               "https://www.techtarget.com/searchdatacenter/news/252490325/Dell-EMC-PowerEdge-XE7100-seeks-to-corral-unstructured-data", "2026-12-30"),
     illustrative("The room where the rack was filled, the move, and the two customers on the use-case page."),
 ]
 

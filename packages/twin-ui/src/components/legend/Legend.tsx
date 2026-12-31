@@ -9,6 +9,8 @@ export interface LegendProps {
   title?: string;
   /** Show how state is drawn (lit, failed, absent). On by default. */
   states?: boolean;
+  /** What a dashed outline says on this map. */
+  dashed?: string;
 }
 
 /**
@@ -16,7 +18,7 @@ export interface LegendProps {
  * twin's own kinds named beside it, then the state key. Nothing is listed that
  * the anatomy does not contain.
  */
-export function Legend({ regions, kindLabel, title = "Blocks", states = true }: LegendProps) {
+export function Legend({ regions, kindLabel, title = "Blocks", states = true, dashed = "Failed" }: LegendProps) {
   const byFamily = new Map<KindFamily, string[]>();
   for (const r of regions) {
     const family = familyOf(r.kind);
@@ -54,7 +56,7 @@ export function Legend({ regions, kindLabel, title = "Blocks", states = true }: 
           </li>
           <li>
             <i className="tw-legend-swatch tw-legend-dashed" />
-            <span>Failed: dashed outline</span>
+            <span>{dashed}: dashed outline</span>
           </li>
           {anyGhost && (
             <li>

@@ -4,10 +4,11 @@
 <rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
 <g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
 <rect x="113.4" y="30.1" width="85" height="122.8" rx="2" fill="#59626e"/>
-<rect x="27.1" y="30.1" width="34.3" height="139.8" rx="2" fill="#59626e"/>
-<rect x="66.8" y="30.1" width="34.3" height="139.8" rx="2" fill="#59626e"/>
+<rect x="27.1" y="30.1" width="46.6" height="139.8" rx="2" fill="#59626e"/>
 <rect x="220.3" y="76.7" width="72.6" height="57.6" rx="2" fill="#e3c24c"/>
 <rect x="220.3" y="30.1" width="72.6" height="35.6" rx="2" fill="#59626e"/>
+<rect x="77.8" y="30.1" width="31.5" height="67.1" rx="2" fill="#59626e"/>
+<rect x="77.8" y="102.7" width="31.5" height="67.1" rx="2" fill="#59626e"/>
 <rect x="220.3" y="146.6" width="72.6" height="23.3" rx="2" fill="#e3c24c"/>
 <rect x="113.4" y="156.5" width="85" height="13.4" rx="2" fill="#59626e"/>
 <rect x="116.7" y="39.2" width="78.4" height="11" rx="2" fill="#59626e"/>

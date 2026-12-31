@@ -6,7 +6,7 @@ node fails it moves, with everyone who uses it, to the node with the fewest.
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import ADDRESSES_EACH, CALLERS, CALLERS_EACH, NODES, WINDOWS_ONE_IN
 from .leveling import L
@@ -157,5 +157,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Callers and addresses that had to move",
+    second="Callers and addresses in their usual place",
+    good="An equal share of the callers",
+    warn="Overloaded or cut off",
+    ledger={"On node 1": "second", "On node 2": "second", "On node 3": "second", "On node 4": "second", "Waiting, no node answers": "warn"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+  "label": null,
+  "publisher": "AWS",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Amazon charges a fee per gigabyte for reading data back from its cheaper storage classes. The twin leaves that out."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
   "url": "https://nsrd.info/blog/2019/01/18/basics-estimating-cloud-tier-movement/",
   "label": null,
   "publisher": "nsrd.info",

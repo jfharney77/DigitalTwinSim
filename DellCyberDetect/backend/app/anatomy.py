@@ -105,7 +105,7 @@ ANATOMY = DetectAnatomy(
     name="Dell Cyber Detect — content-based ransomware detection",
     vendor="Dell Technologies (content analysis by Index Engines)",
     form_factor="AI detection running against snapshots on primary storage",
-    generation="Cyber Detect for Storage: PowerStore (Q3 2026), PowerMax (planned 2H 2026)",
+    generation="Cyber Detect for Storage: PowerStore (July 2026), PowerMax (reported November 2026)",
     year=2026,
     width=100,
     height=58,
@@ -432,8 +432,8 @@ ANATOMY = DetectAnatomy(
         Stat(label="Where it runs", value="On the array, against local snapshots"),
         Stat(label="Output", value="The last provably clean copy, by name"),
         Stat(label="Technology", value="Index Engines CyberSense content analysis"),
-        Stat(label="PowerStore", value="Supported (announced for Q3 2026)"),
-        Stat(label="PowerMax", value="Planned for 2H 2026 (Dell)"),
+        Stat(label="PowerStore", value="Available since July 2026 (Dell)"),
+        Stat(label="PowerMax", value="Reported available with PowerMaxOS 10.5, November 2026 (StorageReview)"),
     ],
     photo=TIMELINE_ILLO,
     sources=[
@@ -452,6 +452,10 @@ ANATOMY = DetectAnatomy(
         SourceLink(
             label="Index Engines — Dell Cyber Detect, powered by CyberSense (7,500+ variants, 99.99% claim)",
             url="https://indexengines.com/products/dell-cyber-detect/",
+        ),
+        SourceLink(
+            label="StorageReview — PowerMaxOS 10.5 checks snapshots with Cyber Detect (November 18, 2026)",
+            url="https://www.storagereview.com/news/dell-powermaxos-10-5-powerpath-cyber-detect-opentelemetry-nvme-tcp",
         ),
         SourceLink(
             label="Dell PowerMax cybersecurity — security and compliance",

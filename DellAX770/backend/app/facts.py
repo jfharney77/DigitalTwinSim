@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: The pair in the story.
 SERVERS = 2
@@ -38,8 +38,13 @@ FACTS = [
     worked_out("2 x 8 x 4 is 64 TB. One free drive in each server is 8. The other 56 hold 14 TB of data four times, or 28 TB twice."),
     worked_out("Data and free room are spread evenly over all drives, so a dead drive takes 3.5 TB of copies and 0.5 TB of free room with it."),
     worked_out("That missing copies are made again while the other server is off is this twin's assumption. The pages describe the free room and not what happens in that hour."),
-    from_memory("Three copies on three servers survive two faults at a time."),
-    from_memory("A witness is a small vote kept outside the two servers. It settles which one goes on when they lose sight of each other."),
+    from_other("With three copies on three servers, a server and a drive can fail at the same time and the data stays available. Two of three servers failing at once "
+               "is too much.",
+               "Microsoft, fault tolerance and storage efficiency",
+               "https://learn.microsoft.com/en-us/azure/azure-local/concepts/fault-tolerance", "2026-12-30"),
+    from_other("A witness is an extra vote kept outside the two servers. When they lose contact, it settles which one goes on. Microsoft requires one for two servers.",
+               "Microsoft, cluster and pool quorum",
+               "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/quorum", "2026-12-30"),
     illustrative("The branch office, the update and the hour in which a drive dies. Drives of 4 TB make round numbers; the nearest size sold is 3.84."),
 ]
 

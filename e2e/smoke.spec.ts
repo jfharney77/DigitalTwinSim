@@ -149,7 +149,8 @@ for (const route of manifest.routes) {
       await expect(page.locator(sel).first(), `visible: ${sel}`).toBeVisible();
     }
     for (const t of route.text ?? []) {
-      await expect(page.getByText(t, { exact: false }).first(), `text: ${t}`).toBeVisible();
+      // Only what a reader can see: an SVG <title> with the same words comes first in the page and is never visible.
+      await expect(page.getByText(t, { exact: false }).filter({ visible: true }).first(), `text: ${t}`).toBeVisible();
     }
     // Let in-flight fetches settle; SSE-backed pages never go idle, so cap it.
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});

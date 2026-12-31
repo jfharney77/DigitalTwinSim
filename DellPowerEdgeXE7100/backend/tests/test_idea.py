@@ -50,3 +50,17 @@ def test_taking_out_disks_leaves_the_server_around_them_alone():
 def test_three_servers_is_the_least_that_have_to_be_unloaded():
     assert servers_to_unload(FIT, GEAR_KG) == 3
     assert equipment(FIT, 200, GEAR_KG) == 1038 > ROLLING_KG >= equipment(FIT, 300, GEAR_KG) == 971
+
+
+def test_the_stack_is_the_ledger_and_crosses_only_the_rolling_line_from_the_seventh_server():
+    for s in _act().values():
+        (b,) = s.bars
+        wheels, feet = (m.at for m in b.marks)
+        top = sum(p.share for p in b.parts)
+        rack, servers, gear, free = (r.value for r in s.ledger.rows)
+        assert abs(top / feet * STANDING_KG - (rack + servers + gear)) < 1
+        assert top < feet
+        assert (top > wheels) == (servers + gear > ROLLING_KG)
+        assert any(p.tone == "warn" for p in b.parts) == (top > wheels)
+    crossed = [label for label, s in _act().items() if any(p.tone == "warn" for p in s.bars[0].parts)]
+    assert crossed == ["The seventh server", "The eighth server"]

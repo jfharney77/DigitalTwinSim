@@ -6,7 +6,7 @@ with them, and what is free. The total never moves, because nothing new is bough
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import (ALARM, ALARM_GB, BOUGHT_TB, LIMIT_GB, PEOPLE, PROMISED_TB, PROTECTION, ROOM_FOR_FILES_TB, TEAM, TEAM_AFTER_GB,
                     YEAR_ONE_GB)
@@ -170,8 +170,17 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Files people have stored",
+    second="Protection for them, and new nodes",
+    good="Nothing to worry about",
+    warn="Full, or ringing",
+    ledger={"Files": "on", "Protection for them": "second", "Free": "rest"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)
 
 
 assert PROMISED_TB == 500 and ROOM_FOR_FILES_TB == 160

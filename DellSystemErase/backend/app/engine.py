@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from math import ceil
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import DISK_TB, DISKS, KEY_SECONDS, KEYED, WRITE_MB_S
 from .leveling import L
@@ -176,5 +176,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Can still be read",
+    second="Still there, but the key is gone",
+    good="Finished",
+    warn="Being erased, or still open to a reader",
+    ledger={"Can be read": "on", "Still there, key gone": "second", "Written over": "off"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

@@ -584,8 +584,8 @@ if (typeof module !== "undefined") module.exports = GlossarySearch;
     });
     setQuery(fromHash());
   }, function () {
-    $("status").textContent = "glossary.json or glossary-index.json could not be read. Serve the repository root over HTTP " +
-      "(python3 -m http.server) instead of opening the file, or run python3 scripts/gen_glossary.py if they are missing.";
+    $("status").textContent = "glossary.json or glossary-index.json could not be read. They are built, not stored: run " +
+      "python3 scripts/gen_glossary.py, then serve the repository root over HTTP (python3 -m http.server).";
     $("terms-section").hidden = true;
   });
 })();

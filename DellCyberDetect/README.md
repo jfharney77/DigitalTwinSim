@@ -6,8 +6,9 @@ inspecting data at the **byte level** rather than reasoning about metadata,
 file activity, or known signatures. Content analysis by Index Engines
 (CyberSense); Dell puts accuracy at 99.99% — a vendor claim resting on a
 June 2024 ESG report commissioned by Index Engines — trained on 7,500+
-ransomware variants. Sold as Cyber Detect for Storage: PowerStore announced
-for Q3 2026 and listed as supported, PowerMax planned for 2H 2026. The
+ransomware variants. Sold as Cyber Detect for Storage: available on
+PowerStore since July 2026 (Dell); on PowerMax, reported available with
+PowerMaxOS 10.5 in November 2026 (StorageReview). The
 vault-side CyberSense offering is now named Cyber Detect for PowerProtect.
 
 The companion to this repo's PowerProtect twin, which models the isolated

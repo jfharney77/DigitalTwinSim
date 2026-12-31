@@ -151,7 +151,7 @@
       var d = "M" + x0 + " " + y0 + "C" + c0 + " " + y0 + " " + c1 + " " + y1 + " " + x1 + " " + y1;
       var line = el("path", { d: d, "class": "edge " + REL_CLASS[e.relation] });
       var hit = el("path", { d: d, "class": "hit" });
-      hit.appendChild(el("title", {}, e.from + " → " + e.to + " (" + e.relation + ")"));
+      hit.appendChild(el("title", {}, byId[e.from].name + " → " + byId[e.to].name + " (" + e.relation + ")"));
       hit.addEventListener("click", function () { showEdge(i); });
       edgeLayer.appendChild(line); edgeLayer.appendChild(hit);
       edgeEls.push({ line: line, hit: hit, edge: e });
@@ -160,7 +160,8 @@
       var g = el("g", { "class": "node" + (n.status === "archived" ? " archived" : ""), tabindex: 0, role: "button",
                         "aria-label": n.name + ", " + n.family + ". Show its references.", "data-id": n.id });
       g.appendChild(el("rect", { x: n.x, y: n.y, width: S.nodeWidth, height: S.nodeHeight, rx: 2 }));
-      g.appendChild(el("text", { x: n.x + 6, y: n.y + 12 }, n.name));
+      g.appendChild(el("text", { x: n.x + 6, y: n.y + 12 }, n.name.length > 30 ? n.name.slice(0, 29).trim() + "…" : n.name));
+      g.appendChild(el("title", {}, n.name));
       g.addEventListener("click", function () { select(n.id); });
       g.addEventListener("keydown", function (ev) {
         if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(n.id); }
@@ -309,13 +310,13 @@
     apply();
     var iso = document.getElementById("isolated");
     iso.textContent = d.isolated.length
-      ? "Isolated, with no reference in or out (" + d.isolated.length + "): " + d.isolated.join(", ") + "."
+      ? "Isolated, with no reference in or out (" + d.isolated.length + "): " + d.isolated.map(function (id) { return byId[id].name; }).join(", ") + "."
       : "No component is isolated: every one refers to another or is referred to.";
     var want = decodeURIComponent((location.hash || "").replace(/^#/, ""));
     if (byId[want]) { select(want); nodeEl[want].scrollIntoView({ block: "center", inline: "center" }); }
   }, function () {
     document.getElementById("shown").textContent =
-      "crossrefs.json could not be read. Serve the repository root over HTTP (python3 -m http.server) instead of opening the file.";
+      "crossrefs.json could not be read. It is built, not stored: run python3 scripts/gen_crossrefs.py, then serve the repository root over HTTP (python3 -m http.server).";
   });
 })();
 </script>

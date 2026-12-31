@@ -22,10 +22,10 @@ TOUR_RESPONSE = build_tour(
             novice="At the right, far down the corridor, a radio, a telephone and a camera are wanted. They need a switch near them, and a switch needs power. There is no socket here.",
             standard="Three devices are wanted at the far end, and there is no wall socket for a switch.", expert="37 W of PDs, no mains."), whole=True),
         beat("still-dark", "A switch without a cord", "On the wall, without a cable", ["small-switch", "power"], dict(
-            novice="This is the small switch, opened up. It has no cord. The grid in the middle shows the watts it could get from two cables, one square for each. All are empty.",
-            standard="The N1108EP-ON on the wall, still dark. The grid shows the 120 W two cables could bring.", expert="Off. 0 of 120 W connected."), whole=True, ms=20_000),
+            novice="This is the small switch, opened up. It has no cord. The bar in the middle has room for the watts of two cables. It is empty.",
+            standard="The N1108EP-ON on the wall, still dark. The bar has room for the 120 W two cables could bring.", expert="Off. 0 of 120 W connected."), whole=True, ms=20_000),
         beat("one-cable", "One cable, and it wakes", "One cable, and it wakes", ["feed-1", "power"], dict(
-            novice="One cable from the cabinet brings 60 watts, and the switch comes to life. The yellow squares are what it needs to run itself. In a moment the radio and the telephone will be "
+            novice="One cable from the cabinet brings 60 watts, and the switch comes to life. The yellow part is what it needs to run itself. In a moment the radio and the telephone will be "
                    "plugged in.",
             standard="One cable brings 60 W, and the switch starts. Yellow is what it uses itself.", expert="60 W feed up, base load drawn."), whole=True, ms=24_000,
              question=question(L, dict(novice="The cable brings 60 watts. How much of that may the devices have?", standard="One feed brings 60 W. How much of it reaches the devices?",

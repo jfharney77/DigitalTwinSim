@@ -43,12 +43,9 @@ Under the map the reader sets "What was watched" (4 choices) and "How it is adde
 
 - 4,454 less 1,219 is 3,235, which is 73%. One look in twenty is 72 minutes of a day and 8.4 hours of a week.
 
-**From memory, not checked**
-
-- The report also shows the share of reads and writes, how long an operation takes, and how full the disks are.
-
 **Chosen for this example**
 
+- In this twin the report also shows the share of reads and writes, how long an operation takes, and how full the disks are. A report from 2019 has all three.
 - The six groups, their hours and the last day of the month. The groups' curves are made so that they give Dell's 4,454 and 1,219. The 1,640 at two in the morning and the 2,000 at the end of the month are the twin's own.
 
 Pages were read through a tool that sums them up, so check a figure on the page itself before quoting it.

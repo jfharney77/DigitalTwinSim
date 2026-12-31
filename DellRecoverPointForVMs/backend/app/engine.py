@@ -6,7 +6,7 @@ writes, and what is still free. Days are counted from Monday 00:00 as 0.
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import HEAVY_DAY_GB, JOURNAL_GB, NORMAL_DAY_GB, TEST_SHARE
 from .leveling import L
@@ -201,5 +201,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Writes, and the history kept of them",
+    second="Older days in the journal",
+    good="Can still be reached",
+    warn="No longer reached",
+    ledger={"History": "on", "Kept for test writes": "off", "Still free": "rest"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

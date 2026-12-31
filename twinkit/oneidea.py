@@ -57,7 +57,7 @@ SETUP = "setup"
 Tone = Literal["on", "second", "good", "warn", "off"]
 
 #: Where a number came from.
-Known = Literal["dell", "other", "arithmetic", "memory", "illustrative"]
+Known = Literal["dell", "other", "arithmetic", "illustrative"]
 
 
 class IdeaRegion(CamelModel):
@@ -130,6 +130,39 @@ class Look(CamelModel):
     cells: list[CellRun] = Field(default_factory=list)
 
 
+class BarPart(CamelModel):
+    """One piece of a :class:`Bar`, stacked on the piece before it."""
+
+    tone: Tone
+    #: Its length, as a share of the whole bar.
+    share: float = Field(ge=0, le=1)
+    label: str = ""
+
+
+class BarMark(CamelModel):
+    """A limit: a line across the bar, with its name beside it."""
+
+    at: float = Field(ge=0, le=1)
+    label: str
+
+
+class BarOutline(CamelModel):
+    """Something that wants a place on the bar and does not get it."""
+
+    start: float = Field(ge=0, le=1)
+    share: float = Field(gt=0, le=1)
+    label: str
+
+
+class Bar(CamelModel):
+    """A block drawn as one upright bar: what is stacked in it, against its limits."""
+
+    region_id: str
+    parts: list[BarPart]
+    marks: list[BarMark] = Field(default_factory=list)
+    outlines: list[BarOutline] = Field(default_factory=list)
+
+
 class Line(CamelModel):
     """Something running from one block to another on this step."""
 
@@ -154,6 +187,8 @@ class IdeaState(CamelModel):
     looks: list[Look] = Field(default_factory=list)
     lines: list[Line] = Field(default_factory=list)
     readouts: list[Stat] = Field(default_factory=list)
+    #: Blocks drawn as a stacked bar on this step.
+    bars: list[Bar] = Field(default_factory=list)
     ledger: Ledger | None = None
     #: How long the page holds the step while it plays.
     cycle_cost: int = 3
@@ -183,12 +218,23 @@ class WhatIf(CamelModel):
     cells: list[WhatIfCell]
 
 
+class ColourKey(CamelModel):
+    """What the map's colours stand for in this twin, and the colour of each ledger row.
+
+    The legend prints ``meanings``; the ledger, its step bars and the what-if
+    table are painted from ``ledger``. ``rest`` is an empty place, drawn hollow."""
+
+    meanings: dict[Tone, str]
+    ledger: dict[str, Literal["on", "second", "good", "warn", "off", "rest"]]
+
+
 class IdeaResponse(CamelModel):
     intro: str = ""
     act_phase: str = ""
     act_title: str = ""
     trace: list[IdeaState]
     what_if: WhatIf | None = None
+    colours: ColourKey | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -206,16 +252,30 @@ def line(source: str, target: str, label: str = "", tone: Tone = "on", weight: f
     return Line(source=source, target=target, label=label, tone=tone, weight=round(weight, 4), moving=moving)
 
 
+def colour_key(*, ledger: dict[str, str], off: str = "Not in use, or not there", **meanings: str) -> ColourKey:
+    """``colour_key(on="...", warn="...", ledger={"Free": "rest"})``; ``ledger`` is by row label."""
+    return ColourKey(meanings={**meanings, "off": off}, ledger=ledger)
+
+
 def readout(label: str, value: str) -> Stat:
     return Stat(label=label, value=value)
 
 
 def step(L: Callable[..., str], phase: str, label: str, prose: dict[str, str], *, lit: Iterable[str], when: str = "",
          looks: Iterable[Look] = (), lines: Iterable[Line] = (), readouts: Iterable[Stat] = (), book: Ledger | None = None,
-         hold: int = 3) -> dict[str, Any]:
+         hold: int = 3, bars: Iterable[Bar] = ()) -> dict[str, Any]:
     """One step, not yet numbered. ``prose`` carries at least novice, standard and expert."""
     return dict(phase=phase, label=label, description=L(**prose), when=when, active_regions=list(lit), looks=list(looks),
-                lines=list(lines), readouts=list(readouts), ledger=book, cycle_cost=hold)
+                lines=list(lines), readouts=list(readouts), bars=list(bars), ledger=book, cycle_cost=hold)
+
+
+def bar(region_id: str, axis: float, parts: Iterable[tuple[Tone, float, str]], *, marks: Iterable[tuple[float, str]] = (),
+        outlines: Iterable[tuple[float, float, str]] = ()) -> Bar:
+    """A stacked bar in the act's own unit; ``axis`` is the amount at its top.
+    A part is ``(tone, amount, label)``, a mark ``(amount, label)``, an outline ``(from, amount, label)``."""
+    return Bar(region_id=region_id, parts=[BarPart(tone=t, share=v / axis, label=s) for t, v, s in parts if v > 0],
+               marks=[BarMark(at=v / axis, label=s) for v, s in marks],
+               outlines=[BarOutline(start=a / axis, share=v / axis, label=s) for a, v, s in outlines])
 
 
 def number(steps: Iterable[dict[str, Any]]) -> list[IdeaState]:
@@ -265,10 +325,6 @@ def from_other(text: str, label: str, url: str, read_on: str) -> Fact:
 
 def worked_out(text: str) -> Fact:
     return Fact(text=text, known="arithmetic")
-
-
-def from_memory(text: str) -> Fact:
-    return Fact(text=text, known="memory")
 
 
 def illustrative(text: str) -> Fact:

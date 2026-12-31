@@ -38,3 +38,9 @@ tools/images/.cache/
 
 # Photo comparison (tools/photo_compare): downloaded photos are reference copies, never committed
 tools/photo_compare/.cache/
+
+# Made from every twin's text, so storing them made every merge conflict (IMP-281).
+# scripts/gen_glossary.py and scripts/gen_crossrefs.py write them; the site build runs both.
+/glossary.json
+/glossary-index.json
+/crossrefs.json

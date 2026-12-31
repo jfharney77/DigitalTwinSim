@@ -57,14 +57,14 @@
       ]
     },
     {
-      "hash": "#anatomy/rolling",
+      "hash": "#anatomy/scale",
       "name": "anatomy-part",
       "svg": true,
       "visible": [
         ".an-kind"
       ],
       "text": [
-        "Limit on its wheels: 1,020 kg"
+        "Weight, stacked"
       ]
     },
     {

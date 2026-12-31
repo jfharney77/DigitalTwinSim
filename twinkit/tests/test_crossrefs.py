@@ -5,18 +5,18 @@ from __future__ import annotations
 import json
 import pathlib
 import re
-import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-DATA = json.loads((ROOT / "crossrefs.json").read_text(encoding="utf-8"))
+sys.path.insert(0, str(ROOT / "scripts"))
+try:
+    import gen_crossrefs
+finally:
+    sys.path.pop(0)
+
+#: As the generator makes it now; the file itself is built and not stored (IMP-281).
+DATA = json.loads(gen_crossrefs.render())
 COMPONENTS = {c["directory"]: c for c in json.loads((ROOT / "components.json").read_text())["components"]}
-
-
-def test_crossrefs_json_is_current():
-    run = subprocess.run([sys.executable, "scripts/gen_crossrefs.py", "--check"],
-                         cwd=ROOT, capture_output=True, text=True)
-    assert run.returncode == 0, run.stdout + run.stderr
 
 
 def test_every_component_is_a_node_and_every_edge_joins_two_of_them():

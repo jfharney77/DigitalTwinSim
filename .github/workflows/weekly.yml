@@ -1,0 +1,71 @@
+# Once a week: which claims about announced products are due a second look
+# (IMP-273), and which packages have known holes (IMP-285). What it finds goes in
+# one open issue per subject, rewritten each week and closed when nothing is left.
+# The audits also run on a pull request that changes a dependency file, where a
+# finding fails the run and no issue is touched.
+
+name: weekly
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  pull_request:
+    branches: [main]
+    paths: ["package-lock.json", "**/package.json", "**/requirements.txt", ".github/workflows/weekly.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - title: "Claims about announced products are due a recheck"
+            run: python3 scripts/status_watch.py --due
+            only: schedule
+          - title: "npm packages with known holes"
+            run: npm audit --package-lock-only --audit-level=high
+          - title: "Python packages with known holes"
+            run: |
+              pip install -q pip-audit
+              sort -u */backend/requirements.txt | grep -v '^#' > /tmp/all.txt
+              pip-audit -r /tmp/all.txt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - id: look
+        # A claim falling due must not fail somebody's pull request.
+        if: matrix.only != 'schedule' || github.event_name != 'pull_request'
+        run: |
+          set +e
+          ( set -e; ${{ matrix.run }} ) > /tmp/found.txt 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat /tmp/found.txt
+      - name: Fail the pull request
+        if: github.event_name == 'pull_request' && steps.look.outputs.code != '' && steps.look.outputs.code != '0'
+        run: exit 1
+      - name: Open, rewrite or close the issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ matrix.title }}
+          CODE: ${{ steps.look.outputs.code }}
+        run: |
+          n=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ "$CODE" = 0 ]; then
+            if [ -n "$n" ]; then gh issue close "$n" --comment "Nothing left as of $(date -I)."; fi
+            exit 0
+          fi
+          { echo "Found on $(date -I) by .github/workflows/weekly.yml:"; echo; echo '```'; head -c 50000 /tmp/found.txt; echo; echo '```'; } > /tmp/body.md
+          if [ -n "$n" ]; then gh issue edit "$n" --body-file /tmp/body.md; else gh issue create --title "$TITLE" --body-file /tmp/body.md; fi

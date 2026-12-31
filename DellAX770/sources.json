@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://learn.microsoft.com/en-us/azure/azure-local/concepts/fault-tolerance",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "With three copies on three servers, a server and a drive can fail at the same time and the data stays available. Two of three servers failing at once is too much."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
   "url": "https://learn.microsoft.com/en-us/azure/azure-local/concepts/nested-resiliency",
   "label": null,
   "publisher": "Nested resiliency for Azure Local",
@@ -23,6 +37,20 @@
   "dateAccessed": "2026-12-29",
   "supports": [
    "Microsoft recommends it for two servers doing real work, and advises keeping one drive for each server free. A plain mirror across two servers gives half the space, and three copies, for three servers or more, a third."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/quorum",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A witness is an extra vote kept outside the two servers. When they lose contact, it settles which one goes on. Microsoft requires one for two servers."
   ],
   "citedIn": [
    "README.md",

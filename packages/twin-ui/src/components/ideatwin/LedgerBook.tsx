@@ -1,39 +1,52 @@
-import type { IdeaLedger, IdeaState } from "./types";
+import { ToneSwatch } from "./ToneKey";
+import type { IdeaColours, IdeaLedger, IdeaState } from "./types";
 
 const num = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 /** The unit after a number: "12%", "12 TB", and a bare number for a count named in the title. */
 const withUnit = (n: number, unit: string) => (unit === "%" ? `${num(n)}%` : unit ? `${num(n)} ${unit}` : num(n));
 
+type Colours = IdeaColours | null | undefined;
+
+/** A row's colour: the tone its twin gave it, or its place in the list. */
+const paint = (label: string, i: number, colours: Colours) => {
+  const tone = colours?.ledger[label];
+  return tone ? { "data-tone": tone } : { "data-slot": i % 6 };
+};
+
+function Swatch({ label, i, colours }: { label: string; i: number; colours: Colours }) {
+  const tone = colours?.ledger[label];
+  return tone ? <ToneSwatch tone={tone} /> : <span className="idea-swatch" data-slot={i % 6} aria-hidden="true" />;
+}
+
 /** The sum this product's idea keeps. The rows add to the total on every step. */
-export function LedgerBook({ ledger, heading = "h2" }: { ledger: IdeaLedger; heading?: "h2" | "h3" }) {
+export function LedgerBook({ ledger, colours, heading = "h2" }: { ledger: IdeaLedger; colours?: Colours; heading?: "h2" | "h3" }) {
   const max = Math.max(ledger.total, ...ledger.rows.map((r) => r.value), 1e-9);
   const Heading = heading;
   return (
     <div className="ledger">
       <Heading>{ledger.title}</Heading>
-      <table>
-        <tbody>
-          {ledger.rows.map((r, i) => (
-            <tr key={r.label}>
-              <th scope="row">
-                <span className="idea-swatch" data-slot={i % 6} aria-hidden="true" />
+      <ul>
+        {ledger.rows.map((r, i) => (
+          <li key={r.label}>
+            <span className="ledger-name">
+              <Swatch label={r.label} i={i} colours={colours} />
+              <span>
                 {r.label}
                 {r.note && <span className="mini">{r.note}</span>}
-              </th>
-              <td className="ledger-bar" aria-hidden="true">
-                <span data-slot={i % 6} style={{ width: `${(100 * r.value) / max}%` }} />
-              </td>
-              <td className="ledger-num">{withUnit(r.value, ledger.unit)}</td>
-            </tr>
-          ))}
-          <tr className="ledger-total">
-            <th scope="row">{ledger.totalLabel}</th>
-            <td />
-            <td className="ledger-num">{withUnit(ledger.total, ledger.unit)}</td>
-          </tr>
-        </tbody>
-      </table>
+              </span>
+            </span>
+            <span className="ledger-bar" aria-hidden="true">
+              {r.value > 0 && <span {...paint(r.label, i, colours)} style={{ width: `${(100 * r.value) / max}%` }} />}
+            </span>
+            <span className="ledger-num">{withUnit(r.value, ledger.unit)}</span>
+          </li>
+        ))}
+        <li className="ledger-total">
+          <span className="ledger-name">{ledger.totalLabel}</span>
+          <span className="ledger-num">{withUnit(ledger.total, ledger.unit)}</span>
+        </li>
+      </ul>
       <p className="mini">
         {ledger.basis === "arithmetic"
           ? "Worked out from published counts."
@@ -50,10 +63,12 @@ export function LedgerBook({ ledger, heading = "h2" }: { ledger: IdeaLedger; hea
  */
 export function LedgerStrip({
   trace,
+  colours,
   cursor,
   onCursor,
 }: {
   trace: IdeaState[];
+  colours?: Colours;
   cursor: number;
   onCursor: (step: number) => void;
 }) {
@@ -80,7 +95,7 @@ export function LedgerStrip({
               <span className="idea-bar-stack">
                 {s.ledger!.rows.map((r, i) =>
                   r.value > 0 ? (
-                    <span key={r.label} data-slot={i % 6} style={{ height: `${(100 * r.value) / max}%` }} />
+                    <span key={r.label} {...paint(r.label, i, colours)} style={{ height: `${(100 * r.value) / max}%` }} />
                   ) : null,
                 )}
               </span>
@@ -92,7 +107,7 @@ export function LedgerStrip({
       <div className="idea-strip-key">
         {first.rows.map((r, i) => (
           <span key={r.label}>
-            <span className="idea-swatch" data-slot={i % 6} aria-hidden="true" />
+            <Swatch label={r.label} i={i} colours={colours} />
             {r.label}
           </span>
         ))}

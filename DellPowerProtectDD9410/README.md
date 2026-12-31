@@ -38,14 +38,12 @@ Under the map the reader sets "The store" (3 choices) and "The controller dies a
 - "HA failover does not provide zero downtime." Plan about 10 minutes, and about 10 more to change back. [Dell support article 000506042, how to reboot HA pairs](https://www.dell.com/support/kbdoc/en-us/000506042/how-to-reboot-ha-pairs-downtime-and-no-downtime-approach), read 2026-12-29.
 - "The expected file system downtime for each failover is around 10 minutes." If a backup program gives up sooner, "the clients time out and the user must manually resume workloads". How long it waits can often be set. [Dell support article 000009653, OS upgrade guide for HA systems](https://www.dell.com/support/kbdoc/en-us/000009653), read 2026-12-29.
 - Backups by Dell's Data Manager that are running when the pair changes over go on. [PowerProtect Data Manager 19.12 Administration Guide, high availability support](https://www.dell.com/support/manuals/en-us/enterprise-copy-data-management/pp-dm_19.12_ag/high-availability-powerprotect-dd-support?guid=guid-34572b78-a6b2-4365-a371-235f717ea179&lang=en-us), read 2026-12-29.
+- RAID 6 survives two failed disks, and each shelf has a spare drive that steps in. This protection is separate from the controllers. [Dell PowerProtect Data Domain DD9410 and DD9910, white paper](https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-dd9410-and-dd9910), read 2026-12-30.
 
 **Worked out from those**
 
 - Eight hours are 480 minutes. A failure after 120 leaves 360, and ten minutes of silence leave 350.
-
-**From memory, not checked**
-
-- What the second controller can't help with: a broken shelf beyond what its spare drives cover, a power cut in the whole room, or somebody deleting the wrong backup.
+- Both controllers use the same disks in the same room. So a second one doesn't help with a third failed disk in a group, a power cut in the room, or a backup deleted by mistake.
 
 **Chosen for this example**
 

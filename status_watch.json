@@ -217,42 +217,67 @@
   {
    "twin": "DellPowerEdgeXE8812",
    "claim": "Announced June 2026; Dell says globally available early 2027.",
-   "checked": null,
-   "recheckBy": "2026-12-15",
+   "checked": "2026-12-30",
+   "recheckBy": "2027-04-15",
    "basis": "CLAUDE.md: XE8812 section",
-   "history": []
+   "history": [
+    {
+     "date": "2026-12-30",
+     "note": "Dell's June 22, 2026 release still gives early 2027 and no report of shipping was found (search results only; dell.com's release was not opened). Wording unchanged."
+    }
+   ]
   },
   {
    "twin": "DellPowerSwitchZ9964F",
    "claim": "Announced at SC25; Dell states global availability in 2H26.",
-   "checked": null,
-   "recheckBy": "2026-12-15",
+   "checked": "2026-12-30",
+   "recheckBy": "2027-02-15",
    "basis": "CLAUDE.md: Z9964F section",
-   "history": []
+   "history": [
+    {
+     "date": "2026-12-30",
+     "note": "2H26 ends tomorrow. No shipping announcement, general-availability notice or shop page was found (search results only). Not confirmed as shipping; the twin keeps Dell's stated 2H26 and does not claim it ships."
+    }
+   ]
   },
   {
    "twin": "DellExascale",
    "claim": "PowerFlex block on Exascale is targeted for 1H 2027 and is planned, not yet shipping.",
-   "checked": null,
-   "recheckBy": "2026-12-15",
+   "checked": "2026-12-30",
+   "recheckBy": "2027-07-15",
    "basis": "catalog: block personality",
-   "history": []
+   "history": [
+    {
+     "date": "2026-12-30",
+     "note": "Dell's Exascale page still says block is due in 1H CY2027 (page opened; its long text was read through a summary). Wording unchanged."
+    }
+   ]
   },
   {
    "twin": "DellCyberDetect",
-   "claim": "Cyber Detect for Storage: PowerStore in Q3 2026, PowerMax planned for 2H 2026.",
-   "checked": null,
-   "recheckBy": "2026-12-15",
+   "claim": "Cyber Detect for Storage: available on PowerStore since July 2026 (Dell). On PowerMax, reported available with PowerMaxOS 10.5 in November 2026 (StorageReview); Dell's own pages were last read when they still said 2H.",
+   "checked": "2026-12-30",
+   "recheckBy": "2027-06-30",
    "basis": "CLAUDE.md: CyberDetect section",
-   "history": []
+   "history": [
+    {
+     "date": "2026-12-30",
+     "note": "Dell's blog of July 16, 2026 and Index Engines' post of July 17 say PowerStore is available now, with PowerMax planned for 2H. StorageReview, November 18, 2026: PowerMaxOS 10.5 is available now for the PowerMax 2500 and 8500 and checks snapshots with Cyber Detect, under a separate license and with a PowerEdge server. The twin's text was corrected."
+    }
+   ]
   },
   {
    "twin": "PhysicsCDU",
    "claim": "The PowerCool CDU C7000 was announced in May 2026 as shipping in Q3 2026.",
-   "checked": null,
-   "recheckBy": "2026-12-15",
+   "checked": "2026-12-30",
+   "recheckBy": "2027-02-15",
    "basis": "CLAUDE.md: PhysicsCDU section",
-   "history": []
+   "history": [
+    {
+     "date": "2026-12-30",
+     "note": "No page confirms that the C7000 shipped in Q3 2026: the newest one read is a reseller's article of June 9, 2026, which repeats Q3 2026. The twin quotes Dell's date as a date Dell gave, not as shipping."
+    }
+   ]
   },
   {
    "twin": "DellObjectScale",

@@ -1,6 +1,6 @@
 # Improvements
 
-Two sets: IMP-001 to IMP-100 (2026-12-12), described first, and [IMP-101 to IMP-200](#second-set-2026-12-16), all visual.
+Three sets: IMP-001 to IMP-100 (2026-12-12), described first, [IMP-101 to IMP-200](#second-set-2026-12-16), all visual, and IMP-201 to IMP-300 in [`THIRD_SET_2026-12-30.md`](THIRD_SET_2026-12-30.md), which says item by item what is built.
 
 ## First set (2026-12-12)
 

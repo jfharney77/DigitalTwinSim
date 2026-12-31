@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from twinkit.oneidea import (SETUP, IdeaAnatomy, IdeaRegion, LivePicture, Stat, beat, build_tour, case, category, from_dell, illustrative, item,
+from twinkit.oneidea import (SETUP, IdeaAnatomy, IdeaRegion, LivePicture, Stat, beat, build_tour, case, category, colour_key, from_dell, illustrative, item,
                              ledger, line, look, number, option, outline, question, sources_of, step, what_if, worked_out)
-from twinkit.oneidea_checks import (assert_catalog, assert_facts, assert_live_pictures, assert_map, assert_prose, assert_tour, assert_trace,
+from twinkit.oneidea_checks import (assert_catalog, assert_colours, assert_story_in_what_if, assert_facts, assert_live_pictures, assert_map, assert_prose, assert_tour, assert_trace,
                                     assert_what_if, fit, wrap)
 
 REGISTRY: dict[str, dict[int, str]] = {}
@@ -189,3 +189,57 @@ def test_the_text_fit_is_the_one_the_page_uses():
     path = Path(__file__).with_name("idea_text_fit.json")
     assert json.loads(path.read_text()) == made, "regenerate idea_text_fit.json, then make layout.ts agree"
     assert wrap("one two three", 1) == ["one two three"]
+
+
+# --- the colour key, and the story against the what-if ---
+
+def key(**kw):
+    return colour_key(**{**dict(on="Moving", warn="Low", ledger={"Left": "on", "Right": "rest"}), **kw})
+
+
+def toned():
+    made = steps()
+    made[3]["looks"] = [look("left", "8 l", "warn", fill=0.8)]
+    return number(made)
+
+
+def test_a_colour_key_that_explains_the_map_passes():
+    assert_colours(key(), toned())
+
+
+@pytest.mark.parametrize("bad, says", [
+    (dict(warn="Low", good="Fine"), "never uses"),
+    (dict(ledger={"Left": "on"}), "without a colour"),
+    (dict(ledger={"Left": "good", "Right": "rest"}), "never on the map"),
+])
+def test_a_colour_key_that_does_not_is_caught(bad, says):
+    with pytest.raises(AssertionError, match=says):
+        assert_colours(key(**bad), toned())
+
+
+def test_a_colour_with_no_words_is_caught():
+    with pytest.raises(AssertionError, match="does not say what for"):
+        assert_colours(colour_key(on="Moving", ledger={"Left": "on", "Right": "rest"}), toned())
+
+
+def pours():
+    return what_if("Pour it yourself", "Choose.", [("poured", "Litres poured", [("1", 1), ("2", 2)], 0)],
+                   lambda litres: (book(10 - litres), f"{10 - litres} left", "good"))
+
+
+def test_the_story_and_the_what_if_are_compared():
+    assert_story_in_what_if(trace(), pours(), {"Pour 1": "0", "Pour 2": "1"})
+    with pytest.raises(AssertionError, match="and the what-if"):
+        assert_story_in_what_if(trace(), pours(), {"Pour 2": "0"})
+    with pytest.raises(AssertionError, match="at least one"):
+        assert_story_in_what_if(trace(), pours(), {})
+
+
+def test_no_fact_can_be_published_from_memory():
+    """IMP-253: a fact is read, worked out or marked as the twin's own example."""
+    import pytest
+    from twinkit import oneidea
+
+    assert not hasattr(oneidea, "from_memory")
+    with pytest.raises(ValueError):
+        oneidea.Fact(text="It is about so.", known="memory")

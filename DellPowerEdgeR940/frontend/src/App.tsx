@@ -5,6 +5,7 @@ import { fetchAnatomy, fetchPowerOn, fetchTour } from "./api";
 import { AnatomyPage } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { TwoFloors } from "./components/TwoFloors";
 import { ChassisView } from "./components/ChassisView";
 import { LedgerPanel } from "./components/LedgerPanel";
 import { PowerOnControls } from "./components/PowerOnControls";
@@ -369,6 +370,7 @@ export function App() {
                   onSelect={setRegionId}
                 />
               )}
+              {anatomy && state?.ledger && <TwoFloors anatomy={anatomy} state={state} />}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}

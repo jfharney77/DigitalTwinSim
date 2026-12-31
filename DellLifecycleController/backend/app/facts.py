@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: The settings somebody chose on the two parts of this server.
 CARD_SETTINGS = 24
@@ -34,7 +34,9 @@ FACTS = [
     from_dell("For servers with iDRAC10 the licensing guide lists Part Replacement in all three licenses: Core, Enterprise and Datacenter.", *_LICENCE, "2026-12-29"),
     from_dell("Dell's list of log messages has a group of its own for part replacement, and a kind of alert for firmware \"upgrades and downgrades\". The wording of the messages was not read.",
               *_MESSAGES, "2026-12-29"),
-    from_memory("A new part usually comes with whatever firmware was current when it was packed, so it is often newer than the one it replaces."),
+    from_other("A replacement part can arrive with newer or older firmware than the one it replaces. NetApp's instructions for swapping a mainboard cover both cases.",
+               "NetApp Knowledge Base, firmware after a mainboard replacement",
+               "https://kb.netapp.com/on-prem/ontap/OHW/OHW-KBs/Is_the_SP_firmware_auto_update_after_Motherboard_replacement", "2026-12-30"),
     worked_out("24 + 16 = 40 settings. The machine restores 24 and 12, which is 36, and leaves 4 to a person."),
     illustrative("How many settings each part has, the version numbers, and the story. That the firmware is dealt with before the settings are compared is the twin's reading of the options."),
 ]

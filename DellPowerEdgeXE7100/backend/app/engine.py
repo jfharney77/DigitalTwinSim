@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, bar, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import DISK_KG, DISKS, FIT, GEAR_KG, RACK_KG, ROLLING_KG, SERVER_KG, STANDING_KG
 from .leveling import L
@@ -50,26 +50,39 @@ def _kg(n: int) -> str:
     return f"{n:,} kg"
 
 
+def stack(servers: int, unloaded: int, gear: int):
+    """The rack, its gear and each server by weight. The rolling limit leaves the
+    rack itself out, so its line is drawn the rack's weight higher."""
+    line_at = RACK_KG + ROLLING_KG
+    parts, top = [("off", RACK_KG, "the rack"), ("on", gear, "")], RACK_KG + gear
+    for i in range(1, servers + 1):
+        empty = i > servers - unloaded
+        kg = server_kg(0) if empty else SERVER_KG
+        top += kg
+        parts.append(("second" if empty else "warn" if top > line_at else "on", kg, f"server {i}"))
+    return bar("scale", STANDING_KG * 1.04, parts, marks=[(line_at, "wheels: to here"), (STANDING_KG, "feet: to here")])
+
+
 def _step(label: str, when: str, servers: int, unloaded: int, prose: dict[str, str], *, moved: str = "", hold: int = 3) -> dict:
     out = unloaded * DISKS
     rolls = equipment(servers, out, GEAR_KG)
     stands = rolls + RACK_KG
     may = rolls <= ROLLING_KG
     looks = [
-        look("rolling", _kg(rolls), tone="good" if may else "warn", fill=min(1, rolls / ROLLING_KG)),
-        look("standing", _kg(stands), tone="good", fill=stands / STANDING_KG),
+        look("rolling", _kg(rolls), tone="good" if may else "warn"),
+        look("standing", _kg(stands), tone="good"),
         *[look(f"server-{i}", tone="off" if i > servers else "second" if i > servers - unloaded else "on") for i in range(1, FIT + 1)],
         look("gear"), look("wheels", "may roll" if may else "must stay", tone="good" if may else "warn"),
         look("place", "arrived" if moved else "empty", tone="good" if moved else "off"),
         look("crates", f"{out} disks" if out else "empty", tone="second" if out else "off"),
     ]
     lines = [line("rack", "place", tone="good" if may else "warn", weight=0.5, moving=may)]
-    lit = ["rolling", "standing", "gear", "wheels", *[f"server-{i}" for i in range(1, servers + 1)]]
+    lit = ["scale", "rolling", "standing", "gear", "wheels", *[f"server-{i}" for i in range(1, servers + 1)]]
     if out:
         looks.append(look("opened", "all out", tone="second", cells=[("off", DISKS)]))
         lines.append(line("opened", "crates", tone="second", weight=0.5))
         lit += ["opened", "crates", "place"]
-    return step(L, ACT_PHASE, label, prose, when=when, lit=lit, looks=looks, lines=lines, hold=hold, book=book(servers, out, GEAR_KG),
+    return step(L, ACT_PHASE, label, prose, when=when, lit=lit, looks=looks, lines=lines, hold=hold, book=book(servers, out, GEAR_KG), bars=[stack(servers, unloaded, GEAR_KG)],
                 readouts=[readout("may be rolled", f"{_kg(rolls)} of {_kg(ROLLING_KG)}"), readout("may stand", f"{_kg(stands)} of {_kg(STANDING_KG)}")])
 
 
@@ -87,17 +100,17 @@ def simulate() -> list[IdeaState]:
                    "more than it does on its wheels.",
             standard="Dell's 42-unit rack carries 1,360 kg standing on its feet. While it is rolled the limit is 1,020 kg, and that only on a level, smooth floor. Eight servers fit in by height.",
             expert="NetShelter SX 42U: static 1,360 kg, dynamic 1,020 kg."),
-             when="delivery day, 08:15", lit=["rack", "wheels", "rolling", "standing"]),
+             when="delivery day, 08:15", lit=["rack", "wheels", "scale", "rolling", "standing"], bars=[stack(0, 0, 0)]),
         _step("The rack with everything but servers", "08:30", 0, 0, dict(
             novice="The rack stands in the room where the boxes were unpacked. Two network switches and two power strips are in it already. They weigh 30 kilograms. It rolls easily.",
             standard="In the unpacking room, the rack holds two switches and two power strips, 30 kg. Its final place is in the next room.",
             expert="Gear only: 30 kg.")),
         _step("Six servers", "11:00", 6, 0, dict(
-            novice="Six servers are in, with six hundred disks. The left bar is getting full, but the rack may still be rolled into the next room. This would be the moment to do it.",
+            novice="Six servers are in, with six hundred disks. The stack at the left is just under the lower line, so the rack may still be rolled into the next room. This would be the moment to do it.",
             standard="Six servers and the rest make 887 kg of equipment. That is 133 under the rolling limit. The rack can still go to its place.",
             expert="6: 887 kg against 1,020. Still movable.")),
         _step("The seventh server", "11:40", 7, 0, dict(
-            novice="The seventh server slides in without trouble. There is room for it, and the rack may stand like this for years. But the left bar has run over. From now on the rack must not be rolled. "
+            novice="The seventh server slides in without trouble. There is room for it, and the rack may stand like this for years. But the stack has gone over the lower line. From now on the rack must not be rolled. "
                    "Nothing beeps and no light comes on.",
             standard="The seventh makes it 1,030 kg, ten over the rolling limit. Standing, the rack is at 1,154 of 1,360 kg and has one place free. It is far from full, and it may not be moved any more.",
             expert="7: 1,030 kg rolling, over by 10. Standing, 1,154 of 1,360."), hold=5),
@@ -135,5 +148,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Weight that is in the rack",
+    second="Taken out before the move",
+    good="Under the limit",
+    warn="Over the limit for rolling",
+    ledger={"The rack itself": "off", "Servers": "on", "Switches and power strips": "on", "Still free": "rest"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

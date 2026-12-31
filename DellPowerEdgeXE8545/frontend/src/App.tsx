@@ -318,6 +318,7 @@ export function App() {
                   }}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  room={state}
                 />
               )}
               aside={
@@ -361,6 +362,7 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  room={state}
                 />
               )}
               {state && (

@@ -69,5 +69,19 @@
    "README.md",
    "backend/app/facts.py"
   ]
+ },
+ {
+  "url": "https://www.hp.com/us-en/tech-takes/laptops/glossary/battery.html",
+  "label": null,
+  "publisher": "HP",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "HP says most laptop batteries last 300 to 1,000 full charges before they hold noticeably less."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
  }
 ]

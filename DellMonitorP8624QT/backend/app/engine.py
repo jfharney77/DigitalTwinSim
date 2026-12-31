@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from math import floor, radians, tan
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, look, number, readout, step, what_if
 
 from .facts import (ANSI_EASY_ARCMIN, ANSI_LIMIT_ARCMIN, CAPITAL_MM, DOTS_HIGH, EASY_ARCMIN, LIMIT_ARCMIN, PAGE_H_MM, PAGE_W_MM, ROWS_M, SCREEN_H_MM, SCREEN_INCH, SCREEN_W_MM,
                     SEATS_PER_ROW)
@@ -159,5 +159,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Read with effort",
+    second="The screen and the letters on it",
+    good="Read easily",
+    warn="Cannot be read",
+    ledger={"Read easily": "good", "Read with effort": "on", "Cannot read": "warn"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

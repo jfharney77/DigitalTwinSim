@@ -6,7 +6,7 @@ itself, what it hands on, what stays unused and what isn't connected.
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, bar, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import ADAPTER_BUDGET_W, BUDGET_W, CAMERA_W, FEED_W, MOST_FEEDS, PHONE_W, RADIO_W, SELF_W, SOCKETS
 from .leveling import L
@@ -48,17 +48,33 @@ def book(itself: float, devices: float, unused: float, absent: float, total_labe
                   total_label, "arithmetic")
 
 
+def cable_bar(feeds: int, plugged: list[str]):
+    """The watts two cables can bring as one bar. The dashed box is the first
+    device that is plugged in or waiting and does not fit, on top of what does."""
+    if not feeds:
+        return bar("power", ALL_W, [], marks=[(FEED_W, "cable 1: to here")])
+    on, parts, top = served(BUDGET_W[feeds], [DEVICES[d] for d in plugged]), [("on", SELF_W, f"itself {SELF_W:g} W")], SELF_W
+    for d, w in zip(plugged, on):
+        parts.append(("second", w, f"{d} {w:g} W"))
+        top += w
+    outlines = []
+    if plugged:
+        left_out = [d for d in DEVICES if d not in plugged[:len(on)]]
+        outlines = [(top, DEVICES[d], f"{d} {DEVICES[d]:g} W") for d in left_out[:1]]
+    parts.append(("good", feeds * FEED_W - top, "" if outlines else "not used"))
+    limit = SELF_W + BUDGET_W[feeds]
+    return bar("power", ALL_W, parts, marks=[(FEED_W, "cable 1: to here"), (limit, "devices: to here")], outlines=outlines)
+
+
 def _step(label: str, when: str, feeds: int, plugged: list[str], prose: dict[str, str], *, cabinet: bool = True, hold: int = 3) -> dict:
     itself, given, unused, absent = split(feeds, [DEVICES[d] for d in plugged])
     alive = feeds > 0
-    a, b, c = round(itself), round(given), round(feeds * FEED_W) - round(itself) - round(given)
     looks = [
         look("wall-power", "on" if cabinet else "no power", tone="on" if cabinet else "warn"),
         look("big-switch", "running" if cabinet else "dark", tone="on" if cabinet else "off"),
         look("feed-1", "60 W in" if feeds >= 1 else "nothing", tone="on" if feeds >= 1 else "off"),
         look("feed-2", "60 W in" if feeds >= 2 else "nothing", tone="on" if feeds >= 2 else "off"),
-        look("power", f"{given:g} W go on" if alive else "nothing", tone="on" if alive else "off",
-             cells=[("on", a), ("second", b), ("good", c), ("off", round(absent))]),
+        look("power", tone="on" if alive else "off"),
         look("outlets", f"{len(plugged) if alive else 0} of {SOCKETS}", tone="second" if given else "off", cells=[("second", len(plugged))] if given else []),
         look("adapter", "not used", tone="off"),
         look("socket", "none", tone="warn"),
@@ -79,7 +95,7 @@ def _step(label: str, when: str, feeds: int, plugged: list[str], prose: dict[str
             lines.append(line("outlets", d, tone="second", weight=w / FEED_W))
     lit = ["small-switch", "wall-power", *(["big-switch"] if cabinet else []), *(["feed-1", "power"] if alive else []), *(["feed-2"] if feeds >= 2 else []),
            *(["outlets", *plugged] if given else []), *([] if given else ["socket"])]
-    return step(L, ACT_PHASE, label, prose, when=when, lit=lit, looks=looks, lines=lines, hold=hold, book=book(itself, given, unused, absent),
+    return step(L, ACT_PHASE, label, prose, when=when, lit=lit, looks=looks, lines=lines, hold=hold, book=book(itself, given, unused, absent), bars=[cable_bar(feeds, plugged)],
                 readouts=[readout("arrives", f"{feeds * FEED_W:g} W"), readout("may be handed on", f"{BUDGET_W[feeds]:g} W"), readout("devices running", str(len(plugged) if alive else 0))])
 
 
@@ -101,8 +117,8 @@ def simulate() -> list[IdeaState]:
              when="Monday, 09:00", lit=["socket", "radio", "phone", "camera"],
              looks=[look("socket", "none", tone="warn"), *(look(d, f"wants {w:g} W", tone="second") for d, w in DEVICES.items())]),
         _step("On the wall, without a cable", "Monday, 10:00", 0, [], dict(
-            novice="The small switch is screwed to the wall. It has no power cord, and nothing is plugged in yet. It is dark. In the grid each small square is about one watt, and all "
-                   "120 that two cables could bring are missing.",
+            novice="The small switch is screwed to the wall. It has no power cord, and nothing is plugged in yet. It is dark. The bar in its middle has room for "
+                   "the 120 watts that two cables could bring, and it is empty.",
             standard="The N1108EP-ON hangs on the wall with no cord and no cable, and it is off. Two cables could bring 120 W, and none is connected.",
             expert="No PD feed, no adapter: off.")),
         _step("One cable, and it wakes", "Monday, 10:10", 1, [], dict(
@@ -112,7 +128,7 @@ def simulate() -> list[IdeaState]:
             expert="One 60 W feed. 19.5 W base load, no PoE load yet.")),
         _step("Two devices run, with no socket anywhere", "Monday, 10:30", 1, ["radio", "phone"], dict(
             novice="The radio and the telephone are plugged into the small switch, and both work. Nobody called an electrician. Together they take 25 watts, and that is all this switch hands on "
-                   "when one cable feeds it. Another 15.5 watts arrive and stay unused, drawn in green.",
+                   "when one cable feeds it. Another 15.5 watts arrive and stay unused, drawn in green. The camera, in the dashed box, would have to go over the line.",
             standard="The radio takes 18 W and the telephone 7, and with that the 25 W for devices are used up. The switch, a radio and a telephone run off one cable, and there is no "
                      "socket anywhere. Of the 60 W, 15.5 are not handed on.",
             expert="18 + 7 = 25 W, the full budget on one feed. 60 = 19.5 + 25 + 15.5."), hold=5),
@@ -157,5 +173,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Power coming in",
+    second="Devices, and the power they take",
+    good="Arrives and is not used",
+    warn="No power here",
+    ledger={"The switch itself": "on", "Its devices": "second", "Arrives, not used": "good", "Not connected": "rest"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

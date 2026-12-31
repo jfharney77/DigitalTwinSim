@@ -7,7 +7,7 @@ time is up.
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import (DRIVES_PER_ENGINE, ENGINES, EXPIRED_TB, FIRST_TAPES_TB, GIVE_BACK_PCT, LIBRARY_TB, REAL_DRIVES, SECOND_WAVE_TB, START_ERASING_PCT,
                     THIRD_WAVE_TB, TTL_DAYS)
@@ -160,5 +160,12 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Thrown away by the tape list",
+    second="In use, and what the mainframe sees",
+    ledger={"Tapes in use": "second", "Tapes thrown away and still there": "on", "Free": "rest"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

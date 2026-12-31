@@ -42,14 +42,11 @@ Under the map the reader sets "What goes wrong" (4 choices) and "The witness sta
 **Read elsewhere**
 
 - With a witness the other side stays online when the preferred one is lost, so long as the witness was "Engaged" at that moment. Once the two sides have parted, "the witness can't be used for any decision". If only the line breaks, the preferred side goes on. (A Dell engineer's blog.) [Itzik Reich's blog, PowerStoreOS 3.6 and the witness](https://itzikr.wordpress.com/2023/10/05/dell-powerstore-3-6-is-here-winning-with-the-witness/), read 2026-12-29.
+- In glass fibre, light travels at about two thirds of its speed in empty space, or roughly 200,000 km a second. [Dissecting latency in the internet's fiber infrastructure, arXiv](https://arxiv.org/pdf/1811.10737), read 2026-12-30.
 
 **Worked out from those**
 
 - 50 km there and back is 100 km of glass, which light crosses in half a millisecond. Every write waits at least that long. 800 km makes 8 ms, more than Dell allows. 5 ms is 500 km at the very best, and real lines are slower.
-
-**From memory, not checked**
-
-- Light covers about 200,000 km a second in glass fibre.
 
 **Chosen for this example**
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: Ten full disks of 10 TB: nine with a key of their own, one older disk without. Illustrative.
 DISKS, KEYED, DISK_TB = 10, 9, 10
@@ -35,7 +35,10 @@ FACTS = [
     from_dell("The small boot disks on a BOSS card are reached too. The \"physical erase\" in the card's own menu is something else: it leaves the data in place.",
               *_BOSS, "2026-12-29"),
     from_other("One 10 TB hard disk is rated at 249 MB/s.", *_DRIVE, "2026-12-29"),
-    from_memory("A hard disk is slower towards its center, so 200 MB/s is a fair average over the whole disk."),
+    from_other("A hard disk is slower towards its center. One 10 TB disk reads 249 MB/s at the outer edge and 171 at the inner. The twin uses 200 MB/s for the whole "
+               "disk.",
+               "Oracle, 10 TB SAS disk specification",
+               "https://docs.oracle.com/cd/E86845_01/html/E86846/grtjq.html", "2026-12-30"),
     worked_out("10 TB at 200 MB/s take 50,000 seconds, or 13.9 hours. Ten old disks one after the other take 5.8 days. In five minutes an old disk "
                "writes over 60 GB."),
     illustrative("The server: ten full disks of 10 TB, nine with a key and one without. Both kinds start at the same moment. The ten seconds for a new key stand for Dell's \"seconds\"."),

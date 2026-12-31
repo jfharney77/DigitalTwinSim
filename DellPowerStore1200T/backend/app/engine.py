@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Iterable
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import GLASS_KM_PER_MS, KM_BETWEEN, MACHINES
 from .leveling import L
@@ -214,5 +214,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="A step somebody takes",
+    second="Settled beforehand, or a whole copy",
+    good="Running, and may write",
+    warn="Stopped, broken or burnt",
+    ledger={"Running in building A": "good", "Running in building B": "good", "Stopped": "warn"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

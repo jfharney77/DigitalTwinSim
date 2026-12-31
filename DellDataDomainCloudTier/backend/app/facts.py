@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: Invented for the story, in TB on the disks.
 BOX_TB = 100
@@ -37,7 +37,9 @@ FACTS = [
                "articles say the first half; the second half follows."),
     worked_out("The old backups need 60 TB. 45 of them are needed by newer backups as well, so 15 come free, 85 stay, and the cloud holds 60. That is 145 TB for "
                "what was 100, and four in the cloud for each one that came free."),
-    from_memory("Cloud providers usually charge for reading data back. The twin leaves that out."),
+    from_other("Amazon charges a fee per gigabyte for reading data back from its cheaper storage classes. The twin leaves that out.",
+               "AWS, Amazon S3 storage classes",
+               "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html", "2026-12-30"),
     illustrative("100, 60 and 45 TB, the 1 TB that is fetched home, the 12 TB that nobody needs after a year, blocks of 3 TB, and the two customers on the use-case page. Real blocks "
                  "are a few megabytes at most."),
 ]

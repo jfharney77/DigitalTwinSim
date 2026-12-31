@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: One rack behind one fuse, in watts. Illustrative.
 FUSE_W = 12_000
@@ -46,8 +46,10 @@ FACTS = [
                  "900 W at the end of the month."),
     worked_out("12,000 / 900 is 13 servers with 300 W left over. 12,000 / 600 is 20 servers with nothing left over. Ten servers that want 900 W and get 600 W "
                "go short by 3,000 W."),
-    from_memory("An electrician loads a fuse to less than its rating when the load runs for hours; 80% is the usual American rule. The 12,000 W here are what may "
-                "be used after that."),
+    from_other("Under the American electrical code, a load that runs three hours or more may usually take only 80% of a fuse's or breaker's rating.",
+               "IAEI Magazine, choosing overcurrent protection",
+               "https://iaeimagazine.org/2016/may2016/100-vs-80-choosing-the-right-ocpd-solution/", "2026-12-30"),
+    illustrative("The 12,000 W are what is left to use after that rule."),
 ]
 
 #: What was built differently from product_specs/DellPowerManager.md, and why.
