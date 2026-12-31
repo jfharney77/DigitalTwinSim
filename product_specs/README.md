@@ -1,6 +1,6 @@
-# Product specs: 275 more Dell products
+# Product specs: 280 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 265 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 270 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -287,3 +287,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 273 | [OneFS SmartFlash](DellOneFSSmartFlash.md) | storage | proposed | Remembers what the memory has just forgotten, so on its first day it knows nothing | `empty-on-the-first-day` |
 | 274 | [Dell Wake-on-LAN](DellWakeOnLAN.md) | client | proposed | Calls a sleeping computer over the network, and the setting that lets it sleep best also puts its ear to sleep | `told-to-listen-and-deaf` |
 | 275 | [Dell desktop dust filter](DellDesktopDustFilter.md) | client | proposed | Reminds you by the calendar and not by the dust, even if there is no filter | `the-same-day-for-everyone` |
+| 276 | [Dell USB PowerShare](DellUSBPowerShare.md) | client | proposed | Feeds your phone from a sleeping laptop, and stops at a line so that something is left for itself | `enough-is-left-for-me` |
+| 277 | [PowerSwitch spanning tree](DellSpanningTree.md) | network | proposed | Holds a good cable back on purpose, so that the ring isn't a ring | `whole-lit-and-empty` |
+| 278 | [OneFS SmartDedupe](DellOneFSSmartDedupe.md) | storage | proposed | Finds the doubles long after they were written, so the space comes back weeks later or not at all | `back-after-twenty-five-nights` |
+| 279 | [PowerEdge power-loss throttle](DellPowerLossThrottle.md) | server | proposed | Brakes the processors the moment a cord is out, and with an early firmware went on braking when it was back in | `both-lights-green-and-the-brake-is-on` |
+| 280 | [Dell Dynamic Backlight Control](DellDynamicBacklightControl.md) | client | proposed | Turns down the lamp behind a dark picture and opens the picture wider, so that nobody should notice | `same-picture-half-the-lamp` |
