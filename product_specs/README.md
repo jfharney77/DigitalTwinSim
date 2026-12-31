@@ -1,6 +1,6 @@
-# Product specs: 280 more Dell products
+# Product specs: 285 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 270 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 275 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -292,3 +292,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 278 | [OneFS SmartDedupe](DellOneFSSmartDedupe.md) | storage | proposed | Finds the doubles long after they were written, so the space comes back weeks later or not at all | `back-after-twenty-five-nights` |
 | 279 | [PowerEdge power-loss throttle](DellPowerLossThrottle.md) | server | proposed | Brakes the processors the moment a cord is out, and with an early firmware went on braking when it was back in | `both-lights-green-and-the-brake-is-on` |
 | 280 | [Dell Dynamic Backlight Control](DellDynamicBacklightControl.md) | client | proposed | Turns down the lamp behind a dark picture and opens the picture wider, so that nobody should notice | `same-picture-half-the-lamp` |
+| 281 | [PowerEdge coin cell](DellCoinCell.md) | server | proposed | Keeps the clock while the plugs are out, and since a firmware update an empty one is a note in a log and no longer an alarm | `ten-alarms-gone-and-no-cell-better` |
+| 282 | [PowerEdge Logical Processor setting](DellLogicalProcessor.md) | server | proposed | Gives every core two names, so a server that says half busy is nearly full | `half-empty-says-the-board` |
+| 283 | [PowerSwitch voice VLAN](DellVoiceVLAN.md) | network | proposed | Gives a phone a lane of its own on a cable it shares with a PC, as long as the phone wears the right label | `without-its-label-a-phone-is-a-computer` |
+| 284 | [PowerStore performance policy](DellPowerStorePerformancePolicy.md) | storage | proposed | Ranks volumes as high, medium or low, and changes nothing until somebody agrees to be low | `everybody-is-high` |
+| 285 | [Dell ambient light sensor](DellAmbientLightSensor.md) | client | proposed | Sets the screen by the light that falls on it, and can't see the bright window you are looking at | `it-looks-at-you-and-not-with-you` |
