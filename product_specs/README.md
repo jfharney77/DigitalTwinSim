@@ -1,6 +1,6 @@
-# Product specs: 295 more Dell products
+# Product specs: 300 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 285 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 290 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -307,3 +307,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 293 | [Dell swollen laptop battery](DellSwollenBattery.md) | client | proposed | First shows itself as a touchpad that sticks up, and has to be run empty before anybody takes it out | `empty-it-before-you-open-it` |
 | 294 | [PowerEdge F1/F2 prompt](DellF1Prompt.md) | server | proposed | Holds a server at the door over a small fault until somebody presses a key, even at 2 AM with nobody there | `whole-and-warm-and-waiting` |
 | 295 | [OneFS SmartThrottling](DellOneFSSmartThrottling.md) | storage | proposed | Lets housekeeping work as hard as it likes until people begin to wait, and listens to the people instead of the disks | `the-broom-listens-to-the-clock` |
+| 296 | [Dell dock Update on Disconnect](DellDockUpdateOnDisconnect.md) | client | proposed | Gets its new firmware while you work, and changes over only when you pull the cable and walk away | `the-coat-changes-when-you-leave` |
+| 297 | [PowerSwitch IGMP snooping](DellIGMPSnooping.md) | network | proposed | Sends a video only to those who asked for it, and has to go on asking them all the time | `nobody-asked-who-is-watching` |
+| 298 | [PowerEdge 512e drives](DellSector512e.md) | storage | proposed | Say that their pages are small although they are eight times as large, and pay for it with every note that is out of line | `one-strip-too-low` |
+| 299 | [PowerEdge exhaust temperature limit](DellExhaustLimit.md) | server | proposed | Keeps the air behind the server cool for the people there, and does it only by blowing more of it | `cooler-air-more-heat` |
+| 300 | [VxRail satellite node](DellVxRailSatelliteNode.md) | edge | proposed | Is one server alone in a shop, looked after by a cluster hundreds of miles away that can't stand in for it | `the-flag-turns-grey-the-light-burns-on` |
