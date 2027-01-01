@@ -1,0 +1,76 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/poweredge-xe9680-rack-integration",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An older server with eight H100 chips, the XE9680, draws about 11.5 kW at most."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-xe9785",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On sale through Dell's sales people. Two EPYC processors of the 9005 series with up to 192 cores each."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-xe9785l",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The version with liquid, XE9785L, is 3 units high, takes the same eight AMD chips and fits only a wider kind of rack (ORv3)."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-au/products/servers/technical-support/poweredge-xe9680-technical-guide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Each of the XE9680's eight H100 chips draws 700 W, and each of its two processors up to 350 W."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xe9785-technical-guide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "10 units high. Eight AMD MI355X of 1,400 W each, or eight NVIDIA B300 of 1,100 W. Weighs 172.3 kg with the AMD chips.",
+   "15 fans for the graphics chips and 5 for the processors. The server runs on with one fan out.",
+   "12 power supplies of 3,200 W, in two halves of six. Either half can carry the server.",
+   "Made for a room of 10 to 35 °C. The guide gives no figure for what the whole server draws and points to Dell's calculator.",
+   "The largest processors of the XE9785 draw 500 W each."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

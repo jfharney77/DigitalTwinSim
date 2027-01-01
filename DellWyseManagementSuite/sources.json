@@ -1,0 +1,60 @@
+[
+ {
+  "url": "https://www.dell.com/support/manuals/fr-so/wyse-wms/wms_5.0_ag/generate-reports?guid=guid-40f290f7-9730-458a-a21b-2f85c1166a04&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Reports can be made on jobs, devices, groups, events, alerts and policies. The page names no report on exceptions."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/fr-so/wyse-wms/wms_5.0_ag/managing-groups-and-configurations?guid=guid-56a49989-0cf4-4a3f-b092-20c12fac174a&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Six layers, in this order: \"Global level policy\", \"Device Group level policy\", \"Device exceptions\", \"User Group level policy\", \"User exceptions\", \"User personalization\".",
+   "Where layers differ, \"the lowest-level policy takes precedence\".",
+   "A dot beside a setting \"indicates that the policy is an override to a higher-level policy\". An exception is made on the page of one device and holds for that device only."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/fr-so/wyse-wms/wms_5.0_ag/option-to-remove-devices-exceptions-in-bulk?guid=guid-70c3f5c8-9d2f-46e4-a474-9d52ec219cb9&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A scheduled job named \"Delete All Device Configuration Policies\" removes the exceptions of all devices in the chosen groups. It works on ThinOS 9 and 10, among others, and not on older kinds of device."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/fr-so/wyse-wms/wms_5.0_ag/what-happens-when-devices-receive-wave-configurations-and-group-configurations?guid=guid-e14974b1-eac6-4d1f-a6ed-0fa276649fce&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A change can go out in waves, first to some groups and then to more. The devices of a group are notified. Those that already have the change are skipped."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

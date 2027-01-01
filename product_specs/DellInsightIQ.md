@@ -1,6 +1,6 @@
 # InsightIQ: remembers for years how high the peak was, and forgets after a day how long it lasted
 
-- **Twin:** `DellInsightIQ` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellInsightIQ/`](../DellInsightIQ/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellCloudIQ` turns a reading into a warning. The spec for `DellLiveOptics` is about adding up busy minutes of many servers. `DellPowerScaleMetadataIQ` lists files. This one is about memory: what is left of a minute when a year has gone by.
 
 ## The idea

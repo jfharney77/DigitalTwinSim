@@ -1,6 +1,6 @@
 # SupportAssist OS Recovery with BIOSConnect: repairs a PC from a room on its own drive, and sends for itself when that room is gone too
 
-- **Twin:** `DellSupportAssistOSRecovery` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellSupportAssistOSRecovery/`](../DellSupportAssistOSRecovery/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPro14Premium` lets somebody else reach a PC that won't start. The spec for `DellSafeDataAbsolute` puts a deleted program back from the firmware. Here the PC helps itself, and the question is where the helper lives.
 
 ## The idea

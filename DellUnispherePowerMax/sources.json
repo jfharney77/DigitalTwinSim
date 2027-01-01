@@ -1,0 +1,34 @@
+[
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000022528/how-does-the-workload-planner-function",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Unisphere judges each group every 30 minutes, over the last four hours and the last two weeks. Both in order is stable, one is marginal, neither is critical."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/da-dk/products/storage/industry-market/h17108-dell-emc-service-levels-for-powermaxos.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Aims for the answer: Diamond 0.6 ms, Platinum 0.8, Gold 1, Silver 3.6, Bronze 7.2. A sixth rank, Optimized, has no aim. The paper is from September 2019 and covers PowerMax and VMAX All Flash.",
+   "With storage-class memory in the array the aims are shorter for two ranks: Diamond 0.4 ms and Platinum 0.6.",
+   "When a higher rank is at risk, the lower ranks get a delay on their answers. It grows step by step, to \"approximately five times the target response time of the service level\", and shrinks step by step afterwards.",
+   "Silver and Bronze also have a lower limit, about 3.6 and 7.2 ms. Diamond, Platinum and Gold have none.",
+   "Optimized takes what it can get, like Diamond, is never held back for another rank, and should not be mixed with the other ranks."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

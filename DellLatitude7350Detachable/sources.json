@@ -1,0 +1,117 @@
+[
+ {
+  "url": "https://inquirecontent2.ingrammicro.com/Additional-pdf9/1081065573.pdf",
+  "label": null,
+  "publisher": "Dell's data sheet for the Latitude 7350 Detachable",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Intelligent thermal modes that ensure your device runs up to 51% faster in laptop mode, 37% quieter in tablet mode, and up to 5C cooler in tablet mode.\" The note says only: based on internal analysis, January 2024.",
+   "Two fans, and extra air intakes under the leg that are open when the leg is out. A flat heat spreader, called a vapor chamber, with the Core Ultra 7. The keyboard is optional.",
+   "The long-life battery is made for 1,000 charges and has a three-year warranty. Dell's software has four fan settings: optimized, cool, quiet and ultra performance."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-au/shop/dell-laptops/latitude-7350-detachable/spd/latitude-13-7350-detachable-laptop",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In Australia the page says that the product \"is no longer available\", and the pages for Britain and New Zealand say the same."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-technologies-announces-new-latitude-ai-pcs",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The same 51%, with the same note. Dell doesn't say what it compared with, and it doesn't say how the machine tells one mode from the other."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/spd/latitude7350det",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "From 0.79 kg without the keyboard, with a 46.5 Wh battery. The page showed $2,833 and a button to buy when it was stored on 2026-12-14. A Core Ultra 7 was $300 more and a long-life battery $20."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/Latitude-7350-Detachable/Manual/731190?page=14",
+  "label": null,
+  "publisher": "Dell Latitude 7350 Detachable Owner's Manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The owner's manual says that the tablet powers the keyboard when it is attached. So the battery this page speaks of is the tablet's."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Core-Ultra-7-164U-performance-debut-Dell-Latitude-7350-Detachable-review.885931.0.html",
+  "label": null,
+  "publisher": "Notebookcheck",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In the fast setting the processor took 30 W, reached 91 degrees after about a minute and then settled at 17 W. In the balanced setting it settled at 13 W, with less noise. The review didn't compare table and hands."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-latitude-7350-detachable-review-flexibility-on-the-go",
+  "label": null,
+  "publisher": "StorageReview",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Nearly ten hours in an office test.",
+   "The keyboard holds on with magnets."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.techradar.com/pro/dell-latitude-7350-detachable-review",
+  "label": null,
+  "publisher": "TechRadar",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-28",
+  "supports": [
+   "The leg makes it hard to use on a lap."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,46 @@
+[
+ {
+  "url": "https://dell.starburst.io/476-e/dell-data-processing-engine/overview.html",
+  "label": null,
+  "publisher": "Dell Data Processing Engine",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The engine is \"built for Apache Spark\", version 3.5.6 in the edition read. Jobs run on request, on a schedule, or by hand from another program, and administrators set up pools of resources."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://spark.apache.org/docs/3.5.6/sql-performance-tuning.html",
+  "label": null,
+  "publisher": "Apache Spark 3.5.6",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Spark cuts a join or a sum into 200 pieces unless told otherwise, and aims for pieces of 64 MB when it adjusts them.",
+   "In a join a piece counts as too big when it is over 5 times the middle size and also over 256 MB. Spark then acts \"by splitting (and replicating if needed) skewed tasks into roughly evenly sized tasks\". This is switched on unless somebody switches it off.",
+   "The guide describes that cure for one kind of join, the sort-merge join. It doesn't promise it for other work."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-gb/shop/artificial-intelligence/sc/data-engines",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Prepare, cleanse and enrich streaming and batch data at scale.\" It runs on ObjectScale and PowerScale storage. The page gives no price; it is sold through Dell's sales people."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

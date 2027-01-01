@@ -1,6 +1,6 @@
 # Dell Repository Manager: packs a suitcase of updates for servers that may never go online
 
-- **Twin:** `DellRepositoryManager` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellRepositoryManager/`](../DellRepositoryManager/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellOpenManageEnterprise` compares servers with a baseline and closes the gaps at an agreed hour. The spec for `DellOpenManageVMware` does it for a whole cluster. Both assume that the updates are to hand. Here they have to be carried in.
 
 ## The idea

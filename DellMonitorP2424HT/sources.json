@@ -1,0 +1,104 @@
+[
+ {
+  "url": "https://delltechnologies.com/asset/es-es/products/electronics-and-accessories/technical-support/dell-24-touch-usb-c-hub-monitor-p2424ht-datasheet.pdf.external",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Both USB cables are in the box, USB-C to USB-C and USB-C to USB-A, and a DisplayPort cable. The list has no HDMI cable. The stand tilts the screen back by up to 60 degrees."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://inquirecontent2.ingrammicro.com/User-Manual/1077935271.pdf",
+  "label": null,
+  "publisher": "User's guide of the Dell P2424HT",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"The touch input only works if a data cable is connected from the monitor's upstream USB-C port\" to the computer.",
+   "When HDMI or DisplayPort is showing and a laptop is plugged in by USB-C, the monitor asks what the USB-C connection is for. One answer is \"Only charge device\". The guide doesn't say what that does to touch.",
+   "Ten fingers at once with Windows and macOS, three with Linux. iPadOS, iOS and Android are not supported.",
+   "macOS needs an extra driver for more than one finger.",
+   "The USB sockets and the network socket of the monitor work only through the same USB-C port."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-au/shop/dell-pro-24-plus-touch-usb-c-hub-monitor-p2424ht/apd/210-bjjp/monitors-monitor-accessories",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In Australia it could be put in the basket for AU$534.60, on a page stored on 2026-12-28."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/210-BHSF/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In the United States $449.99 and \"currently unavailable\", on a page stored on 2026-12-22. The page for Canada says the same."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ie/000225948/touch-function-does-not-work-on-dell-p2424ht?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Three ways that work: one USB-C cable, or DisplayPort and a USB cable, or HDMI and a USB cable."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000217453/dell-p2424ht-monitor-usage-and-troubleshooting-guide",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One port leads out to a computer, a USB-C one. It takes in a picture, carries the data and charges with up to 90 W. The panel has 1920 x 1080 pixels."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.pcworld.com/article/2063582/dell-p2424ht-review.html",
+  "label": null,
+  "publisher": "PCWorld",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The USB-C port has to be connected for touch, and it doesn't have to be the one that shows the picture."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

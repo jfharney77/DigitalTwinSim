@@ -1,6 +1,6 @@
 # Virtual Storage Integrator: tells the storage array what VMware has thrown away, and can't know what Windows has
 
-- **Twin:** `DellVirtualStorageIntegrator` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellVirtualStorageIntegrator/`](../DellVirtualStorageIntegrator/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec for `DellStorageResourceManager` finds storage that was given away and forgotten. The spec for `DellOpenManageVMware` updates servers from inside VMware. This plug-in sits between VMware and the array, where the same terabyte is empty on one side and full on the other.
 
 ## The idea

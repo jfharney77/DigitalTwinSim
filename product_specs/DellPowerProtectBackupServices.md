@@ -1,6 +1,6 @@
 # PowerProtect Backup Services: keeps a mailbox alive after the company has stopped paying for it
 
-- **Twin:** `DellPowerProtectBackupServices` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellPowerProtectBackupServices/`](../DellPowerProtectBackupServices/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerProtect` protects a data centre's own machines, with a copy behind a gap. The spec for `DellCloudSnapshotManager` protects machines in a cloud by their labels. Here the data belongs to people, and what ends its life is a cancelled licence and not a fault.
 
 ## The idea

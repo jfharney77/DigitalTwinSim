@@ -1,0 +1,128 @@
+[
+ {
+  "url": "https://usb.org/node/596",
+  "label": null,
+  "publisher": "USB-IF",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A USB-C cable is made for 60 W or for 240 W, and to be certified it \"must be labelled\" with one of the two."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.cdw.com/product/dell-280w-usb-c-gan-ac-adapter/8514680",
+  "label": null,
+  "publisher": "CDW",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Part 492-BFCX, 184.99 dollars at one American shop."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-tv/000337535/dell-pro-rugged-laptops-have-power-issues-using-an-undersized-ac-adapter",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On its rugged laptops, Dell says, the battery keeps emptying on an adapter that is too small, although the adapter is plugged in, and the computer gets slower. A warning says so."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000226078",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell lets an adapter of another maker give only part of its power to many laptops: \"limiting the maximum wattage for Non-Dell adapters\". For the Precision generation before the Pro Max the limit is 96 W. The Pro Max itself isn't on that list."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/workstations/technical-support/dell-pro-max-16-plus-laptop-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell sells the Pro Max 16 Plus with a 165 W or this 280 W adapter. Its battery holds 96 Wh."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.digitaltrends.com/computing/dell-pro-max-18-plus-review/",
+  "label": null,
+  "publisher": "Digital Trends",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Under full load the Pro Max 18 Plus takes nearly all of it: \"the 280W adapter barely has headroom left to top up the battery\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.newegg.com/p/16J-001J-05061",
+  "label": null,
+  "publisher": "Newegg",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A shop lists outputs of 5, 9, 15, 20, 28, 36 and 48 volts, and the Pro Max 16 Plus, the Pro Max 18 Plus and the Pro Max with GB10 as the machines for it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/dell-pro-max-16-plus-review-intel-nvidia-rtx-pro-5000-blackwell-system/4/",
+  "label": null,
+  "publisher": "ServeTheHome",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's adapter is rated at 5.83 A at up to 48 V, \"40 W (0.83 A)\" above that limit. The reviewer found no other USB-C charger of 280 W and says it \"may as well be a proprietary Dell power supply\". It measures about 162 x 89 x 23 mm."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.usb.org/usb-charger-pd",
+  "label": null,
+  "publisher": "USB-IF",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The USB rules go up to 240 W. Fixed steps of 28, 36 and 48 volts allow 140, 180 and 240 W. Before 2021 the end was at 100 W, with 20 volts and 5 amperes."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

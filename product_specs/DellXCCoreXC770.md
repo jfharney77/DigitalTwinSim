@@ -1,6 +1,6 @@
 # XC Core XC770: keeps a machine's data in the server where it runs, and lets it follow when the machine moves
 
-- **Twin:** `DellXCCoreXC770` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellXCCoreXC770/`](../DellXCCoreXC770/README.md) · **Family:** server · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellVxRail` also turns the disks of several servers into one store, and shows how such a group is born. `DellPowerEdgeR770` is the same box without the software. Neither asks on which server a given piece of data lies.
 
 ## The idea

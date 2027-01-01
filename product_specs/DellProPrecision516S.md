@@ -1,6 +1,6 @@
 # Dell Pro Precision 5 16S (PW516260): runs twice as long as its bigger sister on a smaller battery, because it leaves the hungry parts out
 
-- **Twin:** `DellProPrecision516S` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellProPrecision516S/`](../DellProPrecision516S/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProPrecision5` is about changing the memory of the 16-inch model that has a graphics card. `DellXPS14` saves by letting big cores sleep. This laptop saves by not having something, and the ledger is about what that buys and what it costs.
 
 ## The idea

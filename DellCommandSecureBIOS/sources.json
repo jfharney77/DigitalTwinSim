@@ -1,0 +1,60 @@
+[
+ {
+  "url": "https://delltechnologies.com/asset/en-us/solutions/business-solutions/industry-market/dell-command-secure-bios-configuration-white-paper.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An order is made for one PC. That PC fetches it from the company's server, and no BIOS password is needed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000227845/dell-command-secure-bios-configuration-support-with-dell-command-configure",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One PC holds one key for setting up and at most seven for orders."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000502117/dell-command-secure-bios-configuration",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The cloud version: the private key stays in the customer's own safe at Microsoft, and Dell has no access. A signed order can remove all keys from a PC again."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/solutions/business-solutions/technical-support/dell-command-secure-bios-configuration-data-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Whatever configuration that is being made must be signed by a private key that the BIOS will verify through a public key.\"",
+   "\"BIOS passwords are stored, which implies they can be intercepted by others.\" No program has to be installed on the PC for signed orders.",
+   "Every order carries a random number that \"expires as soon as any payload reaches the BIOS\", so an order cannot be played a second time."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

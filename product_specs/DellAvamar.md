@@ -1,6 +1,6 @@
 # Dell Avamar: backs up everything every night and sends almost nothing, and has to send all of it when you want it back
 
-- **Twin:** `DellAvamar` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellAvamar/`](../DellAvamar/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsDataDomain` works out how much room a store saves by keeping each piece once. The spec for `DellStorageDirect` leaves the backup server out of the way. Here the saving happens on the machine that is being saved, before anything reaches the line.
 
 ## The idea

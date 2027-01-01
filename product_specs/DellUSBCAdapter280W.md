@@ -1,6 +1,6 @@
 # Dell 280W USB-C GaN Adapter: has forty watts more than its plug is allowed to promise, and only its own laptops ask for them
 
-- **Twin:** `DellUSBCAdapter280W` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellUSBCAdapter280W/`](../DellUSBCAdapter280W/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellAlienware` follows the power through a laptop with a round plug that only fits Dell. `DellThunderboltDock` shares out a dock's supply. Here the plug fits everything from a telephone upwards, and the question is what each device may ask for.
 
 ## The idea

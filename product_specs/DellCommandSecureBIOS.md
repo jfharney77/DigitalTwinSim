@@ -1,6 +1,6 @@
 # Dell Command Secure BIOS Configuration: changes a thousand PCs below Windows, and none of them holds anything worth stealing
 
-- **Twin:** `DellCommandSecureBIOS` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellCommandSecureBIOS/`](../DellCommandSecureBIOS/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellSafeBIOS` checks whether the firmware is still the right one. `DellSafeID` keeps a person's key on a chip in the PC. Here the PC keeps no secret at all. It has a lock, and the key to it is somewhere else.
 
 ## The idea

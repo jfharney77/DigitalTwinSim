@@ -1,6 +1,6 @@
 # PowerSwitch S4348T-ON: keeps the copper that is already in the walls, and pays for it in watts at every plug
 
-- **Twin:** `DellPowerSwitchS4348T` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellPowerSwitchS4348T/`](../DellPowerSwitchS4348T/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerSwitchS3248T` has 48 copper ports as well and runs out of them before it runs out of speed. `DellPowerSwitchN2248PX` counts watts that go out to the devices. Here the watts stay in the switch, and they are the price of a cable that nobody has to pull.
 
 ## The idea

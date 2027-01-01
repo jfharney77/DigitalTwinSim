@@ -1,6 +1,6 @@
 # Dell Pro AI Studio: asks for a model by name and gets a different file on every kind of laptop
 
-- **Twin:** `DellProAIStudio` · **Family:** platform · **Status:** proposed
+- **Twin:** [`DellProAIStudio/`](../DellProAIStudio/README.md) · **Family:** platform · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `NvidiaNIM` starts one model's container on a server and picks a profile for the graphics cards it finds. `DellProMaxPlus` mentions this product in a line of its catalogue. Here a whole company's laptops are the subject, with processors from three makers that can't run each other's files.
 
 ## The idea

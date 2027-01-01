@@ -1,0 +1,102 @@
+[
+ {
+  "url": "https://cn.belden.com/blog/sfp-10gbaset-face-off",
+  "label": null,
+  "publisher": "Belden",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A copper port takes 1.5 to 4 W, depending on the distance, and a fibre-type port less than 1 W. A copper link delays the signal by about 2.6 microseconds, a fibre-type link by about 0.3. The figures are from 2013."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Cat_6A",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Ten gigabits reach 100 m on Cat 6A cable and 55 m on Cat 6."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://enterasource.com/dell-powerswitch-s4348t-on-switch",
+  "label": null,
+  "publisher": "Enterasource",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A shop writes that such a port \"will happily run 1GbE and, in most implementations, 5G and 2.5G\", and that the list depends on the release of the software. Ask Dell before you count on 2.5 or 5."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/networking-s4348t-on",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell calls it a \"multi-rate switch with 10 Gigabit Ethernet\". The page doesn't list the lower speeds."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/networking-s4348ft-on/s4300_on_warnings_pub",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "48 copper ports for the ordinary clip-in plug and 6 ports of 100 Gb/s in one rack unit. The sister model S4348F-ON has 48 fibre ports in their place. Both have five fan modules and two supplies, for the mains or for direct current.",
+   "In ordinary use, with every port half busy at 25 °C: 222 W for the copper model and 119 W for the fibre model.",
+   "At most: 393 W for the copper model and 362 W for the fibre model."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/support/articles/000007404.html",
+  "label": null,
+  "publisher": "Intel",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Ten gigabits over Cat 5e are \"not supported\", in Intel's table of cables."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.truecable.com/blogs/cable-academy/what-is-nbase-t",
+  "label": null,
+  "publisher": "trueCABLE",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Over 100 m, Cat 5e is good for 2.5 Gb/s and Cat 6 for 5 Gb/s."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

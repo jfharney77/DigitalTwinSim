@@ -818,6 +818,87 @@ EDITORIAL: dict[str, tuple[str, str, str]] = {
 
     "DellSupportAssistBusiness": ("management", "built",
             "A program that sends for the spare disk while the laptop still works, because the signs look bad: a strict rule misses some disks and a lenient one replaces healthy ones, and no line gets rid of both."),
+
+    "DellUnispherePowerMax": ("storage", "built",
+            "The screen that gives each group of volumes on a PowerMax a rank: a full array can't work harder, so it keeps the top rank quick by making the lower ones wait, and the lowest wait a little even when it is idle."),
+
+    "DellXCCoreXC770": ("server", "built",
+            "A server for a Nutanix cluster that keeps a virtual machine's data on its own disks: when the machine moves, the data stays behind and only what is asked for follows, once."),
+
+    "DellRepositoryManager": ("management", "built",
+            "A program that packs firmware for servers that may never go online: of thousands of packages it takes the few dozen that fit, and the suitcase is right only on the day it is packed."),
+
+    "DellSE2726HGS": ("client", "built",
+            "A monitor that shows a new picture every 4.17 ms while its Fast setting needs 5 ms to turn a point: all 240 pictures are there, and not one of them is ever finished."),
+
+    "DellWyseManagementSuite": ("management", "built",
+            "Settings for a thousand thin clients spoken in six layers, from the whole company to one person: where two layers differ the nearest one wins, and an old exception wins over a new rule."),
+
+    "DellProPrecision516S": ("client", "built",
+            "A workstation whose 70 Wh battery outlasts its 96 Wh sister's by 13 hours of office work, with a thrifty processor and no graphics card, OLED screen or second drive: until a scene has to be drawn, which takes 2.7 times as long."),
+
+    "DellDataProtectionAdvisor": ("management", "built",
+            "A program that lays the list of machines beside the list of backups: a machine nobody ever told the backup about has no failures in any report, because no backup was ever tried."),
+
+    "DellDataProcessingEngine": ("platform", "built",
+            "An engine that cuts a large table into pieces for twenty workers: one customer with a hundred times the orders makes one piece huge, and nineteen workers wait for it unless the engine notices that piece and cuts it again."),
+
+    "DellDisplayPeripheralManager": ("client", "built",
+            "A free program that passes one keyboard to a second computer over the office network: it works while a copy runs at the other end, and is gone while that computer restarts and waits for a key."),
+
+    "DellProAIStudio": ("platform", "built",
+            "One name for a language model on laptops with three makers' chips: each fetches the file made for its own chip, and where the shelf has none for that chip the same name brings nothing."),
+
+    "DellPowerProtectBackupServices": ("resilience", "built",
+            "A copy of a company's mail in another cloud: Microsoft deletes a leaver's mailbox 30 days after the licence goes, and the copy doesn't care who still has a licence, as long as its own subscription is paid."),
+
+    "DellPowerScalePA110": ("storage", "built",
+            "A box without drives that joins a storage cluster to answer from memory: it is quick with what somebody has asked for before, and only one more pair of hands with everything else."),
+
+    "DellUSBCAdapter280W": ("client", "built",
+            "A USB-C charger with 40 W more than the plug's rules allow: any device gets up to 240 W, only Dell's own large machines get all 280, and another maker's best charger is at least 40 W short for them at full load."),
+
+    "DellCommandSecureBIOS": ("management", "built",
+            "Signed orders for the settings below Windows: a thousand PCs hold a pattern that checks the seal and cannot make one, so what is stolen from any of them opens nothing."),
+
+    "DellPowerEdgeXE9785": ("server", "built",
+            "An air-cooled server with eight graphics chips that stands ten units tall: two of them use up an ordinary rack's power, so the height costs nothing until the room gets more."),
+
+    "DellAvamar": ("resilience", "built",
+            "A backup that asks headquarters about each piece before sending it: a branch's terabyte is saved in full every night over a thin line, and has to come back whole when you need it."),
+
+    "DellTrustedUpdateExperience": ("management", "built",
+            "Dell's updates for a PC come together on one known day a month: twelve repairs cost one restart, and a repair that is finished early waits for the date while the hole it closes stays open."),
+
+    "DellVirtualStorageIntegrator": ("storage", "built",
+            "A plug-in that lets VMware's administrator hand deleted space back to the array at once: 4 TB are free in one book and in use in the other until somebody reads it out, and what Windows deletes on a thick disk stays unseen."),
+
+    "DellLatitude7350Detachable": ("client", "built",
+            "A tablet with its processor behind the glass that works faster on a table than in your hands: a back that is fine for a table is too hot for a palm, so the chip is held back."),
+
+    "DellProSupportInfrastructure": ("management", "built",
+            "A repair contract whose four hours start when the fault has been found on the telephone and not when the server stops: a machine that reports itself shortens the part that nobody promised."),
+
+    "DellDataOrchestrationEngine": ("platform", "built",
+            "Software that lets a half-trained program sort ten thousand pictures and asks people only where it hesitates: they see far fewer, and never the ones where it is sure and wrong."),
+
+    "DellMonitorP2424HT": ("client", "built",
+            "A touch monitor that takes its picture in by one road and sends your finger out by another: over HDMI the second road is a cable of its own, and it may end at a different computer."),
+
+    "DellKeepYourHardDrive": ("lifecycle", "built",
+            "A paid right to keep a broken drive: it can no longer be wiped, it mustn't be smashed if it has to go back, and once it stays with you, looking after it is yours too."),
+
+    "DellPowerSwitchS4348T": ("network", "built",
+            "A switch that gets ten gigabits out of the copper cables already in the walls: no hole is drilled, and a chip at each plug works hard all day, so it draws nearly twice what the fibre version does."),
+
+    "DellSupportAssistOSRecovery": ("resilience", "built",
+            "A repair system in a room of its own on a PC's drive: when the drive itself is dying the firmware fetches the same helper from Dell over the network, and your files are not in it."),
+
+    "DellInsightIQ": ("storage", "built",
+            "A program that records how a storage cluster is doing and presses ten minutes into one entry after a day: it remembers how high a peak was, and can no longer say how long it lasted."),
+
+    "DellEnterpriseHub": ("platform", "built",
+            "A site that gives a model, a server and tested settings, and counts only answers that come in time: the same server is good for 1,024 people with short questions and 128 with long texts."),
 }
 
 #: Former directory names. scripts/dev.sh and scripts/smoke.sh accept them, so a

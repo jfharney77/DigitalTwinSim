@@ -1,6 +1,6 @@
 # ProSupport for Infrastructure: starts its four hours when the talking ends, so the talking is the part you can shorten
 
-- **Twin:** `DellProSupportInfrastructure` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellProSupportInfrastructure/`](../DellProSupportInfrastructure/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerEdgeT160` counts the hours a small server is down when it has one of everything. `DellSecureConnectGateway` carries the news of a fault to Dell. The spec for `DellTechDirect` is about ordering a part yourself. This one reads the contract and asks when its clock starts.
 
 ## The idea

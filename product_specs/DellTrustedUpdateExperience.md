@@ -1,6 +1,6 @@
 # Dell Trusted Update Experience: holds a finished repair back until the second Tuesday, so that it comes together with all the others
 
-- **Twin:** `DellTrustedUpdateExperience` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellTrustedUpdateExperience/`](../DellTrustedUpdateExperience/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellOpenManageEnterprise` brings servers to a baseline at a time that somebody has chosen. The spec for `DellRepositoryManager` packs updates for servers without a line. This one is about PCs, and about the calendar itself.
 
 ## The idea

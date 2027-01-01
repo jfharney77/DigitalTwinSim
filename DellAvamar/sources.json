@@ -1,0 +1,116 @@
+[
+ {
+  "url": "https://endoflife.ai/dell-storage/Avamar-Data-Store-Gen5A",
+  "label": null,
+  "publisher": "endoflife.ai",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The box that was sold with Avamar on it, the Data Store Gen5A, has not been sold since March 26, 2025. The software also runs as a virtual machine."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-nz/dt/data-protection/data-protection-suite/avamar-data-protection-software.htm",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's own web address for Avamar now shows another product, PowerProtect Data Manager, and does not mention Avamar. No Dell page read here says that Avamar is no longer sold, so ask before you plan with it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/el-gr/000062988/avamar-best-practices-when-backing-up-remote-clients-via-a-wide-area-network-wan",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "For a thin line, Dell suggests carrying the first copy to headquarters on a portable disk."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ae/000014505/esg94718-how-to-address-avtar-memory-utilization-by-controlling-hash-cache-and-f-cache",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Without the lists, every file is opened, read and cut again before the program learns that it was sent already."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-bb/000019552/avamar-client-backup-performance-behavior-and-theory",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Two lists lie on the machine itself. A file found on the first is unchanged and isn't opened.",
+   "For a piece that isn't on the second list, the program asks the server with a number of 20 bytes. A new piece is \"up to 64 KB in size\".",
+   "Typical speeds: about 1 million files an hour to look through, about 100 GB an hour to read and cut. From 0 to 3% of the files change in a day."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000287523/dell-avamar-info-hub",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The newest guides are for version 19.12."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/avamar-server/av_p_op_best_practices/backing-up-clients-in-remote-offices?guid=guid-cc0f3ffe-8563-4e52-bf47-6be04830ef6c&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"The restore process does not perform deduplication on the restored data.\" It is compressed, sent and unpacked. Dell names a small Avamar server in the branch as the way to a quick restore."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-za/products/data-protection/technical-support/h2568-emc-avamar-ds.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Always perform a daily full backup\", with up to 99% less traffic."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1345,6 +1345,141 @@
    "frontend": 5450,
    "proxyDefault": 8277,
    "backend": 8277
+  },
+  "DellUnispherePowerMax": {
+   "frontend": 5451,
+   "proxyDefault": 8278,
+   "backend": 8278
+  },
+  "DellXCCoreXC770": {
+   "frontend": 5452,
+   "proxyDefault": 8279,
+   "backend": 8279
+  },
+  "DellRepositoryManager": {
+   "frontend": 5453,
+   "proxyDefault": 8280,
+   "backend": 8280
+  },
+  "DellSE2726HGS": {
+   "frontend": 5454,
+   "proxyDefault": 8281,
+   "backend": 8281
+  },
+  "DellWyseManagementSuite": {
+   "frontend": 5455,
+   "proxyDefault": 8282,
+   "backend": 8282
+  },
+  "DellProPrecision516S": {
+   "frontend": 5456,
+   "proxyDefault": 8283,
+   "backend": 8283
+  },
+  "DellDataProtectionAdvisor": {
+   "frontend": 5457,
+   "proxyDefault": 8284,
+   "backend": 8284
+  },
+  "DellDataProcessingEngine": {
+   "frontend": 5458,
+   "proxyDefault": 8285,
+   "backend": 8285
+  },
+  "DellDisplayPeripheralManager": {
+   "frontend": 5459,
+   "proxyDefault": 8286,
+   "backend": 8286
+  },
+  "DellProAIStudio": {
+   "frontend": 5460,
+   "proxyDefault": 8287,
+   "backend": 8287
+  },
+  "DellPowerProtectBackupServices": {
+   "frontend": 5461,
+   "proxyDefault": 8288,
+   "backend": 8288
+  },
+  "DellPowerScalePA110": {
+   "frontend": 5462,
+   "proxyDefault": 8289,
+   "backend": 8289
+  },
+  "DellUSBCAdapter280W": {
+   "frontend": 5463,
+   "proxyDefault": 8290,
+   "backend": 8290
+  },
+  "DellCommandSecureBIOS": {
+   "frontend": 5466,
+   "proxyDefault": 8293,
+   "backend": 8293
+  },
+  "DellPowerEdgeXE9785": {
+   "frontend": 5468,
+   "proxyDefault": 8295,
+   "backend": 8295
+  },
+  "DellAvamar": {
+   "frontend": 5469,
+   "proxyDefault": 8296,
+   "backend": 8296
+  },
+  "DellTrustedUpdateExperience": {
+   "frontend": 5470,
+   "proxyDefault": 8297,
+   "backend": 8297
+  },
+  "DellVirtualStorageIntegrator": {
+   "frontend": 5471,
+   "proxyDefault": 8298,
+   "backend": 8298
+  },
+  "DellLatitude7350Detachable": {
+   "frontend": 5472,
+   "proxyDefault": 8299,
+   "backend": 8299
+  },
+  "DellProSupportInfrastructure": {
+   "frontend": 5473,
+   "proxyDefault": 8300,
+   "backend": 8300
+  },
+  "DellDataOrchestrationEngine": {
+   "frontend": 5474,
+   "proxyDefault": 8301,
+   "backend": 8301
+  },
+  "DellMonitorP2424HT": {
+   "frontend": 5475,
+   "proxyDefault": 8302,
+   "backend": 8302
+  },
+  "DellKeepYourHardDrive": {
+   "frontend": 5476,
+   "proxyDefault": 8303,
+   "backend": 8303
+  },
+  "DellPowerSwitchS4348T": {
+   "frontend": 5477,
+   "proxyDefault": 8304,
+   "backend": 8304
+  },
+  "DellSupportAssistOSRecovery": {
+   "frontend": 5478,
+   "proxyDefault": 8305,
+   "backend": 8305
+  },
+  "DellInsightIQ": {
+   "frontend": 5479,
+   "proxyDefault": 8306,
+   "backend": 8306
+  },
+  "DellEnterpriseHub": {
+   "frontend": 5480,
+   "proxyDefault": 8307,
+   "backend": 8307
   }
  },
  "knownCollisions": {},
