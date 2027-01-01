@@ -8,8 +8,9 @@ import { join, resolve } from "node:path";
 //
 //   scripts/smoke.sh <Component> --keyboard
 //
-// It reads the same frontend/smoke.json as the smoke spec: the first route
-// with a `play` block outside the tour says which button advances the trace
+// It reads the same frontend/smoke.json as the smoke spec: a route
+// outside the tour whose `play` block presses Step (or else the first with a
+// `play` block) says which button advances the trace
 // and which element shows that it advanced.
 
 type Play = { click: string; watch: string; times?: number };
@@ -22,7 +23,9 @@ const manifest: { routes: Route[] } = JSON.parse(
   readFileSync(join(repo, component, "frontend", "smoke.json"), "utf8"),
 );
 const base = process.env.SMOKE_PATH ?? "/";
-const route = manifest.routes.find((r) => r.play && !r.hash.startsWith("#tour"));
+const playable = manifest.routes.filter((r) => r.play && !r.hash.startsWith("#tour"));
+// The Step button if a route plays it: the first `play` may be a tick box, which Enter does not press.
+const route = playable.find((r) => r.play!.click.includes("'Step'")) ?? playable[0];
 const tour = manifest.routes.find((r) => r.hash === "#tour");
 
 const MAP = "svg.tw-map";
