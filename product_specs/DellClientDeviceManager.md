@@ -1,6 +1,6 @@
 # Dell Client Device Manager: lets a few PCs meet a new update first, so that a bad one breaks six and not a hundred and twenty
 
-- **Twin:** `DellClientDeviceManager` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellClientDeviceManager/`](../DellClientDeviceManager/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellTrustedUpdateExperience`](DellTrustedUpdateExperience.md) is about the day of the month on which Dell brings its updates out. [`DellManagementPortal`](DellManagementPortal.md) is about passwords. This one is about who in the company gets an update first and who gets it later.
 
 ## The idea

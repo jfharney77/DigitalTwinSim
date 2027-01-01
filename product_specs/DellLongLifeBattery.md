@@ -1,6 +1,6 @@
 # Dell Long Life Cycle battery: doesn't give a minute more on the first day, and two or three hours more in the third year
 
-- **Twin:** `DellLongLifeBattery` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellLongLifeBattery/`](../DellLongLifeBattery/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPro5WirelessHeadset` follows a pack that one can change oneself. `DellXPS14` follows a single day. `DellChromebook14` lists this battery as an option and says that what it changes isn't published, and `PhysicsClient` has a model of how a pack ages. This one compares two packs of the same size over three years, in a laptop that nobody opens.
 
 ## The idea

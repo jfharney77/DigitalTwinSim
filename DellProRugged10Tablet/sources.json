@@ -1,0 +1,88 @@
+[
+ {
+  "url": "https://www.cdw.com/product/zebra-ds2278-sr-2d-imager-cradle-usb/4814541",
+  "label": null,
+  "publisher": "CDW",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A separate scanner that works over Bluetooth, the Zebra DS2278, was $489.20 at one shop."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-pro-rugged-durability-explained",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Rated IP66: tight against dust and against strong jets of water. Tested with drops from 4 feet."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/laptops-and-2-in-1s/briefs-summaries/dell-pro-rugged-10-tablet-product-brochure-spec-sheet.pdf.external",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An optional bay: \"Choose from USB-A, RJ-45, Updated Longer Range Barcode Scanner, Global Headset Jack.\" Beside it are two USB-C sockets and one USB-A socket.",
+   "Two batteries of 18 Wh, each changed while the tablet runs. 1,000 nits, from 1.04 kg, a camera of 11 megapixels at the back."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/Latitude-7030-Rugged-Extreme-Tablet/Manual/723181?page=90",
+  "label": null,
+  "publisher": "Owner's manual of the Latitude 7030",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On the 10-inch tablet before this one, the scanner in the bay came out only after the back cover, in a section \"intended for authorized service technicians only\". The manual of the new tablet was not found, so whether its owner can change the module is open."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.promisegulf.com/wp-content/uploads/2026/04/dell-pro-ruggedtab-10-ra00260-ss-a00-en-us.pdf",
+  "label": null,
+  "publisher": "Setup and specifications for the Pro Rugged 10",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The bay takes one thing: a 1-gigabit network socket, a USB socket, a headset socket, a barcode scanner or a blank. \"Port covers seal the I/O ports to prevent dust and moisture from entering and damaging the connectors.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-pro-rugged-10-12-review-purpose-built-tablets-for-harsh-edge-environments",
+  "label": null,
+  "publisher": "StorageReview",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The bay is in the top edge. \"All I/O ports are shielded by covers that require a tactile, secure 'click' to engage the gaskets.\" The 12-inch sister has a second bay at the side, for an HDMI socket, and two batteries of 35.6 Wh.",
+   "From $3,134.09, and the 12-inch sister from $3,561.19, from 1.31 kg."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

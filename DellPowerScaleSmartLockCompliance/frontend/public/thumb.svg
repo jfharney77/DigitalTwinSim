@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerScaleSmartLockCompliance anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="33.5" y="26" width="253" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="208.1" y="28.5" width="75.9" height="108.8" rx="2" fill="#59626e"/>
+<rect x="96.8" y="67.7" width="43" height="69.6" rx="2" fill="#59626e"/>
+<rect x="208.1" y="147.4" width="75.9" height="24" rx="2" fill="#59626e"/>
+<rect x="36" y="28.5" width="43" height="30.4" rx="2" fill="#59626e"/>
+<rect x="96.8" y="28.5" width="43" height="30.4" rx="2" fill="#59626e"/>
+<rect x="36" y="67.7" width="43" height="30.4" rx="2" fill="#59626e"/>
+<rect x="36" y="107" width="43" height="30.4" rx="2" fill="#59626e"/>
+<rect x="157.5" y="28.5" width="35.4" height="30.4" rx="2" fill="#59626e"/>
+<rect x="157.5" y="67.7" width="35.4" height="30.4" rx="2" fill="#59626e"/>
+<rect x="157.5" y="107" width="35.4" height="30.4" rx="2" fill="#59626e"/>
+<rect x="36" y="147.4" width="43" height="24" rx="2" fill="#59626e"/>
+<rect x="96.8" y="147.4" width="43" height="24" rx="2" fill="#87e8a2"/>
+<rect x="157.5" y="147.4" width="35.4" height="24" rx="2" fill="#59626e"/>
+</g>
+</svg>

@@ -1,0 +1,76 @@
+[
+ {
+  "url": "https://cdn.iceshop.nl/objects/mmo_150299127_1787308309_9419_67906.pdf",
+  "label": null,
+  "publisher": "Dell P4326QEB User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The program that frames the group finds up to 10 people, \"up to 3 m range\". It keeps the group in the centre of the picture.",
+   "\"The most optimum distance between the user and the microphone is 1.5 m.\" That is the guide's advice when a voice sounds soft. It also suggests raising the microphone's volume on the computer.",
+   "The microphones need a USB cable to the computer. Over HDMI alone there is picture and sound, and no microphone. The camera has a shutter that is moved by hand."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://support.biamp.com/General/Audio/Microphone_placement_-_acoustic_concepts",
+  "label": null,
+  "publisher": "Biamp",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A voice in a room gets weaker by 4.5 to 5 dB each time the distance doubles, until the noise of the room covers it. Turning up the microphone also makes it \"more sensitive to extraneous noises\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://support.microsoft.com/en-us/office/manage-audio-settings-in-a-teams-meeting-6ea36f9a-827b-47d6-b22e-ec94d5f0f5e4",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "In Microsoft Teams you pick the microphone from a list: \"Select the connected mic you want to use\". That can be the monitor's or another one on the table."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.bhphotovideo.com/c/product/2000204-REG/dell_p4326qeb_pro_p_43_4k.html",
+  "label": null,
+  "publisher": "B&H",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The four microphones sit beside the camera, at its base."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/a/apd/210-BWXM",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "42.5 inches, 4K, $1,149.99. Two loudspeakers of 8 W each. One USB-C cable carries picture, sound, network and up to 100 W for the laptop.",
+   "The camera has 8 megapixels, sees 120 degrees from corner to corner and zooms 4 times.",
+   "Four microphones. Beside \"microphone technology\" the page says \"3 meter (tested)\", and doesn't say what the test was."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

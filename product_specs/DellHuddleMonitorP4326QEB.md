@@ -1,6 +1,6 @@
 # Dell Pro P 43 Huddle Monitor (P4326QEB): shows the far end everyone at the table, and is only built to hear those within three metres
 
-- **Twin:** `DellHuddleMonitorP4326QEB` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellHuddleMonitorP4326QEB/`](../DellHuddleMonitorP4326QEB/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPro5WirelessSpeakerphone` lies in the middle of the table and is about the echo in a room. The spec [`DellConferenceMonitorP5525QC`](DellConferenceMonitorP5525QC.md) counts leads. Here eye and ear are in one case at the end of the table, and they don't reach equally far.
 
 ## The idea

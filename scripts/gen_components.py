@@ -989,6 +989,90 @@ EDITORIAL: dict[str, tuple[str, str, str]] = {
 
     "DellDataDestruction": ("lifecycle", "built",
             "A service that shreds a room full of old drives and lists each one: the list proves what was destroyed, and only a list the company wrote itself beforehand can show the drive nobody brought."),
+
+    "DellClientDeviceManager": ("management", "built",
+            "A program that shows most PCs only updates older than fourteen days, while a small group takes each at once: a bad one breaks six PCs and not a hundred, and an urgent repair waits just as long."),
+
+    "DellMigrate": ("lifecycle", "built",
+            "A program that carries ten years of files and settings to a new PC over the home network: the programs themselves stay behind, and the old PC may already be wiped when you notice."),
+
+    "DellImageAssist": ("management", "built",
+            "One finished Windows for every model in the company, built on a PC that has no real parts: it fits everywhere because the drivers are missing, so somebody has to add them at the end."),
+
+    "DellOS10ZeroTouch": ("network", "built",
+            "New switches that ask the network for their settings and follow the answer: forty are ready with nobody there, a wrong digit in the file reaches all forty, and a stranger's laptop can answer too."),
+
+    "DellProRugged10Tablet": ("client", "built",
+            "A small rugged tablet with one bay for a scanner, a network socket or nothing: every other socket is behind a cover, so in the rain it can do only what is in the bay."),
+
+    "DellCreatorEditionDesktop": ("client", "built",
+            "A small Windows desktop whose 128 GB are shared by a language model and every other program: its Linux sister has fast sockets for joining a second box, and this one has none, so a model larger than its memory is refused."),
+
+    "DellMetroNode": ("storage", "built",
+            "A pair of servers between the hosts and the storage, so that an old array can be swapped for a new one at noon: one last interruption lets them in, and every byte goes through them from then on."),
+
+    "DellPowerScaleSnapshotIQ": ("resilience", "built",
+            "Snapshots that keep hold of what somebody deletes: a mistake can be undone for a week, and whoever clears out 40 TB to make room gets none of it back until the last snapshot that holds it runs out."),
+
+    "DellServerConfigurationProfile": ("management", "built",
+            "One server's settings in a file that makes nineteen others like it: written as a clone, the file also resets the disks, so a server that has been working for months comes back set right and empty."),
+
+    "DellTransceiver10GBaseT": ("network", "built",
+            "A small module that gives a fibre switch an ordinary network socket: it looks like the one in the wall and carries 10 Gb/s over 30 m, where a socket built into a switch does 100."),
+
+    "DellHuddleMonitorP4326QEB": ("client", "built",
+            "A meeting-room monitor with camera, microphones and speakers built in: the picture of the far end of the table can be made larger, and the microphones still reach only the three metres Dell tested."),
+
+    "DellPowerEdgeStaticRails": ("server", "built",
+            "Rails that hold a server like a shelf and not like a drawer: they are the only ones that fit a rack with two posts, and every repair under the lid means taking the server out."),
+
+    "DellIDRACLockdown": ("management", "built",
+            "A lock on a server's settings and firmware that stops even its administrator until it is taken off: it stops the mistake at two in the morning, and the urgent update just as well."),
+
+    "DellPowerMaxDataReduction": ("storage", "built",
+            "Storage that leaves the busiest data unpacked and packs the quiet data twice: it gives away room for speed, and loses the bet on the day the old books are opened."),
+
+    "DellDataDomainInstantAccess": ("resilience", "built",
+            "Virtual machines that start straight from their backup while the storage is being repaired: nothing is copied back first, but there are only 64 places, and they are lent for seven days."),
+
+    "DellPowerScaleF210": ("storage", "built",
+            "A cluster of small file-storage boxes that sets one box's worth of room aside for a failure, whether there are three boxes or nine: a third of the room with three, a quarter with four, an eighth with eight."),
+
+    "DellPro13TwoInOne": ("client", "built",
+            "A thin laptop with its memory soldered on: enough today and too little in year four, when nothing can be added, while its USB-C sockets come out with screws."),
+
+    "DellQSAAdapter": ("network", "built",
+            "A metal sleeve that lets a small plug into a large switch port: it uses one of the port's four lanes, and the other three stay dark for as long as it is in."),
+
+    "DellPowerScaleSmartLockCompliance": ("resilience", "built",
+            "File storage that gives up its all-powerful administrator for good while it is being set up, so that nobody can delete a locked file early; an owner who changes their mind needs a second cluster."),
+
+    "DellIDRACVirtualMedia": ("management", "built",
+            "A disc on your laptop that a server in another city takes for its own drive: every file crosses your home line, and closing the lid pulls the disc out."),
+
+    "DellLongLifeBattery": ("client", "built",
+            "A second laptop battery for $20 more that holds no more than the ordinary one: nothing to notice in the first year, and in the third it still lasts a working day, on figures that are only partly Dell's."),
+
+    "DellMixedUseDrive": ("storage", "built",
+            "A server drive that shows 3.2 TB of the flash its sister sells as 3.84: the hidden part keeps it from wearing out, so what you buy is years and not room."),
+
+    "DellTPMModule": ("resilience", "built",
+            "A small card that ties a server's secrets to one board: a thief gets nothing, and after an honest repair the server asks for a number that somebody had to write down."),
+
+    "DellIDRACSharedPort": ("management", "built",
+            "A server's repair computer sharing the server's own network socket: it saves a cable on every ordinary day, and on the day the network fails both are out of reach."),
+
+    "DellCompactKeyboardKB740": ("client", "built",
+            "One small keyboard for a PC, a laptop and a tablet: it saves the space of two, and sooner or later a sentence is typed into the wrong one."),
+
+    "DellWebcamWB526": ("client", "built",
+            "A webcam that bends down to show the paper on your desk and pulls the slanted picture straight: the far edge gets bigger and no sharper, and you are gone meanwhile."),
+
+    "DellME5AutoTiering": ("storage", "built",
+            "Storage that carries busy data to its fast disks by itself, at 16 MB a second at most: a new project understood by first coffee has fast disks the next morning."),
+
+    "DellFaultResilientMemory": ("server", "built",
+            "A setting that keeps an eighth of a server's memory twice, for the one program that forty virtual machines stand on: a bad spot there stops nothing, and the forty themselves are as exposed as before."),
 }
 
 #: Former directory names. scripts/dev.sh and scripts/smoke.sh accept them, so a

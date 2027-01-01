@@ -1,0 +1,87 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerprotect-data-manager-virtual-machine-backup-and-recovery-1",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A machine is started from its backup, and nothing is copied to the normal storage for that: \"This process does not copy or move any data from storage to the production datastore.\"",
+   "\"The live virtual machine is initially available for 7 days.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-mz/000063034/vm-instant-access-restore-failed-with-error-reached-the-maximum-number-of-instant-access-sessions-allowed-on-data-domain-system?lang=de",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Leftovers of earlier starts count toward the limit until someone removes them. The article is about Avamar, another of Dell's backup programs, on the same kind of store."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/enterprise-copy-data-management/pp-dm_19.16_virtual_machines_ug/manage-and-monitor-instant-access-sessions?guid=guid-141e1140-e1b6-4ad2-a31a-cd24f158bc9f&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The 7 days are the \"default retention period\". It can be extended, and a machine that is no longer needed can be deleted."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/enterprise-copy-data-management/pp-dm_19.16_virtual_machines_ug/migrate-an-instant-access-session?guid=guid-4d648c60-e671-4851-9e65-dee6c3dc825f&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A running machine is moved to normal storage with VMware's Storage vMotion. Once the move is done, its place in the store is given up."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-sg/products/data-protection/technical-support/h17926-dellemc-powerprotect-dd-ds.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The sheet before it named 64 machines and 100,000 requests for the DD9900, and says that the machines work from SSDs inside the store."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-domain-family-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Up to 64 machines at the same time, with up to 118,000 requests a second for all of them together. Dell measured this on its DD9910 in February 2024."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

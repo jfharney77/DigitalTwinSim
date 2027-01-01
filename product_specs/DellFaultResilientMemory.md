@@ -1,6 +1,6 @@
 # PowerEdge Fault Resilient Memory: keeps a second copy of the one program that would take all the others down with it
 
-- **Twin:** `DellFaultResilientMemory` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellFaultResilientMemory/`](../DellFaultResilientMemory/README.md) · **Family:** server · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerEdgeR960` says in its notes that this setting exists and that it isn't full mirroring. The spec for [`DellTPMModule`](DellTPMModule.md) protects a server's secret. This one protects a server's footing.
 
 ## The idea

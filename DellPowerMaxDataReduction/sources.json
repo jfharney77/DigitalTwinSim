@@ -1,0 +1,50 @@
+[
+ {
+  "url": "https://delltechnologies.com/asset/en-hk/products/storage/industry-market/h19254-dell-powermax-data-reduction.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"This function allows up to 20% of the busiest data to be stored on the system uncompressed.\" The array finds out by itself which data that is, from what the servers ask for.",
+   "The reason Dell gives: to avoid the delay \"that results from constantly decompressing frequently accessed data\". No page read says how long that delay is.",
+   "Data that \"has not been accessed for 30 days\" is packed once more with a stronger method, in the background.",
+   "The paper plans with 4 to 1 for ordinary servers, 3 to 1 for mainframes, and that includes keeping equal blocks only once, which this page leaves out."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powermax-data-reduction-2",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The rule for the busiest data \"does not apply to net new writes\". What is newly written is packed as it comes in.",
+   "Data that was left open because it was busy \"may be compressed later\".",
+   "Switching the packing off for a group of volumes doesn't unpack what is already stored.",
+   "The packing is done by a part of its own in each controller. If one fails, software does the work in its place."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/000257400",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Data that a server has already encrypted or packed can't be made smaller. Dell calls it unreducible, and its guarantee leaves it out."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

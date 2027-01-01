@@ -1,0 +1,63 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/idrac9-system-lockdown-preventing-unintended-server-changes",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Even those with full admin privileges are limited to read-only access\", unless the lock is taken off first. Users can't be added or removed, and older firmware can't be put back.",
+   "Some network cards keep the lock themselves, so that a program in the operating system can't change their firmware.",
+   "It goes on and off without a restart. Dell suggests taking it off when maintenance starts and putting it on when it ends. Changes outside that time can raise an alert in the log."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000191983/openmanage-integration-for-vmware-vcenter-konfigurieren-des-systemsperrmodus?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Actions such as updating firmware are no longer possible\" while it is on."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000135182/idrac9-how-to-enable-and-disable-lockdown-mode",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Still allowed: switching on, off and restarting, the power limit, making a server blink, diagnosis, and the exchange of a broken part."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/idrac10-lifecycle-controller-v1-xx-series/idrac10_1.xx_scg/system-lockdown-mode?guid=guid-831c49a1-6c95-41ef-9eb9-644ca7cd3929&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The lock \"is applicable to both configuration and firmware updates\". When it is on, \"any attempt to change the system configuration is blocked\", and critical ones give an error message.",
+   "Not stopped either: \"all Vendor tools that have direct access to the device\", such as those for RAID cards and NVMe drives that run inside the server's own operating system.",
+   "It needs an iDRAC Enterprise or Datacenter licence, and an account with the rights to control and configure the system.",
+   "The lock is described in the guide for iDRAC10 as well as in the articles on iDRAC9."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

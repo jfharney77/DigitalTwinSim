@@ -1,6 +1,6 @@
 # Dell Pro Rugged 10 Tablet: has one hole for four kinds of plug, so what it can do outdoors is decided on the order form
 
-- **Twin:** `DellProRugged10Tablet` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellProRugged10Tablet/`](../DellProRugged10Tablet/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProRugged12Tablet` is about its larger sister in the sun and the heat it must get rid of. `DellProRugged14` is about changing batteries. This one is about the top edge of the small tablet.
 
 ## The idea

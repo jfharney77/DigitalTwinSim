@@ -1,6 +1,6 @@
 # iDRAC Server Configuration Profile: makes twenty servers alike with one file, and the same file empties a server that is already at work
 
-- **Twin:** `DellServerConfigurationProfile` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellServerConfigurationProfile/`](../DellServerConfigurationProfile/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellIDRAC` shows how the small computer in each server wakes up. The spec [`DellOpenManageAnsible`](DellOpenManageAnsible.md) is about commands that may be run twice without harm. This one is about a file with which that is not so.
 
 ## The idea

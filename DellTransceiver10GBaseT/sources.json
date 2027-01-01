@@ -1,0 +1,115 @@
+[
+ {
+  "url": "https://andovercg.com/datasheets/dell_EMC_Networking_Optics_Spec_Sheet-2025.pdf",
+  "label": null,
+  "publisher": "Dell Networking Optics Spec Sheet",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's sheet gives the module 30 m at 10 Gb/s on Cat 6A cable, and 100 m at 1 Gb/s. The rate-adaptive one draws 2.4 W and can settle with the other end on 10, 5, 2.5, 1 or 0.1 Gb/s.",
+   "The same sheet lists the switches that take such a module. It doesn't list the S4348F-ON or the E3224F-ON, and it says that the number of modules in a switch \"may be limited due to power constraints\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dell.com/community/en/conversations/networking-general/max-sfp-1g-t-on-dell-s4128f-on-switches/667156c21097f472abbe4ee2",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A buyer asked Dell how many fit into one switch. The two answers were about 20 and 28, and neither was confirmed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://documentation.extremenetworks.com/pluggable/GUID-55346A3F-D21F-410C-B76F-E3083DD19982.shtml",
+  "label": null,
+  "publisher": "Extreme Networks",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Another maker, Extreme Networks, lets such modules fill at most every second cage of its switches, and calls 30 m \"a nominal guide only\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Cat_6A",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "10 Gb/s reach 100 m on Cat 6A cable, which is what a socket built into a switch is made for."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.cdwg.com/product/dell-networking-transceiver-sfp-10gbase-t-up-to-30-m-gen3.5/8424038",
+  "label": null,
+  "publisher": "CDW-G",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Another version, Gen3.5, is no longer sold by one large shop since 20 November 2025."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/transceivers/apd/407-bbpc/wifi-and-networking",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Dell's short-range module for glass fibre \"provides 10GbE connectivity up to 300 m\", so any place in the hall is within its range."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/transceivers/apd/407-bcwz/wifi-and-networking",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An older one, 407-BCWZ, costs $1,089 and is only for the older switch software OS9. It too is made for 30 m."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/transceivers/apd/407-bddf/wifi-and-networking",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The module on sale is the \"SFP+ Transceiver 1/10GBASE-T 30 m, rate-adaptive\", 407-BDDF, at $1,019. The shop names one switch for it, the Z9864F-ON, and one server, the XE9785."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

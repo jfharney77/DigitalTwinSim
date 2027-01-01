@@ -1,0 +1,171 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/dell-emc-metro-node_Administrator-Guide6_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"All device migrations are synchronous.\" A migration can be paused or canceled until it is committed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.vmware.com/en/VMware-vSphere/8.0/vsphere-vcenter-esxi-management/GUID-AB266895-BAA4-4BF3-894E-47F99DC7B77F.html",
+  "label": null,
+  "publisher": "VMware vSphere 8.0",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "VMware's Storage vMotion moves the disks of virtual machines from one array to another \"without virtual machine downtime\". A server whose storage is all virtual may need no metro node for a renewal."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://eosl.date/storage/san-storage/vendor/dell-emc/metro-node/",
+  "label": null,
+  "publisher": "EOSL.date",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The older models mn-114 and mn-215 have an end-of-life date, in 2024 and 2025. For the mn-216 there is none."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/vplex/using-vplex-for-storage-upgrade/647f793df4ccf8a8de7549e4",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A move is a mirror for a time: \"the commit step detaches the source leg of the RAID 1\". From a thread about VPLEX, the product before it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/vplex/vplex-encapsulation/647f565ef4ccf8a8de037796",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Putting an existing disk behind it begins with \"Bring down host and native LUN access\". The data stay where they are, but the disk gets a new identity, so the server has to take it in again. Also about VPLEX."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerstore-clustering-and-high-availability",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A new PowerStore can join an existing cluster and take over volumes in a way that is \"non-disruptive and transparent to the host\". Then the old one can be removed from the cluster."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerstore-metro-node-with-oracle",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Deploying metro node after the Oracle database is in production will cause an application outage.\" Across two sites the links may take 5 ms at most, there and back. Writes go through to the disks before they are confirmed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000208328",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's list of storage that is no longer sold, last changed on September 9, 2026, does not name the metro node."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-mn-216/mn_p_product_guide_9.1/metro-node-overview?guid=guid-d39e7876-74f8-48f1-b3fc-971064bda7a5&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Move data non-disruptively between Dell storage arrays and non-Dell storage arrays without any downtime for the host.\" \"The virtual volumes retain the same identities, and the same access goes to the host.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/product-details/en-ca/product/dell-mn-216/resources/articles",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Security updates for it came out in August 2026."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ie/products/storage/briefs-summaries/h19316-metro-node-appliance-sb.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Renewing storage is one of the uses that Dell names for it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ie/products/storage/technical-support/h18593-metro-node-ss.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Model mn-216: two machines in 6U or four in 14U, which bring two network switches along. With two there are eight ports of 32 gigabits to the servers and eight to the arrays. PowerMax, PowerStore, Unity XT, PowerVault and many other makers' arrays may stand behind it.",
+   "Up to 12,000 storage volumes, of 64 TB at most each."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

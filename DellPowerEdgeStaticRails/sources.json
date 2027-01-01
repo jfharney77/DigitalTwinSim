@@ -1,0 +1,104 @@
+[
+ {
+  "url": "https://i.dell.com/sites/doccontent/shared-content/data-sheets/Documents/R730_R730xd_Cabling_White_Paper.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Without a cable arm a server has to be switched off and freed of its cables before it is pulled out. The paper is for the R730."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/770-BBIC/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The static kit for 1U servers costs $66.83. Its page says that it can't be serviced in the rack and doesn't take the cable arm."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/770-BEBQ/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The static kit for 2U servers costs $99.00 and is listed for the R760, the R770 and others. It fits racks with two or four posts."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/770-BFGM/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The sliding kit for 2U servers costs $119.00."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/contents/en-us/videos/videoplayer/how-to-replace-fan-for-poweredge-r740/6079783018001",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On an R740 the fans are \"hot swappable\", one at a time while it is on. The steps on the same page begin with switching it off, so ask the guide for your own server."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000139234/server-rack-rails-information-and-resources",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Static rails hold a server \"without an option to move them after installation\". If another server is mounted directly above, \"the system has to be unmounted for any work on the server hardware\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/services/services-for-isg-products/announcements-communications/dell-technologies-enterprise-systems-rail-sizing-and-rack-compatibility-matrix.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Sliding rails \"allow a system to be fully extended out of the rack for service\". Static rails \"typically do not support the ability to service the system in the rack\", and the cable arm doesn't fit them.",
+   "For an R760 in a rack with square holes the posts may stand 685 to 868 mm apart with sliding rails, 608 to 879 mm with static ones, and 609 to 931 mm with a third kind, the combo rail.",
+   "The combo rail also lets a server come all the way out. It and the sliding rail need 766 mm behind the front posts, the static one 622 mm.",
+   "In a rack with two posts only the static rail is marked as fitting. The screws for it are not in the box.",
+   "The versions of the R670 and R770 with their sockets at the front, called Cold Aisle, are listed with static rails only."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

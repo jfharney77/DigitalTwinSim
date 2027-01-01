@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://network.nvidia.com/pdf/prod_cables/PB_MAM1Q00A-QSA28_QSFP28_to_SFP28_Adapter.pdf",
+  "label": null,
+  "publisher": "NVIDIA",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "NVIDIA's adapter of the same kind connects lane 1. \"The three remaining RF channels on the QSFP28 connector are not connected.\" It passes 25, 10 or 1 gigabit and uses 0.1 W at most."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/Networking-General/QSA28-port-config-on-Z9264F/td-p/8099939",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A Dell engineer on the adapter: \"grabbing\" one of the port's four lanes, and the other three can't be used. The port has to be set as if it were split in four.",
+   "On a Z9264F-ON a customer found that this setting switches the neighboring port off as well. The thread ends without another way."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/networking-general/dell-0wtrd1-transceiver-with-s522f-on-switch/647fa154f4ccf8a8de68a0cf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On an S5224F-ON each 100-gigabit port is a group of its own, so its setting touches no neighbor."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/470-ABQF/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A 2-meter copper cable that splits one 100-gigabit port into four of 25 costs $459.00."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/transceivers/apd/407-bbzl/wifi-and-networking",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"QSA Adapter, QSFP+/QSFP28 to SFP/SFP+/SFP28 for select optics only\", $265.00. QSFP28 is the large plug of a 100-gigabit port, SFP28 the small one of 25.",
+   "The page lists 14 PowerSwitch models for it, among them the S5212F-ON, S5232F-ON, Z9264F-ON and Z9664F-ON. It doesn't say which small modules \"select optics\" are."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

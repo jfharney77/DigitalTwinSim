@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellServerConfigurationProfile anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="105.2" y="31.5" width="63" height="137" rx="2" fill="#59626e"/>
+<rect x="28.4" y="31.5" width="57.6" height="137" rx="2" fill="#59626e"/>
+<rect x="187.4" y="31.5" width="63" height="65.8" rx="2" fill="#59626e"/>
+<rect x="187.4" y="108.2" width="63" height="60.3" rx="2" fill="#59626e"/>
+<rect x="110.7" y="119.2" width="52.1" height="43.9" rx="2" fill="#59626e"/>
+<rect x="33.9" y="119.2" width="46.6" height="43.9" rx="2" fill="#59626e"/>
+<rect x="261.4" y="108.2" width="30.1" height="60.3" rx="2" fill="#59626e"/>
+<rect x="261.4" y="31.5" width="30.1" height="30.1" rx="2" fill="#59626e"/>
+<rect x="261.4" y="67.1" width="30.1" height="30.1" rx="2" fill="#59626e"/>
+<rect x="110.7" y="42.4" width="52.1" height="16.4" rx="2" fill="#59626e"/>
+<rect x="110.7" y="64.4" width="52.1" height="16.4" rx="2" fill="#59626e"/>
+<rect x="110.7" y="86.3" width="52.1" height="16.4" rx="2" fill="#59626e"/>
+<rect x="33.9" y="42.4" width="46.6" height="16.4" rx="2" fill="#59626e"/>
+<rect x="33.9" y="64.4" width="46.6" height="16.4" rx="2" fill="#59626e"/>
+<rect x="33.9" y="86.3" width="46.6" height="16.4" rx="2" fill="#59626e"/>
+</g>
+</svg>

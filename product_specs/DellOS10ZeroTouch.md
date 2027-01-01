@@ -1,6 +1,6 @@
 # SmartFabric OS10 Zero-Touch Deployment: lets forty switches set themselves up by doing what the first answer on the network tells them
 
-- **Twin:** `DellOS10ZeroTouch` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellOS10ZeroTouch/`](../DellOS10ZeroTouch/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerSwitchE3200` shows how a bare switch gets its operating system. The spec [`DellSmartFabricServices`](DellSmartFabricServices.md) is about a network that makes its settings up by itself. Here the settings are written by a person beforehand, and the question is how they get into the switch, and from whom.
 
 ## The idea

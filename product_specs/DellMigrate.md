@@ -1,6 +1,6 @@
 # Dell Migrate: carries your files to the new PC and leaves every program behind, which matters most on the day the old PC is wiped
 
-- **Twin:** `DellMigrate` · **Family:** lifecycle · **Status:** proposed
+- **Twin:** [`DellMigrate/`](../DellMigrate/README.md) · **Family:** lifecycle · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellConnectedProvisioning`](DellConnectedProvisioning.md) loads a company's programs in the factory. [`DellPCaaS`](DellPCaaS.md) is about when a company laptop goes back. This one is about one person at a kitchen table with an old PC and a new one.
 
 ## The idea

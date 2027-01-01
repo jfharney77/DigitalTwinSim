@@ -1,6 +1,6 @@
 # iDRAC Virtual Media: puts a disc into a server a thousand miles away, and then the server hangs on your laptop
 
-- **Twin:** `DellIDRACVirtualMedia` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellIDRACVirtualMedia/`](../DellIDRACVirtualMedia/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellIDRAC` mentions it as one of many abilities. The spec [`DellOS10ZeroTouch`](DellOS10ZeroTouch.md) is about switches that fetch their own software. This one is about the road that every byte takes.
 
 ## The idea

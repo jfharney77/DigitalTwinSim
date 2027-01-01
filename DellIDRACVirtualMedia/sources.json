@@ -1,0 +1,89 @@
+[
+ {
+  "url": "https://www.dell.com/community/en/conversations/rack-servers/virtual-console-idrac-mount-iso-with-slow-connection/647f9c8ef4ccf8a8de0b1c2f",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In 2022 the owner of an old R420 saw at most about 10 megabits a second. A Dell moderator answered that servers up to the 13th generation have a socket of 100 megabits for the iDRAC, and another advised keeping the file on a share near the server."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/contents/en-in/videos/videoplayer/how-to-create-mount-and-troubleshoot-virtual-media-in-idrac/6329413976112",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"As soon as you disconnect from the virtual console, the media will also be disconnected.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ee/000185550/idrac-virtual-media-troubleshooting",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Virtual media \"disconnects when the Virtual Console disconnects\". The virtual console is the window with the server's screen.",
+   "A remote file share, which is a file on another computer in the network, \"stays connected until disconnected on purpose\".",
+   "A third way, Boot to Network ISO, lets go after a set time. \"Default is 18 hours\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000124001/using-the-virtual-media-function-on-idrac-6-7-8-and-9",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A drive or an image file on your own computer is passed through to the server as a CD or a USB stick, and the server can start from it.",
+   "\"Once you have finished the installation, Dell Technologies recommends disconnecting the virtual media.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000226733/14g-iso-file-mounted-using-remote-file-share-may-get-unmounted",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A share isn't free of trouble either. With an iDRAC9 on a shared network port and a file on an Apache web server, the disc may drop out now and then."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000348267",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Virtual media need an Enterprise or Datacenter licence, on the newest servers with iDRAC10 as well."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

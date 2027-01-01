@@ -1630,6 +1630,146 @@
    "frontend": 5510,
    "proxyDefault": 8337,
    "backend": 8337
+  },
+  "DellClientDeviceManager": {
+   "frontend": 5511,
+   "proxyDefault": 8338,
+   "backend": 8338
+  },
+  "DellMigrate": {
+   "frontend": 5512,
+   "proxyDefault": 8339,
+   "backend": 8339
+  },
+  "DellImageAssist": {
+   "frontend": 5513,
+   "proxyDefault": 8340,
+   "backend": 8340
+  },
+  "DellOS10ZeroTouch": {
+   "frontend": 5515,
+   "proxyDefault": 8342,
+   "backend": 8342
+  },
+  "DellProRugged10Tablet": {
+   "frontend": 5516,
+   "proxyDefault": 8343,
+   "backend": 8343
+  },
+  "DellCreatorEditionDesktop": {
+   "frontend": 5517,
+   "proxyDefault": 8344,
+   "backend": 8344
+  },
+  "DellMetroNode": {
+   "frontend": 5518,
+   "proxyDefault": 8345,
+   "backend": 8345
+  },
+  "DellPowerScaleSnapshotIQ": {
+   "frontend": 5519,
+   "proxyDefault": 8346,
+   "backend": 8346
+  },
+  "DellServerConfigurationProfile": {
+   "frontend": 5520,
+   "proxyDefault": 8347,
+   "backend": 8347
+  },
+  "DellTransceiver10GBaseT": {
+   "frontend": 5521,
+   "proxyDefault": 8348,
+   "backend": 8348
+  },
+  "DellHuddleMonitorP4326QEB": {
+   "frontend": 5522,
+   "proxyDefault": 8349,
+   "backend": 8349
+  },
+  "DellPowerEdgeStaticRails": {
+   "frontend": 5523,
+   "proxyDefault": 8350,
+   "backend": 8350
+  },
+  "DellIDRACLockdown": {
+   "frontend": 5524,
+   "proxyDefault": 8351,
+   "backend": 8351
+  },
+  "DellPowerMaxDataReduction": {
+   "frontend": 5525,
+   "proxyDefault": 8352,
+   "backend": 8352
+  },
+  "DellDataDomainInstantAccess": {
+   "frontend": 5526,
+   "proxyDefault": 8353,
+   "backend": 8353
+  },
+  "DellPowerScaleF210": {
+   "frontend": 5527,
+   "proxyDefault": 8354,
+   "backend": 8354
+  },
+  "DellPro13TwoInOne": {
+   "frontend": 5528,
+   "proxyDefault": 8355,
+   "backend": 8355
+  },
+  "DellQSAAdapter": {
+   "frontend": 5529,
+   "proxyDefault": 8356,
+   "backend": 8356
+  },
+  "DellPowerScaleSmartLockCompliance": {
+   "frontend": 5530,
+   "proxyDefault": 8357,
+   "backend": 8357
+  },
+  "DellIDRACVirtualMedia": {
+   "frontend": 5531,
+   "proxyDefault": 8358,
+   "backend": 8358
+  },
+  "DellLongLifeBattery": {
+   "frontend": 5532,
+   "proxyDefault": 8359,
+   "backend": 8359
+  },
+  "DellMixedUseDrive": {
+   "frontend": 5533,
+   "proxyDefault": 8360,
+   "backend": 8360
+  },
+  "DellTPMModule": {
+   "frontend": 5534,
+   "proxyDefault": 8361,
+   "backend": 8361
+  },
+  "DellIDRACSharedPort": {
+   "frontend": 5535,
+   "proxyDefault": 8362,
+   "backend": 8362
+  },
+  "DellCompactKeyboardKB740": {
+   "frontend": 5536,
+   "proxyDefault": 8363,
+   "backend": 8363
+  },
+  "DellWebcamWB526": {
+   "frontend": 5537,
+   "proxyDefault": 8364,
+   "backend": 8364
+  },
+  "DellME5AutoTiering": {
+   "frontend": 5539,
+   "proxyDefault": 8366,
+   "backend": 8366
+  },
+  "DellFaultResilientMemory": {
+   "frontend": 5540,
+   "proxyDefault": 8367,
+   "backend": 8367
   }
  },
  "knownCollisions": {},

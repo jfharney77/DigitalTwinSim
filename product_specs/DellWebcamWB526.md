@@ -1,6 +1,6 @@
 # Dell Pro 5 Webcam 2K (WB526): bows to show the paper on your desk, and can't see you while it does
 
-- **Twin:** `DellWebcamWB526` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellWebcamWB526/`](../DellWebcamWB526/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPro7Webcam` is about light, and the spec for [`DellProWebcamWB5023`](DellProWebcamWB5023.md) about cutting a picture smaller. This one is about where the camera looks, and it can only look in one place.
 
 ## The idea

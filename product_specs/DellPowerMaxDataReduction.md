@@ -1,6 +1,6 @@
 # PowerMax data reduction: leaves the busiest fifth of the data as it is, and packs what nobody has touched for a month a second time
 
-- **Twin:** `DellPowerMaxDataReduction` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPowerMaxDataReduction/`](../DellPowerMaxDataReduction/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsDataDomain` works out how much a backup store saves, and there nobody is in a hurry. `DellPowerMax` shows the machine and its fabric. Here the data is in use, and the question is which of it to squeeze.
 
 ## The idea

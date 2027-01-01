@@ -1,6 +1,6 @@
 # Dell Mixed Use SSD: shows you 640 gigabytes less, and lives two and a half times as long on them
 
-- **Twin:** `DellMixedUseDrive` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellMixedUseDrive/`](../DellMixedUseDrive/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsStorage` works out how flash wears in a whole array. `DellPERC13` is about the way of a write. This one is about two drives on one price list that are the same inside.
 
 ## The idea

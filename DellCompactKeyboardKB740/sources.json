@@ -1,0 +1,59 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/580-AKNM/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Sold in the United States as Dell Pro Plus Compact Keyboard, at $49.99. \"Seamlessly switch between 3 devices anytime with the press of a key.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-gq/000202174/dell-compact-multi-device-wireless-keyboard-kb740-usage-and-troubleshooting-guide",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Two AA cells. The connection lights blink white while nothing is connected, stay white when something is, and blink amber when the batteries are low. Bluetooth is meant for up to 10 m."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ca/products/electronics-and-accessories/technical-support/dell-compact-multi-device-wireless-keyboard-kb740-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Works with three devices, over \"two Bluetooth 5.0 and 2.4GHz wireless connection methods\". 363.2 mm by 121.5 mm on the desk, 506 g without batteries.",
+   "Up to 36 months on its batteries, by Dell's own way of reckoning. Dell's program on the PC can show the battery and which connection is up."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/2781833/Dell-Kb740.html?page=12",
+  "label": null,
+  "publisher": "Dell KB740 user's guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The guide speaks of connection-mode lights, one for each connection. The matching one comes on when a connection is chosen, and after pairing it is white for 3 seconds."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The best level depends on the boxes, and the system marks the one it advises as \"Suggested\". The article advises \"+2d:1n\" for Dell's boxes built in a chassis and calls levels of this kind a good fit for dense flash boxes. It doesn't name the F210.",
+   "Small clusters of 3 to 7 boxes should keep 15 to 20% of their room free, so that a lost box can be made good."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerscale-onefs-small-file-storage-efficiency-for-archive-1",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Files smaller than 128 KB are kept as whole copies and not cut into pieces. In Dell's example a file of 24 KB takes 72 KB with its copies. So millions of small files take far more than the table says."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/unstructured-data-quick-tips-onefs-protection-overhead",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's table for the level \"+2d:1n\", which stands two drives or one box failing: protection takes 33% with 3 boxes, 25% with 4, 20% with 5, 17% with 6, 14% with 7, 12.5% with 8, and 11% with 9, 10 or 12.",
+   "For the level \"+2n\", which stands two boxes failing: 40% with 5 boxes, 25% with 8, 20% with 10. The table has no entry for 3 or 4 boxes.",
+   "Dell calls the percentages \"a very rough guide\". They \"will vary across different datasets, depending on quantities of small files\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/powerscale-f210",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One rack unit high, four NVMe drives, 7.7 to 61 TB raw in each box, and 3 to 252 boxes in a cluster."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/tr-tr/products/storage/technical-support/h15963-ss-powerscale-all-flash-nodes.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "At most 286 watts for each box at 25 °C."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

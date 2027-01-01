@@ -1,0 +1,88 @@
+[
+ {
+  "url": "https://americas.kioxia.com/content/dam/kioxia/en-us/business/ssd/enterprise-ssd/asset/KIOXIA_CM7_DL385_VM_MUvsRI_Performance_Brief.pdf",
+  "label": null,
+  "publisher": "KIOXIA CM7 performance brief",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Mixed-use drives are typically more expensive than read-intensive drives.\" In the maker's own test the two were about equally fast."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://americas.kioxia.com/en-ca/business/resources/product-brief/dell-oem.html",
+  "label": null,
+  "publisher": "KIOXIA",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "KIOXIA's CM7 for Dell servers: Read Intensive with 3,840 GB may be written with 7,008 TB, and Mixed Use with 3,200 GB with 17,520 TB.",
+   "That is one full write a day for five years against three. The sizes come in pairs, 1.92 and 1.6 TB, 3.84 and 3.2, 7.68 and 6.4, 15.36 and 12.8, and other KIOXIA drives for Dell have the same ones."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://enterasource.com/blog/ssd-endurance-dwpd-vs-tbw",
+  "label": null,
+  "publisher": "Enterasource",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Of the generation before, the CM6, a reseller writes that both kinds are the same drive, \"the difference being over-provisioning, not different flash\". Over-provisioning means the hidden room."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-in/shop/dell-32tb-data-center-nvme-mixed-use-ag-drive-e3s-gen5-with-carrier/apd/345-bkfp/storage-drives-media",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell lists a drive with 3.2 TB under the name Mixed Use, for the R470, R670, R770, R7725 and other PowerEdge servers. No price stands on the page."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/345-BFRG/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell sells a drive with 3.84 TB under the name Read Intensive, and gives it one write a day in its title."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000137759/solid-state-drive-ssd-faq",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Hidden room is a usual thing in flash drives. Dell's own example is a drive that shows 100 GB and has 28 more that it doesn't show.",
+   "\"The firmware limits writes if a drive is written heavily.\" If a drive would wear out before its warranty ends, it slows the writing down. The article speaks of an older kind of flash. Dell's warranty for such drives in servers is three years, and with a support contract as long as the server's."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

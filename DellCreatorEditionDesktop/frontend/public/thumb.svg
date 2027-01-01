@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellCreatorEditionDesktop anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="105.2" y="31.5" width="115.1" height="137" rx="2" fill="#59626e"/>
+<rect x="110.7" y="72.6" width="105.2" height="63" rx="2" fill="#a76ff6"/>
+<rect x="28.4" y="31.5" width="57.6" height="93.2" rx="2" fill="#59626e"/>
+<rect x="236.7" y="31.5" width="54.8" height="52.1" rx="2" fill="#59626e"/>
+<rect x="236.7" y="116.4" width="54.8" height="52.1" rx="2" fill="#59626e"/>
+<rect x="28.4" y="138.4" width="57.6" height="30.1" rx="2" fill="#59626e"/>
+<rect x="110.7" y="141.1" width="65.8" height="23.3" rx="2" fill="#59626e"/>
+<rect x="181.9" y="141.1" width="34" height="23.3" rx="2" fill="#59626e"/>
+<rect x="110.7" y="42.4" width="27.4" height="24.7" rx="2" fill="#59626e"/>
+<rect x="140.3" y="42.4" width="20.6" height="24.7" rx="2" fill="#59626e"/>
+<rect x="181.1" y="42.4" width="17" height="24.7" rx="2" fill="#59626e"/>
+<rect x="163" y="42.4" width="15.9" height="24.7" rx="2" fill="#59626e"/>
+<rect x="200.3" y="42.4" width="15.6" height="24.7" rx="2" fill="#59626e"/>
+</g>
+</svg>

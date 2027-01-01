@@ -1,0 +1,50 @@
+[
+ {
+  "url": "https://www.dell.com/community/Isilon/Isilon-question-regarding-compliance-mode/td-p/7152679",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A forum member's answer on Dell's site: whoever wants the other mode must \"reformat the cluster (erasing all data)\" or buy a new one. It is old, and it is about going from ordinary to strict."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-smartlock-best-practices",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The lock has a clock of its own, which \"cannot be manually modified by the root or compadmin user\". compadmin may run some commands with root's rights, from a fixed list.",
+   "In the ordinary mode the cluster keeps \"superuser root access and full administrative control\". It has a way to delete locked files early, which is off at first.",
+   "Dell's advice: \"Implement Compliance mode only if your organization is legally obligated to do so under SEC rule 17a-4(f).\" And try everything on a test cluster first.",
+   "The same paper, of November 2026, also speaks of a \"Compliance mode installation or upgrade\", to be done with Dell's support. It gives no steps for turning an ordinary cluster into a strict one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000016960/emc14003804-new-feature-in-7-0-smartlock-compliance-mode",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The mode \"must be set during the initial cluster configuration process\", and a SmartLock license has to be there at that moment. The article is for OneFS 7.0 and later and was last changed in January 2026.",
+   "\"Once a cluster is set to SmartLock compliance mode, the root user account cannot be used to log in to the cluster.\" If the license is removed later, \"root access to the cluster is not restored\".",
+   "\"Once a cluster is set to compliance mode, it cannot be changed to enterprise mode.\" Enterprise is Dell's name for the ordinary mode.",
+   "\"Committed files cannot be deleted, even by the compliance administrator account.\" That account is called compadmin. Committed means locked."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

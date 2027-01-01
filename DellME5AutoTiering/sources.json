@@ -1,0 +1,89 @@
+[
+ {
+  "url": "https://www.dell.com/en-uk/shop/storage/sf/powervault",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's shop calls them the ME5200 series: ME5212, ME5224 and ME5284."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powervault-me5024/me5_series_ag/about-automated-tiered-storage?guid=guid-493790f9-838a-415b-9cca-f82c10419566&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Three tiers: Performance is SSDs, Standard is fast hard disks, Archive is large hard disks."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powervault-me5024/me5_series_ag/volume-tier-affinity-strategies?guid=guid-b6c3e4c9-16ac-4624-ad3d-69352b754726&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "New data written here and there goes straight to the highest tier, SSDs included. New data written in one long run goes to the fastest hard disks."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powervault-me5024/me5_series_ag/volume-tier-affinity?guid=guid-81370bfc-2eb8-4349-8391-3465e4e4f0d8&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A volume can be set to prefer the fast or the slow disks. That is a preference, and \"not the same thing as pinning\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ie/products/storage/technical-support/h19551-dell-powervault-me5-series-storage-system-best-practices-wp.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Tiering algorithm runs every 5 seconds.\" \"Only 80 MB of data is migrated every five seconds to avoid degrading system throughput.\" The data is cut into pieces of 4 MB, which Dell calls pages.",
+   "Pieces are ranked by how much they are used. They go down only if a highly ranked piece needs the room, and the highest tier must be 95% full first. Each piece exists once, up or down.",
+   "Dell advises two kinds of disk rather than three, and fast disks about as large as the data that is typically in use.",
+   "SSDs used as a read cache hold copies, and with tiering \"a single copy of specific blocks of data resides in either spinning disks or SSDs\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/powervault-me52xx-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The boxes sold now have 12, 24 or 84 bays, and \"Auto-tiering Up to 3 primary (media-based) tiers\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

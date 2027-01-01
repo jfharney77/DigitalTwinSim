@@ -1,6 +1,6 @@
 # PowerScale SnapshotIQ: keeps for a week whatever you delete, so clearing out a full cluster frees nothing today
 
-- **Twin:** `DellPowerScaleSnapshotIQ` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellPowerScaleSnapshotIQ/`](../DellPowerScaleSnapshotIQ/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellMainframeZDP`](DellMainframeZDP.md) is about how close together pictures of a disk should be. [`DellPowerScaleSmartQuotas`](DellPowerScaleSmartQuotas.md) counts what each person takes up. This one is about the difference between deleted and gone.
 
 ## The idea

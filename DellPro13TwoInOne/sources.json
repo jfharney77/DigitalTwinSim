@@ -1,0 +1,60 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/p/-/SPD/DELL-PRO-P703260-2-IN-1-LAPTOP/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "From $2,301 with 16 GB of memory. 32 GB cost $540 more and 64 GB $1,610 more. All three are listed as \"onboard\".",
+   "Starts at 1.38 kg, with a battery of 55.8 Wh and two USB-C ports with Thunderbolt 4."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-pro-7-13-2-in-1-review",
+  "label": null,
+  "publisher": "StorageReview",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Memory is soldered LPDDR5X-8533 in 16GB, 32GB, or 64GB.\" With that, the drive is \"the main replaceable part inside\".",
+   "\"Dell also made the USB-C ports replaceable, each held in place by Phillips screws.\" Six screws hold the bottom cover."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/laptops/analysts-say-average-laptop-ram-quota-will-reach-118gb-in-2024-up-12-year-on-year",
+  "label": null,
+  "publisher": "tomshardware.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The average laptop was sold with 10.5 GB in 2023 and 11.8 GB in 2024, 12% more. These are TrendForce's figures for what is sold, and not for what programs need."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.windowslatest.com/2026/11/04/microsoft-spent-two-years-telling-you-to-buy-16gb-of-ram-now-it-says-8gb-is-a-great-fit-for-windows-11-as-ram-prices-soar",
+  "label": null,
+  "publisher": "windowslatest.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In November 2026 Microsoft wrote: \"For many people, 8 GB is a great fit for the things they do every day.\" So the need may grow slowly, or not at all."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

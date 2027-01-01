@@ -1,0 +1,143 @@
+[
+ {
+  "url": "https://dev.to/ljkunal/distributed-llm-inference-across-nvidia-blackwell-and-apple-silicon-over-10gbe-2feg",
+  "label": null,
+  "publisher": "DEV Community",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Free software can spread one model over two machines on an ordinary 10-gigabit cable. A tester with a GB10-class box and a Mac got 6 words a second for a 44 GB model, where the Mac alone gave 11. No model too large for one machine was tried, and none of these Windows boxes."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/rtx-spark/rtx-spark-porting-guide/0.1.0/uma/index.html",
+  "label": null,
+  "publisher": "NVIDIA RTX Spark Porting Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Windows cuts the memory into a part kept for graphics, a part both can use, and a part only the processor can use."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://forums.developer.nvidia.com/t/dgx-spark-vs-rtx-spark/372316",
+  "label": null,
+  "publisher": "NVIDIA developer forum",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Owners compare the two chips: the Windows one \"drops the ConnectX-7 interface\", which is the pair of fast sockets, and so \"loses the fast connection between nodes\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://forums.developer.nvidia.com/t/rtx-spark-on-windows-cuda-allocations-consume-system-commit-even-with-96-gib-dedicated-gpu-memory/386453",
+  "label": null,
+  "publisher": "NVIDIA developer forum",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One owner of a 128 GB machine with this chip gave 96 GB to the graphics part. Large models also needed a larger page file on the drive before they would load."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://itbrief.com.au/story/dell-launches-compact-creator-edition-desktop-for-ai",
+  "label": null,
+  "publisher": "IT Brief",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell says it runs models of up to 200 billion parameters. Older Windows programs run through a translator, because the processor is an Arm chip."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows/arm/faq",
+  "label": null,
+  "publisher": "Microsoft Learn",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Windows on an Arm chip translates programs made for other processors. Drivers that work deep in the system are never translated: they \"MUST be built as native Arm64 binaries\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://notebookcheck.net/Dell-releases-compact-RTX-Spark-mini-PC-with-128-GB-RAM-and-6-144-CUDA-cores.1463449.0.html",
+  "label": null,
+  "publisher": "Notebookcheck",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Dell restricts the Creator Edition Desktop to 128 GB of RAM.\" On sale in North America, and $7,160 with a 1 TB drive."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.connection.com/media/304j10im/dell-pro-max-with-gb10-workstation-brochure-and-spec-sheet-en-dl1m2r9-original.pdf",
+  "label": null,
+  "publisher": "Dell Pro Max with GB10",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The Pro Max GB10 has 128 GB, runs a Linux system of NVIDIA's and has two sockets for 200 gigabits. Two of them joined hold models of up to 400 billion parameters."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/spd/dellcreatoreditiondesktopdm1273",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "NVIDIA RTX Spark N1X chip with 20 cores and 6,144 graphics cores, 128 GB of memory, Windows 11 Pro. $7,590 with a 2 TB drive, and a 4 TB drive as an option. Wi-Fi 7.",
+   "150 by 150 by 51 mm, 1.22 to 1.34 kg, with a 280 W adapter. One network socket for 10 gigabits, one HDMI, three USB-C and one more for power. No other network socket is listed, and for slots the page says \"None\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.neoteo.com/en/nvidia-rtx-spark-review-how-windows-divides-unified-memory",
+  "label": null,
+  "publisher": "NeoTeo",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The part kept for graphics is changed in the NVIDIA App. NVIDIA advises leaving at least 16 GB to the processor, Windows and basic programs. The example shown keeps 96 of 128 GB."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

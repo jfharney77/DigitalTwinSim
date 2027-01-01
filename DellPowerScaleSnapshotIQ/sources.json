@@ -1,0 +1,24 @@
+[
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h15048-wp-powerscale-onefs-snapshotiq.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"The moment a snapshot is created, it essentially consumes zero space.\" It only holds on to what is there.",
+   "\"Delete snapshots in order, beginning with the oldest.\" \"Deleting the oldest snapshot ensures you will actually free up the space.\" \"Newer snapshots are mostly pointers to older snapshots.\"",
+   "A deleted snapshot is first only marked. A job clears it away, and it \"will only run if the cluster is in a fully available state (no drives or nodes are down)\".",
+   "\"Copying a file from a snapshot duplicates that file.\" A clone of the file takes no further space until it or the original is changed.",
+   "In Dell's table of suggested schedules a daily snapshot is kept for one week.",
+   "Up to 20,000 snapshots in a cluster, with 1,024 for each folder as the recommended limit. A reserve can be set for them, but it does not limit what they take up.",
+   "People find the old files in a hidden folder named .snapshot. The cluster reports the space held by all saved snapshots as a figure of its own.",
+   "Snapshots whose names start with SIQ belong to SyncIQ, which copies folders to another cluster. Deleting them can force it to begin with a full copy again.",
+   "SnapshotIQ comes with the cluster's software and needs a license key to be switched on."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

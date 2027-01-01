@@ -1,6 +1,6 @@
 # Dell metro node: stands between the servers and their storage, so that a whole array can be swapped at noon
 
-- **Twin:** `DellMetroNode` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellMetroNode/`](../DellMetroNode/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellPowerStore1200T`](DellPowerStore1200T.md) keeps one volume in two sites, and `DellPowerStoreElite` lets a new array join its own kind. Here the old array and the new one may come from different makers, and neither knows of the other.
 
 ## The idea

@@ -1,0 +1,86 @@
+[
+ {
+  "url": "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wufb-group-policy",
+  "label": null,
+  "publisher": "Microsoft Learn",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Microsoft's own example for Windows updates has three rings that wait 0, 5 and 10 days."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-bd/000302110/reference-for-dell-client-device-managers-group-policy-objects-and-admx-configurations",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A rule for the PCs reads \"Show Updates Older Than [X] Days\" and takes 0 to 45. Another switches rings on. Security, critical, recommended and optional updates can each be included or left out. The list doesn't say that the days can differ by kind."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000256137/dell-client-device-manager",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One program takes over the work of Dell Command Update and Dell Trusted Device. It is downloaded from Dell's support page and runs on Dell's business PCs with Intel or AMD chips, not yet with Qualcomm chips."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-client-device-manager/dell_client-device-manager-v1_0_ug/advanced-driver-restore-for-windows-reinstallation?guid=guid-3a42a0ac-56db-4480-a1f3-4ba9c1724547&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The guide's driver restore puts drivers on a newly installed Windows. It is not described as a way back to an older driver."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-client-device-manager/dell_client-device-manager-v1_0_ug/locally-blocking-specific-software-updates-in-dcdm?guid=guid-16644c1e-8c25-4ffb-9009-2297594374c8&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A blocked update is skipped when a PC looks for updates and when it installs them, and that is written to a log."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/solutions/business-solutions/educational-training/dell-client-device-manager-brochure.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Fast/Slow ring settings\", and updates pause while a Teams, Zoom or Avaya call is running."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]
