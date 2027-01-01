@@ -69,7 +69,7 @@ const cards = await page.locator(".twin[data-family]").evaluateAll((els) => els.
 }));
 const byName = new Map(cards.map((c) => [c.name, c]));
 for (const c of mustShow) {
-  const card = byName.get(c.name);
+  const card = byName.get(c.displayName ?? c.name);
   if (!card) { problems.push(`${c.name}: no card`); continue; }
   if (!card.loaded) problems.push(`${c.name}: its picture did not load`);
   if (c.thumbnail?.kind === "photo") {
@@ -85,11 +85,11 @@ const all = await visible();
 const family = mustShow[0].family;
 await page.locator(`#f-family button[data-value="${family}"]`).click();
 const inFamily = await visible();
-const expectFamily = components.filter((c) => c.family === family).length;
+const expectFamily = mustShow.filter((c) => c.family === family).length;
 if (inFamily !== expectFamily) problems.push(`family chip "${family}" shows ${inFamily} cards, expected ${expectFamily}`);
 await page.locator('#f-status button[data-value="built"]').click();
 const both = await visible();
-const expectBoth = components.filter((c) => c.family === family && c.status === "built").length;
+const expectBoth = mustShow.filter((c) => c.family === family && c.status === "built").length;
 if (both !== expectBoth) problems.push(`family "${family}" + status "built" shows ${both} cards, expected ${expectBoth}`);
 await page.locator('#f-family button[data-value="all"]').click();
 await page.locator('#f-status button[data-value="all"]').click();
