@@ -1,6 +1,6 @@
-# Product specs: 340 more Dell products
+# Product specs: 345 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 183 are built and 157 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 183 are built and 162 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -535,3 +535,8 @@ Each line gives the idea and the tour's signature step.
 | 338 | [Dell fiber connectors](DellFiberCleaning.md) | network | proposed | Pass their dirt on, so trying one cable in every port spoils the ports | `the-test-spreads-the-fault` |
 | 339 | [PowerEdge USB port lock](DellFrontUSBPorts.md) | server | proposed | Shuts out a stranger's stick, and the repairer's laptop with it until the server is switched off | `the-helper-needs-the-lights-out` |
 | 340 | [Dell laptop eSIM](DellLaptopESIM.md) | client | proposed | Has no card to lose, so the phone plan can't be moved to the spare laptop either | `the-plan-stays-in-the-broken-one` |
+| 341 | [Dell laptop lid sensor](DellLidMagnet.md) | client | proposed | Takes another laptop's magnet for its own lid and turns off a screen that is wide open | `dark-with-the-lid-wide-open` |
+| 342 | [OneFS password upgrade](DellOneFSPasswordUpgrade.md) | storage | proposed | Makes stored passwords safer, and locks out just the people who chose an unusual one | `right-password-refused` |
+| 343 | [PowerEdge mixed memory speeds](DellMixedMemorySpeed.md) | server | proposed | Can make a server slower by replacing a dead module than by leaving it out | `whole-again-and-slower` |
+| 344 | [PowerSwitch ping](DellSwitchPing.md) | network | proposed | Answers late for itself while it passes everybody else's traffic on time | `slow-to-answer-quick-to-pass` |
+| 345 | [Dell rack stabilizer feet](DellRackStabilizer.md) | facility | proposed | Keep a half-empty rack from falling on the person who pulls out the second server | `the-second-one-tips-it` |
