@@ -1,6 +1,6 @@
 # PowerEdge XE8545: runs the same GPU at 500 watts instead of 400, and the last hundred buy less than the first
 
-- **Twin:** `DellPowerEdgeXE8545` · **Family:** server · **Status:** proposed
+- **Twin:** `DellPowerEdgeXE8545` · **Family:** server · **Status:** built (by another route; its README says what differs)
 - **Nearest twin:** `DellPowerEdgeXE9680` is about how eight GPUs are joined. This is about how hard four are driven.
 
 ## The idea
