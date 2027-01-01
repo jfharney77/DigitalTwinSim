@@ -1,0 +1,139 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "trace",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".legend, .tw-legend",
+        ".tw-traceviz"
+      ],
+      "text": [
+        "PowerStore import",
+        "Everything is on the old system",
+        "1 / 8"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#step=5",
+      "name": "the-act",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".ledger .ledger-total",
+        ".idea-whatif select"
+      ],
+      "text": [
+        "Three days of work later",
+        "The whole volume",
+        "Turn back, and count what is missing"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".an-panel .stat",
+        ".an-sources a",
+        ".idea-facts li"
+      ],
+      "text": [
+        "Overview",
+        "Where the numbers come from",
+        "PowerStore import"
+      ]
+    },
+    {
+      "hash": "#anatomy/servers",
+      "name": "anatomy-part",
+      "svg": true,
+      "visible": [
+        ".an-kind"
+      ],
+      "text": [
+        "The servers, and everybody who works with them"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "svg": true,
+      "visible": [
+        ".cat-section .cat-card",
+        ".cat-index button"
+      ],
+      "text": [
+        "How the servers are turned",
+        "The old system"
+      ],
+      "play": {
+        "click": ".cat-index button >> nth=2",
+        "watch": ".cat-map .mini",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr",
+        ".uc-tabs button"
+      ],
+      "text": [
+        "Build sheet"
+      ],
+      "play": {
+        "click": ".uc-tabs button:not(.active) >> nth=0",
+        "watch": ".an-hero h2",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Everything is in the old house"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/the-old-one-still-counts",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The old one still counts"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

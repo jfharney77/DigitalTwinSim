@@ -1,0 +1,78 @@
+[
+ {
+  "url": "https://stigviewer.com/stigs/dell_os10_switch_layer_2_switch/2024-12-11/finding/V-269955",
+  "label": null,
+  "publisher": "STIG Viewer",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The command is \"spanning-tree guard root\". A guarded port that hears a better number carries no traffic while it lasts. The page doesn't say whether it is on by default."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-emc-spanning-tree-interoperability-reference-guide-1",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"The switch with the lowest bridge ID becomes the root bridge in the network.\" The bridge ID is a priority, 32768 unless set otherwise, followed by the switch's own address.",
+   "Every other switch keeps its best path to that head. The ports that are on nobody's path are put in a blocking state.",
+   "Spanning tree \"prevents bridge loops and the broadcast storms that result from these loops\".",
+   "The first version needs 30 to 50 seconds to answer a change. The rapid one answers within 6 seconds, or in milliseconds when a cable plainly fails.",
+   "In Dell's test the switch kept the blocked port ready to take over, and a tree for each VLAN let one port carry VLAN 10 and another VLAN 20.",
+   "The command \"show spanning-tree active\" on OS10 prints the head's ID, the switch's own ID and the role and state of each port."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000317735/smartfabric-os10-spanning-tree-protocol-mit-vlt?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On OS10 a spanning tree runs unless somebody changes it, in the kind called RPVST+, which builds a tree of its own for each VLAN.",
+   "Two switches joined by VLT have no loop between them. Dell still advises a spanning tree for ports outside the pair."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/MX9116n/Manual/591707?page=504",
+  "label": null,
+  "publisher": "Dell MX9116n SmartFabric OS10 User Guide 10.5.1",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Root guard, set on a port, keeps a switch with a lower number from becoming the head through that port."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/1289224/Dell-S6100.html?page=820",
+  "label": null,
+  "publisher": "Dell S6100 Configuration Guide for OS9",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "A port for a computer can be excused from the wait and then starts about 30 seconds sooner. Read for the older OS9."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

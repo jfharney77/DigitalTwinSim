@@ -1,6 +1,6 @@
 # Dell desktop dust filter: reminds you by the calendar and not by the dust, even if there is no filter
 
-- **Twin:** `DellDesktopDustFilter` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellDesktopDustFilter/`](../DellDesktopDustFilter/README.md) · **Family:** client · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellAlienwareArea51` has filters in front of seven fans and works out the air when they are full. `PhysicsXR` lets dust grow and counts the fan's watts. The spec for `DellChassisIntrusion` has a switch that really feels something. This one is about a reminder that feels nothing.
 
 ## The idea

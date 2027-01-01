@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellWirelessRadioControl anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="25.5" y="26" width="269.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="151.9" y="31.4" width="99.6" height="91.5" rx="2" fill="#59626e"/>
+<rect x="30.8" y="133.6" width="258.3" height="35" rx="2" fill="#59626e"/>
+<rect x="30.8" y="31.4" width="35" height="91.5" rx="2" fill="#87e8a2"/>
+<rect x="76.6" y="31.4" width="29.6" height="91.5" rx="2" fill="#59626e"/>
+<rect x="262.3" y="31.4" width="26.9" height="91.5" rx="2" fill="#87e8a2"/>
+<rect x="116.9" y="31.4" width="24.2" height="91.5" rx="2" fill="#59626e"/>
+<rect x="157.3" y="42.1" width="26.9" height="75.3" rx="2" fill="#59626e"/>
+<rect x="195" y="42.1" width="18.8" height="75.3" rx="2" fill="#59626e"/>
+<rect x="224.6" y="42.1" width="21.5" height="33.6" rx="2" fill="#59626e"/>
+<rect x="224.6" y="83.9" width="21.5" height="33.6" rx="2" fill="#59626e"/>
+</g>
+</svg>

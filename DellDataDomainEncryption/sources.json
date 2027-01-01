@@ -1,0 +1,48 @@
+[
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-eg/000011057/94644-using-a-new-encryption-key",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "After a new key has been added, the old one goes on being used until the file system is restarted."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-th/000222238/data-domain-calculating-how-long-encryption-at-rest-takes-to-apply",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "In Dell's example a system with 668 TB encrypts about 152 TB a day, so four to five days for all of it. Encrypting again with another key takes about seven to eight."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000019875?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Turning encryption on works for data that come in from then on, and it needs a restart of the file system. What is there already is encrypted only after a second command, \"filesys encryption apply-changes\".",
+   "The next cleaning then does it: \"all data must be read, uncompressed, compressed, encrypted, and written out to disk\". That makes it \"considerably longer and more resource-intensive than normal\", and there has to be enough free space.",
+   "Duplicates are taken out first, and only then are the data encrypted. It costs roughly 1% of space. New backups are 5 to 20% slower, depending on the kind, and restores 5 to 20%.",
+   "Keys can be changed on a schedule, and Dell recommends one to three months. Old keys stay and can only read. A key that has data can be deleted only after the data have been encrypted with another key, and the cleaning does that for a key that is marked as no longer safe.",
+   "The system can be locked for transport, and then the passphrase is no longer on it. \"If the customer loses the passphrase while the box is locked, they lose their data.\" \"There is no back-door or alternative way of getting access to it.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

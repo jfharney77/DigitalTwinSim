@@ -1910,6 +1910,156 @@
    "frontend": 5568,
    "proxyDefault": 8395,
    "backend": 8395
+  },
+  "DellPERCReplaceMember": {
+   "frontend": 5569,
+   "proxyDefault": 8396,
+   "backend": 8396
+  },
+  "DellPortSecurity": {
+   "frontend": 5570,
+   "proxyDefault": 8397,
+   "backend": 8397
+  },
+  "DellPowerStoreImport": {
+   "frontend": 5571,
+   "proxyDefault": 8398,
+   "backend": 8398
+  },
+  "DellAutoOnTime": {
+   "frontend": 5572,
+   "proxyDefault": 8399,
+   "backend": 8399
+  },
+  "DellIDRACCertificateEnrollment": {
+   "frontend": 5573,
+   "proxyDefault": 8400,
+   "backend": 8400
+  },
+  "DellIDRACVideoCapture": {
+   "frontend": 5574,
+   "proxyDefault": 8401,
+   "backend": 8401
+  },
+  "DellPortSignIn": {
+   "frontend": 5575,
+   "proxyDefault": 8402,
+   "backend": 8402
+  },
+  "DellPowerStoreVolumeGroup": {
+   "frontend": 5576,
+   "proxyDefault": 8403,
+   "backend": 8403
+  },
+  "DellOneFSWritableSnapshots": {
+   "frontend": 5577,
+   "proxyDefault": 8404,
+   "backend": 8404
+  },
+  "DellMonitorOffCharging": {
+   "frontend": 5578,
+   "proxyDefault": 8405,
+   "backend": 8405
+  },
+  "DellPowerStoreWriteProtect": {
+   "frontend": 5579,
+   "proxyDefault": 8406,
+   "backend": 8406
+  },
+  "DellDHCPSnooping": {
+   "frontend": 5580,
+   "proxyDefault": 8407,
+   "backend": 8407
+  },
+  "DellDriveBlank": {
+   "frontend": 5581,
+   "proxyDefault": 8408,
+   "backend": 8408
+  },
+  "DellDataDomainEncryption": {
+   "frontend": 5582,
+   "proxyDefault": 8409,
+   "backend": 8409
+  },
+  "DellWirelessRadioControl": {
+   "frontend": 5583,
+   "proxyDefault": 8410,
+   "backend": 8410
+  },
+  "DellPERCInitialization": {
+   "frontend": 5584,
+   "proxyDefault": 8411,
+   "backend": 8411
+  },
+  "DellPortMirroring": {
+   "frontend": 5585,
+   "proxyDefault": 8412,
+   "backend": 8412
+  },
+  "DellOneFSSMBEncryption": {
+   "frontend": 5586,
+   "proxyDefault": 8413,
+   "backend": 8413
+  },
+  "DellBIOSUpdateBitLocker": {
+   "frontend": 5587,
+   "proxyDefault": 8414,
+   "backend": 8414
+  },
+  "DellCableLock": {
+   "frontend": 5588,
+   "proxyDefault": 8415,
+   "backend": 8415
+  },
+  "DellNICPartitioning": {
+   "frontend": 5589,
+   "proxyDefault": 8416,
+   "backend": 8416
+  },
+  "DellSwitchMTU": {
+   "frontend": 5590,
+   "proxyDefault": 8417,
+   "backend": 8417
+  },
+  "DellOneFSSmartFlash": {
+   "frontend": 5591,
+   "proxyDefault": 8418,
+   "backend": 8418
+  },
+  "DellWakeOnLAN": {
+   "frontend": 5592,
+   "proxyDefault": 8419,
+   "backend": 8419
+  },
+  "DellDesktopDustFilter": {
+   "frontend": 5593,
+   "proxyDefault": 8420,
+   "backend": 8420
+  },
+  "DellUSBPowerShare": {
+   "frontend": 5594,
+   "proxyDefault": 8421,
+   "backend": 8421
+  },
+  "DellSpanningTree": {
+   "frontend": 5595,
+   "proxyDefault": 8422,
+   "backend": 8422
+  },
+  "DellOneFSSmartDedupe": {
+   "frontend": 5596,
+   "proxyDefault": 8423,
+   "backend": 8423
+  },
+  "DellPowerLossThrottle": {
+   "frontend": 5597,
+   "proxyDefault": 8424,
+   "backend": 8424
+  },
+  "DellDynamicBacklightControl": {
+   "frontend": 5598,
+   "proxyDefault": 8425,
+   "backend": 8425
   }
  },
  "knownCollisions": {},

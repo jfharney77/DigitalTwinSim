@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CAPTION, MARGIN, TONES, layoutLines, layoutRegions } from "../packages/twin-ui/src/components/ideatwin/layout.ts";
+import { CAPTION, MARGIN, TONES, layoutBar, layoutLines, layoutRegions } from "../packages/twin-ui/src/components/ideatwin/layout.ts";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -36,14 +36,27 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const text = (row, fill, bold) =>
   `<text x="${row.x}" y="${row.y}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${row.size}" fill="${fill}"${bold ? ' font-weight="bold"' : ""}>${esc(row.text)}</text>`;
 
+/** A block's stacked bar, as IdeaMap.tsx draws it. */
+function drawBar({ frame, parts, outlines, marks }) {
+  const rect = (b, rest) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${rest}/>`;
+  const words = (rows, fill) => rows.map((row) => text(row, fill)).join("");
+  return [
+    rect(frame, 'fill="#0d1420" stroke="#33425a" stroke-width="0.2"'),
+    ...parts.map((b) => rect(b, `fill="${TONES[b.tone].gauge}" stroke="${TONES[b.tone].stroke}" stroke-width="0.2"`) + words(b.label, "#ffffff")),
+    ...outlines.map((b) => rect(b, 'fill="#0d1420" fill-opacity="0.75" stroke="#ffffff" stroke-width="0.3" stroke-dasharray="0.9 0.6"') + words(b.label, "#ffffff")),
+    ...marks.map((m) => `<line x1="${m.x}" x2="${m.x + m.w}" y1="${m.y}" y2="${m.y}" stroke="#ffffff" stroke-width="0.45"/>` + words(m.label, "#dbe4f0")),
+  ].join("\n");
+}
+
 export function drawStep(anatomy, state) {
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const active = new Set(state.activeRegions);
+  const bars = Object.fromEntries((state.bars ?? []).map((b) => [b.regionId, b]));
   const parts = [`<rect x="0" y="0" width="${W}" height="${H + CAPTION}" fill="#0a0e14"/>`,
     `<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="1.5" fill="#0d1420" stroke="#1f2935" stroke-width="0.6"/>`,
     `<g transform="translate(${MARGIN} ${MARGIN})">`];
-  for (const { region: r, look, holds, label, reading, gauge, cells } of layoutRegions(anatomy, state.looks)) {
+  for (const { region: r, look, holds, label, reading, gauge, cells } of layoutRegions(anatomy, state.looks, new Set(Object.keys(bars)))) {
     const c = palette.families[palette.kinds[r.kind] ?? "other"];
     const tone = look ? TONES[look.tone] : null;
     const dark = look?.tone === "off";
@@ -54,6 +67,7 @@ export function drawStep(anatomy, state) {
     parts.push(`<rect ${box} fill="none" stroke="${tone ? tone.stroke : on ? "#ffd23f" : c.stroke}" stroke-width="${on || tone ? 0.45 : 0.22}"${dark ? ' stroke-dasharray="1.1 0.8"' : ""}/>`);
     for (const k of cells)
       parts.push(`<rect x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" fill="${k.tone === null ? "#1c2736" : k.tone === "off" ? "#0d1420" : TONES[k.tone].stroke}" stroke="${k.tone === null ? "#33425a" : TONES[k.tone].stroke}" stroke-width="0.12"/>`);
+    if (bars[r.id]) parts.push(drawBar(layoutBar(r, bars[r.id])));
     for (const row of label) parts.push(text(row, dark ? TONES.off.text : on ? "#ffffff" : c.text));
     for (const row of reading) parts.push(text(row, tone?.text ?? "#ffffff", true));
   }

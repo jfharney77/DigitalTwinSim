@@ -3438,6 +3438,126 @@
    "urls": [],
    "pages": [],
    "exclude": []
+  },
+  "DellPERCReplaceMember": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellPortSecurity": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellPowerStoreImport": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellAutoOnTime": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellIDRACCertificateEnrollment": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellIDRACVideoCapture": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellPortSignIn": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellPowerStoreVolumeGroup": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellOneFSWritableSnapshots": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellMonitorOffCharging": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellPowerStoreWriteProtect": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellDHCPSnooping": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellDriveBlank": {
+   "hardware": false,
+   "reason": "the map shows where the air goes, not the piece of plastic"
+  },
+  "DellDataDomainEncryption": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellWirelessRadioControl": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellPERCInitialization": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellPortMirroring": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellOneFSSMBEncryption": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellBIOSUpdateBitLocker": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellCableLock": {
+   "hardware": false,
+   "reason": "the map shows a desk and a hundred of everything on it, not one lock"
+  },
+  "DellNICPartitioning": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellSwitchMTU": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellOneFSSmartFlash": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellWakeOnLAN": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellDesktopDustFilter": {
+   "hardware": false,
+   "reason": "the map shows calendars and messages, not the filter"
+  },
+  "DellUSBPowerShare": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellSpanningTree": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellOneFSSmartDedupe": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellPowerLossThrottle": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
+  },
+  "DellDynamicBacklightControl": {
+   "hardware": false,
+   "reason": "a setting or function: the map shows what it does, not a box"
   }
  }
 }

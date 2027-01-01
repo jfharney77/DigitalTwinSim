@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellSpanningTree anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="17.7" y="26" width="284.6" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="74.6" y="77.2" width="108.2" height="45.5" rx="2" fill="#59626e"/>
+<rect x="228.3" y="77.2" width="68.3" height="45.5" rx="2" fill="#59626e"/>
+<rect x="23.4" y="31.7" width="56.9" height="31.3" rx="2" fill="#59626e"/>
+<rect x="177.1" y="31.7" width="56.9" height="31.3" rx="2" fill="#59626e"/>
+<rect x="23.4" y="137" width="56.9" height="31.3" rx="2" fill="#59626e"/>
+<rect x="177.1" y="137" width="56.9" height="31.3" rx="2" fill="#59626e"/>
+<rect x="103.1" y="31.7" width="51.2" height="31.3" rx="2" fill="#59626e"/>
+<rect x="245.4" y="31.7" width="51.2" height="31.3" rx="2" fill="#59626e"/>
+<rect x="103.1" y="137" width="51.2" height="31.3" rx="2" fill="#59626e"/>
+<rect x="256.8" y="137" width="39.8" height="31.3" rx="2" fill="#59626e"/>
+</g>
+</svg>

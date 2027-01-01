@@ -1,0 +1,24 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-writable-snapshots",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Making one copies nothing. It needs a snapshot that exists already, and a new, empty place for the folder.",
+   "What hasn't been changed is read from the snapshot beneath. In Dell's example the copy of a file \"only consumes five physical blocks, as compared with 18019 blocks in the original file.\"",
+   "\"Metadata will be consumed in full for each file and directory in a snapshot.\" So names and properties are written anew for every folder, as its files are looked at.",
+   "\"The read-only source snapshot will be locked for the entire life cycle of a writable snapshot.\" Deleting the writable one takes the lock off.",
+   "\"Writable snapshots cannot be refreshed from a newer read-only source snapshot.\" For newer data one makes a new one.",
+   "No snapshot can be taken of one, and it can't be sent to another cluster with SyncIQ or backed up over NDMP. Deduplication doesn't work on it.",
+   "They are deleted by hand, one at a time, and the cluster then clears them away in a job of its own.",
+   "The same paper names two limits: \"up to thirty active writable snapshots\" on a cluster by default, and in another place a default of 1,024 that it advises against changing.",
+   "It came with OneFS 9.3, and it is used by command or through the programming interface. The web page has no buttons for it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

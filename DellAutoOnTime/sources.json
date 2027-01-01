@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://Manualslib.com/manual/894595/Dell-Optiplex-9020m.html?page=44",
+  "label": null,
+  "publisher": "Dell OptiPlex 9020M Owner's Manual",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"This feature does not work if you turn off your computer using the switch on a power strip or surge protector\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://support.microsoft.com/en-us/windows/how-to-adjust-power-and-sleep-settings-26f623b5-4fcc-4194-863d-b824e5ea7679",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Windows 11 sends an idle computer to sleep by itself. By its new defaults this takes 5 or 15 minutes on mains power, depending on the kind of computer. A school can set something else."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ca/000146342/dell-command-powershell-provider-autoon-feature",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The setting \"sets the time of day when the user would like the computer to turn on automatically\". \"There are four options namely Disabled, Every Day, Weekdays, and Select Days.\"",
+   "There is \"only one option to set auto-on hour and minute which is common across all days of the week\".",
+   "It can be set from Windows with Dell's PowerShell tool, with the BIOS password if there is one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ca/000206660/auto-on-time-bios-setting-issue-on-dell-desktops",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On some desktops \"the computer auto turns on every day when the Select Days are enabled\". Dell calls it a mistake in the BIOS. Version 1.9.0 corrects it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-qcs1250-slim-desktop/dell-pro-slim-qcs1250_om/bios-setup-options?guid=guid-2004e67e-025f-46c9-a314-5b5daee02b09&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "A Dell Pro Slim desktop of 2025 has it too: \"Enable to set the computer to turn on automatically every day or on a preselected date and time.\" It is off when the computer is new."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

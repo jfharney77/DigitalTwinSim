@@ -1,6 +1,6 @@
 # PERC fast initialization: hands over a new array after a minute, and goes on making it for days while you use it
 
-- **Twin:** `DellPERCInitialization` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPERCInitialization/`](../DellPERCInitialization/README.md) · **Family:** storage · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPERC13` follows one write through a power cut, on an array that is long finished. The spec for `DellPERCPatrolRead` looks for bad places week after week. The spec for `DellPERCCapacityExpansion` makes an old array bigger. This one is about the first week of a new one.
 
 ## The idea

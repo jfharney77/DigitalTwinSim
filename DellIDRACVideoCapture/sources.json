@@ -1,0 +1,77 @@
+[
+ {
+  "url": "https://www.dell.com/community/en/conversations/poweredge-hardware-general/video-capture/66fa6d8d1dbf6b33a5298766",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "A Dell moderator recommends filming until the end of the self-test, because then all of it is on the film."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/systems-management-general/clear-lifecycle-logs/647f3016f4ccf8a8de6025fc",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The iDRAC's written log, the Lifecycle Log, is made to last. By the answers in Dell's forum, from 2013, restarting only the iDRAC doesn't clear it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000195058/idrac-9-crash-screen-capture",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The iDRAC9 keeps films of the last three starts, the newest first, and one film of the last crash. The article was last changed on September 11, 2026.",
+   "\"If iDRAC is reset, the boot capture video is not available as it is stored in RAM and is deleted.\" The article doesn't say where the film of a crash is kept.",
+   "It takes fifty pictures a minute while a server starts and plays them back at one a second.",
+   "One setting has three choices: no films, film until the memory for it is full, or film until the end of the self-test.",
+   "It needs the Enterprise licence, and the right to see the server's screen from afar or an administrator's rights. The time shown is the iDRAC's own.",
+   "The film of a crash can be saved as an .mpg file. The films of starts come in a format of their own and have to be exported to .mov."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-in/idrac10-lifecycle-controller-v2-xx-series/idrac10_1.20.xx_ug/iDRAC10-Version-120xx-Users-Guide",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The list of contents of the iDRAC10 guide has no entry for video capture. So this page is about the iDRAC9."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/1244291/Dell-Idrac-8.html?page=282",
+  "label": null,
+  "publisher": "iDRAC8 User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The guide of the older iDRAC8 describes the same function. \"A crash video logs the sequence of events leading to the failure.\" It counts fifty pictures for a whole start."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

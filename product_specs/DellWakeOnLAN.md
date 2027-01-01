@@ -1,6 +1,6 @@
 # Dell Wake-on-LAN: calls a sleeping computer over the network, and the setting that lets it sleep best also puts its ear to sleep
 
-- **Twin:** `DellWakeOnLAN` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellWakeOnLAN/`](../DellWakeOnLAN/README.md) · **Family:** client · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** The spec for `DellAutoOnTime` has a clock inside the computer that wakes it. `DellPro14Premium` reaches a laptop by its management chip. This one has neither a clock nor a chip of that kind, only an ear, and somebody outside who calls.
 
 ## The idea

@@ -1,6 +1,6 @@
 # PowerSwitch port security: lets each socket know one device, and can't tell that device from another that uses its name
 
-- **Twin:** `DellPortSecurity` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellPortSecurity/`](../DellPortSecurity/README.md) · **Family:** network · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerSwitchE3200` and `DellPowerSwitchN2248PX` are switches for offices, and they ask how much a device draws and not who it is. The spec for `DellStormControl` limits how much a port may say, and this one how many may speak on it.
 
 ## The idea

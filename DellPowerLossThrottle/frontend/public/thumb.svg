@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerLossThrottle anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="149" y="31.5" width="65.8" height="87.7" rx="2" fill="#59626e"/>
+<rect x="231.3" y="80.8" width="60.3" height="38.4" rx="2" fill="#59626e"/>
+<rect x="231.3" y="135.6" width="60.3" height="32.9" rx="2" fill="#59626e"/>
+<rect x="83.3" y="31.5" width="49.3" height="38.4" rx="2" fill="#f25751"/>
+<rect x="83.3" y="80.8" width="49.3" height="38.4" rx="2" fill="#f25751"/>
+<rect x="160" y="135.6" width="54.8" height="32.9" rx="2" fill="#59626e"/>
+<rect x="28.4" y="135.6" width="49.3" height="32.9" rx="2" fill="#59626e"/>
+<rect x="94.2" y="135.6" width="49.3" height="32.9" rx="2" fill="#59626e"/>
+<rect x="28.4" y="31.5" width="38.4" height="38.4" rx="2" fill="#59626e"/>
+<rect x="28.4" y="80.8" width="38.4" height="38.4" rx="2" fill="#59626e"/>
+<rect x="231.3" y="31.5" width="28.8" height="38.4" rx="2" fill="#59626e"/>
+<rect x="262.8" y="31.5" width="28.8" height="38.4" rx="2" fill="#59626e"/>
+</g>
+</svg>

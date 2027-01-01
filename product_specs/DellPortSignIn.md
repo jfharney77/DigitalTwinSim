@@ -1,6 +1,6 @@
 # PowerSwitch 802.1X: asks each device who it is before it may say anything else, and waits 90 seconds for printers that can't answer
 
-- **Twin:** `DellPortSignIn` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellPortSignIn/`](../DellPortSignIn/README.md) · **Family:** network · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec for `DellPortSecurity` looks at a badge that anybody can copy. `DellSafeID` lets a person sign in to a computer. Here a device signs in to the network, and the interesting ones are those that can't.
 
 ## The idea

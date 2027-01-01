@@ -1,6 +1,6 @@
 # PowerSwitch DHCP snooping: believes an address only if it comes through the right door, and so can lock out the real office that gives them
 
-- **Twin:** `DellDHCPSnooping` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellDHCPSnooping/`](../DellDHCPSnooping/README.md) · **Family:** network · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec for `DellPortSignIn` asks who somebody is, and the one for `DellPortSecurity` how many there are. This one lets everybody in and looks at what they say.
 
 ## The idea

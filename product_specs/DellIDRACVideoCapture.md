@@ -1,6 +1,6 @@
 # iDRAC video capture: films the last three starts and the last crash, and keeps the starts only in its own short memory
 
-- **Twin:** `DellIDRACVideoCapture` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellIDRACVideoCapture/`](../DellIDRACVideoCapture/README.md) · **Family:** management · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellIDRAC` follows the management chip while it starts and writes its log. The spec for `DellIDRACHeatAllowance` is about a book that is kept for seven years. This one is about something the chip sees and soon forgets.
 
 ## The idea

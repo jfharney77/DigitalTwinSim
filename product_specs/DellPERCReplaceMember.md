@@ -1,6 +1,6 @@
 # PERC Replace Member: copies a disk while it is still alive, so the array never stands without protection
 
-- **Twin:** `DellPERCReplaceMember` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellPERCReplaceMember/`](../DellPERCReplaceMember/README.md) · **Family:** server · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsME5` works out a dead disk from the others. The spec for `DellPERCPatrolRead` looks for bad spots before a disk dies. `DellIDRAC` shows a warning that a part will soon fail. This one is about what one does with such a warning in the hours that are left.
 
 ## The idea

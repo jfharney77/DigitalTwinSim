@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellOneFSSmartFlash anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="28.4" y="31.5" width="65.8" height="137" rx="2" fill="#59626e"/>
+<rect x="250.4" y="31.5" width="41.1" height="137" rx="2" fill="#59626e"/>
+<rect x="116.1" y="119.2" width="71.3" height="49.3" rx="2" fill="#59626e"/>
+<rect x="116.1" y="31.5" width="71.3" height="41.1" rx="2" fill="#59626e"/>
+<rect x="206.6" y="91.8" width="27.4" height="76.7" rx="2" fill="#59626e"/>
+<rect x="116.1" y="83.6" width="71.3" height="24.7" rx="2" fill="#59626e"/>
+</g>
+</svg>

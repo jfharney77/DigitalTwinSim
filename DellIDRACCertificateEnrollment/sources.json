@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/",
+  "label": null,
+  "publisher": "CA/Browser Forum",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On the public web the longest life of a certificate goes down from 398 days to 47, in steps from March 2026 to March 2029. An issuing office inside a company may still choose longer."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://principledtechnologies.com/dell/iDRAC9-SSL-renewal-0220.pdf",
+  "label": null,
+  "publisher": "Principled Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "By hand it took 1 minute and 48 seconds and 11 steps for one server.",
+   "Preparing the automatic way took 14 minutes and 47 seconds once, and 1 minute and 15 seconds on each server. After that \"0 steps and 0 time\". It came with iDRAC9 version 4.00.00.00."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://sectigo.com/blog/ssl-certificate-expired",
+  "label": null,
+  "publisher": "Sectigo",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Whoever opens a page with an expired certificate sees \"Your connection is not private\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-poweredge-idrac-automatic-certificate-enrollment",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The iDRAC, the small computer in a Dell server through which it is managed, can \"enroll and monitor\" its own certificate. It speaks SCEP, a language for asking an issuing office, for example Microsoft's NDES."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/methods-to-manage-web-server-certificates-on-idrac",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"On expiry new certificate will be requested automatically.\" How many days before the end it asks isn't on the page.",
+   "The iDRAC shows a status: None, Enrolling, Enrolled or Error. One cause of an error is that the service of the issuing office can't be reached.",
+   "When a new certificate goes in, the iDRAC's web server restarts, and \"all existing web sessions are logged out\". The function needs the iDRAC Datacenter license."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,6 +1,6 @@
 # PowerSwitch MTU: lets every small packet through and drops the big ones without a word, at the one switch that nobody set
 
-- **Twin:** `DellSwitchMTU` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellSwitchMTU/`](../DellSwitchMTU/README.md) · **Family:** network · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsFabric` loses packets because a line is too full. The spec for `DellPortMirroring` loses copies. The spec for `DellBreakoutCable100To25` is about cables that don't fit. This one loses packets on an empty line, because they are too long.
 
 ## The idea

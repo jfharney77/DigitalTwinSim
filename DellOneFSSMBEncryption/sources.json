@@ -1,0 +1,51 @@
+[
+ {
+  "url": "https://dell.com/community/en/conversations/isilon/smb3-encryption/647f863df4ccf8a8de538aec",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "An owner found it set to No in the access zone, where \"the Access Zone setting (whether explicit or defaulted) overrides the global setting\". The two pages don't agree, so look at the zone itself.",
+   "The same owner: with the zone set to Yes, a Windows Server 2008 R2 is turned away from every share, encrypted or not. With No it gets in everywhere. He found no such setting for a single share; Dell's article speaks of one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/isilon/disable-smb3-potential-impact/6914b48cab6981352678018f",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "An administrator switched encryption off. Some computers stayed with their old session for more than 20 minutes, and things ran about 15% faster afterwards. One person's figures from one site."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/000206558/how-to-disable-enable-smb-encryption-in-isilon-along-with-additional-information-on-smb2-smb3-verisons",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"By default, SMB3 encryption is disabled.\"",
+   "The setting is called \"Enable encryption on encryption-capable SMB clients\". With it, \"Both encrypted and unencrypted clients are allowed access.\"",
+   "SMB3 \"is supported since Windows 8/Windows Server 2012\". Windows 7 and earlier don't have it.",
+   "A second setting, Reject Unencrypted Access, \"rejects both the SMB2 and SMB1 traffic\". It has no effect until encryption is switched on.",
+   "There is no setting that admits SMB3 alone.",
+   "The article says that Reject Unencrypted Access is on as delivered.",
+   "The command \"isi smb sessions list --verbose --format=table\" shows \"what version of the SMB protocol the clients are using.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

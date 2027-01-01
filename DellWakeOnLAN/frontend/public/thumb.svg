@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellWakeOnLAN anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="198.4" y="31.5" width="93.2" height="137" rx="2" fill="#70bbfb"/>
+<rect x="80.5" y="31.5" width="101.4" height="76.7" rx="2" fill="#59626e"/>
+<rect x="80.5" y="116.4" width="101.4" height="52.1" rx="2" fill="#59626e"/>
+<rect x="28.4" y="31.5" width="35.6" height="60.3" rx="2" fill="#59626e"/>
+<rect x="28.4" y="108.2" width="35.6" height="60.3" rx="2" fill="#87e8a2"/>
+<rect x="202.5" y="42.4" width="37" height="32.9" rx="2" fill="#59626e"/>
+<rect x="250.4" y="42.4" width="37" height="32.9" rx="2" fill="#59626e"/>
+<rect x="202.5" y="86.3" width="37" height="32.9" rx="2" fill="#87e8a2"/>
+<rect x="250.4" y="86.3" width="37" height="32.9" rx="2" fill="#59626e"/>
+<rect x="202.5" y="130.1" width="37" height="32.9" rx="2" fill="#59626e"/>
+<rect x="250.4" y="130.1" width="37" height="32.9" rx="2" fill="#59626e"/>
+</g>
+</svg>

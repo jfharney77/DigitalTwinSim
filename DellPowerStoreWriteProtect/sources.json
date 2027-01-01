@@ -1,0 +1,34 @@
+[
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-pr/000123351/powerstore-alerts-capacity-utilization",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Alerts come at 70, 80 and 90 percent and then at each percent from 95 to 99. \"Maintain less than 85% utilization rate per appliance.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-pr/000193645/powerstore-alerts-full-system-capacity-alerts",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"When an appliance reaches its full capacity, it enters a condition that is known as Write Protect Mode (WPM).\" All volumes become read-only, and any write fails. Snapshots and replication may stop as well.",
+   "\"To get out of WPM condition, the appliance must reclaim at minimum 16 GB of space.\" Then the volumes can be written to again, and one should go on until the appliance is at 85%.",
+   "The space of a deleted volume shows quickly on the screen, but collecting it runs in the background: \"It is recommended to wait several hours\".",
+   "Adding drives is the way out that Dell recommends. If volumes or snapshots are deleted, then one at a time, with all input and output stopped first. A volume helps only by the data that it shares with no other.",
+   "\"Reclaiming space by deleting snapshots or volumes initially requires additional space for System Data.\" If the space for system data has run out too, nothing should be deleted. Add drives, or call Dell."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerStoreImport anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="27.9" y="26" width="264.3" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="33.1" y="73.6" width="71.4" height="95.1" rx="2" fill="#59626e"/>
+<rect x="215.5" y="73.6" width="71.4" height="95.1" rx="2" fill="#59626e"/>
+<rect x="33.1" y="31.3" width="253.7" height="23.8" rx="2" fill="#59626e"/>
+<rect x="125.6" y="73.6" width="68.7" height="23.8" rx="2" fill="#59626e"/>
+<rect x="125.6" y="109.2" width="68.7" height="23.8" rx="2" fill="#59626e"/>
+<rect x="125.6" y="144.9" width="31.7" height="23.8" rx="2" fill="#87e8a2"/>
+<rect x="162.6" y="144.9" width="31.7" height="23.8" rx="2" fill="#59626e"/>
+</g>
+</svg>

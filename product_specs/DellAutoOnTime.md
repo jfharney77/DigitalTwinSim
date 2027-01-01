@@ -1,6 +1,6 @@
 # Dell Auto On Time: starts the computers before anybody comes, and knows neither holidays nor how to turn them off
 
-- **Twin:** `DellAutoOnTime` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellAutoOnTime/`](../DellAutoOnTime/README.md) · **Family:** client · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec for `DellPeakShift` takes laptops off the mains at certain hours. The one for `DellTrustedUpdateExperience` is about updates, which need a computer that is running. This one is about how it comes to be running at all, when it is off and nobody is there.
 
 ## The idea

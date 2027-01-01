@@ -1,6 +1,6 @@
 # Data Domain encryption: locks what comes in from now on, and leaves the old backups open until somebody sends the cleaners round
 
-- **Twin:** `DellDataDomainEncryption` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellDataDomainEncryption/`](../DellDataDomainEncryption/README.md) · **Family:** resilience · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsDataDomain` and `DellPowerProtect` show that data which was encrypted before it came in can't be reduced any more. Here the locking comes afterwards, inside. The spec for `DellSecureEnterpriseKeyManager` is about where keys are kept. This one is about what a new key does to data that are already there.
 
 ## The idea

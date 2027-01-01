@@ -1,0 +1,65 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/poweredge-rc-h740p,poweredge-rc-h840_Users-Guide_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "A fast initialization \"overwrites the first and last 8 MB of the virtual disk\" and \"takes only 2-3 seconds to complete, but it is followed by BGI, which takes a longer time to complete.\" BGI is the background initialization.",
+   "\"During full initialization, the host cannot access the virtual disk.\" Afterwards no background work is needed.",
+   "\"If the system reboots during a full initialization, the operation aborts and a BGI begins on the virtual disk.\"",
+   "\"You cannot disable BGI permanently. If you cancel BGI, it automatically restarts within five minutes.\"",
+   "Background work \"typically causes some loss in performance until the operation completes.\" Dell gives no figure, and so the map gives none.",
+   "\"Any change in the BGI rate does not take effect until the next BGI run.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/poweredge-hddscsiraid/perc-h710-slow-initialization/647f99aef4ccf8a8ded1bed8",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "An owner of eight SAS disks on a PERC H710 had 4% after six hours. With the rate at 90% in place of 30%, and after a new start, it was 20% after nine hours. Later the work was reported to slow down again."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ie/000064995/poweredge-perc10-full-initialization-silently-partially-initialize-a-virtual-disk",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"Systems shipped from Dell are initialized with Fast Initialization.\"",
+   "Two old firmware versions of the PERC 10, 50.5.0-1750 and 50.5.1-2633, ended a full initialization too early on disks over 2 TB and said nothing. Dell names 50.5.0-2819 as repaired."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/1244291/Dell-Idrac-8.html?page=201",
+  "label": null,
+  "publisher": "Dell iDRAC8 User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "An older guide gives the fast kind 30 to 60 seconds, and says the background work starts five minutes after it. The story says \"a minute\".",
+   "\"Full initialization can take up to 1-2 minutes per GB.\" The guide is about ten years old. No figure for the newest controllers or for flash was found."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

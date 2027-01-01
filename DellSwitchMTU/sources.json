@@ -1,0 +1,89 @@
+[
+ {
+  "url": "https://datatracker.ietf.org/doc/rfc2923/",
+  "label": null,
+  "publisher": "RFC 2923",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The same trouble is known from networks at large. Small packets get through, so \"pings and some interactive TCP connections to the destination host work\", and the first large packet makes the connection hang."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dell.com/support/kbdoc/000124926",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "PowerStore, one of Dell's storage boxes, tests its own networks with two pings. When the small one comes back and the one of full size doesn't, it raises an alert. Dell says that usually a switch port on the way is set too low."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/networking-general/packets-dropped-mtu/647f46b1f4ccf8a8deed560f",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Some older switches of another Dell family have a counter for it, \"Received packets dropped > MTU\". It was seen on an N4032F and an N2048. On OS10, Dell's sample of an interface's counters has a line called giants, and the article doesn't say what it counts."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/powervault/ping-testing-jumbo-frames-not-behaving-as-expected/6b045e43328d50c45ea91b4c",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On a PowerVault ME5 a ping of 8,972 bytes that must not be cut comes back, and one of 8,973 doesn't. A customer measured it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-au/000228459/os10-mtu",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"The default MTU value is 9216 bytes starting from Release 10.5.4.4. Previously, it was 1532 bytes.\" MTU, short for maximum transmission unit, is the largest packet that a port lets through.",
+   "After an update to that release, ports that nobody ever set take the new figure. The article was last changed on November 7, 2025.",
+   "\"If the MTU is set too low, larger packets are dropped\". Cutting them into pieces \"is not supported on most Dell Power Switches\". The S4200-ON and the S5148-ON are named as exceptions.",
+   "A VLAN, which is a network inside the network, takes the smallest figure set on it or on any of its ports."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.rfc-editor.org/rfc/rfc879",
+  "label": null,
+  "publisher": "RFC 879",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "A packet of a file carries its own size minus 40 bytes, for two heads of 20 bytes each."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

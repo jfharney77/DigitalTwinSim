@@ -1,0 +1,47 @@
+[
+ {
+  "url": "https://www.dell.com/community/Networking-General/DHCP-Snooping-on-OS10/td-p/8399499",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The owner of a pair of S5232F-ON switches turned the function on, and no computer got an address any more. With it off, all was well. The thread ended without a cause."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000218723/dell-networking-sonic-dynamic-host-configuration-protocol-dhcp-snooping",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"The system drops any DHCP-server-to-client messages that it receives on untrusted interfaces.\" Computers go on untrusted ports and DHCP servers on trusted ones.",
+   "\"By default, all ports are untrusted.\" The port that leads to the real server has to be marked by hand. The function is turned on for the switch and for each virtual network (VLAN).",
+   "It also compares the sender of a request with the address written inside it. That check is on from the start and can be turned off, for example where a router passes requests on.",
+   "The switch keeps a list of which address belongs to which computer on which port. Entries can also be made by hand."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerSwitch-S4112F-ON/Manual/591950?page=206",
+  "label": null,
+  "publisher": "OS10 User Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "In Dell's guide for OS10 the same function is off until somebody turns it on. A DHCP server on an untrusted port is called a rogue server, and its packets are dropped. The list holds at most 4,000 entries, and the management network is left out."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

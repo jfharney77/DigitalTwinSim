@@ -1,0 +1,51 @@
+[
+ {
+  "url": "https://www.dell.com/community/Isilon/Enabling-L3-Cache-and-populating-it/m-p/7073824",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A program that walks through all files fills it too. If it is small, that pushes out what people need. A customer wrote it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-bg/000321641/powerscale-understanding-l3-cache-and-metadata-strategies",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Memory and flash together should hold at least 150% of what is in daily use. On archive nodes the flash can keep notes about files only. If SmartFlash is turned on later, whatever already lies on the flash drives has to be moved to the disks first. The article was last changed on May 16, 2025.",
+   "The other way to use the flash in a node is to keep the notes about files on it, which Dell calls metadata read acceleration. Dell advises it where mostly such notes are read, and SmartFlash where there are many scattered reads."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h13249-wp-powerscale-onefs-smartflash.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "SmartFlash is a cache on flash drives inside a storage node. A cache keeps copies of what was read, so that it needn't be fetched again. It is filled from the node's memory: \"Blocks evicted from L2 cache are candidates for inclusion in L3 cache\". L2 is Dell's name for the memory here, and L3 for the flash.",
+   "What goes out of memory first is what has gone unused for longest.",
+   "A filter decides what is kept. Notes about files come before the files themselves. A block that was read all by itself is always kept. A short row is kept if it has been read at least twice. A row \"of 16 or more blocks (128 KB)\" isn't kept, since a disk is good at reading in a row.",
+   "A read takes about 100 microseconds from memory, about 200 from the flash and 1 to 10 milliseconds from a disk.",
+   "The flash \"is highly durable and persists across node reboots\". What was in memory at that moment isn't moved over: \"there is no automatic flushing of L2 cache blocks to L3 cache\".",
+   "If one of its drives dies, nothing has to be rebuilt, since the originals are on the disks. After the drive is replaced it takes \"some time\" to fill again.",
+   "\"All-flash nodes do not need an L3 cache because all data and metadata blocks already reside on SSDs.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,6 +1,6 @@
 # OneFS SMB encryption: seals the line for every computer that can, and then has to say what becomes of the ones that can't
 
-- **Twin:** `DellOneFSSMBEncryption` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellOneFSSMBEncryption/`](../DellOneFSSMBEncryption/README.md) · **Family:** resilience · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** The spec for `DellDataDomainEncryption` locks what lies on the disks. `DellFortZero` decides who may come in. The spec for `DellPowerScaleAccessZones` keeps two companies apart on one box. This one locks the way between the desk and the box, and the subject is the old scanner in the hall.
 
 ## The idea

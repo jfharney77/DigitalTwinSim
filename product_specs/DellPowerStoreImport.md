@@ -1,6 +1,6 @@
 # PowerStore import: moves a volume while it is being used, and keeps the old one up to date so that you can still turn back
 
-- **Twin:** `DellPowerStoreImport` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPowerStoreImport/`](../DellPowerStoreImport/README.md) · **Family:** storage · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerStoreElite` lets a new appliance join a cluster of its own kind. The spec for `DellMetroNode` also swaps an old array for a new one while people work, with a pair of servers that stays in between. Here nothing is in between. The new system does it itself, and the idea is the way back, which lasts until one button is pressed.
 
 ## The idea

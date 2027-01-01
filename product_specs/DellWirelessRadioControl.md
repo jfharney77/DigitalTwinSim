@@ -1,6 +1,6 @@
 # Dell Wireless Radio Control: turns off the Wi-Fi as soon as a cable is in, and doesn't ask whether the cable leads anywhere
 
-- **Twin:** `DellWirelessRadioControl` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellWirelessRadioControl/`](../DellWirelessRadioControl/README.md) · **Family:** client · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellThunderboltDock` and `DellProSmartDock` bring the cable to the laptop. `DellPro14Premium` can be reached over Wi-Fi when it is broken. This one decides which of the two networks a laptop may use at all.
 
 ## The idea

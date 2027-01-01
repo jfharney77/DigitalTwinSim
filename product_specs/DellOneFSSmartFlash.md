@@ -1,6 +1,6 @@
 # OneFS SmartFlash: remembers what the memory has just forgotten, so on its first day it knows nothing
 
-- **Twin:** `DellOneFSSmartFlash` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellOneFSSmartFlash/`](../DellOneFSSmartFlash/README.md) · **Family:** storage · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerScaleH710` has flash for this in its nodes and says that it isn't in its figures. The spec for `DellME5AutoTiering` moves the data itself to faster disks. Here nothing is moved, and a second memory lives on what the first throws away.
 
 ## The idea

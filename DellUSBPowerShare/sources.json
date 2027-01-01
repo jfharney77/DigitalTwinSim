@@ -1,0 +1,48 @@
+[
+ {
+  "url": "https://www.dell.com/community/en/conversations/precision-mobile-workstations/precision-7560-usb-charging-devices-if-powered-off/647fa41ff4ccf8a8dea3851c",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "An owner of a Precision 7560 found USB-C devices charging with the laptop powered off. The accepted answer: with the charger plugged in, that is by design."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000156341/what-is-powershare",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Only USB ports with a lightning bolt or a battery printed beside them can do it.",
+   "In the BIOS you choose how much of the battery may be shared. Set to 25%, a device can charge until the laptop's battery is down to 25%.",
+   "\"The laptop may allow the battery to discharge down to 50% before the PowerShare feature is disabled.\" The article doesn't say which models do that.",
+   "Asleep, the socket gives power on battery and on the charger. In hibernation and powered down, on the charger only.",
+   "On many newer laptops the option is off until somebody turns it on."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/3203247/Dell-P139g.html?page=101",
+  "label": null,
+  "publisher": "Dell P139G service manual",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "One Dell service manual describes it as charging phones from the battery while the system is asleep, and says that it is disabled by default."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

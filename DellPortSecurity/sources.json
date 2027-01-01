@@ -1,0 +1,62 @@
+[
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ca/000218833/dell-networking-sonic-how-to-configure-port-security",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On switches with SONiC port security is \"Disabled\" until somebody switches it on. Then one address is allowed on each port, and the limit can be set from 1 to 4,097.",
+   "At the limit the port learns no more addresses. \"All packets with unknown source addresses on the port are dropped at this stage.\" The log says \"Port Mac Security violation\".",
+   "An administrator can make a port forget what it has learned."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000120215/how-to-enable-802-1x-authentication-on-dell-networking-force10-switches",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "With 802.1X a device may neither send nor receive until it has proved who it is, for example with a user name and password, to a server that the switch asks. Written for OS9, Dell's older switch software."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.eccouncil.org/cybersecurity-exchange/ethical-hacking/mac-address-spoofing/",
+  "label": null,
+  "publisher": "EC-Council",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "An attacker \"uses a simple command in the operating system\" to change the address of a network card. \"The change is usually instantaneous and requires no reboot.\" The same page calls port security \"a common, though weak, physical security measure\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/MX9116n/Manual/591707?page=1191",
+  "label": null,
+  "publisher": "Dell SmartFabric OS10 User Guide 10.5.1",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On switches with OS10 somebody can choose what follows: drop and write it down, drop in silence, let it through without learning the address, or shut the port.",
+   "An address that was learned on one guarded port and turns up on another counts as a violation on OS10 unless something else is set.",
+   "On OS10 learned addresses don't grow old by themselves. A restart forgets them, unless the \"sticky\" setting is on and the configuration has been saved."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,6 +1,6 @@
 # OneFS SmartDedupe: finds the doubles long after they were written, so the space comes back weeks later or not at all
 
-- **Twin:** `DellOneFSSmartDedupe` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellOneFSSmartDedupe/`](../DellOneFSSmartDedupe/README.md) · **Family:** storage · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsDataDomain` recognises what it already has while it comes in and never writes it. The spec for `DellPowerMaxDataReduction` packs what lies still. The spec for `DellOneFSSmallFiles` puts small things into one box. This one lets everything be written first and comes round afterwards, at night, with a broom.
 
 ## The idea
