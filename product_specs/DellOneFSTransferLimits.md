@@ -1,6 +1,6 @@
 # PowerScale SmartPools transfer limits: stops clearing up when the archive is nine tenths full, and leaves the old files where they are in the way
 
-- **Twin:** `DellOneFSTransferLimits` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellOneFSTransferLimits/`](../DellOneFSTransferLimits/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerScaleF910` moves one directory by policy to a new group of nodes. The spec for [`DellPowerScaleCloudPools`](DellPowerScaleCloudPools.md) moves old files into the cloud. Both ask what moves. This one asks when to stop.
 
 ## The idea

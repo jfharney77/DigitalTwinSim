@@ -1,0 +1,62 @@
+[
+ {
+  "url": "https://www.dell.com/support/kbdoc/ar-qa/000189241/powerflex-manager-esx-pna-deployments-with-os10-switches-may-fail-depending-on-the-switch-cabling",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell describes installations that fail for exactly this reason: the server's first network port is on the cable that the switch didn't open. Its advice is to swap the two cables. The article was last changed on January 9, 2026."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ai/000184053/dell-emc-networking-os10-lacp-link-aggregation-pxe-boot-servers",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "With fallback turned on the switch starts a timer, 15 seconds unless something else is set. If no LACP message has come by then, it makes one port of the group work by itself.",
+   "The port with the lowest priority number is taken, and between equals the one with the lowest name. With the same name on both switches of a pair, it is the port on the switch with the lower system MAC address.",
+   "The port is chosen only once. The timer doesn't start again until all the cables of the group have gone down and come up, usually through a cold start of the server.",
+   "When LACP messages begin to arrive, the switch goes back to the ordinary rule by itself.",
+   "LACP is short for Link Aggregation Control Protocol and PXE for Preboot execution environment, the way a server starts from the network. \"When clients boot in PXE mode, they cannot send LACP PDUs and the switch does not enable the LACP PortChannel.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-qa/000238082/dell-networking-os10-how-to-configure-lacp-individual",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "From OS10 10.5.3.0 there is another function, LACP individual. A port that hears no LACP message works by itself, and this can be more than one port of the group. It can't be used together with fallback on the same group."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerSwitch-S4128F-ON/Manual/591960?page=171",
+  "label": null,
+  "publisher": "OS10 Enterprise Edition User Guide 10.4.1.0",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In a pair of switches fallback has to be set on both. It should be used on an untagged VLAN, because a server starting from the network sends no tag. Adding a port with a lower priority number to the group makes the switch choose again."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

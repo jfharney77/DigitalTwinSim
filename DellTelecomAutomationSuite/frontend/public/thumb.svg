@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellTelecomAutomationSuite anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="28.4" y="31.5" width="263.1" height="38.4" rx="2" fill="#59626e"/>
+<rect x="99.7" y="126" width="93.2" height="42.5" rx="2" fill="#70bbfb"/>
+<rect x="94.2" y="83.6" width="100" height="27.4" rx="2" fill="#70bbfb"/>
+<rect x="28.4" y="126" width="60.3" height="42.5" rx="2" fill="#70bbfb"/>
+<rect x="202.8" y="41.3" width="85.5" height="25.2" rx="2" fill="#59626e"/>
+<rect x="206.6" y="126" width="43.9" height="42.5" rx="2" fill="#70bbfb"/>
+<rect x="31.7" y="41.3" width="57.6" height="25.2" rx="2" fill="#59626e"/>
+<rect x="28.4" y="83.6" width="52.1" height="27.4" rx="2" fill="#70bbfb"/>
+<rect x="145.7" y="41.3" width="52.1" height="25.2" rx="2" fill="#59626e"/>
+<rect x="206.6" y="83.6" width="43.9" height="27.4" rx="2" fill="#59626e"/>
+<rect x="94.2" y="41.3" width="46.6" height="25.2" rx="2" fill="#59626e"/>
+<rect x="264.1" y="126" width="27.4" height="42.5" rx="2" fill="#59626e"/>
+</g>
+</svg>

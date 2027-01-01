@@ -1,6 +1,6 @@
 # PowerScale Small File Storage Efficiency: packs small files into one box, because alone each of them has to be stored three times
 
-- **Twin:** `DellOneFSSmallFiles` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellOneFSSmallFiles/`](../DellOneFSSmallFiles/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerScale` shows that small files are kept as whole copies and says that packing is left out. The spec for [`DellPowerMaxDataReduction`](DellPowerMaxDataReduction.md) makes data smaller. Here nothing gets smaller. It is only put next to something else.
 
 ## The idea

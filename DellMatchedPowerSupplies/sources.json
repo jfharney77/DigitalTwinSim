@@ -1,0 +1,63 @@
+[
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-bf/000127944/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A supply that doesn't match flashes green five times when it is plugged into a running server, and turns off. Dell names efficiency, features, health and voltage as reasons.",
+   "In a running server only one supply at a time may be taken out. The server lives on the other one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000198364/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Two like supplies of 1,100 W or more also count as unlike if one is on 90 to 140 V and the other on 180 to 264 V. Then \"power redundancy is unavailable\", which means that neither covers for the other.",
+   "Dell made supplies of 1,100 W and of 1,400 W for the same generation of servers."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerEdge-R760/Manual/696980?page=325",
+  "label": null,
+  "publisher": "Dell PowerEdge R760 Installation and Service Manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"If two PSUs are used, they must be of the same type and have the same maximum output power.\" PSU is short for power supply unit.",
+   "\"When correcting a PSU mismatch, replace the PSU with the blinking indicator.\"",
+   "\"To change from a high output configuration to a low output configuration or vice versa, you must power off the system.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/3419857/Dell-2wmyn.html?page=126",
+  "label": null,
+  "publisher": "Dell PowerEdge R550 manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Swapping the PSU to make a matched pair can result in an error condition and an unexpected system shutdown.\"",
+   "Supplies from older generations of servers don't match, \"even if the PSUs have the same power rating\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

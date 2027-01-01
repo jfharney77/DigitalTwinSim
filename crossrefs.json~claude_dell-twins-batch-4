@@ -23,7 +23,7 @@
  ],
  "size": {
   "width": 3270,
-  "height": 2126,
+  "height": 2258,
   "nodeWidth": 210,
   "nodeHeight": 16
  },
@@ -42,9 +42,9 @@
    "frontendPort": 5348,
    "description": "One DDR5 registered DIMM from slot power to its first cache line: the board hands it 12 V and its own PMIC makes the 1.1 V rails, the module is two independent 40-bit subchannels sharing one RCD, each returns a whole 64-byte cache line in one 16-beat burst, and two of them double the requests in flight, not the 44.8 GB/s peak a DDR5-5600 module shares with any 64-bit channel at that rate.",
    "x": 280,
-   "y": 918,
+   "y": 1006,
    "column": 1,
-   "row": 39
+   "row": 43
   },
   {
    "id": "Dell14S",
@@ -78,9 +78,9 @@
    "frontendPort": 5318,
    "description": "A $299.99 27-inch 4K monitor whose cable decides what the panel shows: on DisplayPort 1.4, 120 Hz at 8 bits or 60 Hz at 10 bits, by the twin's arithmetic.",
    "x": 2280,
-   "y": 1380,
+   "y": 1446,
    "column": 9,
-   "row": 60
+   "row": 63
   },
   {
    "id": "DellAIOpsIncidentManagement",
@@ -126,9 +126,9 @@
    "frontendPort": 5176,
    "description": "A gaming laptop's AC power path: adapter handshake, budget, charge, hybrid supplement.",
    "x": 2280,
-   "y": 918,
+   "y": 962,
    "column": 9,
-   "row": 39
+   "row": 41
   },
   {
    "id": "DellAlienware25",
@@ -138,9 +138,9 @@
    "frontendPort": 5331,
    "description": "A 320 Hz monitor that runs at 255 Hz over HDMI: the port's ceiling on the pixel clock sets the refresh rate, and the refresh rate sets how fast the picture is drawn, on the twin's estimate of the timing.",
    "x": 2280,
-   "y": 1336,
+   "y": 1402,
    "column": 9,
-   "row": 58
+   "row": 61
   },
   {
    "id": "DellAlienware25QDOLED",
@@ -174,9 +174,9 @@
    "frontendPort": 5329,
    "description": "Two 26.7-inch QD-OLED gaming monitors on one pan that speeds up: the 4K 240 Hz AW2725Q shows 1.5 times finer detail standing still, the QHD 280 Hz AW2725D shows more above about 55 mm/s, and the 4K panel asks the GPU for 1.93 times the pixels a second.",
    "x": 2280,
-   "y": 720,
+   "y": 764,
    "column": 9,
-   "row": 30
+   "row": 32
   },
   {
    "id": "DellAlienware34QDOLED",
@@ -210,9 +210,9 @@
    "frontendPort": 5263,
    "description": "A full-tower gaming desktop whose seven fans all blow in: the case is pressurised, heated air leaves through fanless rear vents, and intake equals exhaust on every step.",
    "x": 2280,
-   "y": 786,
+   "y": 808,
    "column": 9,
-   "row": 33
+   "row": 34
   },
   {
    "id": "DellAlienwareAurora",
@@ -222,9 +222,9 @@
    "frontendPort": 5337,
    "description": "A mid-size gaming desktop sold with an RTX 5060 Ti on a 500 W supply where NVIDIA's page asks for 600 W: on the twin's estimates the known build closes at 422 W of the 500, and Dell lists no supply for the RTX 5070 and 5080 builds.",
    "x": 2280,
-   "y": 1116,
+   "y": 1160,
    "column": 9,
-   "row": 48
+   "row": 50
   },
   {
    "id": "DellAlienwareOLED39",
@@ -234,9 +234,21 @@
    "frontendPort": 5244,
    "description": "An OLED monitor's session: every pixel is its own light, black costs nothing, and each pixel wears with the light it has emitted.",
    "x": 2280,
-   "y": 1028,
+   "y": 1072,
    "column": 9,
-   "row": 44
+   "row": 46
+  },
+  {
+   "id": "DellAlienwareProHeadset",
+   "name": "DellAlienwareProHeadset",
+   "family": "client",
+   "status": "built",
+   "frontendPort": 5547,
+   "description": "A gaming headset with two radios that listens to one at a time: while it plays the game the telephone doesn't exist for it, and its noise cancelling takes away the buzzing on the table.",
+   "x": 2280,
+   "y": 192,
+   "column": 9,
+   "row": 6
   },
   {
    "id": "DellAlienwareProKeyboard",
@@ -246,9 +258,9 @@
    "frontendPort": 5484,
    "description": "A wireless keyboard that runs 798 hours with its lights off and 72 with them on, by Dell's figures: about nine tenths of the battery goes into being looked at.",
    "x": 2280,
-   "y": 192,
+   "y": 214,
    "column": 9,
-   "row": 6
+   "row": 7
   },
   {
    "id": "DellAlienwareProMouse",
@@ -258,9 +270,9 @@
    "frontendPort": 5330,
    "description": "A wireless gaming mouse whose two battery figures, 32 hours at 4 kHz and 120 at 1 kHz, fix a line in report rate: 4 kHz saves 0.375 ms of average wait for 3.75 times the drain, and Dell's 0.25 ms is the whole report interval, not the average wait.",
    "x": 2280,
-   "y": 1138,
+   "y": 1182,
    "column": 9,
-   "row": 49
+   "row": 51
   },
   {
    "id": "DellAvamar",
@@ -299,6 +311,18 @@
    "row": 0
   },
   {
+   "id": "DellChassisIntrusion",
+   "name": "DellChassisIntrusion",
+   "family": "resilience",
+   "status": "built",
+   "frontendPort": 5550,
+   "description": "A switch under a server's lid that remembers being opened, even with the plug out: it lives on a coin cell, and once that is flat such an opening leaves no trace, while the log still looks complete.",
+   "x": 2030,
+   "y": 82,
+   "column": 8,
+   "row": 1
+  },
+  {
    "id": "DellChromebook11",
    "name": "DellChromebook11",
    "family": "client",
@@ -306,9 +330,9 @@
    "frontendPort": 5434,
    "description": "A school laptop whose last update is fixed at June 2036 whenever you buy it: the ten years run in the shop and the store room too, so buying late buys less.",
    "x": 2280,
-   "y": 214,
+   "y": 236,
    "column": 9,
-   "row": 7
+   "row": 8
   },
   {
    "id": "DellChromebook14",
@@ -318,9 +342,9 @@
    "frontendPort": 5335,
    "description": "A classroom Chromebook with a 45 Wh pack and a 30-unit charging cart on one 15 A circuit: on the twin's estimated school day the pack ends at 38% new and 22.5% at 80% health, ExpressCharge on all 30 draws 1,263 W of the 1,440 W the circuit carries at 80%, and Boost on all 30 asks 1,658 W for up to 20 minutes, over that figure and under the breaker's 1,800 W.",
    "x": 2280,
-   "y": 236,
+   "y": 258,
    "column": 9,
-   "row": 8
+   "row": 9
   },
   {
    "id": "DellCircularDesign",
@@ -330,9 +354,9 @@
    "frontendPort": 5197,
    "description": "A product's material ledger, which closes rather than ends.",
    "x": 2780,
-   "y": 280,
+   "y": 346,
    "column": 11,
-   "row": 10
+   "row": 13
   },
   {
    "id": "DellClientDeviceManager",
@@ -354,9 +378,9 @@
    "frontendPort": 5180,
    "description": "AIOps observability: the life of one batch of telemetry becoming an insight.",
    "x": 1780,
-   "y": 390,
+   "y": 434,
    "column": 7,
-   "row": 15
+   "row": 17
   },
   {
    "id": "DellCloudLink",
@@ -366,9 +390,9 @@
    "frontendPort": 5449,
    "description": "Keys for encrypted virtual machines that are handed out only to a call from an approved network: a stolen copy stays noise, and your own machines wait too if you change their addresses.",
    "x": 2030,
-   "y": 82,
+   "y": 104,
    "column": 8,
-   "row": 1
+   "row": 2
   },
   {
    "id": "DellCloudSnapshotManager",
@@ -378,9 +402,21 @@
    "frontendPort": 5440,
    "description": "Cloud backup by label: a machine made on Tuesday with the right word is saved that night, and one with a spelling mistake is passed over while the nightly report shows no errors.",
    "x": 2030,
-   "y": 104,
+   "y": 126,
    "column": 8,
-   "row": 2
+   "row": 3
+  },
+  {
+   "id": "DellComfortViewPlus",
+   "name": "DellComfortViewPlus",
+   "family": "client",
+   "status": "built",
+   "frontendPort": 5564,
+   "description": "A monitor that moves its blue light out of one narrow band and doesn't turn it down: the page stays white, so nobody switches it off, and the certificate measures a share and not an amount.",
+   "x": 2280,
+   "y": 280,
+   "column": 9,
+   "row": 10
   },
   {
    "id": "DellCommandSecureBIOS",
@@ -402,9 +438,9 @@
    "frontendPort": 5536,
    "description": "One small keyboard for a PC, a laptop and a tablet: it saves the space of two, and sooner or later a sentence is typed into the wrong one.",
    "x": 2280,
-   "y": 258,
+   "y": 302,
    "column": 9,
-   "row": 9
+   "row": 11
   },
   {
    "id": "DellConferenceMonitorP5525QC",
@@ -414,9 +450,9 @@
    "frontendPort": 5382,
    "description": "A 55-inch meeting-room monitor that carries the room's computer in a holder in its back and powers it: one mains lead feeds the room where there were two, and that one lead then stops everything.",
    "x": 2280,
-   "y": 280,
+   "y": 324,
    "column": 9,
-   "row": 10
+   "row": 12
   },
   {
    "id": "DellConnectedProvisioning",
@@ -438,9 +474,9 @@
    "frontendPort": 5232,
    "description": "A Fibre Channel director where a host must log in before it can speak, and may speak only to what it was zoned with.",
    "x": 1030,
-   "y": 566,
+   "y": 610,
    "column": 4,
-   "row": 23
+   "row": 25
   },
   {
    "id": "DellConnectrixDS7710B",
@@ -515,6 +551,18 @@
    "row": 1
   },
   {
+   "id": "DellControlledTurbo",
+   "name": "DellControlledTurbo",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5549,
+   "description": "A setting that gives up the processor's top speed so that its clock stops changing: the best answer comes a little later, and the late ones no longer come late.",
+   "x": 280,
+   "y": 82,
+   "column": 1,
+   "row": 1
+  },
+  {
    "id": "DellCreatorEditionDesktop",
    "name": "DellCreatorEditionDesktop",
    "family": "client",
@@ -522,9 +570,9 @@
    "frontendPort": 5517,
    "description": "A small Windows desktop whose 128 GB are shared by a language model and every other program: its Linux sister has fast sockets for joining a second box, and this one has none, so a model larger than its memory is refused.",
    "x": 2280,
-   "y": 434,
+   "y": 456,
    "column": 9,
-   "row": 17
+   "row": 18
   },
   {
    "id": "DellCyberDetect",
@@ -534,9 +582,9 @@
    "frontendPort": 5192,
    "description": "Byte-level ransomware detection: which snapshot is the last clean one?",
    "x": 2030,
-   "y": 456,
+   "y": 544,
    "column": 8,
-   "row": 18
+   "row": 22
   },
   {
    "id": "DellDataDestruction",
@@ -558,9 +606,9 @@
    "frontendPort": 5375,
    "description": "Old backups moved from a deduplicating store to the cloud: 60 TB go up and 15 TB come free at home, because the rest of their pieces are shared with last night's backup and have to stay.",
    "x": 2030,
-   "y": 126,
+   "y": 148,
    "column": 8,
-   "row": 3
+   "row": 4
   },
   {
    "id": "DellDataDomainInstantAccess",
@@ -570,9 +618,21 @@
    "frontendPort": 5526,
    "description": "Virtual machines that start straight from their backup while the storage is being repaired: nothing is copied back first, but there are only 64 places, and they are lent for seven days.",
    "x": 2030,
-   "y": 148,
+   "y": 170,
    "column": 8,
-   "row": 4
+   "row": 5
+  },
+  {
+   "id": "DellDataDomainLowBandwidth",
+   "name": "DellDataDomainLowBandwidth",
+   "family": "resilience",
+   "status": "built",
+   "frontendPort": 5566,
+   "description": "A setting for a very thin line between two backup stores: it finds a stored page that is nearly the same and sends only what changed, which halves the load on a thin line and costs time on a fast one.",
+   "x": 2030,
+   "y": 192,
+   "column": 8,
+   "row": 6
   },
   {
    "id": "DellDataDomainRetentionLock",
@@ -582,9 +642,9 @@
    "frontendPort": 5502,
    "description": "A lock on backups that knows no password: until its date nobody deletes them, not a thief, not the administrator, so a store that was locked full by mistake can only wait.",
    "x": 2030,
-   "y": 170,
+   "y": 214,
    "column": 8,
-   "row": 5
+   "row": 7
   },
   {
    "id": "DellDataDomainVirtualEdition",
@@ -594,9 +654,9 @@
    "frontendPort": 5431,
    "description": "A backup store in the cloud that keeps data on cheap storage and its list on fast disks: the better the data squeezes, the sooner the list is full, with half of the cheap storage still empty.",
    "x": 2030,
-   "y": 192,
+   "y": 236,
    "column": 8,
-   "row": 6
+   "row": 8
   },
   {
    "id": "DellDataLakehouse",
@@ -690,9 +750,9 @@
    "frontendPort": 5459,
    "description": "A free program that passes one keyboard to a second computer over the office network: it works while a copy runs at the other end, and is gone while that computer restarts and waits for a key.",
    "x": 2280,
-   "y": 302,
+   "y": 346,
    "column": 9,
-   "row": 11
+   "row": 13
   },
   {
    "id": "DellE2426H",
@@ -702,9 +762,9 @@
    "frontendPort": 5447,
    "description": "An office monitor that still has a VGA socket, on which the picture arrives without pixels: the monitor must guess where each of 1,920 begins, and a guess two too long leaves upright bands of blur.",
    "x": 2280,
-   "y": 324,
+   "y": 368,
    "column": 9,
-   "row": 12
+   "row": 14
   },
   {
    "id": "DellEnterpriseHub",
@@ -726,9 +786,9 @@
    "frontendPort": 5425,
    "description": "Switch software made of ten separate parts around one small database: seven can be restarted while the chip forwards from the table it has, and three stop the traffic because the table is written anew.",
    "x": 1030,
-   "y": 192,
+   "y": 170,
    "column": 4,
-   "row": 6
+   "row": 5
   },
   {
    "id": "DellExascale",
@@ -738,9 +798,21 @@
    "frontendPort": 5184,
    "description": "A parallel file system where metadata leaves the data path.",
    "x": 780,
-   "y": 258,
+   "y": 324,
    "column": 3,
-   "row": 9
+   "row": 12
+  },
+  {
+   "id": "DellExtendedBatteryService",
+   "name": "DellExtendedBatteryService",
+   "family": "lifecycle",
+   "status": "built",
+   "frontendPort": 5561,
+   "description": "A cover that pays for a worn-out laptop battery once and ends on the day the new one arrives: a battery that fails early uses up years that were already paid for.",
+   "x": 2780,
+   "y": 126,
+   "column": 11,
+   "row": 3
   },
   {
    "id": "DellFaultResilientMemory",
@@ -750,9 +822,21 @@
    "frontendPort": 5540,
    "description": "A setting that keeps an eighth of a server's memory twice, for the one program that forty virtual machines stand on: a bad spot there stops nothing, and the forty themselves are as exposed as before.",
    "x": 280,
-   "y": 82,
+   "y": 126,
    "column": 1,
-   "row": 1
+   "row": 3
+  },
+  {
+   "id": "DellForeignCardCooling",
+   "name": "DellForeignCardCooling",
+   "family": "management",
+   "status": "built",
+   "frontendPort": 5541,
+   "description": "A server that blows hard at a card it doesn't recognise, because it can't know what the card needs: the noise can be turned off slot by slot, and then nobody is watching that card.",
+   "x": 1780,
+   "y": 148,
+   "column": 7,
+   "row": 4
   },
   {
    "id": "DellFortZero",
@@ -767,6 +851,18 @@
    "row": 20
   },
   {
+   "id": "DellHBA465i",
+   "name": "DellHBA465i",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5544,
+   "description": "A card that hands sixteen disks to the server just as they are: right for software that keeps its own copies, and without such software each disk stands alone and nobody says so.",
+   "x": 280,
+   "y": 148,
+   "column": 1,
+   "row": 4
+  },
+  {
    "id": "DellHuddleMonitorP4326QEB",
    "name": "DellHuddleMonitorP4326QEB",
    "family": "client",
@@ -774,9 +870,9 @@
    "frontendPort": 5522,
    "description": "A meeting-room monitor with camera, microphones and speakers built in: the picture of the far end of the table can be made larger, and the microphones still reach only the three metres Dell tested.",
    "x": 2280,
-   "y": 346,
+   "y": 390,
    "column": 9,
-   "row": 13
+   "row": 15
   },
   {
    "id": "DellIDRAC",
@@ -786,9 +882,21 @@
    "frontendPort": 5177,
    "description": "The BMC's own firmware bring-up, with the host powered off throughout.",
    "x": 1780,
-   "y": 456,
+   "y": 478,
    "column": 7,
-   "row": 18
+   "row": 19
+  },
+  {
+   "id": "DellIDRACHeatAllowance",
+   "name": "DellIDRACHeatAllowance",
+   "family": "management",
+   "status": "built",
+   "frontendPort": 5562,
+   "description": "A server that keeps a book of the last year's warm hours: one hour in ten may be warmer than usual and one in a hundred hotter still, and no single hour is ever the mistake.",
+   "x": 1780,
+   "y": 170,
+   "column": 7,
+   "row": 5
   },
   {
    "id": "DellIDRACLockdown",
@@ -798,9 +906,9 @@
    "frontendPort": 5524,
    "description": "A lock on a server's settings and firmware that stops even its administrator until it is taken off: it stops the mistake at two in the morning, and the urgent update just as well.",
    "x": 1780,
-   "y": 148,
+   "y": 192,
    "column": 7,
-   "row": 4
+   "row": 6
   },
   {
    "id": "DellIDRACSharedPort",
@@ -810,9 +918,9 @@
    "frontendPort": 5535,
    "description": "A server's repair computer sharing the server's own network socket: it saves a cable on every ordinary day, and on the day the network fails both are out of reach.",
    "x": 1780,
-   "y": 170,
+   "y": 214,
    "column": 7,
-   "row": 5
+   "row": 7
   },
   {
    "id": "DellIDRACVirtualMedia",
@@ -822,9 +930,9 @@
    "frontendPort": 5531,
    "description": "A disc on your laptop that a server in another city takes for its own drive: every file crosses your home line, and closing the lid pulls the disc out.",
    "x": 1780,
-   "y": 192,
+   "y": 236,
    "column": 7,
-   "row": 6
+   "row": 8
   },
   {
    "id": "DellIR7000",
@@ -846,9 +954,9 @@
    "frontendPort": 5513,
    "description": "One finished Windows for every model in the company, built on a PC that has no real parts: it fits everywhere because the drivers are missing, so somebody has to add them at the end.",
    "x": 1780,
-   "y": 214,
+   "y": 258,
    "column": 7,
-   "row": 7
+   "row": 9
   },
   {
    "id": "DellIncidentRecoveryRetainer",
@@ -858,9 +966,9 @@
    "frontendPort": 5493,
    "description": "Hours of an incident team bought before anything happens: on the bad morning nobody has to be found and no contract signed, and after a quiet year what wasn't used is gone.",
    "x": 2030,
-   "y": 214,
+   "y": 258,
    "column": 8,
-   "row": 7
+   "row": 9
   },
   {
    "id": "DellInsightIQ",
@@ -894,9 +1002,9 @@
    "frontendPort": 5415,
    "description": "A controller that lets a leak in a water-cooled rack drip for up to five minutes: the servers can be shut down before their water is cut, and the price is counted in litres on the floor.",
    "x": 1780,
-   "y": 236,
+   "y": 302,
    "column": 7,
-   "row": 8
+   "row": 11
   },
   {
    "id": "DellKeepYourHardDrive",
@@ -906,9 +1014,21 @@
    "frontendPort": 5476,
    "description": "A paid right to keep a broken drive: it can no longer be wiped, it mustn't be smashed if it has to go back, and once it stays with you, looking after it is yours too.",
    "x": 2780,
-   "y": 126,
+   "y": 148,
    "column": 11,
-   "row": 3
+   "row": 4
+  },
+  {
+   "id": "DellLACPFallback",
+   "name": "DellLACPFallback",
+   "family": "network",
+   "status": "built",
+   "frontendPort": 5558,
+   "description": "A switch that opens one of two joined cables for a server too new to speak: after 15 silent seconds it makes an exception, so that the server can fetch the system that will speak.",
+   "x": 1030,
+   "y": 214,
+   "column": 4,
+   "row": 7
   },
   {
    "id": "DellLatitude7350Detachable",
@@ -918,9 +1038,9 @@
    "frontendPort": 5472,
    "description": "A tablet with its processor behind the glass that works faster on a table than in your hands: a back that is fine for a table is too hot for a palm, so the chip is held back.",
    "x": 2280,
-   "y": 368,
+   "y": 478,
    "column": 9,
-   "row": 14
+   "row": 19
   },
   {
    "id": "DellLatitude7455",
@@ -930,9 +1050,9 @@
    "frontendPort": 5393,
    "description": "A business laptop with an Arm processor that runs programs built for Intel by translating them as they go, which cannot be done for a driver: a company's forty programs fall into three piles, and the smallest sets the date.",
    "x": 2280,
-   "y": 456,
+   "y": 544,
    "column": 9,
-   "row": 18
+   "row": 22
   },
   {
    "id": "DellLifecycleController",
@@ -942,9 +1062,9 @@
    "frontendPort": 5387,
    "description": "The program on a PowerEdge board that gives a replaced card its predecessor's settings at the next start, and by default its predecessor's firmware too, even when the new card came with a newer version.",
    "x": 1780,
-   "y": 280,
+   "y": 324,
    "column": 7,
-   "row": 10
+   "row": 12
   },
   {
    "id": "DellLiveOptics",
@@ -954,9 +1074,9 @@
    "frontendPort": 5386,
    "description": "A free collector that adds up the same minute on every server: 344 virtual machines whose worst minutes add up to 4,454 operations a second need 1,219 together, and the answer is only as good as the week it watched.",
    "x": 1780,
-   "y": 302,
+   "y": 346,
    "column": 7,
-   "row": 11
+   "row": 13
   },
   {
    "id": "DellLogisticsOnlineInventory",
@@ -966,9 +1086,9 @@
    "frontendPort": 5486,
    "description": "A cupboard of spare parts on your own site: the repair happens in minutes and the waiting comes afterward, for the shelf, as long as somebody scans every part out.",
    "x": 1780,
-   "y": 324,
+   "y": 368,
    "column": 7,
-   "row": 12
+   "row": 14
   },
   {
    "id": "DellLongLifeBattery",
@@ -978,9 +1098,9 @@
    "frontendPort": 5532,
    "description": "A second laptop battery for $20 more that holds no more than the ordinary one: nothing to notice in the first year, and in the third it still lasts a working day, on figures that are only partly Dell's.",
    "x": 2280,
-   "y": 984,
+   "y": 1028,
    "column": 9,
-   "row": 42
+   "row": 44
   },
   {
    "id": "DellMDR",
@@ -990,9 +1110,9 @@
    "frontendPort": null,
    "description": "Spec only: managed detection and response.",
    "x": 2030,
-   "y": 544,
+   "y": 588,
    "column": 8,
-   "row": 22
+   "row": 24
   },
   {
    "id": "DellME5AutoTiering",
@@ -1014,9 +1134,9 @@
    "frontendPort": 5508,
    "description": "Pictures of a mainframe's disks every few minutes in up to 1,024 fields: halving the gap between them halves how far back they reach, unless you give them more fields.",
    "x": 2030,
-   "y": 236,
+   "y": 280,
    "column": 8,
-   "row": 8
+   "row": 10
   },
   {
    "id": "DellManagementPortal",
@@ -1026,9 +1146,21 @@
    "frontendPort": 5505,
    "description": "Every PC gets a BIOS password of its own that nobody has to know: one leaked password opens one PC and not a hundred, and the passwords stay in the PCs even when the list that knows them is gone.",
    "x": 1780,
-   "y": 368,
+   "y": 500,
    "column": 7,
-   "row": 14
+   "row": 20
+  },
+  {
+   "id": "DellMatchedPowerSupplies",
+   "name": "DellMatchedPowerSupplies",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5555,
+   "description": "Two power supplies that have to be alike: a stronger spare blinks five times and is turned off by the server, and pulling the old one to make a new pair can leave it dark.",
+   "x": 280,
+   "y": 170,
+   "column": 1,
+   "row": 5
   },
   {
    "id": "DellMetroNode",
@@ -1050,9 +1182,9 @@
    "frontendPort": 5512,
    "description": "A program that carries ten years of files and settings to a new PC over the home network: the programs themselves stay behind, and the old PC may already be wiped when you notice.",
    "x": 2780,
-   "y": 148,
+   "y": 170,
    "column": 11,
-   "row": 4
+   "row": 5
   },
   {
    "id": "DellMixedUseDrive",
@@ -1074,9 +1206,9 @@
    "frontendPort": 5475,
    "description": "A touch monitor that takes its picture in by one road and sends your finger out by another: over HDMI the second road is a cable of its own, and it may end at a different computer.",
    "x": 2280,
-   "y": 522,
+   "y": 566,
    "column": 9,
-   "row": 21
+   "row": 23
   },
   {
    "id": "DellMonitorP2425E",
@@ -1086,9 +1218,9 @@
    "frontendPort": 5481,
    "description": "An office monitor with 1,200 lines where its sister has 1,080: menus take the same number of lines on both, so all of the extra goes to the page, and a film gets two black bars.",
    "x": 2280,
-   "y": 544,
+   "y": 632,
    "column": 9,
-   "row": 22
+   "row": 26
   },
   {
    "id": "DellMonitorP8624QT",
@@ -1098,9 +1230,9 @@
    "frontendPort": 5383,
    "description": "An 86-inch classroom touch monitor with pixels to spare: a whole worksheet is readable from five of 30 seats, because a letter's height and not its sharpness is what the back row runs out of.",
    "x": 2280,
-   "y": 610,
+   "y": 654,
    "column": 9,
-   "row": 25
+   "row": 27
   },
   {
    "id": "DellMouseMS526C",
@@ -1110,9 +1242,21 @@
    "frontendPort": 5439,
    "description": "A mouse with a fingerprint reader that Windows' strictest sign-in accepts, because it compares the finger itself and carries a certificate from the factory: at another desk you are back to your PIN.",
    "x": 2280,
-   "y": 632,
+   "y": 676,
    "column": 9,
-   "row": 26
+   "row": 28
+  },
+  {
+   "id": "DellNVMePrepareToRemove",
+   "name": "DellNVMePrepareToRemove",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5560,
+   "description": "A button that asks the operating system to let go of a fast drive before you pull it: a lamp blinks when it is safe, if the drive is idle and a small helper program was ever installed.",
+   "x": 280,
+   "y": 192,
+   "column": 1,
+   "row": 6
   },
   {
    "id": "DellNativeEdge",
@@ -1122,9 +1266,9 @@
    "frontendPort": 5187,
    "description": "Zero-touch edge onboarding: one human action, and it never increments again.",
    "x": 2530,
-   "y": 214,
+   "y": 236,
    "column": 10,
-   "row": 7
+   "row": 8
   },
   {
    "id": "DellNetWorker",
@@ -1134,9 +1278,9 @@
    "frontendPort": 5412,
    "description": "Backup software whose machine in the middle no longer carries the data: each server sends only what the store lacks, straight to it, and the machine that has almost nothing to do still cannot be missed.",
    "x": 2030,
-   "y": 258,
+   "y": 302,
    "column": 8,
-   "row": 9
+   "row": 11
   },
   {
    "id": "DellOS10ZeroTouch",
@@ -1146,9 +1290,9 @@
    "frontendPort": 5515,
    "description": "New switches that ask the network for their settings and follow the answer: forty are ready with nobody there, a wrong digit in the file reaches all forty, and a stranger's laptop can answer too.",
    "x": 1030,
-   "y": 214,
+   "y": 258,
    "column": 4,
-   "row": 7
+   "row": 9
   },
   {
    "id": "DellObjectScale",
@@ -1158,9 +1302,9 @@
    "frontendPort": 5191,
    "description": "An object's life in a bucket with no directories: the whole key is hashed once at 1 object and at 120 million, listing reads every key a thousand at a time, and a metadata search reads only what matches.",
    "x": 780,
-   "y": 390,
+   "y": 456,
    "column": 3,
-   "row": 15
+   "row": 18
   },
   {
    "id": "DellObjectScaleX560",
@@ -1175,6 +1319,42 @@
    "row": 5
   },
   {
+   "id": "DellOneFSSmallFiles",
+   "name": "DellOneFSSmallFiles",
+   "family": "storage",
+   "status": "built",
+   "frontendPort": 5543,
+   "description": "A nightly job that packs many small files into large boxes, because a small file is kept three times and a box needs only about a quarter extra for protection: no file gets smaller, and there is more room.",
+   "x": 780,
+   "y": 192,
+   "column": 3,
+   "row": 6
+  },
+  {
+   "id": "DellOneFSTransferLimits",
+   "name": "DellOneFSTransferLimits",
+   "family": "storage",
+   "status": "built",
+   "frontendPort": 5548,
+   "description": "A mark at which the nightly job that moves old files to the archive stops: no file ends up where nobody would look, and what didn't fit stays on the fast disks until somebody notices.",
+   "x": 780,
+   "y": 214,
+   "column": 3,
+   "row": 7
+  },
+  {
+   "id": "DellOnsiteDiagnosis",
+   "name": "DellOnsiteDiagnosis",
+   "family": "lifecycle",
+   "status": "built",
+   "frontendPort": 5545,
+   "description": "A service that sends somebody to find the fault, so that nobody in the branch has to open the server: it saves the hours on the telephone and often costs a second visit.",
+   "x": 2780,
+   "y": 192,
+   "column": 11,
+   "row": 6
+  },
+  {
    "id": "DellOpenManageAnsible",
    "name": "DellOpenManageAnsible",
    "family": "management",
@@ -1182,9 +1362,9 @@
    "frontendPort": 5427,
    "description": "Modules that are told how 200 servers should be and not what to do: running the same file twice changes nothing the second time, and a mistake in the file reaches all 200 just as surely.",
    "x": 1780,
-   "y": 478,
+   "y": 544,
    "column": 7,
-   "row": 19
+   "row": 22
   },
   {
    "id": "DellOpenManageEnterprise",
@@ -1194,9 +1374,9 @@
    "frontendPort": 5245,
    "description": "A firmware baseline's life across a fleet: drift is computed from inventory, staged, and closed at a reboot window somebody chose.",
    "x": 1780,
-   "y": 434,
+   "y": 456,
    "column": 7,
-   "row": 17
+   "row": 18
   },
   {
    "id": "DellOpenManageMobile",
@@ -1206,9 +1386,9 @@
    "frontendPort": 5442,
    "description": "A phone that sets up a server with no network address yet, over a short-range radio that wakes only when somebody presses a button on the front: whoever ordered the server without the radio fetches the trolley.",
    "x": 1780,
-   "y": 522,
+   "y": 566,
    "column": 7,
-   "row": 21
+   "row": 23
   },
   {
    "id": "DellOpenManageServiceNow",
@@ -1218,9 +1398,9 @@
    "frontendPort": 5482,
    "description": "A link that turns server faults and Dell's support cases into help-desk tickets every 15 minutes: without it three lists about one broken disk soon disagree, and when its password runs out an empty list looks like a good week.",
    "x": 1780,
-   "y": 544,
+   "y": 588,
    "column": 7,
-   "row": 22
+   "row": 24
   },
   {
    "id": "DellOpenManageVMware",
@@ -1230,9 +1410,9 @@
    "frontendPort": 5432,
    "description": "A cluster of eight servers updated one at a time while the virtual machines move out of the way: nobody notices, as long as the other seven have room for the eighth one's work.",
    "x": 1780,
-   "y": 566,
+   "y": 610,
    "column": 7,
-   "row": 23
+   "row": 25
   },
   {
    "id": "DellOptimizer",
@@ -1242,9 +1422,21 @@
    "frontendPort": 5433,
    "description": "A laptop that locks a minute after its camera sees no face: far better than a timer when you leave, and wrong when you have only turned your head.",
    "x": 2280,
-   "y": 654,
+   "y": 698,
    "column": 9,
-   "row": 27
+   "row": 29
+  },
+  {
+   "id": "DellOwnershipTransfer",
+   "name": "DellOwnershipTransfer",
+   "family": "lifecycle",
+   "status": "built",
+   "frontendPort": 5556,
+   "description": "A repair contract that stays with the laptop while its paper names the old owner: five minutes on the day of the sale, or two paid years that wait for a form.",
+   "x": 2780,
+   "y": 214,
+   "column": 11,
+   "row": 7
   },
   {
    "id": "DellPCaaS",
@@ -1254,9 +1446,9 @@
    "frontendPort": 5445,
    "description": "Laptops that are rented for three years and go back while somebody else still wants them: the same machine works longer in all, and one forgotten in a drawer goes on costing rent.",
    "x": 2780,
-   "y": 170,
+   "y": 236,
    "column": 11,
-   "row": 5
+   "row": 8
   },
   {
    "id": "DellPERC13",
@@ -1266,9 +1458,33 @@
    "frontendPort": 5246,
    "description": "A RAID controller's write through a power cut: acknowledged from cache, saved to flash on stored energy, and replayed when power returns.",
    "x": 780,
-   "y": 588,
+   "y": 654,
    "column": 3,
-   "row": 24
+   "row": 27
+  },
+  {
+   "id": "DellPERCCapacityExpansion",
+   "name": "DellPERCCapacityExpansion",
+   "family": "storage",
+   "status": "built",
+   "frontendPort": 5565,
+   "description": "A disk added to a full array while people work: every stripe is picked up and laid down again over four disks, and it all takes longer than anybody expects.",
+   "x": 780,
+   "y": 236,
+   "column": 3,
+   "row": 8
+  },
+  {
+   "id": "DellPERCPatrolRead",
+   "name": "DellPERCPatrolRead",
+   "family": "storage",
+   "status": "built",
+   "frontendPort": 5553,
+   "description": "A weekly reading of every disk that finds bad spots while the other disks can still mend them: the same spot found after a disk has died can't be put right any more.",
+   "x": 780,
+   "y": 258,
+   "column": 3,
+   "row": 9
   },
   {
    "id": "DellPERCS160",
@@ -1278,9 +1494,9 @@
    "frontendPort": 5504,
    "description": "RAID made by a program on the server's own processor: every write goes to two drives with no card to buy, and as delivered it says done only when the drives have it, because its memory forgets in a power cut.",
    "x": 280,
-   "y": 126,
+   "y": 214,
    "column": 1,
-   "row": 3
+   "row": 7
   },
   {
    "id": "DellPeakShift",
@@ -1290,9 +1506,9 @@
    "frontendPort": 5384,
    "description": "A laptop setting that runs the machine from its battery through the dearest three hours while the cable stays in: a third of the day's energy leaves the afternoon, and whoever unplugs at five leaves with half a battery.",
    "x": 2280,
-   "y": 676,
+   "y": 720,
    "column": 9,
-   "row": 28
+   "row": 30
   },
   {
    "id": "DellPortableMonitorP1425",
@@ -1302,9 +1518,9 @@
    "frontendPort": 5381,
    "description": "A 14-inch travel monitor with no battery and no power supply: a 65 W charger plugged in through it gives the laptop 45 W, although the screen uses at most 7 of the other 20.",
    "x": 2280,
-   "y": 698,
+   "y": 742,
    "column": 9,
-   "row": 29
+   "row": 31
   },
   {
    "id": "DellPowerCoolERDHx",
@@ -1326,9 +1542,9 @@
    "frontendPort": 5229,
    "description": "Four sleds in 2U that share two power supplies and four fans and nothing else — one faults, and three never notice.",
    "x": 280,
-   "y": 412,
+   "y": 434,
    "column": 1,
-   "row": 16
+   "row": 17
   },
   {
    "id": "DellPowerEdgeHS5610",
@@ -1362,9 +1578,9 @@
    "frontendPort": 5252,
    "description": "A sled is replaced in a running modular chassis: the profile and its MAC addresses and WWNs belong to the slot, so the new sled logs in as the old one and nothing is re-entered.",
    "x": 280,
-   "y": 632,
+   "y": 654,
    "column": 1,
-   "row": 26
+   "row": 27
   },
   {
    "id": "DellPowerEdgeR260",
@@ -1374,9 +1590,9 @@
    "frontendPort": 5376,
    "description": "A small server 102 mm shorter than the one before it, so a 600 mm wall cabinet closes over its cables: what went with the length is the big disks that slid out, and changing one now means switching the server off.",
    "x": 280,
-   "y": 148,
+   "y": 236,
    "column": 1,
-   "row": 4
+   "row": 8
   },
   {
    "id": "DellPowerEdgeR360",
@@ -1386,9 +1602,9 @@
    "frontendPort": 5300,
    "description": "A 1U one-socket server for a room that is not a data hall: a 95 W processor, a BOSS-N1 boot card or an A2 GPU each hold it to the A2 room, the 700 W supply refuses a 120 V outlet, and when the closet's cooling stops the class it bought decides how long it has.",
    "x": 280,
-   "y": 170,
+   "y": 280,
    "column": 1,
-   "row": 5
+   "row": 10
   },
   {
    "id": "DellPowerEdgeR470",
@@ -1398,9 +1614,9 @@
    "frontendPort": 5308,
    "description": "A 1U one-socket Xeon 6 server whose front decides its back: Dell's thermal table runs a 250 W processor on standard fans behind eight E3.S drives but asks for the silver fans behind ten 2.5-inch drives, and 350 W needs the remote heatsink and the silver fans together.",
    "x": 280,
-   "y": 786,
+   "y": 874,
    "column": 1,
-   "row": 33
+   "row": 37
   },
   {
    "id": "DellPowerEdgeR4715",
@@ -1410,9 +1626,9 @@
    "frontendPort": 5399,
    "description": "A 1U one-socket AMD server that stops at 32 cores: on one measured database 24 cores did nine tenths of the 32-core's work, and the last eight cores brought a tenth, or almost a fifth when the data was on the drives.",
    "x": 280,
-   "y": 192,
+   "y": 368,
    "column": 1,
-   "row": 6
+   "row": 14
   },
   {
    "id": "DellPowerEdgeR570",
@@ -1422,9 +1638,9 @@
    "frontendPort": 5292,
    "description": "A one-socket 2U Xeon 6 server sized for a fleet: the core type sets the memory ceiling (1 TB on E-cores, 4 TB on P-cores), so it decides whether cores or memory run out first, and on Dell's default single 800 W supply one lost feed takes the whole fleet dark.",
    "x": 280,
-   "y": 742,
+   "y": 808,
    "column": 1,
-   "row": 31
+   "row": 34
   },
   {
    "id": "DellPowerEdgeR5715",
@@ -1434,9 +1650,9 @@
    "frontendPort": 5336,
    "description": "A 2U one-socket backup target with twelve 20 TB hard drives in RAID 6: the 8-core processor is enough and the disks set three clocks, about 12 minutes to land a night's new data, about an hour and a half to restore 1 TB and about a week to check every stored chunk, on the twin's drive estimates.",
    "x": 280,
-   "y": 214,
+   "y": 522,
    "column": 1,
-   "row": 7
+   "row": 21
   },
   {
    "id": "DellPowerEdgeR640",
@@ -1446,9 +1662,9 @@
    "frontendPort": 5354,
    "description": "The R740's processors and memory in half the height: twenty of them house forty processors in 20U instead of 40U, and give up a hundred card slots to do it.",
    "x": 280,
-   "y": 236,
+   "y": 742,
    "column": 1,
-   "row": 8
+   "row": 31
   },
   {
    "id": "DellPowerEdgeR650",
@@ -1458,9 +1674,9 @@
    "frontendPort": 5355,
    "description": "A 1U server with three card slots and a RAID controller that uses none of them: the controller sits at the front beside the drives, so all three slots stay for the network.",
    "x": 280,
-   "y": 324,
+   "y": 830,
    "column": 1,
-   "row": 12
+   "row": 35
   },
   {
    "id": "DellPowerEdgeR6525",
@@ -1470,9 +1686,9 @@
    "frontendPort": 5359,
    "description": "A 1U two-socket AMD server whose firmware can cut each processor into one, two or four memory neighbourhoods: the sixteen channels never change, only how far each core has to reach.",
    "x": 280,
-   "y": 434,
+   "y": 918,
    "column": 1,
-   "row": 17
+   "row": 39
   },
   {
    "id": "DellPowerEdgeR660",
@@ -1482,9 +1698,9 @@
    "frontendPort": 5356,
    "description": "Two 350 W processors in one rack unit: under full load the ledger of watts closes on every step, and the fans' own share grows fastest of all.",
    "x": 280,
-   "y": 808,
+   "y": 984,
    "column": 1,
-   "row": 34
+   "row": 42
   },
   {
    "id": "DellPowerEdgeR660xs",
@@ -1494,9 +1710,9 @@
    "frontendPort": 5310,
    "description": "A 1U Xeon server whose A3 and A4 ratings are worth nothing at the top of its altitude range: Dell's three class slopes meet near 3,000 m, so the five degrees a 150 W processor buys at sea level shrink to 3.3 in Denver and to none at 3,000 m.",
    "x": 280,
-   "y": 940,
+   "y": 1094,
    "column": 1,
-   "row": 40
+   "row": 47
   },
   {
    "id": "DellPowerEdgeR6615",
@@ -1506,9 +1722,9 @@
    "frontendPort": 5346,
    "description": "A 1U one-socket AMD server with twelve DIMM slots on twelve channels: 192 GB and 3 TB have the same 460.8 GB/s ceiling, so module size is the only capacity choice, and because no slot is ever spare, growing a full board means taking every module out.",
    "x": 280,
-   "y": 962,
+   "y": 1028,
    "column": 1,
-   "row": 41
+   "row": 44
   },
   {
    "id": "DellPowerEdgeR670",
@@ -1518,9 +1734,9 @@
    "frontendPort": 5304,
    "description": "A 1U two-socket Xeon 6 server with up to twenty-two E3.S drives: every drive, slot and network card is wired to one processor's PCIe lanes, the drives can read about seven times what one network card sends, and a second card on the other socket stops the bytes crossing only if each card serves its own socket's drives.",
    "x": 280,
-   "y": 720,
+   "y": 764,
    "column": 1,
-   "row": 30
+   "row": 32
   },
   {
    "id": "DellPowerEdgeR6715",
@@ -1530,9 +1746,9 @@
    "frontendPort": 5287,
    "description": "A 1U one-socket AMD server whose second DIMM on a channel doubles that channel's capacity and slows the whole memory bus: 24 DIMMs hold twice the memory of 12 and carry a lower bandwidth ceiling.",
    "x": 280,
-   "y": 984,
+   "y": 1050,
    "column": 1,
-   "row": 42
+   "row": 45
   },
   {
    "id": "DellPowerEdgeR6725",
@@ -1542,9 +1758,9 @@
    "frontendPort": 5295,
    "description": "A 1U two-socket server whose processor pick is also its cooling pick: Dell's own thermal tables send the 500 W EPYCs to liquid in four of eight drive chassis, and every other order to a named fan and room temperature.",
    "x": 280,
-   "y": 830,
+   "y": 852,
    "column": 1,
-   "row": 35
+   "row": 36
   },
   {
    "id": "DellPowerEdgeR740",
@@ -1554,9 +1770,9 @@
    "frontendPort": 5352,
    "description": "A 2U two-socket server that has to be switched off to change a boot drive: the BOSS card is on a riser under the lid, so the repair costs a shutdown, an open lid and a second power-on.",
    "x": 280,
-   "y": 1028,
+   "y": 1116,
    "column": 1,
-   "row": 44
+   "row": 48
   },
   {
    "id": "DellPowerEdgeR740xd",
@@ -1566,9 +1782,9 @@
    "frontendPort": 5353,
    "description": "The same 2U server with drives in three places: twelve at the front, four over the processors and two at the back, and the four in the middle are the ones the fans have to answer for.",
    "x": 280,
-   "y": 1050,
+   "y": 1138,
    "column": 1,
-   "row": 45
+   "row": 49
   },
   {
    "id": "DellPowerEdgeR750",
@@ -1578,9 +1794,9 @@
    "frontendPort": 5351,
    "description": "A 2U two-socket server that loses a boot drive and never stops: the BOSS-S2 card slides out of the back, so the same repair that takes its predecessor down costs no time off.",
    "x": 280,
-   "y": 1072,
+   "y": 1160,
    "column": 1,
-   "row": 46
+   "row": 50
   },
   {
    "id": "DellPowerEdgeR7515",
@@ -1590,9 +1806,9 @@
    "frontendPort": 5357,
    "description": "A one-socket 2U AMD server that feeds 24 NVMe drives from one processor: 128 PCIe lanes, 96 for the drives, 32 for the cards, and none stranded on a second socket.",
    "x": 280,
-   "y": 1094,
+   "y": 1182,
    "column": 1,
-   "row": 47
+   "row": 51
   },
   {
    "id": "DellPowerEdgeR7525",
@@ -1602,9 +1818,9 @@
    "frontendPort": 5358,
    "description": "A two-socket 2U AMD server where the same connectors carry either a link between the processors or drives: give up one link of four and 32 more lanes reach the devices.",
    "x": 280,
-   "y": 1116,
+   "y": 1204,
    "column": 1,
-   "row": 48
+   "row": 52
   },
   {
    "id": "DellPowerEdgeR760",
@@ -1614,9 +1830,9 @@
    "frontendPort": 5174,
    "description": "A 2U rack server from AC to operating system — the chassis-twin pattern.",
    "x": 280,
-   "y": 522,
+   "y": 544,
    "column": 1,
-   "row": 21
+   "row": 22
   },
   {
    "id": "DellPowerEdgeR760Thermal",
@@ -1638,9 +1854,9 @@
    "frontendPort": 5313,
    "description": "Four double-width GPUs at the front of a 2U server, so the processors breathe what the cards have warmed, and each riser belongs to one processor: four of the six card pairs cross between sockets, bridge or no bridge.",
    "x": 280,
-   "y": 1138,
+   "y": 1226,
    "column": 1,
-   "row": 49
+   "row": 53
   },
   {
    "id": "DellPowerEdgeR760xd2",
@@ -1662,9 +1878,9 @@
    "frontendPort": 5312,
    "description": "The cheaper 2U Xeon server whose room-temperature limit is the lowest number in its row of Dell's table: the 12 x 3.5-inch cage, a boot card or a 75 W GPU can set it, not the processor.",
    "x": 280,
-   "y": 1160,
+   "y": 1248,
    "column": 1,
-   "row": 50
+   "row": 54
   },
   {
    "id": "DellPowerEdgeR7615",
@@ -1674,9 +1890,9 @@
    "frontendPort": 5311,
    "description": "A one-socket 2U AMD server whose 5600 and 6400 MT/s DIMMs all run at 4800, because the 4th-generation EPYC sets the memory speed, and whose GPU rules refuse the 12 x 3.5-inch chassis and rear drives and want HPR Gold fans and L-type heat sinks.",
    "x": 280,
-   "y": 1006,
+   "y": 1072,
    "column": 1,
-   "row": 43
+   "row": 46
   },
   {
    "id": "DellPowerEdgeR7625",
@@ -1686,9 +1902,9 @@
    "frontendPort": 5309,
    "description": "A 2U two-socket AMD server sold with one socket filled: Riser Config 9's three slots, twelve of the 24 DIMM slots and no GPU are what the empty socket costs, and a warm room then takes the 64 GB DIMMs, the GPUs and every processor over 200 W.",
    "x": 280,
-   "y": 1182,
+   "y": 1270,
    "column": 1,
-   "row": 51
+   "row": 55
   },
   {
    "id": "DellPowerEdgeR770",
@@ -1698,9 +1914,9 @@
    "frontendPort": 5227,
    "description": "A 2U Xeon 6 server built from standard modules: the management card wakes alone and verifies the firmware before the processor board gets power.",
    "x": 280,
-   "y": 610,
+   "y": 632,
    "column": 1,
-   "row": 25
+   "row": 26
   },
   {
    "id": "DellPowerEdgeR770AP",
@@ -1710,9 +1926,9 @@
    "frontendPort": 5299,
    "description": "A two-socket 2U Xeon 6 server with twelve memory channels a socket and one DIMM on each: it buys 1.5 times the bandwidth per socket, and because the cores grow with the channels, bandwidth per core stays where the R770 left it.",
    "x": 280,
-   "y": 852,
+   "y": 896,
    "column": 1,
-   "row": 36
+   "row": 38
   },
   {
    "id": "DellPowerEdgeR7715",
@@ -1722,9 +1938,9 @@
    "frontendPort": 5334,
    "description": "One AMD EPYC 9005 socket in 2U with 18 processors on Dell's menu, where a per-core software licence picks the part: on AMD's all-core clocks and Dell's listed prices the 160-core 9845 is cheapest per unit of work with no licence, the 64-core 9575F from about $268 per core per year, and the 16-core 9175F only above about $12,600 (the twin's model).",
    "x": 280,
-   "y": 1204,
+   "y": 1292,
    "column": 1,
-   "row": 52
+   "row": 56
   },
   {
    "id": "DellPowerEdgeR7725",
@@ -1734,9 +1950,9 @@
    "frontendPort": 5240,
    "description": "A 2U AMD server whose 24 DIMM slots are full: CXL cards add memory the OS sees as a processor-less node, and placement decides speed, not fit.",
    "x": 280,
-   "y": 654,
+   "y": 676,
    "column": 1,
-   "row": 27
+   "row": 28
   },
   {
    "id": "DellPowerEdgeR7725xd",
@@ -1746,9 +1962,9 @@
    "frontendPort": 5319,
    "description": "A 2U storage server whose 24 NVMe drives can read about three times what its network can carry: the wire is the limit, the spare drive bandwidth rebuilds a lost drive without touching it, and Dell's lane count for the drives and slots does not add up, so that wiring is not drawn.",
    "x": 280,
-   "y": 676,
+   "y": 698,
    "column": 1,
-   "row": 28
+   "row": 29
   },
   {
    "id": "DellPowerEdgeR860",
@@ -1758,9 +1974,9 @@
    "frontendPort": 5345,
    "description": "Four sockets and 64 DIMMs folded into 2U on two power supplies instead of four: redundant means one supply carries the whole box, a build that fits one 2,400 W supply at 200 to 240 V does not fit it at 100 to 120 V, and Dell rates the 1,800 W and 2,800 W supplies for 200 to 240 V only.",
    "x": 280,
-   "y": 896,
+   "y": 962,
    "column": 1,
-   "row": 38
+   "row": 41
   },
   {
    "id": "DellPowerEdgeR8815",
@@ -1770,9 +1986,9 @@
    "frontendPort": 5424,
    "description": "A 1U server for 4.9 petabytes in twenty drives: the space is saved every day, and on the day the box dies the others need more than a day of full network to give every piece a second home again.",
    "x": 280,
-   "y": 1226,
+   "y": 1314,
    "column": 1,
-   "row": 53
+   "row": 57
   },
   {
    "id": "DellPowerEdgeR940",
@@ -1782,9 +1998,9 @@
    "frontendPort": 5360,
    "description": "A 3U server that grows from two processors to four by adding a floor: an expansion module with two more sockets and 24 more memory slots sits on top of the first two.",
    "x": 280,
-   "y": 1248,
+   "y": 1336,
    "column": 1,
-   "row": 54
+   "row": 58
   },
   {
    "id": "DellPowerEdgeR960",
@@ -1794,9 +2010,9 @@
    "frontendPort": 5293,
    "description": "A four-socket 4U server: one memory image, and most of it is remote to whichever core asks.",
    "x": 280,
-   "y": 874,
+   "y": 940,
    "column": 1,
-   "row": 37
+   "row": 40
   },
   {
    "id": "DellPowerEdgeR9810",
@@ -1806,9 +2022,9 @@
    "frontendPort": 5248,
    "description": "A single-socket 2U server, announced for 2027: sixteen memory channels and every card hang off one processor, so no memory access can cross a socket boundary.",
    "x": 280,
-   "y": 698,
+   "y": 720,
    "column": 1,
-   "row": 29
+   "row": 30
   },
   {
    "id": "DellPowerEdgeR9815",
@@ -1818,9 +2034,9 @@
    "frontendPort": 5417,
    "description": "A one-socket server whose sixteen memory slots take the big modules or the fast ones: 4 TB, or 1.6 times the speed and 2 TB, and work that does not fit makes the fast ones the slower choice.",
    "x": 280,
-   "y": 1270,
+   "y": 1358,
    "column": 1,
-   "row": 55
+   "row": 59
   },
   {
    "id": "DellPowerEdgeR9825",
@@ -1842,9 +2058,9 @@
    "frontendPort": 5377,
    "description": "A server front that gives two of ten drive places to the air, so that two 350 W processors can run without liquid in a room of 30 °C: covering the two places is not enough, they have to be open.",
    "x": 280,
-   "y": 1292,
+   "y": 1380,
    "column": 1,
-   "row": 56
+   "row": 60
   },
   {
    "id": "DellPowerEdgeStaticRails",
@@ -1854,9 +2070,9 @@
    "frontendPort": 5523,
    "description": "Rails that hold a server like a shelf and not like a drawer: they are the only ones that fit a rack with two posts, and every repair under the lid means taking the server out.",
    "x": 280,
-   "y": 1314,
+   "y": 1402,
    "column": 1,
-   "row": 57
+   "row": 61
   },
   {
    "id": "DellPowerEdgeT160",
@@ -1866,9 +2082,9 @@
    "frontendPort": 5288,
    "description": "A small tower with one power supply and one processor and no second of either, so its ledger is hours of downtime, not watts.",
    "x": 280,
-   "y": 544,
+   "y": 566,
    "column": 1,
-   "row": 22
+   "row": 23
   },
   {
    "id": "DellPowerEdgeT360",
@@ -1878,9 +2094,9 @@
    "frontendPort": 5314,
    "description": "A one-socket tower that is a table-top office machine in every build Dell tested but one: adding a 60 W NVIDIA A2 takes the same chassis to 7.5 bels, Dell's unattended data center category, and capping the card buys one category back.",
    "x": 280,
-   "y": 1336,
+   "y": 1424,
    "column": 1,
-   "row": 58
+   "row": 62
   },
   {
    "id": "DellPowerEdgeT560",
@@ -1890,9 +2106,9 @@
    "frontendPort": 5250,
    "description": "A two-socket tower beside a desk for one office day: one wall socket and a person within earshot are the limits, and the quiet build asks nothing else of the building.",
    "x": 280,
-   "y": 566,
+   "y": 610,
    "column": 1,
-   "row": 23
+   "row": 25
   },
   {
    "id": "DellPowerEdgeXE7100",
@@ -1902,9 +2118,9 @@
    "frontendPort": 5378,
    "description": "Servers of 100 disks and 143 kg, eight to a rack: the rack may stand with all eight, but with its switches and power strips in it the seventh server makes it too heavy to be rolled.",
    "x": 280,
-   "y": 1358,
+   "y": 1446,
    "column": 1,
-   "row": 59
+   "row": 63
   },
   {
    "id": "DellPowerEdgeXE7740",
@@ -1914,9 +2130,9 @@
    "frontendPort": 5294,
    "description": "An air-cooled 4U PCIe accelerator server filled two ways: eight 600 W cards or sixteen 75 W ones, and the same supply failure leaves the GPU zone 2,360 W short with the first and 1,240 W spare with the second.",
    "x": 280,
-   "y": 764,
+   "y": 786,
    "column": 1,
-   "row": 32
+   "row": 33
   },
   {
    "id": "DellPowerEdgeXE8545",
@@ -1926,9 +2142,9 @@
    "frontendPort": 5349,
    "description": "A 4U air-cooled server with four NVIDIA A100 SXM4 GPUs on NVLink and no switch, sold with 40 GB 400 W or 80 GB 500 W modules: the 80 GB build doubles the GPU memory to 320 GB and adds 400 W of GPU heat, and Dell's thermal table takes its room from ASHRAE A2's 35 °C to 28 °C, where iDRAC also moves its warning from 38 °C.",
    "x": 280,
-   "y": 1380,
+   "y": 1468,
    "column": 1,
-   "row": 60
+   "row": 64
   },
   {
    "id": "DellPowerEdgeXE8640",
@@ -1938,9 +2154,9 @@
    "frontendPort": 5315,
    "description": "Four 700 W H100 GPUs cooled by liquid that never leaves the box: every watt still leaves as air, no facility water, on 3+1 power supplies.",
    "x": 280,
-   "y": 1402,
+   "y": 1490,
    "column": 1,
-   "row": 61
+   "row": 65
   },
   {
    "id": "DellPowerEdgeXE8812",
@@ -1998,9 +2214,9 @@
    "frontendPort": 5239,
    "description": "An air-cooled 8-GPU server whose per-GPU network ports sit on the GPU board, so no PCIe slot is spent on GPU networking.",
    "x": 280,
-   "y": 390,
+   "y": 412,
    "column": 1,
-   "row": 15
+   "row": 16
   },
   {
    "id": "DellPowerEdgeXE9785",
@@ -2010,9 +2226,9 @@
    "frontendPort": 5468,
    "description": "An air-cooled server with eight graphics chips that stands ten units tall: two of them use up an ordinary rack's power, so the height costs nothing until the room gets more.",
    "x": 280,
-   "y": 1424,
+   "y": 1512,
    "column": 1,
-   "row": 62
+   "row": 66
   },
   {
    "id": "DellPowerEdgeXE9785L",
@@ -2022,9 +2238,9 @@
    "frontendPort": 5223,
    "description": "Eight AMD GPUs wired pair by pair, 28 links and no switch — and 2.3 TB of HBM in one box.",
    "x": 280,
-   "y": 302,
+   "y": 324,
    "column": 1,
-   "row": 11
+   "row": 12
   },
   {
    "id": "DellPowerEdgeXR5610",
@@ -2058,9 +2274,9 @@
    "frontendPort": 5238,
    "description": "A Cloud RAN distributed unit in one sled: the accelerator is in the processor, the fronthaul ports are on its face, and no sector goes on air before the clock locks.",
    "x": 2530,
-   "y": 192,
+   "y": 214,
    "column": 10,
-   "row": 6
+   "row": 7
   },
   {
    "id": "DellPowerEdgeXR9700",
@@ -2070,9 +2286,9 @@
    "frontendPort": 5237,
    "description": "A sealed outdoor server at the cell site: no outside air ever passes through it, and the weather is its only heat sink.",
    "x": 2530,
-   "y": 170,
+   "y": 192,
    "column": 10,
-   "row": 5
+   "row": 6
   },
   {
    "id": "DellPowerFlex",
@@ -2082,9 +2298,9 @@
    "frontendPort": 5189,
    "description": "Software-defined block storage: delete the controller and every node rebuilds.",
    "x": 780,
-   "y": 324,
+   "y": 412,
    "column": 3,
-   "row": 12
+   "row": 16
   },
   {
    "id": "DellPowerFlexPublicCloud",
@@ -2106,9 +2322,9 @@
    "frontendPort": 5385,
    "description": "Power limits that put twenty servers behind a 12 kW fuse planned for thirteen: each is promised less, nothing is created, and at month end ten of them ask for 900 W and get 600.",
    "x": 1780,
-   "y": 588,
+   "y": 632,
    "column": 7,
-   "row": 24
+   "row": 26
   },
   {
    "id": "DellPowerMax",
@@ -2118,9 +2334,9 @@
    "frontendPort": 5178,
    "description": "Rack-scale scale-out storage: drives hang off an InfiniBand fabric, not a director's bus.",
    "x": 780,
-   "y": 500,
+   "y": 522,
    "column": 3,
-   "row": 20
+   "row": 21
   },
   {
    "id": "DellPowerMaxDataReduction",
@@ -2130,9 +2346,9 @@
    "frontendPort": 5525,
    "description": "Storage that leaves the busiest data unpacked and packs the quiet data twice: it gives away room for speed, and loses the bet on the day the old books are opened.",
    "x": 780,
-   "y": 522,
+   "y": 566,
    "column": 3,
-   "row": 21
+   "row": 23
   },
   {
    "id": "DellPowerPath",
@@ -2142,9 +2358,9 @@
    "frontendPort": 5366,
    "description": "Multipathing software that benches a path which fails one request in a hundred: nothing reports such a path as broken, a quarter of the traffic keeps meeting it, and three good paths carry all 36,000 requests a second better than four.",
    "x": 780,
-   "y": 192,
+   "y": 280,
    "column": 3,
-   "row": 6
+   "row": 10
   },
   {
    "id": "DellPowerProtect",
@@ -2154,9 +2370,9 @@
    "frontendPort": 5183,
    "description": "Backup, dedupe, and an air gap the attack cannot cross.",
    "x": 2030,
-   "y": 434,
+   "y": 478,
    "column": 8,
-   "row": 17
+   "row": 19
   },
   {
    "id": "DellPowerProtectBackupServices",
@@ -2166,9 +2382,9 @@
    "frontendPort": 5461,
    "description": "A copy of a company's mail in another cloud: Microsoft deletes a leaver's mailbox 30 days after the licence goes, and the copy doesn't care who still has a licence, as long as its own subscription is paid.",
    "x": 2030,
-   "y": 280,
+   "y": 324,
    "column": 8,
-   "row": 10
+   "row": 12
   },
   {
    "id": "DellPowerProtectDD9410",
@@ -2178,9 +2394,9 @@
    "frontendPort": 5373,
    "description": "A backup store with a second controller that does nothing on every good night: when the first dies, about ten minutes are lost and not the night, but only for backup programs that can wait that long.",
    "x": 2030,
-   "y": 302,
+   "y": 346,
    "column": 8,
-   "row": 11
+   "row": 13
   },
   {
    "id": "DellPowerProtectDDReadyNode",
@@ -2190,9 +2406,9 @@
    "frontendPort": 5391,
    "description": "A backup store on an ordinary 2U server that comes in one size, 220 TB: a second box starts knowing nothing, so whatever both of them meet is stored twice, and which jobs go where decides how much.",
    "x": 2030,
-   "y": 324,
+   "y": 368,
    "column": 8,
-   "row": 12
+   "row": 14
   },
   {
    "id": "DellPowerProtectDM5500",
@@ -2202,9 +2418,9 @@
    "frontendPort": 5347,
    "description": "A 2U backup appliance with three capacities that differ: drives fitted, terabytes Dell allows and terabytes licensed. Ten more drives are worth nothing until a 3.84 TB cache SSD is in slot 3, and the last licence step is 16 TB because 256 does not divide by 12.",
    "x": 2030,
-   "y": 412,
+   "y": 456,
    "column": 8,
-   "row": 16
+   "row": 18
   },
   {
    "id": "DellPowerProtectDataManager",
@@ -2214,9 +2430,9 @@
    "frontendPort": 5416,
    "description": "Backup software that copies a running virtual machine without making it stand still, through a small piece in the host: after an upgrade underneath it falls back to the old way by itself, and nothing turns red.",
    "x": 2030,
-   "y": 346,
+   "y": 390,
    "column": 8,
-   "row": 13
+   "row": 15
   },
   {
    "id": "DellPowerProtectOne",
@@ -2226,9 +2442,9 @@
    "frontendPort": 5230,
    "description": "A protection policy written once on one control plane: it makes its own storage, and nobody carries a setting between two consoles.",
    "x": 2030,
-   "y": 478,
+   "y": 522,
    "column": 8,
-   "row": 19
+   "row": 21
   },
   {
    "id": "DellPowerRack",
@@ -2238,9 +2454,9 @@
    "frontendPort": 5253,
    "description": "Three factory-integrated racks from order to production: every connection inside a rack is made and tested at the factory, and the site lands only power, coolant and uplinks at the rack's edge.",
    "x": 530,
-   "y": 126,
+   "y": 148,
    "column": 2,
-   "row": 3
+   "row": 4
   },
   {
    "id": "DellPowerScale",
@@ -2250,9 +2466,9 @@
    "frontendPort": 5196,
    "description": "Scale-out NAS with one namespace: growing is adding a node, never a migration.",
    "x": 780,
-   "y": 434,
+   "y": 478,
    "column": 3,
-   "row": 17
+   "row": 19
   },
   {
    "id": "DellPowerScaleA3100",
@@ -2262,9 +2478,21 @@
    "frontendPort": 5437,
    "description": "A storage box whose disks lie four to a drawer: pulling a drawer to change one disk takes four away, but each belongs to a different group, so every group misses one, can bear another, and all files stay readable.",
    "x": 780,
-   "y": 214,
+   "y": 302,
    "column": 3,
-   "row": 7
+   "row": 11
+  },
+  {
+   "id": "DellPowerScaleAccessZones",
+   "name": "DellPowerScaleAccessZones",
+   "family": "storage",
+   "status": "built",
+   "frontendPort": 5559,
+   "description": "A wall through one storage cluster so that number 1001 is one person again: two firms with their own lists of people share the disks and never each other's files.",
+   "x": 780,
+   "y": 632,
+   "column": 3,
+   "row": 26
   },
   {
    "id": "DellPowerScaleAzure",
@@ -2274,9 +2502,9 @@
    "frontendPort": 5236,
    "description": "OneFS on Azure virtual machines: the same file system with the hardware deleted, and a first sync the link decides.",
    "x": 780,
-   "y": 302,
+   "y": 390,
    "column": 3,
-   "row": 11
+   "row": 15
   },
   {
    "id": "DellPowerScaleCloudPools",
@@ -2286,9 +2514,9 @@
    "frontendPort": 5491,
    "description": "Old files sent to cheaper storage in the cloud, with a slip of 8 KB left under the same name: the folder looks complete, also on the day when the cloud can't be reached.",
    "x": 780,
-   "y": 236,
+   "y": 676,
    "column": 3,
-   "row": 8
+   "row": 28
   },
   {
    "id": "DellPowerScaleCybersecurity",
@@ -2298,9 +2526,9 @@
    "frontendPort": 5258,
    "description": "One ransomware incident on a live scale-out NAS: the stolen account is denied on every share while everyone else keeps working, and the files it encrypted before the lock are counted.",
    "x": 2030,
-   "y": 566,
+   "y": 632,
    "column": 8,
-   "row": 23
+   "row": 26
   },
   {
    "id": "DellPowerScaleF210",
@@ -2310,9 +2538,9 @@
    "frontendPort": 5527,
    "description": "A cluster of small file-storage boxes that sets one box's worth of room aside for a failure, whether there are three boxes or nine: a third of the room with three, a quarter with four, an eighth with eight.",
    "x": 780,
-   "y": 412,
+   "y": 698,
    "column": 3,
-   "row": 16
+   "row": 29
   },
   {
    "id": "DellPowerScaleF910",
@@ -2334,9 +2562,9 @@
    "frontendPort": 5296,
    "description": "A hybrid and an archive node on the same sixty disks: half the processor, and the file keeps its path.",
    "x": 780,
-   "y": 544,
+   "y": 610,
    "column": 3,
-   "row": 22
+   "row": 25
   },
   {
    "id": "DellPowerScaleMetadataIQ",
@@ -2346,9 +2574,9 @@
    "frontendPort": 5257,
    "description": "A metadata index built off the cluster: three PowerScale clusters export what changed on a schedule, and a question about a billion files is answered without opening a directory on any of them.",
    "x": 780,
-   "y": 346,
+   "y": 434,
    "column": 3,
-   "row": 13
+   "row": 17
   },
   {
    "id": "DellPowerScalePA110",
@@ -2358,9 +2586,9 @@
    "frontendPort": 5462,
    "description": "A box without drives that joins a storage cluster to answer from memory: it is quick with what somebody has asked for before, and only one more pair of hands with everything else.",
    "x": 780,
-   "y": 610,
+   "y": 720,
    "column": 3,
-   "row": 25
+   "row": 30
   },
   {
    "id": "DellPowerScaleSmartConnect",
@@ -2370,9 +2598,9 @@
    "frontendPort": 5370,
    "description": "One name that sends 600 callers to four storage nodes: with one address a node, a failure puts all 150 callers on one neighbour, and with three addresses a node they go three ways.",
    "x": 780,
-   "y": 632,
+   "y": 742,
    "column": 3,
-   "row": 26
+   "row": 31
   },
   {
    "id": "DellPowerScaleSmartLockCompliance",
@@ -2382,9 +2610,9 @@
    "frontendPort": 5530,
    "description": "File storage that gives up its all-powerful administrator for good while it is being set up, so that nobody can delete a locked file early; an owner who changes their mind needs a second cluster.",
    "x": 2030,
-   "y": 368,
+   "y": 412,
    "column": 8,
-   "row": 14
+   "row": 16
   },
   {
    "id": "DellPowerScaleSmartQuotas",
@@ -2394,9 +2622,9 @@
    "frontendPort": 5371,
    "description": "Folder limits that promise 500 TB out of 200: nobody ever goes over a limit, and the cluster can still be full for everyone, so the number that matters is the alarm at 75% and the time left after it.",
    "x": 780,
-   "y": 654,
+   "y": 764,
    "column": 3,
-   "row": 27
+   "row": 32
   },
   {
    "id": "DellPowerScaleSnapshotIQ",
@@ -2406,9 +2634,9 @@
    "frontendPort": 5519,
    "description": "Snapshots that keep hold of what somebody deletes: a mistake can be undone for a week, and whoever clears out 40 TB to make room gets none of it back until the last snapshot that holds it runs out.",
    "x": 2030,
-   "y": 632,
+   "y": 676,
    "column": 8,
-   "row": 26
+   "row": 28
   },
   {
    "id": "DellPowerScaleSyncIQ",
@@ -2418,9 +2646,9 @@
    "frontendPort": 5507,
    "description": "A program that makes a folder in another town match this one at set times: it brings new files over and carries out deletions just as faithfully, mistakes included.",
    "x": 780,
-   "y": 676,
+   "y": 786,
    "column": 3,
-   "row": 28
+   "row": 33
   },
   {
    "id": "DellPowerStore",
@@ -2430,9 +2658,9 @@
    "frontendPort": 5175,
    "description": "An all-NVMe appliance whose two controller nodes bring up in lockstep.",
    "x": 780,
-   "y": 478,
+   "y": 500,
    "column": 3,
-   "row": 19
+   "row": 20
   },
   {
    "id": "DellPowerStore1200T",
@@ -2442,9 +2670,9 @@
    "frontendPort": 5369,
    "description": "Two storage arrays that keep one volume in two buildings and have settled beforehand which one gives way: when the preferred side burns and there is no witness, everything stops beside a complete copy of the data.",
    "x": 780,
-   "y": 698,
+   "y": 808,
    "column": 3,
-   "row": 29
+   "row": 34
   },
   {
    "id": "DellPowerStore500T",
@@ -2454,9 +2682,9 @@
    "frontendPort": 5503,
    "description": "The smallest PowerStore gives all 25 front slots to data: it keeps the newest writes in memory guarded by a battery, where its larger sisters spend four slots on special drives.",
    "x": 780,
-   "y": 720,
+   "y": 830,
    "column": 3,
-   "row": 30
+   "row": 35
   },
   {
    "id": "DellPowerStoreElite",
@@ -2466,9 +2694,9 @@
    "frontendPort": 5220,
    "description": "A next-generation appliance joining a live cluster: modernization with zero downtime.",
    "x": 780,
-   "y": 456,
+   "y": 544,
    "column": 3,
-   "row": 18
+   "row": 22
   },
   {
    "id": "DellPowerSwitchE3200",
@@ -2478,9 +2706,9 @@
    "frontendPort": 5332,
    "description": "A campus switch booting through ONIE into a disaggregated network OS.",
    "x": 1030,
-   "y": 456,
+   "y": 478,
    "column": 4,
-   "row": 18
+   "row": 19
   },
   {
    "id": "DellPowerSwitchE3224F",
@@ -2490,9 +2718,9 @@
    "frontendPort": 5495,
    "description": "A switch with 24 sockets for glass fibre that reaches a gatehouse kilometres away, where copper ends after 100 m: it brings the network there and no electricity.",
    "x": 1030,
-   "y": 258,
+   "y": 280,
    "column": 4,
-   "row": 9
+   "row": 10
   },
   {
    "id": "DellPowerSwitchN1108EP",
@@ -2502,9 +2730,9 @@
    "frontendPort": 5364,
    "description": "An eight-port switch that needs no socket: it runs on power from the cable to the switch above it, passes on what is left to a phone, a radio or a camera, and goes dark whenever that switch does.",
    "x": 1030,
-   "y": 280,
+   "y": 302,
    "column": 4,
-   "row": 10
+   "row": 11
   },
   {
    "id": "DellPowerSwitchN2248PX",
@@ -2514,9 +2742,9 @@
    "frontendPort": 5323,
    "description": "A 48-port multigigabit PoE campus switch whose wall outlet sets its PoE budget: one 1,600 W supply gives 1,274 W for devices on a 200 to 240 V circuit and 624 W on 100 to 120 V, and losing a supply under full load is a choice of which ports go dark.",
    "x": 1030,
-   "y": 346,
+   "y": 434,
    "column": 4,
-   "row": 13
+   "row": 17
   },
   {
    "id": "DellPowerSwitchN3248TE",
@@ -2526,9 +2754,9 @@
    "frontendPort": 5363,
    "description": "A 48-port campus switch that joins up to twelve into one with a single name: seven cables join eight switches, and the eighth, from the last back to the first, is what keeps them one when a cable in the middle fails.",
    "x": 1030,
-   "y": 522,
+   "y": 544,
    "column": 4,
-   "row": 21
+   "row": 22
   },
   {
    "id": "DellPowerSwitchS3248T",
@@ -2538,9 +2766,9 @@
    "frontendPort": 5342,
    "description": "A 1GbE out-of-band management switch whose ports run out before its bandwidth: Dell's port speeds add to 288 Gb/s, half its 576 Gb/s fabric figure, 39 management ports from three racks leave nine free, and every iDRAC still answers while the data fabric is down.",
    "x": 1030,
-   "y": 610,
+   "y": 676,
    "column": 4,
-   "row": 25
+   "row": 28
   },
   {
    "id": "DellPowerSwitchS4348T",
@@ -2550,9 +2778,9 @@
    "frontendPort": 5477,
    "description": "A switch that gets ten gigabits out of the copper cables already in the walls: no hole is drilled, and a chip at each plug works hard all day, so it draws nearly twice what the fibre version does.",
    "x": 1030,
-   "y": 698,
+   "y": 720,
    "column": 4,
-   "row": 29
+   "row": 30
   },
   {
    "id": "DellPowerSwitchS5212F",
@@ -2562,9 +2790,9 @@
    "frontendPort": 5302,
    "description": "A half-width 25GbE top-of-rack switch whose twelve server ports and three uplinks both add to 300 Gb/s, so one switch is non-blocking: two share one rack unit as a VLT pair, the pair link spends a third of each switch's uplink, and a fan fault that replaces a whole switch takes no server down.",
    "x": 1030,
-   "y": 676,
+   "y": 698,
    "column": 4,
-   "row": 28
+   "row": 29
   },
   {
    "id": "DellPowerSwitchS5224F",
@@ -2586,9 +2814,9 @@
    "frontendPort": 5343,
    "description": "A 1U 100GbE spine whose 32 ports are the size of the fabric: two spines hold 16 leaves and four hold 32 at the same 3:1, losing one spine takes half a leaf's uplink with two and a quarter with four, and Dell's pages print three packet rates for the one switch.",
    "x": 1030,
-   "y": 478,
+   "y": 522,
    "column": 4,
-   "row": 19
+   "row": 21
   },
   {
    "id": "DellPowerSwitchS5296F",
@@ -2598,9 +2826,9 @@
    "frontendPort": 5492,
    "description": "A 96-port switch that can serve two racks from one box: one thing to buy and to name, and one restart that silences both racks unless every server is also plugged into a second.",
    "x": 1030,
-   "y": 720,
+   "y": 742,
    "column": 4,
-   "row": 30
+   "row": 31
   },
   {
    "id": "DellPowerSwitchS5448F",
@@ -2622,9 +2850,9 @@
    "frontendPort": 5429,
    "description": "A 64-port 400GbE switch that can look at 33.3 billion packets a second: it keeps its cables full down to packets of about 76 bytes, where a switch with the same ports needs about 300.",
    "x": 1030,
-   "y": 742,
+   "y": 764,
    "column": 4,
-   "row": 31
+   "row": 32
   },
   {
    "id": "DellPowerSwitchSN5600D",
@@ -2634,9 +2862,9 @@
    "frontendPort": 5406,
    "description": "A 64-port 800GbE switch with no power supply of its own, fed from the rack's 48 V bar: it is lighter and has fewer parts to fail, and four of them go dark together when the bar does.",
    "x": 1030,
-   "y": 764,
+   "y": 786,
    "column": 4,
-   "row": 32
+   "row": 33
   },
   {
    "id": "DellPowerSwitchSN5610",
@@ -2646,9 +2874,9 @@
    "frontendPort": 5362,
    "description": "A 64-port 800GbE switch with one 160 MB buffer for every port: one jammed port may hold 80 MB of it, twice what a divided buffer could give, and each further port that jams shrinks that share, on the twin's sharing rule.",
    "x": 1030,
-   "y": 786,
+   "y": 808,
    "column": 4,
-   "row": 33
+   "row": 34
   },
   {
    "id": "DellPowerSwitchSN6000",
@@ -2658,9 +2886,9 @@
    "frontendPort": 5185,
    "description": "A leaf/spine Ethernet AI fabric proving losslessness under congestion.",
    "x": 1030,
-   "y": 412,
+   "y": 390,
    "column": 4,
-   "row": 16
+   "row": 15
   },
   {
    "id": "DellPowerSwitchSN6600",
@@ -2694,9 +2922,9 @@
    "frontendPort": 5361,
    "description": "A 2U switch with 64 cages of 800 Gb/s that runs out of ports before it runs out of speed: it can count 320, so splitting every cage into eight leaves 24 cages and 19.2 of the 51.2 Tb/s dark, and leaving 28 whole lights them all.",
    "x": 1030,
-   "y": 808,
+   "y": 830,
    "column": 4,
-   "row": 34
+   "row": 35
   },
   {
    "id": "DellPowerSwitchZ9964F",
@@ -2718,9 +2946,21 @@
    "frontendPort": 5402,
    "description": "A shelf of 24 drives with no controller of its own: when its one server dies the data is whole and nobody can reach it until somebody moves two cables to a spare.",
    "x": 780,
-   "y": 742,
+   "y": 852,
    "column": 3,
-   "row": 31
+   "row": 36
+  },
+  {
+   "id": "DellPowerVaultME5284",
+   "name": "DellPowerVaultME5284",
+   "family": "storage",
+   "status": "built",
+   "frontendPort": 5567,
+   "description": "A storage box with 84 disks standing in two drawers: to change one, 42 slide out together and the healthy ones go on working, but the drawer has to be shut again within two minutes.",
+   "x": 780,
+   "y": 874,
+   "column": 3,
+   "row": 37
   },
   {
    "id": "DellPrecision7875Tower",
@@ -2730,9 +2970,33 @@
    "frontendPort": 5396,
    "description": "A Threadripper PRO tower whose 12-core processor lights up every slot the 96-core one does: the dearest processor adds cores and cache, and not one lane.",
    "x": 2280,
-   "y": 764,
+   "y": 874,
    "column": 9,
-   "row": 32
+   "row": 37
+  },
+  {
+   "id": "DellPrecision7960Tower",
+   "name": "DellPrecision7960Tower",
+   "family": "client",
+   "status": "built",
+   "frontendPort": 5568,
+   "description": "A workstation whose project lives on drives that slide out of its front: at night they go in a safe, and what may stay on the desk is the copies that programs left on the system drive.",
+   "x": 2280,
+   "y": 918,
+   "column": 9,
+   "row": 39
+  },
+  {
+   "id": "DellPremiumPanelExchange",
+   "name": "DellPremiumPanelExchange",
+   "family": "client",
+   "status": "built",
+   "frontendPort": 5557,
+   "description": "A promise that changes a monitor for a single dot that is always lit and keeps one with several that are always dark: it counts what a fault does to the eye.",
+   "x": 2280,
+   "y": 1138,
+   "column": 9,
+   "row": 49
   },
   {
    "id": "DellPrivateCloud",
@@ -2754,9 +3018,9 @@
    "frontendPort": 5528,
    "description": "A thin laptop with its memory soldered on: enough today and too little in year four, when nothing can be added, while its USB-C sockets come out with screws.",
    "x": 2280,
-   "y": 852,
+   "y": 1292,
    "column": 9,
-   "row": 36
+   "row": 56
   },
   {
    "id": "DellPro14",
@@ -2766,9 +3030,9 @@
    "frontendPort": 5380,
    "description": "A laptop whose USB-C ports are on a small module held by three screws: a worn port costs the module and not the system board, and the board still has to come out to reach it, 34 screws in all.",
    "x": 2280,
-   "y": 1094,
+   "y": 1380,
    "column": 9,
-   "row": 47
+   "row": 60
   },
   {
    "id": "DellPro14Premium",
@@ -2778,9 +3042,9 @@
    "frontendPort": 5264,
    "description": "A commercial laptop repaired where it sits: Windows will not boot, and IT reaches the management engine over home Wi-Fi to power it on, see the screen below the OS and fix it — on AC and known Wi-Fi only, never over the 5G modem.",
    "x": 2280,
-   "y": 808,
+   "y": 830,
    "column": 9,
-   "row": 34
+   "row": 35
   },
   {
    "id": "DellPro24AllInOnePlus",
@@ -2790,9 +3054,9 @@
    "frontendPort": 5395,
    "description": "An all-in-one PC that lends its screen to a laptop with one cable and one press: the picture changes hands, the keyboard, mouse and camera do not, and nobody promises that the screen works once its own computer has failed.",
    "x": 2280,
-   "y": 1248,
+   "y": 1468,
    "column": 9,
-   "row": 54
+   "row": 64
   },
   {
    "id": "DellPro5HeadsetWH527",
@@ -2802,9 +3066,9 @@
    "frontendPort": 5419,
    "description": "An office headset that silences the fan and lets the colleague through: electronics take the low bands, the cushion takes the high ones, and speech is clearest in the gap between them. Dell gives no figures, so the numbers come from similar headsets.",
    "x": 2280,
-   "y": 1402,
+   "y": 1512,
    "column": 9,
-   "row": 61
+   "row": 66
   },
   {
    "id": "DellPro5Micro",
@@ -2814,9 +3078,9 @@
    "frontendPort": 5265,
    "description": "A litre-sized desktop built from laptop parts: the power supply is a brick outside the box, its 90 W rating is the budget for everything including the USB ports, and one blower holds sustained work to 95% of burst.",
    "x": 2280,
-   "y": 962,
+   "y": 1006,
    "column": 9,
-   "row": 41
+   "row": 43
   },
   {
    "id": "DellPro5WirelessHeadset",
@@ -2826,9 +3090,9 @@
    "frontendPort": 5325,
    "description": "An office headset whose battery is a part you change: Dell's four run times become four currents on one 750 mAh pack, and on the twin's fade estimate a call-heavy week takes the pack to 80% in about four and a half years, more from age than from charging.",
    "x": 2280,
-   "y": 1622,
+   "y": 1688,
    "column": 9,
-   "row": 71
+   "row": 74
   },
   {
    "id": "DellPro5WirelessSpeakerphone",
@@ -2838,9 +3102,9 @@
    "frontendPort": 5333,
    "description": "A battery speakerphone for a meeting table whose 2.5 m pickup range is not its reach: in three estimated rooms every seat past about half a metre is heard mostly as room echo, and an echo canceller with an assumed 128 ms filter leaves the far end's own voice about 11 dB down in an untreated room.",
    "x": 2280,
-   "y": 1644,
+   "y": 1732,
    "column": 9,
-   "row": 72
+   "row": 76
   },
   {
    "id": "DellPro7Webcam",
@@ -2850,9 +3114,9 @@
    "frontendPort": 5307,
    "description": "A 4K webcam through one evening call: each frame keeps only the light that lands on a pixel during its exposure, 60 fps caps that at 16.7 ms, and as the room darkens 4K at 60 fps shows more noise than 1080p at 30.",
    "x": 2280,
-   "y": 1446,
+   "y": 1534,
    "column": 9,
-   "row": 63
+   "row": 67
   },
   {
    "id": "DellProAIStudio",
@@ -2874,9 +3138,9 @@
    "frontendPort": 5421,
    "description": "A pen that sends five kinds of signal because every laptop screen listens for one: a pen of the wrong kind leaves no mark and no message, and on one of the five the battery lasts eight months instead of twelve.",
    "x": 2280,
-   "y": 1490,
+   "y": 1578,
    "column": 9,
-   "row": 65
+   "row": 69
   },
   {
    "id": "DellProEducation11",
@@ -2886,9 +3150,9 @@
    "frontendPort": 5401,
    "description": "A school laptop whose keyboard comes out through the top: nine screws that stay in their holes and one cable, where the mainboard takes 23. One missing key is still a whole keyboard, and Dell's manual lists it as a technician's part.",
    "x": 2280,
-   "y": 1512,
+   "y": 1600,
    "column": 9,
-   "row": 66
+   "row": 70
   },
   {
    "id": "DellProKB525C",
@@ -2898,9 +3162,9 @@
    "frontendPort": 5414,
    "description": "A keyboard with four meeting keys that only ask: a press passes through Dell's program on the PC and then Zoom or Teams, and since Microsoft closed its way in on 30 June 2026 the keys do nothing in Teams.",
    "x": 2280,
-   "y": 1534,
+   "y": 1622,
    "column": 9,
-   "row": 67
+   "row": 71
   },
   {
    "id": "DellProKM555",
@@ -2910,9 +3174,9 @@
    "frontendPort": 5340,
    "description": "A keyboard on two AAA cells and a mouse on one AA under one battery claim: Dell's up to 36 months is about 42 µA from the keyboard and 95 µA from the mouse on the twin's cell estimates, the keyboard's life is set by the hours it stays awake and not by typing, and the mouse runs out first once it moves more than about half an hour a day.",
    "x": 2280,
-   "y": 1556,
+   "y": 1644,
    "column": 9,
-   "row": 68
+   "row": 72
   },
   {
    "id": "DellProKM746",
@@ -2922,9 +3186,9 @@
    "frontendPort": 5326,
    "description": "A keyboard and mouse that run on supercapacitors, not batteries: Dell's three months fixes about 0.2 Wh in the keyboard's cell on the twin's estimates, five seconds of charge buy a day only from the cut-off voltage, and the cell's own leakage takes about a sixth of the run time.",
    "x": 2280,
-   "y": 1600,
+   "y": 1710,
    "column": 9,
-   "row": 70
+   "row": 75
   },
   {
    "id": "DellProMaxGB10",
@@ -2934,9 +3198,9 @@
    "frontendPort": 5241,
    "description": "Two small workstations on one cable run a model neither can hold alone: the pool doubles, the address spaces stay two, and the pair is slower per token.",
    "x": 2280,
-   "y": 390,
+   "y": 412,
    "column": 9,
-   "row": 15
+   "row": 16
   },
   {
    "id": "DellProMaxGB300",
@@ -2946,9 +3210,9 @@
    "frontendPort": 5222,
    "description": "A deskside superchip whose two memories are one address space, so a model bigger than the GPU's runs with nothing copied.",
    "x": 2280,
-   "y": 412,
+   "y": 434,
    "column": 9,
-   "row": 16
+   "row": 17
   },
   {
    "id": "DellProMaxMicro",
@@ -2958,9 +3222,9 @@
    "frontendPort": 5306,
    "description": "A three-litre workstation with a 70 W card and a desktop processor on one external adapter: on the 280 W adapter both chips get what they ask, and on the 180 W option the twin's sharing rule takes back the processor's burst to keep the card fed.",
    "x": 2280,
-   "y": 1006,
+   "y": 1050,
    "column": 9,
-   "row": 43
+   "row": 45
   },
   {
    "id": "DellProMaxPlus",
@@ -2970,9 +3234,9 @@
    "frontendPort": 5186,
    "description": "A discrete NPU whose weights cross the PCIe link exactly once and never leave.",
    "x": 2280,
-   "y": 500,
+   "y": 522,
    "column": 9,
-   "row": 20
+   "row": 21
   },
   {
    "id": "DellProMaxSlim",
@@ -2982,9 +3246,9 @@
    "frontendPort": 5317,
    "description": "A 95 mm workstation whose 360 W supply is not its first limit: the slot picks the card, the cooler picks the watts a long job gets, and one 18 A rail may cap the burst.",
    "x": 2280,
-   "y": 1292,
+   "y": 1336,
    "column": 9,
-   "row": 56
+   "row": 58
   },
   {
    "id": "DellProMaxTowerT2",
@@ -2994,9 +3258,9 @@
    "frontendPort": 5234,
    "description": "A tower's power supply is chosen at purchase, and its rating decides which graphics cards the machine can ever run.",
    "x": 2280,
-   "y": 742,
+   "y": 786,
    "column": 9,
-   "row": 31
+   "row": 33
   },
   {
    "id": "DellProMonitorArmMDA20",
@@ -3006,9 +3270,9 @@
    "frontendPort": 5320,
    "description": "A dual monitor arm whose weight range is a spring range: each arm balances 2.2 to 10 kg, a monitor more than about 0.4 kg off the tension setting drifts at mid-height, and two 10 kg monitors at full reach put about 119 N·m on the desk clamp, on the twin's estimates of the arm's geometry.",
    "x": 2280,
-   "y": 1468,
+   "y": 1556,
    "column": 9,
-   "row": 64
+   "row": 68
   },
   {
    "id": "DellProP27Conferencing",
@@ -3018,9 +3282,9 @@
    "frontendPort": 5291,
    "description": "One video call on a shared desk: the camera, microphones and speakers sit behind the monitor's USB hub, so switching the hub to another computer takes all three from the call at once, and closing the shutter blanks the image while the camera stays connected.",
    "x": 2280,
-   "y": 1424,
+   "y": 1490,
    "column": 9,
-   "row": 62
+   "row": 65
   },
   {
    "id": "DellProPlusEarbuds",
@@ -3030,9 +3294,9 @@
    "frontendPort": 5290,
    "description": "One pair of earbuds and up to eight paired hosts: two hold a link at once, and only one is ever heard, so a call on the laptop takes the audio from the phone's music.",
    "x": 2280,
-   "y": 1578,
+   "y": 1666,
    "column": 9,
-   "row": 69
+   "row": 73
   },
   {
    "id": "DellProPrecision5",
@@ -3042,9 +3306,9 @@
    "frontendPort": 5266,
    "description": "A mobile workstation's memory upgrade: the LPDDR5X is on a screwed-down LPCAMM2 module beside the processor, so the module comes out and the mainboard stays.",
    "x": 2280,
-   "y": 566,
+   "y": 588,
    "column": 9,
-   "row": 23
+   "row": 24
   },
   {
    "id": "DellProPrecision516S",
@@ -3054,9 +3318,9 @@
    "frontendPort": 5456,
    "description": "A workstation whose 70 Wh battery outlasts its 96 Wh sister's by 13 hours of office work, with a thrifty processor and no graphics card, OLED screen or second drive: until a scene has to be drawn, which takes 2.7 times as long.",
    "x": 2280,
-   "y": 1688,
+   "y": 1776,
    "column": 9,
-   "row": 74
+   "row": 78
   },
   {
    "id": "DellProPrecision7R1",
@@ -3066,9 +3330,9 @@
    "frontendPort": 5251,
    "description": "A 1U rack workstation's session from a desk somewhere else: only pixels and input cross the link, and the GPU, the project data, the watts and the fan noise stay in the rack.",
    "x": 2280,
-   "y": 478,
+   "y": 500,
    "column": 9,
-   "row": 19
+   "row": 20
   },
   {
    "id": "DellProPrecision9T2",
@@ -3078,9 +3342,9 @@
    "frontendPort": 5324,
    "description": "A Xeon 6 tower whose option list is the evidence for a power limit: Dell sells the 600 W RTX PRO 6000 alone and pairs it only as the 300 W Max-Q, and two 600 W cards beside the 250 W Xeon would leave 50 W of the 1,500 W supply for everything else.",
    "x": 2280,
-   "y": 1072,
+   "y": 1116,
    "column": 9,
-   "row": 46
+   "row": 48
   },
   {
    "id": "DellProPrecision9T4",
@@ -3090,9 +3354,9 @@
    "frontendPort": 5404,
    "description": "A workstation that runs a 129 GB model 2.8 times as fast with a second 96 GB graphics card: the card adds little speed of its own, and takes away the part that waited in ordinary memory.",
    "x": 2280,
-   "y": 1710,
+   "y": 1798,
    "column": 9,
-   "row": 75
+   "row": 79
   },
   {
    "id": "DellProPrecision9T6",
@@ -3102,9 +3366,9 @@
    "frontendPort": 5430,
    "description": "A tower with room for five 300 W graphics cards and a supply that gives its 2,400 W only from 200 V up: at an American office's 120 V it gives 1,500 W, which feeds three of the five.",
    "x": 2280,
-   "y": 1732,
+   "y": 1820,
    "column": 9,
-   "row": 76
+   "row": 80
   },
   {
    "id": "DellProPremiumHeadset",
@@ -3114,9 +3378,9 @@
    "frontendPort": 5339,
    "description": "A boomless office headset whose 80-hour and 26-hour run times are one 750 mAh battery at different currents: a call costs about 16 to 17 mA more than music and noise cancelling about 3, and Dell's fifteen minutes on the dock puts back 112.5 mAh, two thirds of a working day.",
    "x": 2280,
-   "y": 1666,
+   "y": 1754,
    "column": 9,
-   "row": 73
+   "row": 77
   },
   {
    "id": "DellProRugged10Tablet",
@@ -3126,9 +3390,9 @@
    "frontendPort": 5516,
    "description": "A small rugged tablet with one bay for a scanner, a network socket or nothing: every other socket is behind a cover, so in the rain it can do only what is in the bay.",
    "x": 2280,
-   "y": 1754,
+   "y": 1842,
    "column": 9,
-   "row": 77
+   "row": 81
   },
   {
    "id": "DellProRugged12Tablet",
@@ -3138,9 +3402,9 @@
    "frontendPort": 5305,
    "description": "A sealed rugged tablet in the sun: with no open air path every watt leaves through the shell, so the processor, the 1,200-nit backlight and the sunlight on its face share one heat budget, and in direct summer sun either the brightness or the clock gives way.",
    "x": 2280,
-   "y": 1776,
+   "y": 1864,
    "column": 9,
-   "row": 78
+   "row": 82
   },
   {
    "id": "DellProRugged14",
@@ -3150,9 +3414,9 @@
    "frontendPort": 5243,
    "description": "A rugged laptop's shift on hot-swapped batteries: either pack can be pulled while the other carries the load, and the machine never turns off.",
    "x": 2280,
-   "y": 830,
+   "y": 852,
    "column": 9,
-   "row": 35
+   "row": 36
   },
   {
    "id": "DellProSlimPlusXE5",
@@ -3162,9 +3426,9 @@
    "frontendPort": 5497,
    "description": "A desktop that stays the same for up to five years, for makers who build it into a device that was approved with exactly this PC: what it sells is time in which nothing changes.",
    "x": 2780,
-   "y": 192,
+   "y": 258,
    "column": 11,
-   "row": 6
+   "row": 9
   },
   {
    "id": "DellProSmartDock",
@@ -3174,9 +3438,9 @@
    "frontendPort": 5392,
    "description": "A dock with a Wi-Fi radio of its own: a building full of them takes an update at two in the morning with no laptop attached, once each has been introduced by one cable, to a registered PC or a prepared network.",
    "x": 2280,
-   "y": 1798,
+   "y": 1886,
    "column": 9,
-   "row": 79
+   "row": 83
   },
   {
    "id": "DellProSmartcardKeyboardKB813",
@@ -3186,9 +3450,9 @@
    "frontendPort": 5506,
    "description": "A keyboard with a slot for the badge that also opens the canteen door: whoever leaves takes it along, and the PC locks, once somebody has told Windows to do that.",
    "x": 2280,
-   "y": 1820,
+   "y": 1908,
    "column": 9,
-   "row": 80
+   "row": 84
   },
   {
    "id": "DellProSupportInfrastructure",
@@ -3198,9 +3462,9 @@
    "frontendPort": 5473,
    "description": "A repair contract whose four hours start when the fault has been found on the telephone and not when the server stops: a machine that reports itself shortens the part that nobody promised.",
    "x": 1780,
-   "y": 610,
+   "y": 654,
    "column": 7,
-   "row": 25
+   "row": 27
   },
   {
    "id": "DellProTower",
@@ -3210,9 +3474,9 @@
    "frontendPort": 5344,
    "description": "A 14.6-litre business tower sold with a 180 W Bronze or a 360 W Platinum supply: the same order is built on both, the smaller one leaves about 80 W for a graphics card and refuses a 145 W one, and at the same DC load the Bronze supply keeps more of the wall's watts as heat.",
    "x": 2280,
-   "y": 1160,
+   "y": 1204,
    "column": 9,
-   "row": 50
+   "row": 52
   },
   {
    "id": "DellProTravelHubDA326",
@@ -3222,9 +3486,9 @@
    "frontendPort": 5410,
    "description": "A travel hub with no supply of its own that keeps at least 15 W of the charger before the laptop is asked: 100 W becomes up to 85 W, which nobody notices until the charger is a small one.",
    "x": 2280,
-   "y": 1842,
+   "y": 1930,
    "column": 9,
-   "row": 81
+   "row": 85
   },
   {
    "id": "DellProWebcamWB5023",
@@ -3234,9 +3498,9 @@
    "frontendPort": 5394,
    "description": "A webcam that follows a face by cutting the picture smaller: up to 1.33 times zoom every pixel of a 1080p call is still from the lens, and at 4 times only one in nine is.",
    "x": 2280,
-   "y": 1864,
+   "y": 1952,
    "column": 9,
-   "row": 82
+   "row": 86
   },
   {
    "id": "DellQSAAdapter",
@@ -3246,9 +3510,9 @@
    "frontendPort": 5529,
    "description": "A metal sleeve that lets a small plug into a large switch port: it uses one of the port's four lanes, and the other three stay dark for as long as it is in.",
    "x": 1030,
-   "y": 830,
+   "y": 852,
    "column": 4,
-   "row": 35
+   "row": 36
   },
   {
    "id": "DellQuantumX800",
@@ -3258,9 +3522,9 @@
    "frontendPort": 5202,
    "description": "InfiniBand: lossless by construction, because no sender transmits without a credit.",
    "x": 1030,
-   "y": 324,
+   "y": 346,
    "column": 4,
-   "row": 12
+   "row": 13
   },
   {
    "id": "DellRackConsoleFPM185",
@@ -3270,9 +3534,9 @@
    "frontendPort": 5499,
    "description": "A screen and keyboard in a drawer one unit high for sixteen servers that have none: it needs no network, and it shows one of them at a time.",
    "x": 1780,
-   "y": 632,
+   "y": 676,
    "column": 7,
-   "row": 26
+   "row": 28
   },
   {
    "id": "DellRecoverPointForVMs",
@@ -3282,9 +3546,9 @@
    "frontendPort": 5372,
    "description": "A copy of a virtual machine that can be wound back to the minute before a mistake: the journal of writes has a fixed size, so one day of heavy writing cuts four days of history to one while it still reads full.",
    "x": 2030,
-   "y": 654,
+   "y": 698,
    "column": 8,
-   "row": 27
+   "row": 29
   },
   {
    "id": "DellRepositoryManager",
@@ -3294,9 +3558,9 @@
    "frontendPort": 5453,
    "description": "A program that packs firmware for servers that may never go online: of thousands of packages it takes the few dozen that fit, and the suitcase is right only on the day it is packed.",
    "x": 1780,
-   "y": 654,
+   "y": 698,
    "column": 7,
-   "row": 27
+   "row": 29
   },
   {
    "id": "DellRuggedControlCenter",
@@ -3306,9 +3570,9 @@
    "frontendPort": 5501,
    "description": "A key that makes a rugged laptop go dark, silent and off the air while it works on: it switches off what is ticked in a list, and nothing that somebody forgot to tick.",
    "x": 2280,
-   "y": 1886,
+   "y": 1974,
    "column": 9,
-   "row": 83
+   "row": 87
   },
   {
    "id": "DellS3225QC",
@@ -3318,9 +3582,9 @@
    "frontendPort": 5405,
    "description": "A monitor that finds your head and aims five loudspeakers at it, so that a sound can seem to come from beside you: the best seat moves with you, and there is only one.",
    "x": 2280,
-   "y": 1908,
+   "y": 1996,
    "column": 9,
-   "row": 84
+   "row": 88
   },
   {
    "id": "DellSE2726HGS",
@@ -3330,9 +3594,21 @@
    "frontendPort": 5454,
    "description": "A monitor that shows a new picture every 4.17 ms while its Fast setting needs 5 ms to turn a point: all 240 pictures are there, and not one of them is ever finished.",
    "x": 2280,
-   "y": 1930,
+   "y": 2018,
    "column": 9,
-   "row": 85
+   "row": 89
+  },
+  {
+   "id": "DellSFlow",
+   "name": "DellSFlow",
+   "family": "network",
+   "status": "built",
+   "frontendPort": 5563,
+   "description": "A switch that shows a counting computer one packet in 32,768: enough to know within half a minute who fills a busy line, and almost never enough to show a visitor who sent only a few.",
+   "x": 1030,
+   "y": 874,
+   "column": 4,
+   "row": 37
   },
   {
    "id": "DellSRDFAsynchronous",
@@ -3342,9 +3618,9 @@
    "frontendPort": 5374,
    "description": "Replication that sends writes to a far site in whole sets of about fifteen seconds: when the first site is lost with a set half sent, the half is thrown away, so the far copy is a little old and never torn.",
    "x": 2030,
-   "y": 676,
+   "y": 720,
    "column": 8,
-   "row": 28
+   "row": 30
   },
   {
    "id": "DellSafeBIOS",
@@ -3354,9 +3630,9 @@
    "frontendPort": 5260,
    "description": "A PC's firmware checked from outside the PC: the device measures its BIOS, Dell's cloud holds the reference and decides, and a tampered image that reports itself healthy still fails.",
    "x": 2030,
-   "y": 588,
+   "y": 610,
    "column": 8,
-   "row": 24
+   "row": 25
   },
   {
    "id": "DellSafeDataAbsolute",
@@ -3366,9 +3642,9 @@
    "frontendPort": 5436,
    "description": "A watching program that comes back after the disk is wiped or replaced, because a small part of it sleeps in the firmware: it wakes only if somebody installed the program once before the laptop was lost.",
    "x": 2030,
-   "y": 698,
+   "y": 742,
    "column": 8,
-   "row": 29
+   "row": 31
   },
   {
    "id": "DellSafeID",
@@ -3378,9 +3654,21 @@
    "frontendPort": 5261,
    "description": "A fingerprint sign-in on a PC with a separate security chip: the template is stored and matched off the host, the operating system gets only an answer, and malware that owns the host finds no credential.",
    "x": 2030,
-   "y": 610,
+   "y": 654,
    "column": 8,
-   "row": 25
+   "row": 27
+  },
+  {
+   "id": "DellSafeShutter",
+   "name": "DellSafeShutter",
+   "family": "client",
+   "status": "built",
+   "frontendPort": 5552,
+   "description": "A laptop shutter that closes by itself when the call is over: the lens is really covered all day with nobody thinking of it, and it opens for any program that is allowed to ask.",
+   "x": 2280,
+   "y": 2040,
+   "column": 9,
+   "row": 90
   },
   {
    "id": "DellSafeSupplyChain",
@@ -3390,9 +3678,9 @@
    "frontendPort": 5487,
    "description": "Tape on the box and a seal on the pallet that remember being opened: they lock nothing, and they tell you nothing if nobody at the door looks.",
    "x": 2780,
-   "y": 214,
+   "y": 280,
    "column": 11,
-   "row": 7
+   "row": 10
   },
   {
    "id": "DellSecureConnectGateway",
@@ -3402,9 +3690,9 @@
    "frontendPort": 5259,
    "description": "One failed drive's path to Dell support and back: every connection across the customer's firewall is opened by the gateway, and a remote session rides a tunnel the gateway dialled after the customer's policy approved it.",
    "x": 1780,
-   "y": 500,
+   "y": 522,
    "column": 7,
-   "row": 20
+   "row": 21
   },
   {
    "id": "DellSecureEnterpriseKeyManager",
@@ -3414,9 +3702,9 @@
    "frontendPort": 5403,
    "description": "The keys to a server's drives kept on another machine: a stolen server asks at every cold start and is not answered, and neither is your own when the key server is still dark.",
    "x": 2030,
-   "y": 720,
+   "y": 764,
    "column": 8,
-   "row": 30
+   "row": 32
   },
   {
    "id": "DellSecuredComponentVerification",
@@ -3426,9 +3714,9 @@
    "frontendPort": 5398,
    "description": "A signed list of a server's parts, closed at the factory and compared on arrival: it proves the journey changed nothing, and a year later it cannot tell a thief from your own technician.",
    "x": 2030,
-   "y": 742,
+   "y": 786,
    "column": 8,
-   "row": 31
+   "row": 33
   },
   {
    "id": "DellServerConfigurationProfile",
@@ -3438,9 +3726,9 @@
    "frontendPort": 5520,
    "description": "One server's settings in a file that makes nineteen others like it: written as a clone, the file also resets the disks, so a server that has been working for months comes back set right and empty.",
    "x": 1780,
-   "y": 676,
+   "y": 720,
    "column": 7,
-   "row": 28
+   "row": 30
   },
   {
    "id": "DellSmartFabricManager",
@@ -3462,9 +3750,9 @@
    "frontendPort": 5485,
    "description": "Switches that find each other and make over 99% of a rack's settings by themselves, by Dell's claim: in return only a short list of commands works, and leaving the mode deletes everything they set.",
    "x": 1030,
-   "y": 852,
+   "y": 896,
    "column": 4,
-   "row": 36
+   "row": 38
   },
   {
    "id": "DellSmartFabricStorageSoftware",
@@ -3474,9 +3762,9 @@
    "frontendPort": 5441,
    "description": "A register for storage over Ethernet: sixty servers ask one address and each gets its own list, instead of 480 entries typed by hand, but it gives out addresses and guards no door.",
    "x": 1030,
-   "y": 874,
+   "y": 918,
    "column": 4,
-   "row": 37
+   "row": 39
   },
   {
    "id": "DellSoundbarSB725",
@@ -3486,9 +3774,21 @@
    "frontendPort": 5488,
    "description": "A speaker bar under the monitor that keeps the office's noise out of your call: the far end thinks you are alone, while four of twelve colleagues can now follow both sides.",
    "x": 2280,
-   "y": 1952,
+   "y": 2062,
    "column": 9,
-   "row": 86
+   "row": 91
+  },
+  {
+   "id": "DellSpeakerphoneSP325",
+   "name": "DellSpeakerphoneSP325",
+   "family": "client",
+   "status": "built",
+   "frontendPort": 5542,
+   "description": "A speakerphone that never runs empty because it hangs on a laptop by 75 cm of cable: where the laptop's owner sits decides who at the table is heard.",
+   "x": 2280,
+   "y": 2084,
+   "column": 9,
+   "row": 92
   },
   {
    "id": "DellStorageDirect",
@@ -3498,9 +3798,9 @@
    "frontendPort": 5446,
    "description": "A backup that goes from the array straight to the backup store with no server in between: volumes no longer need the porter, and file shares still do.",
    "x": 2030,
-   "y": 764,
+   "y": 808,
    "column": 8,
-   "row": 32
+   "row": 34
   },
   {
    "id": "DellStorageResourceManager",
@@ -3510,9 +3810,21 @@
    "frontendPort": 5443,
    "description": "A program that asks the array and the server about the same terabyte: one knows what was given away, the other what is used, and between the two answers lies the space nobody missed.",
    "x": 780,
-   "y": 764,
+   "y": 896,
    "column": 3,
-   "row": 32
+   "row": 38
+  },
+  {
+   "id": "DellStormControl",
+   "name": "DellStormControl",
+   "family": "network",
+   "status": "built",
+   "frontendPort": 5554,
+   "description": "A counter that drops a flood of broadcast calls after a set number a second: the network lives, a few honest questions are thrown away too, and the wrong cable is still in.",
+   "x": 1030,
+   "y": 940,
+   "column": 4,
+   "row": 40
   },
   {
    "id": "DellSupportAssistBusiness",
@@ -3522,9 +3834,9 @@
    "frontendPort": 5450,
    "description": "A program that sends for the spare disk while the laptop still works, because the signs look bad: a strict rule misses some disks and a lenient one replaces healthy ones, and no line gets rid of both.",
    "x": 1780,
-   "y": 698,
+   "y": 742,
    "column": 7,
-   "row": 29
+   "row": 31
   },
   {
    "id": "DellSupportAssistOSRecovery",
@@ -3534,9 +3846,9 @@
    "frontendPort": 5478,
    "description": "A repair system in a room of its own on a PC's drive: when the drive itself is dying the firmware fetches the same helper from Dell over the network, and your files are not in it.",
    "x": 2030,
-   "y": 786,
+   "y": 830,
    "column": 8,
-   "row": 33
+   "row": 35
   },
   {
    "id": "DellSystemErase",
@@ -3546,9 +3858,9 @@
    "frontendPort": 5388,
    "description": "Erasing 90 TB in seconds by making each self-encrypting disk forget its key: the data stays where it was as noise, an old disk still takes hours to overwrite, and nobody can change their mind.",
    "x": 2780,
-   "y": 236,
+   "y": 302,
    "column": 11,
-   "row": 8
+   "row": 11
   },
   {
    "id": "DellTPMModule",
@@ -3558,9 +3870,9 @@
    "frontendPort": 5534,
    "description": "A small card that ties a server's secrets to one board: a thief gets nothing, and after an honest repair the server asks for a number that somebody had to write down.",
    "x": 2030,
-   "y": 808,
+   "y": 852,
    "column": 8,
-   "row": 34
+   "row": 36
   },
   {
    "id": "DellTechDirect",
@@ -3570,9 +3882,21 @@
    "frontendPort": 5435,
    "description": "A form that orders a spare part in up to three minutes where a call takes 27 on average: nobody checks your guess, so it suits the faults you have seen before, and a wrong part costs at least another day.",
    "x": 1780,
-   "y": 720,
+   "y": 764,
    "column": 7,
-   "row": 30
+   "row": 32
+  },
+  {
+   "id": "DellTelecomAutomationSuite",
+   "name": "DellTelecomAutomationSuite",
+   "family": "edge",
+   "status": "built",
+   "frontendPort": 5546,
+   "description": "A program that keeps ten thousand servers as the plan says and doesn't ask why one is different: a repair made at night is undone in the morning unless the plan is changed too.",
+   "x": 2530,
+   "y": 104,
+   "column": 10,
+   "row": 2
   },
   {
    "id": "DellTelecomBlocks",
@@ -3582,9 +3906,9 @@
    "frontendPort": null,
    "description": "Spec only: telecom infrastructure blocks.",
    "x": 1030,
-   "y": 170,
+   "y": 192,
    "column": 4,
-   "row": 5
+   "row": 6
   },
   {
    "id": "DellThinClient",
@@ -3594,9 +3918,9 @@
    "frontendPort": 5235,
    "description": "A thin client's session from power on to power cut: the work is kept across the link, and the device holds nothing of yours.",
    "x": 2280,
-   "y": 588,
+   "y": 610,
    "column": 9,
-   "row": 24
+   "row": 25
   },
   {
    "id": "DellThunderboltDock",
@@ -3606,9 +3930,9 @@
    "frontendPort": 5233,
    "description": "A Thunderbolt 5 dock's single plug-in: one cable, and the handshake on it decides whether the laptop gets 100, 240 or 300 W.",
    "x": 2280,
-   "y": 1204,
+   "y": 1226,
    "column": 9,
-   "row": 52
+   "row": 53
   },
   {
    "id": "DellTransceiver100GSR12",
@@ -3618,9 +3942,9 @@
    "frontendPort": 5509,
    "description": "A transceiver that sends light both ways through each of two fibres: twelve strands already in the building carry six 100G links, where the usual kind uses up all twelve for one.",
    "x": 1030,
-   "y": 896,
+   "y": 962,
    "column": 4,
-   "row": 38
+   "row": 41
   },
   {
    "id": "DellTransceiver10GBaseT",
@@ -3630,9 +3954,9 @@
    "frontendPort": 5521,
    "description": "A small module that gives a fibre switch an ordinary network socket: it looks like the one in the wall and carries 10 Gb/s over 30 m, where a socket built into a switch does 100.",
    "x": 1030,
-   "y": 918,
+   "y": 984,
    "column": 4,
-   "row": 39
+   "row": 42
   },
   {
    "id": "DellTrustedUpdateExperience",
@@ -3642,9 +3966,9 @@
    "frontendPort": 5470,
    "description": "Dell's updates for a PC come together on one known day a month: twelve repairs cost one restart, and a repair that is finished early waits for the date while the hole it closes stays open.",
    "x": 1780,
-   "y": 742,
+   "y": 786,
    "column": 7,
-   "row": 31
+   "row": 33
   },
   {
    "id": "DellUSBCAdapter280W",
@@ -3654,9 +3978,9 @@
    "frontendPort": 5463,
    "description": "A USB-C charger with 40 W more than the plug's rules allow: any device gets up to 240 W, only Dell's own large machines get all 280, and another maker's best charger is at least 40 W short for them at full load.",
    "x": 2280,
-   "y": 1974,
+   "y": 2106,
    "column": 9,
-   "row": 87
+   "row": 93
   },
   {
    "id": "DellUltraSharp326K",
@@ -3666,9 +3990,9 @@
    "frontendPort": 5338,
    "description": "A 32-inch 6K monitor whose pixels stop being separable at 390 mm from the eye, against 624 mm for a 32-inch 4K panel: at a desk both pass the 20/20 line, so 6K pays as a 3072 x 1728 workspace drawn four pixels to the dot, and the same picture is compressed on the Thunderbolt 4 cable and not on Mini DisplayPort at UHBR13.5.",
    "x": 2280,
-   "y": 1996,
+   "y": 2128,
    "column": 9,
-   "row": 88
+   "row": 94
   },
   {
    "id": "DellUltraSharp32QDOLED",
@@ -3678,9 +4002,9 @@
    "frontendPort": 5400,
    "description": "A studio monitor with a colour meter in its lower edge that measures and corrects itself at night: the colours are no better than a careful person would get, but nobody has to remember to do it.",
    "x": 2280,
-   "y": 2018,
+   "y": 2150,
    "column": 9,
-   "row": 89
+   "row": 95
   },
   {
    "id": "DellUltraSharp34",
@@ -3690,9 +4014,9 @@
    "frontendPort": 5341,
    "description": "Two 34-inch monitors, a 2.5GbE port and a USB hub on one Thunderbolt 4 cable: Dell's guide lists the second monitor at 120 Hz only from a Thunderbolt host and only with the Optimized setting, and on the twin's arithmetic two 8-bit streams take 32 of the link's 40 Gb/s, so the hub's USB gives way and neither panel does.",
    "x": 2280,
-   "y": 1358,
+   "y": 1424,
    "column": 9,
-   "row": 59
+   "row": 62
   },
   {
    "id": "DellUltraSharp49",
@@ -3702,9 +4026,9 @@
    "frontendPort": 5327,
    "description": "A 49-inch dual-QHD monitor on one USB-C cable whose four fast pairs are spent two ways: Dell's guide lists 8-bit colour over USB-C under either USB-C Prioritization setting, a DisplayPort 1.2 laptop must choose between 60 Hz and a USB 3 hub, and the 10-bit picture with a full-speed 2.5GbE port takes a DisplayPort cable and a second USB-C cable.",
    "x": 2280,
-   "y": 1314,
+   "y": 1358,
    "column": 9,
-   "row": 57
+   "row": 59
   },
   {
    "id": "DellUltraSharp52",
@@ -3714,9 +4038,9 @@
    "frontendPort": 5262,
    "description": "A 52-inch 6K monitor that is the desk's hub: four computers share one panel and one keyboard with no dock, and the regions always sum to the panel's 15,728,640 pixels.",
    "x": 2280,
-   "y": 1226,
+   "y": 1270,
    "column": 9,
-   "row": 53
+   "row": 55
   },
   {
    "id": "DellUnispherePowerMax",
@@ -3726,9 +4050,9 @@
    "frontendPort": 5451,
    "description": "The screen that gives each group of volumes on a PowerMax a rank: a full array can't work harder, so it keeps the top rank quick by making the lower ones wait, and the lowest wait a little even when it is idle.",
    "x": 780,
-   "y": 786,
+   "y": 918,
    "column": 3,
-   "row": 33
+   "row": 39
   },
   {
    "id": "DellUniversalDockD6000S",
@@ -3738,9 +4062,21 @@
    "frontendPort": 5448,
    "description": "A dock that puts three screens on any USB socket by having the laptop's processor squeeze and send only what changed: nearly free for office work, and not for a film on every screen.",
    "x": 2280,
-   "y": 2040,
+   "y": 2172,
    "column": 9,
-   "row": 90
+   "row": 96
+  },
+  {
+   "id": "DellUplinkFailureDetection",
+   "name": "DellUplinkFailureDetection",
+   "family": "network",
+   "status": "built",
+   "frontendPort": 5551,
+   "description": "A switch that puts out forty good lights when its own way up is dead, so that the servers take their other cable: it helps only if the other switch still has a way out.",
+   "x": 1030,
+   "y": 1006,
+   "column": 4,
+   "row": 43
   },
   {
    "id": "DellVirtualEdgePlatform1400",
@@ -3750,9 +4086,9 @@
    "frontendPort": 5498,
    "description": "A small box that becomes a router or a firewall by loading a program: a shop changes its trade from afar, and up to sixteen cores have to be enough for all of them together.",
    "x": 2530,
-   "y": 104,
+   "y": 126,
    "column": 10,
-   "row": 2
+   "row": 3
   },
   {
    "id": "DellVirtualStorageIntegrator",
@@ -3762,9 +4098,9 @@
    "frontendPort": 5471,
    "description": "A plug-in that lets VMware's administrator hand deleted space back to the array at once: 4 TB are free in one book and in use in the other until somebody reads it out, and what Windows deletes on a thick disk stays unseen.",
    "x": 780,
-   "y": 808,
+   "y": 940,
    "column": 3,
-   "row": 34
+   "row": 40
   },
   {
    "id": "DellVxRail",
@@ -3786,9 +4122,9 @@
    "frontendPort": 5537,
    "description": "A webcam that bends down to show the paper on your desk and pulls the slanted picture straight: the far edge gets bigger and no sharper, and you are gone meanwhile.",
    "x": 2280,
-   "y": 2062,
+   "y": 2194,
    "column": 9,
-   "row": 91
+   "row": 97
   },
   {
    "id": "DellWyseManagementSuite",
@@ -3798,9 +4134,9 @@
    "frontendPort": 5455,
    "description": "Settings for a thousand thin clients spoken in six layers, from the whole company to one person: where two layers differ the nearest one wins, and an old exception wins over a new rule.",
    "x": 1780,
-   "y": 764,
+   "y": 808,
    "column": 7,
-   "row": 32
+   "row": 34
   },
   {
    "id": "DellXCCoreXC770",
@@ -3810,9 +4146,9 @@
    "frontendPort": 5452,
    "description": "A server for a Nutanix cluster that keeps a virtual machine's data on its own disks: when the machine moves, the data stays behind and only what is asked for follows, once.",
    "x": 280,
-   "y": 1446,
+   "y": 1534,
    "column": 1,
-   "row": 63
+   "row": 67
   },
   {
    "id": "DellXPS14",
@@ -3822,9 +4158,9 @@
    "frontendPort": 5226,
    "description": "A thin laptop's day on battery: the big cores sleep, and the low-power island carries the light work.",
    "x": 2280,
-   "y": 940,
+   "y": 984,
    "column": 9,
-   "row": 40
+   "row": 42
   },
   {
    "id": "DellXPS16CreatorEdition",
@@ -3834,9 +4170,9 @@
    "frontendPort": 5422,
    "description": "A laptop with one soldered memory for processor and graphics, divided by a setting: at 128 GB it holds a language model no laptop graphics card could, and at 32 GB it has less room than an ordinary laptop with a card.",
    "x": 2280,
-   "y": 2084,
+   "y": 2216,
    "column": 9,
-   "row": 92
+   "row": 98
   },
   {
    "id": "GPU",
@@ -3870,9 +4206,9 @@
    "frontendPort": 5272,
    "description": "A bare-metal tenant's life on a server whose network card is a second computer: the DPU boots first, the operator's policy lives on its Arm cores and hardware pipeline, and root on the host makes six attempts on it and changes nothing — in Zero Trust mode, not in the mode the card ships in.",
    "x": 1030,
-   "y": 544,
+   "y": 566,
    "column": 4,
-   "row": 22
+   "row": 23
   },
   {
    "id": "NvidiaConnectX8",
@@ -3882,9 +4218,9 @@
    "frontendPort": 5273,
    "description": "A network adapter's one transfer between two GPU servers: the kernel pins the memory and builds the connection, then steps aside, and 64 GB goes from GPU memory to GPU memory with no copy through host RAM and no system call per message.",
    "x": 1030,
-   "y": 390,
+   "y": 412,
    "column": 4,
-   "row": 15
+   "row": 16
   },
   {
    "id": "NvidiaDLSS",
@@ -3906,9 +4242,9 @@
    "frontendPort": 5270,
    "description": "A driverless car's two computers on one drive: the one in charge faults at 90 km/h, the other was already computing and takes over after a 120 ms hold, and it stops the car instead of finishing the trip.",
    "x": 2530,
-   "y": 258,
+   "y": 280,
    "column": 10,
-   "row": 9
+   "row": 10
   },
   {
    "id": "NvidiaGSync",
@@ -3918,9 +4254,9 @@
    "frontendPort": 5278,
    "description": "A stretch of 68 uneven frames shown three ways: a fixed refresh tears them or makes them wait, variable refresh does neither inside the panel's range, and below the minimum the display repeats frames while above the maximum the old trade returns.",
    "x": 2280,
-   "y": 1270,
+   "y": 1314,
    "column": 9,
-   "row": 55
+   "row": 57
   },
   {
    "id": "NvidiaGeForceNOW",
@@ -3942,9 +4278,9 @@
    "frontendPort": 5267,
    "description": "A graphics card fed by one 16-pin connector: two sense pins state the cable's limit before the card draws through it, the connector never carries more than that, and nothing on the card checks how six 12 V pins share the load.",
    "x": 2280,
-   "y": 874,
+   "y": 896,
    "column": 9,
-   "row": 37
+   "row": 38
   },
   {
    "id": "NvidiaGraceCPU",
@@ -3954,9 +4290,9 @@
    "frontendPort": 5275,
    "description": "A CPU-only server processor whose memory is on the module: no DIMM slots and a fifth of the memory watts by NVIDIA's claim, so 33 nodes fit a rack budget that holds 27 with DIMMs, and in the twin's what-if a memory fault costs the whole module.",
    "x": 280,
-   "y": 368,
+   "y": 390,
    "column": 1,
-   "row": 14
+   "row": 15
   },
   {
    "id": "NvidiaIGX",
@@ -3966,9 +4302,9 @@
    "frontendPort": 5271,
    "description": "An industrial and medical edge computer follows one video frame from camera to display, then its AI stack hangs: a safety island on the same chip and a separate safety microcontroller stop the machine anyway, at the price of a heartbeat timeout.",
    "x": 2530,
-   "y": 236,
+   "y": 258,
    "column": 10,
-   "row": 8
+   "row": 9
   },
   {
    "id": "NvidiaJetsonAGXThor",
@@ -3978,9 +4314,9 @@
    "frontendPort": 5268,
    "description": "A robot's control cycle as a time ledger: sensors in, a vision-language-action model on the module's own GPU, commands out, all inside one 50 ms period with no network hop — and the same cycle offloaded to a faster remote GPU finishes late.",
    "x": 2530,
-   "y": 126,
+   "y": 148,
    "column": 10,
-   "row": 3
+   "row": 4
   },
   {
    "id": "NvidiaJetsonOrinNanoSuper",
@@ -3990,9 +4326,9 @@
    "frontendPort": 5269,
    "description": "An edge AI kit whose \"Super\" upgrade was a software update: one command moves the same module from a 15 W to a 25 W power mode, the same model runs faster on an unchanged parts list, and the 8 GB of shared memory still decides which models fit.",
    "x": 2530,
-   "y": 280,
+   "y": 302,
    "column": 10,
-   "row": 10
+   "row": 11
   },
   {
    "id": "NvidiaKyber800VDC",
@@ -4038,9 +4374,9 @@
    "frontendPort": 5286,
    "description": "An OpenUSD stage composed from three tools' layers and a reviewer's override: the stronger opinion wins when the stage is read, no weaker file is rewritten, and muting the override brings the earlier value back.",
    "x": 1530,
-   "y": 236,
+   "y": 258,
    "column": 6,
-   "row": 8
+   "row": 9
   },
   {
    "id": "NvidiaQuantumXPhotonics",
@@ -4050,9 +4386,9 @@
    "frontendPort": 5274,
    "description": "A co-packaged-optics switch with nothing plugged into its front: the optical engine sits beside the ASIC, the lasers stay in the faceplate, and the one repair that used to be a module swap is now inside the chassis.",
    "x": 1030,
-   "y": 302,
+   "y": 324,
    "column": 4,
-   "row": 11
+   "row": 12
   },
   {
    "id": "NvidiaReflex",
@@ -4062,9 +4398,9 @@
    "frontendPort": 5280,
    "description": "One mouse click's journey to photons as a timeline on one clock: when the GPU is the bottleneck Reflex makes the CPU wait before it samples input, so the frame never stands in the render queue, and the frame rate does not rise.",
    "x": 2280,
-   "y": 1050,
+   "y": 1094,
    "column": 9,
-   "row": 45
+   "row": 47
   },
   {
    "id": "NvidiaRunAI",
@@ -4074,9 +4410,9 @@
    "frontendPort": 5285,
    "description": "One day on a GPU pool shared by three teams: idle quota is lent to interruptible work and reclaimed within a minute when its owner asks, no GPU sits idle while a job that fits waits, and the borrower loses what it did since its last checkpoint.",
    "x": 1780,
-   "y": 258,
+   "y": 280,
    "column": 7,
-   "row": 9
+   "row": 10
   },
   {
    "id": "NvidiaTriton",
@@ -4098,9 +4434,9 @@
    "frontendPort": 5277,
    "description": "One compute tray of NVIDIA's Vera Rubin NVL72 rack, assembled and then serviced: every module blind-mates to a midplane for signals and for liquid, no cable is inside the tray, and the same five modules wired the older way would need at least 10 cables and 10 hoses.",
    "x": 530,
-   "y": 148,
+   "y": 126,
    "column": 2,
-   "row": 4
+   "row": 3
   },
   {
    "id": "PhysicsAIFactory",
@@ -4134,9 +4470,9 @@
    "frontendPort": 5204,
    "description": "Client-device physics: PL2 burst, shared thermal budget, skin cap, tokens per joule.",
    "x": 2280,
-   "y": 896,
+   "y": 940,
    "column": 9,
-   "row": 38
+   "row": 40
   },
   {
    "id": "PhysicsCompute",
@@ -4146,9 +4482,9 @@
    "frontendPort": 5205,
    "description": "AI-compute physics across XE7745, XE9680 and a liquid-cooled XE9712.",
    "x": 280,
-   "y": 280,
+   "y": 302,
    "column": 1,
-   "row": 10
+   "row": 11
   },
   {
    "id": "PhysicsData",
@@ -4158,9 +4494,9 @@
    "frontendPort": 5210,
    "description": "A data pipeline whose constraint relocates, graded against planted ground truth.",
    "x": 1780,
-   "y": 346,
+   "y": 390,
    "column": 7,
-   "row": 13
+   "row": 15
   },
   {
    "id": "PhysicsDataDomain",
@@ -4170,9 +4506,9 @@
    "frontendPort": 5215,
    "description": "Deduplication as arithmetic: the ratio is emergent, never configured.",
    "x": 2030,
-   "y": 522,
+   "y": 566,
    "column": 8,
-   "row": 21
+   "row": 23
   },
   {
    "id": "PhysicsDisplay",
@@ -4182,9 +4518,9 @@
    "frontendPort": 5218,
    "description": "Display physics, small on purpose: backlight, local dimming, and embodied carbon.",
    "x": 2280,
-   "y": 1182,
+   "y": 1248,
    "column": 9,
-   "row": 51
+   "row": 54
   },
   {
    "id": "PhysicsFabric",
@@ -4194,9 +4530,9 @@
    "frontendPort": 5207,
    "description": "Flow and congestion physics, including the gray failure that reads green.",
    "x": 1030,
-   "y": 434,
+   "y": 456,
    "column": 4,
-   "row": 17
+   "row": 18
   },
   {
    "id": "PhysicsFleet",
@@ -4206,9 +4542,9 @@
    "frontendPort": 5208,
    "description": "Fleet operations on a daily tick: admin hours, branch recovery, consumption crossover.",
    "x": 1530,
-   "y": 258,
+   "y": 324,
    "column": 6,
-   "row": 9
+   "row": 12
   },
   {
    "id": "PhysicsLifecycle",
@@ -4218,9 +4554,9 @@
    "frontendPort": 5211,
    "description": "Telecom and sustainability on a daily tick, with a carbon ledger that closes.",
    "x": 2780,
-   "y": 258,
+   "y": 324,
    "column": 11,
-   "row": 9
+   "row": 12
   },
   {
    "id": "PhysicsME5",
@@ -4230,9 +4566,9 @@
    "frontendPort": 5214,
    "description": "Classic RAID with nothing in the way: write penalty and the rebuild window.",
    "x": 780,
-   "y": 566,
+   "y": 588,
    "column": 3,
-   "row": 23
+   "row": 24
   },
   {
    "id": "PhysicsMX7000",
@@ -4266,9 +4602,9 @@
    "frontendPort": 5209,
    "description": "Attack timelines: blast radius, decision time, and the air gap holding.",
    "x": 2030,
-   "y": 390,
+   "y": 434,
    "column": 8,
-   "row": 15
+   "row": 17
   },
   {
    "id": "PhysicsStorage",
@@ -4278,9 +4614,9 @@
    "frontendPort": 5206,
    "description": "Capacity and performance physics: the queueing knee and the rebuild inversion.",
    "x": 780,
-   "y": 280,
+   "y": 346,
    "column": 3,
-   "row": 10
+   "row": 13
   },
   {
    "id": "PhysicsXR",
@@ -4290,9 +4626,9 @@
    "frontendPort": 5213,
    "description": "The R760 thermal engine with the environment unlocked to hostile ranges.",
    "x": 2530,
-   "y": 148,
+   "y": 170,
    "column": 10,
-   "row": 4
+   "row": 5
   },
   {
    "id": "archive/DellAIDataPlatform",
@@ -4302,9 +4638,9 @@
    "frontendPort": null,
    "description": "Archived spec: the AI data platform pipeline.",
    "x": 1780,
-   "y": 786,
+   "y": 830,
    "column": 7,
-   "row": 33
+   "row": 35
   },
   {
    "id": "archive/DellAPEX",
@@ -4314,9 +4650,9 @@
    "frontendPort": null,
    "description": "Archived spec: consumption-model infrastructure.",
    "x": 1530,
-   "y": 324,
+   "y": 236,
    "column": 6,
-   "row": 12
+   "row": 8
   },
   {
    "id": "archive/DellAutomationStudio",
@@ -4326,9 +4662,9 @@
    "frontendPort": null,
    "description": "Archived spec: infrastructure automation.",
    "x": 1780,
-   "y": 808,
+   "y": 852,
    "column": 7,
-   "row": 34
+   "row": 36
   },
   {
    "id": "archive/DellPowerEdgeXE7745",
@@ -4338,9 +4674,9 @@
    "frontendPort": null,
    "description": "Archived spec: the PCIe-GPU AI server.",
    "x": 280,
-   "y": 1468,
+   "y": 1556,
    "column": 1,
-   "row": 64
+   "row": 68
   },
   {
    "id": "compose",
@@ -9255,15 +9591,18 @@
   "DellAlienware27DualResolution",
   "DellAlienware34QDOLED",
   "DellAlienwareAW3226Q",
+  "DellAlienwareProHeadset",
   "DellAlienwareProKeyboard",
   "DellAvamar",
   "DellBreakoutCable100To25",
   "DellCableManagementArm",
+  "DellChassisIntrusion",
   "DellChromebook11",
   "DellChromebook14",
   "DellClientDeviceManager",
   "DellCloudLink",
   "DellCloudSnapshotManager",
+  "DellComfortViewPlus",
   "DellCommandSecureBIOS",
   "DellCompactKeyboardKB740",
   "DellConferenceMonitorP5525QC",
@@ -9273,9 +9612,11 @@
   "DellConnectrixMDS9396V",
   "DellConnectrixMP7850B",
   "DellContainerStorageModules",
+  "DellControlledTurbo",
   "DellDataDestruction",
   "DellDataDomainCloudTier",
   "DellDataDomainInstantAccess",
+  "DellDataDomainLowBandwidth",
   "DellDataDomainRetentionLock",
   "DellDataDomainVirtualEdition",
   "DellDataOrchestrationEngine",
@@ -9287,8 +9628,12 @@
   "DellE2426H",
   "DellEnterpriseHub",
   "DellEnterpriseSONiC",
+  "DellExtendedBatteryService",
   "DellFaultResilientMemory",
+  "DellForeignCardCooling",
+  "DellHBA465i",
   "DellHuddleMonitorP4326QEB",
+  "DellIDRACHeatAllowance",
   "DellIDRACLockdown",
   "DellIDRACSharedPort",
   "DellIDRACVirtualMedia",
@@ -9298,6 +9643,7 @@
   "DellIntegratedRack5000",
   "DellIntegratedRackController",
   "DellKeepYourHardDrive",
+  "DellLACPFallback",
   "DellLatitude7350Detachable",
   "DellLatitude7455",
   "DellLifecycleController",
@@ -9306,6 +9652,7 @@
   "DellME5AutoTiering",
   "DellMainframeZDP",
   "DellManagementPortal",
+  "DellMatchedPowerSupplies",
   "DellMetroNode",
   "DellMigrate",
   "DellMixedUseDrive",
@@ -9313,15 +9660,22 @@
   "DellMonitorP2425E",
   "DellMonitorP8624QT",
   "DellMouseMS526C",
+  "DellNVMePrepareToRemove",
   "DellNetWorker",
   "DellOS10ZeroTouch",
   "DellObjectScaleX560",
+  "DellOneFSSmallFiles",
+  "DellOneFSTransferLimits",
+  "DellOnsiteDiagnosis",
   "DellOpenManageAnsible",
   "DellOpenManageMobile",
   "DellOpenManageServiceNow",
   "DellOpenManageVMware",
   "DellOptimizer",
+  "DellOwnershipTransfer",
   "DellPCaaS",
+  "DellPERCCapacityExpansion",
+  "DellPERCPatrolRead",
   "DellPERCS160",
   "DellPeakShift",
   "DellPortableMonitorP1425",
@@ -9364,6 +9718,7 @@
   "DellPowerProtectDDReadyNode",
   "DellPowerProtectDataManager",
   "DellPowerScaleA3100",
+  "DellPowerScaleAccessZones",
   "DellPowerScaleCloudPools",
   "DellPowerScaleF210",
   "DellPowerScalePA110",
@@ -9386,7 +9741,10 @@
   "DellPowerSwitchSN5610",
   "DellPowerSwitchZ9864F",
   "DellPowerVaultMD2424",
+  "DellPowerVaultME5284",
   "DellPrecision7875Tower",
+  "DellPrecision7960Tower",
+  "DellPremiumPanelExchange",
   "DellPro13TwoInOne",
   "DellPro14",
   "DellPro24AllInOnePlus",
@@ -9415,8 +9773,10 @@
   "DellRuggedControlCenter",
   "DellS3225QC",
   "DellSE2726HGS",
+  "DellSFlow",
   "DellSRDFAsynchronous",
   "DellSafeDataAbsolute",
+  "DellSafeShutter",
   "DellSafeSupplyChain",
   "DellSecureEnterpriseKeyManager",
   "DellSecuredComponentVerification",
@@ -9424,13 +9784,16 @@
   "DellSmartFabricServices",
   "DellSmartFabricStorageSoftware",
   "DellSoundbarSB725",
+  "DellSpeakerphoneSP325",
   "DellStorageDirect",
   "DellStorageResourceManager",
+  "DellStormControl",
   "DellSupportAssistBusiness",
   "DellSupportAssistOSRecovery",
   "DellSystemErase",
   "DellTPMModule",
   "DellTechDirect",
+  "DellTelecomAutomationSuite",
   "DellTransceiver100GSR12",
   "DellTransceiver10GBaseT",
   "DellTrustedUpdateExperience",
@@ -9439,6 +9802,7 @@
   "DellUltraSharp32QDOLED",
   "DellUnispherePowerMax",
   "DellUniversalDockD6000S",
+  "DellUplinkFailureDetection",
   "DellVirtualEdgePlatform1400",
   "DellVirtualStorageIntegrator",
   "DellWebcamWB526",

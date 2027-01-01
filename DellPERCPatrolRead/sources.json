@@ -1,0 +1,103 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/perc10_ug_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"By default, patrol read automatically runs every seven days on configured SAS and SATA hard drives.\" It \"scans and resolves potential problems\".",
+   "It reads disks that belong to an array, and their spare disks. Others it leaves out."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/perc11_ug_de-de.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The guide for the next generation, PERC 11, says the same."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/article/SLN292303",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "If the server has much to do, the walk takes less for itself, so that the work comes first.",
+   "It can run by itself, only when somebody starts it, or not at all.",
+   "It doesn't run on a disk that is being rebuilt or checked in another way."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-hk/000139251/poweredge-como-corrigir-falhas-duplas-e-perfura%C3%A7%C3%B5es-em-arrays-raid?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "If the same row can't be read on more than one disk, what was in that row is lost. A PERC can still finish the rebuild and mark such a place. Dell calls it a puncture, or \"rebuild with errors\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000128635",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "In RAID 5 every row holds enough to work out what one failed disk held, and in RAID 6 enough for two."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.ibm.com/support/pages/854688",
+  "label": null,
+  "publisher": "IBM support",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Patrol Read mends a bad spot by writing what should stand there once more: on a mirror it takes it from the other disk, and in RAID 5 and 6 it is worked out from the rest of the row. Written by IBM about controllers of its own."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/692159/Dell-H310.html?page=21",
+  "label": null,
+  "publisher": "Dell PERC H310 User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Patrol Read is not necessary on SSD and is disabled by default.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

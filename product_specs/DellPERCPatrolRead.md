@@ -1,6 +1,6 @@
 # PERC Patrol Read: reads every disk once a week from end to end, because a bad spot is harmless until the day another disk dies
 
-- **Twin:** `DellPERCPatrolRead` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPERCPatrolRead/`](../DellPERCPatrolRead/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPERC13` follows one write through the controller. `PhysicsStorage` has the rebuild after a dead disk and how long it takes. This one is about what was already broken before, and nobody knew.
 
 ## The idea

@@ -1,0 +1,86 @@
+[
+ {
+  "url": "https://math.oxford.emory.edu/site/math117/confidenceIntervalsProportions/",
+  "label": null,
+  "publisher": "Emory University",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The error, 19 times out of 20, is 1.96 times the root of p times 1 minus p, divided by the number of samples, where p is the share."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://sflow.org/packetSamplingBasics/",
+  "label": null,
+  "publisher": "sFlow.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"The accuracy of measurements doesn't depend on the total number of frames\". It depends on the number of samples. The packets are picked at random, so that a steady beat in the traffic can't hide."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000218295/dell-networking-sonic-sflow-configuration",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On Dell's switches with SONiC the usual rate follows the port's speed: 1 in 10,000 at 10G and 1 in 100,000 at 100G. \"It is recommended not to change the sFlow sampling rate.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerSwitch-S4128F-ON/Manual/591960?page=781",
+  "label": null,
+  "publisher": "Dell OS10 User Guide for the S4128F-ON at Manual Owl",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "sFlow is off until it is switched on, for one port or for all. The samples can go to two collecting computers at most."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerSwitch-S4128F-ON/Manual/591960?page=782",
+  "label": null,
+  "publisher": "Dell OS10 User Guide for the S4128F-ON at Manual Owl",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "128 bytes of the packet are sent on if nothing is set, and from 64 to 256 can be chosen. The switch also sends its counters at a steady interval."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerSwitch-S4128F-ON/Manual/591960?page=783",
+  "label": null,
+  "publisher": "Dell OS10 User Guide for the S4128F-ON at Manual Owl",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "OS10, one of the two systems on Dell's switches, takes one packet in 32,768 if nothing is set. It can be set from 4,096 to 65,535."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

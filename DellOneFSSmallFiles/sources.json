@@ -1,0 +1,36 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-data-reduction-and-storage-efficiency",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Packing needs no license. A packed file isn't looked at by the system's inline search for duplicates."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerscale-onefs-small-file-storage-efficiency-for-archive-1",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Files smaller than 128 KB are unable to fill a stripe unit, so are mirrored rather than FEC protected.\" Mirrored means kept as whole copies. Dell's example is a file of 24 KB that takes 72 KB with two more copies. This and the next six facts were read in a copy of the paper from 2026-11-04.",
+   "Packed files lie in containers, which are protected by calculated pieces. That will \"typically provide storage efficiency of 80% or greater\".",
+   "Only files that haven't been touched for a while are packed, 24 hours unless somebody changes it. The nightly job for this runs at 10 pm by default.",
+   "As delivered it packs files of up to about 1 MB. Dell calls a file small below 512 KB.",
+   "Deleting and overwriting leave holes in the containers. The job that closes them is switched off as delivered.",
+   "\"This is a storage efficiency product, not a performance product.\" Reading a packed file takes a little longer. No figure is given.",
+   "When SyncIQ copies files to another cluster they travel unpacked, and packing has to be set up there as well. A file so small that it fits into its own directory entry isn't packed at all."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

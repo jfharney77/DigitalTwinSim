@@ -1,0 +1,89 @@
+[
+ {
+  "url": "https://i.dell.com/sites/csdocuments/legal_docs/en/us/extended-battery-service-comm-en.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"This Service is limited to one battery replacement during the extended term only.\" It ends when that battery has been received or when the time is up, \"whichever event occurs earlier\".",
+   "If the new battery fails within 90 days after it is received, Dell replaces it once more.",
+   "Ordinary wear counts: \"battery failure due to normal wear and tear as diagnosed and determined by Dell\". A test, or a sign from the BIOS or from the data the laptop sends, has to show it. The terms give no figure for how worn a battery must be.",
+   "One, two or three more years after a battery warranty of one year, or one more year after a warranty of three. Never beyond the fourth year."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.cdw.com/product/dell-extended-battery-service-battery-replacement-3-years-years-2nd/8239695",
+  "label": null,
+  "publisher": "CDW",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A dealer lists three years of the service, years 2 to 4, at $179.00 and sold it for $141.99."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.cdw.com/product/dell-primary-battery-notebook-battery-li-ion-51-wh/4846398",
+  "label": null,
+  "publisher": "CDW",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The same dealer lists a 51 Wh Dell battery alone at $112.49 and sold it for $86.99. It is one battery for one family of laptops; others cost more or less."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ie/000123808/dell-notebook-battery-warranty-support",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Most laptop batteries have a warranty of one year, even where the laptop's own is longer. The same page says in one place that the service can be bought within the first year, and in another that its three-year kind can't be bought after the laptop. The twin follows the terms, which are the contract."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000124397",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell advises thinking about a new battery when the laptop calls its health \"Fair\" or \"Poor\", or when it runs for less than half as long as it once did. That is general advice and not a term of the service."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/services/support/technical-support/extended-battery-service-commercial-customer-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It can be bought with the laptop or \"within the first year of use (from ship date)\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

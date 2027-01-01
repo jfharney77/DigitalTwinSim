@@ -1073,6 +1073,90 @@ EDITORIAL: dict[str, tuple[str, str, str]] = {
 
     "DellFaultResilientMemory": ("server", "built",
             "A setting that keeps an eighth of a server's memory twice, for the one program that forty virtual machines stand on: a bad spot there stops nothing, and the forty themselves are as exposed as before."),
+
+    "DellForeignCardCooling": ("management", "built",
+            "A server that blows hard at a card it doesn't recognise, because it can't know what the card needs: the noise can be turned off slot by slot, and then nobody is watching that card."),
+
+    "DellSpeakerphoneSP325": ("client", "built",
+            "A speakerphone that never runs empty because it hangs on a laptop by 75 cm of cable: where the laptop's owner sits decides who at the table is heard."),
+
+    "DellOneFSSmallFiles": ("storage", "built",
+            "A nightly job that packs many small files into large boxes, because a small file is kept three times and a box needs only about a quarter extra for protection: no file gets smaller, and there is more room."),
+
+    "DellHBA465i": ("server", "built",
+            "A card that hands sixteen disks to the server just as they are: right for software that keeps its own copies, and without such software each disk stands alone and nobody says so."),
+
+    "DellOnsiteDiagnosis": ("lifecycle", "built",
+            "A service that sends somebody to find the fault, so that nobody in the branch has to open the server: it saves the hours on the telephone and often costs a second visit."),
+
+    "DellTelecomAutomationSuite": ("edge", "built",
+            "A program that keeps ten thousand servers as the plan says and doesn't ask why one is different: a repair made at night is undone in the morning unless the plan is changed too."),
+
+    "DellAlienwareProHeadset": ("client", "built",
+            "A gaming headset with two radios that listens to one at a time: while it plays the game the telephone doesn't exist for it, and its noise cancelling takes away the buzzing on the table."),
+
+    "DellOneFSTransferLimits": ("storage", "built",
+            "A mark at which the nightly job that moves old files to the archive stops: no file ends up where nobody would look, and what didn't fit stays on the fast disks until somebody notices."),
+
+    "DellControlledTurbo": ("server", "built",
+            "A setting that gives up the processor's top speed so that its clock stops changing: the best answer comes a little later, and the late ones no longer come late."),
+
+    "DellChassisIntrusion": ("resilience", "built",
+            "A switch under a server's lid that remembers being opened, even with the plug out: it lives on a coin cell, and once that is flat such an opening leaves no trace, while the log still looks complete."),
+
+    "DellUplinkFailureDetection": ("network", "built",
+            "A switch that puts out forty good lights when its own way up is dead, so that the servers take their other cable: it helps only if the other switch still has a way out."),
+
+    "DellSafeShutter": ("client", "built",
+            "A laptop shutter that closes by itself when the call is over: the lens is really covered all day with nobody thinking of it, and it opens for any program that is allowed to ask."),
+
+    "DellPERCPatrolRead": ("storage", "built",
+            "A weekly reading of every disk that finds bad spots while the other disks can still mend them: the same spot found after a disk has died can't be put right any more."),
+
+    "DellStormControl": ("network", "built",
+            "A counter that drops a flood of broadcast calls after a set number a second: the network lives, a few honest questions are thrown away too, and the wrong cable is still in."),
+
+    "DellMatchedPowerSupplies": ("server", "built",
+            "Two power supplies that have to be alike: a stronger spare blinks five times and is turned off by the server, and pulling the old one to make a new pair can leave it dark."),
+
+    "DellOwnershipTransfer": ("lifecycle", "built",
+            "A repair contract that stays with the laptop while its paper names the old owner: five minutes on the day of the sale, or two paid years that wait for a form."),
+
+    "DellPremiumPanelExchange": ("client", "built",
+            "A promise that changes a monitor for a single dot that is always lit and keeps one with several that are always dark: it counts what a fault does to the eye."),
+
+    "DellLACPFallback": ("network", "built",
+            "A switch that opens one of two joined cables for a server too new to speak: after 15 silent seconds it makes an exception, so that the server can fetch the system that will speak."),
+
+    "DellPowerScaleAccessZones": ("storage", "built",
+            "A wall through one storage cluster so that number 1001 is one person again: two firms with their own lists of people share the disks and never each other's files."),
+
+    "DellNVMePrepareToRemove": ("server", "built",
+            "A button that asks the operating system to let go of a fast drive before you pull it: a lamp blinks when it is safe, if the drive is idle and a small helper program was ever installed."),
+
+    "DellExtendedBatteryService": ("lifecycle", "built",
+            "A cover that pays for a worn-out laptop battery once and ends on the day the new one arrives: a battery that fails early uses up years that were already paid for."),
+
+    "DellIDRACHeatAllowance": ("management", "built",
+            "A server that keeps a book of the last year's warm hours: one hour in ten may be warmer than usual and one in a hundred hotter still, and no single hour is ever the mistake."),
+
+    "DellSFlow": ("network", "built",
+            "A switch that shows a counting computer one packet in 32,768: enough to know within half a minute who fills a busy line, and almost never enough to show a visitor who sent only a few."),
+
+    "DellComfortViewPlus": ("client", "built",
+            "A monitor that moves its blue light out of one narrow band and doesn't turn it down: the page stays white, so nobody switches it off, and the certificate measures a share and not an amount."),
+
+    "DellPERCCapacityExpansion": ("storage", "built",
+            "A disk added to a full array while people work: every stripe is picked up and laid down again over four disks, and it all takes longer than anybody expects."),
+
+    "DellDataDomainLowBandwidth": ("resilience", "built",
+            "A setting for a very thin line between two backup stores: it finds a stored page that is nearly the same and sends only what changed, which halves the load on a thin line and costs time on a fast one."),
+
+    "DellPowerVaultME5284": ("storage", "built",
+            "A storage box with 84 disks standing in two drawers: to change one, 42 slide out together and the healthy ones go on working, but the drawer has to be shut again within two minutes."),
+
+    "DellPrecision7960Tower": ("client", "built",
+            "A workstation whose project lives on drives that slide out of its front: at night they go in a safe, and what may stay on the desk is the copies that programs left on the system drive."),
 }
 
 #: Former directory names. scripts/dev.sh and scripts/smoke.sh accept them, so a

@@ -1,6 +1,6 @@
 # Dell ComfortView Plus: takes almost a third off one blue and leaves the page white, and is judged by the mix and not by the amount
 
-- **Twin:** `DellComfortViewPlus` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellComfortViewPlus/`](../DellComfortViewPlus/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellUltraSharp52` mentions that its panel gives off less blue light. `PhysicsDisplay` deals with the light of a panel in watts. This one is about one colour in it, and about what a certificate really measures.
 
 ## The idea

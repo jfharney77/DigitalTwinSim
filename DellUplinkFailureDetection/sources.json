@@ -1,0 +1,104 @@
+[
+ {
+  "url": "https://docs.kernel.org/networking/bonding.html",
+  "label": null,
+  "publisher": "Linux kernel documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "How a team of two network ports behaves, as Linux does it: \"Only one slave in the bond is active. A different slave becomes active if, and only if, the active slave fails.\" It looks at the state of the link to find out."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-networking-layer-3-leaf-spine-deployment-and-best-practices-with-os10-release-10-5-3-0-44",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Dell Technologies recommends enabling UFD, which detects the loss of upstream connectivity.\" UFD is short for Uplink Failure Detection.",
+   "Without it, \"by default the attached hosts continue to send traffic to that leaf without a direct path to the destination\". A leaf is a switch that servers plug into.",
+   "Dell's example puts two ways up and the ports to the servers into one group, on each of two switches.",
+   "The two switches can also be joined by cables of their own, and traffic can cross there when one loses its ways up. Dell writes that \"this is not considered a best practice\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/article/how10716",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's older switch system had up to 16 such groups, and none existed as delivered."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/dell-networking-spec-sheet-sonic.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The sheet for Dell's other switch system, Enterprise SONiC, doesn't name this function."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerSwitch-S4128F-ON/Manual/591955?page=1071",
+  "label": null,
+  "publisher": "Dell OS10 User Guide 10.4.3",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "By default, when all the ways up in a group are down, all the ways down in it are turned off. When only some are down, a set number of ports can be turned off.",
+   "\"You can configure automatic recovery of downstream ports\", so that they come on again when a way up returns."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerSwitch-S4128F-ON/Manual/591955?page=1075",
+  "label": null,
+  "publisher": "Dell OS10 User Guide 10.4.3",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It also works for two switches that act as a pair, called VLT. There the group holds the links that both switches share."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/1190661/Dell-S4820t.html?page=1017",
+  "label": null,
+  "publisher": "Dell S4820T configuration guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It is meant to go with servers whose two network ports work as a team."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

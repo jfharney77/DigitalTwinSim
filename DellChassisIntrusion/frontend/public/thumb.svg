@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellChassisIntrusion anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="31.3" y="26" width="257.4" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="81.5" y="31.1" width="151.9" height="70.8" rx="2" fill="#70bbfb"/>
+<rect x="36.5" y="113.5" width="247.1" height="24.2" rx="2" fill="#59626e"/>
+<rect x="36.5" y="145.9" width="247.1" height="24.2" rx="2" fill="#59626e"/>
+<rect x="85.4" y="39.9" width="144.1" height="13.9" rx="2" fill="#59626e"/>
+<rect x="247.5" y="62" width="36" height="36" rx="2" fill="#59626e"/>
+<rect x="85.4" y="64.6" width="38.6" height="33.5" rx="2" fill="#59626e"/>
+<rect x="136.8" y="64.6" width="38.6" height="33.5" rx="2" fill="#59626e"/>
+<rect x="190.9" y="64.6" width="38.6" height="33.5" rx="2" fill="#59626e"/>
+<rect x="36.5" y="62" width="33.5" height="36" rx="2" fill="#59626e"/>
+<rect x="247.5" y="31.1" width="36" height="23.2" rx="2" fill="#59626e"/>
+</g>
+</svg>

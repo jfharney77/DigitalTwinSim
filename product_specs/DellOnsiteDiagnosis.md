@@ -1,6 +1,6 @@
 # Dell Onsite Diagnosis: sends someone who looks before anybody knows what is broken, and so comes without the part
 
-- **Twin:** `DellOnsiteDiagnosis` · **Family:** lifecycle · **Status:** proposed
+- **Twin:** [`DellOnsiteDiagnosis/`](../DellOnsiteDiagnosis/README.md) · **Family:** lifecycle · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** The spec for [`DellProSupportInfrastructure`](DellProSupportInfrastructure.md) is about the time spent talking, and that for [`DellTechDirect`](DellTechDirect.md) about ordering a part on one's own word. Here nobody on the spot has to say anything, and that has its own price.
 
 ## The idea

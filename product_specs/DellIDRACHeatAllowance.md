@@ -1,6 +1,6 @@
 # iDRAC inlet temperature history: gives a server 876 warm hours a year, and counts how many of them are used
 
-- **Twin:** `DellIDRACHeatAllowance` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellIDRACHeatAllowance/`](../DellIDRACHeatAllowance/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerEdgeR360` shows how long a server lasts when the cooling of its cupboard fails on one day. `DellPowerEdgeR660xs` shows what the height above the sea takes away. `DellPowerEdgeR760xd2` lists the parts that aren't allowed in a warm room. Here the limit isn't a temperature but a number of hours, and it is added up over a year.
 
 ## The idea

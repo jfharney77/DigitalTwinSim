@@ -1,6 +1,6 @@
 # PowerSwitch storm control: lets the first thousand cries through each second and throws the rest away, without listening to who is crying
 
-- **Twin:** `DellStormControl` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellStormControl/`](../DellStormControl/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsFabric` has traffic that takes the same way and gets in its own way. The spec for [`DellUplinkFailureDetection`](DellUplinkFailureDetection.md) turns off ports that lead nowhere. This one leaves the port on and counts.
 
 ## The idea

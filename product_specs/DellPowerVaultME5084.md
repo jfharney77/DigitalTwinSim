@@ -1,6 +1,6 @@
 # PowerVault ME5084: keeps 84 drives in two drawers, and changing one means pulling out 42 that are still working
 
-- **Twin:** `DellPowerVaultME5084` · **Family:** storage · **Status:** proposed
+- **Twin:** `DellPowerVaultME5084` · **Family:** storage · **Status:** built as the ME5284, which Dell's shop lists instead: see [its spec](DellPowerVaultME5284.md)
 - **Nearest twin:** `PhysicsME5`: the arithmetic of RAID on this family. This is about the box.
 
 ## The idea

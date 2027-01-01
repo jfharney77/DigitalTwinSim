@@ -1,0 +1,50 @@
+[
+ {
+  "url": "https://www.dell.com/community/Monitors/Premium-Panel-Guarantee/td-p/2860511",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In 2008 a moderator in Dell's forum wrote that the promise didn't hold for monitors whose name begins with S, V or E."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/contents/article/warranty/dell-monitor-support-services",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The exchange is free during the limited hardware warranty and isn't a service sold separately. Under Advanced Exchange a replacement is often sent within one to two business days. The page doesn't say whether it is new or repaired."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000126004",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Premium Panel Exchange allows no lamp that is always lit, for the whole warranty, a longer one that was bought included.",
+   "Most of these monitors may have up to 5 lamps that are always dark. Two large Alienware models, AW5520QF and AW3926QW, may have up to 12.",
+   "Covered: UltraSharp, Dell Pro P except P1424H and P1425, the Dell S series from 2020 on, the G series and most Alienware monitors.",
+   "Not covered: the SE, IN and Dell Pro E series, where up to 5 lamps may be always lit and up to 5 always dark, 5 in all. In the D series and on the largest screens 5 may be lit and more may be dark.",
+   "Alienware AW2526HL and AW2726DL may have 2 lit lamps, 5 faults in all. The article also lists these two as covered, and AW5520QF as not covered, so ask Dell before relying on it for one of the three.",
+   "Laptop screens of 1,600 by 900 and up may have no lit lamp and up to 5 dark ones. Screens of 1,366 by 768 or less may have 2 lit ones.",
+   "Partial faults, smaller than half a lamp, aren't counted."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

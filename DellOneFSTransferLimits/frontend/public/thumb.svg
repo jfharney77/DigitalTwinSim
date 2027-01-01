@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellOneFSTransferLimits anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="27.9" y="26" width="264.3" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="197" y="65.6" width="89.9" height="103.1" rx="2" fill="#59626e"/>
+<rect x="33.1" y="65.6" width="74" height="66.1" rx="2" fill="#59626e"/>
+<rect x="125.6" y="70.9" width="52.9" height="55.5" rx="2" fill="#70bbfb"/>
+<rect x="197" y="31.3" width="89.9" height="23.8" rx="2" fill="#59626e"/>
+<rect x="33.1" y="142.3" width="74" height="26.4" rx="2" fill="#59626e"/>
+<rect x="33.1" y="31.3" width="74" height="23.8" rx="2" fill="#59626e"/>
+<rect x="125.6" y="142.3" width="52.9" height="26.4" rx="2" fill="#59626e"/>
+<rect x="125.6" y="31.3" width="52.9" height="23.8" rx="2" fill="#59626e"/>
+</g>
+</svg>

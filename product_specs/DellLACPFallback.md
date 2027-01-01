@@ -1,6 +1,6 @@
 # PowerSwitch LACP fallback: lets a server without an operating system in by one of its two cables, and chooses that cable only once
 
-- **Twin:** `DellLACPFallback` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellLACPFallback/`](../DellLACPFallback/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerSwitchS5448F` shows two switches that a server sees as one. The spec for `DellOS10ZeroTouch` is about a switch that sets itself up. Here it is the server that is new, and the switch won't let it in.
 
 ## The idea

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPrecision7960Tower anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="25.5" y="26" width="269.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="92.7" y="31.4" width="67.3" height="96.9" rx="2" fill="#59626e"/>
+<rect x="30.8" y="31.4" width="45.7" height="96.9" rx="2" fill="#59626e"/>
+<rect x="238" y="31.4" width="51.1" height="59.2" rx="2" fill="#70bbfb"/>
+<rect x="176.1" y="31.4" width="45.7" height="44.4" rx="2" fill="#70bbfb"/>
+<rect x="176.1" y="83.9" width="45.7" height="44.4" rx="2" fill="#a76ff6"/>
+<rect x="30.8" y="144.4" width="56.5" height="24.2" rx="2" fill="#59626e"/>
+<rect x="98.1" y="144.4" width="56.5" height="24.2" rx="2" fill="#d95cbd"/>
+<rect x="238" y="104" width="51.1" height="24.2" rx="2" fill="#59626e"/>
+<rect x="96.8" y="40.5" width="59.2" height="19.4" rx="2" fill="#e3c24c"/>
+<rect x="96.8" y="62.3" width="59.2" height="19.4" rx="2" fill="#e3c24c"/>
+<rect x="96.8" y="84.1" width="59.2" height="19.4" rx="2" fill="#e3c24c"/>
+<rect x="96.8" y="105.9" width="59.2" height="19.4" rx="2" fill="#e3c24c"/>
+<rect x="165.4" y="144.4" width="37.7" height="24.2" rx="2" fill="#e3c24c"/>
+<rect x="208.4" y="144.4" width="37.7" height="24.2" rx="2" fill="#a0e2fc"/>
+<rect x="251.5" y="144.4" width="37.7" height="24.2" rx="2" fill="#f25751"/>
+<rect x="34.9" y="40.5" width="37.7" height="19.4" rx="2" fill="#59626e"/>
+<rect x="34.9" y="62.3" width="37.7" height="19.4" rx="2" fill="#59626e"/>
+<rect x="34.9" y="84.1" width="37.7" height="19.4" rx="2" fill="#59626e"/>
+<rect x="34.9" y="105.9" width="37.7" height="19.4" rx="2" fill="#59626e"/>
+</g>
+</svg>

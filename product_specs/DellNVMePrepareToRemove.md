@@ -1,6 +1,6 @@
 # PowerEdge Prepare to Remove: asks a fast drive to finish before you pull it, and needs a helper inside the operating system to do the asking
 
-- **Twin:** `DellNVMePrepareToRemove` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellNVMePrepareToRemove/`](../DellNVMePrepareToRemove/README.md) · **Family:** server · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPERC13` keeps a write through a power cut, with a card in between that remembers it. Here there is no card in between. The spec for `DellHBA465i` is about disks without protection, and this one about the moment when a hand reaches for one of them.
 
 ## The idea
