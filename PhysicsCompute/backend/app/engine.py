@@ -22,10 +22,11 @@ Purity rule as everywhere: no FastAPI, no IO, no timers, no randomness.
 from __future__ import annotations
 
 from twinkit.fancontrol import FanLoop, settling_speed
+from twinkit import fluids
 from twinkit.fancontrol import central_difference, step as fan_step
 
 from . import fatigue, pace
-from .constants import PSU_CERTIFIED_CURVE, PSU_EFFICIENCY_CURVE, value as C
+from .constants import PSU_CERTIFIED_CURVE, PSU_EFFICIENCY_CURVE, WATER_REF_C, value as C
 from .models import (
     Environment,
     FatigueCycle,
@@ -39,6 +40,10 @@ from .models import (
 )
 
 DT = 1.0
+#: Unit carriers for the density table, which takes a plain °C number.
+ZERO_C = 0.0
+KELVIN = 1.0
+WATER_LO_C, WATER_HI_C = fluids.t_range(fluids.WATER)
 
 PSU_COUNT = {"xe7745": 4, "xe9680": 6}
 
@@ -62,6 +67,14 @@ def steady_air_c(inlet_c: float, rise_at_full_cooling: float, rpm: float) -> flo
     """An air-cooled part's steady temperature at a held fan speed: the
     tick's ``seat_in + P·R / cool`` with ``cool = 0.35 + 0.65·rpm``."""
     return inlet_c + rise_at_full_cooling / (0.35 + 0.65 * (rpm / 100.0))
+
+def water_density(t_c: float) -> float:
+    """kg/L of the loop's water at ``t_c`` °C: the 25 °C constant times the
+    shared table's ratio to it, held at the table's ends outside its range."""
+    x = min(max((t_c - ZERO_C) / KELVIN, WATER_LO_C), WATER_HI_C)
+    return C("water_rho") * (
+        fluids.rho(fluids.WATER, x) / fluids.rho(fluids.WATER, WATER_REF_C))
+
 
 def supply_curve(cfg: SystemConfig) -> list[tuple[float, float]]:
     """The supply's points this build asks for (DCI-275): the twin's earlier
@@ -509,7 +522,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             if liquid:
                 liquid_w = dc * (1.0 - C("residual_air_fraction"))
                 air_w = dc - liquid_w
-                m_dot = max(flow_lpm, 1.0) / 60.0  # kg/s (water ≈ 1 kg/L)
+                m_dot = max(flow_lpm, 1.0) / 60.0 * water_density(coolant_supply)  # kg/s
                 delta_t = liquid_w / (m_dot * C("water_cp"))
                 # The loop's water volume lags the target return temp.
                 target_return = coolant_supply + delta_t

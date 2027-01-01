@@ -71,17 +71,13 @@ INVALID = invalid_payloads(Scenario, SCENARIOS)
 
 # Nothing in this trace is a signed quantity by design: counts, hours,
 # kilograms, dollars, percentages, and an ambient temperature that is 22 °C
-# or a heatwave peak. The four fields listed are here only because the engine
-# can report them below zero when heatwaves overlap (findings: see
-# test_sites_up_stay_between_zero_and_the_fleet and
-# test_availability_is_never_negative); their arithmetic is still checked on
-# every tick.
-SIGNED = ("sites_up", "coverage_pct", "subscribers_served_k", "availability_pct")
+# or a heatwave peak.
+SIGNED: tuple[str, ...] = ()
 
-# Both findings need heatwaves that overlap on a standard-temperature fleet,
+# Two defects fixed on 2027-01-01 needed heatwaves that overlap on a standard-temperature fleet,
 # which a draw over every event and both products reaches rarely. This draw
-# stays there, so the properties that carry the xfail marks fail on the first
-# few examples instead of passing by luck.
+# stays there, so their properties would fail on the first few examples
+# if either came back.
 OVERLAPPING_HEATWAVES = st.builds(
     lambda config, days, peaks: Scenario(
         config=config.model_copy(update={
@@ -98,8 +94,8 @@ OVERLAPPING_HEATWAVES = st.builds(
     st.lists(st.floats(41.0, C("extended_temp_limit_c")), min_size=5, max_size=5),
 )
 
-# For the properties that carry a finding: the shrunk example is already
-# saved as a fixture, so do not spend the budget shrinking it again each run.
+# The shrunk examples of those defects are saved as fixtures, so these
+# properties search and do not shrink.
 FIND_ONLY = settings(property_settings(), phases=(Phase.explicit, Phase.generate))
 
 MONOTONE = (
@@ -328,18 +324,6 @@ def test_identities_hold_on_every_tick_of_every_generated_scenario(scenario):
     check_every_tick(scenario)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "finding 2026-12-05: each heatwave takes 30% of the whole fleet dark "
-        "without asking how many sites are still up, so overlapping "
-        "heatwaves on a standard-temperature fleet push sites_up, coverage "
-        "and subscribers below zero (four at once: -20 of 100 sites, region "
-        "load 120). Saved as regressions/four-heatwaves-at-once.json. The "
-        "engine is not this test's to change."
-    ),
-)
 @FIND_ONLY
 @given(OVERLAPPING_HEATWAVES)
 def test_sites_up_stay_between_zero_and_the_fleet(scenario):
@@ -347,17 +331,6 @@ def test_sites_up_stay_between_zero_and_the_fleet(scenario):
     check_site_counts(scenario)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "finding 2026-12-05: a heatwave charges its whole outage (dark sites "
-        "x (72 h + repair)) on the day it starts, so two heatwaves on day 0 "
-        "report availability -90% against 24 elapsed hours. Saved as "
-        "regressions/two-heatwaves-day-zero.json. The engine is not this "
-        "test's to change."
-    ),
-)
 @FIND_ONLY
 @given(OVERLAPPING_HEATWAVES)
 def test_availability_is_never_negative(scenario):

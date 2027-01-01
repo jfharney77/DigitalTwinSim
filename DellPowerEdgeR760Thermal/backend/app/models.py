@@ -67,7 +67,7 @@ class ServerConfig(CamelModel):
     accels_single_wide: int = Field(0, ge=0, le=6)
     io_card_w: int = Field(25, ge=0, le=100)
     psu_count: int = Field(2, ge=1, le=2)
-    psu_capacity_w: int = 1400    # one of PSU_CAPACITIES
+    psu_capacity_w: int = Field(1400, ge=1)  # one of PSU_CAPACITIES
     redundancy: Redundancy = "1+1"
     # Hot spare (DCI-065). Only meaningful with two supplies in 1+1; in any
     # other build the engine ignores it and validation says so.

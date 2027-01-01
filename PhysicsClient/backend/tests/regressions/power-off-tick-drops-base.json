@@ -1,8 +1,8 @@
 {
   "property": "power-off-tick",
-  "reason": "on the tick the machine powers off (here battery exhausted at t=0) the engine emits basePowerW=0 while systemPowerW still includes the base load (engine.py: base_power_w=round(base_w if powered_on else 0.0, 1)), so the component powers are 15.7 W short of the system total on that tick",
+  "reason": "fixed 2027-01-01; was: on the tick the machine powers off (here battery exhausted at t=0) the engine emits basePowerW=0 while systemPowerW still includes the base load (engine.py: base_power_w=round(base_w if powered_on else 0.0, 1)), so the component powers are 15.7 W short of the system total on that tick",
   "found": "2026-12-05",
-  "xfail": true,
+  "xfail": false,
   "scenario": {
     "config": {
       "product": "alienware",

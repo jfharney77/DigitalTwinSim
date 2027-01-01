@@ -1,8 +1,8 @@
 {
   "property": "one-truck-per-fault",
-  "reason": "single-node edge site with manual ops: one fault increments truck_rolls in the outage branch and again in the remediation branch, so truck_rolls is 2 for 1 fault",
+  "reason": "fixed 2027-01-01; was: single-node edge site with manual ops: one fault increments truck_rolls in the outage branch and again in the remediation branch, so truck_rolls is 2 for 1 fault",
   "found": "2026-12-05",
-  "xfail": true,
+  "xfail": false,
   "scenario": {
     "config": {
       "product": "nativeedge",

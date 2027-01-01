@@ -17,8 +17,8 @@ separate formulas:
   thread finds ``(nodes - 1) / nodes`` of it elsewhere (``"spread"``); its
   sub-NUMA clustering is the same rule with domains for nodes;
 * ``DellPowerEdgeR7725`` has two tiers, DIMM and CXL, and treats every DIMM
-  access as near. It is a two-socket server, so that is a choice: see the
-  strict xfail in its ``tests/test_numa_question.py``.
+  access as near. It is a two-socket server, so that is a choice: see its
+  README and its ``tests/test_numa_question.py``.
 
 Arithmetic is exact where the caller is exact: give ``int`` or ``Fraction``
 shares and costs and the answer is a ``Fraction``, which the caller truncates

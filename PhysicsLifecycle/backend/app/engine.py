@@ -32,6 +32,8 @@ from .models import (
 )
 
 DT_D = 1.0
+#: The hours one site can be dark in one day.
+DAY_H = 24.0
 
 GRID_KEY = {
     "clean": "grid_clean_kg_kwh",
@@ -161,6 +163,10 @@ def _path(
     hours_cum = 0.0
     mismatches = 0
     outage_site_hours = 0.0
+    # Outage that has begun and not been lived through yet: each heatwave's
+    # dark sites with the hours they have left, and short per-site outages.
+    dark: list[tuple[int, float]] = []
+    brief_owed = 0.0
     site_hours = 0.0
     heat_until = -1.0
     heat_peak = 22.0
@@ -209,7 +215,7 @@ def _path(
                     failed = n // int(C("diy_mismatch_every_n"))
                     mismatches += failed
                     hours_cum += failed * C("mismatch_penalty_h")
-                    outage_site_hours += failed * C("mismatch_outage_h")
+                    brief_owed += failed * C("mismatch_outage_h")
                     log.append(LogEntry(
                         t_d=t, severity="warning" if failed else "info",
                         message=(
@@ -222,13 +228,13 @@ def _path(
                 heat_until = t + 3
                 heat_peak = ev.value
                 if not cfg.extended_temp and ev.value > C("standard_temp_limit_c"):
-                    lost = int(sites * C("heatwave_site_fraction"))
+                    lost = int((sites - sites_down) * C("heatwave_site_fraction"))
                     sites_down += lost
                     mttr = (
                         C("site_mttr_remote_h") if cfg.remote_remediation
                         else C("site_mttr_truck_h")
                     )
-                    outage_site_hours += lost * (72.0 + mttr)
+                    dark.append((lost, 72.0 + mttr))
                     down_until.append(t + 3 + mttr / 24.0)
                     log.append(LogEntry(
                         t_d=t, severity="critical",
@@ -258,7 +264,7 @@ def _path(
                 else:
                     updating_until = t + 7
                     hours_cum += sites * (0.5 if cfg.deploy_mode == "blocks" else 1.5)
-                    outage_site_hours += sites * 0.5
+                    brief_owed += sites * 0.5
                     log.append(LogEntry(
                         t_d=t, severity="warning",
                         message="Piecemeal update — brief per-site outages fleet-wide",
@@ -279,7 +285,14 @@ def _path(
             up = sites - sites_down
             coverage = 100.0 * up / sites if sites else 0.0
             min_coverage = min(min_coverage, coverage)
-            site_hours += sites * 24.0
+            # Today's share of each outage; a site is dark 24 h a day at most.
+            day_hours = sites * 24.0
+            dark_today = sum(n * min(left, DAY_H) for n, left in dark)
+            dark = [(n, left - DAY_H) for n, left in dark if left > DAY_H]
+            brief_today = max(0.0, min(brief_owed, day_hours - dark_today))
+            brief_owed -= brief_today
+            outage_site_hours += dark_today + brief_today
+            site_hours += day_hours
             availability = 100.0 * (1.0 - outage_site_hours / site_hours) \
                 if site_hours else 100.0
             subscribers = up * cfg.subscribers_per_site_k

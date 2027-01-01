@@ -23,18 +23,6 @@ from twinkit.units import (
 
 MODULES = ("engine",)
 
-# FINDING (strict xfail below): the pipeline's backlog is carried in TB/h.
-# Each tick adds a stage's inflow rate to its backlog and keeps the excess
-# rate as the new backlog, with no ``* DT_H``; it is a volume only because
-# the tick is exactly one hour. The freshness lag (backlog / throughput) then
-# comes out a pure number. Declared here so the rest of the engine is still
-# checked.
-_BACKLOG_FINDING = {
-    "stage_backlogs_tb": "TB/h",
-    "freshness_lag_h": "1",
-    "peak_freshness_lag_h": "1",
-}
-
 SPEC = TwinUnits(
     # ``_tbh`` is this twin's throughput suffix: terabytes per hour.
     suffixes={**OUTPUT_SUFFIXES, "_tbh": "TB/h"},
@@ -64,7 +52,6 @@ SPEC = TwinUnits(
         "days_to_full_check": "day",
         "days_to_full_low": "day",
         "days_to_full_high": "day",
-        **_BACKLOG_FINDING,
     },
     # DCI-099: the metric, its detector statistic and the limit are in
     # standard deviations of the noise: pure numbers.
@@ -89,20 +76,3 @@ def test_every_scenario_runs_clean_in_quantity_mode(label: str, scenario: Scenar
     report = check_engine(app=app, scenario=scenario, spec=SPEC, modules=MODULES,
                           label=label)
     assert report.checked > 0
-
-
-@pytest.mark.xfail(strict=True, raises=DimensionError, reason=(
-    "FINDING: engine.py:149-153 adds a stage's inflow (TB/h) to its backlog "
-    "and stores the excess rate as the backlog, with no * DT_H, so "
-    "stage_backlogs_tb is TB/h and freshness_lag_h (engine.py:158) is a pure "
-    "number. Exact only because DT_H is 1 h; fixing it changes no number."))
-def test_finding_the_backlog_is_a_rate_not_a_volume() -> None:
-    spec = dataclasses.replace(SPEC, field_units={
-        k: v for k, v in SPEC.field_units.items() if k not in _BACKLOG_FINDING})
-    check_engine(app=app, scenario=shortened(Scenario()), spec=spec, modules=MODULES)
-
-
-def test_the_finding_declaration_is_what_keeps_the_backlog_clean() -> None:
-    # Guard against the xfail above passing for the wrong reason.
-    with pytest.raises(UnitError):
-        test_finding_the_backlog_is_a_rate_not_a_volume()

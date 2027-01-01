@@ -1,8 +1,8 @@
 {
   "property": "availability-floor",
-  "reason": "one fault at a one-site single-node edge fleet on day 0 charges 1,440 outage minutes (plus 120 for the capacity outage) against a 1,440-minute day: availability_pct is -8.3333 at t_d=0 (engine.py, edge_truck_outage_minutes charged in full on the day the fault lands)",
+  "reason": "fixed 2027-01-01; was: one fault at a one-site single-node edge fleet on day 0 charges 1,440 outage minutes (plus 120 for the capacity outage) against a 1,440-minute day: availability_pct is -8.3333 at t_d=0 (engine.py, edge_truck_outage_minutes charged in full on the day the fault lands)",
   "found": "2026-12-05",
-  "xfail": true,
+  "xfail": false,
   "scenario": {
     "config": {
       "product": "nativeedge",

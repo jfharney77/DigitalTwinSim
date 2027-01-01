@@ -68,16 +68,12 @@ ANYTHING = scenarios(
 INVALID = invalid_payloads(Scenario, SCENARIOS)
 
 # Fields that may legitimately be negative. Headroom is negative by design
-# when demand is above capacity. Availability is on this list only because
-# the engine can report it below zero (a finding: see
-# test_availability_is_never_negative); its upper bound and its arithmetic
-# are still checked on every tick.
-SIGNED = ("headroom_pct", "availability_pct")
+# when demand is above capacity.
+SIGNED = ("headroom_pct",)
 
-# The two findings below live at single-node edge sites, which a draw over
-# every product reaches rarely. These draws stay there, so the properties
-# that carry the xfail marks fail on the first few examples instead of
-# passing by luck.
+# Two defects fixed on 2027-01-01 lived at single-node edge sites, which a draw over
+# every product reaches rarely. These draws stay there, so their properties
+# would fail on the first few examples if either came back.
 EDGE_SINGLE_NODE = scenarios(
     Scenario, duration="duration_d", max_ticks=60,
     event_model=SimEvent, at="at_d", actions=ACTIONS,
@@ -85,7 +81,7 @@ EDGE_SINGLE_NODE = scenarios(
         "FleetConfig.product": st.just("nativeedge"),
         "FleetConfig.two_node_ha": st.just(False),
         "FleetConfig.sites": st.integers(1, 4),
-        # These two findings are about faults, not rollouts (DCI-083):
+        # Both were about faults, not rollouts (DCI-083):
         # keep the search where they live.
         "FleetConfig.rollout": st.just(RolloutPolicy()),
         "Scenario.release": st.just(ReleaseRisk()),
@@ -99,8 +95,8 @@ MONOTONE = (
 )
 
 
-# For the properties that carry a finding: the shrunk example is already
-# saved as a fixture, so do not spend the budget shrinking it again each run.
+# The shrunk examples of those defects are saved as fixtures, so these
+# properties search and do not shrink.
 FIND_ONLY = settings(property_settings(), phases=(Phase.explicit, Phase.generate))
 
 
@@ -316,17 +312,6 @@ def test_identities_hold_on_every_tick_of_every_generated_scenario(scenario):
     check_every_tick(scenario)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "finding 2026-12-05: a single-node edge site charges a full day of "
-        "outage (1,440 min / sites) per fault on the day it lands, so one "
-        "fault at a one-site fleet on day 0 gives availability -8.3%. Saved as "
-        "regressions/edge-fault-day-zero.json. The engine is not this "
-        "test's to change."
-    ),
-)
 @FIND_ONLY
 @given(EDGE_SINGLE_NODE)
 def test_availability_is_never_negative(scenario):
@@ -334,17 +319,6 @@ def test_availability_is_never_negative(scenario):
     check_availability_floor(scenario)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "finding 2026-12-05: at a single-node edge site run by hand, one "
-        "fault adds to truck_rolls twice (engine.py, the outage branch and "
-        "the remediation branch), so truck rolls exceed faults. Saved as "
-        "regressions/edge-manual-truck-counted-twice.json. The engine is "
-        "not this test's to change."
-    ),
-)
 @FIND_ONLY
 @given(EDGE_SINGLE_NODE)
 def test_a_fault_rolls_at_most_one_truck(scenario):

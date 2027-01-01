@@ -430,7 +430,7 @@ GUIDED_SCENARIOS = [
                     "law for SAC solder, the hour is worth about 93 "
                     "reference cycles per day. The A/B panel runs the same "
                     "job on the liquid-cooled XE9712: a 24 K swing peaking "
-                    "at 56 °C, about 8.5 reference cycles per day, 11 "
+                    "at 56 °C, about 8.6 reference cycles per day, 11 "
                     "times less. The liquid swing is not the cold plate "
                     "alone: when all 72 GPUs pause, the water warming "
                     "inside each tray cools too. Comparative solder-joint wear only, "
@@ -439,7 +439,7 @@ GUIDED_SCENARIOS = [
                 expert=(
                     "XE9680 B200, 60 s pause per 600 s: ΔT ≈ 50 K at "
                     "88 °C peak, 6 cycles/h, ≈ 93 ref cycles/day (SAC). "
-                    "XE9712: 24 K at 56 °C, ≈ 8.5. Ratio 11× (5.3× SnPb)."
+                    "XE9712: 24 K at 56 °C, ≈ 8.6. Ratio 11× (5.3× SnPb)."
                 ),
             ),
         ],

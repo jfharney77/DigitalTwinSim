@@ -308,7 +308,7 @@ On the engine (guided scenarios `checkpoint-every-10-min` and
 | Run | Swing | Peak | Wear (SAC) | Wear (SnPb) |
 |---|---|---|---|---|
 | XE9680, every 10 min | 49.9 K | 87.9 °C | 93.0 | 31.7 |
-| XE9712, same job | 24.0 K | 56.3 °C | 8.5 | 6.0 |
+| XE9712, same job | 24.0 K | 56.3 °C | 8.6 | 6.0 |
 | XE9680, every 30 min | 49.9 K | 87.9 °C | 34.3 | 14.5 |
 
 Air over liquid is **10.9x** (SAC) and 5.3x (SnPb), inside the low end of
@@ -319,7 +319,7 @@ water, which also falls when the tray idles (section 2.8).
 
 A second finding the spec did not expect: **on air, shorter pauses barely
 help.** Six 10 s pauses an hour lose the same work as one 60 s pause, and
-on the liquid rack they cut wear from 8.5 to 3.0. On the XE9680 they only
+on the liquid rack they cut wear from 8.6 to 3.0. On the XE9680 they only
 go from 93.0 to 84.8. The fan controller follows the hottest GPU and drops
 to its floor within seconds of a pause, so the next rise starts with slow
 fans and overshoots to 87.9 °C, where the settled temperature at full fan is

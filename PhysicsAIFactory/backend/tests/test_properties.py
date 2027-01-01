@@ -280,17 +280,6 @@ def test_the_http_edge_answers_an_invalid_scenario_with_422(case):
     assert_http_rejects(CLIENT, "/api/simulate", payload, label)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=ZeroDivisionError,
-    reason=(
-        "finding 2026-12-05: ComputeBlock.gpu_peak_w is unbounded in the "
-        "model, and 0 W makes the power-cap solve divide by peak minus idle "
-        "= 0 once the facility is over budget. Saved as regressions/gpu- "
-        "peak-zero-over-budget.json. The engine is not this test's to "
-        "change; remove the mark when the model bounds the field. "
-    ),
-)
 # No shrinking here: the known crash needs a run that reaches training, and
 # shrinking 600-hour runs costs more than the rest of the file. The shrunk
 # example is already saved in tests/regressions/.
@@ -309,6 +298,8 @@ def test_saved_every_tick_regressions(payload):
     check_every_tick(Scenario.model_validate(payload))
 
 
-@pytest.mark.parametrize("payload", regression_params(__file__, "accepted-runs"))
-def test_saved_accepted_runs_regressions(payload):
-    simulate(Scenario.model_validate(payload))
+@pytest.mark.parametrize("payload", regression_params(__file__, "refused"))
+def test_saved_crashes_are_refused_at_the_edge(payload):
+    """These once passed validation and crashed the engine with a 500."""
+    response = CLIENT.post("/api/simulate", json=payload)
+    assert response.status_code == 422, response.text

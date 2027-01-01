@@ -35,6 +35,7 @@ from app.models import (
     SystemConfig,
     Workload,
 )
+from twinkit import fluids
 from twinkit.proptest import (
     assert_close,
     assert_http_rejects,
@@ -201,9 +202,9 @@ def check_every_tick(scenario: Scenario) -> None:
             )
             if s.powered_on:
                 # Coolant rise is the liquid heat over mass flow times cp
-                # (water, 1 kg/L). Tolerance: the three figures' rounding.
+                # (water, as heavy as it is at the supply temperature). Tolerance: the three figures' rounding.
                 assert 0 < s.flow_lpm <= cfg.coolant_flow_lpm, f"t={s.t}: flow {s.flow_lpm} L/min"
-                m_dot = max(s.flow_lpm, 1.0) / 60.0
+                m_dot = max(s.flow_lpm, 1.0) / 60.0 * fluids.rho(fluids.WATER, s.coolant_supply_c) / 1000.0
                 rise = s.liquid_watts / (m_dot * WATER_CP)
                 assert_close(
                     s.coolant_delta_t_c, rise,

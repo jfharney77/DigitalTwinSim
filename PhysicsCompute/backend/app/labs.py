@@ -768,7 +768,7 @@ WARM_WATER_PUMP_DOWN = Lab(
     ],
     objective=Objective(
         label="Coldest coolant supply in the run", metric="minCoolantSupplyC",
-        direction="maximize", par=43, worst=32, unit="°C",
+        direction="maximize", par=42, worst=32, unit="°C",
         explain_id="liquid-balance", equation=EQ_LIQUID,
     ),
     hints=[
@@ -781,9 +781,9 @@ WARM_WATER_PUMP_DOWN = Lab(
         L(standard="At 240 L/min the degraded loop carries 60 L/min, and the full rack at 100% still returns only about 24 °C above supply. The other lever is Q: work needs 90 kW-TDP, which is the GPU dial at 90%, and every watt you do not demand is a degree of supply you can add.",
           novice="Set the design flow to 240 litres a minute. After the failure that leaves 60, and even at full load the water only warms by about 24 °C. The second thing you control is the heat itself: the lab only needs 90,000 units of work, which is the GPU slider at 90%. Less heat means a smaller temperature rise, and that lets you raise the supply temperature.",
           expert="240 L/min → 60 L/min; trade util for T_supply down to the 90 kW-TDP floor."),
-        L(standard="240 L/min, GPUs at 90%, CPUs at 50%: the return peaks near 64.7 °C with the supply at 43 °C. At 44 °C the loop protection trips the clamp.",
-          novice="With the flow at 240 litres a minute, the GPU slider at 90% and the CPU slider at 50%, you can raise the coolant supply to 43 °C: the return water peaks at about 64.7 °C, just under the limit. At 44 °C it goes over and the GPUs throttle.",
-          expert="240 L/min, 90% / 50%: T_supply = 43 °C → T_return ≈ 64.7 °C; 44 °C clamps."),
+        L(standard="240 L/min, GPUs at 90%, CPUs at 50%: the return peaks near 64.0 °C with the supply at 42 °C. At 43 °C the loop protection trips the clamp.",
+          novice="With the flow at 240 litres a minute, the GPU slider at 90% and the CPU slider at 50%, you can raise the coolant supply to 42 °C: the return water peaks at about 64.0 °C, just under the limit. At 43 °C it goes over and the GPUs throttle.",
+          expert="240 L/min, 90% / 50%: T_supply = 42 °C → T_return ≈ 64.0 °C; 43 °C clamps."),
     ],
     start=_WARM_START.model_dump(by_alias=True),
 )
@@ -798,7 +798,7 @@ LABS_BY_ID: dict[str, Lab] = {lab.id: lab for lab in LABS}
 
 _AISLE_30 = Environment(inlet_c=30)
 _RACK_REF = XE9712_FULL.model_copy(update={
-    "coolant_flow_lpm": 240, "coolant_supply_c": 43,
+    "coolant_flow_lpm": 240, "coolant_supply_c": 42,
 })
 
 REFERENCE_SOLUTIONS: dict[str, Scenario] = {

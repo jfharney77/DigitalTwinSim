@@ -95,7 +95,7 @@ class DeviceConfig(CamelModel):
     npu: bool = False                       # promax option: discrete AI-100 card
     ram_gb: int = Field(32, ge=8, le=256)
     nvme_count: int = Field(1, ge=1, le=4)
-    battery_wh: int = 90                    # ignored for desktops
+    battery_wh: int = Field(90, ge=1)       # ignored for desktops
     battery_health_pct: int = Field(100, ge=50, le=100)
     charger_w: int = 240                    # laptop charger (desktop uses PSU)
     psu_capacity_w: int = 1000              # desktop tower PSU

@@ -5,12 +5,15 @@ rule. Values from published documentation cite it; everything else says
 
 from __future__ import annotations
 
-from twinkit import eightyplus
+from twinkit import eightyplus, fluids
 
 from .models import Constant
 
 # Vasudevan & Fan, ECTC 2008 (Intel / Lamar University), read 2026-12-05.
 _VF2008 = "https://www.lamar.edu/engineering/_files/documents/mechanical/dr.-fan-publications/2008/Fan%202008_13%20ECTC_3.pdf"  # noqa: E501
+
+#: The temperature the loop's density constant is read at.
+WATER_REF_C = 25.0
 
 CONSTANTS: dict[str, Constant] = {
     # --- Silicon power ----------------------------------------------------
@@ -82,6 +85,12 @@ CONSTANTS: dict[str, Constant] = {
         source="estimate — small tray fans moving the residual air share; charged so the rack's cooling overhead counts fans and pumps the way the air-cooled boxes do",
         estimated=True,
         blurb="Tray-fan power per watt of heat the cold plates miss (XE9712).",
+    ),
+    "water_rho": Constant(
+        value=fluids.rho(fluids.WATER, WATER_REF_C) / 1000.0, unit="kg/L",
+        source="NIST Chemistry WebBook, water at 0.101325 MPa and 25 °C, read from twinkit/fluids.py",
+        estimated=False,
+        blurb="Density of the coolant (treated as water) at 25 °C.",
     ),
     "water_cp": Constant(
         value=4186, unit="J/(kg·K)",

@@ -50,7 +50,8 @@ class ComputeBlock(CamelModel):
 
     racks: int = Field(8, ge=1, le=64)
     gpus_per_rack: int = Field(72, ge=8, le=72)
-    gpu_peak_w: int = 1200        # one of GPU_WATT_TIERS (validated as a rule)
+    # 0 W would leave the power cap nothing to scale (IMP-967).
+    gpu_peak_w: int = Field(1200, ge=1)  # one of GPU_WATT_TIERS (validated as a rule)
 
 
 class FabricBlock(CamelModel):

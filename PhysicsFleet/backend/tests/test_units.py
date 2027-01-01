@@ -43,7 +43,7 @@ SPEC = TwinUnits(
         # The suffix reads "month"; the field is a rate per month.
         "Workload.growth_pct_month": "%/month",
     },
-    module_units={"engine": {"DT_D": "day"}},
+    module_units={"engine": {"DT_D": "day", "DAY_MIN": "min"}},
     literal_units={"engine": [
         _GROWTH_FINDING,
         ("updating_until = t + (2 if automated else 7)", 2, "day"),
@@ -54,8 +54,8 @@ SPEC = TwinUnits(
         # ``repair_d = 1`` (one day) meets the clock on the next line.
         ("repairs_due += [(site, t + repair_d)]", 1, "day"),
         ("total_min = (t + 1)", 1, "day"),
-        ("outage_min += 120.0", 120.0, "min"),
-        ("outage_min += 60.0", 60.0, "min"),
+        ("outage_owed += 120.0", 120.0, "min"),
+        ("outage_owed += 60.0", 60.0, "min"),
         ("backlog_h += 2.0", 2.0, "h"),
         ("backlog_h += 8.0", 8.0, "h"),
         # The ops gauge: 5 h of trailing-window work is one percent.

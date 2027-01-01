@@ -8,7 +8,7 @@ import pytest
 
 from app.anatomy import XE9712
 from app.constants import value as C
-from app.engine import simulate, tray_flows
+from app.engine import simulate, tray_flows, water_density
 from app.models import Scenario, SimEvent
 from app.presets import GUIDED_SCENARIOS, TRAINING, XE9712_FULL
 
@@ -36,7 +36,7 @@ def test_the_heat_books_still_close() -> None:
     last = _run(SimEvent(at_s=0, action="restrict-tray", index=5))[-1]
     assert last.liquid_watts + last.air_watts == pytest.approx(last.dc_power_w, abs=0.2)
     # Fifteen time constants on, the return has reached its target.
-    assert flow / 60.0 * C("water_cp") * (last.coolant_return_c - supply) == pytest.approx(
+    assert flow / 60.0 * water_density(supply) * C("water_cp") * (last.coolant_return_c - supply) == pytest.approx(
         last.liquid_watts, rel=1e-3)
 
 
