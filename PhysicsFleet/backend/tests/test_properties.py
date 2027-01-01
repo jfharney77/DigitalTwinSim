@@ -370,3 +370,10 @@ def test_saved_one_truck_per_fault_regressions(payload):
 @pytest.mark.parametrize("payload", regression_params(__file__, "accepted-runs"))
 def test_saved_accepted_runs_regressions(payload):
     simulate(Scenario.model_validate(payload))
+
+
+@pytest.mark.parametrize("value", [0, -2, float("nan")])
+def test_deploying_no_sites_is_refused(value):
+    """Two sites fewer than one left the engine dividing by no sites at all."""
+    with pytest.raises(ValueError):
+        SimEvent(at_d=0, action="deploy-sites", value=value)

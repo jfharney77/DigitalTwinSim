@@ -85,7 +85,10 @@ test.describe(`${component} by keyboard`, () => {
     expect(first.role).toBe("button");
     expect(first.name?.trim().length ?? 0, "the focused region has a name").toBeGreaterThan(0);
     // The name is in the generated description too: both come from the anatomy.
-    expect(description).toContain(first.name!.replace(/, lit on this step$/, ""));
+    // A live reading after the label ("Sled 1: needs 20 % fan speed, bay") is not.
+    const plain = first.name!.replace(/, lit on this step$/, "");
+    const label = description.includes(plain) ? plain : plain.split(": ")[0];
+    expect(description).toContain(label);
 
     // An arrow key moves to a neighbour (some direction must have one).
     let moved: Awaited<ReturnType<typeof focusedRegion>> = null;

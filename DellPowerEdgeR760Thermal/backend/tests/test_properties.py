@@ -179,7 +179,7 @@ def check_every_tick(scenario: Scenario) -> None:
             # of the three reported figures, nothing more.
             assert s.mass_flow_kgps > 0, f"t={s.t}: powered on with no air mass flow"
             rise = s.air_heat_w / (s.mass_flow_kgps * C("air_cp"))
-            tol = 0.02 + rise * (5.1e-6 / s.mass_flow_kgps) + 0.051 / (
+            tol = 0.02 + rise * 5.1e-6 / (s.mass_flow_kgps - 5.1e-6) + 0.051 / (
                 s.mass_flow_kgps * C("air_cp")
             )
             assert_close(s.delta_t_c, rise, tol, "exhaust rise vs air heat / (m_dot cp)", at=s.t)

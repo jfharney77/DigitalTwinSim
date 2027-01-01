@@ -1,0 +1,50 @@
+{
+  "property": "refused",
+  "reason": "fixed 2027-01-01 (found by the GitHub run of the same day); was: a negative DIMM count drew negative watts and cooled the inlet below absolute zero",
+  "found": "2027-01-01",
+  "xfail": false,
+  "scenario": {
+    "config": {
+      "sockets": 1,
+      "cpuTdpW": 0,
+      "heatsink": "standard",
+      "fanKit": "standard",
+      "dimms": -261215,
+      "chassis": "12x3.5",
+      "drives": 34419,
+      "gpusDoubleWide": 0,
+      "accelsSingleWide": 0,
+      "ioCardW": 0,
+      "psuCount": 1,
+      "psuCapacityW": 1,
+      "redundancy": "1+0"
+    },
+    "workload": {
+      "cpuPct": 0,
+      "memPct": 0,
+      "storagePct": 0,
+      "gpuPct": 0
+    },
+    "environment": {
+      "inletC": 15.0,
+      "altitudeM": 0,
+      "recirculationPct": 14,
+      "blockedIntakePct": 0,
+      "recirculationMode": "fixed",
+      "rowServers": 1,
+      "supplyRatio": 1.0,
+      "leakAreaM2": 0.0,
+      "airModel": "ideal-gas"
+    },
+    "durationS": 10,
+    "events": [
+      {
+        "atS": 0,
+        "action": "set-workload",
+        "index": null,
+        "value": null,
+        "workload": null
+      }
+    ]
+  }
+}

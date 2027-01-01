@@ -537,7 +537,7 @@ select:hover {
 
 .instr-accent { color: var(--dell-blue); }
 
-.instr-unit { font-size: 0.75em; color: var(--dell-muted); }
+.instr-unit { font-size: max(var(--text-min), 0.75em); color: var(--dell-muted); }
 
 .carbon-bar {
   display: flex;
@@ -663,4 +663,4 @@ select:hover {
 .response-table { border-collapse: collapse; font-size: 13px; }
 .response-table caption { caption-side: bottom; text-align: left; }
 .response-table th, .response-table td { padding: 3px 8px; text-align: right; vertical-align: top; }
-.response-table small { display: block; color: var(--dell-muted); }
+.response-table small { display: block; font-size: max(var(--text-min), 0.83em); color: var(--dell-muted); }

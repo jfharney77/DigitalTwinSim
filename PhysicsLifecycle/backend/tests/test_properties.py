@@ -121,6 +121,9 @@ def check_telecom(scenario: Scenario, trace, summary) -> None:
     mismatches = 0
     outage_h = 0.0
     site_hours = 0.0
+    waves: list[tuple[int, int, float]] = []  # (day it struck, sites it took, hours each is dark)
+    down = 0  # sites dark now; they come back together, when the last wave's are repaired
+    brief = 0.0  # short outages not yet lived through
     heat_until, heat_peak = -1, 22.0
     for s in trace:
         t = s.t_d
@@ -136,7 +139,7 @@ def check_telecom(scenario: Scenario, trace, summary) -> None:
                     failed = n // int(C("diy_mismatch_every_n"))
                     mismatches += failed
                     hours += n * C("diy_validate_h_site") + failed * C("mismatch_penalty_h")
-                    outage_h += failed * C("mismatch_outage_h")
+                    brief += failed * C("mismatch_outage_h")
             elif ev.action == "heatwave":
                 heat_until, heat_peak = t + 3, ev.value
                 if not cfg.extended_temp and ev.value > C("standard_temp_limit_c"):
@@ -144,13 +147,22 @@ def check_telecom(scenario: Scenario, trace, summary) -> None:
                         C("site_mttr_remote_h") if cfg.remote_remediation
                         else C("site_mttr_truck_h")
                     )
-                    outage_h += int(sites * C("heatwave_site_fraction")) * (72.0 + mttr)
+                    lost = int((sites - down) * C("heatwave_site_fraction"))
+                    down += lost
+                    waves.append((t, lost, 72.0 + mttr))
             elif ev.action == "bundle-update":
                 if cfg.deploy_mode == "blocks" and cfg.spare_capacity:
                     hours += sites * 0.1
                 else:
                     hours += sites * (0.5 if cfg.deploy_mode == "blocks" else 1.5)
-                    outage_h += sites * 0.5
+                    brief += sites * 0.5
+        if all(d + h / 24.0 <= t for d, _, h in waves):
+            down = 0
+        # A site is dark 24 h a day at most; what is left of an outage falls on the next days.
+        dark = sum(n * min(24.0, max(0.0, h - 24.0 * (t - d))) for d, n, h in waves)
+        now = max(0.0, min(brief, sites * 24.0 - dark))
+        brief -= now
+        outage_h += dark + now
         site_hours += sites * 24.0
 
         # The integration-effort ledger: hours and mismatches, to the event.
@@ -382,3 +394,10 @@ def test_saved_availability_floor_regressions(payload):
 @pytest.mark.parametrize("payload", regression_params(__file__, "accepted-runs"))
 def test_saved_accepted_runs_regressions(payload):
     simulate(Scenario.model_validate(payload))
+
+
+@pytest.mark.parametrize("value", [0, -2, float("nan")])
+def test_deploying_no_sites_is_refused(value):
+    """Two sites fewer than one left the engine dividing by no sites at all."""
+    with pytest.raises(ValueError):
+        SimEvent(at_d=0, action="deploy-sites", value=value)

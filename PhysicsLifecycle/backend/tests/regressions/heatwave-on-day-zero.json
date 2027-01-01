@@ -1,0 +1,38 @@
+{
+  "property": "every-tick",
+  "reason": "the check booked a heatwave's whole outage on its first day, after the engine had begun to spread it",
+  "found": "2027-01-01",
+  "xfail": false,
+  "scenario": {
+    "config": {
+      "product": "telecomblocks",
+      "sites": 10,
+      "deployMode": "diy",
+      "extendedTemp": false,
+      "spareCapacity": false,
+      "remoteRemediation": false,
+      "subscribersPerSiteK": 1,
+      "batteryReplaceable": false,
+      "ramSocketed": false,
+      "chassisRecycled": false,
+      "portsModular": false,
+      "grid": "clean",
+      "firstOwnerYears": 3,
+      "annualKwh": 20,
+      "secondLifeOutcome": "likely"
+    },
+    "durationD": 30,
+    "events": [
+      {
+        "atD": 0,
+        "action": "deploy-sites",
+        "value": 1.0
+      },
+      {
+        "atD": 0,
+        "action": "heatwave",
+        "value": 41.0
+      }
+    ]
+  }
+}
