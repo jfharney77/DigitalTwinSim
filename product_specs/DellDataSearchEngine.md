@@ -1,6 +1,6 @@
 # Dell Data Search Engine: searches in notes thirty times shorter than the originals, and then opens thirty originals to make sure
 
-- **Twin:** `DellDataSearchEngine` · **Family:** platform · **Status:** proposed
+- **Twin:** [`DellDataSearchEngine/`](../DellDataSearchEngine/README.md) · **Family:** platform · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerScaleMetadataIQ` answers questions about files, such as how old and how large, from an index. `DellDataLakehouse` sends a question to tables. This one looks for what a text means, and the idea is what that costs in memory.
 
 ## The idea

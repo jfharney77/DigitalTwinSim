@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellAIOpsIncidentManagement anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="27.9" y="26" width="264.3" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="75.4" y="31.3" width="52.9" height="89.9" rx="2" fill="#59626e"/>
+<rect x="141.5" y="134.4" width="108.4" height="34.4" rx="2" fill="#59626e"/>
+<rect x="33.1" y="134.4" width="95.1" height="34.4" rx="2" fill="#59626e"/>
+<rect x="183.8" y="31.3" width="34.4" height="89.9" rx="2" fill="#59626e"/>
+<rect x="141.5" y="47.1" width="29.1" height="52.9" rx="2" fill="#59626e"/>
+<rect x="228.7" y="47.1" width="21.1" height="52.9" rx="2" fill="#59626e"/>
+<rect x="257.8" y="134.4" width="29.1" height="34.4" rx="2" fill="#59626e"/>
+<rect x="33.1" y="31.3" width="29.1" height="26.4" rx="2" fill="#59626e"/>
+<rect x="33.1" y="63" width="29.1" height="26.4" rx="2" fill="#59626e"/>
+<rect x="33.1" y="94.7" width="29.1" height="26.4" rx="2" fill="#59626e"/>
+<rect x="146.8" y="144.9" width="30.4" height="19.8" rx="2" fill="#59626e"/>
+<rect x="181.1" y="144.9" width="30.4" height="19.8" rx="2" fill="#59626e"/>
+<rect x="215.5" y="144.9" width="30.4" height="19.8" rx="2" fill="#59626e"/>
+<rect x="260.4" y="31.3" width="26.4" height="20.5" rx="2" fill="#59626e"/>
+<rect x="260.4" y="54.4" width="26.4" height="20.5" rx="2" fill="#59626e"/>
+<rect x="260.4" y="77.5" width="26.4" height="20.5" rx="2" fill="#59626e"/>
+<rect x="260.4" y="100.7" width="26.4" height="20.5" rx="2" fill="#59626e"/>
+</g>
+</svg>

@@ -1,0 +1,100 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/newsroom/announcements/dell-ai-data-platform-advancements-unlock-the-power-of-enterprise-data-to-accelerate-ai-outcomes",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The Data Search Engine was made with Elastic and announced for the first half of 2026. It finds files on PowerScale and ObjectScale with MetadataIQ and takes in \"only updated files\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/briefs-summaries/dell-data-engines-solution-brief.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It \"supports full-text and vector search\". Dell's data engines run on a PowerEdge-based computer called DDAE660, with PowerScale or ObjectScale recommended for the files."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.elastic.co/blog/elastic-dell-ai-data-platform",
+  "label": null,
+  "publisher": "Elastic",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"The Dell Data Search Engine, powered by Elasticsearch\", with Elastic's highest price level. Elastic's article of March 2026 calls the joint offer available, and names up to 12 times the speed for building the index with graphics cards."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search",
+  "label": null,
+  "publisher": "Elastic documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The links have to be in memory too. Elastic reckons 4 bytes for each link, with 16 links for each passage unless something else is set."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.elastic.co/docs/reference/elasticsearch/index-settings/bbq",
+  "label": null,
+  "publisher": "Elastic documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A note turns each number into one bit, \"plus an additional 14 bytes of corrective data\". \"If you request k:10, Elasticsearch retrieves 30 candidates for re-ranking.\" A newer setting keeps the notes on disk as well."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.elastic.co/search-labs/de/blog/better-binary-quantization-lucene-elasticsearch",
+  "label": null,
+  "publisher": "Elastic Search Labs",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Elastic's own tests: 74% of the right answers from notes alone on one set of texts, and above 90% with three times the candidates on another set of a million. On 138 million passages, 50 opened originals gave 70% and 200 gave 90%. Memory there fell from about 535 GB to about 19 GB."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.elastic.co/what-is/hnsw",
+  "label": null,
+  "publisher": "Elastic",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "\"Each vector links to a few of its nearest neighbors, so a search can reach any vector in a few hops\", and a question isn't compared with every one. The method is called HNSW."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

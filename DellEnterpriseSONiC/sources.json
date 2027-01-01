@@ -1,0 +1,115 @@
+[
+ {
+  "url": "https://azure.microsoft.com/en-gb/blog/sonic-the-networking-switch-software-that-powers-the-microsoft-global-cloud/",
+  "label": null,
+  "publisher": "Microsoft Azure blog",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One faulty container can be replaced by a corrected one \"without data plane downtime\", says Microsoft, which wrote SONiC."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://github.com/Azure/SONiC/wiki/technical_faq",
+  "label": null,
+  "publisher": "SONiC project",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Restarting swss restarts syncd too, and syncd then sets the chip up anew. A part of swss needs syncd before it can start."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/wiki/sonic-net/SONiC/Architecture.md",
+  "label": null,
+  "publisher": "SONiC project",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "What each container does, the database's tables, and the way of a route: from bgp into the database, from there to swss, back into the database, to syncd and into the chip."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://rfc-editor.org/rfc/rfc4724",
+  "label": null,
+  "publisher": "RFC 4724",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Graceful restart, RFC 4724: a neighbour keeps the routes of a restarting switch if that switch had announced the ability to it before. Otherwise it deletes them when the connection breaks."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://web-docs.gsi.de/~vpenso/notes/posts/network/sonic/overview.html",
+  "label": null,
+  "publisher": "GSI",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Restarting bgp regenerates FRR from ConfigDB without affecting routing on the ASIC.\" \"The database and syncd containers are exceptions — restarting them triggers full ASIC reprogramming.\"",
+   "A fast restart of the whole switch stops the traffic for about 25 to 30 seconds, a warm one does not, and a cold one stops it until everything runs again. Dell's edition checks a new version against a list before it allows a warm or a fast one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/enterprise-sonic-distribution-by-dell-technologies-lifecycle-management",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's edition has nine containers, DHCP-relay, Pmon, Snmp, Lldp, Bgp, Teamd, Database, Swss and Syncd, which use the Redis database to work with each other. Its management framework runs in a container of its own."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-rs/products/networking/technical-support/dell-networking-spec-sheet-sonic.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "SONiC is \"an open source network operating system built on Debian Linux around a containerized architecture\". Dell sells it in three bundles, Enterprise, Cloud and Edge, for PowerSwitch models of the Z, S, N and E series."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.sonicwall.com/support/technical-documentation/docs/switch-admin_guide/Content/Switch_System_Management/switch-system-management-lacp-timeout.htm",
+  "label": null,
+  "publisher": "SonicWall",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A cable from which no LACP message comes for 90 seconds is taken out of its bundle, or after 3 seconds with the short setting. The page is about SonicWall's switches. Teamd sends those messages in SONiC, so a neighbour may act like this while it is away."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

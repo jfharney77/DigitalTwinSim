@@ -1,0 +1,101 @@
+[
+ {
+  "url": "https://en.wikipedia.org/wiki/Distinguishing_attack",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Modern ciphers are made so that nobody can tell the encrypted data from random data."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/el-gr/000013705/deployment-kb-dell-emc-cloudlink-a-recommended-practice-when-implementing-encryption-key-management?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "At least one key server should stand outside, on disks that are not encrypted. \"Clusters will not return to service if KMS is internal on both clusters, and both clusters are lost simultaneously.\"",
+   "CloudLink can also keep the keys for VMware's own encryption and for the drives of PowerFlex."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-my/000320384/powerflex-cloudlink-8-x-support-matrix",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The newest version listed is 8.3, for PowerFlex 5.1. PowerFlex is Dell's storage made from ordinary servers."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ng/000271859/cloudlink-prestartup-authorization",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A machine whose system disk is encrypted starts by itself only if CloudLink knows it, it \"can connect to it\", and it meets the rules. Otherwise \"you must explicitly accept the machine before startup is allowed to continue\". This is in the Enterprise and Azure editions."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powerflex-rack-hw/cl_administrator_guide_8_3_x/cloudlink-center-key-release-policies-matrix?guid=guid-8bbec25d-7e3e-49ac-a0ea-1259c6939a10&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"CloudLink Center automatically releases keys if the IP address of a machine is on an approved network.\" From any other address it goes into the pending state. Where a machine runs is checked again from time to time, if the group has approved locations."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powerflex-rack-hw/cl_administrator_guide_8_3_x/cloudlink-key-release-policies?guid=guid-89975f48-ade7-4f88-b154-8ee89e7b4ef7&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "To get its key by itself a machine must meet a key release policy, call from an address in an approved network, belong to an approved location, and not have been removed before. The rules are set for a group of machines."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powerflex-rack-hw/cl_administrator_guide_8_3_x/work-with-cloned-machines-in-cloudlink-center?guid=guid-98fafac7-b24a-421e-8fca-f4d0f1528290&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A copy of a registered machine is made to wait even when it can connect, \"because the default key release policy does not enable CloudLink Center to release keys to a clone\". That can be changed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -294,6 +294,14 @@
    "recheckBy": "2027-03-26",
    "basis": "backend/app/t1.py: CARDS (DCI-297)",
    "history": []
+  },
+  {
+   "twin": "DellAlienware25QDOLED",
+   "claim": "The Alienware 25 560Hz QD-OLED (AW2527HX) is announced for the first quarter of 2027, without a price, and has no product page of its own at Dell.",
+   "checked": "2026-12-30",
+   "recheckBy": "2027-03-30",
+   "basis": "backend/app/facts.py: FACTS",
+   "history": []
   }
  ]
 }

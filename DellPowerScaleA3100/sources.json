@@ -1,0 +1,130 @@
+[
+ {
+  "url": "https://dell.com/support/kbdoc/000058568/isilon-gen-6-wrong-drive-sled-slot-number-reported-for-sys-disk-wrong-att",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The message about a dead disk names the node, the drawer and the slot. With the old version 8.1.2 the slot could be wrong."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.backblaze.com/blog/backblaze-drive-stats-for-2025/",
+  "label": null,
+  "publisher": "Backblaze",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "In 2025, 1.36% of the hard disks in one large company's computer centers failed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "On nodes with very many hard disks the SSDs can keep nothing but the lists that describe the files, so that folders open quickly."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-technical-overview",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The groups are spread over all five drawers of each node. By default a group withstands the loss of two disks or of one whole node.",
+   "A rule moves files between kinds of nodes by itself, and the folders stay as they were."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/high-availability-and-data-protection-with-dell-powerscale-scale-out-nas",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The system marks the rule that it suggests for each group of nodes, and sets it by itself in most cases. Dell's paper says that disks of 16 and 20 TB take much longer to write again, which makes a second failure in the meantime more likely. In its example 80 nodes run with a stronger rule: three disks, or one node and one disk. The twin uses the usual one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/onefs-smartfail",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "When a disk fails, the store starts by itself to write its content again on the free space of the others. The disk can be replaced once that is done."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerscale-platform-update",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Boxes of this kind have five drawers to a node, with three or four disks in each. The A3000, the model before, is the deep version with 80 disks to a box."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/powerscale-a3100",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Four nodes in one box four units high, 20 hard disks to a node, one processor with 8 cores and one or two SSDs in each. The box holds up to 1.9 PB. The smallest cluster is four nodes and the largest 252."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.unstructureddatatips.com/powerscale-h-and-a-series-journal-mirroring-and-hardware-resilience/",
+  "label": null,
+  "publisher": "Unstructured Data Tips",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Each drive in a disk sled belongs to a separate disk pool.\" The parts of the system itself are kept twice and never both in one drawer. The blog names the A3100 among these machines.",
+   "The nodes work in pairs. The two of a pair keep a copy of each other's newest writes."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

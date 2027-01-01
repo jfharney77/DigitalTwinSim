@@ -1,6 +1,6 @@
 # PowerProtect Cloud Snapshot Manager: protects machines that did not exist when the rule was written, and passes over one with a spelling mistake
 
-- **Twin:** `DellCloudSnapshotManager` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellCloudSnapshotManager/`](../DellCloudSnapshotManager/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerProtectOne` writes one rule, and storage is made for it. The spec for `DellPowerProtectDataManager` is about backing up virtual machines without stopping them. This one is about how a machine comes under a rule at all.
 
 ## The idea

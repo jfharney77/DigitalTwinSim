@@ -1,6 +1,6 @@
 # Storage Direct Protection for PowerStore: sends the nightly backup from the array straight to the vault, past the server that used to carry it
 
-- **Twin:** `DellStorageDirect` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellStorageDirect/`](../DellStorageDirect/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerProtect` is about the vault itself. The spec for `DellPowerProtectDataManager` asks what a backup does to the machine that is being copied. This one asks which way the data takes.
 
 ## The idea

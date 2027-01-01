@@ -1200,6 +1200,151 @@
    "frontend": 5420,
    "proxyDefault": 8247,
    "backend": 8247
+  },
+  "DellProActivePenPN526": {
+   "frontend": 5421,
+   "proxyDefault": 8248,
+   "backend": 8248
+  },
+  "DellXPS16CreatorEdition": {
+   "frontend": 5422,
+   "proxyDefault": 8249,
+   "backend": 8249
+  },
+  "DellAIOpsIncidentManagement": {
+   "frontend": 5423,
+   "proxyDefault": 8250,
+   "backend": 8250
+  },
+  "DellPowerEdgeR8815": {
+   "frontend": 5424,
+   "proxyDefault": 8251,
+   "backend": 8251
+  },
+  "DellEnterpriseSONiC": {
+   "frontend": 5425,
+   "proxyDefault": 8252,
+   "backend": 8252
+  },
+  "DellOpenManageAnsible": {
+   "frontend": 5427,
+   "proxyDefault": 8254,
+   "backend": 8254
+  },
+  "DellAlienware25QDOLED": {
+   "frontend": 5428,
+   "proxyDefault": 8255,
+   "backend": 8255
+  },
+  "DellPowerSwitchSN5400": {
+   "frontend": 5429,
+   "proxyDefault": 8256,
+   "backend": 8256
+  },
+  "DellProPrecision9T6": {
+   "frontend": 5430,
+   "proxyDefault": 8257,
+   "backend": 8257
+  },
+  "DellDataDomainVirtualEdition": {
+   "frontend": 5431,
+   "proxyDefault": 8258,
+   "backend": 8258
+  },
+  "DellOpenManageVMware": {
+   "frontend": 5432,
+   "proxyDefault": 8259,
+   "backend": 8259
+  },
+  "DellOptimizer": {
+   "frontend": 5433,
+   "proxyDefault": 8260,
+   "backend": 8260
+  },
+  "DellChromebook11": {
+   "frontend": 5434,
+   "proxyDefault": 8261,
+   "backend": 8261
+  },
+  "DellTechDirect": {
+   "frontend": 5435,
+   "proxyDefault": 8262,
+   "backend": 8262
+  },
+  "DellSafeDataAbsolute": {
+   "frontend": 5436,
+   "proxyDefault": 8263,
+   "backend": 8263
+  },
+  "DellPowerScaleA3100": {
+   "frontend": 5437,
+   "proxyDefault": 8264,
+   "backend": 8264
+  },
+  "DellPowerCoolERDHx": {
+   "frontend": 5438,
+   "proxyDefault": 8265,
+   "backend": 8265
+  },
+  "DellMouseMS526C": {
+   "frontend": 5439,
+   "proxyDefault": 8266,
+   "backend": 8266
+  },
+  "DellCloudSnapshotManager": {
+   "frontend": 5440,
+   "proxyDefault": 8267,
+   "backend": 8267
+  },
+  "DellSmartFabricStorageSoftware": {
+   "frontend": 5441,
+   "proxyDefault": 8268,
+   "backend": 8268
+  },
+  "DellOpenManageMobile": {
+   "frontend": 5442,
+   "proxyDefault": 8269,
+   "backend": 8269
+  },
+  "DellStorageResourceManager": {
+   "frontend": 5443,
+   "proxyDefault": 8270,
+   "backend": 8270
+  },
+  "DellDataSearchEngine": {
+   "frontend": 5444,
+   "proxyDefault": 8271,
+   "backend": 8271
+  },
+  "DellPCaaS": {
+   "frontend": 5445,
+   "proxyDefault": 8272,
+   "backend": 8272
+  },
+  "DellStorageDirect": {
+   "frontend": 5446,
+   "proxyDefault": 8273,
+   "backend": 8273
+  },
+  "DellE2426H": {
+   "frontend": 5447,
+   "proxyDefault": 8274,
+   "backend": 8274
+  },
+  "DellUniversalDockD6000S": {
+   "frontend": 5448,
+   "proxyDefault": 8275,
+   "backend": 8275
+  },
+  "DellCloudLink": {
+   "frontend": 5449,
+   "proxyDefault": 8276,
+   "backend": 8276
+  },
+  "DellSupportAssistBusiness": {
+   "frontend": 5450,
+   "proxyDefault": 8277,
+   "backend": 8277
   }
  },
  "knownCollisions": {},

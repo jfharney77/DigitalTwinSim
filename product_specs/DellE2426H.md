@@ -1,6 +1,6 @@
 # Dell Pro 24 Monitor (E2426H): has a socket on which the picture arrives without pixels, and must guess where each one begins
 
-- **Twin:** `DellE2426H` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellE2426H/`](../DellE2426H/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `Dell27Plus4K` shows that the cable decides how large and fast a picture may be. All its cables are digital. This monitor also has the old blue one, VGA, on which something is missing that the others bring along.
 
 ## The idea

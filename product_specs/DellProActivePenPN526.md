@@ -1,6 +1,6 @@
 # Dell Pro Active Pen (PN526): speaks five languages because every screen listens for only one
 
-- **Twin:** `DellProActivePenPN526` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellProActivePenPN526/`](../DellProActivePenPN526/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProRugged12Tablet` has a screen that takes a pen, and is about heat. `DellAlienwareProMouse` trades battery for speed. No twin says how a pen and a screen find each other.
 
 ## The idea

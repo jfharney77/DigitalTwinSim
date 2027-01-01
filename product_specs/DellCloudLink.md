@@ -1,6 +1,6 @@
 # Dell CloudLink: lets an encrypted machine start only if it asks from the right place
 
-- **Twin:** `DellCloudLink` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellCloudLink/`](../DellCloudLink/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellSafeID` keeps a key in a chip that cannot be moved. The spec for `DellSecureEnterpriseKeyManager` keeps the keys of drives outside the server. A virtual machine has neither chip nor drive. It is a file, and that is the difficulty here.
 
 ## The idea

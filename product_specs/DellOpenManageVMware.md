@@ -1,6 +1,6 @@
 # OpenManage Enterprise Integration for VMware vCenter: updates a whole cluster and stops no machine, if there is one server's worth of room to spare
 
-- **Twin:** `DellOpenManageVMware` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellOpenManageVMware/`](../DellOpenManageVMware/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellOpenManageEnterprise` finds the servers with old firmware and waits for a window in which they may restart. `DellPowerSwitchS5448F` reloads one of two switches while the other carries all. Here there is no window, and the load moves out of the way eight times.
 
 ## The idea

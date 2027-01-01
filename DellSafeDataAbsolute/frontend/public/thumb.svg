@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellSafeDataAbsolute anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="171" y="83.6" width="120.6" height="85" rx="2" fill="#59626e"/>
+<rect x="28.4" y="31.5" width="115.1" height="68.5" rx="2" fill="#e3c24c"/>
+<rect x="28.4" y="119.2" width="115.1" height="49.3" rx="2" fill="#a9b1b6"/>
+<rect x="91.5" y="42.4" width="46.6" height="53.4" rx="2" fill="#70bbfb"/>
+<rect x="171" y="31.5" width="52.1" height="38.4" rx="2" fill="#70bbfb"/>
+<rect x="239.5" y="31.5" width="52.1" height="38.4" rx="2" fill="#a9b1b6"/>
+<rect x="33.9" y="130.1" width="49.3" height="34.3" rx="2" fill="#a9b1b6"/>
+<rect x="91.5" y="130.1" width="46.6" height="34.3" rx="2" fill="#d95cbd"/>
+<rect x="33.9" y="42.4" width="49.3" height="24.7" rx="2" fill="#70bbfb"/>
+<rect x="33.9" y="71.2" width="49.3" height="24.7" rx="2" fill="#70bbfb"/>
+</g>
+</svg>

@@ -1,6 +1,6 @@
 # Dell Optimizer: locks the laptop a minute after you leave, and sometimes when you have only turned your head
 
-- **Twin:** `DellOptimizer` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellOptimizer/`](../DellOptimizer/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellSafeID` keeps the secret that opens the laptop. `DellPro7Webcam` is about light on a sensor. Neither asks what happens after you have signed in and gone for coffee.
 
 ## The idea

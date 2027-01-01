@@ -1,6 +1,6 @@
 # Product specs: 340 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 69 are built and 271 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 98 are built and 242 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -12,7 +12,7 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 
 ## The one-idea twins
 
-More products were specified after the table below: 30 were built on 2026-12-29 and 28 on 2026-12-30. They share `twinkit/oneidea.py`, its checks in `twinkit/oneidea_checks.py` and the `IdeaTwin` page in `packages/twin-ui`, so each twin is data. Start another with `scripts/idea_twins.py --new`. A change to a shared part reaches all of them, so rerun their suites, `scripts/idea_twins.py --check` and `scripts/golden.py --check`.
+More products were specified after the table below: 30 were built on 2026-12-29 and 57 on 2026-12-30. They share `twinkit/oneidea.py`, its checks in `twinkit/oneidea_checks.py` and the `IdeaTwin` page in `packages/twin-ui`, so each twin is data. Start another with `scripts/idea_twins.py --new`. A change to a shared part reaches all of them, so rerun their suites, `scripts/idea_twins.py --check` and `scripts/golden.py --check`.
 
 Each line gives the idea and the tour's signature step.
 
@@ -74,8 +74,37 @@ Each line gives the idea and the tour's signature step.
 - [Connectrix DS-8820B](DellConnectrixDS8820B.md), network: goes twice as fast with the newest optics, and those optics cannot talk to the oldest servers. `three-speeds-back-no-further`
 - [Dell Pro 5 Wired ANC Headset (WH527)](DellPro5HeadsetWH527.md), client: silences the fan it can predict and lets through the colleague it cannot. `the-gap-is-where-words-are`
 - [Connectrix DS-7730B](DellConnectrixDS7730B.md), network: puts two links into one hole, so that 128 fit where 112 would, and one pull takes out both. `two-links-one-hole`
+- [Dell Pro Active Pen (PN526)](DellProActivePenPN526.md), client: speaks five languages because every screen listens for only one. `one-pen-every-screen`
+- [XPS 16 Creator Edition](DellXPS16CreatorEdition.md), client: has one memory where other fast laptops have two, a gift at 128 GB and a squeeze at 32. `one-memory-for-everybody`
+- [Dell AIOps Incident Management](DellAIOpsIncidentManagement.md), management: folds 1,700 messages into 3 tickets, and with a careless rule folds two troubles into one. `fewer-is-not-better`
+- [PowerEdge R8815](DellPowerEdgeR8815.md), server: holds 4.9 petabytes in one rack unit, so that one dead box is a day of copying. `one-lid-five-petabytes`
+- [Enterprise SONiC Distribution by Dell](DellEnterpriseSONiC.md), network: restarts one part of a switch while the traffic runs on, except for the three parts that hold the chip's table. `the-chip-keeps-its-map`
+- [OpenManage Ansible Modules](DellOpenManageAnsible.md), management: ask for a state and not for a step, so that running it twice changes nothing. `twice-is-the-same-as-once`
+- [Alienware 25 560Hz QD-OLED (AW2527HX)](DellAlienware25QDOLED.md), client: makes the target a third wider by showing less of the world. `wider-target-narrower-world`
+- [PowerSwitch SN5400](DellPowerSwitchSN5400.md), network: keeps its cables full even with very small packets, where a switch of the same size runs out of breath. `the-other-number`
+- [Dell Pro Precision 9 T6](DellProPrecision9T6.md), client: has room for five graphics cards, and an ordinary wall outlet feeds three. `the-wall-counts-the-cards`
+- [PowerProtect Data Domain Virtual Edition](DellDataDomainVirtualEdition.md), resilience: is full when its index is full, with half of its cheap storage still empty. `the-list-is-full-first`
+- [OpenManage Enterprise Integration for VMware vCenter](DellOpenManageVMware.md), management: updates a whole cluster and stops no machine, if there is one server's worth of room to spare. `one-glass-at-a-time`
+- [Dell Optimizer](DellOptimizer.md), client: locks the laptop a minute after you leave, and sometimes when you have only turned your head. `no-face-is-not-gone`
+- [Dell Chromebook 11 (C1126M)](DellChromebook11.md), client: has its last day fixed before the first is sold, and buying late buys less. `the-clock-runs-in-the-box`
+- [Dell TechDirect](DellTechDirect.md), management: sends the spare part after three minutes of typing, and takes your word for what is broken. `three-minutes-if-you-know`
+- [Dell SafeData with Absolute](DellSafeDataAbsolute.md), resilience: grows back after the disk has been wiped, provided somebody has planted it. `the-seed-has-to-be-planted`
+- [PowerScale A3100](DellPowerScaleA3100.md), storage: lets you pull out four disks to change one, because no two of the four belong together. `one-of-each-colour`
+- [PowerCool eRDHx](DellPowerCoolERDHx.md), facility: lets a rack breathe its own warm air in a circle, and so gets by without cold water. `warm-water-is-enough`
+- [Dell Pro 5 Wired Fingerprint ESS Mouse (MS526C)](DellMouseMS526C.md), client: is let in where other plug-in fingerprint readers are turned away. `the-reader-shows-its-papers`
+- [PowerProtect Cloud Snapshot Manager](DellCloudSnapshotManager.md), resilience: protects machines that did not exist when the rule was written, and passes over one with a spelling mistake. `born-with-the-right-word`
+- [SmartFabric Storage Software](DellSmartFabricStorageSoftware.md), network: gives sixty servers one address to ask, and tells each only about the storage it may use. `ask-once-get-your-list`
+- [OpenManage Mobile](DellOpenManageMobile.md), management: talks to a server that is on no network yet, if you stand in front of it and press a button. `within-one-metre`
+- [Storage Resource Manager](DellStorageResourceManager.md), storage: asks both ends of the cable, and finds the storage that was given away and never used. `given-is-not-used`
+- [Dell Data Search Engine](DellDataSearchEngine.md), platform: searches in notes thirty times shorter than the originals, and then opens thirty originals to make sure. `thirty-from-the-cellar`
+- [APEX PC as a Service](DellPCaaS.md), lifecycle: takes the laptop back while somebody else still wants it. `back-while-it-is-wanted`
+- [Storage Direct Protection for PowerStore](DellStorageDirect.md), resilience: sends the nightly backup from the array straight to the vault, past the server that used to carry it. `no-porter`
+- [Dell Pro 24 Monitor (E2426H)](DellE2426H.md), client: has a socket on which the picture arrives without pixels, and must guess where each one begins. `where-a-pixel-begins`
+- [Dell Universal Dock D6000S](DellUniversalDockD6000S.md), client: gives any laptop three screens through a plain USB socket, by having the processor paint them. `only-what-moved`
+- [Dell CloudLink](DellCloudLink.md), resilience: lets an encrypted machine start only if it asks from the right place. `asked-from-the-right-place`
+- [SupportAssist for Business PCs](DellSupportAssistBusiness.md), management: sends for the repairer while the laptop still works, and is sometimes wrong. `a-sign-is-not-a-certainty`
 
-**Left out after a check on 2026-12-30.** [Dell's list of network products](https://www.dell.com/en-us/lp/networking-warranty) gives an end of sale of 2023-12-29 for the PowerSwitch N3208PX-ON and of 2021-12-31 for the S4148U-ON. Dell's release notes call Open Server Manager end of life. The same list gives 2023-12-29 for the N1108EP-ON and, by operating system, 2023 to 2025 for the N3248TE-ON; both twins were built before that was read, and both are still supported.
+**Left out after a check on 2026-12-30.** [Dell's list of network products](https://www.dell.com/en-us/lp/networking-warranty) gives an end of sale of 2023-12-29 for the PowerSwitch N3208PX-ON and of 2021-12-31 for the S4148U-ON. Dell's release notes call Open Server Manager end of life. [Dell's security-support article](https://www.dell.com/support/kbdoc/en-us/000208328) lists AppSync among products that can no longer be ordered. The same list gives 2023-12-29 for the N1108EP-ON and, by operating system, 2023 to 2025 for the N3248TE-ON; both twins were built before that was read, and both are still supported. The security-support article also names PowerPath, without a date and with security updates until 2027-07-31.
 
 ## The first 35
 
@@ -162,40 +191,40 @@ Each line gives the idea and the tour's signature step.
 | 79 | [Connectrix DS-8820B](DellConnectrixDS8820B.md) | network | built | Goes twice as fast with the newest optics, and those optics cannot talk to the oldest servers | `three-speeds-back-no-further` |
 | 80 | [Dell Pro 5 Wired ANC Headset (WH527)](DellPro5HeadsetWH527.md) | client | built | Silences the fan it can predict and lets through the colleague it cannot | `the-gap-is-where-words-are` |
 | 81 | [Connectrix DS-7730B](DellConnectrixDS7730B.md) | network | built | Puts two links into one hole, so that 128 fit where 112 would, and one pull takes out both | `two-links-one-hole` |
-| 82 | [Dell Pro Active Pen (PN526)](DellProActivePenPN526.md) | client | proposed | Speaks five languages because every screen listens for only one | `one-pen-every-screen` |
-| 83 | [XPS 16 Creator Edition](DellXPS16CreatorEdition.md) | client | proposed | Has one memory where other fast laptops have two, a gift at 128 GB and a squeeze at 32 | `one-memory-for-everybody` |
+| 82 | [Dell Pro Active Pen (PN526)](DellProActivePenPN526.md) | client | built | Speaks five languages because every screen listens for only one | `one-pen-every-screen` |
+| 83 | [XPS 16 Creator Edition](DellXPS16CreatorEdition.md) | client | built | Has one memory where other fast laptops have two, a gift at 128 GB and a squeeze at 32 | `one-memory-for-everybody` |
 | 84 | [Live Optics](DellLiveOptics.md) | management | built | Adds up the same minute on every server, and asks for a quarter of what everybody's worst minutes add up to | `the-same-minute-everywhere` |
-| 85 | [Dell AIOps Incident Management](DellAIOpsIncidentManagement.md) | management | proposed | Folds 1,700 messages into 3 tickets, and with a careless rule folds two troubles into one | `fewer-is-not-better` |
-| 86 | [PowerEdge R8815](DellPowerEdgeR8815.md) | server | proposed | Holds 4.9 petabytes in one rack unit, so that one dead box is a day of copying | `one-lid-five-petabytes` |
-| 87 | [Enterprise SONiC Distribution by Dell](DellEnterpriseSONiC.md) | network | proposed | Restarts one part of a switch while the traffic runs on, except for the two parts everything leans on | `the-chip-keeps-its-map` |
+| 85 | [Dell AIOps Incident Management](DellAIOpsIncidentManagement.md) | management | built | Folds 1,700 messages into 3 tickets, and with a careless rule folds two troubles into one | `fewer-is-not-better` |
+| 86 | [PowerEdge R8815](DellPowerEdgeR8815.md) | server | built | Holds 4.9 petabytes in one rack unit, so that one dead box is a day of copying | `one-lid-five-petabytes` |
+| 87 | [Enterprise SONiC Distribution by Dell](DellEnterpriseSONiC.md) | network | built | Restarts one part of a switch while the traffic runs on, except for the two parts everything leans on | `the-chip-keeps-its-map` |
 | 88 | [Dell AppSync](DellAppSync.md) | storage | proposed | Asks the database to hold still once, and makes all further copies from the copy | `hold-still-once` |
-| 89 | [OpenManage Ansible Modules](DellOpenManageAnsible.md) | management | proposed | Ask for a state and not for a step, so that running it twice changes nothing | `twice-is-the-same-as-once` |
-| 90 | [Alienware 25 560Hz QD-OLED (AW2527HX)](DellAlienware25QDOLED.md) | client | proposed | Makes the target a third wider by showing less of the world | `wider-target-narrower-world` |
-| 91 | [PowerSwitch SN5400](DellPowerSwitchSN5400.md) | network | proposed | Keeps its cables full even with very small packets, where a switch of the same size runs out of breath | `the-other-number` |
-| 92 | [Dell Pro Precision 9 T6](DellProPrecision9T6.md) | client | proposed | Has room for five graphics cards, and an ordinary wall outlet feeds three | `the-wall-counts-the-cards` |
-| 93 | [PowerProtect Data Domain Virtual Edition](DellDataDomainVirtualEdition.md) | resilience | proposed | Is full when its index is full, with half of its cheap storage still empty | `the-list-is-full-first` |
-| 94 | [OpenManage Enterprise Integration for VMware vCenter](DellOpenManageVMware.md) | management | proposed | Updates a whole cluster and stops no machine, if there is one server's worth of room to spare | `one-glass-at-a-time` |
-| 95 | [Dell Optimizer](DellOptimizer.md) | client | proposed | Locks the laptop a minute after you leave, and sometimes when you have only turned your head | `no-face-is-not-gone` |
+| 89 | [OpenManage Ansible Modules](DellOpenManageAnsible.md) | management | built | Ask for a state and not for a step, so that running it twice changes nothing | `twice-is-the-same-as-once` |
+| 90 | [Alienware 25 560Hz QD-OLED (AW2527HX)](DellAlienware25QDOLED.md) | client | built | Makes the target a third wider by showing less of the world | `wider-target-narrower-world` |
+| 91 | [PowerSwitch SN5400](DellPowerSwitchSN5400.md) | network | built | Keeps its cables full even with very small packets, where a switch of the same size runs out of breath | `the-other-number` |
+| 92 | [Dell Pro Precision 9 T6](DellProPrecision9T6.md) | client | built | Has room for five graphics cards, and an ordinary wall outlet feeds three | `the-wall-counts-the-cards` |
+| 93 | [PowerProtect Data Domain Virtual Edition](DellDataDomainVirtualEdition.md) | resilience | built | Is full when its index is full, with half of its cheap storage still empty | `the-list-is-full-first` |
+| 94 | [OpenManage Enterprise Integration for VMware vCenter](DellOpenManageVMware.md) | management | built | Updates a whole cluster and stops no machine, if there is one server's worth of room to spare | `one-glass-at-a-time` |
+| 95 | [Dell Optimizer](DellOptimizer.md) | client | built | Locks the laptop a minute after you leave, and sometimes when you have only turned your head | `no-face-is-not-gone` |
 | 96 | [Networking MXG610s](DellNetworkingMXG610s.md) | network | proposed | Is a switch that says it is not one, so that sixty chassis fit into a network with 56 seats | `takes-no-seat` |
-| 97 | [Dell Chromebook 11 (C1126M)](DellChromebook11.md) | client | proposed | Has its last day fixed before the first is sold, and buying late buys less | `the-clock-runs-in-the-box` |
-| 98 | [Dell TechDirect](DellTechDirect.md) | management | proposed | Sends the spare part after three minutes of typing, and takes your word for what is broken | `three-minutes-if-you-know` |
-| 99 | [Dell SafeData with Absolute](DellSafeDataAbsolute.md) | resilience | proposed | Grows back after the disk has been wiped, provided somebody has planted it | `the-seed-has-to-be-planted` |
-| 100 | [PowerScale A3100](DellPowerScaleA3100.md) | storage | proposed | Lets you pull out four disks to change one, because no two of the four belong together | `one-of-each-colour` |
-| 101 | [PowerCool eRDHx](DellPowerCoolERDHx.md) | facility | proposed | Lets a rack breathe its own warm air in a circle, and so gets by without cold water | `warm-water-is-enough` |
+| 97 | [Dell Chromebook 11 (C1126M)](DellChromebook11.md) | client | built | Has its last day fixed before the first is sold, and buying late buys less | `the-clock-runs-in-the-box` |
+| 98 | [Dell TechDirect](DellTechDirect.md) | management | built | Sends the spare part after three minutes of typing, and takes your word for what is broken | `three-minutes-if-you-know` |
+| 99 | [Dell SafeData with Absolute](DellSafeDataAbsolute.md) | resilience | built | Grows back after the disk has been wiped, provided somebody has planted it | `the-seed-has-to-be-planted` |
+| 100 | [PowerScale A3100](DellPowerScaleA3100.md) | storage | built | Lets you pull out four disks to change one, because no two of the four belong together | `one-of-each-colour` |
+| 101 | [PowerCool eRDHx](DellPowerCoolERDHx.md) | facility | built | Lets a rack breathe its own warm air in a circle, and so gets by without cold water | `warm-water-is-enough` |
 | 102 | [OpenManage Enterprise Power Manager](DellPowerManager.md) | management | built | Puts twenty servers behind a fuse made for thirteen, by promising each one less | `promise-less-fit-more` |
-| 103 | [Dell Pro 5 Wired Fingerprint ESS Mouse (MS526C)](DellMouseMS526C.md) | client | proposed | Is let in where other plug-in fingerprint readers are turned away | `the-reader-shows-its-papers` |
-| 104 | [PowerProtect Cloud Snapshot Manager](DellCloudSnapshotManager.md) | resilience | proposed | Protects machines that did not exist when the rule was written, and passes over one with a spelling mistake | `born-with-the-right-word` |
-| 105 | [SmartFabric Storage Software](DellSmartFabricStorageSoftware.md) | network | proposed | Gives sixty servers one address to ask, and tells each only about the storage it may use | `ask-once-get-your-list` |
-| 106 | [OpenManage Mobile](DellOpenManageMobile.md) | management | proposed | Talks to a server that is on no network yet, if you stand in front of it and press a button | `within-one-metre` |
-| 107 | [Storage Resource Manager](DellStorageResourceManager.md) | storage | proposed | Asks both ends of the cable, and finds the storage that was given away and never used | `given-is-not-used` |
-| 108 | [Dell Data Search Engine](DellDataSearchEngine.md) | platform | proposed | Searches in notes thirty times shorter than the originals, and then opens thirty originals to make sure | `thirty-from-the-cellar` |
-| 109 | [APEX PC as a Service](DellPCaaS.md) | lifecycle | proposed | Takes the laptop back while somebody else still wants it | `back-while-it-is-wanted` |
-| 110 | [Storage Direct Protection for PowerStore](DellStorageDirect.md) | resilience | proposed | Sends the nightly backup from the array straight to the vault, past the server that used to carry it | `no-porter` |
-| 111 | [Dell Pro 24 Monitor (E2426H)](DellE2426H.md) | client | proposed | Has a socket on which the picture arrives without pixels, and must guess where each one begins | `where-a-pixel-begins` |
-| 112 | [Dell Universal Dock D6000S](DellUniversalDockD6000S.md) | client | proposed | Gives any laptop three screens through a plain USB socket, by having the processor paint them | `only-what-moved` |
+| 103 | [Dell Pro 5 Wired Fingerprint ESS Mouse (MS526C)](DellMouseMS526C.md) | client | built | Is let in where other plug-in fingerprint readers are turned away | `the-reader-shows-its-papers` |
+| 104 | [PowerProtect Cloud Snapshot Manager](DellCloudSnapshotManager.md) | resilience | built | Protects machines that did not exist when the rule was written, and passes over one with a spelling mistake | `born-with-the-right-word` |
+| 105 | [SmartFabric Storage Software](DellSmartFabricStorageSoftware.md) | network | built | Gives sixty servers one address to ask, and tells each only about the storage it may use | `ask-once-get-your-list` |
+| 106 | [OpenManage Mobile](DellOpenManageMobile.md) | management | built | Talks to a server that is on no network yet, if you stand in front of it and press a button | `within-one-metre` |
+| 107 | [Storage Resource Manager](DellStorageResourceManager.md) | storage | built | Asks both ends of the cable, and finds the storage that was given away and never used | `given-is-not-used` |
+| 108 | [Dell Data Search Engine](DellDataSearchEngine.md) | platform | built | Searches in notes thirty times shorter than the originals, and then opens thirty originals to make sure | `thirty-from-the-cellar` |
+| 109 | [APEX PC as a Service](DellPCaaS.md) | lifecycle | built | Takes the laptop back while somebody else still wants it | `back-while-it-is-wanted` |
+| 110 | [Storage Direct Protection for PowerStore](DellStorageDirect.md) | resilience | built | Sends the nightly backup from the array straight to the vault, past the server that used to carry it | `no-porter` |
+| 111 | [Dell Pro 24 Monitor (E2426H)](DellE2426H.md) | client | built | Has a socket on which the picture arrives without pixels, and must guess where each one begins | `where-a-pixel-begins` |
+| 112 | [Dell Universal Dock D6000S](DellUniversalDockD6000S.md) | client | built | Gives any laptop three screens through a plain USB socket, by having the processor paint them | `only-what-moved` |
 | 113 | [PowerSwitch S4148U-ON](DellPowerSwitchS4148U.md) | network | proposed | Has 24 sockets that can belong to either of two networks, and the choice costs a restart | `either-or-in-fours` |
-| 114 | [Dell CloudLink](DellCloudLink.md) | resilience | proposed | Lets an encrypted machine start only if it asks from the right place | `asked-from-the-right-place` |
-| 115 | [SupportAssist for Business PCs](DellSupportAssistBusiness.md) | management | proposed | Sends for the repairer while the laptop still works, and is sometimes wrong | `a-sign-is-not-a-certainty` |
+| 114 | [Dell CloudLink](DellCloudLink.md) | resilience | built | Lets an encrypted machine start only if it asks from the right place | `asked-from-the-right-place` |
+| 115 | [SupportAssist for Business PCs](DellSupportAssistBusiness.md) | management | built | Sends for the repairer while the laptop still works, and is sometimes wrong | `a-sign-is-not-a-certainty` |
 | 116 | [Unisphere for PowerMax](DellUnispherePowerMax.md) | storage | proposed | Keeps its promise to one program by making another wait | `somebody-has-to-wait` |
 | 117 | [XC Core XC770](DellXCCoreXC770.md) | server | proposed | Keeps a machine's data in the server where it runs, and lets it follow when the machine moves | `the-data-comes-after` |
 | 118 | [Dell Repository Manager](DellRepositoryManager.md) | management | proposed | Packs a suitcase of updates for servers that may never go online | `only-what-fits` |

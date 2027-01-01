@@ -1,0 +1,87 @@
+[
+ {
+  "url": "https://plugable.com/blogs/news/what-is-displaylink-technology",
+  "label": null,
+  "publisher": "Plugable",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "\"Only changes to the screen content need to be transmitted\", and the dock's chip keeps the current picture in a memory of its own. Lag may show in games and film editing. Protected films may stay dark. Newer chips let the graphics chip do most of the squeezing.",
+   "The squeezing \"is adaptive, adjusting dynamically based on the content and available USB bandwidth\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.bestbuy.com/product/dell-d6000s-usb-c-or-usb-a-universal-docking-station-black/J3K4L67T7J/sku/12830529",
+  "label": null,
+  "publisher": "Dell D6000S",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Sold at about 250 dollars. Dell's own shop page for it now shows other accessories, so ask before you order many."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-bo/000132058/how-to-use-and-troubleshoot-dell-universal-dock-d6000",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell on the D6000, the model it was made from: the squeezing uses \"the CPU process power but not\" the graphics card, the way to the dock \"is capped at USB 3.1 Gen1 (5Gbps)\", and \"video is not available outside the operating system\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-gy/000124295/guide-to-dell-docking-stations",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell counts the D6000S among its universal docks beside the D6000 and the UD22. For a laptop of any maker its guide suggests the UD22 or the D6000."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/electronics-and-accessories/technical-support/dell-universal-dock-d6000s-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Two DisplayPort sockets and one HDMI. Over USB-C up to three screens, two at 60 pictures a second and the third at 30; over USB-A up to two. It needs the DisplayLink driver and gives the laptop up to 65 W, over USB-C only."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/electronics-and-accessories/technical-support/dell-universal-dock-ud22-product-guide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The UD22 works with the driver and also without it, then with two screens."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

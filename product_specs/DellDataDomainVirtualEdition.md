@@ -1,6 +1,6 @@
 # PowerProtect Data Domain Virtual Edition: is full when its index is full, with half of its cheap storage still empty
 
-- **Twin:** `DellDataDomainVirtualEdition` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellDataDomainVirtualEdition/`](../DellDataDomainVirtualEdition/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerProtect` stores each piece once, in a box. `DellPowerProtectDM5500` has three sizes that do not agree. `PhysicsDataDomain` works out how well data can be squeezed. Here good squeezing is what causes the trouble.
 
 ## The idea

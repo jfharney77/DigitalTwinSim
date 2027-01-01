@@ -1,6 +1,6 @@
 # Dell TechDirect: sends the spare part after three minutes of typing, and takes your word for what is broken
 
-- **Twin:** `DellTechDirect` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellTechDirect/`](../DellTechDirect/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellSecureConnectGateway` lets a server report its own dead drive. The spec for `DellIntegratedRackController` is about a leak. This one is about a person at a help desk who already knows the answer.
 
 ## The idea

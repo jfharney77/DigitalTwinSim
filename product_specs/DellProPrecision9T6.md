@@ -1,6 +1,6 @@
 # Dell Pro Precision 9 T6: has room for five graphics cards, and an ordinary wall outlet feeds three
 
-- **Twin:** `DellProPrecision9T6` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellProPrecision9T6/`](../DellProPrecision9T6/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProPrecision9T2` sells one 600 W card or two of 300, because of its supply. `DellPowerEdgeR860` loses its spare supply at a low voltage. Here supply and case are large enough, and the limit is in the wall of the office.
 
 ## The idea

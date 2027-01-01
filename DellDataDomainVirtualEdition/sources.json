@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://aws.amazon.com/ebs/pricing",
+  "label": null,
+  "publisher": "Amazon",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Amazon reckons with $0.08 per GB and month for its ordinary quick block disk, gp3, in an example."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.aws.amazon.com/solutions/latest/live-streaming-on-aws-with-amazon-s3/cost-example-1.html",
+  "label": null,
+  "publisher": "Amazon",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Amazon's object storage costs $0.023 per GB and month for the first 50 TB, in an example of Amazon's own."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-uk/000019845/data-domain-powerprotect-dd-virtual-edition-ddve-metadata-guidelines",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An alert comes when the list passes 80% of its disks. Dell says to add a disk immediately, to \"always use 1 TB disks\", and to clean once a week."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000055464/data-domain-skydistribuert-atos-data-domain-virtual-edition-ddve-kan-g%C3%A5-tom-for-lagring-av-lokale-metadata?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In a cloud the pieces of data lie in object storage. The list of what belongs where, which Dell calls metadata, lies on block disks.",
+   "The disks for the list are planned at 10% of the licensed size, for a squeeze of 10 to 1. For more than that Dell gives no rule.",
+   "\"Metadata usage is directly proportional to the deduplication factor.\" Many or old snapshots make it grow as well.",
+   "With the disks for the list 100% full the store \"cannot ingest backups\". It may also turn read-only. More disks can be added while it runs."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-domain-virtual-edition-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Up to 256 TB in the large public clouds, in steps of 1 TB. It is sold as a subscription."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

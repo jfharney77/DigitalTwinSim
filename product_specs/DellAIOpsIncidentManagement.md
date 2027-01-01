@@ -1,6 +1,6 @@
 # Dell AIOps Incident Management: folds 1,700 messages into 3 tickets, and with a careless rule folds two troubles into one
 
-- **Twin:** `DellAIOpsIncidentManagement` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellAIOpsIncidentManagement/`](../DellAIOpsIncidentManagement/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellCloudIQ` follows one batch of telemetry until it is an insight. `DellSecureConnectGateway` sends a fault to Dell. Here everything is already known, a thousand times over, and the work is to say it fewer times.
 
 ## The idea

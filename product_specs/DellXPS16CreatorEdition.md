@@ -1,6 +1,6 @@
 # XPS 16 Creator Edition (DX16263): has one memory where other fast laptops have two, a gift at 128 GB and a squeeze at 32
 
-- **Twin:** `DellXPS16CreatorEdition` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellXPS16CreatorEdition/`](../DellXPS16CreatorEdition/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProMaxGB300` runs a model that is bigger than its graphics memory, across two memories with one set of addresses. `DellProMaxGB10` joins two boxes. Here there is a single memory, everything in the laptop shares it, and the buyer picks its size once.
 
 ## The idea

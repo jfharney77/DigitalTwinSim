@@ -731,6 +731,93 @@ EDITORIAL: dict[str, tuple[str, str, str]] = {
 
     "DellConnectrixDS7730B": ("network", "built",
             "A Fibre Channel switch that carries 128 links through 112 holes, because sixteen holes take an optic with two links in it: more fits on the same front, and one repair darkens both."),
+
+    "DellProActivePenPN526": ("client", "built",
+            "A pen that sends five kinds of signal because every laptop screen listens for one: a pen of the wrong kind leaves no mark and no message, and on one of the five the battery lasts eight months instead of twelve."),
+
+    "DellXPS16CreatorEdition": ("client", "built",
+            "A laptop with one soldered memory for processor and graphics, divided by a setting: at 128 GB it holds a language model no laptop graphics card could, and at 32 GB it has less room than an ordinary laptop with a card."),
+
+    "DellAIOpsIncidentManagement": ("management", "built",
+            "A service that folds one night's 1,700 messages into three tickets: rules decide what counts as alike, and a rule that is too loose folds two troubles into one, which is worse than a ticket too many."),
+
+    "DellPowerEdgeR8815": ("server", "built",
+            "A 1U server for 4.9 petabytes in twenty drives: the space is saved every day, and on the day the box dies the others need more than a day of full network to give every piece a second home again."),
+
+    "DellEnterpriseSONiC": ("network", "built",
+            "Switch software made of ten separate parts around one small database: seven can be restarted while the chip forwards from the table it has, and three stop the traffic because the table is written anew."),
+
+    "DellOpenManageAnsible": ("management", "built",
+            "Modules that are told how 200 servers should be and not what to do: running the same file twice changes nothing the second time, and a mistake in the file reaches all 200 just as surely."),
+
+    "DellAlienware25QDOLED": ("client", "built",
+            "A gaming monitor, announced for early 2027, with a button that stretches an almost square picture across the screen: every target gets a third wider, and sixteen degrees of the world at the edges are gone."),
+
+    "DellPowerSwitchSN5400": ("network", "built",
+            "A 64-port 400GbE switch that can look at 33.3 billion packets a second: it keeps its cables full down to packets of about 76 bytes, where a switch with the same ports needs about 300."),
+
+    "DellProPrecision9T6": ("client", "built",
+            "A tower with room for five 300 W graphics cards and a supply that gives its 2,400 W only from 200 V up: at an American office's 120 V it gives 1,500 W, which feeds three of the five."),
+
+    "DellDataDomainVirtualEdition": ("resilience", "built",
+            "A backup store in the cloud that keeps data on cheap storage and its list on fast disks: the better the data squeezes, the sooner the list is full, with half of the cheap storage still empty."),
+
+    "DellOpenManageVMware": ("management", "built",
+            "A cluster of eight servers updated one at a time while the virtual machines move out of the way: nobody notices, as long as the other seven have room for the eighth one's work."),
+
+    "DellOptimizer": ("client", "built",
+            "A laptop that locks a minute after its camera sees no face: far better than a timer when you leave, and wrong when you have only turned your head."),
+
+    "DellChromebook11": ("client", "built",
+            "A school laptop whose last update is fixed at June 2036 whenever you buy it: the ten years run in the shop and the store room too, so buying late buys less."),
+
+    "DellTechDirect": ("management", "built",
+            "A form that orders a spare part in up to three minutes where a call takes 27 on average: nobody checks your guess, so it suits the faults you have seen before, and a wrong part costs at least another day."),
+
+    "DellSafeDataAbsolute": ("resilience", "built",
+            "A watching program that comes back after the disk is wiped or replaced, because a small part of it sleeps in the firmware: it wakes only if somebody installed the program once before the laptop was lost."),
+
+    "DellPowerScaleA3100": ("storage", "built",
+            "A storage box whose disks lie four to a drawer: pulling a drawer to change one disk takes four away, but each belongs to a different group, so every group misses one, can bear another, and all files stay readable."),
+
+    "DellPowerCoolERDHx": ("facility", "built",
+            "A rack that breathes its own air in a circle through a cooler in its door: the air may stay near 40 degrees, so water of 34 is cold enough, and there is no room to help out when the door stops."),
+
+    "DellMouseMS526C": ("client", "built",
+            "A mouse with a fingerprint reader that Windows' strictest sign-in accepts, because it compares the finger itself and carries a certificate from the factory: at another desk you are back to your PIN."),
+
+    "DellCloudSnapshotManager": ("resilience", "built",
+            "Cloud backup by label: a machine made on Tuesday with the right word is saved that night, and one with a spelling mistake is passed over while the nightly report shows no errors."),
+
+    "DellSmartFabricStorageSoftware": ("network", "built",
+            "A register for storage over Ethernet: sixty servers ask one address and each gets its own list, instead of 480 entries typed by hand, but it gives out addresses and guards no door."),
+
+    "DellOpenManageMobile": ("management", "built",
+            "A phone that sets up a server with no network address yet, over a short-range radio that wakes only when somebody presses a button on the front: whoever ordered the server without the radio fetches the trolley."),
+
+    "DellStorageResourceManager": ("storage", "built",
+            "A program that asks the array and the server about the same terabyte: one knows what was given away, the other what is used, and between the two answers lies the space nobody missed."),
+
+    "DellDataSearchEngine": ("platform", "built",
+            "A search by meaning over a hundred million passages that keeps notes 29 times shorter than the originals in memory, and opens thirty originals from disk to put ten answers in order; very large collections need more."),
+
+    "DellPCaaS": ("lifecycle", "built",
+            "Laptops that are rented for three years and go back while somebody else still wants them: the same machine works longer in all, and one forgotten in a drawer goes on costing rent."),
+
+    "DellStorageDirect": ("resilience", "built",
+            "A backup that goes from the array straight to the backup store with no server in between: volumes no longer need the porter, and file shares still do."),
+
+    "DellE2426H": ("client", "built",
+            "An office monitor that still has a VGA socket, on which the picture arrives without pixels: the monitor must guess where each of 1,920 begins, and a guess two too long leaves upright bands of blur."),
+
+    "DellUniversalDockD6000S": ("client", "built",
+            "A dock that puts three screens on any USB socket by having the laptop's processor squeeze and send only what changed: nearly free for office work, and not for a film on every screen."),
+
+    "DellCloudLink": ("resilience", "built",
+            "Keys for encrypted virtual machines that are handed out only to a call from an approved network: a stolen copy stays noise, and your own machines wait too if you change their addresses."),
+
+    "DellSupportAssistBusiness": ("management", "built",
+            "A program that sends for the spare disk while the laptop still works, because the signs look bad: a strict rule misses some disks and a lenient one replaces healthy ones, and no line gets rid of both."),
 }
 
 #: Former directory names. scripts/dev.sh and scripts/smoke.sh accept them, so a

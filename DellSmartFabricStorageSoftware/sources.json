@@ -1,0 +1,60 @@
+[
+ {
+  "url": "https://nvme-stas.readthedocs.io/en/latest/stacd.conf.html",
+  "label": null,
+  "publisher": "nvme-stas documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On a Linux server with the open nvme-stas program, a system that disappears from the server's list is disconnected too. That is the default setting, and it can be switched off."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/why-automated-discovery-changes-the-game-for-nvme-tcp/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Without a register the same three steps are repeated \"on all hosts for each subsystem\": connect the server to the storage system's address, let the storage admit the server, and connect to what it offers."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/smartfabric-storage-software-deployment-guide",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The register's answers \"only include subsystems zoned for the querying host\". Dell calls this soft zoning. It also tells servers and storage when something changes.",
+   "Tested limits: a server is told of up to 16 storage systems, and up to 64 servers may use one storage port.",
+   "There is one register for each of the two networks. They \"are not synchronized with each other and do not fail over to each other\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-smartfabric-storage-software-makes-powerstore-nvme-tcp-deployments-easy",
+  "label": null,
+  "publisher": "StorageReview",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A base licence covers 48 end points. The register's own traffic \"does not use the storage data path\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

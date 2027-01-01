@@ -1,0 +1,72 @@
+[
+ {
+  "url": "https://www.dell.com/support/kbdoc/el-gr/000209973/dell-optimizer-walk-away-lock-is-a-feature-of-users-presence-detection-module?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It also locks with somebody there: when the face is turned \"more than about 90 degrees\" away, when a mask, sunglasses, a beard or a hand hides it, in poor light, or when the face is off to one side."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-gb/000299986/dell-optimizer-presence-detection-setting-cannot-be-modified-without-external-monitor-connected",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "With an outside monitor connected the sensor stays at work unless that is switched off. The setting can be seen only while a monitor is connected. The sensor of the laptop and one in a monitor or webcam do not work at the same time."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000273253/dell-optimizer-6-0-overview-and-common-questions?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Walk Away Lock locks the computer when the user is not in the sensor's view. It waits 60 seconds unless somebody changes that."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-uk/000198738/my-dell-2-0-user-presence-detect",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In My Dell, the sister program for home laptops, the lock waits while a program plays sound or video, as in a call. For Optimizer no page was found that says so."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000128673",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The camera must have the right sensor, and not every model has one. It can also warn when somebody has stood behind you for more than three seconds."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

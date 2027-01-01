@@ -1,0 +1,157 @@
+[
+ {
+  "url": "https://learn.microsoft.com/en-my/windows-hardware/design/device-experiences/windows-hello-enhanced-sign-in-security",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The strict sign-in works only with readers that compare the finger themselves, and with a \"Microsoft-issued certificate burned into the device during manufacturing\". The reader and Windows talk in a protected session. Other readers aren't even shown to Windows.",
+   "Switching the protection on removes fingerprints and passkeys that were made without it. It's a setting for the whole PC, and the lowest level counts for everybody who uses it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/faq",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Fingerprint data stored in an external reader \"is device specific, doesn't roam, never leaves the module\". The PIN is always there as the way back and can't be taken away."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/how-it-works",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "What Windows Hello sets up for signing in is \"bound to the device\". The private key \"is stored locally\" and \"can't be exported\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/nl-nl/windows/client-management/mdm/passportforwork-csp",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "An administrator can set the protection for a company's PCs with a policy named Enable ESS with Supported Peripherals. Set to 1, readers without the certificate are blocked."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://petri.com/?p=778757",
+  "label": null,
+  "publisher": "Petri",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An update for Windows 11 versions 24H2 and 25H2 brings the support for readers on a cable."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://support.microsoft.com/en-au/windows/security/using-third-party-fingerprint-readers-cameras-with-windows-hello",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "With the protection on, a reader or camera from another maker may not work. Switching it off removes the fingerprints and passkeys that were made with it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.cdw.com/product/dell-pro-5-ms526c-mouse-fingerprint-ess-usb-2.0-black/9123104",
+  "label": null,
+  "publisher": "CDW",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Three buttons and a cable of 1.8 m. This shop asks $46.99."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/Support/MS526C",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The mouse is on Dell's support pages as Dell Pro 5 Wired Fingerprint ESS Mouse MS526C. ESS stands for Enhanced Sign-in Security."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ed/000126053/how-to-download-and-install-the-fingerprint-reader-driver-for-your-computer-and-then-enroll-or-remove-your-fingerprint-using-windows-hello",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Windows removes a fingerprint in Settings, under Accounts and the sign-in options, with a button named Remove."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.thurrott.com/windows/windows-11/337041/dell-sells-a-windows-hello-ess-compatible-mouse",
+  "label": null,
+  "publisher": "Thurrott",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "$45, up to 6,000 dpi, black, and the same shape for either hand. \"Back in February, Microsoft added support\" for readers on a cable."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.yubico.com/mu/product/security-key-series/security-key-nfc-by-yubico-black",
+  "label": null,
+  "publisher": "Yubico",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A simple security key from Yubico is $29. It works with Windows and is plugged in wherever it is needed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

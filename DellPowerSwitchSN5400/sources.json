@@ -1,0 +1,102 @@
+[
+ {
+  "url": "https://aivres.com/wp-content/uploads/SN5000-series-datasheet.pdf",
+  "label": null,
+  "publisher": "NVIDIA SN5000 datasheet",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "SN5400: four fans of which one may fail, two supplies that cover for each other. Runs Cumulus Linux or SONiC. NVIDIA's Spectrum-X set for AI leaves this model out."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://network.nvidia.com/files/doc-2020/pb-sn2700.pdf",
+  "label": null,
+  "publisher": "network.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "NVIDIA's older SN2700, with 32 ports of 100 Gb/s, is rated at 4.76 billion packets a second and \"line rate performance on all ports at all packet sizes\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn5000hw/specifications",
+  "label": null,
+  "publisher": "NVIDIA SN5000 hardware manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "SN5400: 2U, about 670 W with passive cables, 200 to 264 V."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://ostinato.org/guides/data-rate-vs-line-rate",
+  "label": null,
+  "publisher": "Ostinato",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "On an Ethernet cable each packet takes 20 bytes more than its own size, whatever its size: 8 for a start signal and 12 for a gap. Packets run from 64 to 1,518 bytes."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://ostinato.org/guides/imix",
+  "label": null,
+  "publisher": "Ostinato",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The most common test mixture is, of twelve packets, seven of 64 bytes, four of 594 and one of 1,518."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.arista.com/assets/data/pdf/Datasheets/7060X5-Datasheet.pdf",
+  "label": null,
+  "publisher": "arista.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Arista sells a switch with 64 ports of 400 Gb/s and 114 MB of buffer, rated at 10.6 billion packets a second. Its sheet says \"rated over operation with average packets larger than 295 bytes\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/storage-servers-and-networking-for-business/sf/ai-switches",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "SN5400: 64 ports of 400 Gb/s, 25.6 Tb/s, 33.3 billion packets a second, 160 MB of buffer, 620 ns.",
+   "Z9664F-ON: 64 ports of 400 Gb/s, 25.6 Tb/s, 10.2 billion packets a second, 114 MB of buffer, under 850 ns.",
+   "SN5610: twice the capacity, 51.2 Tb/s, with the same 33.3 billion packets a second."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

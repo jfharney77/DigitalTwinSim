@@ -1,6 +1,6 @@
 # PowerSwitch SN5400: keeps its cables full even with very small packets, where a switch of the same size runs out of breath
 
-- **Twin:** `DellPowerSwitchSN5400` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellPowerSwitchSN5400/`](../DellPowerSwitchSN5400/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerSwitchZ9432F` is about which optics the air allows. The spec for `DellPowerSwitchSN5610` has the same buffer and is about who may use it. No twin explains the second number on every data sheet, packets per second.
 
 ## The idea

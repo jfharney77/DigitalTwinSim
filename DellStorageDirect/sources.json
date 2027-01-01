@@ -1,0 +1,86 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerstore-replication-technologies",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Storage Direct backs up volumes and volume groups straight to a Data Domain store and \"eliminates the requirement of a backup host\". It speaks Dell's DD Boost protocol, over an ordinary network and not over Fibre Channel."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/000215639",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "From PowerStoreOS 3.5 on. \"File Systems are not supported for PowerProtect DD backup. Only volumes and volume groups are supported.\" The array runs it, or Data Manager does: \"Do Not use both combined!\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-uk/000218278/data-domain-ddboost-best-practices-for-commvault-v11",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "If the program that makes the backup encrypts it, the store can no longer leave out what it has. That \"prevents the Data Domain from further deduplicating the data\", Dell writes about one such program."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powerstore-1000/pwrstr-protect-data/data-protection?guid=guid-19c6d0e1-fa20-4fb5-9983-61c17abaf21b&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Remote backup rules \"can be applied only to volumes and volume groups\". For file shares the array offers NDMP, an older way in which a backup program fetches the files."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powerstore-1200t/pwrstr-protect-data/remote-backup?guid=guid-4f983ba2-6792-4c35-bca0-c081261e891c&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The first backup is a full copy. After that \"only the changes from the last backup are copied\". The copies are \"crash-consistent and there is no application integration\". A copy can be opened in the store without bringing it back first."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-domain-family-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "With DD Boost the sender leaves out what the store has: it sends \"only unique data segments across the network\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]
