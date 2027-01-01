@@ -1,0 +1,170 @@
+[
+ {
+  "url": "https://delltechnologies.com/asset/en-us/products/workstations/technical-support/precision-7960t-technical-guidebook.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Up to 8 M.2 NVMe drives (four front and four rear)\" and \"optional lockable bezels\" for both. The guidebook doesn't say whether the drives can be pulled while the machine runs."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Windows moves parts of memory that are seldom used to a hidden page file on a disk, to make room."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://techtarget.com/whatis/definition/pagefile",
+  "label": null,
+  "publisher": "TechTarget",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The page file lies \"in the root directory of the system drive, typically the C: drive\", unless told otherwise."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/precision-fixed-workstations/dell-precision-7960-front-hot-swap-bays-not-working/66147a0682f15a216a17d3a0",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An owner of a 7960 writes that new drives in the front are \"only recognized when the system is rebooted\". Nobody from Dell has answered."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/spd/precision7960tower",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The shop offers the front with four NVMe drives, one of them the drive the machine starts from. Those drives hold up to 4 TB each, and the shop lists them as self-encrypting. A front bezel with a lock costs extra. Up to 60 cores, 4 TB of memory and four graphics cards of 300 W."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-np/000142592/precision-xx20-tower-eject-drive-doesn-t-work-on-boot-drive",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Another Dell article calls the front bays of this family, the 7960 included, \"Hot-Swappable drive bays\", except for the drive the machine has started from. It doesn't mention NVMe drives."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/precision-t7960-workstation/precision-t7960-service-manual/before-working-inside-your-computer?guid=guid-cef5001c-74ca-41ca-8c75-25e2a80e8909&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "That page starts with \"Save and close all open files\" and \"Shut down your computer\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/precision-t7960-workstation/precision-t7960-service-manual/removing-the-m2-solid-state-drive-carrier?guid=guid-d09de719-e305-4e18-9e48-60f168725759&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "To take a drive out, press the handle of its carrier and slide the carrier out. The page sends the reader to \"Before working inside your computer\" first."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/workstations/technical-support/precision-7960-tower-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One Xeon processor, 16 memory slots on 8 channels, a supply of up to 2,200 W, a loop for a chassis lock and a switch that notices an opened case. One network port runs at 10 Gb/s."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.pugetsystems.com/labs/articles/How-to-Configure-Storage-and-Cache-File-Locations-in-Premiere-Pro-2292/",
+  "label": null,
+  "publisher": "Puget Systems",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Premiere Pro, a widely used program for cutting film, keeps its cache in the user's folder on the system drive unless told otherwise. It \"can end up taking up hundreds of GB\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-precision-7960-review",
+  "label": null,
+  "publisher": "StorageReview",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The review speaks of \"up to four hot-swap flexbays on the front panel\", with \"everything, including the boot storage, quickly accessible from the front\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.techtarget.com/searchenterprisedesktop/tip/Where-does-Windows-store-its-temporary-files",
+  "label": null,
+  "publisher": "TechTarget",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Programs \"will habitually dump temporary data\" in a folder of the user's on the system drive. The article is from 2010 and about older editions of Windows."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

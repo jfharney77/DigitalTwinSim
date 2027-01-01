@@ -1,0 +1,76 @@
+[
+ {
+  "url": "https://community.cisco.com/t5/switching/will-spanning-tree-funcion-with-unmanaged-switches/m-p/2198371",
+  "label": null,
+  "publisher": "Cisco community",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "In Cisco's forum a network engineer writes that a simple switch may know no spanning tree, and that a loop can form with one that doesn't."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Bridge_loop",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A loop comes about when two ports of the same switch are joined to each other, among other ways. The switch then sends the same call out again and again, and nothing in the call ever makes it stop.",
+   "Another function, spanning tree, lets switches agree on a network without loops, though the cables form one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/ro-md/000136869/how-to-configure-storm-control-on-dell-emc-networking-n-series-switch?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On Dell's N series the number can also be a share of the port's speed. The switch can turn the port off altogether, or send a report. It looks once a second."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerSwitch-S5212F-ON/Manual/592172?page=983",
+  "label": null,
+  "publisher": "Dell OS10 User Guide 10.4.3",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On Dell's OS10 it is made to \"control unknown unicast, multicast, and broadcast traffic\", each by a number of packets a second at a port.",
+   "At fixed intervals the switch compares the rate with the number that was set, and drops what is above it.",
+   "\"By default, storm control is disabled on all interfaces.\"",
+   "The guide's own example is 1,000 broadcasts a second at one port. It gives no advice on the right number."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.tenable.com/audits/items/DISA_STIG_Dell_OS10_Switch_Layer_2_Switch_v1r1.audit:4b7732185de24bf15ce43b6c83bce7e0",
+  "label": null,
+  "publisher": "Security rule for Dell OS10 switches",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An American government security rule for OS10 switches wants it on every port that leads to a device. It says that the switch counts over one second, and its example is 1,000 as well."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

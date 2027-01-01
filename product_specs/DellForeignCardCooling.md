@@ -1,6 +1,6 @@
 # PowerEdge cooling for third-party cards: turns the fans up for a card it doesn't know, because it can't ask how warm the card is
 
-- **Twin:** `DellForeignCardCooling` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellForeignCardCooling/`](../DellForeignCardCooling/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerEdgeR760Thermal` works out the fans from the heat of parts it knows. The spec for [`DellPowerEdgeSmartFlow`](DellPowerEdgeSmartFlow.md) is about the way of the air. Here neither heat nor air is the reason, but not knowing.
 
 ## The idea

@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://tftcentral.co.uk/reviews/dell-u2722de",
+  "label": null,
+  "publisher": "TFTCentral",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A reviewer found that Dell had moved the peak of the blue, measured at 455 nm on a U2722DE, \"without impacting the colour temperature\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/dell-eye-comfort-monitors",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The star ratings: three stars for less than 50%, four for less than 35%, five for \"less than 20% / 35%\" together with more than 120 pictures a second, more colours and a sensor for the light in the room.",
+   "Dell also writes \"60% more\" is reduced than by other brands. The note that should explain it wasn't in the text that could be read, so the twin doesn't use the number."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/2537992/Dell-S2421h.html?page=39",
+  "label": null,
+  "publisher": "Dell S2421H User's Guide at ManualsLib",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The older ComfortView is a setting in the menu that lowers the blue light. Monitors with ComfortView Plus don't have it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/3427866/Dell-P2225h.html?page=10",
+  "label": null,
+  "publisher": "Dell P2225H User's Guide at ManualsLib",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The ratio in Dell's guide: \"The ratio of light in the range from 415nm-455nm compared to 400nm-500nm\". Category 1 lies below 20%, category 2 from 20 to 35%, category 3 from 35 to 50%. The P2225H is in category 2.",
+   "ComfortView Plus brings the ratio \"from <50% to <35%\", is on from the start and works \"without compromising color\", says Dell.",
+   "The certificate holds when the monitor is at its factory or default settings. Dell calls the light in question \"potentially harmful\"; that is Dell's wording, and this twin takes no side on it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.tuv.com/world/en/low-blue-light-certification-for-electrical-products.html",
+  "label": null,
+  "publisher": "TÜV Rheinland",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "TÜV Rheinland describes two ways. Software turns the blue pixels down and \"will cause a significant yellow cast\". Hardware uses other luminous materials or a coating, \"without affecting the display effect\". This page gives the band as 415 to 460 nm, 5 more than Dell's guide."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

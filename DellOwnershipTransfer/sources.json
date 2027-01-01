@@ -1,0 +1,48 @@
+[
+ {
+  "url": "https://www.dell.com/community/Latitude/Getting-onsite-service-without-ownership-transfer/td-p/7300672",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In Dell's forum a buyer of used laptops asked in 2019 whether repairs come without a transfer, and nobody from Dell said yes or no. One who had lost the previous owner's details was told that proof of having the machine may be asked for. In 2022 another user wrote that a week of messages had led to nothing."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000212140/bulk-ownership-transfer?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Companies can hand over up to 5,000 devices in one file. It asks for the previous owner's name and country, and needs no street address of theirs."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000125103",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A Dell product bought from a third-party reseller, on a marketplace or at an auction needs a transfer of ownership before the new owner can use what is left of its warranty.",
+   "The form asks for the service tag and for the previous owner's name and address, which Dell calls essential. Either the new or the previous owner can send it. Dell's own staff can't fill it in for them, and Dell may ask for proof of purchase.",
+   "Dell says to allow 7 to 10 business days for a transfer within a country and 15 to another country.",
+   "A service contract holds in the country of purchase. Dell moves it when the service exists in the new country. Return to Depot, Complete Care, Same Day and Parts Only contracts can't always be moved to another region.",
+   "The guide gives the steps and the times of a transfer and says nothing of money: neither a price nor that it is free."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

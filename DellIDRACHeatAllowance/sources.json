@@ -1,0 +1,102 @@
+[
+ {
+  "url": "https://tv.manualsonline.com/manuals/mfg/dell/idrac8.html?p=114",
+  "label": null,
+  "publisher": "Dell iDRAC8 User's Guide at ManualsOnline",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Four messages: a warning at 8% and a critical event at 10% for the first line, a warning at 0.8% and a critical event at 1% for the second, each \"in the last 12 months\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/ar-jo/xc7525-core/idrac9_7.xx_ug/triggers",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The guide to iDRAC9 still has chapters called \"Viewing historical temperature data\" and \"Checking the system for Fresh Air compliance\". Their text wouldn't load, so the numbers here are iDRAC8's."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-in/idrac10-lifecycle-controller-v2-xx-series/idrac10_1.20.xx_ug/iDRAC10-Version-120xx-Users-Guide",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The guide to iDRAC10, the chip in today's servers, lists the same chapters. Their text wasn't read either."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.infoworld.com/article/2272567/dell-warranties-servers-for-fresh-air-cooling-2.html",
+  "label": null,
+  "publisher": "InfoWorld",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In 2011 Dell put it as 900 hours a year at 40 °C and 90 hours at 45 °C."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerEdge-R760/Manual/696980?page=39",
+  "label": null,
+  "publisher": "Dell PowerEdge R760 manual at Manual Owl",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "For a PowerEdge R760 of class A4: 5 to 35 °C all the time, 35 to 40 °C for 10% of the yearly running time, 40 to 45 °C for 1%. The two papers don't quite fit: the R760's 10% begins at 35 °C, and the chip's counting at 42."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/1244291/Dell-Idrac-8.html?page=104",
+  "label": null,
+  "publisher": "Dell iDRAC8 User's Guide at ManualsLib",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It counts only while the server has power, keeps up to seven years, and reading it takes an Enterprise licence."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/1244291/Dell-Idrac-8.html?page=105",
+  "label": null,
+  "publisher": "Dell iDRAC8 User's Guide at ManualsLib",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The management chip counts the time above 42 and above 47 °C at the server's air inlet. \"These values correspond to 40ºC and 45ºC fresh air limits with 2ºC margin for accuracy.\"",
+   "A system may spend 10% of twelve months above the first line and 1% above the second.",
+   "\"The logged temperature data can be cleared only before shipping from the factory.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

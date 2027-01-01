@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellNVMePrepareToRemove anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="94.2" y="31.5" width="65.8" height="93.2" rx="2" fill="#59626e"/>
+<rect x="231.3" y="54.8" width="60.3" height="69.9" rx="2" fill="#59626e"/>
+<rect x="28.4" y="31.5" width="49.3" height="41.1" rx="2" fill="#59626e"/>
+<rect x="94.2" y="138.4" width="65.8" height="30.1" rx="2" fill="#59626e"/>
+<rect x="99.7" y="84.9" width="54.8" height="35.6" rx="2" fill="#59626e"/>
+<rect x="231.3" y="138.4" width="60.3" height="30.1" rx="2" fill="#59626e"/>
+<rect x="99.7" y="42.4" width="54.8" height="32.9" rx="2" fill="#59626e"/>
+<rect x="28.4" y="83.6" width="49.3" height="35.6" rx="2" fill="#59626e"/>
+<rect x="28.4" y="138.4" width="49.3" height="30.1" rx="2" fill="#59626e"/>
+<rect x="179.2" y="80.8" width="32.9" height="43.9" rx="2" fill="#59626e"/>
+<rect x="231.3" y="31.5" width="60.3" height="17.8" rx="2" fill="#59626e"/>
+<rect x="179.2" y="138.4" width="32.9" height="30.1" rx="2" fill="#e3c24c"/>
+</g>
+</svg>

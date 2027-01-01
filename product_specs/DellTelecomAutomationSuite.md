@@ -1,6 +1,6 @@
 # Dell Telecom Infrastructure Automation Suite: puts every server back to the plan, the one included that somebody saved by hand last night
 
-- **Twin:** `DellTelecomAutomationSuite` · **Family:** edge · **Status:** proposed
+- **Twin:** [`DellTelecomAutomationSuite/`](../DellTelecomAutomationSuite/README.md) · **Family:** edge · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellOpenManageEnterprise` finds what differs and waits for a time that somebody has set. The spec for [`DellOpenManageAnsible`](DellOpenManageAnsible.md) runs when it is started. This one has a plan and keeps to it, and the subject is who tells the plan.
 
 ## The idea

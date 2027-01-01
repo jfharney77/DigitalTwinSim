@@ -3278,6 +3278,166 @@
   "DellFaultResilientMemory": {
    "hardware": false,
    "reason": "software: the map shows what it does, not a box"
+  },
+  "DellForeignCardCooling": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellSpeakerphoneSP325": {
+   "hardware": true,
+   "product": "Dell Pro 3 Wired Speakerphone SP325",
+   "model": [
+    "sp325"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellOneFSSmallFiles": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellHBA465i": {
+   "hardware": true,
+   "product": "PowerEdge HBA465i",
+   "model": [
+    "hba465i"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellOnsiteDiagnosis": {
+   "hardware": false,
+   "reason": "a service: the map shows visits, not a box"
+  },
+  "DellTelecomAutomationSuite": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellAlienwareProHeadset": {
+   "hardware": true,
+   "product": "Alienware Pro Wireless Gaming Headset",
+   "model": [
+    "pro wireless headset"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellOneFSTransferLimits": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellControlledTurbo": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellChassisIntrusion": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellUplinkFailureDetection": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellSafeShutter": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPERCPatrolRead": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellStormControl": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellMatchedPowerSupplies": {
+   "hardware": true,
+   "product": "PowerEdge hot-plug power supply",
+   "model": [
+    "power supply"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellOwnershipTransfer": {
+   "hardware": false,
+   "reason": "a form: the map shows months of service, not a box"
+  },
+  "DellPremiumPanelExchange": {
+   "hardware": false,
+   "reason": "a promise: the map shows which faults count, not a box"
+  },
+  "DellLACPFallback": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPowerScaleAccessZones": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellNVMePrepareToRemove": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellExtendedBatteryService": {
+   "hardware": false,
+   "reason": "a contract: the map shows months, not a box"
+  },
+  "DellIDRACHeatAllowance": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellSFlow": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellComfortViewPlus": {
+   "hardware": false,
+   "reason": "a panel feature: the map shows light by colour, not a box"
+  },
+  "DellPERCCapacityExpansion": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellDataDomainLowBandwidth": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPowerVaultME5284": {
+   "hardware": true,
+   "product": "PowerVault ME5284",
+   "model": [
+    "me5284"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPrecision7960Tower": {
+   "hardware": true,
+   "product": "Precision 7960 Tower",
+   "model": [
+    "7960"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
   }
  }
 }

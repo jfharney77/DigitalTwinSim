@@ -1,0 +1,117 @@
+[
+ {
+  "url": "https://dell.com/en-uk/shop/aw-dsotm-pro-wl-gaming-headset/apd/545-BBFS/gaming-gaming-accessories",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Three ways in: a USB-C dongle with 2.4 GHz for PC and PlayStation, Bluetooth 5.3 for telephones and others, and a USB cable. Sold with noise cancelling that can be turned on and off.",
+   "70 hours by dongle, 35 with noise cancelling, 75 by Bluetooth."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://engadget.com/2240120/bluetooth-headset-skip-for-better-gaming-experience",
+  "label": null,
+  "publisher": "Engadget",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Bluetooth adds \"roughly 200ms\" to the sound, and most gaming headsets with a dongle stay under 20 ms. No figure for this headset was found."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://hp.com/us-en/shop/tech-takes/does-my-computer-have-bluetooth",
+  "label": null,
+  "publisher": "HP",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "\"Not all computers come with built-in Bluetooth capability\", and a small USB adapter adds it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://support.microsoft.com/en-us/help/4531605/setting-up-and-using-calls",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Windows can take an Android telephone's calls with a program called Phone Link. It needs the telephone to be connected to the PC over Bluetooth, so the PC must have Bluetooth."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://support.steelseries.com/hc/en-us/articles/8602059869837-Can-Arctis-Nova-7-Use-Bluetooth-and-2-4GHz-at-the-Same-Time",
+  "label": null,
+  "publisher": "SteelSeries",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Some headsets do keep both radios on. The Arctis Nova 7 mixes the two, but its microphone \"cannot send voice to both sources at once\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.pcgamer.com/hardware/gaming-headsets/alienware-pro-wireless-gaming-headset-review",
+  "label": null,
+  "publisher": "PC Gamer",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "314 g, and $230 at the start. A voice announces when it connects and disconnects."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.soundguys.com/alienware-pro-wireless-headset-review-126031/",
+  "label": null,
+  "publisher": "SoundGuys",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"You cannot use both wireless connections simultaneously.\" A button on the right ear cup changes between them.",
+   "Noise cancelling \"does attenuate low-end noise up to 25 dB\" and makes little difference to high sounds. The closed cushions alone already make noise from outside seem 70% quieter, and with noise cancelling it is 81%.",
+   "SoundGuys measured 71 hours and 33 minutes by dongle without noise cancelling."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.tomsguide.com/gaming/gaming-peripherals/alienware-pro-wireless-gaming-headset-review",
+  "label": null,
+  "publisher": "Tom's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It has no multipoint and holds one paired device at a time."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

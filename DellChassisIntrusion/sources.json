@@ -1,0 +1,76 @@
+[
+ {
+  "url": "https://dell.com/community/en/conversations/rack-servers/dell-r7525-chassis-intrusion-detection/65f22142b93cd3723ca37a18",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A Dell moderator, on the R7525: \"there isn't an option\" to turn the detection off."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/manuals/common/dell-emc-poweredge-cyber-resilient-security.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Detection works \"even when no AC power is available\". A server opened on its way \"generates an entry in the iDRAC Lifecycle log after power is supplied\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-bn/000227359/cmos-battery-customer-replaceable-and-basic-warranty-handling",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It is a CR2032 from any shop. With a basic contract the customer changes it once the server is older than a year."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-uk/000136481/poweredge-r&",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Two messages: \"The chassis is open while the power is on\" (SEC0031) and \"The chassis is open while the power is off\" (SEC0033).",
+   "A badly seated cover or bezel, or a loose cable, also sets the alarm off. On some servers the switch sits on the card riser."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000227413/poweredge-coin-cell-cmos-battery-changes",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "When mains power is removed, a coin cell keeps the detection and the clock going.",
+   "If the cell is flat, the log says so after the next start: \"until the coin-cell battery is replaced, chassis intrusion detection may not work when main input power is removed\". It is filed as information and not as a warning (BAT0022).",
+   "Before that there is a warning at about 2.7 volts and a critical message at about 2.6. On older firmware a flat cell showed itself after a restart as a lost clock and lost settings.",
+   "Changing the cell \"requires an outage window\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

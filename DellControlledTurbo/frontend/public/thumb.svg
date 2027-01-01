@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellControlledTurbo anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="36.7" y="26" width="246.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="41.6" y="95.1" width="236.8" height="22.2" rx="2" fill="#59626e"/>
+<rect x="41.6" y="125.9" width="236.8" height="20.2" rx="2" fill="#59626e"/>
+<rect x="41.6" y="151.8" width="236.8" height="20.2" rx="2" fill="#59626e"/>
+<rect x="105.7" y="30.9" width="83.9" height="54.3" rx="2" fill="#70bbfb"/>
+<rect x="204.4" y="30.9" width="74" height="24.7" rx="2" fill="#59626e"/>
+<rect x="204.4" y="60.5" width="74" height="24.7" rx="2" fill="#59626e"/>
+<rect x="41.6" y="30.9" width="49.3" height="15.8" rx="2" fill="#59626e"/>
+<rect x="41.6" y="50.2" width="49.3" height="15.8" rx="2" fill="#59626e"/>
+<rect x="41.6" y="69.4" width="49.3" height="15.8" rx="2" fill="#59626e"/>
+</g>
+</svg>

@@ -1,0 +1,90 @@
+[
+ {
+  "url": "https://www.dell.com/en-au/blog/how-the-dell-safeshutter-webcam-balances-convenience-and-privacy/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The shutter \"knows when to automatically open or close by syncing to your video conferencing applications\", and only \"if you give it permission\".",
+   "F9 turns the camera off and F4 the microphone, through \"a security-hardened, hardware-controlled circuit\", and both \"override software settings\".",
+   "A light turns on when the camera is in use, and an audible click says that it has closed.",
+   "The shutter came with the Latitude 9420 and 9520."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/hmc-laptop-cameras",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's guide to laptop cameras still lists SafeShutter: \"Block camera with automated privacy shutter when not in use\". It says that such features are on select models and names none.",
+   "The same guide lists the simple slider beside it, as a camera shutter that is moved by hand."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000219930/det-g&",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On the Latitude 9440 the shutter could lock shut after some time. A newer camera driver and a press of F9 bring it back."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000213185/latitude-9330-and-latitude-9430-camera-shutter-cannot-be-opened-for-windows-login-facial-recognition",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The Dell Pro 13 Premium and the Latitude 9330 and 9430 also have a camera shutter that the laptop has to open by itself: with older basic software it stayed shut at the Windows login. The article doesn't use the name SafeShutter."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/laptops-and-2-in-1s/selling-competitive/dell-pro-14-premium-laptop-fact-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The sheet for the Dell Pro 14 Premium of 2026 lists a camera shutter and doesn't say what moves it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://yuxiwu.com/pubs/imwut21_smartwebcamcover.pdf",
+  "label": null,
+  "publisher": "Study of a smart webcam cover",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Of 200 people asked in a study, 61.5% could remember forgetting to cover their laptop's camera again after using it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

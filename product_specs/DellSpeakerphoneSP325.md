@@ -1,6 +1,6 @@
 # Dell Pro 3 Wired Speakerphone (SP325): is never empty, and seats whoever has the laptop in the middle of the table
 
-- **Twin:** `DellSpeakerphoneSP325` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellSpeakerphoneSP325/`](../DellSpeakerphoneSP325/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPro5WirelessSpeakerphone` shows that a room's echo shortens the reach. The spec for [`DellSoundbarSB725`](DellSoundbarSB725.md) is about a device under a screen. This one is about a cable of 75 centimetres and what it does to a seating plan.
 
 ## The idea

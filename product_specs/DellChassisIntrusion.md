@@ -1,6 +1,6 @@
 # PowerEdge chassis intrusion detection: notices that the lid was opened even with the plug pulled out, as long as a coin cell is still alive
 
-- **Twin:** `DellChassisIntrusion` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellChassisIntrusion/`](../DellChassisIntrusion/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** The spec for [`DellSafeSupplyChain`](DellSafeSupplyChain.md) seals a server for its journey, and that for [`DellSecuredComponentVerification`](DellSecuredComponentVerification.md) compares the parts after it. This one is a switch under the lid that keeps watch for years, and hangs on a coin cell.
 
 ## The idea

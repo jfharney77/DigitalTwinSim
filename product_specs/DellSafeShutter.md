@@ -1,6 +1,6 @@
 # Dell SafeShutter: shuts the camera's eye by itself after each call, so that nobody has to remember it, and opens it by itself as well
 
-- **Twin:** `DellSafeShutter` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellSafeShutter/`](../DellSafeShutter/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProP27Conferencing` has a shutter that a hand closes, on a monitor. The spec for [`DellRuggedControlCenter`](DellRuggedControlCenter.md) makes a whole laptop dark with one key. Here no hand and no key is needed, and the question is who has the say instead.
 
 ## The idea

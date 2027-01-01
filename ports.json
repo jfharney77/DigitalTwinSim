@@ -1770,6 +1770,146 @@
    "frontend": 5540,
    "proxyDefault": 8367,
    "backend": 8367
+  },
+  "DellForeignCardCooling": {
+   "frontend": 5541,
+   "proxyDefault": 8368,
+   "backend": 8368
+  },
+  "DellSpeakerphoneSP325": {
+   "frontend": 5542,
+   "proxyDefault": 8369,
+   "backend": 8369
+  },
+  "DellOneFSSmallFiles": {
+   "frontend": 5543,
+   "proxyDefault": 8370,
+   "backend": 8370
+  },
+  "DellHBA465i": {
+   "frontend": 5544,
+   "proxyDefault": 8371,
+   "backend": 8371
+  },
+  "DellOnsiteDiagnosis": {
+   "frontend": 5545,
+   "proxyDefault": 8372,
+   "backend": 8372
+  },
+  "DellTelecomAutomationSuite": {
+   "frontend": 5546,
+   "proxyDefault": 8373,
+   "backend": 8373
+  },
+  "DellAlienwareProHeadset": {
+   "frontend": 5547,
+   "proxyDefault": 8374,
+   "backend": 8374
+  },
+  "DellOneFSTransferLimits": {
+   "frontend": 5548,
+   "proxyDefault": 8375,
+   "backend": 8375
+  },
+  "DellControlledTurbo": {
+   "frontend": 5549,
+   "proxyDefault": 8376,
+   "backend": 8376
+  },
+  "DellChassisIntrusion": {
+   "frontend": 5550,
+   "proxyDefault": 8377,
+   "backend": 8377
+  },
+  "DellUplinkFailureDetection": {
+   "frontend": 5551,
+   "proxyDefault": 8378,
+   "backend": 8378
+  },
+  "DellSafeShutter": {
+   "frontend": 5552,
+   "proxyDefault": 8379,
+   "backend": 8379
+  },
+  "DellPERCPatrolRead": {
+   "frontend": 5553,
+   "proxyDefault": 8380,
+   "backend": 8380
+  },
+  "DellStormControl": {
+   "frontend": 5554,
+   "proxyDefault": 8381,
+   "backend": 8381
+  },
+  "DellMatchedPowerSupplies": {
+   "frontend": 5555,
+   "proxyDefault": 8382,
+   "backend": 8382
+  },
+  "DellOwnershipTransfer": {
+   "frontend": 5556,
+   "proxyDefault": 8383,
+   "backend": 8383
+  },
+  "DellPremiumPanelExchange": {
+   "frontend": 5557,
+   "proxyDefault": 8384,
+   "backend": 8384
+  },
+  "DellLACPFallback": {
+   "frontend": 5558,
+   "proxyDefault": 8385,
+   "backend": 8385
+  },
+  "DellPowerScaleAccessZones": {
+   "frontend": 5559,
+   "proxyDefault": 8386,
+   "backend": 8386
+  },
+  "DellNVMePrepareToRemove": {
+   "frontend": 5560,
+   "proxyDefault": 8387,
+   "backend": 8387
+  },
+  "DellExtendedBatteryService": {
+   "frontend": 5561,
+   "proxyDefault": 8388,
+   "backend": 8388
+  },
+  "DellIDRACHeatAllowance": {
+   "frontend": 5562,
+   "proxyDefault": 8389,
+   "backend": 8389
+  },
+  "DellSFlow": {
+   "frontend": 5563,
+   "proxyDefault": 8390,
+   "backend": 8390
+  },
+  "DellComfortViewPlus": {
+   "frontend": 5564,
+   "proxyDefault": 8391,
+   "backend": 8391
+  },
+  "DellPERCCapacityExpansion": {
+   "frontend": 5565,
+   "proxyDefault": 8392,
+   "backend": 8392
+  },
+  "DellDataDomainLowBandwidth": {
+   "frontend": 5566,
+   "proxyDefault": 8393,
+   "backend": 8393
+  },
+  "DellPowerVaultME5284": {
+   "frontend": 5567,
+   "proxyDefault": 8394,
+   "backend": 8394
+  },
+  "DellPrecision7960Tower": {
+   "frontend": 5568,
+   "proxyDefault": 8395,
+   "backend": 8395
   }
  },
  "knownCollisions": {},

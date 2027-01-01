@@ -1,6 +1,6 @@
 # PowerEdge matched power supplies: refuses the stronger one, because it isn't the same as the one beside it
 
-- **Twin:** `DellMatchedPowerSupplies` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellMatchedPowerSupplies/`](../DellMatchedPowerSupplies/README.md) · **Family:** server · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerEdgeR860` asks whether one supply can carry the whole server. `PhysicsRackPower` spreads load over phases. Here there is power enough, and even too much, and the server still says no.
 
 ## The idea

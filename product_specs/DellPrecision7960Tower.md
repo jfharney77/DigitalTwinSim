@@ -1,6 +1,6 @@
 # Precision 7960 Tower: keeps the project on drives that slide out of the front, so the work can be locked in a safe and the workstation left on the desk
 
-- **Twin:** `DellPrecision7960Tower` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellPrecision7960Tower/`](../DellPrecision7960Tower/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellThinClient` holds nothing of yours because the work is elsewhere. Here the work is local and fast, and then it leaves.
 
 ## The idea
