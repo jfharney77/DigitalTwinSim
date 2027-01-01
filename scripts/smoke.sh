@@ -12,6 +12,8 @@
 #
 # SMOKE_BACKEND_PORT / SMOKE_FRONTEND_PORT override the registry ports for a
 # single-component run when something unrelated already holds them.
+# SMOKE_PYTHON=<python> is used for a component that has no backend/.venv of its
+# own, instead of making one; it must have fastapi and uvicorn installed.
 # Playwright's output (traces of failed tests) goes to e2e/test-results/<Component>/,
 # so smoke runs of different components can overlap; SMOKE_OUTPUT overrides it
 # and SMOKE_TRACE=off turns traces off.
@@ -119,13 +121,18 @@ smoke_one() {  # smoke_one <name> [--keep] [-- <playwright args>]; returns the s
     cd "$dir/backend" || exit 1
     # `python -m` rather than .venv/bin/uvicorn: a venv that was moved (GPU's
     # was created at the old backend/ path) keeps stale shebangs in its scripts.
-    if ! .venv/bin/python -c "import uvicorn, fastapi" 2>/dev/null; then
-      [ -x .venv/bin/python ] || python3 -m venv .venv || exit 1
-      .venv/bin/python -m pip install -q -r requirements.txt || exit 1
+    py=.venv/bin/python
+    if [ ! -x "$py" ] && [ -n "${SMOKE_PYTHON:-}" ]; then
+      py="$SMOKE_PYTHON"
+    else
+      if ! "$py" -c "import uvicorn, fastapi" 2>/dev/null; then
+        [ -x "$py" ] || python3 -m venv .venv || exit 1
+        "$py" -m pip install -q -r requirements.txt || exit 1
+      fi
+      "$REPO/scripts/link_twinkit.sh" "$dir/backend/.venv" >/dev/null
     fi
-    "$REPO/scripts/link_twinkit.sh" "$dir/backend/.venv" >/dev/null
     export PYTHONPATH="$REPO${PYTHONPATH:+:$PYTHONPATH}"
-    exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$bport"
+    exec "$py" -m uvicorn app.main:app --host 127.0.0.1 --port "$bport"
   ) >"$out/backend.log" 2>&1 &
   backend_pid=$!
 
@@ -168,7 +175,7 @@ smoke_one() {  # smoke_one <name> [--keep] [-- <playwright args>]; returns the s
 
 case "${1:-}" in
   ""|-h|--help)
-    sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    sed -n '2,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
   --all)
     declare -a names results
     fails=0

@@ -25,6 +25,9 @@ SCRIPTS = ("start_backend.sh", "start_frontend.sh", "start_all.sh", "stop_all.sh
 # further; this is the pattern-level echo so a twin without that test
 # still gets caught).
 IMPURE = {"fastapi", "uvicorn", "time", "asyncio", "threading", "socket", "requests"}
+# compose runs other twins' engines: it has no engine, models or reading levels
+# of its own under backend/app, and its tests are in compose/tests.
+COMPOSITIONS = {"compose": ("models.py", "engine.py", "leveling.py")}
 # Components nothing imports, kept on purpose or as listed debt: each
 # "Twin/Component" key carries the reason (DCI-340).
 UNUSED_COMPONENTS = Path(__file__).resolve().parent / "unused_components.json"
@@ -88,9 +91,9 @@ def check_twin(name, ports, problems):
     frontend = twin / "frontend"
 
     for mod in BACKEND_MODULES:
-        if not (backend / "app" / mod).exists():
+        if mod not in COMPOSITIONS.get(name, ()) and not (backend / "app" / mod).exists():
             problems.append(f"{name}: missing backend/app/{mod}")
-    tests = list((backend / "tests").glob("test_*.py"))
+    tests = list(((twin if name in COMPOSITIONS else backend) / "tests").glob("test_*.py"))
     if not tests:
         problems.append(f"{name}: no backend tests")
 
@@ -123,7 +126,7 @@ def check_twin(name, ports, problems):
         problems.append(f"{name}: missing frontend/vite.config.ts")
     else:
         t = vite.read_text()
-        m = re.search(r"port:\s*(\d+)", t)
+        m = re.search(r"port:\s*(?:Number\(process\.env\.PORT \?\? )?(\d+)", t)
         if not m or int(m.group(1)) != ports.get("frontend"):
             problems.append(
                 f"{name}: vite port {m.group(1) if m else '?'} != "
@@ -144,15 +147,17 @@ def check_twin(name, ports, problems):
             )
 
 
-def check_hub(registry, problems):
-    hub = ROOT / "index.html"
+def check_hub(root, registry, problems):
+    """The landing page shows every twin, because it reads components.json and that has them all."""
+    hub = root / "index.html"
     if not hub.exists():
         problems.append("repo-root index.html (landing hub) missing")
         return
-    t = hub.read_text()
-    for name in registry:
-        if f'"{name}"' not in t:
-            problems.append(f"index.html: hub does not list {name}")
+    if not re.search(r"""fetch\(\s*["']components\.json["']""", hub.read_text()):
+        problems.append("index.html: the hub does not load components.json, so its list cannot be checked")
+    listed = {c["name"] for c in json.loads((root / "components.json").read_text())["components"]}
+    for name in sorted(set(registry) - listed):
+        problems.append(f"{name}: in ports.json but not in components.json, so the hub does not show it")
 
 
 def main():
@@ -179,7 +184,7 @@ def main():
             check_twin(name, registry[name], problems)
     allowed = json.loads(UNUSED_COMPONENTS.read_text())["allow"]
     check_components(ROOT, set(registry) & on_disk, allowed, problems)
-    check_hub(registry, problems)
+    check_hub(ROOT, registry, problems)
 
     if problems:
         print(f"FAIL — {len(problems)} problem(s):")
