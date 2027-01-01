@@ -1,6 +1,6 @@
 # Wyse Management Suite: lets six voices speak about every setting, and the last one wins
 
-- **Twin:** `DellWyseManagementSuite` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellWyseManagementSuite/`](../DellWyseManagementSuite/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellThinClient` shows one device that holds nothing of yours. This one is about a thousand of them, and about the question why number 412 does not do what was ordered for all.
 
 ## The idea

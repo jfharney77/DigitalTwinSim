@@ -1,0 +1,101 @@
+[
+ {
+  "url": "https://4k-monitors.ru/upload/iblock/de2/mznmcwirxqxdinuv20kdo61y80fwo9at.pdf",
+  "label": null,
+  "publisher": "Dell SE2426HGS/SE2726HGS User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The menu has three settings: \"Fast, Super Fast or Extreme\". Extreme has two figures. 1 ms is what the setting can achieve, and 0.5 ms \"is the minimum response time\". It \"may cause minor visual artifacts\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://katalog.atcomp.cz/katalog/D-M-SE2726HG/se2726hg-monitor.pdf",
+  "label": null,
+  "publisher": "Dell user's guide pages for the SE2726HG",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The sister model SE2726HG, the same screen on a simpler stand, has an IPS panel lit from the edge, accepts 48 to 240 pictures a second, carries the same four times, and names 60 a second as the default over every socket."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://tftcentral.co.uk/articles/response_time",
+  "label": null,
+  "publisher": "TFTCentral",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The time a maker names is \"only the best case\". Other changes take longer. This was written about monitors in general."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.blurbusters.com/faq/lcd-overdrive-artifact",
+  "label": null,
+  "publisher": "Blur Busters",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Pushed too hard, a point overshoots its final colour and comes back, which shows as a seam beside moving things, also called inverse ghosting."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/210-BVNC/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "27 inches, 1,920 × 1,080 at 240 Hz, 300 cd/m², FreeSync Premium, two HDMI ports and one DisplayPort 1.4. $169.99, and marked as currently unavailable in the copy of the page from 21 December 2026.",
+   "Times from grey to grey: \"5 ms GTG (Fast)\", \"3 ms GTG (Super Fast)\", \"1 ms GTG (Extreme Mode)\", and 0.5 ms with no name beside it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.gizmochina.com/2026/02/18/dell-se2726hgs-se2726hg-240hz-gaming-monitors/",
+  "label": null,
+  "publisher": "Gizmochina",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "5 ms in the standard setting and 0.5 ms in Extreme. The two models differ in the stand."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.guru3d.com/story/dell-targets-esports-budgets-with-two-27inch-240-hz-ips-monitors/",
+  "label": null,
+  "publisher": "Guru3D",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Hard-pushing settings often leave marks of their own in the picture, so they should be tried for each game."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

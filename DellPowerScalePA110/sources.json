@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/blog/futureproof-your-data-center-with-powerscale-innovations/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The PA110 is one rack unit high, is \"designed to tackle CPU bottlenecks\" and is added one at a time. It follows the P100 and the B100 and adds network ports at the front."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-accelerator-nodes-overview-and-general-best-practices-1",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The P100 before it has 20 cores and 384 or 768 GB of memory. It has no drives for data: all of it is fetched from the other nodes and kept in memory, and what was used longest ago goes first.",
+   "It helps with reads that repeat, with one long stream, and with more ports at the front. Not on Dell's list for it: many people reading different files at once, and many writing at once.",
+   "What it keeps in memory helps only people who are connected to this node. Dell doesn't advise it for larger clusters and suggests more storage nodes there.",
+   "In Dell's own test, four F900 nodes and one P100 read a stream about 13% faster."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/product-details/en-us/product/powerscale-pa110/drivers",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's support page carries the PA110 and gives no end of sale."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/h18936-ss-powerscale-accelerator-nodes.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Accelerator nodes \"do not contain any local storage\". A cluster can have up to 252 nodes."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.ithome.com.tw/review/168496",
+  "label": null,
+  "publisher": "iThome",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A 2024 report on the same family names an accelerator node with Intel processors of the 4th generation and DDR5 memory, meant to replace the P100 and the B100. It gives no number of cores and no size of memory."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

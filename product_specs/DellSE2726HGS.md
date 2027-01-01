@@ -1,6 +1,6 @@
 # Dell 27 240Hz Monitor (SE2726HGS): shows 240 pictures a second, and in one of its settings none of them is ever finished
 
-- **Twin:** `DellSE2726HGS` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellSE2726HGS/`](../DellSE2726HGS/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `NvidiaGSync` is about when a new picture may begin, and leaves out how long a point needs to change. `DellAlienware25` is limited by its socket. Here socket and timing are fine, and the liquid in the glass is what counts.
 
 ## The idea

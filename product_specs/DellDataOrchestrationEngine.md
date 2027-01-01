@@ -1,6 +1,6 @@
 # Dell Data Orchestration Engine: asks people only about what it is unsure of, and so never hears where it is surely wrong
 
-- **Twin:** `DellDataOrchestrationEngine` · **Family:** platform · **Status:** proposed
+- **Twin:** [`DellDataOrchestrationEngine/`](../DellDataOrchestrationEngine/README.md) · **Family:** platform · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellDataLakehouse` sends a question to where the data lies. The specs for `DellDataProcessingEngine` and `DellDataSearchEngine` cut up tables and find documents, in the same platform. This engine has people in the middle of its work, and the twin counts what they get to see.
 
 ## The idea

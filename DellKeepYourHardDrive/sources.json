@@ -1,0 +1,60 @@
+[
+ {
+  "url": "https://i.dell.com/sites/content/shared-content/services/en/Documents/hard-drive-service-contract.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "With the service, \"disposal or destruction of the failed/retained hard drive\" is the customer's job."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ie/lp/hmc-keep-your-hard-drive-enterprise",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "ProSupport Plus, Dell's fullest support contract, \"includes hard drive retention after replacement\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/de-de/solutions/business-solutions/legal-pricing/customer-facing-media-sanitization-statement.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Without the service, customers should see that data is \"removed, encrypted or properly sanitized\" before a drive goes back, and \"should not attempt to disable or physically destroy\" it. Drives that are damaged or not returned are charged.",
+   "Dell wipes the drives it uses again, by known standards, and crushes or shreds the others. It has no contractual duty to wipe a returned drive and takes no liability for data left on it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/resources/en-us/asset/data-sheets/services/kyhd-kyc-for-enterprise-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "With the service a failed drive stays with the customer, the replacement costs nothing extra, and this holds for \"multiple failures throughout the life of your product\".",
+   "It is sold \"at time of system purchase or before a failure occurs\". A larger version, Keep Your Component, also covers memory, main boards, boot cards and power supplies. Both are for Dell products only and need at least Basic Support."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

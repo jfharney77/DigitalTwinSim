@@ -1,6 +1,6 @@
 # Dell Data Protection Advisor: finds the machines that no backup ever failed on, because no backup was ever asked
 
-- **Twin:** `DellDataProtectionAdvisor` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellDataProtectionAdvisor/`](../DellDataProtectionAdvisor/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerProtect` makes copies and keeps them safe. The spec for `DellCloudSnapshotManager` puts machines under a rule by their label. This product makes no copy and writes no rule. It holds two lists side by side and reads out what is on only one of them.
 
 ## The idea

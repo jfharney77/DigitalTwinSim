@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://dataloop.ai/platform/data-pipelines/build-custom-plugins/human-in-the-loop/",
+  "label": null,
+  "publisher": "Dataloop",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Set confidence thresholds for inferencing, sending only items with below-threshold accuracy to be annotated by humans.\"",
+   "As models improve, people look only at \"edge-cases and random validation samples\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.dataloop.ai/docs/active-learning-pipeline",
+  "label": null,
+  "publisher": "Dataloop's guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The ready-made loop: a model marks the raw pictures, people correct and review them, and a copy of the model is trained on the result. As delivered it seems to show people every picture. A step of your own code can filter them.",
+   "Old and new model are tested on the same 10% of the pictures, which were kept aside for it. The new one takes over only if it wins."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://investors.delltechnologies.com/news-events/press-releases/detail/90/dell-ai-data-platform-with-nvidia-supercharges-enterprise-ai-with-breakthrough-data-orchestration-and-storage-innovations",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Software that finds, labels and prepares documents, pictures, video and other data for AI, with \"active learning and human-in-the-loop workflows\". Announced for the first quarter of 2026."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/powering-ground-truth-for-agentic-ai-with-the-dell-data-orchestration-engine",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It builds on Dataloop, a firm that Dell bought."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ph/products/storage/briefs-summaries/data-orchestration-engine-solution-brief.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It connects data pipelines, model workflows and \"human feedback loops\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,6 +1,6 @@
 # Latitude 7350 Detachable: is quicker standing on a table than in your hands, with the same chip and the same work
 
-- **Twin:** `DellLatitude7350Detachable` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellLatitude7350Detachable/`](../DellLatitude7350Detachable/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProRugged12Tablet` shares its heat with the sun. `PhysicsClient` works out what a warm case costs any laptop. Here neither the room nor the case changes. What changes is whether somebody is holding it.
 
 ## The idea

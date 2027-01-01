@@ -1,6 +1,6 @@
 # PowerScale PA110: joins a storage cluster without bringing a single drive, and helps only with what has been asked for before
 
-- **Twin:** `DellPowerScalePA110` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPowerScalePA110/`](../DellPowerScalePA110/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerScale` grows by adding nodes that bring room and speed together. The spec for `DellPowerScaleA3100` is about nodes full of slow drives. This node brings speed alone, and the ledger shows for which requests.
 
 ## The idea

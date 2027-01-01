@@ -1,0 +1,86 @@
+[
+ {
+  "url": "https://dell.com/ddm",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Network KVM requires the PCs to be on the same network or connected via USB.\" A company can forbid it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://manualowl.com/m/Dell/P2425HE/Manual/731124?page=72",
+  "label": null,
+  "publisher": "Dell P2425HE user's guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"To enhance security, Network KVM expires the access files every year.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-au/000223601/network-kvm-cli-command-line-cannot-auto-resume",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "After somebody signed out and in again, the link took 20 to 30 seconds to come back, because the service had to restart. That was on the Mac, and an update cured it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-au/000287285/dell-display-and-peripheral-manager-for-windows",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"A free Windows application.\" Up to 4 computers form a group. The program has to be on every one of them, and they have to be on the same network. \"Internet is required for downloads, updates, and Network KVM.\" Files travel encrypted."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000201067/dell-display-and-peripheral-manager",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Works on supported monitors only.\" Control changes hands when the mouse pointer is moved across to the other computer's screen. The article is the one for the Mac."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-display-peripheral-manager/ddpmsecurityconfigurationguide/product-and-subsystem-security?guid=guid-5101b88c-d043-4456-8d74-12ff6c81f11a&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On each computer a service of the program passes the keys and the mouse on, through ports 5566 and 5567, with 5568 for files. The computers are introduced to each other with a PIN. The permission runs out after a year."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

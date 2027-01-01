@@ -1,6 +1,6 @@
 # Dell Data Processing Engine: keeps nineteen workers waiting for the one that got the big pile
 
-- **Twin:** `DellDataProcessingEngine` · **Family:** platform · **Status:** proposed
+- **Twin:** [`DellDataProcessingEngine/`](../DellDataProcessingEngine/README.md) · **Family:** platform · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellDataLakehouse` sends a question to where the data lies, with the query engine that ships in the same platform. This is the other engine, which cleans and reshapes whole tables. The spec for `DellDataSearchEngine` finds single documents. Here the work is cut into pieces, and the pieces are not alike.
 
 ## The idea

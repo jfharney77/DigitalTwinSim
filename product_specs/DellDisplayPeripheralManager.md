@@ -1,6 +1,6 @@
 # Dell Display and Peripheral Manager: passes your keyboard to the next computer over the network, and loses it when that computer has not started yet
 
-- **Twin:** `DellDisplayPeripheralManager` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellDisplayPeripheralManager/`](../DellDisplayPeripheralManager/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellUltraSharp52` switches one keyboard between four computers inside the monitor, over cables. `DellThinClient` brings a far computer's picture to the desk. Here no picture travels and no cable is switched. A program on one computer hands key presses to a program on another.
 
 ## The idea

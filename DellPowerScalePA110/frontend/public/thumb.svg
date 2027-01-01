@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerScalePA110 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="36.7" y="26" width="246.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="41.6" y="29.7" width="236.8" height="24.7" rx="2" fill="#59626e"/>
+<rect x="41.6" y="156.7" width="236.8" height="13.6" rx="2" fill="#59626e"/>
+<rect x="41.6" y="121" width="101.1" height="28.4" rx="2" fill="#59626e"/>
+<rect x="41.6" y="64.2" width="101.1" height="22.2" rx="2" fill="#70bbfb"/>
+<rect x="216.7" y="121" width="61.7" height="28.4" rx="2" fill="#59626e"/>
+<rect x="152.6" y="121" width="54.3" height="28.4" rx="2" fill="#a0e2fc"/>
+<rect x="41.6" y="96.3" width="101.1" height="14.8" rx="2" fill="#a76ff6"/>
+<rect x="216.7" y="64.2" width="61.7" height="22.2" rx="2" fill="#70bbfb"/>
+<rect x="152.6" y="64.2" width="54.3" height="22.2" rx="2" fill="#70bbfb"/>
+<rect x="216.7" y="96.3" width="61.7" height="14.8" rx="2" fill="#a76ff6"/>
+<rect x="152.6" y="96.3" width="54.3" height="14.8" rx="2" fill="#70bbfb"/>
+</g>
+</svg>

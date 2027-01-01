@@ -1,0 +1,61 @@
+[
+ {
+  "url": "https://www.dell.com/community/en/conversations/isilon/insightiq-datastore-retention/647f965ef4ccf8a8de924956",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A user writes in Dell's forum that InsightIQ removes the oldest history by itself when its store is full, and that this can't be changed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/isilon/insightiq-export-historical-disk-performance-data/647f9c62f4ccf8a8de07e449",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A user in Dell's forum gives a command, iiq_data_export, that exports the requests waiting at each disk from InsightIQ. Saving by hand means such an export here."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerscale-beginner-s-guide-to-powerscale-kpi-performance-metrics",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Any data that is older than 24 hours will be subject to downsampling.\" An entry then \"represents a 10-minute period and the minimum and maximum value during that period will be retained\".",
+   "\"Averages can hide the most important information, which is the variance away from the average.\"",
+   "In the guide's example one drive had 42.889 requests waiting, \"which is quite high\", while the average over the drives was low.",
+   "For close work the guide advises looking at 24 or 48 hours, and at a week for the general view. It was written for InsightIQ 4.1.3."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-au/000220129/powerscale-insightiq-info-hub",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The newest version is 6.4. Its manual couldn't be read here, so whether it still presses its readings in the same way is open."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

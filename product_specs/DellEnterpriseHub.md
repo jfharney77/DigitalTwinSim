@@ -1,6 +1,6 @@
 # Dell Enterprise Hub: counts only the answers that come in time, so a server that lets five hundred people in serves far fewer
 
-- **Twin:** `DellEnterpriseHub` · **Family:** platform · **Status:** proposed
+- **Twin:** [`DellEnterpriseHub/`](../DellEnterpriseHub/README.md) · **Family:** platform · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `NvidiaNIM` picks a profile for the graphics cards it finds. `NvidiaTriton` lets requests wait so that they can ride together. The spec for `DellProAIStudio` fetches the right file for a laptop. This one is about a number that is given along with the file: how many people it is good for.
 
 ## The idea

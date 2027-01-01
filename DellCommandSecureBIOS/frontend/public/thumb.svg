@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellCommandSecureBIOS anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="171" y="31.5" width="120.6" height="82.2" rx="2" fill="#59626e"/>
+<rect x="171" y="124.7" width="120.6" height="43.9" rx="2" fill="#a9b1b6"/>
+<rect x="28.4" y="31.5" width="52.1" height="43.9" rx="2" fill="#d95cbd"/>
+<rect x="99.7" y="31.5" width="49.3" height="43.9" rx="2" fill="#70bbfb"/>
+<rect x="28.4" y="86.3" width="52.1" height="35.6" rx="2" fill="#d95cbd"/>
+<rect x="28.4" y="132.9" width="52.1" height="35.6" rx="2" fill="#59626e"/>
+<rect x="99.7" y="86.3" width="49.3" height="35.6" rx="2" fill="#59626e"/>
+<rect x="99.7" y="132.9" width="49.3" height="35.6" rx="2" fill="#59626e"/>
+<rect x="175.1" y="135.6" width="35.6" height="28.8" rx="2" fill="#59626e"/>
+<rect x="213.4" y="135.6" width="35.6" height="28.8" rx="2" fill="#59626e"/>
+<rect x="251.8" y="135.6" width="35.6" height="28.8" rx="2" fill="#59626e"/>
+</g>
+</svg>

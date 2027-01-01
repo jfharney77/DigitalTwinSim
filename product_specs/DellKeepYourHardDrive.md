@@ -1,6 +1,6 @@
 # Keep Your Hard Drive: leaves the broken drive with you, because it can't be wiped any more and mustn't be smashed
 
-- **Twin:** `DellKeepYourHardDrive` · **Family:** lifecycle · **Status:** proposed
+- **Twin:** [`DellKeepYourHardDrive/`](../DellKeepYourHardDrive/README.md) · **Family:** lifecycle · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellCircularDesign` follows the material of a product until it is used again. The spec for `DellSecureEnterpriseKeyManager` makes a stolen drive unreadable. This one is about a drive that leaves the building in an honest parcel, with everything still on it.
 
 ## The idea

@@ -2632,6 +2632,186 @@
   "DellSupportAssistBusiness": {
    "hardware": false,
    "reason": "software: the map shows what it does, not a box"
+  },
+  "DellUnispherePowerMax": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellXCCoreXC770": {
+   "hardware": true,
+   "product": "XC Core XC770",
+   "model": [
+    "xc770"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellRepositoryManager": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellSE2726HGS": {
+   "hardware": true,
+   "product": "Dell 27 240Hz Monitor SE2726HGS",
+   "model": [
+    "se2726hg"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellWyseManagementSuite": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellProPrecision516S": {
+   "hardware": true,
+   "product": "Dell Pro Precision 5 16S",
+   "model": [
+    "5 16s"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellDataProtectionAdvisor": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellDataProcessingEngine": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellDisplayPeripheralManager": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellProAIStudio": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPowerProtectBackupServices": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPowerScalePA110": {
+   "hardware": true,
+   "product": "PowerScale PA110",
+   "model": [
+    "pa110"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellUSBCAdapter280W": {
+   "hardware": true,
+   "product": "Dell 280W USB-C GaN Adapter",
+   "model": [
+    "280w"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellCommandSecureBIOS": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPowerEdgeXE9785": {
+   "hardware": true,
+   "product": "PowerEdge XE9785",
+   "model": [
+    "xe9785"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAvamar": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellTrustedUpdateExperience": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellVirtualStorageIntegrator": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellLatitude7350Detachable": {
+   "hardware": true,
+   "product": "Latitude 7350 Detachable",
+   "model": [
+    "7350"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProSupportInfrastructure": {
+   "hardware": false,
+   "reason": "a repair contract: the map shows one night, not a box"
+  },
+  "DellDataOrchestrationEngine": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellMonitorP2424HT": {
+   "hardware": true,
+   "product": "Dell Pro 24 Plus Touch Monitor P2424HT",
+   "model": [
+    "p2424ht"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellKeepYourHardDrive": {
+   "hardware": false,
+   "reason": "a service: the map shows where broken drives go, not a box"
+  },
+  "DellPowerSwitchS4348T": {
+   "hardware": true,
+   "product": "PowerSwitch S4348T-ON",
+   "model": [
+    "s4348t"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellSupportAssistOSRecovery": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellInsightIQ": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellEnterpriseHub": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
   }
  }
 }

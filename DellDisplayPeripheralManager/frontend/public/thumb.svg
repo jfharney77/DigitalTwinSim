@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellDisplayPeripheralManager anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="27.9" y="26" width="264.3" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="33.1" y="31.3" width="253.7" height="26.4" rx="2" fill="#59626e"/>
+<rect x="33.1" y="70.9" width="76.6" height="55.5" rx="2" fill="#59626e"/>
+<rect x="210.2" y="70.9" width="76.6" height="55.5" rx="2" fill="#59626e"/>
+<rect x="136.2" y="70.9" width="47.6" height="55.5" rx="2" fill="#59626e"/>
+<rect x="33.1" y="139.6" width="76.6" height="29.1" rx="2" fill="#59626e"/>
+<rect x="210.2" y="139.6" width="76.6" height="29.1" rx="2" fill="#59626e"/>
+<rect x="136.2" y="139.6" width="47.6" height="29.1" rx="2" fill="#59626e"/>
+<rect x="38.4" y="80.4" width="66.1" height="19.6" rx="2" fill="#59626e"/>
+<rect x="215.5" y="80.4" width="66.1" height="19.6" rx="2" fill="#59626e"/>
+<rect x="38.4" y="104.2" width="66.1" height="18.5" rx="2" fill="#59626e"/>
+<rect x="215.5" y="104.2" width="66.1" height="18.5" rx="2" fill="#59626e"/>
+</g>
+</svg>

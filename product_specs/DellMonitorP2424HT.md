@@ -1,6 +1,6 @@
 # Dell Pro 24 Plus Touch Monitor (P2424HT): takes the picture in by one cable and sends your finger out by another, which may end at a different computer
 
-- **Twin:** `DellMonitorP2424HT` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellMonitorP2424HT/`](../DellMonitorP2424HT/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProP27Conferencing` moves camera and sound to another computer when its hub is switched. The spec for `DellMonitorP8624QT` asks how large a letter must be. Here one question is asked twenty times: which computer felt that?
 
 ## The idea

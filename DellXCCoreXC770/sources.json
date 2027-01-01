@@ -1,0 +1,87 @@
+[
+ {
+  "url": "https://open-exam-prep.com/study-guides/nutanix-nca/ch-04-storage-fabric/data-locality-ilm",
+  "label": null,
+  "publisher": "Open Exam Prep",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Pieces that are never read are \"never pulled across the network\". New writes go to the new server at once."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/converged-infrastructure/xcseries/index.htm",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Up to 245 TB in one XC770. XC Core is \"Nutanix-ready\" and leaves a choice in licensing. XC Plus comes with the Nutanix licences in the box."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/product-details/en-ge/product/dell-xc770-core/overview",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The XC Core XC770 is a 2U rack server with two Intel Xeon 6 processors, 32 memory slots and room for 16 E3.S drives at the front."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-in/products/converged-infrastructure/technical-support/xc-plus-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The same machine as XC Plus runs alone or in a standard cluster of three servers and up."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.joshodgers.com/tag/data-locality/",
+  "label": null,
+  "publisher": "Josh Odgers",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"The system localizes remote reads only when they occur (at a 1MB granularity).\" Whole disks are never moved. The only remote reads are of pieces with no copy on the local server."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.nutanix.com/blog/how-nutanix-gains-performance-and-scalability-with-data-locality",
+  "label": null,
+  "publisher": "Nutanix",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"If the VM is writing data, it is written to the node where the VM resides\", and a copy is stored on another server. The copies are distributed over the whole cluster. Three copies are an option.",
+   "After a move not all the data is at the new server at once. A read from elsewhere is noticed, and that piece is brought over."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

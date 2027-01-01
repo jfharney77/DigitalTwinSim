@@ -1,0 +1,47 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/blog/a-simplified-way-to-update-pcs/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It works for every PC that Dell still supports."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/000197092",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Updates are released on the Dell Support site on the second Tuesday of every month.\"",
+   "They \"will generally appear\" in Dell's update programs on the second Friday, and in the catalog for companies generally on the fourth Tuesday. BIOS and drivers go to Windows Update at the same time.",
+   "\"Dell reserves the right to release updates at any time for issues that present a significant risk.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/solutions/business-solutions/industry-market/dell-trusted-update-experience-white-paper.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Months for functions and months for security take turns. Updates are checked against each model of PC.",
+   "\"A survey conducted by Kaspersky in 2021 found that 50% of respondents postpone installing updates.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,61 @@
+[
+ {
+  "url": "https://dell.com/support/kbdoc/en-kw/000132986/dal-kataloglinks-til-poweredge-servere?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The catalog holds the latest BIOS, firmware, drivers and some programs, for Windows and Linux. Servers of the 9th to 13th generation are no longer in it. Each catalog comes with a signature file."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/repository-manager_faq_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Collections stored locally can be used without a line to the internet. Catalogs from Dell are digitally signed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/repository-manager_users-guide_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A collection can be refreshed against the latest catalog, now or on a daily, weekly or monthly timetable. Changing its contents gives it a new version number."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/000177083",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It gathers Dell Update Packages into collections, by hand or from the inventory in OpenManage Enterprise, iDRAC, the chassis controller, or the tools for VMware and Microsoft. It needs no license.",
+   "Out come a catalog of your own, scripts, a server update utility, or a disc from which a server can start.",
+   "\"Dell Catalogs are refreshed weekly on Mondays.\" Firmware for power supplies and for the small control chips called CPLD is not in the catalog.",
+   "Version 3.5.0 came on 10 February 2026, and 3.5.3 is the latest that the article names."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

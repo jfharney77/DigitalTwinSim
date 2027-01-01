@@ -1,6 +1,6 @@
 # Unisphere for PowerMax: keeps its promise to one program by making another wait
 
-- **Twin:** `DellUnispherePowerMax` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellUnispherePowerMax/`](../DellUnispherePowerMax/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerMax` shows the array itself as it starts, and mentions service levels in a sentence. `PhysicsStorage` shows where a queue begins. This one is about who has to stand in the queue.
 
 ## The idea

@@ -1,0 +1,61 @@
+[
+ {
+  "url": "https://dell.github.io/dell-pro-ai-studio/model-catalog",
+  "label": null,
+  "publisher": "Dell Pro AI Studio",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's catalogue, version 1.1, has Phi-3.5-mini for the AI part of Intel, AMD and Qualcomm chips. All three are fetched with the same command: \"dpais model install --model phi3.5\".",
+   "Whisper-small.en, which writes down speech, is listed for Qualcomm and Intel. There is no AMD file. Clip, which matches pictures with words, has the same gap.",
+   "Nomic-embed-text, which helps to search in documents, runs on the ordinary processor. There is one file for Arm, which Qualcomm's chips use, and one for x64, which Intel's and AMD's use."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.api.nvidia.com/nim/reference/microsoft-phi-3_5-mini",
+  "label": null,
+  "publisher": "NVIDIA",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Phi-3.5-mini has 3.8 billion parameters."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-uk/lp/dt/dell-pro-ai-studio",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"There are no costs or fees associated with leveraging our models and tools.\" Language models need roughly 1 GB of memory for each billion parameters."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000286337/what-is-dell-pro-ai-studio",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's own list for version 1.1 agrees, and adds Phi-4-mini for AMD and Intel. Programs talk to it on the laptop as they would to OpenAI's service.",
+   "It is described as \"running on Intel or Qualcomm chipsets with an NPU minimum of 40 TOPS\", on Windows 11 Pro or higher. The list beneath has AMD files too, so the page doesn't quite agree with itself."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellDataOrchestrationEngine anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="192.9" y="31.5" width="98.7" height="85" rx="2" fill="#59626e"/>
+<rect x="192.9" y="130.1" width="46.6" height="38.4" rx="2" fill="#59626e"/>
+<rect x="245" y="130.1" width="46.6" height="38.4" rx="2" fill="#59626e"/>
+<rect x="80.5" y="53.4" width="38.4" height="41.1" rx="2" fill="#59626e"/>
+<rect x="135.3" y="130.1" width="41.1" height="38.4" rx="2" fill="#59626e"/>
+<rect x="80.5" y="130.1" width="38.4" height="38.4" rx="2" fill="#59626e"/>
+<rect x="135.3" y="31.5" width="41.1" height="35.6" rx="2" fill="#59626e"/>
+<rect x="28.4" y="53.4" width="35.6" height="41.1" rx="2" fill="#59626e"/>
+<rect x="135.3" y="80.8" width="41.1" height="35.6" rx="2" fill="#59626e"/>
+<rect x="28.4" y="130.1" width="35.6" height="38.4" rx="2" fill="#59626e"/>
+</g>
+</svg>

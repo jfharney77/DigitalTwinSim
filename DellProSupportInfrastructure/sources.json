@@ -1,0 +1,63 @@
+[
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Legal_Docs/en/us/dell-prosupport-plus-for-infrastructure-sd-en.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "ProSupport Plus, for the most serious failures: \"dispatch of senior field engineer in parallel with phone-based troubleshooting\". Dell decides when it is needed, and the gateway has to be running.",
+   "ProSupport Plus also names a repair within 6 hours of sending, within 80 km of certain Dell locations."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/csdocuments/legal_docs/en/us/dell-prosupport-for-infrastructure-sd-en.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"A technician typically arrives on-site within 4 hours after completion of troubleshooting and isolating the issue.\" Day and night, holidays included.",
+   "Next business day is the other choice: \"Following troubleshooting and diagnosis, a technician will typically be dispatched to arrive on-site the next business day.\"",
+   "Four hours are sold only within 160 km by road of a Dell service location in the same country. For Europe, the Middle East and Africa the text says 150 km.",
+   "Depots for the four hours stock the parts that Dell counts as essential. Others may be shipped overnight, and whole machines may not be in stock for the same day.",
+   "A machine can open its own case if Dell's secure connect gateway is set up."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-sg/lp/dt/specialty-support-services-for-infrastructure",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An extra called Onsite Diagnosis Service lets a customer \"skip phone-based troubleshooting\". Its small print adds that this depends on the contract and the place."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-au/services/support/briefs-summaries/secure-connect-gateway-customer-faq.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The gateway is \"free software\", and with a support contract it can be set up at no cost. What it has collected about a machine can \"reduce time to resolution when Dell Support gets involved\". Dell gives no figure for that."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

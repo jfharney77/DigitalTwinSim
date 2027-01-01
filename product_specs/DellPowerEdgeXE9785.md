@@ -1,6 +1,6 @@
 # PowerEdge XE9785: stands ten units tall so that air can cool it, and leaves half the rack empty because the power has run out
 
-- **Twin:** `DellPowerEdgeXE9785` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellPowerEdgeXE9785/`](../DellPowerEdgeXE9785/README.md) · **Family:** server · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerEdgeXE9785L` puts the same eight graphics chips into three units with liquid, and is about how they are wired together. `DellPowerEdgeXE9780` is about where the network ports sit. This twin steps back and looks at the whole rack.
 
 ## The idea

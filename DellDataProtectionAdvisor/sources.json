@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://learning.dell.com/content/dam/dell-emc/documents/en-us/2021KS_Steen-Eliminate_Risk_through_Data_Protection_Monitoring.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The report Virtual Hosts Not Backed Up \"will list only VMs without any form of backup\".",
+   "The paper's author also loads the company's own list of equipment, to \"determine assets listed in the CMDB which are not protected\". That report is built by hand. It doesn't come in the box.",
+   "Success is shown as a share for each machine. In the paper's example a share under 98% turns orange and under 95% red, and both limits can be changed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-uk/000019633/backup-vms-not-backed-up-returns-incorrect-data",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One report on machines not backed up reads a field that only NetWorker fills in. Pointed at Avamar it finds nothing. Dell: \"The report is functioning as designed.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/product-details/en-mq/product/data-protection-advisor/resources/articles",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The newest version in the support list is 19.12 SP3. None of the articles shown there speaks of an end of sale or of support."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-au/products/data-protection/briefs-summaries/h1767-data-protection-advisor-data-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "It collects from PowerProtect Data Manager, Avamar, NetWorker, Data Domain and RecoverPoint, from other makers' programs such as Commvault, NetBackup and IBM TSM, and from VMware. Its list of ready reports includes \"Virtual Machines Not Protected\".",
+   "The data sheet speaks of \"monitoring, alerting and reporting\", and of collecting. Nowhere does it say that the program makes a backup or changes one, and it doesn't say in so many words that it can't."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/dell-data-protection-advisor-delivers-visibility-predictability-and-reporting-proactively",
+  "label": null,
+  "publisher": "storagereview.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-28",
+  "supports": [
+   "It collects the backup programs' settings twice a day unless told otherwise."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]
