@@ -1,0 +1,58 @@
+[
+ {
+  "url": "https://gzhls.at/blob/ldb/2/4/a/b/16437070074cefe47e42a25c89c6d2a9dc71.pdf",
+  "label": null,
+  "publisher": "Dell Pro 7 14 2-in-1",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A Dell Pro 7 14 2-in-1 wants a 65 W charger, charges more slowly below 60 W, and needs at least 27 W. \"A warning message may appear\" about the weaker charger."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/cables-adapters/apd/dell-pro-7-in-1-usb-c-travel-hub-da326/50c79/-",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Up to 100W based on 130W power input (Dell-on-Dell), up to 85W based on 100W power input (for non-Dell).\" Seven ports: HDMI 2.1, DisplayPort 1.4, 2.5 Gb/s network, USB-A at 5 and at 10 Gb/s, and two USB-C, one of which takes the charger. 2.80 inches across, 3.30 ounces, $109.99 on the copy of the page stored on 2026-12-14."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000198817",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Of the hub before this one, the DA310, Dell writes that it \"reserves 15 W, so your computer gets 15 W less from the power source\", that this \"can cause the slow charging message to appear\", and that it is better to connect the charger straight to the computer."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.oktabit.gr/media/products/pdf/209-50-DESDA326/dell-pro-7-in-1-usb-c-travel-hub-da326-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell DA326 data sheet",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's data sheet: the hub \"rebalances power based on real-time device consumption\" and warns before an overload. The 85 W are \"for non-Dell devices\". One 6K screen or two 4K screens."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

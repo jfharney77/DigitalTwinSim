@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellConnectrixDS7730B anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="27.9" y="26" width="264.3" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="33.1" y="31.3" width="253.7" height="55.5" rx="2" fill="#87e8a2"/>
+<rect x="36.3" y="40.8" width="171.8" height="43.3" rx="2" fill="#87e8a2"/>
+<rect x="228.7" y="97.4" width="58.1" height="71.4" rx="2" fill="#87e8a2"/>
+<rect x="213.4" y="40.8" width="70.3" height="43.3" rx="2" fill="#87e8a2"/>
+<rect x="33.1" y="139.6" width="66.1" height="29.1" rx="2" fill="#59626e"/>
+<rect x="154.7" y="100" width="23.8" height="68.7" rx="2" fill="#70bbfb"/>
+<rect x="260.4" y="107.9" width="22.5" height="56.8" rx="2" fill="#87e8a2"/>
+<rect x="105.8" y="139.6" width="37" height="29.1" rx="2" fill="#f25751"/>
+<rect x="33.1" y="100" width="24.4" height="29.1" rx="2" fill="#59626e"/>
+<rect x="61.6" y="100" width="24.4" height="29.1" rx="2" fill="#59626e"/>
+<rect x="90" y="100" width="24.4" height="29.1" rx="2" fill="#59626e"/>
+<rect x="118.4" y="100" width="24.4" height="29.1" rx="2" fill="#59626e"/>
+<rect x="191.7" y="105.3" width="26.4" height="26.4" rx="2" fill="#70bbfb"/>
+<rect x="191.7" y="139.6" width="26.4" height="26.4" rx="2" fill="#70bbfb"/>
+<rect x="232.7" y="107.9" width="23.8" height="25.1" rx="2" fill="#87e8a2"/>
+<rect x="232.7" y="139.6" width="23.8" height="25.1" rx="2" fill="#87e8a2"/>
+</g>
+</svg>

@@ -1,0 +1,101 @@
+[
+ {
+  "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures",
+  "label": null,
+  "publisher": "AWS",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "AWS charges for traffic between zones, $0.01 a gigabyte in each direction when this was read. The twin does not add it up."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-apex-block-storage-for-aws",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Two mirrored copies of each block of data\". Over several zones it needs \"a minimum of six\" storage servers, added three at a time, and each zone is one fault set, so that a lost zone takes no block's last copy. \"If one AZ is down, the cluster is still fully operational.\"",
+   "There has to be \"enough space\" kept free \"for rebuilding the largest node or fault set in case of failure\". An i3en.12xlarge server has four 7.5 TB drives, and what is on them doesn't outlive a shutdown."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-apex-block-storage-for-aws-microsoft-sql-server-2022-on-linux-with-multi-az-resiliency",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell switched off the storage servers of one zone under a running database. Its speed showed \"a temporary dip\" and came back."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/performance-results-for-dell-powerflex-cloud-for-aws",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's test of a lost zone: six storage servers in three zones, two of them shut down. The other four rebuilt at 5,439 MB/s on average. The paper is from September 2026 and still describes copies. A small read took about 0.2 thousandths of a second in one zone and 0.6 over three. Servers with the cloud's own disks rebuilt at less than 2,000 MB/s."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/data-storage/block-storage/sl/dell-powerflex-for-public-cloud",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Sold for AWS and Microsoft Azure, \"with single and multi-AZ configurations\". An AZ is an availability zone."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000219120",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The share to keep empty is what may be lost divided by the whole, in whole percent: one third becomes 34%. The twin uses a plain third."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-uk/products/storage/technical-support/powerflex-5-0-specification-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "PowerFlex 5.0 protects data with parity, 2+2 or 8+2, and not with two copies. Its sheet says that it can be deployed in the cloud and gives no zones."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

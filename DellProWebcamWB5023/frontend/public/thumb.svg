@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellProWebcamWB5023 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="32.4" y="26" width="255.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="78.3" y="31.1" width="105.1" height="73.5" rx="2" fill="#a9b1b6"/>
+<rect x="202.9" y="31.1" width="79.6" height="59.2" rx="2" fill="#59626e"/>
+<rect x="78.3" y="116.6" width="105.1" height="25.5" rx="2" fill="#59626e"/>
+<rect x="202.9" y="116.6" width="79.6" height="25.5" rx="2" fill="#59626e"/>
+<rect x="37.5" y="31.1" width="30.6" height="30.6" rx="2" fill="#59626e"/>
+<rect x="37.5" y="74" width="30.6" height="30.6" rx="2" fill="#59626e"/>
+<rect x="37.5" y="116.6" width="30.6" height="25.5" rx="2" fill="#a9b1b6"/>
+<rect x="37.5" y="152.3" width="43.4" height="16.6" rx="2" fill="#59626e"/>
+<rect x="87.9" y="152.3" width="43.4" height="16.6" rx="2" fill="#59626e"/>
+<rect x="138.3" y="152.3" width="43.4" height="16.6" rx="2" fill="#59626e"/>
+<rect x="188.7" y="152.3" width="43.4" height="16.6" rx="2" fill="#87e8a2"/>
+<rect x="239.1" y="152.3" width="43.4" height="16.6" rx="2" fill="#59626e"/>
+</g>
+</svg>

@@ -1,0 +1,77 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-all-flash-ready-node",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The Ready Node \"comes fully populated with all the disks with a maximum capacity of 220TBu\". It has no cloud tier.",
+   "Twenty 15.36 TB flash drives hold the data, ten on each of two PERC H965i cards in RAID 6. Four of 3.84 TB are the cache. A BOSS-N1 card holds the hypervisor.",
+   "The customer installs and maintains VMware ESXi 8.0 or later and vCenter. The node takes a capacity licence of its own, and a Data Domain Virtual Edition cannot be turned into one.",
+   "400 mixed streams at once, and two network cards with two 25 Gb/s ports each.",
+   "The server under it is a PowerEdge R760."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/power-protect-dd-af-ready-node",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "2U, 1,260 W with 24 SSDs and the boot card, and up to 11 PB of backups before blocks are shared."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-sg/products/data-protection/technical-support/h12927-dellemc-powerprotect-dd-ss.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "All three expansion shelves on Dell's spec sheet are marked \"N/A\" for the Ready Node.",
+   "Dell weighs the DD6410 with 4 SSDs and 20 hard drives in it, and grows it with ES120 shelves of 8 TB hard drives."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-domain-family-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Other sizes: DD6410 from 12 to 256 TB, DD9410 from 192 to 768 TB, all-flash DD9910F from 272 to 544 TB."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/data-protection/technical-support/docu85190.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A site with more than one Data Domain \"must consistently backup the same client system or set of data to the same Data Domain system\". This is in a guide for an older release, 6.1."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellAlienware27DualResolution anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="20.4" y="26" width="279.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="146" y="31.6" width="89.4" height="94.9" rx="2" fill="#59626e"/>
+<rect x="26" y="140.5" width="268.1" height="27.9" rx="2" fill="#59626e"/>
+<rect x="26" y="31.6" width="41.9" height="44.7" rx="2" fill="#70bbfb"/>
+<rect x="84.6" y="31.6" width="41.9" height="44.7" rx="2" fill="#70bbfb"/>
+<rect x="254.9" y="31.6" width="39.1" height="44.7" rx="2" fill="#59626e"/>
+<rect x="26" y="90.2" width="41.9" height="36.3" rx="2" fill="#59626e"/>
+<rect x="84.6" y="90.2" width="41.9" height="36.3" rx="2" fill="#59626e"/>
+<rect x="254.9" y="90.2" width="39.1" height="36.3" rx="2" fill="#70bbfb"/>
+</g>
+</svg>

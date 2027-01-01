@@ -1,0 +1,2 @@
+// The product's name in the header. Everything else is served by the backend.
+export const TITLE = "Dell Pro 24 All-in-One Plus";

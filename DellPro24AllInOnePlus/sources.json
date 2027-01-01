@@ -1,0 +1,116 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/dell-pro-24-aio-plus-qb24250-owners-manual/images/GUID-92AA5C45-01AD-437B-BFDC-04ECCE2E638A-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Where the outlined parts are in the machine"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/optiplex-desktops/can-dell-optiplex-7400-all-in-one-can-be-used-as-an-external-monitor-for-a-laptop/65b3dcb6a45eef362cabc8bd",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On an older Dell all-in-one, the OptiPlex 7400, the microphone, speaker and camera \"will not work during external monitor mode\", says a reply on Dell's forum."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/optiplex-desktops/optiplex-7460-hdmi-input-without-boot-device/647f8bb3f4ccf8a8debd6bb7",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On an older one, the OptiPlex 7460, an owner turned off the drives and \"the input switching button no longer functions\". An even older model still switched. Dell's staff gave no answer there."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-24-all-in-one-plus-desktop/spd/dell-pro-qb24250-aio",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "$2,247 with a Core Ultra 5 235, on a stored copy of the page from 2026-12-30. That copy carried a \"Sold Out\" label and Buy buttons at the same time."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-bb/dell-pro-qb24250-aio/dell-pro-24-aio-plus-qb24250-owners-manual/back-panel?guid=guid-74b249f9-16e7-40fb-a4cf-330db006722e&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Port 1 on the back is an \"HDMI-in 1.4 FHD/HDCP 1.4 port\", for a \"gaming console, Blu-ray player, or other HDMI-out enabled device\".",
+   "Dell's names for the parts in its picture"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-bb/dell-pro-qb24250-aio/dell-pro-24-aio-plus-qb24250-owners-manual/bottom?guid=guid-d377e1f1-1d6e-45b5-a40c-ef9521a9e303&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Button 7 on the bottom edge: \"Press to switch display input to and from the device connected to the HDMI-in port on the back panel.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-bb/dell-pro-qb24250-aio/dell-pro-24-aio-plus-qb24250-owners-manual/display?guid=guid-73e1ca36-2dcd-41d4-b0bd-abbae75a1deb&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The panel is 1,920 x 1,080. It draws at most 15.18 W, or 17.26 W with touch."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-bb/dell-pro-qb24250-aio/dell-pro-24-aio-plus-qb24250-owners-manual/power-ratings?guid=guid-2c403374-a387-4716-b099-c1ac5b566c0e&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A power supply of 160 W or 240 W is built in."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

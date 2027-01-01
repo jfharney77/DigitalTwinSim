@@ -1,0 +1,115 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/latitude-7455-owners-manual/images/GUID-6238856B-AD0F-4B7F-B73C-C8A499BFEB69-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Where the outlined parts are in the machine"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows/arm/apps-on-arm-program-compat-troubleshooter",
+  "label": null,
+  "publisher": "Program compatibility settings on Arm",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "From Windows 11 24H2 on, translated programs can use AVX and AVX2, two groups of fast instructions that some programs insist on."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/windows/arm/apps-on-arm-x86-emulation",
+  "label": null,
+  "publisher": "How emulation works on Arm",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Windows runs other processors' programs by \"just-in-time compiling blocks of x86 instructions into Arm64 instructions\". A service keeps the translated blocks for the next time.",
+   "\"Emulation only supports user mode code and doesn't support drivers. Any kernel mode components must be compiled as Arm64.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://prowessconsulting.com/wp-content/uploads/2024/09/230293-intel-windows-x64-or-windows-on-arm-best-user-experience-technical-research-report.pdf",
+  "label": null,
+  "publisher": "Prowess Consulting",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-27",
+  "supports": [
+   "In one test of two laptops the Intel one was 13% faster in translated Lightroom Classic and up to 47% faster in translated MATLAB, and Photoshop built for Arm scored 14% higher on the Arm one. Intel paid for the test. It compares two laptops and not translation alone."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/laptop-computers/spd/latitude7455",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Snapdragon X Elite X1E-80-100 with 12 cores, 32 GB of memory on the board, a 54 Wh battery and Windows 11 Pro in its ARM64 build. On sale from $2,258 to build your own, on a stored copy of the page from 2026-11-30. The page doesn't say which programs run."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000242885",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell keeps a list of 118 programs for its Arm laptops, the 7455 among them, each marked supported or not. Some large design programs and one security product are marked not supported. NordVPN and Cisco AnyConnect are marked supported."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/he-il/000267953/hp-printer-connected-to-latitude-or-xps-with-an-arm-processor-cannot-print",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An HP printer may not print from the 7455, because its driver \"may be incompatible with ARM processors\". The cure is a driver from HP made for ARM64."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-ng/latitude-14-7455-laptop/latitude-7455-owners-manual/major-components-of-latitude-7455-computers-shipped-with-wwan-support?guid=guid-79d29656-0277-4392-998e-11734214be47&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's names for the parts in its picture"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

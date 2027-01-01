@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellNetWorker anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="34.6" y="26" width="250.8" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="39.6" y="31" width="240.8" height="35.1" rx="2" fill="#e3c24c"/>
+<rect x="39.6" y="133.9" width="240.8" height="35.1" rx="2" fill="#70bbfb"/>
+<rect x="84.7" y="83.7" width="72.7" height="32.6" rx="2" fill="#70bbfb"/>
+<rect x="167.5" y="83.7" width="67.7" height="32.6" rx="2" fill="#59626e"/>
+<rect x="39.6" y="83.7" width="33.9" height="32.6" rx="2" fill="#70bbfb"/>
+<rect x="246.5" y="83.7" width="33.9" height="32.6" rx="2" fill="#59626e"/>
+</g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellSecuredComponentVerification anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="32.4" y="26" width="255.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="80.9" y="31.1" width="102.1" height="137.8" rx="2" fill="#70bbfb"/>
+<rect x="193.2" y="31.1" width="89.3" height="51" rx="2" fill="#59626e"/>
+<rect x="193.2" y="123" width="89.3" height="45.9" rx="2" fill="#a9b1b6"/>
+<rect x="84.7" y="71.2" width="94.4" height="26.5" rx="2" fill="#a76ff6"/>
+<rect x="84.7" y="40.8" width="94.4" height="24" rx="2" fill="#e3c24c"/>
+<rect x="37.5" y="31.1" width="33.2" height="38.3" rx="2" fill="#59626e"/>
+<rect x="37.5" y="80.9" width="33.2" height="38.3" rx="2" fill="#59626e"/>
+<rect x="37.5" y="130.6" width="33.2" height="38.3" rx="2" fill="#59626e"/>
+<rect x="131.9" y="104.1" width="47.2" height="26.5" rx="2" fill="#87e8a2"/>
+<rect x="131.9" y="137" width="47.2" height="26.5" rx="2" fill="#59626e"/>
+<rect x="84.7" y="104.1" width="40.8" height="26.5" rx="2" fill="#70bbfb"/>
+<rect x="84.7" y="137" width="40.8" height="26.5" rx="2" fill="#f25751"/>
+<rect x="193.2" y="92.3" width="51" height="20.4" rx="2" fill="#d95cbd"/>
+<rect x="254.4" y="92.3" width="28.1" height="20.4" rx="2" fill="#59626e"/>
+</g>
+</svg>

@@ -10,7 +10,7 @@ None of the 35 was a twin, an archived spec or an item in `duet_claw_improvement
 
 ## The one-idea twins
 
-Thirty more products were specified after the table below and built on 2026-12-29. They share `twinkit/oneidea.py`, its checks in `twinkit/oneidea_checks.py` and the `IdeaTwin` page in `packages/twin-ui`, so each twin is data. Start another with `scripts/idea_twins.py --new`. A change to a shared part reaches all of them, so rerun their suites, `scripts/idea_twins.py --check` and `scripts/golden.py --check`.
+More products were specified after the table below: 30 were built on 2026-12-29 and 28 on 2026-12-30. They share `twinkit/oneidea.py`, its checks in `twinkit/oneidea_checks.py` and the `IdeaTwin` page in `packages/twin-ui`, so each twin is data. Start another with `scripts/idea_twins.py --new`. A change to a shared part reaches all of them, so rerun their suites, `scripts/idea_twins.py --check` and `scripts/golden.py --check`.
 
 Each line gives the idea and the tour's signature step.
 
@@ -44,6 +44,36 @@ Each line gives the idea and the tour's signature step.
 - [PowerEdge System Erase](DellSystemErase.md), lifecycle: empties ninety terabytes in seconds by forgetting a key, and nobody can change their mind. `the-letters-stay-and-the-key-goes`
 - [AX-770 for Azure Local](DellAX770.md), platform: keeps running with one server gone and a drive dead in the other, and pays with three of every four terabytes. `the-last-copy-has-a-twin`
 - [Container Storage Modules](DellContainerStorageModules.md), platform: moves an application off a dead server only after asking the storage whether the server is really dead. `the-array-knows`
+- [PowerProtect Data Domain All-Flash Ready Node](DellPowerProtectDDReadyNode.md), resilience: comes in one size, so growing means a second one that stores again what the first already knows. `the-second-box-knows-nothing`
+- [Dell Pro Smart Dock (SD25)](DellProSmartDock.md), client: has a Wi-Fi radio of its own, so a building full of docks can be updated while the laptops are at home. `updated-with-nobody-there`
+- [Latitude 7455](DellLatitude7455.md), client: runs programs written for another kind of processor by translating them as they go, and cannot do that for a driver. `no-translation-for-a-driver`
+- [Dell Pro Webcam (WB5023)](DellProWebcamWB5023.md), client: keeps you in the middle by cutting the picture smaller, and past 1.33 times zoom it has to make up the pixels it lost. `the-first-zoom-is-free`
+- [Dell Pro 24 All-in-One Plus (QB24250)](DellPro24AllInOnePlus.md), client: lends its screen to a visitor's laptop at the press of a button, and keeps its keyboard to itself. `one-press-and-it-is-yours`
+- [Precision 7875 Tower](DellPrecision7875Tower.md), client: gives its smallest processor every slot the largest one gets, so a machine built for cards need not pay for cores. `same-slots-eight-times-the-cores`
+- [Alienware 27 4K Dual-Resolution (AW2725QF)](DellAlienware27DualResolution.md), client: gives up three quarters of its picture to show it twice as often. `four-dots-act-as-one`
+- [Secured Component Verification](DellSecuredComponentVerification.md), resilience: proves the server that arrived is the one that left the factory, and cannot tell a thief from your own technician. `the-list-was-closed-at-the-factory`
+- [PowerEdge R4715](DellPowerEdgeR4715.md), server: does nine tenths of its best database work with three quarters of its cores. `the-last-eight-cores`
+- [UltraSharp 32 4K QD-OLED (U3226Q)](DellUltraSharp32QDOLED.md), client: checks its own colours at night with a meter that folds out of its frame. `checked-while-nobody-watched`
+- [Dell Pro Education 11 (PE11260)](DellProEducation11.md), client: changes a picked-apart keyboard with no more screws than it takes to open the case. `out-through-the-top`
+- [PowerVault MD2424](DellPowerVaultMD2424.md), storage: holds 24 drives for one server and no other, so when that server dies the data is whole and nobody can read it. `whole-and-out-of-reach`
+- [OpenManage Secure Enterprise Key Manager](DellSecureEnterpriseKeyManager.md), resilience: keeps the keys to a server's drives in another building, so a stolen server cannot be read, and neither can your own if the keys are out of reach when it starts. `nobody-answers-in-the-garage`
+- [Dell Pro Precision 9 T4](DellProPrecision9T4.md), client: runs a large model nearly three times as fast with a second graphics card, because only then does the model fit. `now-it-fits`
+- [Dell 32 Plus 4K QD-OLED (S3225QC)](DellS3225QC.md), client: aims its sound at one head and follows it, so the best seat moves with you and there is only one. `the-spot-follows-you`
+- [PowerSwitch SN5600D](DellPowerSwitchSN5600D.md), network: has no power supply of its own, so it is lighter and simpler, and goes dark with everything else on the same bar. `nothing-of-its-own`
+- [PowerFlex for Public Cloud](DellPowerFlexPublicCloud.md), platform: keeps a third of its disks empty, so that every block can get its second copy back after a whole zone goes dark. `the-room-kept-for-the-bad-day`
+- [Dell Pro 7-in-1 Travel Hub (DA326)](DellProTravelHubDA326.md), client: takes its own share of the charger first, so a 100 watt charger is an 85 watt one. `the-hub-eats-first`
+- [Connectrix MP-7850B](DellConnectrixMP7850B.md), network: answers "may I send" on this side of the ocean, so a far write takes one journey and not two. `the-question-stays-home`
+- [NetWorker](DellNetWorker.md), resilience: runs the backup without carrying it, because each machine sends its own new data straight to the store. `carries-nothing-cannot-be-missed`
+- [Alienware 34 QD-OLED (AW3426DW)](DellAlienware34QDOLED.md), client: sets its red, green and blue side by side, so black letters lose their pink and green edges. `three-lamps-in-a-row`
+- [Dell Pro 5 Collaboration Keyboard (KB525C)](DellProKB525C.md), client: has four meeting keys that work only while two other programs listen, and one of them stopped. `the-key-only-asks`
+- [Integrated Rack Controller](DellIntegratedRackController.md), management: lets a leak drip for up to five minutes, so that the servers can be shut down before their water is cut off. `dry-floor-or-clean-stop`
+- [PowerProtect Data Manager](DellPowerProtectDataManager.md), resilience: copies a virtual machine without making it stand still, until an upgrade underneath takes that away. `copied-without-a-pause`
+- [PowerEdge R9815](DellPowerEdgeR9815.md), server: makes you choose between twice the memory and 1.6 times the speed, and the wrong one is the slower. `big-or-fast-never-both`
+- [Connectrix DS-8820B](DellConnectrixDS8820B.md), network: goes twice as fast with the newest optics, and those optics cannot talk to the oldest servers. `three-speeds-back-no-further`
+- [Dell Pro 5 Wired ANC Headset (WH527)](DellPro5HeadsetWH527.md), client: silences the fan it can predict and lets through the colleague it cannot. `the-gap-is-where-words-are`
+- [Connectrix DS-7730B](DellConnectrixDS7730B.md), network: puts two links into one hole, so that 128 fit where 112 would, and one pull takes out both. `two-links-one-hole`
+
+**Left out after a check on 2026-12-30.** [Dell's list of network products](https://www.dell.com/en-us/lp/networking-warranty) gives an end of sale of 2023-12-29 for the PowerSwitch N3208PX-ON and of 2021-12-31 for the S4148U-ON. Dell's release notes call Open Server Manager end of life. The same list gives 2023-12-29 for the N1108EP-ON and, by operating system, 2023 to 2025 for the N3248TE-ON; both twins were built before that was read, and both are still supported.
 
 ## The first 35
 

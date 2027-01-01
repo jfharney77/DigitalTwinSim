@@ -1060,6 +1060,146 @@
    "frontend": 5390,
    "proxyDefault": 8217,
    "backend": 8217
+  },
+  "DellPowerProtectDDReadyNode": {
+   "frontend": 5391,
+   "proxyDefault": 8218,
+   "backend": 8218
+  },
+  "DellProSmartDock": {
+   "frontend": 5392,
+   "proxyDefault": 8219,
+   "backend": 8219
+  },
+  "DellLatitude7455": {
+   "frontend": 5393,
+   "proxyDefault": 8220,
+   "backend": 8220
+  },
+  "DellProWebcamWB5023": {
+   "frontend": 5394,
+   "proxyDefault": 8221,
+   "backend": 8221
+  },
+  "DellPro24AllInOnePlus": {
+   "frontend": 5395,
+   "proxyDefault": 8222,
+   "backend": 8222
+  },
+  "DellPrecision7875Tower": {
+   "frontend": 5396,
+   "proxyDefault": 8223,
+   "backend": 8223
+  },
+  "DellAlienware27DualResolution": {
+   "frontend": 5397,
+   "proxyDefault": 8224,
+   "backend": 8224
+  },
+  "DellSecuredComponentVerification": {
+   "frontend": 5398,
+   "proxyDefault": 8225,
+   "backend": 8225
+  },
+  "DellPowerEdgeR4715": {
+   "frontend": 5399,
+   "proxyDefault": 8226,
+   "backend": 8226
+  },
+  "DellUltraSharp32QDOLED": {
+   "frontend": 5400,
+   "proxyDefault": 8227,
+   "backend": 8227
+  },
+  "DellProEducation11": {
+   "frontend": 5401,
+   "proxyDefault": 8228,
+   "backend": 8228
+  },
+  "DellPowerVaultMD2424": {
+   "frontend": 5402,
+   "proxyDefault": 8229,
+   "backend": 8229
+  },
+  "DellSecureEnterpriseKeyManager": {
+   "frontend": 5403,
+   "proxyDefault": 8230,
+   "backend": 8230
+  },
+  "DellProPrecision9T4": {
+   "frontend": 5404,
+   "proxyDefault": 8231,
+   "backend": 8231
+  },
+  "DellS3225QC": {
+   "frontend": 5405,
+   "proxyDefault": 8232,
+   "backend": 8232
+  },
+  "DellPowerSwitchSN5600D": {
+   "frontend": 5406,
+   "proxyDefault": 8233,
+   "backend": 8233
+  },
+  "DellPowerFlexPublicCloud": {
+   "frontend": 5407,
+   "proxyDefault": 8234,
+   "backend": 8234
+  },
+  "DellProTravelHubDA326": {
+   "frontend": 5410,
+   "proxyDefault": 8237,
+   "backend": 8237
+  },
+  "DellConnectrixMP7850B": {
+   "frontend": 5411,
+   "proxyDefault": 8238,
+   "backend": 8238
+  },
+  "DellNetWorker": {
+   "frontend": 5412,
+   "proxyDefault": 8239,
+   "backend": 8239
+  },
+  "DellAlienware34QDOLED": {
+   "frontend": 5413,
+   "proxyDefault": 8240,
+   "backend": 8240
+  },
+  "DellProKB525C": {
+   "frontend": 5414,
+   "proxyDefault": 8241,
+   "backend": 8241
+  },
+  "DellIntegratedRackController": {
+   "frontend": 5415,
+   "proxyDefault": 8242,
+   "backend": 8242
+  },
+  "DellPowerProtectDataManager": {
+   "frontend": 5416,
+   "proxyDefault": 8243,
+   "backend": 8243
+  },
+  "DellPowerEdgeR9815": {
+   "frontend": 5417,
+   "proxyDefault": 8244,
+   "backend": 8244
+  },
+  "DellConnectrixDS8820B": {
+   "frontend": 5418,
+   "proxyDefault": 8245,
+   "backend": 8245
+  },
+  "DellPro5HeadsetWH527": {
+   "frontend": 5419,
+   "proxyDefault": 8246,
+   "backend": 8246
+  },
+  "DellConnectrixDS7730B": {
+   "frontend": 5420,
+   "proxyDefault": 8247,
+   "backend": 8247
   }
  },
  "knownCollisions": {},
