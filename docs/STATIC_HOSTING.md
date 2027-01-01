@@ -216,6 +216,19 @@ under the playback controls (DCI-075, DCI-080). Both work on the hosted build.
   `twinkit/units.py` or an app's `SPEC` has moved). Array fields are skipped
   and named in a comment line.
 
+## On Railway
+
+    BUILD_JOBS=8 scripts/build_site.sh
+    scripts/deploy_railway.sh
+
+One service on one port serves every twin: `deploy/railway/` is a Caddy image
+with `site/` copied in. Nothing is built on Railway and no backend runs there, so
+the local ports of `ports.json` don't matter. The script uploads to the project
+that `railway link` chose for the checkout and replaces what the service
+`DigitalTwinSim-frontend` shows; the dashboard can redeploy the version before.
+A push to GitLab's `main` still runs the older `deploy-frontend` job, which
+targets the same service.
+
 ## Degraded on the hosted site
 
 Everything else is the same page with the same numbers. These are the places

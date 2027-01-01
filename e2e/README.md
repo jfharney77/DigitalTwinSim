@@ -119,6 +119,9 @@ names the control that advances the trace. Three tests, no manifest changes:
 
 The camera tests skip on a map with no reader camera (the physics maps, GPU).
 
+`DellAlienware` and `compose` fail this check and are known to: the page their
+first `play` route opens has no keyboard map.
+
 ## What fails a route
 
 Every route is checked for:
