@@ -6,6 +6,8 @@
 
 #### IMP-967. Stop a GPU peak of 0 W from crashing the power cap
 
+**Status (2027-01-01): built.** `gpu_peak_w` must be at least 1 W; 0 is refused with a 422.
+
 P1, effort S, not visual
 
 - **Problem:** A strict expected failure records a division by zero when `gpu_peak_w` is 0 and the facility is over budget.
@@ -90,6 +92,8 @@ P3, effort S, visual
 
 #### IMP-977. Make the component watts add up on the tick it turns off
 
+**Status (2027-01-01): built.** The base power counts on the tick on which the machine turns off, so the parts add up to the total.
+
 P1, effort S, not visual
 
 - **Problem:** A strict expected failure says base power reads 0 W while the total still includes it.
@@ -97,6 +101,8 @@ P1, effort S, not visual
 - **Done when:** The sum holds on every tick and the expected failure is removed.
 
 #### IMP-978. Refuse a laptop battery of 0 Wh
+
+**Status (2027-01-01): built.** `battery_wh` must be at least 1 Wh; 0 is refused with a 422.
 
 P1, effort S, not visual
 
@@ -131,6 +137,8 @@ P3, effort S, visual
 ## PhysicsCompute
 
 #### IMP-982. Give the coolant loop one consistent water density
+
+**Status (2027-01-01): built.** The rack's water density follows its temperature (`twinkit/fluids.py`, NIST). Wear on the liquid rack is 8.6 instead of 8.5, and the warm-water lab's best supply is 42 °C instead of 43.
 
 P1, effort S, not visual
 
@@ -173,6 +181,8 @@ P3, effort S, visual
 ## PhysicsData
 
 #### IMP-987. Carry the backlog in terabytes
+
+**Status (2027-01-01): built.** The backlog is kept in TB and the rates in TB an hour; no served number moved.
 
 P1, effort S, not visual
 
@@ -342,6 +352,8 @@ P3, effort S, visual
 
 #### IMP-1007. Keep availability above zero for a one-site fleet
 
+**Status (2027-01-01): built.** An outage is charged at most 1,440 minutes a day, and the rest falls on the days after.
+
 P1, effort S, not visual
 
 - **Problem:** A strict expected failure gives -8.3% on day 0.
@@ -349,6 +361,8 @@ P1, effort S, not visual
 - **Done when:** The saved case stays between 0 and 100 and the larger fleets do not change.
 
 #### IMP-1008. Count one truck roll for one fault
+
+**Status (2027-01-01): built.** One fault sends one truck.
 
 P1, effort S, not visual
 
@@ -384,6 +398,8 @@ P3, effort S, visual
 
 #### IMP-1012. Do not send more sites dark than are up
 
+**Status (2027-01-01): built.** A heatwave takes 30% of the sites that are still up, so no site fails twice.
+
 P1, effort M, not visual
 
 - **Problem:** A strict expected failure shows overlapping heatwaves driving sites below zero.
@@ -391,6 +407,8 @@ P1, effort M, not visual
 - **Done when:** Sites up never go below zero and coverage stays within 0 to 100.
 
 #### IMP-1013. Charge a heatwave's outage day by day
+
+**Status (2027-01-01): built.** An outage that crosses midnight is counted on both days.
 
 P1, effort M, not visual
 
