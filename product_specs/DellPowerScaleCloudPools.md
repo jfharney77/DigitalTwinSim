@@ -1,6 +1,6 @@
 # PowerScale CloudPools: sends old files to the cloud and leaves a slip that still looks like the file when the cloud is gone
 
-- **Twin:** `DellPowerScaleCloudPools` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPowerScaleCloudPools/`](../DellPowerScaleCloudPools/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerScaleH710` moves files between disks of the same cluster, and `DellPowerScaleAzure` puts a whole cluster in the cloud. Here a file is in two places at once: its name at home and its content far away.
 
 ## The idea

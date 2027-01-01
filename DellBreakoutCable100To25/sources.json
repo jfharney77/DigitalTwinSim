@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://docs.kernel.org/networking/bonding.html",
+  "label": null,
+  "publisher": "Linux kernel documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Linux, for one, can join two network sockets into one. In the simplest way one is in use, and the other takes over if it fails."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ie/shop/dell-networking-cable-100gbe-qsfp28-to-4xsfp28-passive-direct-attach-breakout-cable-3-meter/apd/470-abqb/wifi-and-networking",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The copper cable is also sold with 3 metres."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/470-ABQF/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"100GbE QSFP28 to 4xSFP28 Passive Direct Attach Breakout Cable - 2 Meter\", $459.00. QSFP28 is the thick plug, SFP28 the thin ones.",
+   "It is listed for the S5212F-ON, S5224F-ON, S5448F-ON, Z9264F-ON, Z9432F-ON and Z9864F-ON switches, among others."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/470-ACIJ/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "With optics built in it is 10 metres long and costs $1,407.60."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000218535/c&",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The switch must be told to split the port, for example as 4x25G. \"All breakout interfaces must have the same speed.\" Each part gets a name of its own, such as Eth1/2/1.",
+   "Not every switch can split a port. The article names eight, among them the S5212F-ON, S5224F-ON and S5248F-ON."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

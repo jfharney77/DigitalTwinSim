@@ -1,6 +1,6 @@
 # Alienware Pro Wireless Gaming Keyboard: spends nine tenths of its battery on being looked at, and one tenth on what you type
 
-- **Twin:** `DellAlienwareProKeyboard` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellAlienwareProKeyboard/`](../DellAlienwareProKeyboard/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProKM555` runs for years on two small batteries and has no lights. `DellAlienwareProMouse` shows what a faster report costs. Here both things are in one keyboard, and the lights win.
 
 ## The idea

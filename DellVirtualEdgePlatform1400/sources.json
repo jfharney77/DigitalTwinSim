@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://delltechnologies.com/asset/en-us/products/networking/technical-support/dell-virtual-edge-platform-1400-specsheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Four sizes with 4, 4, 8 and 16 cores and 8, 8, 16 and 32 GB of memory. All use Intel Atom C3000 processors.",
+   "Six sockets of 1 Gb/s and two of 10 Gb/s. The smallest, the VEP1420N, has four of 1 Gb/s and no fan.",
+   "The largest draws 40 W typically and 50 W at most. The box is 20.8 x 20.0 x 5.2 cm and works in rooms of 0 to 40 °C.",
+   "Versa's FlexVNF is put on in the factory, and its licence comes from Versa. Adtran's Ensemble Connector and VMware vSphere are tested on it too. KVM and ESXi are supported."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.paloaltonetworks.com/vm-series/11-0/vm-series-performance-capacity/vm-series-performance-capacity/vm-series-on-aws-performance-and-capacity",
+  "label": null,
+  "publisher": "Palo Alto Networks",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A firewall sold as a program handles more with more cores: 3 Gb/s with 2, 5 with 4, 10 with 8 and 17 with 16. These are Palo Alto Networks' figures for its VM-Series in Amazon's cloud, not on this box."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.resmgmt.doc/GUID-14102AB7-2CF9-42E3-9642-3EB6629EF530.html",
+  "label": null,
+  "publisher": "VMware vSphere 7.0",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A program can be given a reserved part of the machine, an upper limit, or a larger share than its neighbours. So both ways of sharing on this page can be set up."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/povw/virtual-edge-platform-1400",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"A high-value open compact uCPE optimized to host VNFs.\" The page gives no price and says to contact sales. It has no notice of an end of sale."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/da-dk/products/networking/briefs-summaries/dell-emc-vep-solution-overview.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Such boxes take on \"SD-WAN and Virtual Network Functions such as WAN optimization, load-balancers and firewalls to replace legacy routers\", with \"access to dozens of third-party VNFs\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,6 +1,6 @@
 # Dell Pro 7 Conferencing Soundbar (SB725): keeps the office out of your call, and doesn't keep your call out of the office
 
-- **Twin:** `DellSoundbarSB725` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellSoundbarSB725/`](../DellSoundbarSB725/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPro5WirelessSpeakerphone` asks from how far away a voice is still clear on a meeting table. The spec for `DellPro5HeadsetWH527` is about a cable and noise in one's own ears. This one counts the others in the room.
 
 ## The idea

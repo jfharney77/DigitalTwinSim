@@ -1,0 +1,130 @@
+[
+ {
+  "url": "https://dell.com/en-au/shop/dell-dmpu2016-g01-16-port-remote-kvm-switch-with-2-remote-users-1-local-user-dual-power-supply/apd/450-adzt/wifi-and-networking",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The switch DMPU2016 has 16 server ports, one local user and two users over the network. It takes a VGA screen and a USB keyboard and mouse."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/content/shared-content/data-sheets/en/Documents/dell-kmm-rack-console-spec-en.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The console FPM185 is one rack unit high. Its screen has 1366 x 768 dots and a VGA connection, it draws less than 20 W, and two USB sockets pass through to the server.",
+   "It \"can also share its 1U space with any of the currently shipping Dell KVMs\", in a rack 705 to 900 mm deep between square-hole posts. Without a switch 604 mm is enough. The sheet is from February 2013."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-au/shop/dell-dmpu4032-g01-32-port-remote-kvm-switch-with-4-remote-users-one-local-user-dual-power-supply/apd/450-aebo/wifi-and-networking",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The next larger switch, the DMPU4032, has 32 server ports, one local user and four over the network."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-au/shop/servers-storage-and-networking/digital-16-port-kvm-switch/spd/kvms-kmms/apj_digital16port_kvm",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "A small adapter for each server is sold with these switches."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ca/shop/p/apd/a7423040/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "One such adapter for a sister switch plugs into a server's VGA and USB sockets and goes on to the switch over one ordinary CAT5 network cable."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/work/shop/kvm-switches/ar/8422",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Listed as \"Dell FPM185 - KVM console - 18.5\"\" at $1,488.99. With an 8-port switch and a bracket it is $3,372.63. Both say \"Limited Stock\".",
+   "The shop also lists an \"8-port Local KVM Switch - 2 local users\" at $827.07, with no way in over the network."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000179797/dell-poweredge-idrac-virtual-console",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Dell's servers also have iDRAC, a small computer of their own. Its virtual console shows the screen on another computer, whose keyboard and mouse then work the server."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r770-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A new server still has a socket for it: the PowerEdge R770 has VGA and two USB sockets at the back."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.vertiv.com/48dc37/globalassets/documents/support/avocent-dell/mergepoint-unity-kvm-switch-user-guide-english.pdf",
+  "label": null,
+  "publisher": "Vertiv",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In the guide of a sister switch, two people can share one server's picture, and the switch can step from server to server by itself, one after another. Some users may push others out."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

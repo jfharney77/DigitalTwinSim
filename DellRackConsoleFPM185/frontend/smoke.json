@@ -1,0 +1,139 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "trace",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".legend, .tw-legend",
+        ".tw-traceviz"
+      ],
+      "text": [
+        "Dell FPM185 rack console",
+        "Sixteen computers and no screen",
+        "1 / 7"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#step=4",
+      "name": "the-act",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".ledger .ledger-total",
+        ".idea-whatif select"
+      ],
+      "text": [
+        "Two colleagues look from their desks",
+        "Servers in the rack",
+        "Who gets to look?"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".an-panel .stat",
+        ".an-sources a",
+        ".idea-facts li"
+      ],
+      "text": [
+        "Overview",
+        "Where the numbers come from",
+        "Dell FPM185 rack console"
+      ]
+    },
+    {
+      "hash": "#anatomy/servers",
+      "name": "anatomy-part",
+      "svg": true,
+      "visible": [
+        ".an-kind"
+      ],
+      "text": [
+        "16 servers"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "svg": true,
+      "visible": [
+        ".cat-section .cat-card",
+        ".cat-index button"
+      ],
+      "text": [
+        "Screen at the rack",
+        "Switch behind it"
+      ],
+      "play": {
+        "click": ".cat-index button >> nth=2",
+        "watch": ".cat-map .mini",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr",
+        ".uc-tabs button"
+      ],
+      "text": [
+        "Build sheet"
+      ],
+      "play": {
+        "click": ".uc-tabs button:not(.active) >> nth=0",
+        "watch": ".an-hero h2",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Computers without screens"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/one-at-a-time",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "One at a time"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

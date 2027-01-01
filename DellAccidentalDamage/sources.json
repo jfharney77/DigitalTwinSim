@@ -1,0 +1,76 @@
+[
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Legal_Docs/en/ed/clp-accidental-damage-service-commercial-EN.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Pays for damage from handling, \"including drops and spills\", and from a surge in the mains.",
+   "\"One Qualified Incident per Supported Product per 12 month period\", counted from the start. A mishap belongs to the period in which it is reported.",
+   "An unused case \"does not accumulate or carry over to any subsequent 12 month period\". After the first case in a period, a repair costs extra.",
+   "Never covered: loss, theft, intent, looks only, fire from outside and flood.",
+   "Can't run longer than the laptop's own warranty. If Dell replaces a laptop, it gives one that is at least as good."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Shared-Content_services_Documents/en/dk/AD_Datasheet_EN_EMEA.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In Europe the data sheet leaves out replacing the whole machine."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://squaretrade.com/htm/pdf/SquareTrade_laptop_reliability_1109.pdf",
+  "label": null,
+  "publisher": "SquareTrade",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Of more than 30,000 laptops, 10.6% had an accident within three years. The third year is a projection, and the study is from 2009."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.cdw.com/product/dell-5y-accidental-damage-service-accidental-damage-coverage-5-years/9300510",
+  "label": null,
+  "publisher": "CDW",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "Sold for five years, by the title of the offer. Offers for three and four years were seen as titles too. No price was read."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/sb-support-for-pcs",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Of the support plans for business PCs, only ProSupport Plus has it built in."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

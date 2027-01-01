@@ -1,6 +1,6 @@
 # Virtual Edge Platform 1400: becomes a router or a firewall by loading a program, and has sixteen cores for all of them together
 
-- **Twin:** `DellVirtualEdgePlatform1400` · **Family:** edge · **Status:** proposed
+- **Twin:** [`DellVirtualEdgePlatform1400/`](../DellVirtualEdgePlatform1400/README.md) · **Family:** edge · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellNativeEdge` sets up a new box without anyone there. The spec for `DellEdgeGateway3200` watches over a small box that does one thing. This one is about a box that has no trade of its own at all.
 
 ## The idea

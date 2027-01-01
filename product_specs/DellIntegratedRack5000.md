@@ -1,6 +1,6 @@
 # Dell Integrated Rack 5000: keeps the width that all your other servers have, and pays for it in height and in waiting for the newest chips
 
-- **Twin:** `DellIntegratedRack5000` · **Family:** facility · **Status:** proposed
+- **Twin:** [`DellIntegratedRack5000/`](../DellIntegratedRack5000/README.md) · **Family:** facility · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellIR7000` is the wide rack and shows its cooling water. `DellPowerEdgeXE9685L` is one of the servers that go into this one. `DellPowerRack` follows racks from the factory to the hall. This one asks a question that comes before all that: how wide?
 
 ## The idea

@@ -1480,6 +1480,156 @@
    "frontend": 5480,
    "proxyDefault": 8307,
    "backend": 8307
+  },
+  "DellMonitorP2425E": {
+   "frontend": 5481,
+   "proxyDefault": 8308,
+   "backend": 8308
+  },
+  "DellOpenManageServiceNow": {
+   "frontend": 5482,
+   "proxyDefault": 8309,
+   "backend": 8309
+  },
+  "DellIntegratedRack5000": {
+   "frontend": 5483,
+   "proxyDefault": 8310,
+   "backend": 8310
+  },
+  "DellAlienwareProKeyboard": {
+   "frontend": 5484,
+   "proxyDefault": 8311,
+   "backend": 8311
+  },
+  "DellSmartFabricServices": {
+   "frontend": 5485,
+   "proxyDefault": 8312,
+   "backend": 8312
+  },
+  "DellLogisticsOnlineInventory": {
+   "frontend": 5486,
+   "proxyDefault": 8313,
+   "backend": 8313
+  },
+  "DellSafeSupplyChain": {
+   "frontend": 5487,
+   "proxyDefault": 8314,
+   "backend": 8314
+  },
+  "DellSoundbarSB725": {
+   "frontend": 5488,
+   "proxyDefault": 8315,
+   "backend": 8315
+  },
+  "DellCableManagementArm": {
+   "frontend": 5489,
+   "proxyDefault": 8316,
+   "backend": 8316
+  },
+  "DellConnectedProvisioning": {
+   "frontend": 5490,
+   "proxyDefault": 8317,
+   "backend": 8317
+  },
+  "DellPowerScaleCloudPools": {
+   "frontend": 5491,
+   "proxyDefault": 8318,
+   "backend": 8318
+  },
+  "DellPowerSwitchS5296F": {
+   "frontend": 5492,
+   "proxyDefault": 8319,
+   "backend": 8319
+  },
+  "DellIncidentRecoveryRetainer": {
+   "frontend": 5493,
+   "proxyDefault": 8320,
+   "backend": 8320
+  },
+  "DellAccidentalDamage": {
+   "frontend": 5494,
+   "proxyDefault": 8321,
+   "backend": 8321
+  },
+  "DellPowerSwitchE3224F": {
+   "frontend": 5495,
+   "proxyDefault": 8322,
+   "backend": 8322
+  },
+  "DellAlienwareAW3226Q": {
+   "frontend": 5496,
+   "proxyDefault": 8323,
+   "backend": 8323
+  },
+  "DellProSlimPlusXE5": {
+   "frontend": 5497,
+   "proxyDefault": 8324,
+   "backend": 8324
+  },
+  "DellVirtualEdgePlatform1400": {
+   "frontend": 5498,
+   "proxyDefault": 8325,
+   "backend": 8325
+  },
+  "DellRackConsoleFPM185": {
+   "frontend": 5499,
+   "proxyDefault": 8326,
+   "backend": 8326
+  },
+  "DellBreakoutCable100To25": {
+   "frontend": 5500,
+   "proxyDefault": 8327,
+   "backend": 8327
+  },
+  "DellRuggedControlCenter": {
+   "frontend": 5501,
+   "proxyDefault": 8328,
+   "backend": 8328
+  },
+  "DellDataDomainRetentionLock": {
+   "frontend": 5502,
+   "proxyDefault": 8329,
+   "backend": 8329
+  },
+  "DellPowerStore500T": {
+   "frontend": 5503,
+   "proxyDefault": 8330,
+   "backend": 8330
+  },
+  "DellPERCS160": {
+   "frontend": 5504,
+   "proxyDefault": 8331,
+   "backend": 8331
+  },
+  "DellManagementPortal": {
+   "frontend": 5505,
+   "proxyDefault": 8332,
+   "backend": 8332
+  },
+  "DellProSmartcardKeyboardKB813": {
+   "frontend": 5506,
+   "proxyDefault": 8333,
+   "backend": 8333
+  },
+  "DellPowerScaleSyncIQ": {
+   "frontend": 5507,
+   "proxyDefault": 8334,
+   "backend": 8334
+  },
+  "DellMainframeZDP": {
+   "frontend": 5508,
+   "proxyDefault": 8335,
+   "backend": 8335
+  },
+  "DellTransceiver100GSR12": {
+   "frontend": 5509,
+   "proxyDefault": 8336,
+   "backend": 8336
+  },
+  "DellDataDestruction": {
+   "frontend": 5510,
+   "proxyDefault": 8337,
+   "backend": 8337
   }
  },
  "knownCollisions": {},

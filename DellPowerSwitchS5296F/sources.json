@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://media.bechtle.com/asrc/180712/1c4b3d4ee288fc9434f5175bf56070570/c3/-/9c4645eaa99d4706aabe4f06ee36cf20/dell-networking-s5224f-on-switch-datenblatt-1",
+  "label": null,
+  "publisher": "Dell EMC Networking S5200-ON series spec sheet",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's sheet for the series recommends this model for \"high-density Middle-of-Row deployments\", which means one switch for several racks. It lists VLT, Dell's way of letting two switches work as a pair.",
+   "457 W typical and 893 W at most, by the same sheet."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-uk/shop/povw/networking-s-series-25-100gbe",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell still lists the S5296F-ON with its series, as a switch of two rack units, and says nothing about an end of sale."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/dell-s5296f-on-review-96x-25gbe-and-8x-100gbe-switch/",
+  "label": null,
+  "publisher": "ServeTheHome",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "96 ports of 25 Gb/s and eight of 100 Gb/s in two rack units.",
+   "The eight fast ports can be split, for 128 ports of 25 Gb/s in all. Two supplies of 1,100 W and four fan modules that can be changed while it runs."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.servethehome.com/dell-s5296f-on-review-96x-25gbe-and-8x-100gbe-switch/4",
+  "label": null,
+  "publisher": "ServeTheHome",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The reviewer measured about 350 W with some of the ports in use."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.virtualizationhowto.com/2021/02/dell-switch-os10-and-onie-firmware-update",
+  "label": null,
+  "publisher": "Virtualization Howto",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "After new software the switch has to be started again. The article is about the same system, OS10, on another Dell switch."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

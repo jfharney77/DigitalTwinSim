@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPERCS160 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="32.4" y="26" width="255.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="103.9" y="28.6" width="58.7" height="44.7" rx="2" fill="#70bbfb"/>
+<rect x="188.1" y="28.6" width="58.7" height="44.7" rx="2" fill="#e3c24c"/>
+<rect x="103.9" y="86" width="58.7" height="44.7" rx="2" fill="#a76ff6"/>
+<rect x="188.1" y="86" width="58.7" height="44.7" rx="2" fill="#e3c24c"/>
+<rect x="188.1" y="144.7" width="97" height="26.8" rx="2" fill="#70bbfb"/>
+<rect x="35" y="28.6" width="45.9" height="44.7" rx="2" fill="#59626e"/>
+<rect x="35" y="86" width="45.9" height="44.7" rx="2" fill="#59626e"/>
+<rect x="103.9" y="144.7" width="58.7" height="26.8" rx="2" fill="#59626e"/>
+<rect x="257" y="28.6" width="28.1" height="44.7" rx="2" fill="#59626e"/>
+<rect x="257" y="86" width="28.1" height="44.7" rx="2" fill="#59626e"/>
+<rect x="35" y="144.7" width="45.9" height="26.8" rx="2" fill="#59626e"/>
+</g>
+</svg>

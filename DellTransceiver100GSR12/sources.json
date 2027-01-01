@@ -1,0 +1,130 @@
+[
+ {
+  "url": "https://andovercg.com/datasheets/dell_EMC_Networking_Optics_Spec_Sheet-2025.pdf",
+  "label": null,
+  "publisher": "Dell EMC Networking Optics Spec Sheet 2025",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The SR1.2 uses light of 850 and 908 nanometres. It reaches 70 m on OM3 fibre, 100 m on OM4 and 150 m on OM5, and takes 3.5 W.",
+   "The SR1.2 works only with another SR1.2, or as a quarter of a certain 400 Gb/s transceiver. It does not work with the BiDi.",
+   "The SR4 reaches 70 m on OM3 and 100 m on OM4, also with 3.5 W. It can be split into four links of 25 Gb/s. For the SR1.2 no split is listed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://community.fs.com/blog/base-8-vs-base-12-mtp-mpo-cabling-system.html",
+  "label": null,
+  "publisher": "FS",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A twelve-fibre bundle can be opened out into six pairs with small plugs."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dell.com/en-us/shop/networkingtransceiver100gbe-qsfp28-bidi-850-900nm-lc-duplex-mmf-customer-kit/apd/407-bbym/wifi-and-networking",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The BiDi costs $3,500.00 and has the same small plug as the SR1.2."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/100gbps-bidi-plug-transceiver-aag.html",
+  "label": null,
+  "publisher": "Cisco",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Cisco sells the same kind: two streams of 50 Gb/s over two fibres. It says too that it doesn't work with the older BiDi."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/best-practices-multimode-bidi-plug-transceiver-wp.html",
+  "label": null,
+  "publisher": "Cisco",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "\"Each fiber carries transmit and receive at two different wavelengths.\" Cisco says so of its two-way transceivers, the SR1.2 among them."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.commscope.com/blog/2026/is-there-a-difference-between-mpo8-and-mpo128/",
+  "label": null,
+  "publisher": "CommScope",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "In a plug for twelve fibres of which eight are used, \"the center 4 fiber locations (of the 12 fiber positions) are not used\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/407-BBWV/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The usual SR4 costs $1,500.00 and has a broad plug that holds a whole bundle (MPO-12)."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/407-BCXH/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The SR1.2 costs $1,782.00 and has a small plug with two fibres (duplex LC). It fits the MX9116n, S4300-ON and Z9664F-ON switches and a number of servers."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.flukenetworks.com/blog/cabling-chronicles/closer-look-8-fiber-mpo-solutions",
+  "label": null,
+  "publisher": "Fluke Networks",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A 100 Gb/s SR4 link uses 8 of the 12 fibres, four to send and four to receive. The other four are unused."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

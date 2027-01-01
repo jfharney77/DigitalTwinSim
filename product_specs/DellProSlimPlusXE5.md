@@ -1,6 +1,6 @@
 # Dell Pro Slim Plus XE5: stays the same for five years, so that others have to test only once
 
-- **Twin:** `DellProSlimPlusXE5` · **Family:** lifecycle · **Status:** proposed
+- **Twin:** [`DellProSlimPlusXE5/`](../DellProSlimPlusXE5/README.md) · **Family:** lifecycle · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec for `DellChromebook11` counts down to a last day that was fixed at the start. This one counts too, but what it sells is the time in which nothing happens.
 
 ## The idea

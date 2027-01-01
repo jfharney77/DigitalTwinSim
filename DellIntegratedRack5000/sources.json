@@ -1,0 +1,76 @@
+[
+ {
+  "url": "https://www.aten.com/us/en/products/racks/ocp-racks/rc8100/",
+  "label": null,
+  "publisher": "ATEN",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A unit of the wide kind of rack is 48 mm high, and a traditional one 44.45. Older 19-inch devices go into a 21-inch rack with adapters, which are sold separately."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/accelerating-ai-innovation-with-new-servers-and-racksolutions",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Servers in this rack are cooled by air or by water. Dell speaks of up to 96 cards in one rack with water cooling. The XE9685L has AMD processors."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-poweredge-integrated-rack-scalable-systems/sf/integrated-rack-scalable-systems",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's shop page now says PowerRack and doesn't use the name IR5000. It compares racks with nine XE9680L and with two air-cooled servers of 10 units."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ie/products/servers/technical-support/poweredge-xe-ai-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "XE9680L and XE9685L: eight B200 cards, cooled by water, 4 rack units or 174.3 mm. They are sold in the IR5000 only.",
+   "XE9780L: eight of the newer B300 cards, cooled by water, 3 units of the wide rack or 140.5 mm. It is sold in the IR7000 only.",
+   "XE9780: eight B300 cards, cooled by air, 10 rack units or 439.5 mm. No rack is named for it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-sg/products/servers/briefs-summaries/dell-integrated-rack-scalable-systems-brochure.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The IR5000 \"is a standard 19-inch rack\". The IR7000 is 21 inches wide and is made with 44 or 50 units.",
+   "With the XE9680L it is laid out for 64 or 72 graphics cards in 48 or 52 rack units.",
+   "Up to 32 cards in a rack with the XE9780. The brochure doesn't make clear which rack it means."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

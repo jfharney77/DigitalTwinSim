@@ -1,0 +1,77 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerstore-clustering-and-high-availability",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Up to four arrays can work as one group, and data can be moved from one to another while servers use it. A 500T can join only if it has an extra card with Ethernet sockets."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerstore-introduction-to-gen-1-gen-2-platforms",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "When the power fails, a battery in each node keeps it running long enough to save the newest writes to a 240 GB module inside. The node then switches off.",
+   "The 500 is a \"dual-node, single-socket\" machine, with one processor in each of its two nodes."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerstore-persistent-data-availability-2",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The same battery steps in when both nodes report that they are too hot."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/powerstore-500t",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The 500T takes up to 97 drives with three extra shelves of 24, in sizes from 1.92 to 15.36 TB, and up to 388 drives in a group of arrays. The page is up and names no end of sale."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h18149-dell-powerstore-platform-introduction.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On the models 1000 to 9200, \"Slots 21 through 24 are reserved for NVMe NVRAM drives\". On the 500, slots 0 through 24 take data drives.",
+   "The 1200T has two of these write-cache drives, in slots 23 and 24. The larger models have four. All of them keep four slots for the purpose.",
+   "The 500 keeps new writes in memory, and they are \"mirrored to the peer node before the host is acknowledged\".",
+   "The larger models have two processors in each node.",
+   "Models that can be given bigger nodes with the drives in place: 1200T to 3200T, 3200T to 5200T, 5200T to 9200T, and the older ones to their successors. The 500 is not in the list. The paper doesn't say that it is impossible."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

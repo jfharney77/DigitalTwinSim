@@ -1,0 +1,35 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powermax-data-protector-for-z-systems-zdp-essentials",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Pictures are taken in a fixed cycle. Ten minutes was the shortest at first, and since version 8.3 of the mainframe software it is 5.",
+   "At most 1,024 pictures for one group of disks since 2019, and 256 before that. When the number that was set is reached, the oldest picture is given up.",
+   "One picture covers all disks of a group in the same instant. To use it, it is linked to other disks, which have to be at least as many and as large.",
+   "Some of the orders to zDP need a second person to agree."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/fr-fr/products/storage/industry-market/h18472-dell-emc-powermax-vmax-zdp-best-practices.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A picture can be made secure, called locked here. Then nobody can delete it before its time is up, and a full array doesn't remove it.",
+   "Dell's own example: a picture every 12 minutes, 240 of them, which is 48 hours. The first of every hour is secure for two days.",
+   "The pictures take room for what changes on the disks. When the array's storage is 90% full, the ones that are not secure are given up."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,6 +1,6 @@
 # PowerEdge Cable Management Arm: lets a running server be pulled out and opened with its cables on, and then stands in the way of everything behind it
 
-- **Twin:** `DellCableManagementArm` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellCableManagementArm/`](../DellCableManagementArm/README.md) · **Family:** server · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerEdgeHS5610` counts the walks to the back of the rack, and its server is switched off before it comes out. Here the server never stops, and what is counted is the cables.
 
 ## The idea

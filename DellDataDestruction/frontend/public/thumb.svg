@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellDataDestruction anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="25.5" y="26" width="269.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="30.8" y="31.4" width="75.3" height="99.6" rx="2" fill="#59626e"/>
+<rect x="213.8" y="31.4" width="75.3" height="99.6" rx="2" fill="#59626e"/>
+<rect x="125" y="31.4" width="70" height="26.9" rx="2" fill="#59626e"/>
+<rect x="125" y="71.7" width="70" height="26.9" rx="2" fill="#59626e"/>
+<rect x="30.8" y="144.4" width="60.5" height="24.2" rx="2" fill="#59626e"/>
+<rect x="96.8" y="144.4" width="60.5" height="24.2" rx="2" fill="#59626e"/>
+<rect x="162.7" y="144.4" width="60.5" height="24.2" rx="2" fill="#59626e"/>
+<rect x="228.6" y="144.4" width="60.5" height="24.2" rx="2" fill="#59626e"/>
+<rect x="125" y="112.1" width="70" height="18.8" rx="2" fill="#59626e"/>
+</g>
+</svg>

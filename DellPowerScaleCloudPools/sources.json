@@ -1,0 +1,37 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-cloudpools-and-amazon-web-services",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An archived file \"is truncated to an 8 KB file\", called a SmartLink file. The content goes up in pieces of 2 MB.",
+   "\"SmartLink files are the sole means to access file data\" that was sent away.",
+   "\"Any attempt to open a SmartLink file associated with a deleted account will fail.\"",
+   "What is read is kept on the cluster for one day, and changes go up every nine hours. Both are defaults that can be changed.",
+   "Fetching a file home for good is called recall. It is started from the command line only, and the copy in the cloud stays one more week by default.",
+   "Files under 32 KB should not be archived. Archived files still count towards a user's quota at their full size.",
+   "A copy command such as scp can't back up a SmartLink file. Backup software that speaks NDMP can store the slips, the content or both.",
+   "Every node needs two licences, SmartPools and CloudPools. The archive job runs once a day by default."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-vc/000155500/reading-cloudpools-log-messages?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "When the cloud can't be reached or refuses the account, the cluster writes an error into its log files. The page names no alarm."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

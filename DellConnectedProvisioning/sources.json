@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Legal_Docs/en/pro-deploy-suite-for-pcs-sd-en.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Loading a PC this way in Dell's building must not take longer than four hours."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/autopilot/pre-provision",
+  "label": null,
+  "publisher": "Microsoft Learn",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Run the user flow within six months after the technician flow finishes.\" Later, certificates may no longer be valid, and programs then report errors.",
+   "The user's part should also not start sooner than 90 minutes after the factory's. It brings the rules and programs meant for that person.",
+   "A PC that was prepared this way can't enroll a second time until somebody deletes its old record in Microsoft Intune."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-au/blog/autopilot-white-glove-comes-of-age/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The average image customers asked for was 17 GB: about 10 GB of Windows and 7 GB of programs. The post is from about 2020."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/connected-provisioning",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Productive in minutes, not hours.\" That is Dell's claim, and the page gives no measurement and no limit on storage."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/en-bh/collaterals/unauth/data-sheets/services/connected-provisioning-data-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In its factory Dell loads Windows and drivers, registers and enrolls each PC, and adds programs, updates, rules and security settings. The user finishes with \"just a few keystrokes\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

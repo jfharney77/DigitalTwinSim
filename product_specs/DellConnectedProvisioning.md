@@ -1,6 +1,6 @@
 # Dell Connected Provisioning: loads a company's programs in the factory, and then the laptop mustn't lie on a shelf for half a year
 
-- **Twin:** `DellConnectedProvisioning` · **Family:** lifecycle · **Status:** proposed
+- **Twin:** [`DellConnectedProvisioning/`](../DellConnectedProvisioning/README.md) · **Family:** lifecycle · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec for `DellPCaaS` is about how long a laptop stays, and the one for `DellSafeSupplyChain` about who opened its box. Here the box holds something that goes off.
 
 ## The idea

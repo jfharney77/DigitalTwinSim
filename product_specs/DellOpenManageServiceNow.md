@@ -1,6 +1,6 @@
 # OpenManage Integration with ServiceNow: keeps one fault from living in three lists that don't agree
 
-- **Twin:** `DellOpenManageServiceNow` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellOpenManageServiceNow/`](../DellOpenManageServiceNow/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec for `DellAIOpsIncidentManagement` folds many messages into few. `DellCloudIQ` finds out that something is wrong, and `DellSecureConnectGateway` tells Dell. Here the fault is known and counted once. The question is whether everybody who writes it down says the same about it.
 
 ## The idea

@@ -1,6 +1,6 @@
 # PERC S160: is a RAID controller without a controller, and has to wait for the drives because it cannot remember
 
-- **Twin:** `DellPERCS160` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellPERCS160/`](../DellPERCS160/README.md) · **Family:** server · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPERC13` is the opposite. It is a real card with a memory of its own that survives a power cut, and so it may say "done" early. This one is a program that borrows the server's memory, and that memory forgets.
 
 ## The idea

@@ -1,6 +1,6 @@
 # PowerStore 500T: gives all 25 of its slots to data, because it keeps the newest writes in memory and on a battery
 
-- **Twin:** `DellPowerStore500T` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPowerStore500T/`](../DellPowerStore500T/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerStore` shows how a write is safe as soon as it lies on special fast drives at the front. The spec [`DellPowerStore1200T`](DellPowerStore1200T.md) is about two sites. This one is the smallest of the family, and it does without those drives.
 
 ## The idea

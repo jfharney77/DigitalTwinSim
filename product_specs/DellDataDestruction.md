@@ -1,6 +1,6 @@
 # Dell Data Destruction service: gives a list of every drive it shredded, and can't know of the one that nobody brought
 
-- **Twin:** `DellDataDestruction` · **Family:** lifecycle · **Status:** proposed
+- **Twin:** [`DellDataDestruction/`](../DellDataDestruction/README.md) · **Family:** lifecycle · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellKeepYourHardDrive`](DellKeepYourHardDrive.md) is about one broken drive that stays with its owner. [`DellSystemErase`](DellSystemErase.md) empties a server that still runs. This one is about the last day of a whole room full of drives, and about the paper that is left of it.
 
 ## The idea

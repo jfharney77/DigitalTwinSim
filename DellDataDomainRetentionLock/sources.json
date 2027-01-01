@@ -1,0 +1,50 @@
+[
+ {
+  "url": "https://www.dell.com/support/kbdoc/000207411",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "When a backup program asks for a date beyond the longest period, \"setting of the lock will be denied\" and its job fails. Dell advises a longest period slightly above the longest backup rule."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-au/000079803/data-domain-domande-frequenti-su-retention-lock?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "There are two kinds of lock, chosen for each folder tree. Governance is the milder: its locks \"can be reverted if necessary\". Compliance is the strict one: \"It is not possible to revert a retention lock against files in MTrees using compliance mode\".",
+   "\"Once set, the retention period for a specific file cannot be reduced.\" It can be made longer, up to the longest period of its folder tree. No lock is shorter than 12 hours or longer than 70 years.",
+   "\"It is possible to completely fill a DD with files locked using compliance mode.\" Then Dell's support can't free space either. What is left is waiting, adding storage, or reinstalling from a USB stick, which erases everything.",
+   "Every folder tree has a shortest and a longest period, and both must be set. A lock outside them is refused.",
+   "Files can be locked by themselves once a waiting time has passed. When a lock runs out, the store deletes nothing by itself: the backup program has to do it.",
+   "The strict kind keeps a second clock. If the two drift apart by two weeks within a year, the file system switches itself off.",
+   "The strict kind needs a second person, the security officer, before it can be set up. Destroying the file system is not allowed on such a store."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ph/000427580/how-to-enable",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Setting up the strict kind restarts the system once."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

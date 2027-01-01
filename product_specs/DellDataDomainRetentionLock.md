@@ -1,6 +1,6 @@
 # Data Domain Retention Lock: keeps a backup even from its owner, so a box locked full can only wait
 
-- **Twin:** `DellDataDomainRetentionLock` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellDataDomainRetentionLock/`](../DellDataDomainRetentionLock/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerProtect` uses this lock as one step on the way into the vault, and there it only does good. Here the lock is the whole subject, and so is the day on which its owner would like to have it open.
 
 ## The idea

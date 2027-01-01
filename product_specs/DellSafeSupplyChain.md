@@ -1,6 +1,6 @@
 # Dell SafeSupply Chain: seals the box so that you can see it was opened, and leaves the looking to you
 
-- **Twin:** `DellSafeSupplyChain` · **Family:** lifecycle · **Status:** proposed
+- **Twin:** [`DellSafeSupplyChain/`](../DellSafeSupplyChain/README.md) · **Family:** lifecycle · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellSafeBIOS` asks from outside whether the firmware is right. The spec for `DellSecuredComponentVerification` compares the parts in a machine with a list from the factory. Here nothing is measured inside. It is about tape and stickers, and about whether anybody looks at them.
 
 ## The idea

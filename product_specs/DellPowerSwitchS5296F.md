@@ -1,6 +1,6 @@
 # PowerSwitch S5296F-ON: serves two racks from one box, and so one restart silences both
 
-- **Twin:** `DellPowerSwitchS5296F` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellPowerSwitchS5296F/`](../DellPowerSwitchS5296F/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerSwitchS5448F` shows two switches of which one may always be missing. The spec for `DellPowerSwitchS5248F` counts what a pair costs in speed. This one asks what happens to the neighbour when two racks share a single box.
 
 ## The idea

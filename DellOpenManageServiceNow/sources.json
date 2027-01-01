@@ -1,0 +1,101 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/openmanage-integration-servicenow_Users-Guide2_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Alerts are fetched from the console every 15 minutes by default. This is from an older guide; the pages read of the new one don't give the figure."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/000177827",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Alerts and the health of the servers can be fetched on a schedule or on demand. Open cases can be followed \"as incidents\" to their resolution."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-bd/openmanage-integration-servicenow/snow_ug_2.3.0/Overview-of-Dell-OpenManage-Integration-with-ServiceNow?guid=guid-b69943a0-ba9c-4ef1-903b-4c8e0c823c97&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It is an app inside ServiceNow, a help desk that many firms use. It connects that help desk to OpenManage Enterprise, Dell's console for servers."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-bd/openmanage-integration-servicenow/snow_ug_2.3.0/acknowledgment-of-events-for-ome-alerts?guid=guid-c43c7cef-4963-4e8f-ae7d-9d0da594aad6&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The app can mark an alert as seen in the console once its ticket exists, if its account there has administrator rights."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-bd/openmanage-integration-servicenow/snow_ug_2.3.0/incident-creation?guid=guid-2d312b27-5ed5-439c-a784-ede00f29955e&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A ticket for a critical alert starts with the urgency \"1-High\", one for a warning with \"2-Medium\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-bd/openmanage-integration-servicenow/snow_ug_2.3.0/incident-managementview-and-manage-incidents-created-for-the-openmanage-enterprise-events?guid=guid-32f8d22d-a69b-4564-a918-5278c31cdf07&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"For the alerts in critical and warning states, ServiceNow creates corresponding incidents.\" An incident is a ticket.",
+   "Tickets are resolved and closed by people with the right role. Closing one also closes \"the corresponding alert\", which the guide describes as the help desk's own copy. It doesn't say that anything changes in the console."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-bd/openmanage-integration-servicenow/snow_ug_2.3.0/incident-managementview-and-monitor-incidents-of-services-connection-and-services-connection-plugi~?guid=guid-af9aaefb-d1cf-4453-892d-f51363ca2e07&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Open cases at Dell are fetched too and become tickets. By default that happens every 15 minutes, and a changed case changes its ticket."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,6 +1,6 @@
 # Dell Management Portal: gives every PC a password of its own, and puts all of them into one list
 
-- **Twin:** `DellManagementPortal` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellManagementPortal/`](../DellManagementPortal/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellCommandSecureBIOS`](DellCommandSecureBIOS.md) does away with passwords and uses a seal in their place. `DellSafeBIOS` checks whether the firmware is genuine. Here the passwords stay, but no two PCs have the same one.
 
 ## The idea

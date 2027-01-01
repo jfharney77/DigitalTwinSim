@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellIntegratedRack5000 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="27.9" y="26" width="264.3" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="220.8" y="31.3" width="66.1" height="137.4" rx="2" fill="#59626e"/>
+<rect x="99.2" y="31.3" width="60.8" height="137.4" rx="2" fill="#59626e"/>
+<rect x="33.1" y="62.2" width="50.2" height="58.1" rx="2" fill="#70bbfb"/>
+<rect x="173.2" y="31.3" width="34.4" height="71.4" rx="2" fill="#59626e"/>
+<rect x="33.1" y="31.3" width="50.2" height="23" rx="2" fill="#70bbfb"/>
+<rect x="33.1" y="128.3" width="50.2" height="18" rx="2" fill="#59626e"/>
+<rect x="173.2" y="144.9" width="34.4" height="23.8" rx="2" fill="#59626e"/>
+<rect x="33.1" y="152.9" width="50.2" height="15.9" rx="2" fill="#59626e"/>
+<rect x="173.2" y="113.2" width="34.4" height="18.6" rx="2" fill="#70bbfb"/>
+</g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellSafeSupplyChain anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="32.4" y="26" width="255.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="37.5" y="71.9" width="117.4" height="56.1" rx="2" fill="#d95cbd"/>
+<rect x="170.2" y="71.9" width="112.3" height="56.1" rx="2" fill="#d95cbd"/>
+<rect x="37.5" y="143.4" width="117.4" height="25.5" rx="2" fill="#59626e"/>
+<rect x="170.2" y="143.4" width="51" height="25.5" rx="2" fill="#59626e"/>
+<rect x="231.4" y="143.4" width="51" height="25.5" rx="2" fill="#59626e"/>
+<rect x="37.5" y="31.1" width="35.7" height="25.5" rx="2" fill="#59626e"/>
+<rect x="89.8" y="31.1" width="35.7" height="25.5" rx="2" fill="#d95cbd"/>
+<rect x="142.1" y="31.1" width="35.7" height="25.5" rx="2" fill="#59626e"/>
+<rect x="194.4" y="31.1" width="35.7" height="25.5" rx="2" fill="#59626e"/>
+<rect x="246.8" y="31.1" width="35.7" height="25.5" rx="2" fill="#59626e"/>
+</g>
+</svg>

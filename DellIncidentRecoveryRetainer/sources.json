@@ -1,0 +1,50 @@
+[
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Legal_Docs/en/us/incident-recovery-retainer-service-sd-en.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Three targets, each an average: 2 hours from the call to a first meeting, then 6 hours until someone works from afar, or 24 until someone is on the spot.",
+   "There are no penalties if a target is missed, and no guarantee that attacks will not happen.",
+   "It begins with a one-week look at plans, backups and the network. That takes at most 40 hours, which are counted apart from the others and can't be used for anything else.",
+   "Work from afar is counted in blocks of at least four business hours, work on the spot in blocks of forty. On the spot costs extra.",
+   "Hours that no attack has used may go into planning, readiness and closing gaps that the first week found.",
+   "The hours can be used for 12 months from the purchase. \"Any unused quantities cannot be credited/refunded\".",
+   "The service \"is intended to be used in one continuous service engagement\". Left-over hours are not for a separate one later, unless Dell agrees."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://trustedsec.com/resources/business-resources/incident-response-retainer-vs-on-demand",
+  "label": null,
+  "publisher": "TrustedSec",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Without a contract, help comes after \"hours to days\". The company that says so sells such contracts itself."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/incident-recovery-retainer-service",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "60, 120 or 240 hours a year. The page names no price."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,6 +1,6 @@
 # Logistics Online Inventory Solution: puts the spare part on your own shelf, so you do the waiting after the repair and not before
 
-- **Twin:** `DellLogisticsOnlineInventory` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellLogisticsOnlineInventory/`](../DellLogisticsOnlineInventory/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec for `DellProSupportInfrastructure` asks when the four hours of a repair contract begin. The one for `DellTechDirect` shortens the call. Here there is no call and no van. The part is already in the building, or it isn't.
 
 ## The idea

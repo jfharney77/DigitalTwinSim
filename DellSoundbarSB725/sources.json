@@ -1,0 +1,102 @@
+[
+ {
+  "url": "https://arxiv.org/html/2501.15744v1",
+  "label": null,
+  "publisher": "Room acoustic measurements in 28 open-plan offices",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In 28 offices speech lost 5.1 dB on average each time the distance doubled, between 2.7 and 7.4. The study counts speech below 45 dB as no longer bothering anybody."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://osha.gov/otm/section-3-health-hazards/chapter-5",
+  "label": null,
+  "publisher": "OSHA Technical Manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A conversation is about 60 dB at three feet, which is 0.9 m."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.criterionindustries.com.au/blogs/blog/specifying-acoustic-doors-a-practical-guide",
+  "label": null,
+  "publisher": "Criterion Industries",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A maker of doors for offices names a sliding one rated at 36 dB and a wooden one for private rooms at 47."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-uk/shop/dell-pro-premium-conferencing-soundbar-sb725/apd/520-bbly/pc-accessories",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Dual-directional AI noise cancellation distinguishes human voices and reduces background distractions.\" The microphone reaches about 2.3 m.",
+   "It is 297 mm wide, weighs about 253 g and hangs on one USB-A plug. Dell gives 90 dB for the loudness, with no distance."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-expands-audio-portfolio-with-four-exciting-new-additions",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The cancellation works \"on both ends of the call\". The bar costs from $89.99 and holds by magnets to more than 50 of Dell's monitors."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.shi.com/product/50457364/Dell-Pro-Premium-Conferencing-Soundbar-SB725",
+  "label": null,
+  "publisher": "SHI",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A reseller's sheet gives the distance: 90 dB at 0.5 m."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.tomsguide.com/computing/peripherals/dell-pro-premium-conferencing-soundbar-sb725-review",
+  "label": null,
+  "publisher": "Tom's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On a test call the other side heard neither loud music on the desk nor a mechanical keyboard, and only the reviewer's voice with people around.",
+   "The same reviewer finds that it \"would be disruptive to others working around you\", that it could let them in on private information, and that it suits a room of one's own."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]
