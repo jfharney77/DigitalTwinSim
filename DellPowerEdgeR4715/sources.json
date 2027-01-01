@@ -17,8 +17,8 @@
   "url": "https://www.dell.com/en-nz/shop/ipovw/poweredge-r4715",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-27",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "On sale, with eight 2.5-inch or four 3.5-inch drive bays."
   ],
@@ -31,8 +31,8 @@
   "url": "https://www.dell.com/en-us/infohub/articles/from-database-and-virtualized-workloads-to-backup-dell-poweredge-r4715-and-r5715-for-smb-realities",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "New orders a minute in the test that leans on the processor: 480,818 with 8 cores, 737,445 with 16, 1,017,429 with 24 and 1,133,714 with 32.",
    "The same database in the test that leans on the drives: 296,105, 493,093, 740,574 and 910,321.",
@@ -58,14 +58,15 @@
    "README.md",
    "backend/app/anatomy.py",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.storagereview.com/review/dell-poweredge-r4715-review-1u-amd-epyc-built-for-the-midmarket",
   "label": null,
   "publisher": "StorageReview",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "One socket in 1U and 32 cores at most. 24 memory slots, 1.5 TB at most. Eight fan modules, air cooling only, supplies of 800 or 1,100 W."
   ],

@@ -150,10 +150,10 @@
   "url": "https://www.delltechnologies.com/asset/en-ie/products/storage/technical-support/h19551-dell-powervault-me5-series-storage-system-best-practices-wp.pdf",
   "label": null,
   "publisher": "delltechnologies.com",
-  "howRead": "not-opened",
-  "dateAccessed": null,
+  "howRead": "search-excerpt",
+  "dateAccessed": "2027-01-01",
   "supports": [
-   "'16+2 can only be selected with a minimum of 20 drives', as quoted by DCI-089; the PDF answered HTTP 403 on 2026-12-10 and was not re-read"
+   "'16+2 can only be selected with a minimum of 20 drives', as quoted by DCI-089. The PDF refuses automated reads (2026-12-10, 2027-01-01). A search on 2027-01-01 returned a reseller's guide to ADAPT that gives the same 20, and a reply on Dell's forum that says more than 18"
   ],
   "citedIn": [
    "backend/app/validation.py"

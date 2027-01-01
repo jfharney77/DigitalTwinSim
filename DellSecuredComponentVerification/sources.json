@@ -3,8 +3,8 @@
   "url": "https://content.etilize.com/Additional-pdf1/1073531068.pdf",
   "label": null,
   "publisher": "Dell SCV 1.5 Reference Guide for Servers",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "Parts on the list: mainboard, processors, memory, power supplies, drives, network cards, iDRAC, TPM and PCIe cards. The program runs on Linux and on a small Windows that starts from a stick.",
    "Parts that only trade places are reported when the program is started with --enforceorder.",
@@ -19,8 +19,8 @@
   "url": "https://www.dell.com/en-us/infohub/articles/dell-technologies-supply-chain-security-secured-component-verification-for-poweredge",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "\"A cryptographic certificate is generated in the factory, capturing component data at the point of origin.\" It is signed by Dell and stored in the server's iDRAC.",
    "The result is \"either a perfect match, or a list of components not in compliance with those used at time of build\".",
@@ -43,7 +43,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/kbdoc/en-vn/000190662/how-to-get-support-for-secured-component-verification",
@@ -57,7 +58,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/secure-comp-verification/scv_ug_pub/key-guidelines-and-recommendations?guid=guid-be398731-68e5-4667-ade0-5f9236653f2d&lang=en-us",
@@ -71,7 +73,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/secure-comp-verification/scv_ug_pub/secured-component-verification?guid=guid-8907c354-6566-4c7e-b64b-d181f06120f7&lang=en-us",
@@ -85,7 +88,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.delltechnologies.com/asset/de-de/products/servers/briefs-summaries/dell-emc-poweredge-cyber-resilient-architecture-2-0-infographic.pdf",
@@ -99,6 +103,7 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site refused the request."
  }
 ]

@@ -108,8 +108,7 @@ at 44.4 V and about 6% of the charge stranded. At 0.15 ohm it lasts to about
 t+2450 s; at 0 the disconnect ends it near t+2680 s.
 
 What is Dell's: the XR8000's 800, 1100 and 1400 W DC supplies rated -48 to
--60 V ([spec sheet, read from a reseller's copy](https://static1.squarespace.com/static/658db969e8a5d40ba59d6974/t/6591c22431959123a24a5f77/1736461474170/poweredge-xr8000-spec-sheet.pdf); the
-[technical guide](https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr8000-technical-guide.pdf) refused the request with HTTP 403). Everything else
+-60 V ([spec sheet, read from a reseller's copy](https://static1.squarespace.com/static/658db969e8a5d40ba59d6974/t/6591c22431959123a24a5f77/1736461474170/poweredge-xr8000-spec-sheet.pdf)). Everything else
 is an assumption: the 40 V dropout (Dell's is not in anything read; another
 maker's 800 W unit, the [Bel PET800-12-074xD](https://belfuse.com/resources/datasheets/powersolutions/ds-bps-pet800-12-074xd.pdf), operates from -40 to
 -72 V and turns off at -37 to -41 V), the 42 V disconnect setting, the
@@ -165,7 +164,7 @@ manual's. They were first read on 2026-12-10 as flattened text, which lost
 the merged cells; on 2026-12-29 the page was opened in a browser and each
 table read as drawn, which closed the two points that had stayed open. The
 technical guide DCI-107 was specified from (Rev. A03) has never been
-fetched, and nothing in the twin rests on it but "N+1" (below). What the
+fetched, and nothing in the twin rests on it. What the
 manual settled:
 
 - **Classes and slopes**: A2 10 to 35 °C (1 °C per 300 m above 900 m), A3
@@ -227,7 +226,7 @@ Sources for this section (how each was read is in `sources.json`):
 - Manual, cooling fan specifications: https://www.dell.com/support/manuals/en-us/poweredge-xr7620/xr7620_ism/cooling-fan-specifications?guid=guid-3fb151bd-3118-42df-a365-a45d7706da0f&lang=en-us
 - NVIDIA A30 brief: https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-product-brief.pdf
 - NVIDIA A100 80GB PCIe brief: https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/PB-10577-001_v02.pdf
-- Technical guide, not opened: https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr7620-techincal-guide.pdf
+- StorageReview, XR7620 review (N+1 fans), read 2027-01-01: https://www.storagereview.com/review/dell-poweredge-xr7620-review-acceleration-for-the-edge
 
 Card powers: the A30 (165 W) and A100 80GB (300 W) from NVIDIA's product
 briefs PB-10418-001_v03 and PB-10577-001_v03 (opened), which also give the
@@ -235,7 +234,8 @@ ambient ranges the margin line uses (0 to 55 °C and 0 to 50 °C); the L40S
 (350 W) and Intel card (300 W) from the row names in Table 6; the A800 from
 the manual's "300 W, double-width" class. No L40S or A800 brief was found
 on nvidia.com. Six fans and the 1050 W low-line derate are the manual's;
-"N+1" is the guide's and was not re-read.
+"N+1" is from
+StorageReview's review of the server.
 
 Estimates, labelled in `constants.py`: the six fans' airflow and power, the
 card's thermal resistance, time constant, target and throttle point, and

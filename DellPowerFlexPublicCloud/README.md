@@ -42,7 +42,7 @@ Under the map the reader sets "Data to store" (6 choices) and "Servers in each z
 
 **Read elsewhere**
 
-- AWS charges for traffic between zones, $0.01 a gigabyte in each direction when this was read. The twin does not add it up. [AWS, overview of data transfer costs for common architectures](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures), read 2026-12-31.
+- AWS charges for traffic between zones, $0.01 a gigabyte in each direction when this was read. The twin does not add it up. [Amazon EC2 on-demand pricing, data transfer](https://aws.amazon.com/ec2/pricing/on-demand/), read 2027-01-01.
 
 **Worked out from those**
 

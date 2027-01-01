@@ -69,8 +69,6 @@ MANUAL = (
     "(read 2026-12-29 in a browser, each table as drawn)"
 )
 MANUAL_URL = "https://www.dell.com/support/manuals/en-us/poweredge-xr7620/xr7620_ism/thermal-restriction-matrix?guid=guid-639b17ea-dc02-471c-aa73-210a11193469&lang=en-us"
-#: Not read: Dell's asset server did not serve it to an automated read.
-GUIDE_URL = "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr7620-techincal-guide.pdf"
 #: What the read-out says beside every figure from this module.
 READ_AS = "Dell's Installation and Service Manual"
 #: The cards that share Table 6's 45 °C cell.

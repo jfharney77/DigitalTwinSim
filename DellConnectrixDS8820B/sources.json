@@ -3,8 +3,8 @@
   "url": "https://docs.broadcom.com/doc/G820-Switch-PB",
   "label": null,
   "publisher": "Broadcom",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "The Brocade G820 has the same 56 ports, the same steps of 8 and the same power figures as Dell's sheet gives for the DS-8820B."
   ],
@@ -17,8 +17,8 @@
   "url": "https://kb.netapp.com/on-prem/Switches/Broadcom-KBs/Brocade_Switch_reports_No_Sync_due_to_mismatch_speeds",
   "label": null,
   "publisher": "NetApp Knowledge Base",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "When the speeds don't match, \"Switch shows no_sync for the port\" and \"replacing SFP does not resolve the problem\". The rest of the article needs a sign-in."
   ],
@@ -31,8 +31,8 @@
   "url": "https://techdocs.broadcom.com/us/en/fibre-channel-networking/switches/g820-switch/1-0/device-overview-g820.html",
   "label": null,
   "publisher": "Broadcom TechDocs",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "\"A 128G optical transceiver can autonegotiate to 128G, 64G, or 32G.\" \"A 64G optical transceiver can autonegotiate to 64G, 32G, or 16G.\" The link runs at the highest speed that the optics at both ends can agree on."
   ],
@@ -45,8 +45,8 @@
   "url": "https://www.dell.com/en-us/lp/dt/storage-connectrix-switches",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "One rack unit, 24 ports and up to 56, up to 128 Gb/s."
   ],
@@ -69,7 +69,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.marvell.com/blogs/the-tasting-notes-for-64g-fibre-channel.html",
@@ -83,6 +84,7 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site refused the request."
  }
 ]

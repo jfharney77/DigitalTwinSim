@@ -3,8 +3,8 @@
   "url": "https://cpl.thalesgroup.com/sites/default/files/content/integration_guides/field_document/2023-01/servers-solution-resources-users-guide77.pdf",
   "label": null,
   "publisher": "Enable OpenManage SEKM on Dell PowerEdge servers",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "During a warm restart drives keep their power and stay open. \"Only during a cold reboot will the drives lose power and become Foreign and Locked.\"",
    "One main key server and up to eight spare addresses can be entered.",
@@ -29,7 +29,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site refused the request."
  },
  {
   "url": "https://www.dell.com/support/kbdoc/en-us/000335175/idrac-sekm-secured-drives-behind-boss-n1-do-not-unlock-after-ac-power-cycle?lang=en",
@@ -43,7 +44,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/kbdoc/en-us/000348267",
@@ -57,7 +59,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/poweredge-r6715/idrac10_1.xx_scg/secure-enterprise-key-manager-sekm-security?guid=guid-5875ac0c-63ab-4ab8-b445-37abe4401bac&lang=en-us",
@@ -73,6 +76,7 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  }
 ]

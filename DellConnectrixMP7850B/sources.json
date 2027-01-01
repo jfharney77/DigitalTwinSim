@@ -11,14 +11,15 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site refused the request."
  },
  {
   "url": "https://docs.broadcom.com/doc/7850-Extension-PB",
   "label": null,
   "publisher": "Broadcom",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "FastWrite \"accelerates SCSI write processing\". The switch works up to 250 ms there and back, and gives \"recovery of data lost in-flight when a link goes offline\". Dell's MP-7850B is Broadcom's Brocade 7850."
   ],
@@ -31,8 +32,8 @@
   "url": "https://docs.broadcom.com/doc/Extension-Design-DG",
   "label": null,
   "publisher": "Broadcom",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "One tunnel can use several circuits, and FastWrite needs all its traffic to stay inside one tunnel. SRDF/S gets nothing from FastWrite because it saves the journey itself. \"SRDF/A and SRDF/Adaptive Copy do benefit.\" Each pass through a switch adds about 0.075 ms."
   ],
@@ -45,8 +46,8 @@
   "url": "https://learning.dell.com/content/dam/dell-emc/documents/en-us/KS2008_Holbrook-fibre_channel_fcip_holbrook.pdf",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "\"Fast Write (also known as Write Acceleration) removes one of the two round-trips on a write-request.\" A paper from 2008."
   ],
@@ -67,14 +68,15 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The page is gone."
  },
  {
   "url": "https://www.dell.com/community/en/conversations/vplex/single-roundtrip-for-remote-transfers/647f2991f4ccf8a8dee4f37d",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "SRDF/S answers the ready signal locally by itself on links over 12 km, for writes of up to 32 KB. \"Both should not be enabled simultaneously.\" One old answer on Dell's forum."
   ],
@@ -87,8 +89,8 @@
   "url": "https://www.dell.com/en-us/lp/dt/storage-connectrix-switches",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "One rack unit, up to 24 Fibre Channel ports and 18 network ports, up to 64 Gb/s and 100 GbE. The smaller MP-7810B has up to 12 and 6, and up to 2.5 Gb/s over the line."
   ],
@@ -109,7 +111,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.delltechnologies.com/asset/en-hk/products/networking/technical-support/h16568-mp-7800b-switches-ss.pdf",
@@ -123,6 +126,7 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site refused the request."
  }
 ]
