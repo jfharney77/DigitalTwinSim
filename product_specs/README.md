@@ -1,6 +1,6 @@
-# Product specs: 345 more Dell products
+# Product specs: 350 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 134 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 139 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -572,3 +572,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 343 | [PowerEdge mixed memory speeds](DellMixedMemorySpeed.md) | server | proposed | Can make a server slower by replacing a dead module than by leaving it out | `whole-again-and-slower` |
 | 344 | [PowerSwitch ping](DellSwitchPing.md) | network | proposed | Answers late for itself while it passes everybody else's traffic on time | `slow-to-answer-quick-to-pass` |
 | 345 | [Dell rack stabilizer feet](DellRackStabilizer.md) | facility | proposed | Keep a half-empty rack from falling on the person who pulls out the second server | `the-second-one-tips-it` |
+| 346 | [PowerProtect Cyber Recovery schedule](DellVaultClockChange.md) | resilience | proposed | Counts 24 hours and not days, so after the clocks go back the vault opens before the backups are ready | `the-hourglass-does-not-know-autumn` |
+| 347 | [iDRAC session limit](DellIDRACSessionLimit.md) | management | proposed | Seats eight visitors, and keeps the chair for everybody who left without saying goodbye | `full-and-nobody-there` |
+| 348 | [PowerSwitch minimum links](DellPortChannelMinLinks.md) | network | proposed | Shuts a bundle with one good cable left, so that the traffic takes the other bundle and arrives | `fewer-cables-more-arrives` |
+| 349 | [PowerEdge boot mode](DellServerBootMode.md) | server | proposed | One word in the settings decides whether a server finds its own system, which lies there untouched | `asleep-and-not-at-home` |
+| 350 | [Dell wireless mouse receiver](DellWirelessReceiverNoise.md) | client | proposed | Goes deaf beside a fast USB stick, and hears again at the end of a short cable | `two-good-things-side-by-side` |
