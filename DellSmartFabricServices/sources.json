@@ -1,0 +1,101 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/sfs-solutions-ug_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "To \"delete the existing switch configuration and go back to Full Switch mode\", one command is typed on each switch, which then restarts.",
+   "The networks that ports and servers use can be changed at any time on the switches' own web page. Restoring a backup wipes what is there and puts the saved state back."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/networking-support-and-interoperability-matrix",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One fabric has at most 20 switches and 8 racks. Before a move to VxRail 8, or to 7.0.450 or later, the switches and VxRail have to be uncoupled in some cases."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/smartfabric-os10-emp-partner/sfs-solution_ug-10-5-5/dynamic-server-onboarding?guid=guid-a9069ec6-84a9-4bf9-98df-aca063900a26&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"By default, SFS discovers and onboards the VxRail server automatically.\" Dell's PowerStore storage is recognised too, and other servers are entered by hand, once."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/smartfabric-os10-emp-partner/sfs-solution_ug-10-5-5/enable-sfs-using-cli?guid=guid-65ca3ea4-257f-444e-a2df-ad09998bad00&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A command on each switch turns the mode on, and the switch restarts. After that \"the CLI is restricted to global switch management features and monitoring\". The CLI is what one types into."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/smartfabric-os10-emp-partner/sfs-solution_ug-10-5-5/sfs-overview?guid=guid-8de811c6-eedb-43f6-9965-3bc365152215&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It starts with two switches in one rack and can grow. An older form for a single rack can't grow, and it can't be set up any more after version 10.5.0.5."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/smartfabric-os10-emp-partner/sfs-solution_ug-10-5-5/supported-os10-cli-commands-in-smartfabric-mode?guid=guid-ca73a685-a755-4df5-a022-1b2c7c6b4b48&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The commands that still work are on a list: names, clocks, users, logs, storage zones, looking things up and a few more."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ye/products/converged-infrastructure/briefs-summaries/dell_emc_solution_brief_smartfabric_for_vxrail.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The switches need \"a single configuration step per switch\", and more than 99% of the steps for a rack are done without a person. This is Dell's claim for racks of VxRail servers."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

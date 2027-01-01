@@ -1,6 +1,6 @@
 # Dell Pro 24 Plus 16:10 Monitor (P2425E): gives a page 120 lines more, and gives a film two black bars
 
-- **Twin:** `DellMonitorP2425E` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellMonitorP2425E/`](../DellMonitorP2425E/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellUltraSharp326K` asks how small a dot may be. The spec for `DellE2426H` is about a picture that arrives without dots. This one has ordinary dots and is about the shape of the glass.
 
 ## The idea

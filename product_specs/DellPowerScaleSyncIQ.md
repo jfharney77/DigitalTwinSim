@@ -1,6 +1,6 @@
 # PowerScale SyncIQ: copies a folder to another town so faithfully that it copies the mistakes too
 
-- **Twin:** `DellPowerScaleSyncIQ` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPowerScaleSyncIQ/`](../DellPowerScaleSyncIQ/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerScaleAzure` uses the same program to carry a file system into the cloud, and its subject is how long the first copy takes. The spec [`DellSRDFAsynchronous`](DellSRDFAsynchronous.md) copies blocks and never lets them get out of order. Here the subject is what happens to a file that somebody deletes by accident.
 
 ## The idea

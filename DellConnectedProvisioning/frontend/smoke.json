@@ -1,0 +1,139 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "trace",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".legend, .tw-legend",
+        ".tw-traceviz"
+      ],
+      "text": [
+        "Dell Connected Provisioning",
+        "Two ways onto one laptop",
+        "1 / 8"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#step=5",
+      "name": "the-act",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".ledger .ledger-total",
+        ".idea-whatif select"
+      ],
+      "text": [
+        "The first morning, a week later",
+        "Windows and the company's programs",
+        "Load it your way"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".an-panel .stat",
+        ".an-sources a",
+        ".idea-facts li"
+      ],
+      "text": [
+        "Overview",
+        "Where the numbers come from",
+        "Dell Connected Provisioning"
+      ]
+    },
+    {
+      "hash": "#anatomy/factory-line",
+      "name": "anatomy-part",
+      "svg": true,
+      "visible": [
+        ".an-kind"
+      ],
+      "text": [
+        "Dell's line in the factory"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "svg": true,
+      "visible": [
+        ".cat-section .cat-card",
+        ".cat-index button"
+      ],
+      "text": [
+        "Where the programs are loaded",
+        "The company's management service"
+      ],
+      "play": {
+        "click": ".cat-index button >> nth=2",
+        "watch": ".cat-map .mini",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr",
+        ".uc-tabs button"
+      ],
+      "text": [
+        "Build sheet"
+      ],
+      "play": {
+        "click": ".uc-tabs button:not(.active) >> nth=0",
+        "watch": ".an-hero h2",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Two lines"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/seven-gigabytes-before-the-door",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Seven gigabytes before the door"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

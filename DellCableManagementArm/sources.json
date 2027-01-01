@@ -1,0 +1,130 @@
+[
+ {
+  "url": "https://dl.dell.com/manuals/common/Direct_from_Development_-_New_PSU_Layout.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "With the 15th generation of PowerEdge servers Dell moved the two supplies apart, \"one on each side of the chassis\". Before that both were on one side."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/doccontent/shared-content/data-sheets/Documents/R730_R730xd_Cabling_White_Paper.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "With the arm you can \"extend the system from the rack for service without powering down or disconnecting the cables\". Without it the server \"must be powered down and all cables disconnected\" first. The paper is for the R730, a server of 2014.",
+   "On a right-hand arm the outer supply is free only after the tray, both halves of the arm and a bracket are off. Dell recommends the side away from the supplies. Too much slack in the arm can jam and damage cables."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/770-BDSK/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The arm costs $61.34 as a kit and is listed for the R750, R760, R770 and others."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/770-BFGM/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The sliding rails cost $119. The arm goes on the left or the right without tools."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/contents/en-us/videos/videoplayer/how-to-replace-fan-for-poweredge-r740/6079783018001",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On an R740 the fans can be changed while the server is on, one at a time."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000234366/poweredge-how-to-remove-and-install-cooling-fans-and-assembly",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's general steps for changing a PowerEdge fan begin with the power cable off, so ask the guide for your own server."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/services/services-for-isg-products/announcements-communications/dell-technologies-enterprise-systems-rail-sizing-and-rack-compatibility-matrix.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The rails of an R760 are 766 mm deep without the arm and 895 mm with it. The arm can block power strips at the back, and in some racks it has to come off before the rear door will close.",
+   "Sliding rails let a server come all the way out of the rack. Fixed rails usually don't, and no arm fits them."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerEdge-R760/Manual/696980?page=291",
+  "label": null,
+  "publisher": "Dell PowerEdge R760 Installation and Service Manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The R760's own manual says to unlatch the arm and lift it away if it is in the way of a power supply."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/391354/Dell-Pe-R720xd.html?page=56",
+  "label": null,
+  "publisher": "Dell PowerEdge R720xd Owner's Manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An older Dell manual allows five minutes with the lid off while the server runs."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

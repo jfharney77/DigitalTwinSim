@@ -1,6 +1,6 @@
 # zDP for PowerMax: takes a picture of a mainframe's disks every few minutes, and the closer together the pictures, the sooner the oldest is forgotten
 
-- **Twin:** `DellMainframeZDP` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellMainframeZDP/`](../DellMainframeZDP/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellRecoverPointForVMs`](DellRecoverPointForVMs.md) keeps every write in a journal of fixed size, so a busy day shortens the past. Here the number of pictures is fixed, and a busy day changes nothing about it. What shortens the past is the wish to have it finer.
 
 ## The idea

@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://www.dell.com/en-nz/shop/dell-networking-transceiver-sfp-1000base-sx-850nm-wavelength-550m-reach-kit/apd/407-bbor/networking",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell has a shorter plug too, for 550 m. No price in American dollars was found for it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-networking-transceiver-sfp-1000base-lx-1310nm-wavelength-10km-reach/apd/407-bboo/networking",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's plug for 10 km is listed at $730, and the E3200-ON series is on its list of switches."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/networking-e3224f-on",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's shop lists the E3224F-ON without a price and without a note that it is ending."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ca/products/networking/technical-support/dell-powerswitch-e3200-specsheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "24 sockets for 1 Gb/s over fibre, four for 10 Gb/s and two for 100 Gb/s. One rack unit high.",
+   "The sheet lists power over the cable for two sister models with copper sockets, 30 W a socket on the E3248P-ON and 90 W on the E3248PXE-ON. For this one it lists none.",
+   "One supply of 550 W, a second one can be added. 230 W at most."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.securitymagazine.com/articles/91944-extending-the-reach-of-poe-powered-devices-100-meters-is-no-longer-the-limit",
+  "label": null,
+  "publisher": "Security Magazine",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Network cable of copper reaches 100 m at most. Over fibre only the data travel: power needs copper wires, and there are cables with both in one sheath.",
+   "A camera for copper cable needs a small converter at the far end of a fibre, and the converter \"still needed a local source of power\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

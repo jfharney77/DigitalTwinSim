@@ -1,6 +1,6 @@
 # Dell Pro 3 Smartcard Keyboard (KB813): locks the PC when its owner takes the badge along, once somebody has told Windows to
 
-- **Twin:** `DellProSmartcardKeyboardKB813` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellProSmartcardKeyboardKB813/`](../DellProSmartcardKeyboardKB813/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellSafeID` keeps a fingerprint on a chip that never lets it out. The spec [`DellOptimizer`](DellOptimizer.md) watches with a camera whether someone is still there. This one asks nothing and watches nothing. It has a slot, and what is in the slot is needed elsewhere.
 
 ## The idea

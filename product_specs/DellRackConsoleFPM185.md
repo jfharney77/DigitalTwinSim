@@ -1,6 +1,6 @@
 # Dell FPM185 rack console: is the only screen for sixteen servers, and shows one of them
 
-- **Twin:** `DellRackConsoleFPM185` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellRackConsoleFPM185/`](../DellRackConsoleFPM185/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellIDRAC` gives every server its own way in over the network. This is the other way: a drawer in the rack that needs no network and is shared by all.
 
 ## The idea

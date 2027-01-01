@@ -1,6 +1,6 @@
 # Dell Incident Recovery Retainer: hires the fire brigade before the fire, and after a quiet year the hours are gone
 
-- **Twin:** `DellIncidentRecoveryRetainer` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellIncidentRecoveryRetainer/`](../DellIncidentRecoveryRetainer/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerProtect` keeps a copy of the data where no attacker can get at it, and `DellCyberDetect` finds the last clean one. The spec for `DellProSupportInfrastructure` asks when a clock starts. This one is about people, bought by the hour and in advance.
 
 ## The idea

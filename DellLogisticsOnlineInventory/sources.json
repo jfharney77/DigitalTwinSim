@@ -1,0 +1,32 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/lp/specialty-support-services-for-infrastructure",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The service is on Dell's page of special services for data centers, with a link to its data sheet of May 2020."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ca/services/support/technical-support/logistics-online-inventory-solution-ds.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Spare parts lie on the customer's own site, in any place the customer picks, and a program on the web shows what is there.",
+   "Dell recommends what to keep and helps to set up and fill the store.",
+   "The order of a repair: the customer scans the new part out, fits it and sends the broken one back. Dell then sends another by itself, and the customer scans that one in."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerScaleCloudPools anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="94.2" y="31.5" width="126.1" height="57.6" rx="2" fill="#59626e"/>
+<rect x="94.2" y="111" width="126.1" height="57.6" rx="2" fill="#59626e"/>
+<rect x="28.4" y="111" width="43.9" height="57.6" rx="2" fill="#59626e"/>
+<rect x="239.5" y="31.5" width="52.1" height="26" rx="2" fill="#59626e"/>
+<rect x="239.5" y="63" width="52.1" height="26" rx="2" fill="#59626e"/>
+<rect x="239.5" y="111" width="52.1" height="26" rx="2" fill="#59626e"/>
+<rect x="239.5" y="142.5" width="52.1" height="26" rx="2" fill="#59626e"/>
+<rect x="28.4" y="31.5" width="43.9" height="26" rx="2" fill="#59626e"/>
+<rect x="28.4" y="63" width="43.9" height="26" rx="2" fill="#59626e"/>
+</g>
+</svg>

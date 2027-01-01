@@ -2812,6 +2812,247 @@
   "DellEnterpriseHub": {
    "hardware": false,
    "reason": "software: the map shows what it does, not a box"
+  },
+  "DellMonitorP2425E": {
+   "hardware": true,
+   "product": "Dell Pro 24 Plus 16:10 Monitor P2425E",
+   "model": [
+    "p2425e"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellOpenManageServiceNow": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellIntegratedRack5000": {
+   "hardware": true,
+   "product": "Dell Integrated Rack 5000",
+   "model": [
+    "ir5000"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAlienwareProKeyboard": {
+   "hardware": true,
+   "product": "Alienware Pro Wireless Gaming Keyboard",
+   "model": [
+    "pro wireless"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellSmartFabricServices": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellLogisticsOnlineInventory": {
+   "hardware": false,
+   "reason": "a service: the map shows where the spare parts are, not a box"
+  },
+  "DellSafeSupplyChain": {
+   "hardware": false,
+   "reason": "a service: the map shows seals on a journey, not a box"
+  },
+  "DellSoundbarSB725": {
+   "hardware": true,
+   "product": "Dell Pro 7 Conferencing Soundbar SB725",
+   "model": [
+    "sb725"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellCableManagementArm": {
+   "hardware": true,
+   "product": "PowerEdge Cable Management Arm",
+   "model": [
+    "cable management arm"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellConnectedProvisioning": {
+   "hardware": false,
+   "reason": "a service: the map shows what is loaded where, not a box"
+  },
+  "DellPowerScaleCloudPools": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPowerSwitchS5296F": {
+   "hardware": true,
+   "product": "PowerSwitch S5296F-ON",
+   "model": [
+    "s5296f"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellIncidentRecoveryRetainer": {
+   "hardware": false,
+   "reason": "a contract: the map shows hours, not a box"
+  },
+  "DellAccidentalDamage": {
+   "hardware": false,
+   "reason": "a contract: the map shows vouchers, not a box"
+  },
+  "DellPowerSwitchE3224F": {
+   "hardware": true,
+   "product": "PowerSwitch E3224F-ON",
+   "model": [
+    "e3224f"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAlienwareAW3226Q": {
+   "hardware": true,
+   "product": "Alienware 32 AW3226Q",
+   "model": [
+    "aw3226q"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProSlimPlusXE5": {
+   "hardware": true,
+   "product": "Dell Pro Slim Plus XE5",
+   "model": [
+    "xe5"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellVirtualEdgePlatform1400": {
+   "hardware": true,
+   "product": "Virtual Edge Platform 1400",
+   "model": [
+    "vep1400",
+    "vep 1400"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellRackConsoleFPM185": {
+   "hardware": true,
+   "product": "Dell FPM185 rack console",
+   "model": [
+    "fpm185"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellBreakoutCable100To25": {
+   "hardware": true,
+   "product": "Dell 100GbE to 4x25GbE breakout cable",
+   "model": [
+    "breakout"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellRuggedControlCenter": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellDataDomainRetentionLock": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPowerStore500T": {
+   "hardware": true,
+   "product": "PowerStore 500T",
+   "model": [
+    "500t"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPERCS160": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellManagementPortal": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellProSmartcardKeyboardKB813": {
+   "hardware": true,
+   "product": "Dell Pro 3 Smartcard Keyboard KB813",
+   "model": [
+    "kb813"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerScaleSyncIQ": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellMainframeZDP": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellTransceiver100GSR12": {
+   "hardware": true,
+   "product": "Dell 100GbE SR1.2 transceiver",
+   "model": [
+    "sr1.2"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellDataDestruction": {
+   "hardware": false,
+   "reason": "a service: the map shows two lists, not a box"
   }
  }
 }

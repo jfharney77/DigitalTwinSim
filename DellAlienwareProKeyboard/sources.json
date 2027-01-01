@@ -1,0 +1,90 @@
+[
+ {
+  "url": "https://keebsforall.com/en-ca/blog/2-4ghz-wireless-protocols-what-you-need-to-know",
+  "label": null,
+  "publisher": "KeebsForAll",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Bluetooth reports to the computer at most 125 times a second. A 2.4 GHz radio can do up to 8,000."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://reviewed.com/gaming/content/alienware-pro-wireless-gaming-keyboard-review",
+  "label": null,
+  "publisher": "Reviewed",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The 72 hours are at half brightness."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://techpowerup.com/review/alienware-pro-wireless-gaming-keyboard/6.html",
+  "label": null,
+  "publisher": "TechPowerUp",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "About 30 hours at full brightness and about 65 to 70 at half, over 2.4 GHz. Charging takes 2 to 3 hours. The lights go out after a while without typing, as delivered.",
+   "Over Bluetooth with lights the reviewer expects about 40 hours at full brightness and nearly 100 at half. That is more than this twin's sum would give, so the twin gives no figure for lights over Bluetooth."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-uk/shop/aw-pro-wl-gaming-kbd/apd/545-BBFQ/pc-accessories",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Up to 72 hours of battery life with the default lighting and up to 798 hours with RGB off over a 2.4GHz connection.\" RGB is the name for the coloured lights.",
+   "Up to 1,800 hours over Bluetooth with the lights off. A table on the same page says 2 months, which is a little less.",
+   "It can be used by radio at 2.4 GHz, over Bluetooth or on a USB cable. The battery charges at 2.5 to 7.5 W. It cost £188.41 with tax in Britain in late December.",
+   "By radio and on the cable it reports to the computer 1,000 times a second."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ca/000221444/alienware-pro-wireless-gaming-keyboard-usage-and-troubleing-guide?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The lights have 10 steps of brightness, and the keyboard is delivered at step 5. Over Bluetooth it can switch between three devices."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-in/products/electronics-and-accessories/technical-support/dell-pro-wireless-keyboard-and-mouse-km5221w-data-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "An office keyboard of Dell's, in the set KM5221W, runs for up to 36 months on two AAA cells."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,35 @@
+[
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h15048-wp-powerscale-onefs-snapshotiq.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Each run leaves one snapshot at the far side for emergencies, and replaces the one before it. Keeping older ones needs a SnapshotIQ license there.",
+   "A snapshot takes no room when it is made. It grows with what is changed or deleted afterwards."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h8224-replication-isilon-synciq-wp.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "There are two kinds of rule. \"Synchronize\" makes the far folder an exact duplicate, so a file that was deleted at home is removed there on the next run. \"Copy\" keeps it there.",
+   "While the rule stands, only its own runs write to the far folder. To work there, the target is set to allow writes. Breaking the link for good means a full copy later.",
+   "\"By default, OneFS does not record when files or directories are deleted on the target cluster.\" The record can be switched on.",
+   "A run can start by the clock, or whenever something at home changes. For the second, SyncIQ looks every 10 seconds.",
+   "SyncIQ copies in the background and nobody at home waits for the far side. After a disaster the far copy is as old as the last finished run."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

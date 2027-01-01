@@ -1,0 +1,117 @@
+[
+ {
+  "url": "https://delltechnologies.com/asset/en-ie/solutions/business-solutions/educational-training/dell-management-portal-brochure.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The portal lists every managed Dell PC with its user, service tag and model. It shows the \"current and previous\" BIOS password of each, hidden until someone asks. It also puts Dell's programs into Intune at one click."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/command-configure-v42_users-guide_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Dell's program Command | Configure can clear a BIOS password, so nobody has to sit at the keyboard of each PC while it starts. \"It is not possible to clear the password without knowing the existing password.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/answers/questions/1374199/how-to-clear-known-bios-password-%28dell%29",
+  "label": null,
+  "publisher": "Microsoft Q&A",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "An answer in Microsoft's forum names Dell's module for PowerShell scripts, which has a command for clearing a known password."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/nb-no/mem/intune/configuration/bios-configuration",
+  "label": null,
+  "publisher": "Microsoft Learn",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Intune generates a unique device password for each device\", and stores it. A PC that already has a BIOS password from elsewhere can't be managed this way.",
+   "\"Unenrolling the device from Intune doesn't remove the BIOS password.\" An administrator can still read it through a programming interface from Microsoft.",
+   "\"If the Intune subscription for your tenant ends, then there's no way to read or retrieve BIOS passwords. In this situation, your only option is to contact your OEM.\" Microsoft advises keeping a copy outside Intune.",
+   "One right lets a person read a single PC's password, called Read Bios Password. Reading all of them at once takes a full Intune administrator."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000140298",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "For a lost BIOS password Dell asks for proof of ownership, PC by PC. \"If recovery isn't possible, motherboard replacement may be needed.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000214308/dell-command-endpoint-configure-for-microsoft-intune",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A small Dell program must be on each PC first, and an administrator has to install it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/da-dk/solutions/business-solutions/industry-market/dell-command-endpoint-configure-for-microsoft-intune-white-paper.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Each PC gets \"a strong and unique per-device BIOS password that is automatically rotated every time it's used\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/da-dk/solutions/business-solutions/technical-support/dell-management-portal-technical-paper.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Whoever uses the portal needs Intune administrator rights."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

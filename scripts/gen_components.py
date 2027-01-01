@@ -899,6 +899,96 @@ EDITORIAL: dict[str, tuple[str, str, str]] = {
 
     "DellEnterpriseHub": ("platform", "built",
             "A site that gives a model, a server and tested settings, and counts only answers that come in time: the same server is good for 1,024 people with short questions and 128 with long texts."),
+
+    "DellMonitorP2425E": ("client", "built",
+            "An office monitor with 1,200 lines where its sister has 1,080: menus take the same number of lines on both, so all of the extra goes to the page, and a film gets two black bars."),
+
+    "DellOpenManageServiceNow": ("management", "built",
+            "A link that turns server faults and Dell's support cases into help-desk tickets every 15 minutes: without it three lists about one broken disk soon disagree, and when its password runs out an empty list looks like a good week."),
+
+    "DellIntegratedRack5000": ("facility", "built",
+            "An AI rack that keeps the usual 19 inches: every switch and ordinary server still fits beside the graphics servers, and the price is height, because the same eight cards stand 174 mm tall instead of 140."),
+
+    "DellAlienwareProKeyboard": ("client", "built",
+            "A wireless keyboard that runs 798 hours with its lights off and 72 with them on, by Dell's figures: about nine tenths of the battery goes into being looked at."),
+
+    "DellSmartFabricServices": ("network", "built",
+            "Switches that find each other and make over 99% of a rack's settings by themselves, by Dell's claim: in return only a short list of commands works, and leaving the mode deletes everything they set."),
+
+    "DellLogisticsOnlineInventory": ("management", "built",
+            "A cupboard of spare parts on your own site: the repair happens in minutes and the waiting comes afterward, for the shelf, as long as somebody scans every part out."),
+
+    "DellSafeSupplyChain": ("lifecycle", "built",
+            "Tape on the box and a seal on the pallet that remember being opened: they lock nothing, and they tell you nothing if nobody at the door looks."),
+
+    "DellSoundbarSB725": ("client", "built",
+            "A speaker bar under the monitor that keeps the office's noise out of your call: the far end thinks you are alone, while four of twelve colleagues can now follow both sides."),
+
+    "DellCableManagementArm": ("server", "built",
+            "A folding arm that lets a running server be pulled out with all its cables on, so nothing is unplugged to reach the lid; in return it hangs in front of whatever is changed from the back."),
+
+    "DellConnectedProvisioning": ("lifecycle", "built",
+            "A laptop that gets its company's programs in the factory, so only half a gigabyte is left for the first morning, unless the box has waited more than six months and everything may have to be loaded again."),
+
+    "DellPowerScaleCloudPools": ("storage", "built",
+            "Old files sent to cheaper storage in the cloud, with a slip of 8 KB left under the same name: the folder looks complete, also on the day when the cloud can't be reached."),
+
+    "DellPowerSwitchS5296F": ("network", "built",
+            "A 96-port switch that can serve two racks from one box: one thing to buy and to name, and one restart that silences both racks unless every server is also plugged into a second."),
+
+    "DellIncidentRecoveryRetainer": ("resilience", "built",
+            "Hours of an incident team bought before anything happens: on the bad morning nobody has to be found and no contract signed, and after a quiet year what wasn't used is gone."),
+
+    "DellAccidentalDamage": ("lifecycle", "built",
+            "Cover for coffee and stairs that forgives one mishap a year: five years are five vouchers, and an unused one doesn't help in a clumsy year."),
+
+    "DellPowerSwitchE3224F": ("network", "built",
+            "A switch with 24 sockets for glass fibre that reaches a gatehouse kilometres away, where copper ends after 100 m: it brings the network there and no electricity."),
+
+    "DellAlienwareAW3226Q": ("client", "built",
+            "A 4K gaming monitor that stops at 165 pictures a second where Dell's dearer one shows 240: in the heaviest games the graphics card draws about 40, and both screens show the same 40."),
+
+    "DellProSlimPlusXE5": ("lifecycle", "built",
+            "A desktop that stays the same for up to five years, for makers who build it into a device that was approved with exactly this PC: what it sells is time in which nothing changes."),
+
+    "DellVirtualEdgePlatform1400": ("edge", "built",
+            "A small box that becomes a router or a firewall by loading a program: a shop changes its trade from afar, and up to sixteen cores have to be enough for all of them together."),
+
+    "DellRackConsoleFPM185": ("management", "built",
+            "A screen and keyboard in a drawer one unit high for sixteen servers that have none: it needs no network, and it shows one of them at a time."),
+
+    "DellBreakoutCable100To25": ("network", "built",
+            "A cable that turns one 100G switch port into four 25G links for four servers: each has a port of its own, but one damaged wire means pulling the plug that all four share."),
+
+    "DellRuggedControlCenter": ("client", "built",
+            "A key that makes a rugged laptop go dark, silent and off the air while it works on: it switches off what is ticked in a list, and nothing that somebody forgot to tick."),
+
+    "DellDataDomainRetentionLock": ("resilience", "built",
+            "A lock on backups that knows no password: until its date nobody deletes them, not a thief, not the administrator, so a store that was locked full by mistake can only wait."),
+
+    "DellPowerStore500T": ("storage", "built",
+            "The smallest PowerStore gives all 25 front slots to data: it keeps the newest writes in memory guarded by a battery, where its larger sisters spend four slots on special drives."),
+
+    "DellPERCS160": ("server", "built",
+            "RAID made by a program on the server's own processor: every write goes to two drives with no card to buy, and as delivered it says done only when the drives have it, because its memory forgets in a power cut."),
+
+    "DellManagementPortal": ("management", "built",
+            "Every PC gets a BIOS password of its own that nobody has to know: one leaked password opens one PC and not a hundred, and the passwords stay in the PCs even when the list that knows them is gone."),
+
+    "DellProSmartcardKeyboardKB813": ("client", "built",
+            "A keyboard with a slot for the badge that also opens the canteen door: whoever leaves takes it along, and the PC locks, once somebody has told Windows to do that."),
+
+    "DellPowerScaleSyncIQ": ("storage", "built",
+            "A program that makes a folder in another town match this one at set times: it brings new files over and carries out deletions just as faithfully, mistakes included."),
+
+    "DellMainframeZDP": ("resilience", "built",
+            "Pictures of a mainframe's disks every few minutes in up to 1,024 fields: halving the gap between them halves how far back they reach, unless you give them more fields."),
+
+    "DellTransceiver100GSR12": ("network", "built",
+            "A transceiver that sends light both ways through each of two fibres: twelve strands already in the building carry six 100G links, where the usual kind uses up all twelve for one."),
+
+    "DellDataDestruction": ("lifecycle", "built",
+            "A service that shreds a room full of old drives and lists each one: the list proves what was destroyed, and only a list the company wrote itself beforehand can show the drive nobody brought."),
 }
 
 #: Former directory names. scripts/dev.sh and scripts/smoke.sh accept them, so a

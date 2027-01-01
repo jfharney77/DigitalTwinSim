@@ -1,6 +1,6 @@
 # SmartFabric Services: does 99 of 100 network settings by itself, and in return takes away the keyboard for the last one
 
-- **Twin:** `DellSmartFabricServices` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellSmartFabricServices/`](../DellSmartFabricServices/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellSmartFabricManager` checks a plan and then pushes it to switches with another operating system. The spec for `DellEnterpriseSONiC` is about the choice of that system. Here the switches run Dell's own OS10, need no separate manager, and agree among themselves. The twin asks what that costs.
 
 ## The idea

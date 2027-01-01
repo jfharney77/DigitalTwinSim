@@ -1,6 +1,6 @@
 # Dell 100GbE to 4x25GbE breakout cable: joins four servers to one port, and to one plug that must not be pulled
 
-- **Twin:** `DellBreakoutCable100To25` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellBreakoutCable100To25/`](../DellBreakoutCable100To25/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerSwitchS5232F` counts how many ports a fabric has, and `DellPowerSwitchS5224F` counts what is left when two switches are paired. Neither looks at the cable. This one shows what is shared when four links leave through a single plug.
 
 ## The idea

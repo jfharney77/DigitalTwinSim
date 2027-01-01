@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://delltechnologies.com/asset/it-it/solutions/oem-solutions/technical-support/optiplex-xe4-sff-mt-oem-unique-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The model before, the OptiPlex XE4: \"minimum three-and-a-half-year purchase life cycle\", \"a nine-month managed product transition with static CPU stability\" and \"six months in-advance visibility to key component changes\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/desktops-and-all-in-ones/technical-support/dell-pro-micro-plus-xe-desktop-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The small Micro version promises less: up to three years."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/desktops-and-all-in-ones/technical-support/dell-pro-slim-plus-xe5-product-brochure.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"An extended purchase lifecycle of up to five years\", and \"managed transitions\" are counted inside it. No months are named for them.",
+   "\"XE platforms provide extended transitions and stability for OEM Solutions customers\", which are firms that build the PC into something of their own.",
+   "It runs in rooms of 5 to 45 °C. A dust filter, a cover for the cables and a serial port are options. The case is 303.5 x 95 x 293 mm.",
+   "Processors from Core Ultra 5 235 to Core Ultra 9 285. Dell publishes a schedule for new drivers and downloads."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/desktops-and-all-in-ones/technical-support/dell-pro-tower-plus-xe5-desktop-product-datasheet.pdf.external",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The tower version makes the same promise of up to five years, again with no months for the transition."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/architecture-and-technology/vpro/stable-it-platform-program/overview.html?iid=SEARCH",
+  "label": null,
+  "publisher": "intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Companies that want calm can buy PCs from a program of Intel's, with \"zero hardware changes for a minimum of 15 months\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

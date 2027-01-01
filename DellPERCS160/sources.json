@@ -1,0 +1,92 @@
+[
+ {
+  "url": "https://cdn.multitronic.fi/media/f/6/mmo_120553572_1715427132_865_2430223.pdf",
+  "label": null,
+  "publisher": "Dell PERC S160 User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Two drives make a mirror, called RAID 1. Three to eight make a RAID 5 and four to eight a RAID 10. The server needs at least 16 GB of memory.",
+   "A check compares the two halves of a mirror. If they differ, \"the data on the primary physical disk in a mirror set is assumed to be the correct data\". Dell recommends running it regularly.",
+   "The check has to be started by someone, with Dell's management program or by a schedule there. The setup screens of the server can't start it.",
+   "Under Linux the server can start only from a mirror. Other kinds are made with Linux's own tools.",
+   "The guide lists servers such as the R660, R760, R6615, R7625 and C6620."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/perc10_ug_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The guide for an earlier card, the PERC 10, says how that works. A battery powers the move of the waiting writes into flash, where they can stay \"indefinitely\". With the early \"done\" the card reports as soon as its memory holds the writes."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/article/SLN292279",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The PERC H965i, a card, has 8 GB of memory of its own, listed as flash backed cache."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r660/perc_s160_ug1/virtual-disk-cache-policies?guid=guid-c07b48f8-51a7-466d-963c-6977e1201a3f&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"The PERC S160 uses part of system memory for cache.\" As delivered it writes straight through to the drives.",
+   "\"To enable Write Back (WB), a UPS is recommended.\" Write Back is the early \"done\", and a UPS is a battery supply for the whole server.",
+   "For NVMe drives these settings can't be chosen at all."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-rack-series-spec-sheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The sheet for the newer rack servers lists only cards and the BOSS boot module as storage controllers, and no software RAID."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerEdge-R760/Manual/696981?page=6",
+  "label": null,
+  "publisher": "Dell PERC S160 User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The S160 is \"a Software RAID solution for the Dell PowerEdge systems\". It takes up to 30 drives, SATA and NVMe counted together."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

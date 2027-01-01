@@ -1,6 +1,6 @@
 # PowerSwitch E3224F-ON: reaches the gatehouse that copper can't, and brings it no electricity
 
-- **Twin:** `DellPowerSwitchE3224F` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellPowerSwitchE3224F/`](../DellPowerSwitchE3224F/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerSwitchE3200` starts up a switch of the same series and names this model in its list, no more. `DellPowerSwitchN2248PX` counts the watts that a switch sends along with the data. Here there are none to count, and that is the point.
 
 ## The idea

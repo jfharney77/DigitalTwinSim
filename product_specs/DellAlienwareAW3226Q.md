@@ -1,6 +1,6 @@
 # Alienware 32 4K 165Hz OLED Monitor (AW3226Q): leaves out the pictures that the graphics card wouldn't have drawn anyway
 
-- **Twin:** `DellAlienwareAW3226Q` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellAlienwareAW3226Q/`](../DellAlienwareAW3226Q/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellAlienware27QDOLED` compares two screens by how sharp they are in motion. The spec for `DellAlienware27DualResolution` gives up picture for speed. This one gives up speed, and asks who will miss it.
 
 ## The idea

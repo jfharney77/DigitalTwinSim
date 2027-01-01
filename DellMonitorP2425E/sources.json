@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://learn.microsoft.com/en-us/answers/questions/257675/excel-row-height-logic-calculation",
+  "label": null,
+  "publisher": "Microsoft Q&A",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A row of an Excel table is about 15 points high at the ordinary size. At 96 dots to the inch that is 20 lines."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.cl.cam.ac.uk/~mgk25/iso-paper.html",
+  "label": null,
+  "publisher": "Markus Kuhn",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A sheet of A4 is 210 x 297 mm."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-uk/shop/dell-24-monitor-p2425h/apd/210-bmff/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Its flatter sister, the P2425H, has 1,920 x 1,080 dots at 100 Hz on 23.8 inches. Its glass shows 527.04 x 296.46 mm, and a dot is 0.2745 mm.",
+   "The flatter P2425H stood at £134.32 with tax on the British page in late December, without stock."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-uk/shop/dell-pro-24-plus-16-10-usb-c-hub-monitor-p2425e/apd/210-bmjf/monitors-monitor-accessories",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It could be put in the basket in Britain in late November, for £188.40 with tax."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/210-BLXD/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The P2425E has 1,920 x 1,200 dots at 100 Hz on 24.07 inches. Its glass shows 518.4 x 324 mm, and a dot is 0.270 mm.",
+   "One USB-C cable brings the picture and gives a laptop up to 90 W. The monitor itself uses 15 W in ordinary use and 190 W at the very most.",
+   "$349.99 in the United States, where the page said \"currently unavailable\" in the middle of December."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

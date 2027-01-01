@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellDataDomainRetentionLock anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="36.7" y="26" width="246.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="137.8" y="28.5" width="88.8" height="108.5" rx="2" fill="#e3c24c"/>
+<rect x="137.8" y="148.1" width="88.8" height="23.4" rx="2" fill="#59626e"/>
+<rect x="90.9" y="28.5" width="34.5" height="50.6" rx="2" fill="#d95cbd"/>
+<rect x="90.9" y="86.4" width="34.5" height="50.6" rx="2" fill="#d95cbd"/>
+<rect x="241.4" y="28.5" width="39.5" height="32.1" rx="2" fill="#59626e"/>
+<rect x="241.4" y="66.7" width="39.5" height="32.1" rx="2" fill="#59626e"/>
+<rect x="241.4" y="104.9" width="39.5" height="32.1" rx="2" fill="#59626e"/>
+<rect x="39.1" y="28.5" width="37" height="32.1" rx="2" fill="#59626e"/>
+<rect x="39.1" y="66.7" width="37" height="32.1" rx="2" fill="#59626e"/>
+<rect x="39.1" y="104.9" width="37" height="32.1" rx="2" fill="#59626e"/>
+<rect x="241.4" y="148.1" width="39.5" height="23.4" rx="2" fill="#59626e"/>
+<rect x="39.1" y="148.1" width="37" height="23.4" rx="2" fill="#59626e"/>
+<rect x="90.9" y="148.1" width="34.5" height="23.4" rx="2" fill="#59626e"/>
+</g>
+</svg>

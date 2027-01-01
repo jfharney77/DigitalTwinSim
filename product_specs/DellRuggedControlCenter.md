@@ -1,6 +1,6 @@
 # Dell Rugged Control Center: makes a laptop vanish with one key, but only as far as someone ticked the list beforehand
 
-- **Twin:** `DellRuggedControlCenter` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellRuggedControlCenter/`](../DellRuggedControlCenter/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProRugged14` keeps the laptop running through a whole shift by changing its batteries. Here the same laptop runs just as well, and the task is that nobody notices.
 
 ## The idea

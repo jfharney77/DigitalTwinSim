@@ -1,0 +1,100 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/rugged-control-center_Release-Notes1_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Version 4.7 can't keep the mode's settings when the laptop wakes from hibernation. Newer notes, up to version 4.9 of October 2024, don't mention it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/rugged-control-center_users-guide4_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The person who runs the laptops can lock the Stealth Mode settings, so that a user can't change them. Read in the guide for version 4.2.1."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000216889/rugged-computers-in-rugged-stealth-mode-can-appear-to-be-a-no-post-no-power-issue",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On many rugged Latitudes the key is F9. Owners press it by accident and report a laptop with no power and no picture. Dell's advice is to press F9 again."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/rugged-control-center/drcc_ug/modify-stealth-mode-settings?guid=guid-3b51ea4c-7fe6-4a66-a2e4-169eca23251a&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The list has nine entries: speaker, fans, system lamps, screen brightness, mobile network, Wi-Fi, Bluetooth, GPS and WiGig. The screen can be set to a dim level in place of off. One of the laptop's programmable buttons has to be given this job first."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/rugged-control-center/drcc_ug/stealth-mode?guid=guid-98e501fe-6b23-422a-b853-e54c2a2f0c16&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Stealth Mode turns off \"the display, the LED lights, internal speakers, the fan, and all wireless radios\" together. The settings decide \"which system functions are disabled\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/rugged-control-center/rugged-control-center_4.5_ug/stealth-mode-setting?guid=guid-3d2054bf-2a1b-4cd0-9791-182fb0b63637&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In version 4.5 the mode is off by default. A switch called Persist Stealth Mode on reboot keeps the chosen functions off after a restart. Dell recommends turning it on, and Launch at Startup with it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/dell-pro-rugged-13-extreme-pro-rugged-14-intel-core-ultra-series-3",
+  "label": null,
+  "publisher": "StorageReview",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The Pro Rugged 13 Extreme and the Pro Rugged 14 of 2026 come with the program."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

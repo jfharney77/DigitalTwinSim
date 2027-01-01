@@ -1,0 +1,61 @@
+[
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Legal_Docs/en/us/asset-recovery-services-sd-en.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Shredding at the customer's place is sold for at least 200 pieces. Below that there are additional fees. Taking drives out of machines costs extra.",
+   "Somebody from the customer has to be there on every day of shredding. The customer gathers all devices in one marked place beforehand."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Legal_Docs/en/us/dell-emc-data-destruction-for-enterprise-sb-en.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell notes for each device the \"Serial Number or unique identifier where visible\", and somebody from the customer checks and signs the count.",
+   "The report comes by e-mail within 35 business days.",
+   "Dell is not liable if the customer had the wrong equipment destroyed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/content/dam/digitalassets/active/en/unauth/data-sheets/services/data-sanitization-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The devices don't have to work any more. For wiping they do."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/dt/data-sanitzation-and-data-destruction",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Drives are shredded at the customer's place, and equipment of other makers is taken as well. A certificate is given at the end."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

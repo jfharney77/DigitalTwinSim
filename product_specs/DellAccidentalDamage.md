@@ -1,6 +1,6 @@
 # Dell Accidental Damage Service: forgives one mishap a year, and doesn't let you save them up
 
-- **Twin:** `DellAccidentalDamage` · **Family:** lifecycle · **Status:** proposed
+- **Twin:** [`DellAccidentalDamage/`](../DellAccidentalDamage/README.md) · **Family:** lifecycle · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec for `DellSupportAssistBusiness` is about faults that announce themselves, and the one for `DellKeepYourHardDrive` about what happens to the broken part. Here the fault is a cup of coffee.
 
 ## The idea

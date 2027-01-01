@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellMonitorP2425E anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="33.1" y="26" width="253.9" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="149.8" y="31.1" width="67.3" height="137.8" rx="2" fill="#59626e"/>
+<rect x="38.1" y="43.3" width="68.5" height="125.7" rx="2" fill="#59626e"/>
+<rect x="116.8" y="48.6" width="22.8" height="111.7" rx="2" fill="#59626e"/>
+<rect x="231.1" y="31.1" width="50.8" height="29.2" rx="2" fill="#70bbfb"/>
+<rect x="231.1" y="69.2" width="50.8" height="22.8" rx="2" fill="#59626e"/>
+<rect x="231.1" y="98.3" width="50.8" height="22.8" rx="2" fill="#59626e"/>
+<rect x="231.1" y="127.5" width="50.8" height="17.8" rx="2" fill="#59626e"/>
+<rect x="231.1" y="151.7" width="50.8" height="17.3" rx="2" fill="#59626e"/>
+<rect x="38.1" y="31.1" width="68.5" height="10.2" rx="2" fill="#d95cbd"/>
+</g>
+</svg>

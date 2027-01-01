@@ -1,6 +1,6 @@
 # Dell 100GbE SR1.2 transceiver: sends light both ways through each fibre, so the glass already in the building carries six links and not one
 
-- **Twin:** `DellTransceiver100GSR12` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellTransceiver100GSR12/`](../DellTransceiver100GSR12/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellBreakoutCable100To25`](DellBreakoutCable100To25.md) splits one port into four. `DellPowerSwitchZ9432F` asks which transceivers the fans can cool. This one is about the fibres in the wall between two switches, and how many a link uses up.
 
 ## The idea

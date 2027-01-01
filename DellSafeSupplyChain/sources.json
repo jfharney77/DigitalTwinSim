@@ -1,0 +1,34 @@
+[
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ie/solutions/business-solutions/legal-pricing/dell-supply-chain-security.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On trucks loaded for one customer Dell describes a further seal: a numbered bolt on the doors, \"verified by the customer upon arrival\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-nz/solutions/business-solutions/technical-support/dell-safesupply-chain-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Dell tamper-evident tape added to seal the system box.\" \"Dell tamper-evident pallet seals added before shipping to final destination.\"",
+   "The seals and the wiped drives are paid extras, ordered together with business PCs, and are offered in North America only.",
+   "The sheet says nothing about numbers on these seals, and nothing about what to do when one is broken.",
+   "Drives can be wiped before delivery by the American standard NIST SP 800-88. A drive that can't be wiped is destroyed.",
+   "Beside the seals Dell offers a comparison of the parts in a PC with a list from the factory. Its cloud form is offered worldwide."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]
