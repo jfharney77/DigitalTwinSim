@@ -1,6 +1,6 @@
 # PowerSwitch sFlow: looks at one packet in 32,768, and that is enough to know who fills the line, but not who knocked
 
-- **Twin:** `DellSFlow` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellSFlow/`](../DellSFlow/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsFabric` knows everything about each flow, because it made them up. The spec for `DellStormControl` counts packets and drops some. This one lets all of them pass and guesses.
 
 ## The idea

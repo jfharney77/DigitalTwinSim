@@ -1,0 +1,62 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/bios-settings-for-optimized-performance-on-next-generation-dell-poweredge-servers",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Dell Controlled Turbo helps to keep core frequency at the maximum all-cores Turbo frequency, which reduces jitter.\" It is off as delivered.",
+   "Dell advises it for low latency, and leaves it off for computing centres and general business."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/poweredge-bios-performance-and-workload-tuning-guide-for-16g",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It works only with processor power management at maximum performance and turbo on. The guide also turns it on for AI work, and leaves it off for databases and virtual machines. Only the tables for Intel processors have it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000129434",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "With a licence for one server, one, two or three further steps can be taken off. A trial runs for 30 days.",
+   "Dell names high-frequency trading as an example, and says that the technique \"may provide a better performing solution than turning the turbo off\".",
+   "\"There is some latency in stepping frequency.\" How far turbo goes depends on the number of cores, power and temperature.",
+   "The article's list of servers goes up to the R670 and R770 of the 17th generation. It was last changed in October 2024."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/support/articles/000056901.html",
+  "label": null,
+  "publisher": "Intel support 000056901",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Intel calls a step of 0.1 GHz a bin."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

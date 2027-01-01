@@ -1,6 +1,6 @@
 # Alienware Pro Wireless Gaming Headset: plays the game or the phone and never both, and is so good at silence that you don't hear the phone buzz
 
-- **Twin:** `DellAlienwareProHeadset` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellAlienwareProHeadset/`](../DellAlienwareProHeadset/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProPlusEarbuds` holds two devices at once and has a rule for who is heard. `DellProPremiumHeadset` reckons what noise cancelling costs in battery. This one holds a single device, and the subject is what one doesn't notice.
 
 ## The idea

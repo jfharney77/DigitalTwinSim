@@ -1,0 +1,100 @@
+[
+ {
+  "url": "https://argo-cd.readthedocs.io/en/latest/user-guide/auto_sync/",
+  "label": null,
+  "publisher": "Argo CD documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Out of the box Argo CD only reports a change made by hand: such changes \"will not trigger automated sync\". Putting them back is a switch called self-heal."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://delltechnologies.com/asset/en-au/solutions/service-provider-solutions/industry-market/dtias-acg-research-paper.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Joined with Argo CD, a free program that watches a stored plan, the suite \"can automate the detection and remediation of configuration drift\". Drift means that a server no longer is as the plan says."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://delltechnologies.com/asset/zh-hk/solutions/service-provider-solutions/briefs-summaries/dtias-solution-brief.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The suite sets up servers, systems and cloud software from descriptions of what is wanted. They are written in the open format TOSCA."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/what-do-automation-and-martial-arts-have-in-common",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It holds a golden configuration, which is a copy of how things should be, and shows what differs from it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-telecom-infrastructure-automation-suite-2-4-software-development-kit-guide",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The newest edition seen is 2.4, from November 2025."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ie/solutions/service-provider-solutions/briefs-summaries/bare-metal-orchestrator-solution-brief.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The older Bare Metal Orchestrator \"automatically detects and re-mediates server configuration drift\", for up to 75,000 servers, also from HPE and Supermicro."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.sdxcentral.com/articles/interview/dell-adds-telecom-automation-for-csps-bolsters-red-hat-blocks/2024/02/",
+  "label": null,
+  "publisher": "SDxCentral",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Think of this as BMO evolving into the automation suite,\" a Dell manager said. BMO is the Bare Metal Orchestrator."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

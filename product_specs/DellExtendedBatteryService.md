@@ -1,6 +1,6 @@
 # Dell Extended Battery Service: replaces a worn battery once, and with that the cover is over, however long you paid for
 
-- **Twin:** `DellExtendedBatteryService` · **Family:** lifecycle · **Status:** proposed
+- **Twin:** [`DellExtendedBatteryService/`](../DellExtendedBatteryService/README.md) · **Family:** lifecycle · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec for `DellLongLifeBattery` compares two batteries in the same laptop. The one for `DellAccidentalDamage` gives a voucher for each year, and here there is one for all the years together. `PhysicsClient` can say when the battery is worn.
 
 ## The idea

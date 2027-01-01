@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellIDRACHeatAllowance anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="25.5" y="26" width="269.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="30.8" y="125.6" width="258.3" height="43.1" rx="2" fill="#59626e"/>
+<rect x="84.7" y="31.4" width="51.1" height="83.4" rx="2" fill="#59626e"/>
+<rect x="149.2" y="31.4" width="40.4" height="83.4" rx="2" fill="#59626e"/>
+<rect x="203.1" y="31.4" width="86.1" height="37.7" rx="2" fill="#59626e"/>
+<rect x="203.1" y="77.1" width="86.1" height="37.7" rx="2" fill="#59626e"/>
+<rect x="30.8" y="31.4" width="40.4" height="37.7" rx="2" fill="#59626e"/>
+<rect x="30.8" y="77.1" width="40.4" height="37.7" rx="2" fill="#59626e"/>
+<rect x="88.7" y="41.6" width="43.1" height="21.5" rx="2" fill="#59626e"/>
+<rect x="88.7" y="65.8" width="43.1" height="21.5" rx="2" fill="#59626e"/>
+<rect x="88.7" y="90" width="43.1" height="21.5" rx="2" fill="#59626e"/>
+</g>
+</svg>

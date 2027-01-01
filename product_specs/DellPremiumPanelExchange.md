@@ -1,6 +1,6 @@
 # Dell Premium Panel Exchange: takes a monitor back for one bright dot, and leaves you with five dark ones
 
-- **Twin:** `DellPremiumPanelExchange` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellPremiumPanelExchange/`](../DellPremiumPanelExchange/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellUltraSharp326K` asks how small a dot must be before the eye loses it. The spec for `DellAccidentalDamage` is about harm done by the owner. Here the fault was there when the box was opened, or came by itself, and the question is whether it counts.
 
 ## The idea

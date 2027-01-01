@@ -1,6 +1,6 @@
 # PowerEdge HBA465i: hands you the drives just as they are, and all the care for them as well
 
-- **Twin:** `DellHBA465i` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellHBA465i/`](../DellHBA465i/README.md) · **Family:** server · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPERC13` is the controller that takes this care over. The spec for [`DellPERCS160`](DellPERCS160.md) is RAID done by software on the server itself. This card does no RAID at all, and people buy it for that.
 
 ## The idea

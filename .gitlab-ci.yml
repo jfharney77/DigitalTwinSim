@@ -62,11 +62,13 @@ pytest:
           - DellAlienwareArea51
           - DellAlienwareAurora
           - DellAlienwareOLED39
+          - DellAlienwareProHeadset
           - DellAlienwareProKeyboard
           - DellAlienwareProMouse
           - DellAvamar
           - DellBreakoutCable100To25
           - DellCableManagementArm
+          - DellChassisIntrusion
           - DellChromebook11
           - DellChromebook14
           - DellCircularDesign
@@ -74,6 +76,7 @@ pytest:
           - DellCloudIQ
           - DellCloudLink
           - DellCloudSnapshotManager
+          - DellComfortViewPlus
           - DellCommandSecureBIOS
           - DellCompactKeyboardKB740
           - DellConferenceMonitorP5525QC
@@ -85,11 +88,13 @@ pytest:
           - DellConnectrixMDS9396V
           - DellConnectrixMP7850B
           - DellContainerStorageModules
+          - DellControlledTurbo
           - DellCreatorEditionDesktop
           - DellCyberDetect
           - DellDataDestruction
           - DellDataDomainCloudTier
           - DellDataDomainInstantAccess
+          - DellDataDomainLowBandwidth
           - DellDataDomainRetentionLock
           - DellDataDomainVirtualEdition
           - DellDataLakehouse
@@ -104,10 +109,14 @@ pytest:
           - DellEnterpriseHub
           - DellEnterpriseSONiC
           - DellExascale
+          - DellExtendedBatteryService
           - DellFaultResilientMemory
+          - DellForeignCardCooling
           - DellFortZero
+          - DellHBA465i
           - DellHuddleMonitorP4326QEB
           - DellIDRAC
+          - DellIDRACHeatAllowance
           - DellIDRACLockdown
           - DellIDRACSharedPort
           - DellIDRACVirtualMedia
@@ -118,6 +127,7 @@ pytest:
           - DellIntegratedRack5000
           - DellIntegratedRackController
           - DellKeepYourHardDrive
+          - DellLACPFallback
           - DellLatitude7350Detachable
           - DellLatitude7455
           - DellLifecycleController
@@ -127,6 +137,7 @@ pytest:
           - DellME5AutoTiering
           - DellMainframeZDP
           - DellManagementPortal
+          - DellMatchedPowerSupplies
           - DellMetroNode
           - DellMigrate
           - DellMixedUseDrive
@@ -134,19 +145,26 @@ pytest:
           - DellMonitorP2425E
           - DellMonitorP8624QT
           - DellMouseMS526C
+          - DellNVMePrepareToRemove
           - DellNativeEdge
           - DellNetWorker
           - DellOS10ZeroTouch
           - DellObjectScale
           - DellObjectScaleX560
+          - DellOneFSSmallFiles
+          - DellOneFSTransferLimits
+          - DellOnsiteDiagnosis
           - DellOpenManageAnsible
           - DellOpenManageEnterprise
           - DellOpenManageMobile
           - DellOpenManageServiceNow
           - DellOpenManageVMware
           - DellOptimizer
+          - DellOwnershipTransfer
           - DellPCaaS
           - DellPERC13
+          - DellPERCCapacityExpansion
+          - DellPERCPatrolRead
           - DellPERCS160
           - DellPeakShift
           - DellPortableMonitorP1425
@@ -230,6 +248,7 @@ pytest:
           - DellPowerRack
           - DellPowerScale
           - DellPowerScaleA3100
+          - DellPowerScaleAccessZones
           - DellPowerScaleAzure
           - DellPowerScaleCloudPools
           - DellPowerScaleCybersecurity
@@ -268,7 +287,10 @@ pytest:
           - DellPowerSwitchZ9864F
           - DellPowerSwitchZ9964F
           - DellPowerVaultMD2424
+          - DellPowerVaultME5284
           - DellPrecision7875Tower
+          - DellPrecision7960Tower
+          - DellPremiumPanelExchange
           - DellPrivateCloud
           - DellPro13TwoInOne
           - DellPro14
@@ -319,10 +341,12 @@ pytest:
           - DellRuggedControlCenter
           - DellS3225QC
           - DellSE2726HGS
+          - DellSFlow
           - DellSRDFAsynchronous
           - DellSafeBIOS
           - DellSafeDataAbsolute
           - DellSafeID
+          - DellSafeShutter
           - DellSafeSupplyChain
           - DellSecureConnectGateway
           - DellSecureEnterpriseKeyManager
@@ -332,13 +356,16 @@ pytest:
           - DellSmartFabricServices
           - DellSmartFabricStorageSoftware
           - DellSoundbarSB725
+          - DellSpeakerphoneSP325
           - DellStorageDirect
           - DellStorageResourceManager
+          - DellStormControl
           - DellSupportAssistBusiness
           - DellSupportAssistOSRecovery
           - DellSystemErase
           - DellTPMModule
           - DellTechDirect
+          - DellTelecomAutomationSuite
           - DellThinClient
           - DellThunderboltDock
           - DellTransceiver100GSR12
@@ -352,6 +379,7 @@ pytest:
           - DellUltraSharp52
           - DellUnispherePowerMax
           - DellUniversalDockD6000S
+          - DellUplinkFailureDetection
           - DellVirtualEdgePlatform1400
           - DellVirtualStorageIntegrator
           - DellVxRail
@@ -412,7 +440,7 @@ pytest:
     - pytest -q "$SHARD"
 
 # BEGIN CI-FRONTENDS (generated by scripts/gen_ci.py)
-# 354 frontends in 26 shards. Each job builds its share with
+# 382 frontends in 28 shards. Each job builds its share with
 # scripts/build_frontends.sh, which runs `npm run build` (tsc, then vite build)
 # in every listed frontend and fails if any of them fails. Run the same thing
 # locally with `scripts/build_frontends.sh <Component>...`.
@@ -420,151 +448,166 @@ pytest:
 # On a merge-request pipeline only the frontends the request touches are
 # built (everything, if packages/ or the root lockfile changed).
 #
-# shard 1/26 (14):
+# shard 1/28 (14):
 #   DDR5DIMM Dell14S Dell15Laptop Dell27Plus4K DellAIOpsIncidentManagement
 #   DellAX770 DellAccidentalDamage DellAlienware DellAlienware25
 #   DellAlienware25QDOLED DellAlienware27DualResolution DellAlienware27QDOLED
 #   DellAlienware34QDOLED DellAlienwareAW3226Q
-# shard 2/26 (14):
+# shard 2/28 (14):
 #   DellAlienwareArea51 DellAlienwareAurora DellAlienwareOLED39
-#   DellAlienwareProKeyboard DellAlienwareProMouse DellAvamar
-#   DellBreakoutCable100To25 DellCableManagementArm DellChromebook11
-#   DellChromebook14 DellCircularDesign DellClientDeviceManager DellCloudIQ
-#   DellCloudLink
-# shard 3/26 (14):
-#   DellCloudSnapshotManager DellCommandSecureBIOS DellCompactKeyboardKB740
+#   DellAlienwareProHeadset DellAlienwareProKeyboard DellAlienwareProMouse
+#   DellAvamar DellBreakoutCable100To25 DellCableManagementArm
+#   DellChassisIntrusion DellChromebook11 DellChromebook14 DellCircularDesign
+#   DellClientDeviceManager
+# shard 3/28 (14):
+#   DellCloudIQ DellCloudLink DellCloudSnapshotManager DellComfortViewPlus
+#   DellCommandSecureBIOS DellCompactKeyboardKB740
 #   DellConferenceMonitorP5525QC DellConnectedProvisioning DellConnectrixDCX7
 #   DellConnectrixDS7710B DellConnectrixDS7730B DellConnectrixDS8820B
-#   DellConnectrixMDS9396V DellConnectrixMP7850B DellContainerStorageModules
-#   DellCreatorEditionDesktop DellCyberDetect
-# shard 4/26 (14):
-#   DellDataDestruction DellDataDomainCloudTier DellDataDomainInstantAccess
+#   DellConnectrixMDS9396V DellConnectrixMP7850B
+# shard 4/28 (14):
+#   DellContainerStorageModules DellControlledTurbo DellCreatorEditionDesktop
+#   DellCyberDetect DellDataDestruction DellDataDomainCloudTier
+#   DellDataDomainInstantAccess DellDataDomainLowBandwidth
 #   DellDataDomainRetentionLock DellDataDomainVirtualEdition DellDataLakehouse
 #   DellDataOrchestrationEngine DellDataProcessingEngine
-#   DellDataProtectionAdvisor DellDataSearchEngine DellDesksideAgenticAI
-#   DellDiskLibraryDLm8700 DellDisplayPeripheralManager DellE2426H
-# shard 5/26 (14):
-#   DellEnterpriseHub DellEnterpriseSONiC DellExascale
-#   DellFaultResilientMemory DellFortZero DellHuddleMonitorP4326QEB DellIDRAC
-#   DellIDRACLockdown DellIDRACSharedPort DellIDRACVirtualMedia DellIR7000
-#   DellImageAssist DellIncidentRecoveryRetainer DellInsightIQ
-# shard 6/26 (14):
-#   DellIntegratedRack5000 DellIntegratedRackController DellKeepYourHardDrive
-#   DellLatitude7350Detachable DellLatitude7455 DellLifecycleController
-#   DellLiveOptics DellLogisticsOnlineInventory DellLongLifeBattery
-#   DellME5AutoTiering DellMainframeZDP DellManagementPortal DellMetroNode
-#   DellMigrate
-# shard 7/26 (14):
-#   DellMixedUseDrive DellMonitorP2424HT DellMonitorP2425E DellMonitorP8624QT
-#   DellMouseMS526C DellNativeEdge DellNetWorker DellOS10ZeroTouch
-#   DellObjectScale DellObjectScaleX560 DellOpenManageAnsible
-#   DellOpenManageEnterprise DellOpenManageMobile DellOpenManageServiceNow
-# shard 8/26 (14):
-#   DellOpenManageVMware DellOptimizer DellPCaaS DellPERC13 DellPERCS160
-#   DellPeakShift DellPortableMonitorP1425 DellPowerCoolERDHx
-#   DellPowerEdgeC6600 DellPowerEdgeHS5610 DellPowerEdgeM9825
-#   DellPowerEdgeMX7000 DellPowerEdgeR260 DellPowerEdgeR360
-# shard 9/26 (14):
+#   DellDataProtectionAdvisor
+# shard 5/28 (14):
+#   DellDataSearchEngine DellDesksideAgenticAI DellDiskLibraryDLm8700
+#   DellDisplayPeripheralManager DellE2426H DellEnterpriseHub
+#   DellEnterpriseSONiC DellExascale DellExtendedBatteryService
+#   DellFaultResilientMemory DellForeignCardCooling DellFortZero DellHBA465i
+#   DellHuddleMonitorP4326QEB
+# shard 6/28 (14):
+#   DellIDRAC DellIDRACHeatAllowance DellIDRACLockdown DellIDRACSharedPort
+#   DellIDRACVirtualMedia DellIR7000 DellImageAssist
+#   DellIncidentRecoveryRetainer DellInsightIQ DellIntegratedRack5000
+#   DellIntegratedRackController DellKeepYourHardDrive DellLACPFallback
+#   DellLatitude7350Detachable
+# shard 7/28 (14):
+#   DellLatitude7455 DellLifecycleController DellLiveOptics
+#   DellLogisticsOnlineInventory DellLongLifeBattery DellME5AutoTiering
+#   DellMainframeZDP DellManagementPortal DellMatchedPowerSupplies
+#   DellMetroNode DellMigrate DellMixedUseDrive DellMonitorP2424HT
+#   DellMonitorP2425E
+# shard 8/28 (14):
+#   DellMonitorP8624QT DellMouseMS526C DellNVMePrepareToRemove DellNativeEdge
+#   DellNetWorker DellOS10ZeroTouch DellObjectScale DellObjectScaleX560
+#   DellOneFSSmallFiles DellOneFSTransferLimits DellOnsiteDiagnosis
+#   DellOpenManageAnsible DellOpenManageEnterprise DellOpenManageMobile
+# shard 9/28 (14):
+#   DellOpenManageServiceNow DellOpenManageVMware DellOptimizer
+#   DellOwnershipTransfer DellPCaaS DellPERC13 DellPERCCapacityExpansion
+#   DellPERCPatrolRead DellPERCS160 DellPeakShift DellPortableMonitorP1425
+#   DellPowerCoolERDHx DellPowerEdgeC6600 DellPowerEdgeHS5610
+# shard 10/28 (14):
+#   DellPowerEdgeM9825 DellPowerEdgeMX7000 DellPowerEdgeR260 DellPowerEdgeR360
 #   DellPowerEdgeR470 DellPowerEdgeR4715 DellPowerEdgeR570 DellPowerEdgeR5715
 #   DellPowerEdgeR640 DellPowerEdgeR650 DellPowerEdgeR6525 DellPowerEdgeR660
-#   DellPowerEdgeR660xs DellPowerEdgeR6615 DellPowerEdgeR670
-#   DellPowerEdgeR6715 DellPowerEdgeR6725 DellPowerEdgeR740
-# shard 10/26 (14):
+#   DellPowerEdgeR660xs DellPowerEdgeR6615
+# shard 11/28 (14):
+#   DellPowerEdgeR670 DellPowerEdgeR6715 DellPowerEdgeR6725 DellPowerEdgeR740
 #   DellPowerEdgeR740xd DellPowerEdgeR750 DellPowerEdgeR7515
 #   DellPowerEdgeR7525 DellPowerEdgeR760 DellPowerEdgeR760Thermal
 #   DellPowerEdgeR760xa DellPowerEdgeR760xd2 DellPowerEdgeR760xs
-#   DellPowerEdgeR7615 DellPowerEdgeR7625 DellPowerEdgeR770
-#   DellPowerEdgeR770AP DellPowerEdgeR7715
-# shard 11/26 (14):
-#   DellPowerEdgeR7725 DellPowerEdgeR7725xd DellPowerEdgeR860
-#   DellPowerEdgeR8815 DellPowerEdgeR940 DellPowerEdgeR960 DellPowerEdgeR9810
-#   DellPowerEdgeR9815 DellPowerEdgeR9825 DellPowerEdgeSmartFlow
+#   DellPowerEdgeR7615
+# shard 12/28 (14):
+#   DellPowerEdgeR7625 DellPowerEdgeR770 DellPowerEdgeR770AP
+#   DellPowerEdgeR7715 DellPowerEdgeR7725 DellPowerEdgeR7725xd
+#   DellPowerEdgeR860 DellPowerEdgeR8815 DellPowerEdgeR940 DellPowerEdgeR960
+#   DellPowerEdgeR9810 DellPowerEdgeR9815 DellPowerEdgeR9825
+#   DellPowerEdgeSmartFlow
+# shard 13/28 (14):
 #   DellPowerEdgeStaticRails DellPowerEdgeT160 DellPowerEdgeT360
-#   DellPowerEdgeT560
-# shard 12/26 (14):
-#   DellPowerEdgeXE7100 DellPowerEdgeXE7740 DellPowerEdgeXE8545
-#   DellPowerEdgeXE8640 DellPowerEdgeXE8812 DellPowerEdgeXE9680
-#   DellPowerEdgeXE9685L DellPowerEdgeXE9712 DellPowerEdgeXE9780
-#   DellPowerEdgeXE9785 DellPowerEdgeXE9785L DellPowerEdgeXR5610
-#   DellPowerEdgeXR8610t DellPowerEdgeXR8720t
-# shard 13/26 (14):
-#   DellPowerEdgeXR9700 DellPowerFlex DellPowerFlexPublicCloud
-#   DellPowerManager DellPowerMax DellPowerMaxDataReduction DellPowerPath
-#   DellPowerProtect DellPowerProtectBackupServices DellPowerProtectDD9410
+#   DellPowerEdgeT560 DellPowerEdgeXE7100 DellPowerEdgeXE7740
+#   DellPowerEdgeXE8545 DellPowerEdgeXE8640 DellPowerEdgeXE8812
+#   DellPowerEdgeXE9680 DellPowerEdgeXE9685L DellPowerEdgeXE9712
+#   DellPowerEdgeXE9780 DellPowerEdgeXE9785
+# shard 14/28 (14):
+#   DellPowerEdgeXE9785L DellPowerEdgeXR5610 DellPowerEdgeXR8610t
+#   DellPowerEdgeXR8720t DellPowerEdgeXR9700 DellPowerFlex
+#   DellPowerFlexPublicCloud DellPowerManager DellPowerMax
+#   DellPowerMaxDataReduction DellPowerPath DellPowerProtect
+#   DellPowerProtectBackupServices DellPowerProtectDD9410
+# shard 15/28 (14):
 #   DellPowerProtectDDReadyNode DellPowerProtectDM5500
-#   DellPowerProtectDataManager DellPowerProtectOne
-# shard 14/26 (14):
-#   DellPowerRack DellPowerScale DellPowerScaleA3100 DellPowerScaleAzure
-#   DellPowerScaleCloudPools DellPowerScaleCybersecurity DellPowerScaleF210
-#   DellPowerScaleF910 DellPowerScaleH710 DellPowerScaleMetadataIQ
-#   DellPowerScalePA110 DellPowerScaleSmartConnect
+#   DellPowerProtectDataManager DellPowerProtectOne DellPowerRack
+#   DellPowerScale DellPowerScaleA3100 DellPowerScaleAccessZones
+#   DellPowerScaleAzure DellPowerScaleCloudPools DellPowerScaleCybersecurity
+#   DellPowerScaleF210 DellPowerScaleF910 DellPowerScaleH710
+# shard 16/28 (14):
+#   DellPowerScaleMetadataIQ DellPowerScalePA110 DellPowerScaleSmartConnect
 #   DellPowerScaleSmartLockCompliance DellPowerScaleSmartQuotas
-# shard 15/26 (14):
 #   DellPowerScaleSnapshotIQ DellPowerScaleSyncIQ DellPowerStore
 #   DellPowerStore1200T DellPowerStore500T DellPowerStoreElite
 #   DellPowerSwitchE3200 DellPowerSwitchE3224F DellPowerSwitchN1108EP
+# shard 17/28 (14):
 #   DellPowerSwitchN2248PX DellPowerSwitchN3248TE DellPowerSwitchS3248T
-#   DellPowerSwitchS4348T DellPowerSwitchS5212F
-# shard 16/26 (14):
-#   DellPowerSwitchS5224F DellPowerSwitchS5232F DellPowerSwitchS5296F
-#   DellPowerSwitchS5448F DellPowerSwitchSN5400 DellPowerSwitchSN5600D
-#   DellPowerSwitchSN5610 DellPowerSwitchSN6000 DellPowerSwitchSN6600
+#   DellPowerSwitchS4348T DellPowerSwitchS5212F DellPowerSwitchS5224F
+#   DellPowerSwitchS5232F DellPowerSwitchS5296F DellPowerSwitchS5448F
+#   DellPowerSwitchSN5400 DellPowerSwitchSN5600D DellPowerSwitchSN5610
+#   DellPowerSwitchSN6000 DellPowerSwitchSN6600
+# shard 18/28 (14):
 #   DellPowerSwitchZ9432F DellPowerSwitchZ9864F DellPowerSwitchZ9964F
-#   DellPowerVaultMD2424 DellPrecision7875Tower
-# shard 17/26 (14):
-#   DellPrivateCloud DellPro13TwoInOne DellPro14 DellPro14Premium
-#   DellPro24AllInOnePlus DellPro5HeadsetWH527 DellPro5Micro
-#   DellPro5WirelessHeadset DellPro5WirelessSpeakerphone DellPro7Webcam
-#   DellProAIStudio DellProActivePenPN526 DellProEducation11 DellProKB525C
-# shard 18/26 (14):
-#   DellProKM555 DellProKM746 DellProMaxGB10 DellProMaxGB300 DellProMaxMicro
-#   DellProMaxPlus DellProMaxSlim DellProMaxTowerT2 DellProMonitorArmMDA20
+#   DellPowerVaultMD2424 DellPowerVaultME5284 DellPrecision7875Tower
+#   DellPrecision7960Tower DellPremiumPanelExchange DellPrivateCloud
+#   DellPro13TwoInOne DellPro14 DellPro14Premium DellPro24AllInOnePlus
+#   DellPro5HeadsetWH527
+# shard 19/28 (14):
+#   DellPro5Micro DellPro5WirelessHeadset DellPro5WirelessSpeakerphone
+#   DellPro7Webcam DellProAIStudio DellProActivePenPN526 DellProEducation11
+#   DellProKB525C DellProKM555 DellProKM746 DellProMaxGB10 DellProMaxGB300
+#   DellProMaxMicro DellProMaxPlus
+# shard 20/28 (14):
+#   DellProMaxSlim DellProMaxTowerT2 DellProMonitorArmMDA20
 #   DellProP27Conferencing DellProPlusEarbuds DellProPrecision5
-#   DellProPrecision516S DellProPrecision7R1
-# shard 19/26 (14):
-#   DellProPrecision9T2 DellProPrecision9T4 DellProPrecision9T6
-#   DellProPremiumHeadset DellProRugged10Tablet DellProRugged12Tablet
+#   DellProPrecision516S DellProPrecision7R1 DellProPrecision9T2
+#   DellProPrecision9T4 DellProPrecision9T6 DellProPremiumHeadset
+#   DellProRugged10Tablet DellProRugged12Tablet
+# shard 21/28 (14):
 #   DellProRugged14 DellProSlimPlusXE5 DellProSmartDock
 #   DellProSmartcardKeyboardKB813 DellProSupportInfrastructure DellProTower
-#   DellProTravelHubDA326 DellProWebcamWB5023
-# shard 20/26 (14):
-#   DellQSAAdapter DellQuantumX800 DellRackConsoleFPM185
-#   DellRecoverPointForVMs DellRepositoryManager DellRuggedControlCenter
-#   DellS3225QC DellSE2726HGS DellSRDFAsynchronous DellSafeBIOS
-#   DellSafeDataAbsolute DellSafeID DellSafeSupplyChain
-#   DellSecureConnectGateway
-# shard 21/26 (14):
-#   DellSecureEnterpriseKeyManager DellSecuredComponentVerification
-#   DellServerConfigurationProfile DellSmartFabricManager
+#   DellProTravelHubDA326 DellProWebcamWB5023 DellQSAAdapter DellQuantumX800
+#   DellRackConsoleFPM185 DellRecoverPointForVMs DellRepositoryManager
+#   DellRuggedControlCenter
+# shard 22/28 (14):
+#   DellS3225QC DellSE2726HGS DellSFlow DellSRDFAsynchronous DellSafeBIOS
+#   DellSafeDataAbsolute DellSafeID DellSafeShutter DellSafeSupplyChain
+#   DellSecureConnectGateway DellSecureEnterpriseKeyManager
+#   DellSecuredComponentVerification DellServerConfigurationProfile
+#   DellSmartFabricManager
+# shard 23/28 (14):
 #   DellSmartFabricServices DellSmartFabricStorageSoftware DellSoundbarSB725
-#   DellStorageDirect DellStorageResourceManager DellSupportAssistBusiness
-#   DellSupportAssistOSRecovery DellSystemErase DellTPMModule DellTechDirect
-# shard 22/26 (14):
-#   DellThinClient DellThunderboltDock DellTransceiver100GSR12
-#   DellTransceiver10GBaseT DellTrustedUpdateExperience DellUSBCAdapter280W
-#   DellUltraSharp326K DellUltraSharp32QDOLED DellUltraSharp34
-#   DellUltraSharp49 DellUltraSharp52 DellUnispherePowerMax
-#   DellUniversalDockD6000S DellVirtualEdgePlatform1400
-# shard 23/26 (14):
+#   DellSpeakerphoneSP325 DellStorageDirect DellStorageResourceManager
+#   DellStormControl DellSupportAssistBusiness DellSupportAssistOSRecovery
+#   DellSystemErase DellTPMModule DellTechDirect DellTelecomAutomationSuite
+#   DellThinClient
+# shard 24/28 (14):
+#   DellThunderboltDock DellTransceiver100GSR12 DellTransceiver10GBaseT
+#   DellTrustedUpdateExperience DellUSBCAdapter280W DellUltraSharp326K
+#   DellUltraSharp32QDOLED DellUltraSharp34 DellUltraSharp49 DellUltraSharp52
+#   DellUnispherePowerMax DellUniversalDockD6000S DellUplinkFailureDetection
+#   DellVirtualEdgePlatform1400
+# shard 25/28 (14):
 #   DellVirtualStorageIntegrator DellVxRail DellWebcamWB526
 #   DellWyseManagementSuite DellXCCoreXC770 DellXPS14 DellXPS16CreatorEdition
 #   GPU NvidiaA100 NvidiaBlueField3 NvidiaConnectX8 NvidiaDLSS
 #   NvidiaDRIVEHyperion NvidiaGSync
-# shard 24/26 (14):
+# shard 26/28 (14):
 #   NvidiaGeForceNOW NvidiaGeForceRTX5090 NvidiaGraceCPU NvidiaIGX
 #   NvidiaJetsonAGXThor NvidiaJetsonOrinNanoSuper NvidiaKyber800VDC NvidiaMIG
 #   NvidiaNIM NvidiaOmniverse NvidiaQuantumXPhotonics NvidiaReflex NvidiaRunAI
 #   NvidiaTriton
-# shard 25/26 (14):
+# shard 27/28 (14):
 #   NvidiaVeraRubinNVL72 PhysicsAIFactory PhysicsCDU PhysicsClient
 #   PhysicsCompute PhysicsData PhysicsDataDomain PhysicsDisplay PhysicsFabric
 #   PhysicsFleet PhysicsLifecycle PhysicsME5 PhysicsMX7000 PhysicsRackPower
-# shard 26/26 (4):
+# shard 28/28 (4):
 #   PhysicsResilience PhysicsStorage PhysicsXR compose
 build-frontends:
   stage: validate
   image: node:20
-  parallel: 26
+  parallel: 28
   cache:
     key:
       files:
@@ -672,7 +715,7 @@ e2e-smoke:
     expire_in: 1 week
 
 # BEGIN CI-REDUCED-MOTION (generated by scripts/gen_ci.py)
-# DCI-115: e2e/reduced_motion.check.mjs on all 354 frontends, in 26 shards
+# DCI-115: e2e/reduced_motion.check.mjs on all 382 frontends, in 28 shards
 # (the same alphabetical runs as build-frontends). For each component it starts
 # the backend and the vite dev server, then: with prefers-reduced-motion
 # emulated, nothing repeats for ever on any smoke.json route, flow lines end
@@ -685,7 +728,7 @@ e2e-reduced-motion:
   stage: validate
   image: mcr.microsoft.com/playwright:v1.63.0-noble
   allow_failure: true
-  parallel: 26
+  parallel: 28
   timeout: 60m
   before_script:
     - apt-get update -qq && apt-get install -y -qq python3-venv python3-pip curl >/dev/null

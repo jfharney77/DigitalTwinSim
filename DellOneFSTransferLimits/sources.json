@@ -1,0 +1,35 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The SmartPools job runs once a day by default. Dell advises keeping every group below 90% and holding back at least 10% as a virtual hot spare, which is room for the data of a failed disk."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/onefs-smartpools-transfer-limits",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "New in OneFS 9.5: once a group of disks is fuller than a set share, the rules for files stop sending data there. 90% is the default. It can be set for each group or turned off.",
+   "Before that, \"data would unexpectedly spill over into other storage pools\" when the target was full. With the limits turned off it does so again.",
+   "The limit counts only for the jobs that carry out file rules: SmartPools, SmartPoolsTree and FilePolicy. Whoever writes directly can fill a group to 100%, and then it spills over.",
+   "The size of a file isn't looked at, so a large one may carry the group a little past the mark.",
+   "Where a group has both SSDs and hard disks, both have to be below the mark.",
+   "Dell's article names no alarm and shows no report of what was not moved. It doesn't say that there is none."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

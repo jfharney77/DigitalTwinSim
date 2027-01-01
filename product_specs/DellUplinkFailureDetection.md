@@ -1,6 +1,6 @@
 # PowerSwitch Uplink Failure Detection: switches off healthy ports, because the way behind them is dead and the servers can't see it
 
-- **Twin:** `DellUplinkFailureDetection` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellUplinkFailureDetection/`](../DellUplinkFailureDetection/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerSwitchS5448F` lets one switch of a pair be restarted without a server losing its connection. `PhysicsFabric` has the fault that looks healthy. Here one makes such a fault look worse on purpose.
 
 ## The idea

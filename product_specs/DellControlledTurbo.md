@@ -1,6 +1,6 @@
 # Dell Controlled Turbo: takes away the processor's fastest moments, so that no moment is a slow one
 
-- **Twin:** `DellControlledTurbo` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellControlledTurbo/`](../DellControlledTurbo/README.md) · **Family:** server · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerEdgeR7715` chooses a processor by the price of its licences. `PhysicsClient` has a laptop that runs fast for a short time. This one wants the opposite of fast for a short time.
 
 ## The idea

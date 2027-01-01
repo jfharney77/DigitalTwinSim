@@ -1,6 +1,6 @@
 # Data Domain low-bandwidth optimization: halves what goes over a slow line, and makes a fast one slower
 
-- **Twin:** `DellDataDomainLowBandwidth` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellDataDomainLowBandwidth/`](../DellDataDomainLowBandwidth/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerProtect` and `PhysicsDataDomain` store a piece only once, if they have seen exactly the same before. This one deals with a piece that is almost the same. The spec for `DellPowerScaleSyncIQ` also copies to a second place, and there the question is what is deleted and what is kept, not how thin the line is.
 
 ## The idea

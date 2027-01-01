@@ -1,6 +1,6 @@
 # Dell Ownership Transfer: hands over the repair contract with the laptop, if somebody remembers whose laptop it was
 
-- **Twin:** `DellOwnershipTransfer` · **Family:** lifecycle · **Status:** proposed
+- **Twin:** [`DellOwnershipTransfer/`](../DellOwnershipTransfer/README.md) · **Family:** lifecycle · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellCircularDesign` follows what a laptop is made of. The spec for [`DellPCaaS`](DellPCaaS.md) rents one out and takes it back. This one follows a thing that can't be seen and that most people lose when they sell.
 
 ## The idea

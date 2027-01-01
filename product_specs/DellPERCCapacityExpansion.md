@@ -1,6 +1,6 @@
 # PERC capacity expansion: adds a disk to an array that is in use, and has to move everything on it to do so
 
-- **Twin:** `DellPERCCapacityExpansion` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPERCCapacityExpansion/`](../DellPERCCapacityExpansion/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsME5` rebuilds a disk that died, and `DellPERC13` protects a write with the card's memory. The spec for `DellPERCPatrolRead` reads everything once a week. Here nothing is broken, and everything is rewritten.
 
 ## The idea

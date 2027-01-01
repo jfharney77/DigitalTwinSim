@@ -1,0 +1,60 @@
+[
+ {
+  "url": "https://media.bechtle.com/asrc/180712/1c4b3d4ee288fc9434f5175bf56070570/c3/-/261a53e948c148bcafc549c2b42b9edc/speakerphone-dell-pro-filaire-sp325-fiche-technique-1",
+  "label": null,
+  "publisher": "Dell Pro Wired Speakerphone SP325",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's data sheet: a cable of 75 cm with a USB-C plug, and an adapter for USB-A in the box. No battery and no Bluetooth.",
+   "Four microphones that listen in all directions, \"up to 2.5m\".",
+   "125 mm across, 39 mm deep, about 295 g, protected against dust and splashes (IP64). One 60 mm loudspeaker. Certified for Microsoft Teams and Zoom. Three years of warranty."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.cdw.com/product/dell-pro-sp325-speakerphone-usb-c/8457235",
+  "label": null,
+  "publisher": "CDW",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A US dealer asks $157.99. The page gives no date."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-sg/shop/dell-pro-wired-speakerphone-sp325/apd/520-bbmm/audio",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's shop in Singapore still offered it on 2026-12-21, and no page says that it is being withdrawn. The US shop's old address for it now leads to other devices."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-uk/shop/dell-pro-wired-speakerphone-sp325/apd/520-bbmp/audio",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's UK shop lists it as \"Dell Pro 3 Wired Speakerphone\", with a wired USB-C link, a cable of 750 mm and nothing about a battery. Read in a copy from 2026-11-02."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

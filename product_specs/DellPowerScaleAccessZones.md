@@ -1,6 +1,6 @@
 # PowerScale access zones: give two companies one storage cluster, because employee number 1001 works at both
 
-- **Twin:** `DellPowerScaleAccessZones` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPowerScaleAccessZones/`](../DellPowerScaleAccessZones/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerScale` is proud of its single namespace, and here that is the trouble. The spec for `DellPowerScaleSmartConnect` decides which node a caller gets. This one decides which list of people the caller is looked up in.
 
 ## The idea

@@ -1,0 +1,77 @@
+[
+ {
+  "url": "https://dl.dell.com/manuals/common/poweredge_pcie_cooling.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "For a card that Dell knows and that has a thermometer, the server reads the temperature and adjusts the air to it. A known card without one gets a fixed amount that is on record.",
+   "For a third-party card the server guesses the air from the electrical power that the slot is expected to deliver, so that the air reaching the card is no warmer than 55 °C. The paper says that the guess can be too high or too low.",
+   "The guess can be switched off, one slot at a time, or replaced by a number for that slot. Dell advises against switching it off unless you know what the card needs. Other fans still move some air past it.",
+   "A message in the server's log says that a third-party card was found. Without that message the server doesn't treat the card as foreign, and there is nothing to set.",
+   "If a maker builds in the industry's MaxTherm standard, the server can read from a foreign card how much air it needs.",
+   "The rules by which the fans are set are part of iDRAC, the small computer inside a PowerEdge server that looks after it. For a slot left on automatic, the amount of air is \"controlled by iDRAC\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://support.graidtech.com/portal/en/kb/articles/linux-dell-poweredge-servers-run-fans-at-maximum-speed-due-to-pcie-thermal-policy",
+  "label": null,
+  "publisher": "Graid support article",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Newer servers do it too. On a PowerEdge XE7745 a foreign storage card sent its fans to full speed. The card's maker shows how to switch that off for one slot and warns that it bypasses Dell's safeguard."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/Systems-Management/iDRAC9-impossible-to-modify-Fan-Response-for-3rd-Party-PCI-cards/td-p/5975729",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Words of a customer with a T640 and foreign graphics cards: \"all the 6 fans dedicated to PCI slots are running full speed\". After the change they ran \"at 12%, which is almost inaudible\". Dell's staff added that the normal cooling can't be switched off."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000135682",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On servers of the 13th generation the same response was switched on and off with a typed command."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000257346/poweredge-how-to-change-the-fan-speed-offset",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The limit of 55 °C can be lowered to 45 for a foreign card that wants cooler air. The page asks for an Enterprise or Datacenter license. Read in a copy from 2026-10-12."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

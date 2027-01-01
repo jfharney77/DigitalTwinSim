@@ -1,0 +1,63 @@
+[
+ {
+  "url": "https://www.dell.com/community/Isilon/Impact-of-having-same-path-for-two-Access-zones/td-p/7125809",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In Dell's forum a guide is quoted in 2015: a zone's folder must not be the same as another zone's or lie inside it, apart from System. An answer there says that the rule had changed before and would change again."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-authentication-identity-management-and-authorization",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Each zone has its own part of the folder tree and its own services that say who somebody is. Dell's newer papers call it a multi-tenant access zone.",
+   "If the numbers of users and groups overlap, some users could reach files that weren't meant for them. Dell's advice is to keep the ranges apart.",
+   "What is written on the disk depends on the user. As delivered, OneFS writes the number for somebody who has a real one, for example from a UNIX list. For somebody known only to a Windows directory it writes a Windows identity.",
+   "Up to 50 zones on a cluster, and up to 500 from OneFS 9.16 if only NFS is used."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-nfs-design-considerations-and-best-practices",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Over NFS in its plain form, called AUTH_SYS, \"the UID will be included in every NFS operation and checked by the server\". Whoever makes an account with the same number on another computer reaches the same files."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h17463-powerscale-design-and-considerations-for-smb.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A zone can ask only one Active Directory domain, and Dell recommends at most one of each kind of directory service for a zone.",
+   "Two zones may overlap, and should only where data must be shared. If they ask different directories, Windows identities should be written on the disk and not numbers.",
+   "The zone called System should be kept for running the cluster and not for files."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

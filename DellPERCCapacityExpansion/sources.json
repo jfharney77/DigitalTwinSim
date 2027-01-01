@@ -1,0 +1,48 @@
+[
+ {
+  "url": "https://www.dell.com/community/PowerEdge-HDD-SCSI-RAID/Add-a-disk-in-a-raid-5/td-p/4705241",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One user went from three to four disks of 300 GB: \"the reconstruction took approximately 6 hours\". The room in Windows \"must still be expanded\" afterwards.",
+   "In the same thread somebody from Dell advises against restarting the server before the work is done. That and the article don't quite agree."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/000116592/how-reconfigure-a-virtual-disk-or-add-additional-hard-drives",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Disks can be added to an array that is in use, and RAID 5 can be turned into RAID 6 the same way. It \"is non-data destructive as an operation\", and Dell asks for a tested backup first.",
+   "The article advises doing it in a maintenance window. It allows the server to start its operating system while the work goes on, only slower."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-uk/perc-h755/perc11_ug/reconfigure-virtual-disks?guid=guid-be25878d-94bd-4698-a77b-adf68ad0411b&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Until it is finished the card's fast memory isn't used for writing: every write goes straight to the disks. The guide says that this holds for all the arrays on the card.",
+   "\"An automatic drive rebuild or copyback operation will not start until the operation is complete.\" If a disk dies on the way, its repair has to wait. Nor may the disks be moved to another server in that time.",
+   "It isn't possible with RAID 50 and RAID 60, or where several arrays share the same disks. When it is done, no restart is needed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

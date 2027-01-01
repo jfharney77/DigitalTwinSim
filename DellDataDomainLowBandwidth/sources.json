@@ -1,0 +1,87 @@
+[
+ {
+  "url": "https://help.netflix.com/en/node/306",
+  "label": null,
+  "publisher": "help.netflix.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "5 Mb/s, the thin line of this story, is what Netflix asks for to show one film at home in 1080p."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.cs.princeton.edu/courses/archive/spring13/cos598C/shilane.pdf",
+  "label": null,
+  "publisher": "Shilane and others",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The engineers who built it write that the machines give each piece a short sketch, look for a stored piece with the same sketch and send the difference. Reading those old pieces is what costs the time. They advise it up to 6.3 Mb/s. Half of their customers got a further factor of more than 2."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/Data-Domain/DD-Replication-over-WAN-How-to-make-initial-synchronization/td-p/7036013",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "An answer in Dell's forum describes a way round a first copy over a thin line: copy to a second machine on the spot, carry that machine to the other place, and go on from there."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-lv/000010913/79994-mtree-replication-support-of-low-bandwidth-optimization",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It works with today's kind of copying, called MTree replication, on all Data Domain systems, and is set for each copy. On a normal or fast line it can make the copy slower. The article is from 27 March 2026 and gives no limit in Mb/s."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000012092/76082-best-practices-for-directory-and-pool-replication",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It helps on lines with less than 6 Mb/s. Above that \"it is unlikely that any gain in virtual throughput is realized\". Dell also asks for data of which less than 96% is there already, and for two machines with work to spare.",
+   "The dial, called Low-bw-optim, \"should average 2.00 or more\" over several weeks. If it doesn't, or if the line isn't used fully, the function should be turned off."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000228084/replication?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The older kind for which the 6 Mb/s were written, directory replication, isn't supported from version 7.7.1 on."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

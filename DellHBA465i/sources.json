@@ -1,0 +1,143 @@
+[
+ {
+  "url": "https://dell.com/community/en/conversations/poweredge-hddscsiraid/storage-spaces-direct-on-r6525/647f9ff4f4ccf8a8de4e39fc",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A customer's words from 2022: behind a RAID controller in a PowerEdge R6525, disks set to non-RAID still showed up as RAID, and Windows Storage Spaces Direct refused them. The thread has no solution."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/manuals/all-products/esuprt_ser_stor_net/esuprtl_adapters/poweredge-rc-h830_User%27s%20Guide_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A RAID controller finds out how the disks belong together \"from the configuration data on the physical disks\". Disks that come from another controller count as foreign until somebody has them taken over. The guide is for the older PERC H830."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/hba355_ug_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "From the guide of the older HBA355: its drives \"are individual disks that cannot be combined into a RAID volume\". A new card of the same type takes over the firmware and settings of the broken one, and the guide names no step for bringing disks back in."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.redhat.com/en/documentation/red_hat_ceph_storage/7/html/hardware_guide/general-principles-for-selecting-hardware",
+  "label": null,
+  "publisher": "Red Hat Ceph Storage 7",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Red Hat on RAID under its Ceph software: RAID \"duplicates this functionality on the block level and reduces available capacity\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.vmware.com/en/VMware-vSphere/8.0/vsan-planning/GUID-24F074B0-E04C-440E-A1DD-8047E8615485.html",
+  "label": null,
+  "publisher": "VMware",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "\"A standard vSAN cluster must contain a minimum of three hosts that contribute capacity to the cluster.\" The story takes three servers for the same reason."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://enterasource.com/dell-perc-hba465i-24g-front-hba-controller",
+  "label": null,
+  "publisher": "Enterasource",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A dealer in used parts lists the HBA465i for the R660, R760, R6615, R6625 and R7625."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://knowledge.broadcom.com/external/article/424920",
+  "label": null,
+  "publisher": "Broadcom article 424920",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "VMware \"strongly recommends\" for the older form of vSAN that a controller passes the disks through, so that vSAN has \"direct control over individual physical disks\". Read in a copy from 2026-10-26."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r760",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On Dell's order page for the R760 the outside model, the HBA465e, costs $794.83. No price from Dell was seen for the HBA465i."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/article/SLN292279",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The HBA465i has no RAID and no cache. It takes up to 16 drives, SAS at up to 22.5 Gb/s or SATA at 6, and more with an expander.",
+   "In the same list the PERC H965i has 8 GB of cache, RAID 0, 1, 5, 6, 10, 50 and 60, and the same speeds for these drives. It also takes NVMe drives, and the HBA465i doesn't."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-au/products/servers/technical-support/poweredge-r770-technical-guide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "For the newer R770 Dell's guide names only the outside model, the HBA465e, and RAID controllers inside."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]
