@@ -1,6 +1,6 @@
-# Product specs: 385 more Dell products
+# Product specs: 390 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 174 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 179 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -612,3 +612,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 383 | [BoostFS](DellBoostFSMount.md) | resilience | proposed | Makes a backup vault look like a drive in Windows, and when the vault restarts Windows stands still with it | `waiting-for-what-lies-beside-them` |
 | 384 | [A laptop's Service Tag](DellLaptopServiceTag.md) | client | proposed | Lives on the system board, so a repaired laptop has no name until somebody types the old one in, once | `asks-who-it-is` |
 | 385 | [OpenManage Enterprise inventory](DellOMEInventoryRefresh.md) | management | proposed | Knows what it did itself, and goes on reporting old firmware on servers that somebody else updated last night | `true-on-sunday` |
+| 386 | [Secure Boot certificates of 2011](DellSecureBootCertificate.md) | resilience | proposed | Ran out in the summer of 2026, and every PC started the next morning as if nothing had happened | `the-gate-stands-open-as-before` |
+| 387 | [PowerSwitch static bundle](DellStaticPortChannel.md) | network | proposed | Trusts every cable that has a light on, and sends a quarter of the traffic to the wrong switch | `four-lamps-and-a-quarter-missing` |
+| 388 | [Dell monitors and HDCP](DellMonitorHDCP.md) | client | proposed | Everything between the film and the screen has to know the same secret, and the oldest device decides what you see | `the-oldest-hand-decides` |
+| 389 | [A server SSD's reserve](DellSSDHoldUpPower.md) | storage | proposed | Says "saved" before it has saved, because it carries enough power for the last sentence, until the reserve itself fails | `the-candle-is-burned-down` |
+| 390 | [PowerEdge power budget](DellFanPowerBudget.md) | server | proposed | Can't read its fans any more, reckons them at full speed, and declares a good spare supply useless | `the-blind-is-down` |
