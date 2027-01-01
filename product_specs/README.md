@@ -1,6 +1,6 @@
-# Product specs: 335 more Dell products
+# Product specs: 340 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 325 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 330 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -347,3 +347,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 333 | [OneFS permissions](DellOneFSChmod.md) | storage | proposed | Say "done" when Linux closes a folder that Windows has written a list for, and leave it open | `six-clicks-and-nobody-looks-up` |
 | 334 | [Dell's 99.5 Wh laptop battery](DellAirlineBatteryLimit.md) | client | proposed | Stops half a watt-hour below the line that airlines draw, so a longer day can only come from using less | `a-hair-before-the-green-line` |
 | 335 | [iDRAC remote syslog](DellIDRACRemoteSyslog.md) | management | proposed | Keeps a second diary in another house, and never notices when nobody there is writing | `the-second-book-across-the-street` |
+| 336 | [PowerVault tape encryption](DellTapeEncryption.md) | resilience | proposed | Can lock the only copy of its own keys on a tape that needs those keys | `the-key-is-in-the-locked-box` |
+| 337 | [Dell monitor Auto Select](DellMonitorAutoSelect.md) | client | proposed | Follows the computer that makes a noise, not the one you are working on | `dark-because-the-other-one-slept` |
+| 338 | [Dell fiber connectors](DellFiberCleaning.md) | network | proposed | Pass their dirt on, so trying one cable in every port spoils the ports | `the-test-spreads-the-fault` |
+| 339 | [PowerEdge USB port lock](DellFrontUSBPorts.md) | server | proposed | Shuts out a stranger's stick, and the repairer's laptop with it until the server is switched off | `the-helper-needs-the-lights-out` |
+| 340 | [Dell laptop eSIM](DellLaptopESIM.md) | client | proposed | Has no card to lose, so the phone plan can't be moved to the spare laptop either | `the-plan-stays-in-the-broken-one` |
