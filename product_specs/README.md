@@ -1,6 +1,6 @@
-# Product specs: 370 more Dell products
+# Product specs: 375 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 159 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 164 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -597,3 +597,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 368 | [PowerStore volume numbers](DellPowerStoreLUNMismatch.md) | storage | proposed | Call the same disk by another number on the third server, and all goes well until the servers talk about it by number | `number-three-is-not-number-three` |
 | 369 | [Data Domain replication](DellDataDomainStaleReplication.md) | resilience | proposed | Goes on keeping what the other site hasn't fetched yet, even when the other site has been sold | `thirty-thrown-after-seventy` |
 | 370 | [PowerScale moving addresses](DellGratuitousARP.md) | network | proposed | The storage calls out that an address has a new door, and a careful network takes the unasked call for a trick | `the-call-stops-at-the-gate` |
+| 371 | [PowerSwitch port groups](DellSwitchPortGroup.md) | network | proposed | Give four neighboring sockets one speed between them, so making room for one old server turns three new ones away | `one-old-guest-turns-three-away` |
+| 372 | [PowerScale long file names](DellOneFSLongFilenames.md) | storage | proposed | Count a name in bytes and not in letters, so a limit that English never meets stops a Japanese name at 85 | `counted-in-bytes-not-letters` |
+| 373 | [Data Domain physical capacity measurement](DellDataDomainCapacityMeasurement.md) | resilience | proposed | Gives each department a true bill, and the bills don't add up to the disk | `both-bills-are-right-the-sum-is-not` |
+| 374 | [A new Dell laptop's built-in programs](DellFirstStartOffline.md) | client | proposed | Come partly in name only, until the laptop has once been online | `there-in-name-only` |
+| 375 | [iDRAC pending settings](DellIDRACPendingSettings.md) | management | proposed | Wait for the next restart like a sealed letter, and until then no second one is accepted | `the-letter-is-already-sealed` |
