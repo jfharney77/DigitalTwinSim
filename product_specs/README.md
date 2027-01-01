@@ -1,6 +1,6 @@
-# Product specs: 380 more Dell products
+# Product specs: 385 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 169 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 174 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -607,3 +607,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 378 | [PowerScale security scan](DellSecurityScanLabel.md) | resilience | proposed | Reads the label on the door and not the lock, so a hole that was mended long ago is reported every night | `twelve-again-tomorrow` |
 | 379 | [Latitude touchpad border](DellTouchpadBorder.md) | client | proposed | A strip at the edge that feels like the rest and does nothing, because palms come from there | `the-strip-cannot-tell-a-finger` |
 | 380 | [PowerEdge access control between cards](DellPCIeAccessControl.md) | server | proposed | Makes two neighbors write to each other by way of the head office, for safety and at a price | `neighbors-by-way-of-the-head-office` |
+| 381 | [PowerSwitch private VLAN](DellPrivateVLAN.md) | network | proposed | Lets twenty hotel rooms out to the internet and not to each other, until somebody goes round by the front desk | `the-clerk-hands-it-back` |
+| 382 | [A server SSD in a cupboard](DellSSDShelfStorage.md) | storage | proposed | Remembers only as long as somebody switches it on now and then, so the safest place is the wrong one | `nothing-happened-to-them` |
+| 383 | [BoostFS](DellBoostFSMount.md) | resilience | proposed | Makes a backup vault look like a drive in Windows, and when the vault restarts Windows stands still with it | `waiting-for-what-lies-beside-them` |
+| 384 | [A laptop's Service Tag](DellLaptopServiceTag.md) | client | proposed | Lives on the system board, so a repaired laptop has no name until somebody types the old one in, once | `asks-who-it-is` |
+| 385 | [OpenManage Enterprise inventory](DellOMEInventoryRefresh.md) | management | proposed | Knows what it did itself, and goes on reporting old firmware on servers that somebody else updated last night | `true-on-sunday` |
