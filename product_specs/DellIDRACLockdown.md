@@ -1,6 +1,6 @@
 # iDRAC System Lockdown Mode: tells even the administrator no, so the next security update has to wait for somebody with the key
 
-- **Twin:** `DellIDRACLockdown` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellIDRACLockdown/`](../DellIDRACLockdown/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellIDRAC` names the lock among many other things. The spec [`DellServerConfigurationProfile`](DellServerConfigurationProfile.md) shows what a well-meant file can do to a server at work. This one is about a switch that stops both the good and the bad change.
 
 ## The idea

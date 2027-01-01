@@ -3053,6 +3053,231 @@
   "DellDataDestruction": {
    "hardware": false,
    "reason": "a service: the map shows two lists, not a box"
+  },
+  "DellClientDeviceManager": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellMigrate": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellImageAssist": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellOS10ZeroTouch": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellProRugged10Tablet": {
+   "hardware": true,
+   "product": "Dell Pro Rugged 10 Tablet",
+   "model": [
+    "rugged 10"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellCreatorEditionDesktop": {
+   "hardware": true,
+   "product": "Dell Creator Edition Desktop",
+   "model": [
+    "creator edition"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellMetroNode": {
+   "hardware": true,
+   "product": "Dell metro node mn-216",
+   "model": [
+    "metro node"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerScaleSnapshotIQ": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellServerConfigurationProfile": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellTransceiver10GBaseT": {
+   "hardware": true,
+   "product": "Dell SFP+ 10GBASE-T transceiver",
+   "model": [
+    "10gbase-t"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellHuddleMonitorP4326QEB": {
+   "hardware": true,
+   "product": "Dell Pro P 43 Huddle Monitor P4326QEB",
+   "model": [
+    "p4326qeb"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeStaticRails": {
+   "hardware": true,
+   "product": "PowerEdge static rails",
+   "model": [
+    "static rail"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellIDRACLockdown": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPowerMaxDataReduction": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellDataDomainInstantAccess": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPowerScaleF210": {
+   "hardware": true,
+   "product": "PowerScale F210",
+   "model": [
+    "f210"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPro13TwoInOne": {
+   "hardware": true,
+   "product": "Dell Pro 7 13 2-in-1",
+   "model": [
+    "pro 7 13",
+    "pro 13"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellQSAAdapter": {
+   "hardware": true,
+   "product": "Dell QSA28 adapter",
+   "model": [
+    "qsa"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerScaleSmartLockCompliance": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellIDRACVirtualMedia": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellLongLifeBattery": {
+   "hardware": true,
+   "product": "Dell Long Life Cycle battery",
+   "model": [
+    "long life"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellMixedUseDrive": {
+   "hardware": true,
+   "product": "Dell Mixed Use SSD",
+   "model": [
+    "mixed use"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellTPMModule": {
+   "hardware": true,
+   "product": "PowerEdge TPM 2.0 module",
+   "model": [
+    "tpm"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellIDRACSharedPort": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellCompactKeyboardKB740": {
+   "hardware": true,
+   "product": "Dell Compact Multi-Device Wireless Keyboard KB740",
+   "model": [
+    "kb740"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellWebcamWB526": {
+   "hardware": true,
+   "product": "Dell Pro 5 Webcam 2K WB526",
+   "model": [
+    "wb526"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellME5AutoTiering": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellFaultResilientMemory": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
   }
  }
 }

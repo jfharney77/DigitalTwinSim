@@ -1,6 +1,6 @@
 # Product specs: 340 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 155 are built and 185 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 183 are built and 157 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -12,7 +12,7 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 
 ## The one-idea twins
 
-More products were specified after the table below: 30 were built on 2026-12-29 and 114 on 2026-12-30. They share `twinkit/oneidea.py`, its checks in `twinkit/oneidea_checks.py` and the `IdeaTwin` page in `packages/twin-ui`, so each twin is data. Start another with `scripts/idea_twins.py --new`. A change to a shared part reaches all of them, so rerun their suites, `scripts/idea_twins.py --check` and `scripts/golden.py --check`.
+More products were specified after the table below: 30 were built on 2026-12-29 and 142 on 2026-12-30. They share `twinkit/oneidea.py`, its checks in `twinkit/oneidea_checks.py` and the `IdeaTwin` page in `packages/twin-ui`, so each twin is data. Start another with `scripts/idea_twins.py --new`. A change to a shared part reaches all of them, so rerun their suites, `scripts/idea_twins.py --check` and `scripts/golden.py --check`.
 
 Each line gives the idea and the tour's signature step.
 
@@ -160,8 +160,36 @@ Each line gives the idea and the tour's signature step.
 - [zDP for PowerMax](DellMainframeZDP.md), resilience: takes a picture of a mainframe's disks every few minutes, and the closer together the pictures, the sooner the oldest is forgotten. `half-the-gap-half-the-past`
 - [Dell 100GbE SR1.2 transceiver](DellTransceiver100GSR12.md), network: sends light both ways through each fibre, so the glass already in the building carries six links and not one. `six-links-in-the-same-glass`
 - [Dell Data Destruction service](DellDataDestruction.md), lifecycle: gives a list of every drive it shredded, and can't know of the one that nobody brought. `the-three-nobody-brought`
+- [Dell Client Device Manager](DellClientDeviceManager.md), management: lets a few PCs meet a new update first, so that a bad one breaks six and not a hundred and twenty. `six-and-not-a-hundred-and-twenty`
+- [Dell Migrate](DellMigrate.md), lifecycle: carries your files to the new PC and leaves every program behind, which matters most on the day the old PC is wiped. `everything-moved-nothing-runs`
+- [Dell Image Assist](DellImageAssist.md), management: builds one Windows for twenty kinds of PC by leaving the drivers out, and trusts the factory to put them in. `fits-everywhere-because-it-lacks-something`
+- [SmartFabric OS10 Zero-Touch Deployment](DellOS10ZeroTouch.md), network: lets forty switches set themselves up by doing what the first answer on the network tells them. `nobody-was-there`
+- [Dell Pro Rugged 10 Tablet](DellProRugged10Tablet.md), client: has one hole for four kinds of plug, so what it can do outdoors is decided on the order form. `the-rain-closes-the-other-holes`
+- [Dell Creator Edition Desktop](DellCreatorEditionDesktop.md), client: puts Windows and a 100 GB model in one small box, and gives up the socket for a second box. `no-socket-for-the-second`
+- [Dell metro node](DellMetroNode.md), storage: stands between the servers and their storage, so that a whole array can be swapped at noon. `the-old-array-leaves-at-noon`
+- [PowerScale SnapshotIQ](DellPowerScaleSnapshotIQ.md), resilience: keeps for a week whatever you delete, so clearing out a full cluster frees nothing today. `deleted-is-not-gone`
+- [iDRAC Server Configuration Profile](DellServerConfigurationProfile.md), management: makes twenty servers alike with one file, and the same file empties a server that is already at work. `the-file-does-not-ask`
+- [Dell SFP+ 10GBASE-T transceiver](DellTransceiver10GBaseT.md), network: gives a fibre switch a copper socket, with an arm a third as long as a real one. `thirty-metres-not-a-hundred`
+- [Dell Pro P 43 Huddle Monitor (P4326QEB)](DellHuddleMonitorP4326QEB.md), client: shows the far end everyone at the table, and is only built to hear those within three metres. `larger-is-not-louder`
+- [PowerEdge static rails](DellPowerEdgeStaticRails.md), server: carry the server in racks where no other rail fits, and never let it be opened there. `everything-fits-nothing-opens`
+- [iDRAC System Lockdown Mode](DellIDRACLockdown.md), management: tells even the administrator no, so the next security update has to wait for somebody with the key. `the-lock-does-not-ask-why`
+- [PowerMax data reduction](DellPowerMaxDataReduction.md), storage: leaves the busiest fifth of the data as it is, and packs what nobody has touched for a month a second time. `ten-terabytes-for-speed`
+- [Data Domain Instant Access](DellDataDomainInstantAccess.md), resilience: starts lost machines straight out of the backup, and then they are living in the vault. `running-from-the-vault`
+- [PowerScale F210](DellPowerScaleF210.md), storage: sets one box in three aside as insurance, and still only one when there are eight. `the-fourth-box-is-all-yours`
+- [Dell Pro 7 13 2-in-1 (P703260)](DellPro13TwoInOne.md), client: asks on the day you buy it how much memory you will need in its last year. `open-and-nothing-to-add`
+- [Dell QSA adapter](DellQSAAdapter.md), network: lets a small plug into a large port, and puts three quarters of the port to sleep. `one-lane-costs-four`
+- [PowerScale SmartLock compliance mode](DellPowerScaleSmartLockCompliance.md), resilience: throws the cluster's master key away on the first day, and nobody can ever ask for it back. `the-key-is-in-the-ditch`
+- [iDRAC Virtual Media](DellIDRACVirtualMedia.md), management: puts a disc into a server a thousand miles away, and then the server hangs on your laptop. `the-disc-is-on-the-kitchen-table`
+- [Dell Long Life Cycle battery](DellLongLifeBattery.md), client: doesn't give a minute more on the first day, and two or three hours more in the third year. `same-size-other-years`
+- [Dell Mixed Use SSD](DellMixedUseDrive.md), storage: shows you 640 gigabytes less, and lives two and a half times as long on them. `less-on-the-label`
+- [PowerEdge TPM 2.0 module](DellTPMModule.md), resilience: binds itself for life to the first board it is plugged into, and when the board dies the server doesn't know itself. `a-repair-looks-like-a-theft`
+- [iDRAC shared network port](DellIDRACSharedPort.md), management: saves one cable for each server, and goes quiet together with the server it is there to help. `the-same-door`
+- [Dell Pro Plus Compact Keyboard (KB740)](DellCompactKeyboardKB740.md), client: types into any of three computers, and leaves it to you to know which. `hands-and-eyes-apart`
+- [Dell Pro 5 Webcam 2K (WB526)](DellWebcamWB526.md), client: bows to show the paper on your desk, and can't see you while it does. `straight-but-not-sharper`
+- [PowerVault ME5 automated tiering](DellME5AutoTiering.md), storage: carries what you use now to the fast discs, sixteen megabytes a second, and arrives the next morning. `fast-the-next-morning`
+- [PowerEdge Fault Resilient Memory](DellFaultResilientMemory.md), server: keeps a second copy of the one program that would take all the others down with it. `the-house-not-the-guests`
 
-**Left out after a check on 2026-12-30.** [Dell's list of network products](https://www.dell.com/en-us/lp/networking-warranty) gives an end of sale of 2023-12-29 for the PowerSwitch N3208PX-ON and of 2021-12-31 for the S4148U-ON. Dell's release notes call Open Server Manager end of life. [Dell's security-support article](https://www.dell.com/support/kbdoc/en-us/000208328) lists AppSync among products that can no longer be ordered. Three more are left out on the word of others, because Dell's own lifecycle list could not be opened: the PowerVault LTO-9 drive ([a distributor](https://www.arrow.com/globalecs/na/arrow-channel-advisor/dell-exits-lto-tape-market/) says that Dell stopped selling tape on 2025-05-01), the Connectrix MDS-9148V and the AX-4510c (lifecycle sites give ends of sale in June and July 2026). The same list gives 2023-12-29 for the N1108EP-ON and, by operating system, 2023 to 2025 for the N3248TE-ON; both twins were built before that was read, and both are still supported. The security-support article also names PowerPath, without a date and with security updates until 2027-07-31.
+**Left out after a check on 2026-12-30.** [Dell's list of network products](https://www.dell.com/en-us/lp/networking-warranty) gives an end of sale of 2023-12-29 for the PowerSwitch N3208PX-ON and of 2021-12-31 for the S4148U-ON. Dell's release notes call Open Server Manager end of life. [Dell's security-support article](https://www.dell.com/support/kbdoc/en-us/000208328) lists AppSync among products that can no longer be ordered. Three more are left out on the word of others, because Dell's own lifecycle list could not be opened: the PowerVault LTO-9 drive ([a distributor](https://www.arrow.com/globalecs/na/arrow-channel-advisor/dell-exits-lto-tape-market/) says that Dell stopped selling tape on 2025-05-01), the Connectrix MDS-9148V and the AX-4510c (lifecycle sites give ends of sale in June and July 2026). The same list gives 2023-12-29 for the N1108EP-ON and, by operating system, 2023 to 2025 for the N3248TE-ON; both twins were built before that was read, and both are still supported. The security-support article also names PowerPath, without a date and with security updates until 2027-07-31. Two of the next batch are left out too: the Networking MX5108n (end of sale 2026-07-30 in Dell's list, like the MX7116n, MX8116n and MX9116n) and Data Domain Smart Scale, which [Dell calls deprecated](https://www.dell.com/support/kbdoc/en-ie/000328634/ddmc-8-3-8-4-releases-do-not-allow-adding-dd-system-which-does-not-support-smart-scale-service-in-the-datacenter) from DDMC 8.6 on.
 
 ## The first 35
 
@@ -361,36 +389,36 @@ Each line gives the idea and the tour's signature step.
 | 192 | [zDP for PowerMax](DellMainframeZDP.md) | resilience | built | Takes a picture of a mainframe's disks every few minutes, and the closer together the pictures, the sooner the oldest is forgotten | `half-the-gap-half-the-past` |
 | 193 | [Dell 100GbE SR1.2 transceiver](DellTransceiver100GSR12.md) | network | built | Sends light both ways through each fibre, so the glass already in the building carries six links and not one | `six-links-in-the-same-glass` |
 | 194 | [Dell Data Destruction service](DellDataDestruction.md) | lifecycle | built | Gives a list of every drive it shredded, and can't know of the one that nobody brought | `the-three-nobody-brought` |
-| 195 | [Dell Client Device Manager](DellClientDeviceManager.md) | management | proposed | Lets a few PCs meet a new update first, so that a bad one breaks six and not a hundred and twenty | `six-and-not-a-hundred-and-twenty` |
-| 196 | [Dell Migrate](DellMigrate.md) | lifecycle | proposed | Carries your files to the new PC and leaves every program behind, which matters most on the day the old PC is wiped | `everything-moved-nothing-runs` |
-| 197 | [Dell Image Assist](DellImageAssist.md) | management | proposed | Builds one Windows for twenty kinds of PC by leaving the drivers out, and trusts the factory to put them in | `fits-everywhere-because-it-lacks-something` |
+| 195 | [Dell Client Device Manager](DellClientDeviceManager.md) | management | built | Lets a few PCs meet a new update first, so that a bad one breaks six and not a hundred and twenty | `six-and-not-a-hundred-and-twenty` |
+| 196 | [Dell Migrate](DellMigrate.md) | lifecycle | built | Carries your files to the new PC and leaves every program behind, which matters most on the day the old PC is wiped | `everything-moved-nothing-runs` |
+| 197 | [Dell Image Assist](DellImageAssist.md) | management | built | Builds one Windows for twenty kinds of PC by leaving the drivers out, and trusts the factory to put them in | `fits-everywhere-because-it-lacks-something` |
 | 198 | [Data Domain Smart Scale](DellDataDomainSmartScale.md) | resilience | proposed | Gives several backup boxes one name, so that a full one can be emptied while nobody has to be told | `moved-and-nobody-told` |
-| 199 | [SmartFabric OS10 Zero-Touch Deployment](DellOS10ZeroTouch.md) | network | proposed | Lets forty switches set themselves up by doing what the first answer on the network tells them | `nobody-was-there` |
-| 200 | [Dell Pro Rugged 10 Tablet](DellProRugged10Tablet.md) | client | proposed | Has one hole for four kinds of plug, so what it can do outdoors is decided on the order form | `the-rain-closes-the-other-holes` |
-| 201 | [Dell Creator Edition Desktop](DellCreatorEditionDesktop.md) | client | proposed | Puts Windows and a 100 GB model in one small box, and gives up the socket for a second box | `no-socket-for-the-second` |
-| 202 | [Dell metro node](DellMetroNode.md) | storage | proposed | Stands between the servers and their storage, so that a whole array can be swapped at noon | `the-old-array-leaves-at-noon` |
-| 203 | [PowerScale SnapshotIQ](DellPowerScaleSnapshotIQ.md) | resilience | proposed | Keeps for a week whatever you delete, so clearing out a full cluster frees nothing today | `deleted-is-not-gone` |
-| 204 | [iDRAC Server Configuration Profile](DellServerConfigurationProfile.md) | management | proposed | Makes twenty servers alike with one file, and the same file empties a server that is already at work | `the-file-does-not-ask` |
-| 205 | [Dell SFP+ 10GBASE-T transceiver](DellTransceiver10GBaseT.md) | network | proposed | Gives a fibre switch a copper socket, with an arm a third as long as a real one | `thirty-metres-not-a-hundred` |
-| 206 | [Dell Pro P 43 Huddle Monitor (P4326QEB)](DellHuddleMonitorP4326QEB.md) | client | proposed | Shows the far end everyone at the table, and is only built to hear those within three metres | `larger-is-not-louder` |
-| 207 | [PowerEdge static rails](DellPowerEdgeStaticRails.md) | server | proposed | Carry the server in racks where no other rail fits, and never let it be opened there | `everything-fits-nothing-opens` |
-| 208 | [iDRAC System Lockdown Mode](DellIDRACLockdown.md) | management | proposed | Tells even the administrator no, so the next security update has to wait for somebody with the key | `the-lock-does-not-ask-why` |
-| 209 | [PowerMax data reduction](DellPowerMaxDataReduction.md) | storage | proposed | Leaves the busiest fifth of the data as it is, and packs what nobody has touched for a month a second time | `ten-terabytes-for-speed` |
-| 210 | [Data Domain Instant Access](DellDataDomainInstantAccess.md) | resilience | proposed | Starts lost machines straight out of the backup, and then they are living in the vault | `running-from-the-vault` |
-| 211 | [PowerScale F210](DellPowerScaleF210.md) | storage | proposed | Sets one box in three aside as insurance, and still only one when there are eight | `the-fourth-box-is-all-yours` |
-| 212 | [Dell Pro 7 13 2-in-1 (P703260)](DellPro13TwoInOne.md) | client | proposed | Asks on the day you buy it how much memory you will need in its last year | `open-and-nothing-to-add` |
-| 213 | [Dell QSA adapter](DellQSAAdapter.md) | network | proposed | Lets a small plug into a large port, and puts three quarters of the port to sleep | `one-lane-costs-four` |
-| 214 | [PowerScale SmartLock compliance mode](DellPowerScaleSmartLockCompliance.md) | resilience | proposed | Throws the cluster's master key away on the first day, and nobody can ever ask for it back | `the-key-is-in-the-ditch` |
-| 215 | [iDRAC Virtual Media](DellIDRACVirtualMedia.md) | management | proposed | Puts a disc into a server a thousand miles away, and then the server hangs on your laptop | `the-disc-is-on-the-kitchen-table` |
-| 216 | [Dell Long Life Cycle battery](DellLongLifeBattery.md) | client | proposed | Doesn't give a minute more on the first day, and two or three hours more in the third year | `same-size-other-years` |
-| 217 | [Dell Mixed Use SSD](DellMixedUseDrive.md) | storage | proposed | Shows you 640 gigabytes less, and lives two and a half times as long on them | `less-on-the-label` |
-| 218 | [PowerEdge TPM 2.0 module](DellTPMModule.md) | resilience | proposed | Binds itself for life to the first board it is plugged into, and when the board dies the server doesn't know itself | `a-repair-looks-like-a-theft` |
-| 219 | [iDRAC shared network port](DellIDRACSharedPort.md) | management | proposed | Saves one cable for each server, and goes quiet together with the server it is there to help | `the-same-door` |
-| 220 | [Dell Pro Plus Compact Keyboard (KB740)](DellCompactKeyboardKB740.md) | client | proposed | Types into any of three computers, and leaves it to you to know which | `hands-and-eyes-apart` |
-| 221 | [Dell Pro 5 Webcam 2K (WB526)](DellWebcamWB526.md) | client | proposed | Bows to show the paper on your desk, and can't see you while it does | `straight-but-not-sharper` |
+| 199 | [SmartFabric OS10 Zero-Touch Deployment](DellOS10ZeroTouch.md) | network | built | Lets forty switches set themselves up by doing what the first answer on the network tells them | `nobody-was-there` |
+| 200 | [Dell Pro Rugged 10 Tablet](DellProRugged10Tablet.md) | client | built | Has one hole for four kinds of plug, so what it can do outdoors is decided on the order form | `the-rain-closes-the-other-holes` |
+| 201 | [Dell Creator Edition Desktop](DellCreatorEditionDesktop.md) | client | built | Puts Windows and a 100 GB model in one small box, and gives up the socket for a second box | `no-socket-for-the-second` |
+| 202 | [Dell metro node](DellMetroNode.md) | storage | built | Stands between the servers and their storage, so that a whole array can be swapped at noon | `the-old-array-leaves-at-noon` |
+| 203 | [PowerScale SnapshotIQ](DellPowerScaleSnapshotIQ.md) | resilience | built | Keeps for a week whatever you delete, so clearing out a full cluster frees nothing today | `deleted-is-not-gone` |
+| 204 | [iDRAC Server Configuration Profile](DellServerConfigurationProfile.md) | management | built | Makes twenty servers alike with one file, and the same file empties a server that is already at work | `the-file-does-not-ask` |
+| 205 | [Dell SFP+ 10GBASE-T transceiver](DellTransceiver10GBaseT.md) | network | built | Gives a fibre switch a copper socket, with an arm a third as long as a real one | `thirty-metres-not-a-hundred` |
+| 206 | [Dell Pro P 43 Huddle Monitor (P4326QEB)](DellHuddleMonitorP4326QEB.md) | client | built | Shows the far end everyone at the table, and is only built to hear those within three metres | `larger-is-not-louder` |
+| 207 | [PowerEdge static rails](DellPowerEdgeStaticRails.md) | server | built | Carry the server in racks where no other rail fits, and never let it be opened there | `everything-fits-nothing-opens` |
+| 208 | [iDRAC System Lockdown Mode](DellIDRACLockdown.md) | management | built | Tells even the administrator no, so the next security update has to wait for somebody with the key | `the-lock-does-not-ask-why` |
+| 209 | [PowerMax data reduction](DellPowerMaxDataReduction.md) | storage | built | Leaves the busiest fifth of the data as it is, and packs what nobody has touched for a month a second time | `ten-terabytes-for-speed` |
+| 210 | [Data Domain Instant Access](DellDataDomainInstantAccess.md) | resilience | built | Starts lost machines straight out of the backup, and then they are living in the vault | `running-from-the-vault` |
+| 211 | [PowerScale F210](DellPowerScaleF210.md) | storage | built | Sets one box in three aside as insurance, and still only one when there are eight | `the-fourth-box-is-all-yours` |
+| 212 | [Dell Pro 7 13 2-in-1 (P703260)](DellPro13TwoInOne.md) | client | built | Asks on the day you buy it how much memory you will need in its last year | `open-and-nothing-to-add` |
+| 213 | [Dell QSA adapter](DellQSAAdapter.md) | network | built | Lets a small plug into a large port, and puts three quarters of the port to sleep | `one-lane-costs-four` |
+| 214 | [PowerScale SmartLock compliance mode](DellPowerScaleSmartLockCompliance.md) | resilience | built | Throws the cluster's master key away on the first day, and nobody can ever ask for it back | `the-key-is-in-the-ditch` |
+| 215 | [iDRAC Virtual Media](DellIDRACVirtualMedia.md) | management | built | Puts a disc into a server a thousand miles away, and then the server hangs on your laptop | `the-disc-is-on-the-kitchen-table` |
+| 216 | [Dell Long Life Cycle battery](DellLongLifeBattery.md) | client | built | Doesn't give a minute more on the first day, and two or three hours more in the third year | `same-size-other-years` |
+| 217 | [Dell Mixed Use SSD](DellMixedUseDrive.md) | storage | built | Shows you 640 gigabytes less, and lives two and a half times as long on them | `less-on-the-label` |
+| 218 | [PowerEdge TPM 2.0 module](DellTPMModule.md) | resilience | built | Binds itself for life to the first board it is plugged into, and when the board dies the server doesn't know itself | `a-repair-looks-like-a-theft` |
+| 219 | [iDRAC shared network port](DellIDRACSharedPort.md) | management | built | Saves one cable for each server, and goes quiet together with the server it is there to help | `the-same-door` |
+| 220 | [Dell Pro Plus Compact Keyboard (KB740)](DellCompactKeyboardKB740.md) | client | built | Types into any of three computers, and leaves it to you to know which | `hands-and-eyes-apart` |
+| 221 | [Dell Pro 5 Webcam 2K (WB526)](DellWebcamWB526.md) | client | built | Bows to show the paper on your desk, and can't see you while it does | `straight-but-not-sharper` |
 | 222 | [Networking MX5108n](DellNetworkingMX5108n.md) | network | proposed | Has one port for each of the eight servers in its chassis, and none for the ninth | `eight-and-not-nine` |
-| 223 | [PowerVault ME5 automated tiering](DellME5AutoTiering.md) | storage | proposed | Carries what you use now to the fast discs, sixteen megabytes a second, and arrives the next morning | `fast-the-next-morning` |
-| 224 | [PowerEdge Fault Resilient Memory](DellFaultResilientMemory.md) | server | proposed | Keeps a second copy of the one program that would take all the others down with it | `the-house-not-the-guests` |
+| 223 | [PowerVault ME5 automated tiering](DellME5AutoTiering.md) | storage | built | Carries what you use now to the fast discs, sixteen megabytes a second, and arrives the next morning | `fast-the-next-morning` |
+| 224 | [PowerEdge Fault Resilient Memory](DellFaultResilientMemory.md) | server | built | Keeps a second copy of the one program that would take all the others down with it | `the-house-not-the-guests` |
 | 225 | [PowerEdge cooling for third-party cards](DellForeignCardCooling.md) | management | proposed | Turns the fans up for a card it doesn't know, because it can't ask how warm the card is | `loud-because-unsure` |
 | 226 | [Dell Pro 3 Wired Speakerphone (SP325)](DellSpeakerphoneSP325.md) | client | proposed | Is never empty, and seats whoever has the laptop in the middle of the table | `change-seats` |
 | 227 | [PowerScale Small File Storage Efficiency](DellOneFSSmallFiles.md) | storage | proposed | Packs small files into one box, because alone each of them has to be stored three times | `nothing-smaller-more-room` |

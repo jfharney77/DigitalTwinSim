@@ -1,6 +1,6 @@
 # iDRAC shared network port: saves one cable for each server, and goes quiet together with the server it is there to help
 
-- **Twin:** `DellIDRACSharedPort` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellIDRACSharedPort/`](../DellIDRACSharedPort/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerSwitchS3248T` is about a network of its own for the emergency entrance, with a switch and a cable for each. This one is about the wish to save exactly that.
 
 ## The idea

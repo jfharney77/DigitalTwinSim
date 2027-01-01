@@ -1,6 +1,6 @@
 # Dell QSA adapter: lets a small plug into a large port, and puts three quarters of the port to sleep
 
-- **Twin:** `DellQSAAdapter` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellQSAAdapter/`](../DellQSAAdapter/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellBreakoutCable100To25`](DellBreakoutCable100To25.md) splits a port into four and is about the one plug they share. [`DellTransceiver10GBaseT`](DellTransceiver10GBaseT.md) turns a cage for fibre into a copper socket. This one is about what stays empty.
 
 ## The idea

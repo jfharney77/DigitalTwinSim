@@ -1,0 +1,128 @@
+[
+ {
+  "url": "https://delltechnologies.com/asset/en-us/products/laptops-and-2-in-1s/technical-support/latitude-7440-technical-guidebook.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Both kinds can have the same size and the same fast charging: the Latitude 7440 was listed with 57 Wh, with and without Long Lifecycle, both with ExpressCharge."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/Laptops-General/Long-Life-Cycle-Polymer-battery-option/td-p/5174969",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "How much is left after them stands on no product page that was found. In 2017 a Dell employee wrote in Dell's forum that such a pack would \"maintain 75% capacity\" after 1,000 charges, which with a charge each day is about three years."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/precision-mobile-workstations/precision-long-cycle-life-battery/647f8ee8f4ccf8a8defe018c",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The ordinary pack's 300 charges are a customer's words in Dell's forum: \"1000 cycles (against 300 cycles for the standard battery)\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/hmc-battery-chromebook-modal",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's own number for the long-life pack: it is \"designed to undergo 1,000 charge and recharge cycles\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/-/SPD/DELL-PRO-P703260-2-IN-1-LAPTOP/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On the order form of the Pro 7 13 2-in-1: a battery of 55.8 Wh, and for $20.00 more a \"Long lifecycle battery, 3-year limited hardware warranty\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/CPX-YJ9RP/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A replacement battery isn't cheap: the one for two older Latitudes, with 39 Wh, is listed at $156.24, with one year of warranty."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-uk/000175212",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Ordinary users \"will likely notice a reduced runtime after 18 to 24 months\". Dell suggests a new battery when the running time is less than half of what it was. ExpressCharge \"reaches 80% charge in about one hour\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000123808/battery-faqs",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Most of Dell's laptop batteries have one year of warranty, and those with Long Life or Long Cycle Life in the name have three. An Extended Battery Service of one, two or three years can be bought with the laptop or within its first year."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/The-new-Dell-XPS-15-s-battery-is-rated-for-300-cycles-and-apparently-that-s-ok.466422.0.html",
+  "label": null,
+  "publisher": "Notebookcheck",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A news site found the same 300 on a specification list of the Dell XPS 15 in 2020. That 80 percent is left by then is the site's explanation, not Dell's."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

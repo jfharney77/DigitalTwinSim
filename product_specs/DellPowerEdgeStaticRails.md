@@ -1,6 +1,6 @@
 # PowerEdge static rails: carry the server in racks where no other rail fits, and never let it be opened there
 
-- **Twin:** `DellPowerEdgeStaticRails` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellPowerEdgeStaticRails/`](../DellPowerEdgeStaticRails/README.md) · **Family:** server · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellCableManagementArm`](DellCableManagementArm.md) is about cables that move along when a server is pulled out. `DellPowerEdgeHS5610` puts the plugs into the rack. Here the server doesn't come out at all, and the question is what one gets in return.
 
 ## The idea

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellTPMModule anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="102.4" y="28.7" width="117.9" height="142.5" rx="2" fill="#70bbfb"/>
+<rect x="25.7" y="28.7" width="57.6" height="74" rx="2" fill="#59626e"/>
+<rect x="25.7" y="116.4" width="57.6" height="54.8" rx="2" fill="#59626e"/>
+<rect x="107.9" y="141.1" width="106.9" height="26" rx="2" fill="#59626e"/>
+<rect x="239.5" y="130.1" width="54.8" height="41.1" rx="2" fill="#59626e"/>
+<rect x="239.5" y="28.7" width="54.8" height="38.4" rx="2" fill="#59626e"/>
+<rect x="239.5" y="79.4" width="54.8" height="38.4" rx="2" fill="#59626e"/>
+<rect x="107.9" y="39.7" width="41.1" height="38.4" rx="2" fill="#59626e"/>
+<rect x="173.7" y="39.7" width="41.1" height="38.4" rx="2" fill="#59626e"/>
+<rect x="107.9" y="91.8" width="41.1" height="35.6" rx="2" fill="#59626e"/>
+<rect x="173.7" y="91.8" width="41.1" height="35.6" rx="2" fill="#e3c24c"/>
+</g>
+</svg>

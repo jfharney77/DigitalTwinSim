@@ -1,6 +1,6 @@
 # PowerEdge TPM 2.0 module: binds itself for life to the first board it is plugged into, and when the board dies the server doesn't know itself
 
-- **Twin:** `DellTPMModule` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellTPMModule/`](../DellTPMModule/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellSafeID` keeps fingerprints in a chip of its own. The spec [`DellSecureEnterpriseKeyManager`](DellSecureEnterpriseKeyManager.md) keeps the keys in another building. Here the key is inside the server, and the subject is the day on which a repair looks like a burglary.
 
 ## The idea

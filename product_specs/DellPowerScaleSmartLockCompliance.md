@@ -1,6 +1,6 @@
 # PowerScale SmartLock compliance mode: throws the cluster's master key away on the first day, and nobody can ever ask for it back
 
-- **Twin:** `DellPowerScaleSmartLockCompliance` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellPowerScaleSmartLockCompliance/`](../DellPowerScaleSmartLockCompliance/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellDataDomainRetentionLock`](DellDataDomainRetentionLock.md) is about a date that can't be brought forward. [`DellIDRACLockdown`](DellIDRACLockdown.md) is a lock whose key hangs beside it. Here it isn't a file that is locked first but the administrator.
 
 ## The idea

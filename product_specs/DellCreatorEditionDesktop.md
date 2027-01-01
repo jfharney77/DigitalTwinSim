@@ -1,6 +1,6 @@
 # Dell Creator Edition Desktop: puts Windows and a 100 GB model in one small box, and gives up the socket for a second box
 
-- **Twin:** `DellCreatorEditionDesktop` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellCreatorEditionDesktop/`](../DellCreatorEditionDesktop/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProMaxGB10` is a box of nearly the same size with the same amount of memory, and its subject is two of them joined by a cable. The spec [`DellXPS16CreatorEdition`](DellXPS16CreatorEdition.md) is about the memory that processor and graphics share. This one is about what happens when that memory is used up.
 
 ## The idea

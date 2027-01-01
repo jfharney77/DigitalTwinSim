@@ -1,6 +1,6 @@
 # Dell Pro Plus Compact Keyboard (KB740): types into any of three computers, and leaves it to you to know which
 
-- **Twin:** `DellCompactKeyboardKB740` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellCompactKeyboardKB740/`](../DellCompactKeyboardKB740/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProPlusEarbuds` is also paired with several devices, and there a rule decides who is heard. `DellUltraSharp52` shows four computers on one screen. Here nothing decides, and what goes wrong is what the hands believe.
 
 ## The idea

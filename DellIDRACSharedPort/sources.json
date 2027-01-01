@@ -1,0 +1,87 @@
+[
+ {
+  "url": "https://dl.dell.com/manuals/common/dell-emc-idrac8-9-feature-comparison.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On iDRAC8 and iDRAC9 neither way needs a dearer licence. Dell's table ticks the iDRAC's own socket, the shared one and VLANs from the Basic licence up, except that blade servers have no shared one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000139059",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Over a shared socket a server can't reach its own iDRAC if both are in the same VLAN, a VLAN being a separate network on the same cable. The switch sends nothing back out of the socket it came in by. Dell recommends a VLAN for each."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000177212/idrac-user-guide",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The setting is called NIC Selection. \"Dedicated\" is the iDRAC's own socket, which \"is not shared with the host operating system\". LOM1 to LOM4 are the server's own.",
+   "Another of the server's sockets can be named to step in: \"If a network fails, the traffic is routed through the failover network.\" With Dedicated this can't be set."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000374138",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On the newest servers with iDRAC10, Dedicated is the default. A shared socket is still there, if one was ordered. If it isn't connected, the iDRAC uses its own."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-za/000215514/poweredge-c6520-c6620-&",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On the C6520 and C6620 a shared socket slows down to 10 or 100 megabits when the server is switched off. If the switch can't go that slow, \"the iDRAC drops network connectivity\". Dell calls this \"Working as Designed\" and names the iDRAC's own socket as a way out."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/ro-ro/000208220/dell-apex-cloud-platform-for-microsoft-azure",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Stepping in should be tried out. On the XR4510C it once failed until a newer firmware came."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

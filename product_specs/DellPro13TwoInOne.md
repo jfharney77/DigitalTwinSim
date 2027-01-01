@@ -1,6 +1,6 @@
 # Dell Pro 7 13 2-in-1 (P703260): asks on the day you buy it how much memory you will need in its last year
 
-- **Twin:** `DellPro13TwoInOne` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellPro13TwoInOne/`](../DellPro13TwoInOne/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellProPrecision5` has its memory on a module that can be changed, and tells the opposite story. The spec [`DellPro14`](DellPro14.md) is about ports that are screwed on. This one is about a decision that can't be put off.
 
 ## The idea

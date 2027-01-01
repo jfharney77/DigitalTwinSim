@@ -1,6 +1,6 @@
 # PowerScale F210: sets one box in three aside as insurance, and still only one when there are eight
 
-- **Twin:** `DellPowerScaleF210` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPowerScaleF210/`](../DellPowerScaleF210/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerScaleF910` is about which nodes may join which group. The spec [`DellPowerScaleA3100`](DellPowerScaleA3100.md) is about drawers of disks. This one is about the smallest beginning, and what it costs to be small.
 
 ## The idea

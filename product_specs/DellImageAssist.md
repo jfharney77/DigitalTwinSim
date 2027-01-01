@@ -1,6 +1,6 @@
 # Dell Image Assist: builds one Windows for twenty kinds of PC by leaving the drivers out, and trusts the factory to put them in
 
-- **Twin:** `DellImageAssist` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellImageAssist/`](../DellImageAssist/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellConnectedProvisioning`](DellConnectedProvisioning.md) has programs loaded into a ready-made Windows. [`DellCommandSecureBIOS`](DellCommandSecureBIOS.md) sets what lies below Windows. This one is about the Windows itself, and about how many copies of it a company has to look after.
 
 ## The idea

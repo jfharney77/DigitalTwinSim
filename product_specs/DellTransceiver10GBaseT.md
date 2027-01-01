@@ -1,6 +1,6 @@
 # Dell SFP+ 10GBASE-T transceiver: gives a fibre switch a copper socket, with an arm a third as long as a real one
 
-- **Twin:** `DellTransceiver10GBaseT` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellTransceiver10GBaseT/`](../DellTransceiver10GBaseT/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec [`DellPowerSwitchS4348T`](DellPowerSwitchS4348T.md) is a whole switch with copper sockets and is about the watts at each plug. [`DellTransceiver100GSR12`](DellTransceiver100GSR12.md) saves glass. This one is about metres.
 
 ## The idea

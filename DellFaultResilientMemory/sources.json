@@ -1,0 +1,101 @@
+[
+ {
+  "url": "https://dl.dell.com/manuals/common/dellemc_poweredge_yx4x_memoryras_v1_1.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The setting keeps a part of the memory twice, \"specifically for hypervisors\". One can choose \"12.5% or 25% memory redundancy\". Keeping everything twice would cost 50%.",
+   "The hypervisor puts its critical work there, and faults \"that might normally crash the system should be otherwise averted\". It is off when the server is delivered."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/manuals/common/dellemc_poweredge_yx5x_memoryras.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On the generation that Dell calls YX5X, keeping all of the memory twice was dropped, and this setting stayed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://knowledge.broadcom.com/external/article/404366/virtual-machine-powered-off-with-error-v.html",
+  "label": null,
+  "publisher": "Broadcom",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "When a bad spot is caught in time, VMware ESXi 7 and 8 shut down \"the Virtual Machine consuming that page\", and the server stays up. Other servers can then start the machine again."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://lenovopress.lenovo.com/lp1877.pdf",
+  "label": null,
+  "publisher": "Lenovo Press",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In a test by Lenovo with the same technique, a bad spot outside the protected part stopped the whole server. Of 128 GB with 25% kept twice, 96 can be used. Single machines can be let into the protected part."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/contents/en-ca/videos/videoplayer/how-to-enable-and-configure-fault-resilient-memory-for-os/6079804660001",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It is turned on under Memory Operating Mode, and the server starts again. VMware's side of it needs a vSphere Enterprise or Enterprise Plus license."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r960/per960_ism_pub/general-memory-module-installation-guidelines?guid=guid-841ca5c9-cf8d-4c22-9ea0-761296b8c5d7&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Fault Resilient Memory supports only eight and sixteen DIMMs per processor.\" A DIMM is a memory module."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r960/per960_ism_pub/memory-settings?guid=guid-a00c86b4-1194-430a-8de6-0d5f19118c1f&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On the R960 the protected zone starts at the lowest memory address, and the size is set as a percentage. A second mode makes a zone at each processor."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,6 +1,6 @@
 # Data Domain Instant Access: starts lost machines straight out of the backup, and then they are living in the vault
 
-- **Twin:** `DellDataDomainInstantAccess` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellDataDomainInstantAccess/`](../DellDataDomainInstantAccess/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerEdgeR5715` works out how long it takes to copy a backup back. The spec [`DellPowerProtectDataManager`](DellPowerProtectDataManager.md) is about the moment a backup is made. Here nothing is copied back at first, and the question is what one has then.
 
 ## The idea

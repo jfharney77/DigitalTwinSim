@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerScaleSnapshotIQ anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="94.2" y="72.6" width="197.3" height="95.9" rx="2" fill="#87e8a2"/>
+<rect x="28.4" y="31.5" width="54.8" height="24.7" rx="2" fill="#59626e"/>
+<rect x="28.4" y="89" width="54.8" height="23.3" rx="2" fill="#59626e"/>
+<rect x="28.4" y="117.8" width="54.8" height="23.3" rx="2" fill="#59626e"/>
+<rect x="28.4" y="61.6" width="54.8" height="21.9" rx="2" fill="#59626e"/>
+<rect x="28.4" y="146.6" width="54.8" height="21.9" rx="2" fill="#59626e"/>
+<rect x="94.2" y="31.5" width="26.3" height="24.7" rx="2" fill="#59626e"/>
+<rect x="122.7" y="31.5" width="26.3" height="24.7" rx="2" fill="#59626e"/>
+<rect x="151.2" y="31.5" width="26.3" height="24.7" rx="2" fill="#59626e"/>
+<rect x="179.7" y="31.5" width="26.3" height="24.7" rx="2" fill="#59626e"/>
+<rect x="208.2" y="31.5" width="26.3" height="24.7" rx="2" fill="#59626e"/>
+<rect x="236.7" y="31.5" width="26.3" height="24.7" rx="2" fill="#59626e"/>
+<rect x="265.2" y="31.5" width="26.3" height="24.7" rx="2" fill="#59626e"/>
+</g>
+</svg>

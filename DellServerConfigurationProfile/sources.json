@@ -1,0 +1,63 @@
+[
+ {
+  "url": "https://dl.dell.com/manuals/common/dellemc-server-cloning-using-server-config-profile.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In a file written as a clone, \"Virtual Disk creation action is set to CreateAuto, and ResetConfig is set to True\". In an ordinary export the same entries are set so that nothing is erased.",
+   "Clone and replacement files \"are potentially 'data destructive' and should be used with awareness of the potential impacts to the target server\".",
+   "A preview checks the file against a server. It \"will not cause any reboots or application of the settings\".",
+   "A clone leaves out the addresses of the network cards, and it keeps the sign-in details. \"Duplication of this information may cause a conflict on the network.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/manuals/common/dellemc-server-config-profile-refguide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Setting RAIDresetConfig to True is destructive and will erase all virtual disks on the controller.\"",
+   "A restart is needed only if the file holds settings that require one. Settings of the iDRAC itself do not. For an orderly shutdown the import waits five minutes by default."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.ansible.com/projects/ansible/latest/collections/dellemc/openmanage/idrac_server_config_profile_module.html",
+  "label": null,
+  "publisher": "Ansible",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-29",
+  "supports": [
+   "The same file can be sent to many servers by a script. One can choose which parts are applied."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000188050/how-to-configure-manage-and-deploy-server-profiles-from-the-idrac-console?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Single file that holds configuration value for BIOS, iDRAC, NIC, Alerting, and RAID configuration.\" \"Remove RAID Config unless you want to include it on purpose.\"",
+   "Dell's three kinds: basic, \"non-destructive\"; clone, \"golden image to deploy\"; replacement, \"rarely used\", for putting one server in the place of another. Passwords go along only on request, as hashes."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

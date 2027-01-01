@@ -1,6 +1,6 @@
 # PowerVault ME5 automated tiering: carries what you use now to the fast discs, sixteen megabytes a second, and arrives the next morning
 
-- **Twin:** `DellME5AutoTiering` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellME5AutoTiering/`](../DellME5AutoTiering/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsME5` leaves this function out on purpose. The spec for [`DellPowerScaleCloudPools`](DellPowerScaleCloudPools.md) moves files by their age. This one is about small pieces, what they were used for a moment ago, and how slowly they travel.
 
 ## The idea

@@ -1,0 +1,87 @@
+[
+ {
+  "url": "https://cdn.iceshop.nl/objects/mmo_148400043_1783011703_1193_3731819.pdf",
+  "label": null,
+  "publisher": "Dell Pro 5 Webcam 2K WB526 user's guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "For Document View, \"tilt the webcam down 60 degrees toward your desk\". Then take a picture, \"adjust the 4 dots to align with the document boundaries\" and apply. If the sheet is moved, do it again.",
+   "2K QHD at 30 pictures a second, Full HD at 30, HD at 30 or 60. A view of 65 or 78 degrees."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://legge.dl8.umn.edu/sites/legge.psych.umn.edu/files/2020-08/Legge%20Cheung%202004%20Psychophysics%20of%20reading-%20Implications%20for%20displaying%20text.pdf",
+  "label": null,
+  "publisher": "Legge and Cheung",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Reading needs a grid of at least 4 by 4 points for each letter, by tests with readers."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3428264",
+  "label": null,
+  "publisher": "Legge and Bigelow",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A small letter without a stem, such as an x, is 0.52 of the type size in Arial and 0.45 in Times New Roman."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-pro-webcams-ai-imaging-secure-login-smarter-collaboration/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "$119.99. It has a Sony sensor and signs you in to Windows by your face. Document View is on this one and on the 4K model, the Pro 7."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.pcgamer.com/hardware/webcams/dell-pro-5-webcam-review/",
+  "label": null,
+  "publisher": "PC Gamer",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"If you accidentally tug on the wire a little, the webcam will slide\". This review gives 60 pictures a second at 2,560 × 1,440. Dell's guide says 30, and the twin follows the guide."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/peripherals/webcams/dell-pro-5-webcam-2k-review",
+  "label": null,
+  "publisher": "Tom's Hardware",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It tips forward by up to 90 degrees, and Document View can be set to come on by itself at 60. The cable is fixed and stiff enough to move the camera."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

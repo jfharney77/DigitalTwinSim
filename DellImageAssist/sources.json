@@ -1,0 +1,100 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/dell-imageassist_Release-Notes_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Version 11.2.0 is from February 2026 and handles 64-bit Windows 10 and 11."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/ImageAssist/Drivers-Are-Being-Ignored-During-Image-Assist-Deployment/m-p/7731420",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A customer whose PCs were set up without their drivers wrote that the image itself went on without trouble, that drivers were missing afterward, and that Windows Update brought some of them later."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/image-assist/dynamic-v-static-using-dell-image-assist/647f9762f4ccf8a8dea5694f",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's moderator, October 2021: an image made in a virtual machine without drivers can work on different hardware. A static one holds the drivers of one model \"and works only on that model\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/content/dam/digitalassets/active/en/unauth/data-sheets/services/ImageAssist_Datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The factory installs the newest drivers as they come out. \"Customers must opt in for these updates.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/imageassist",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"A static image captures one configuration.\" A dynamic one \"is hardware agnostic and can be updated with the latest drivers at the factory\". Dell offers it to companies that don't set up their PCs from the cloud, and still advises testing on the PCs that will be used."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-bb/000147394/factory-dynamic-driver-injection",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Image Assist is one of the ways of installing that can have drivers added at the factory."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000180534/dell-command-deploy-driver-packs",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Driver packs hold the drivers for a whole generation of models and work with Image Assist. There are packs for the newest Windows 11."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]
