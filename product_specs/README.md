@@ -1,6 +1,6 @@
-# Product specs: 365 more Dell products
+# Product specs: 370 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 154 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 159 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -592,3 +592,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 363 | [Avamar and NetWorker log backups](DellSQLLogChain.md) | resilience | proposed | A well-meant extra copy takes one link out of the chain, and the hours after it can't be brought back | `twice-as-safe-and-ten-hours-gone` |
 | 364 | [PowerScale root squash](DellOneFSRootSquash.md) | storage | proposed | Turns the all-powerful administrator into a nobody at the door, so that a nightly copy job leaves out just the private files | `six-hundred-look-like-all` |
 | 365 | [PowerSwitch OS10 cluster certificate](DellOS10ClusterCertificate.md) | network | proposed | Ran out on a day in July, and a pair of switches stayed a pair until one of them was restarted | `together-with-nothing-to-show` |
+| 366 | [Dell monitor duty cycle](DellMonitorDutyCycle.md) | client | proposed | Counts the hours of light and not the years, so a lobby screen that is never off is used up in half the time | `more-than-half-for-an-empty-floor` |
+| 367 | [Micron drives in PowerEdge servers](DellSSDHourCounter.md) | server | proposed | Slow down when their hour counter is full, and a server's drives are all full in the same hour | `twenty-four-and-none-of-them-broken` |
+| 368 | [PowerStore volume numbers](DellPowerStoreLUNMismatch.md) | storage | proposed | Call the same disk by another number on the third server, and all goes well until the servers talk about it by number | `number-three-is-not-number-three` |
+| 369 | [Data Domain replication](DellDataDomainStaleReplication.md) | resilience | proposed | Goes on keeping what the other site hasn't fetched yet, even when the other site has been sold | `thirty-thrown-after-seventy` |
+| 370 | [PowerScale moving addresses](DellGratuitousARP.md) | network | proposed | The storage calls out that an address has a new door, and a careful network takes the unasked call for a trick | `the-call-stops-at-the-gate` |
