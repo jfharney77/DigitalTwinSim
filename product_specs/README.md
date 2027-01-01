@@ -1,6 +1,6 @@
-# Product specs: 330 more Dell products
+# Product specs: 335 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 320 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 325 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -342,3 +342,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 328 | [PowerSwitch MAC address table](DellMACAddressAging.md) | network | proposed | Forgets whoever has been silent for a while, and then shouts their mail through the whole house | `only-speaking-turns-the-glass` |
 | 329 | [Dell monitor sRGB mode](DellMonitorSRGBMode.md) | client | proposed | Gives up a quarter of its colours on purpose, so that the rest are right | `the-lid-on-the-outermost-pots` |
 | 330 | [PowerProtect DD security officer](DellDataDomainSecurityOfficer.md) | resilience | proposed | Lets nobody destroy the backups alone, as long as the two keys aren't on one ring | `the-first-key-turns-and-nothing-happens` |
+| 331 | [PowerEdge SR-IOV](DellSRIOV.md) | server | proposed | Gives a virtual machine a piece of the network card for itself, and ties it to the server that holds the card | `at-the-end-of-the-chain` |
+| 332 | [PowerSwitch VRRP](DellVRRP.md) | network | proposed | Lets two switches share one address that belongs to neither, and asks only whether the other one is alive | `three-strokes-and-the-coat-changes` |
+| 333 | [OneFS permissions](DellOneFSChmod.md) | storage | proposed | Say "done" when Linux closes a folder that Windows has written a list for, and leave it open | `six-clicks-and-nobody-looks-up` |
+| 334 | [Dell's 99.5 Wh laptop battery](DellAirlineBatteryLimit.md) | client | proposed | Stops half a watt-hour below the line that airlines draw, so a longer day can only come from using less | `a-hair-before-the-green-line` |
+| 335 | [iDRAC remote syslog](DellIDRACRemoteSyslog.md) | management | proposed | Keeps a second diary in another house, and never notices when nobody there is writing | `the-second-book-across-the-street` |
