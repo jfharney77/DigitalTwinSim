@@ -1,6 +1,6 @@
-# Product specs: 360 more Dell products
+# Product specs: 365 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 149 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 154 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -587,3 +587,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 358 | [PowerSwitch startup configuration](DellSwitchStartupConfig.md) | network | proposed | A change works at once and for months, and is gone at the next restart if nobody saved it | `the-book-is-from-march` |
 | 359 | [Data Domain security clock](DellDataDomainClockDrift.md) | resilience | proposed | Books every day the store stands still as if somebody had been at the clock, and shuts it after two weeks | `it-cannot-know-it-slept` |
 | 360 | [PERC foreign disks](DellPERCForeignDisk.md) | storage | proposed | Two fell out of the array, both call themselves foreign, and only the one that left last still knows today's data | `green-lights-and-six-wrong` |
+| 361 | [Headset mute and meeting mute](DellHeadsetMute.md) | client | proposed | Are two locks on one door, and each shows only its own state | `the-lamp-is-on-and-nobody-hears` |
+| 362 | [PowerEdge network port names](DellServerNICName.md) | server | proposed | Carry the slot in them, so a card that is moved comes up sound and nameless, and the next card in its old slot gets its settings | `the-new-tenant-opens-the-post` |
+| 363 | [Avamar and NetWorker log backups](DellSQLLogChain.md) | resilience | proposed | A well-meant extra copy takes one link out of the chain, and the hours after it can't be brought back | `twice-as-safe-and-ten-hours-gone` |
+| 364 | [PowerScale root squash](DellOneFSRootSquash.md) | storage | proposed | Turns the all-powerful administrator into a nobody at the door, so that a nightly copy job leaves out just the private files | `six-hundred-look-like-all` |
+| 365 | [PowerSwitch OS10 cluster certificate](DellOS10ClusterCertificate.md) | network | proposed | Ran out on a day in July, and a pair of switches stayed a pair until one of them was restarted | `together-with-nothing-to-show` |
