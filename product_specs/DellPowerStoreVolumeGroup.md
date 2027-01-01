@@ -1,6 +1,6 @@
 # PowerStore volume group: takes the picture of five volumes in the same instant, because five good pictures don't make a good one
 
-- **Twin:** `DellPowerStoreVolumeGroup` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellPowerStoreVolumeGroup/`](../DellPowerStoreVolumeGroup/README.md) · **Family:** resilience · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerStore` can freeze one volume in a moment. The spec for `DellAppSync` asks the database to hold still. `DellSRDFAsynchronous` sends writes to another town in whole sets. Here nobody holds still and nothing is sent. The question is only when the shutter goes.
 
 ## The idea

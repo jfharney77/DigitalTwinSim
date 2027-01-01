@@ -1,0 +1,45 @@
+[
+ {
+  "url": "https://dell.com/support/kbdoc/sv-se/000305447/dell-pro-max-laptops-network-state-incorrect-if-wireless-radio-control-enabled-in-bios",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On the Dell Pro Max 16 MC16250 the function is off from the factory. At one Thunderbolt dock, the WD24TB4, it missed a cable that was plugged in or pulled out while the laptop slept. Plugging the cable in again puts it right."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ag/000140094/how-to-setup-both-wired-and-wireless-networks-to-work-at-same-time-on-a-latitude-system",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The function \"senses the connection of the laptop to a wired network and then disables the selected wireless radios\". It is in the BIOS setup under Power Management, and on Latitudes \"the BIOS default setting is Enabled\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-kz/000309835/wireless-radio-control-does-not-function-after-resuming-from-sleep",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "It looks for a network cable, also one that is plugged into a dock. If there is one, Wi-Fi and mobile radio are turned off. When the cable is unplugged, they come back.",
+   "On the Dell Pro 14 Plus PB14255 the radios stayed on after hibernation or shutdown with the cable in. BIOS 1.4.0 and later put that right."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

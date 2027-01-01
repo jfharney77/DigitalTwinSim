@@ -1,0 +1,62 @@
+[
+ {
+  "url": "https://www.dell.com/support/kbdoc/000204424/amd-platform-not-support-fault-tolerant-r",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "For servers with AMD processors Dell advises the green size, because they don't support the other way."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-pr/000247062/observed-performance-degraded-post-psu-cable-removal-in-idrac10",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On PowerEdge servers of the 17th generation, removing a power supply raises an alert that slows the processors. Dell calls that expected.",
+   "With earlier firmware the alert stayed after the supply was back, and the processors stayed slow. The stated cause: \"iDRAC10 firmware is not clearing the SMB alert.\"",
+   "It happens with two supplies and the policy A/B Grid Redundant. Fixed in iDRAC10 1.10.17.00. Until then, take the server off the mains once, or do the same by command, a virtual AC cycle.",
+   "Named servers: R570, R670, R770, R6715, R6725, R7715, R7725 and R7725xd. Article last changed on May 22, 2026."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000202926/poweredge-power-settings",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "With the policy A/B Grid Redundant the supplies form two groups, and the server stays up if one group fails."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/industry-market/direct-from-development-full-redundancy-vs-fault-tolerance-redundancy-for-poweredge-server-psus.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "With smaller supplies a server runs at full speed on both. After one is lost, it \"may dynamically reduce system performance\" to stay within what the healthy one can give.",
+   "Supplies so large that one is enough keep full speed after a loss. Dell's planning tool marks them green, and the smaller ones white."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

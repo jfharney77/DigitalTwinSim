@@ -1,6 +1,6 @@
 # Product specs: 340 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 129 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 241 are built and 99 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -12,7 +12,7 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 
 ## The one-idea twins
 
-More products were specified after the table below: 30 were built on 2026-12-29 and 170 on 2026-12-30. They share `twinkit/oneidea.py`, its checks in `twinkit/oneidea_checks.py` and the `IdeaTwin` page in `packages/twin-ui`, so each twin is data. Start another with `scripts/idea_twins.py --new`. A change to a shared part reaches all of them, so rerun their suites, `scripts/idea_twins.py --check` and `scripts/golden.py --check`.
+More products were specified after the table below: 30 were built on 2026-12-29, 170 on 2026-12-30 and 30 on 2027-01-01. They share `twinkit/oneidea.py`, its checks in `twinkit/oneidea_checks.py` and the `IdeaTwin` page in `packages/twin-ui`, so each twin is data. Start another with `scripts/idea_twins.py --new`. A change to a shared part reaches all of them, so rerun their suites, `scripts/idea_twins.py --check` and `scripts/golden.py --check`.
 
 Each line gives the idea and the tour's signature step.
 
@@ -216,6 +216,36 @@ Each line gives the idea and the tour's signature step.
 - [Data Domain low-bandwidth optimization](DellDataDomainLowBandwidth.md), resilience: halves what goes over a slow line, and makes a fast one slower. `send-only-the-word`
 - [PowerVault ME5284](DellPowerVaultME5284.md), storage: keeps 84 drives in two drawers, and changing one means pulling out 42 that are still working. `forty-two-move-and-none-stop`
 - [Precision 7960 Tower](DellPrecision7960Tower.md), client: keeps the project on drives that slide out of the front, so the work can be locked in a safe and the workstation left on the desk. `the-project-goes-in-the-safe`
+- [PERC Replace Member](DellPERCReplaceMember.md), server: copies a disk while it is still alive, so the array never stands without protection. `copied-while-it-still-lives`
+- [PowerSwitch port security](DellPortSecurity.md), network: lets each socket know one device, and can't tell that device from another that uses its name. `a-badge-is-not-a-face`
+- [PowerStore import](DellPowerStoreImport.md), storage: moves a volume while it is being used, and keeps the old one up to date so that you can still turn back. `the-old-one-still-counts`
+- [Dell Auto On Time](DellAutoOnTime.md), client: starts the computers before anybody comes, and knows neither holidays nor how to turn them off. `it-only-knows-how-to-wake`
+- [iDRAC Automatic Certificate Enrollment](DellIDRACCertificateEnrollment.md), management: renews the identity papers of a thousand servers, until the office that issues them is closed. `nobody-renews-anything`
+- [iDRAC video capture](DellIDRACVideoCapture.md), management: films the last three starts and the last crash, and keeps the starts only in its own short memory. `the-line-nobody-saw`
+- [PowerSwitch 802.1X](DellPortSignIn.md), network: asks each device who it is before it may say anything else, and waits 90 seconds for printers that can't answer. `the-printer-says-nothing`
+- [PowerStore volume group](DellPowerStoreVolumeGroup.md), resilience: takes the picture of five volumes in the same instant, because five good pictures don't make a good one. `one-shutter-for-five`
+- [OneFS writable snapshots](DellOneFSWritableSnapshots.md), storage: give ten testers ten terabytes each out of the same ten, and hold on to the old state until the last has gone. `a-whole-library-and-three-sheets`
+- [Dell USB-C hub monitor](DellMonitorOffCharging.md), client: goes dark when you turn it off, and goes on feeding the laptop all night. `dark-is-not-off`
+- [PowerStore Write Protect Mode](DellPowerStoreWriteProtect.md), storage: stops every write when the last space is gone, and needs a little space before it can win any back. `the-last-write-stops-them-all`
+- [PowerSwitch DHCP snooping](DellDHCPSnooping.md), network: believes an address only if it comes through the right door, and so can lock out the real office that gives them. `trust-the-door-not-the-voice`
+- [PowerEdge drive blank](DellDriveBlank.md), server: closes an empty slot with a piece of plastic, because air takes the easy way and forgets the drives. `a-part-for-what-is-missing`
+- [Data Domain encryption](DellDataDomainEncryption.md), resilience: locks what comes in from now on, and leaves the old backups open until somebody sends the cleaners round. `on-means-from-now-on`
+- [Dell Wireless Radio Control](DellWirelessRadioControl.md), client: turns off the Wi-Fi as soon as a cable is in, and doesn't ask whether the cable leads anywhere. `never-in-two-networks`
+- [PERC fast initialization](DellPERCInitialization.md), storage: hands over a new array after a minute, and goes on making it for days while you use it. `open-before-it-is-done`
+- [PowerSwitch port mirroring](DellPortMirroring.md), network: copies a line into a port of the same speed, and a line is two lines. `two-lanes-up-one-ramp`
+- [OneFS SMB encryption](DellOneFSSMBEncryption.md), resilience: seals the line for every computer that can, and then has to say what becomes of the ones that can't. `the-lamp-is-green-and-eight-are-open`
+- [Dell BIOS update](DellBIOSUpdateBitLocker.md), client: opens as usual or stops at a 48-digit number, depending on who delivered it. `nobody-told-the-lock`
+- [Dell cable lock](DellCableLock.md), client: holds the laptop and falls out of the monitor, because the two slots aren't the same. `as-many-locks-as-things`
+- [PowerEdge NIC partitioning](DellNICPartitioning.md), server: shares out what a server sends, and has no say in what it is sent. `no-gate-on-the-way-in`
+- [PowerSwitch MTU](DellSwitchMTU.md), network: lets every small packet through and drops the big ones without a word, at the one switch that nobody set. `the-ping-works-and-the-file-does-not`
+- [OneFS SmartFlash](DellOneFSSmartFlash.md), storage: remembers what the memory has just forgotten, so on its first day it knows nothing. `empty-on-the-first-day`
+- [Dell Wake-on-LAN](DellWakeOnLAN.md), client: calls a sleeping computer over the network, and the setting that lets it sleep best also puts its ear to sleep. `told-to-listen-and-deaf`
+- [Dell desktop dust filter](DellDesktopDustFilter.md), client: reminds you by the calendar and not by the dust, even if there is no filter. `the-same-day-for-everyone`
+- [Dell USB PowerShare](DellUSBPowerShare.md), client: feeds your phone from a sleeping laptop, and stops at a line so that something is left for itself. `enough-is-left-for-me`
+- [PowerSwitch spanning tree](DellSpanningTree.md), network: holds a good cable back on purpose, so that the ring isn't a ring. `whole-lit-and-empty`
+- [OneFS SmartDedupe](DellOneFSSmartDedupe.md), storage: finds the doubles long after they were written, so the space comes back weeks later or not at all. `back-after-twenty-five-nights`
+- [PowerEdge power-loss throttle](DellPowerLossThrottle.md), server: brakes the processors the moment a cord is out, and with an early firmware went on braking when it was back in. `both-lights-green-and-the-brake-is-on`
+- [Dell Dynamic Backlight Control](DellDynamicBacklightControl.md), client: turns down the lamp behind a dark picture and opens the picture wider, so that nobody should notice. `same-picture-half-the-lamp`
 
 **Left out after a check on 2026-12-30.** [Dell's list of network products](https://www.dell.com/en-us/lp/networking-warranty) gives an end of sale of 2023-12-29 for the PowerSwitch N3208PX-ON and of 2021-12-31 for the S4148U-ON. Dell's release notes call Open Server Manager end of life. [Dell's security-support article](https://www.dell.com/support/kbdoc/en-us/000208328) lists AppSync among products that can no longer be ordered. Three more are left out on the word of others, because Dell's own lifecycle list could not be opened: the PowerVault LTO-9 drive ([a distributor](https://www.arrow.com/globalecs/na/arrow-channel-advisor/dell-exits-lto-tape-market/) says that Dell stopped selling tape on 2025-05-01), the Connectrix MDS-9148V and the AX-4510c (lifecycle sites give ends of sale in June and July 2026). The same list gives 2023-12-29 for the N1108EP-ON and, by operating system, 2023 to 2025 for the N3248TE-ON; both twins were built before that was read, and both are still supported. The security-support article also names PowerPath, without a date and with security updates until 2027-07-31. Two of the next batch are left out too: the Networking MX5108n (end of sale 2026-07-30 in Dell's list, like the MX7116n, MX8116n and MX9116n) and Data Domain Smart Scale, which [Dell calls deprecated](https://www.dell.com/support/kbdoc/en-ie/000328634/ddmc-8-3-8-4-releases-do-not-allow-adding-dd-system-which-does-not-support-smart-scale-service-in-the-datacenter) from DDMC 8.6 on.
 
@@ -477,36 +507,36 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 248 | [Dell ComfortView Plus](DellComfortViewPlus.md) | client | built | Takes almost a third off one blue and leaves the page white, and is judged by the mix and not by the amount | `the-blue-steps-aside` |
 | 249 | [PERC capacity expansion](DellPERCCapacityExpansion.md) | storage | built | Adds a disk to an array that is in use, and has to move everything on it to do so | `every-stripe-is-carried` |
 | 250 | [Data Domain low-bandwidth optimization](DellDataDomainLowBandwidth.md) | resilience | built | Halves what goes over a slow line, and makes a fast one slower | `send-only-the-word` |
-| 251 | [PERC Replace Member](DellPERCReplaceMember.md) | server | proposed | Copies a disk while it is still alive, so the array never stands without protection | `copied-while-it-still-lives` |
-| 252 | [PowerSwitch port security](DellPortSecurity.md) | network | proposed | Lets each socket know one device, and can't tell that device from another that uses its name | `a-badge-is-not-a-face` |
-| 253 | [PowerStore import](DellPowerStoreImport.md) | storage | proposed | Moves a volume while it is being used, and keeps the old one up to date so that you can still turn back | `the-old-one-still-counts` |
-| 254 | [Dell Auto On Time](DellAutoOnTime.md) | client | proposed | Starts the computers before anybody comes, and knows neither holidays nor how to turn them off | `it-only-knows-how-to-wake` |
-| 255 | [iDRAC Automatic Certificate Enrollment](DellIDRACCertificateEnrollment.md) | management | proposed | Renews the identity papers of a thousand servers, until the office that issues them is closed | `nobody-renews-anything` |
-| 256 | [iDRAC video capture](DellIDRACVideoCapture.md) | management | proposed | Films the last three starts and the last crash, and keeps the starts only in its own short memory | `the-line-nobody-saw` |
-| 257 | [PowerSwitch 802.1X](DellPortSignIn.md) | network | proposed | Asks each device who it is before it may say anything else, and waits 90 seconds for printers that can't answer | `the-printer-says-nothing` |
-| 258 | [PowerStore volume group](DellPowerStoreVolumeGroup.md) | resilience | proposed | Takes the picture of five volumes in the same instant, because five good pictures don't make a good one | `one-shutter-for-five` |
-| 259 | [OneFS writable snapshots](DellOneFSWritableSnapshots.md) | storage | proposed | Give ten testers ten terabytes each out of the same ten, and hold on to the old state until the last has gone | `a-whole-library-and-three-sheets` |
-| 260 | [Dell USB-C hub monitor](DellMonitorOffCharging.md) | client | proposed | Goes dark when you turn it off, and goes on feeding the laptop all night | `dark-is-not-off` |
-| 261 | [PowerStore Write Protect Mode](DellPowerStoreWriteProtect.md) | storage | proposed | Stops every write when the last space is gone, and needs a little space before it can win any back | `the-last-write-stops-them-all` |
-| 262 | [PowerSwitch DHCP snooping](DellDHCPSnooping.md) | network | proposed | Believes an address only if it comes through the right door, and so can lock out the real office that gives them | `trust-the-door-not-the-voice` |
-| 263 | [PowerEdge drive blank](DellDriveBlank.md) | server | proposed | Closes an empty slot with a piece of plastic, because air takes the easy way and forgets the drives | `a-part-for-what-is-missing` |
-| 264 | [Data Domain encryption](DellDataDomainEncryption.md) | resilience | proposed | Locks what comes in from now on, and leaves the old backups open until somebody sends the cleaners round | `on-means-from-now-on` |
-| 265 | [Dell Wireless Radio Control](DellWirelessRadioControl.md) | client | proposed | Turns off the Wi-Fi as soon as a cable is in, and doesn't ask whether the cable leads anywhere | `never-in-two-networks` |
-| 266 | [PERC fast initialization](DellPERCInitialization.md) | storage | proposed | Hands over a new array after a minute, and goes on making it for days while you use it | `open-before-it-is-done` |
-| 267 | [PowerSwitch port mirroring](DellPortMirroring.md) | network | proposed | Copies a line into a port of the same speed, and a line is two lines | `two-lanes-up-one-ramp` |
-| 268 | [OneFS SMB encryption](DellOneFSSMBEncryption.md) | resilience | proposed | Seals the line for every computer that can, and then has to say what becomes of the ones that can't | `the-lamp-is-green-and-eight-are-open` |
-| 269 | [Dell BIOS update](DellBIOSUpdateBitLocker.md) | client | proposed | Opens as usual or stops at a 48-digit number, depending on who delivered it | `nobody-told-the-lock` |
-| 270 | [Dell cable lock](DellCableLock.md) | client | proposed | Holds the laptop and falls out of the monitor, because the two slots aren't the same | `as-many-locks-as-things` |
-| 271 | [PowerEdge NIC partitioning](DellNICPartitioning.md) | server | proposed | Shares out what a server sends, and has no say in what it is sent | `no-gate-on-the-way-in` |
-| 272 | [PowerSwitch MTU](DellSwitchMTU.md) | network | proposed | Lets every small packet through and drops the big ones without a word, at the one switch that nobody set | `the-ping-works-and-the-file-does-not` |
-| 273 | [OneFS SmartFlash](DellOneFSSmartFlash.md) | storage | proposed | Remembers what the memory has just forgotten, so on its first day it knows nothing | `empty-on-the-first-day` |
-| 274 | [Dell Wake-on-LAN](DellWakeOnLAN.md) | client | proposed | Calls a sleeping computer over the network, and the setting that lets it sleep best also puts its ear to sleep | `told-to-listen-and-deaf` |
-| 275 | [Dell desktop dust filter](DellDesktopDustFilter.md) | client | proposed | Reminds you by the calendar and not by the dust, even if there is no filter | `the-same-day-for-everyone` |
-| 276 | [Dell USB PowerShare](DellUSBPowerShare.md) | client | proposed | Feeds your phone from a sleeping laptop, and stops at a line so that something is left for itself | `enough-is-left-for-me` |
-| 277 | [PowerSwitch spanning tree](DellSpanningTree.md) | network | proposed | Holds a good cable back on purpose, so that the ring isn't a ring | `whole-lit-and-empty` |
-| 278 | [OneFS SmartDedupe](DellOneFSSmartDedupe.md) | storage | proposed | Finds the doubles long after they were written, so the space comes back weeks later or not at all | `back-after-twenty-five-nights` |
-| 279 | [PowerEdge power-loss throttle](DellPowerLossThrottle.md) | server | proposed | Brakes the processors the moment a cord is out, and with an early firmware went on braking when it was back in | `both-lights-green-and-the-brake-is-on` |
-| 280 | [Dell Dynamic Backlight Control](DellDynamicBacklightControl.md) | client | proposed | Turns down the lamp behind a dark picture and opens the picture wider, so that nobody should notice | `same-picture-half-the-lamp` |
+| 251 | [PERC Replace Member](DellPERCReplaceMember.md) | server | built | Copies a disk while it is still alive, so the array never stands without protection | `copied-while-it-still-lives` |
+| 252 | [PowerSwitch port security](DellPortSecurity.md) | network | built | Lets each socket know one device, and can't tell that device from another that uses its name | `a-badge-is-not-a-face` |
+| 253 | [PowerStore import](DellPowerStoreImport.md) | storage | built | Moves a volume while it is being used, and keeps the old one up to date so that you can still turn back | `the-old-one-still-counts` |
+| 254 | [Dell Auto On Time](DellAutoOnTime.md) | client | built | Starts the computers before anybody comes, and knows neither holidays nor how to turn them off | `it-only-knows-how-to-wake` |
+| 255 | [iDRAC Automatic Certificate Enrollment](DellIDRACCertificateEnrollment.md) | management | built | Renews the identity papers of a thousand servers, until the office that issues them is closed | `nobody-renews-anything` |
+| 256 | [iDRAC video capture](DellIDRACVideoCapture.md) | management | built | Films the last three starts and the last crash, and keeps the starts only in its own short memory | `the-line-nobody-saw` |
+| 257 | [PowerSwitch 802.1X](DellPortSignIn.md) | network | built | Asks each device who it is before it may say anything else, and waits 90 seconds for printers that can't answer | `the-printer-says-nothing` |
+| 258 | [PowerStore volume group](DellPowerStoreVolumeGroup.md) | resilience | built | Takes the picture of five volumes in the same instant, because five good pictures don't make a good one | `one-shutter-for-five` |
+| 259 | [OneFS writable snapshots](DellOneFSWritableSnapshots.md) | storage | built | Give ten testers ten terabytes each out of the same ten, and hold on to the old state until the last has gone | `a-whole-library-and-three-sheets` |
+| 260 | [Dell USB-C hub monitor](DellMonitorOffCharging.md) | client | built | Goes dark when you turn it off, and goes on feeding the laptop all night | `dark-is-not-off` |
+| 261 | [PowerStore Write Protect Mode](DellPowerStoreWriteProtect.md) | storage | built | Stops every write when the last space is gone, and needs a little space before it can win any back | `the-last-write-stops-them-all` |
+| 262 | [PowerSwitch DHCP snooping](DellDHCPSnooping.md) | network | built | Believes an address only if it comes through the right door, and so can lock out the real office that gives them | `trust-the-door-not-the-voice` |
+| 263 | [PowerEdge drive blank](DellDriveBlank.md) | server | built | Closes an empty slot with a piece of plastic, because air takes the easy way and forgets the drives | `a-part-for-what-is-missing` |
+| 264 | [Data Domain encryption](DellDataDomainEncryption.md) | resilience | built | Locks what comes in from now on, and leaves the old backups open until somebody sends the cleaners round | `on-means-from-now-on` |
+| 265 | [Dell Wireless Radio Control](DellWirelessRadioControl.md) | client | built | Turns off the Wi-Fi as soon as a cable is in, and doesn't ask whether the cable leads anywhere | `never-in-two-networks` |
+| 266 | [PERC fast initialization](DellPERCInitialization.md) | storage | built | Hands over a new array after a minute, and goes on making it for days while you use it | `open-before-it-is-done` |
+| 267 | [PowerSwitch port mirroring](DellPortMirroring.md) | network | built | Copies a line into a port of the same speed, and a line is two lines | `two-lanes-up-one-ramp` |
+| 268 | [OneFS SMB encryption](DellOneFSSMBEncryption.md) | resilience | built | Seals the line for every computer that can, and then has to say what becomes of the ones that can't | `the-lamp-is-green-and-eight-are-open` |
+| 269 | [Dell BIOS update](DellBIOSUpdateBitLocker.md) | client | built | Opens as usual or stops at a 48-digit number, depending on who delivered it | `nobody-told-the-lock` |
+| 270 | [Dell cable lock](DellCableLock.md) | client | built | Holds the laptop and falls out of the monitor, because the two slots aren't the same | `as-many-locks-as-things` |
+| 271 | [PowerEdge NIC partitioning](DellNICPartitioning.md) | server | built | Shares out what a server sends, and has no say in what it is sent | `no-gate-on-the-way-in` |
+| 272 | [PowerSwitch MTU](DellSwitchMTU.md) | network | built | Lets every small packet through and drops the big ones without a word, at the one switch that nobody set | `the-ping-works-and-the-file-does-not` |
+| 273 | [OneFS SmartFlash](DellOneFSSmartFlash.md) | storage | built | Remembers what the memory has just forgotten, so on its first day it knows nothing | `empty-on-the-first-day` |
+| 274 | [Dell Wake-on-LAN](DellWakeOnLAN.md) | client | built | Calls a sleeping computer over the network, and the setting that lets it sleep best also puts its ear to sleep | `told-to-listen-and-deaf` |
+| 275 | [Dell desktop dust filter](DellDesktopDustFilter.md) | client | built | Reminds you by the calendar and not by the dust, even if there is no filter | `the-same-day-for-everyone` |
+| 276 | [Dell USB PowerShare](DellUSBPowerShare.md) | client | built | Feeds your phone from a sleeping laptop, and stops at a line so that something is left for itself | `enough-is-left-for-me` |
+| 277 | [PowerSwitch spanning tree](DellSpanningTree.md) | network | built | Holds a good cable back on purpose, so that the ring isn't a ring | `whole-lit-and-empty` |
+| 278 | [OneFS SmartDedupe](DellOneFSSmartDedupe.md) | storage | built | Finds the doubles long after they were written, so the space comes back weeks later or not at all | `back-after-twenty-five-nights` |
+| 279 | [PowerEdge power-loss throttle](DellPowerLossThrottle.md) | server | built | Brakes the processors the moment a cord is out, and with an early firmware went on braking when it was back in | `both-lights-green-and-the-brake-is-on` |
+| 280 | [Dell Dynamic Backlight Control](DellDynamicBacklightControl.md) | client | built | Turns down the lamp behind a dark picture and opens the picture wider, so that nobody should notice | `same-picture-half-the-lamp` |
 | 281 | [PowerEdge coin cell](DellCoinCell.md) | server | proposed | Keeps the clock while the plugs are out, and since a firmware update an empty one is a note in a log and no longer an alarm | `ten-alarms-gone-and-no-cell-better` |
 | 282 | [PowerEdge Logical Processor setting](DellLogicalProcessor.md) | server | proposed | Gives every core two names, so a server that says half busy is nearly full | `half-empty-says-the-board` |
 | 283 | [PowerSwitch voice VLAN](DellVoiceVLAN.md) | network | proposed | Gives a phone a lane of its own on a cable it shares with a PC, as long as the phone wears the right label | `without-its-label-a-phone-is-a-computer` |

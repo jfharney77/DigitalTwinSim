@@ -1,6 +1,6 @@
 # Dell USB PowerShare: feeds your phone from a sleeping laptop, and stops at a line so that something is left for itself
 
-- **Twin:** `DellUSBPowerShare` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellUSBPowerShare/`](../DellUSBPowerShare/README.md) · **Family:** client · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** The spec for `DellMonitorOffCharging` has a dark screen that goes on feeding a laptop, from the wall. The spec for `DellPortableMonitorP1425` lives on the laptop's battery. `PhysicsClient` counts where a battery's hours go. Here one battery gives itself to another, and has to know when to stop.
 
 ## The idea

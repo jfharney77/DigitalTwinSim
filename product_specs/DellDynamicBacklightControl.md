@@ -1,6 +1,6 @@
 # Dell Dynamic Backlight Control: turns down the lamp behind a dark picture and opens the picture wider, so that nobody should notice
 
-- **Twin:** `DellDynamicBacklightControl` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellDynamicBacklightControl/`](../DellDynamicBacklightControl/README.md) · **Family:** client · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsDisplay` works out lamps and zones on a monitor. `DellAlienwareOLED39` has no lamp at all. The spec for `DellComfortViewPlus` changes the colour of the lamp for the eye's sake. This one has one lamp for the whole picture and tries to cheat you, for your battery's sake.
 
 ## The idea

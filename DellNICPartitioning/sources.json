@@ -1,0 +1,89 @@
+[
+ {
+  "url": "https://dl.dell.com/manuals/common/dell-emc-npar-vmware-switch-qlogic-bcm-57800.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "A second Dell paper, on another family of cards, says it in its table: \"Bandwidth allocation for TX traffic only\". TX is short for what is sent."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Shared-Content_data-Sheets_Documents/en/Broadcom-57712-k-FAQ.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"A partition's Relative Bandwidth Weight and Maximum Bandwidth values affect only its send/transmit/outgoing traffic.\" What comes in is left to the switch port at the other end.",
+   "On that older card the upper limit is 25% for each partition unless somebody changes it. A share that nobody uses goes to the others, as far as their upper limits allow."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/advanced-npar-faqs",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Dell also sells a newer kind, Advanced NPAR, with up to four partitions on a port, on one Broadcom 57504 card for its MX chassis. The page doesn't say which direction is limited."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-technologies-poweredge-mx-platform-npar",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Cables can't be bundled with the switch by LACP while the card is partitioned. The Intel XXV710 and the ConnectX-4 Lx can't be partitioned."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-id/000179202/what-is-a-common-network-partition-and-teaming-mode-mistake-that-may-result-in-unexpected-network-issues",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Two partitions of one port must not be joined into a team, since both hang on the same cable. Dell doesn't support it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-py/000202342/intel-x710?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "One port of the card is divided into several functions, which Dell calls partitions, and the operating system sees each as a network card of its own.",
+   "On the Intel X710 each partition has a guaranteed share, the \"guaranteed minimum data transmission bandwidth\". With four partitions each can be 1 to 97%, and together they have to make 100.",
+   "Its upper limit is \"the maximum transmit bandwidth allocated to the partition\". The upper limits don't have to add to anything. The article was last changed on May 20, 2025."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

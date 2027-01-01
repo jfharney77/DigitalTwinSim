@@ -1,6 +1,6 @@
 # Dell USB-C hub monitor: goes dark when you turn it off, and goes on feeding the laptop all night
 
-- **Twin:** `DellMonitorOffCharging` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellMonitorOffCharging/`](../DellMonitorOffCharging/README.md) · **Family:** client · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellThunderboltDock` settles with the laptop how many watts it gets. `DellUltraSharp34` shares one cable between picture and data. `Dell27Plus4K` gives the watts of a monitor without such a job. This one asks what "off" means.
 
 ## The idea

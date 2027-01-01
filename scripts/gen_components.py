@@ -1157,6 +1157,96 @@ EDITORIAL: dict[str, tuple[str, str, str]] = {
 
     "DellPrecision7960Tower": ("client", "built",
             "A workstation whose project lives on drives that slide out of its front: at night they go in a safe, and what may stay on the desk is the copies that programs left on the system drive."),
+
+    "DellPERCReplaceMember": ("server", "built",
+            "A RAID card that copies a failing disk while it still runs: one disk is read and not three, the array never stands without protection, and if the old disk dies halfway everything has to be worked out after all."),
+
+    "DellPortSecurity": ("network", "built",
+            "A switch socket that lets in one device by its address and turns away the next: it stops the box somebody brought from home, and can't tell a stranger who uses the same address."),
+
+    "DellPowerStoreImport": ("storage", "built",
+            "A volume that moves to a new storage array while programs go on using it: both arrays get every write until somebody says done, so until then you can still turn back."),
+
+    "DellAutoOnTime": ("client", "built",
+            "A BIOS setting that starts a room full of computers before anybody comes: it knows the time and the day of the week, not the holidays, and nothing about turning them off again."),
+
+    "DellIDRACCertificateEnrollment": ("management", "built",
+            "A thousand servers that renew their own certificates before they run out: nobody types one by hand any more, and if the office that issues them closes, nothing stops for two weeks, until the certificates run out one after the other."),
+
+    "DellIDRACVideoCapture": ("management", "built",
+            "A server's management chip that films its last three starts and its last crash: in the morning you can read what the screen said at night, unless a fourth start has taped over the first or somebody restarted the chip before looking."),
+
+    "DellPortSignIn": ("network", "built",
+            "A switch that asks each device who it is before it may say anything else: a printer that can't answer waits about 90 seconds and is then looked up by its address, and if the sign-in server is down nobody gets in."),
+
+    "DellPowerStoreVolumeGroup": ("resilience", "built",
+            "Five volumes of one database photographed in the same instant: five good pictures taken one after another don't fit together, and a group gives one picture that does."),
+
+    "DellOneFSWritableSnapshots": ("storage", "built",
+            "Ten testers who each get ten terabytes of their own out of the same ten: only what they change takes room, and the old state can't be thrown away until the last of them has finished."),
+
+    "DellMonitorOffCharging": ("client", "built",
+            "A monitor that goes dark when you press its button and goes on charging the laptop: handy overnight, and the one button doesn't turn off everything behind it."),
+
+    "DellPowerStoreWriteProtect": ("storage", "built",
+            "A storage array that refuses every write, from every server, when its last space is gone: everything can still be read, and deleting helps only hours later, once the deleted space has been collected."),
+
+    "DellDHCPSnooping": ("network", "built",
+            "A switch that believes an offer of a network address only if it comes through a door marked as trusted: a stranger's box is ignored, and so is the real server if nobody marked its door."),
+
+    "DellDriveBlank": ("server", "built",
+            "A piece of plastic that closes an empty drive slot: air takes the easiest way, so open slots draw it away from the drives, and even fans at twice the speed don't make up for it in this simple model."),
+
+    "DellDataDomainEncryption": ("resilience", "built",
+            "A backup store that encrypts what arrives from now on: the old backups stay readable on the disks until somebody orders a cleaning run that writes them all again."),
+
+    "DellWirelessRadioControl": ("client", "built",
+            "A laptop that turns off its Wi-Fi as soon as a network cable is in: it is never on two networks at once, and it doesn't ask whether the cable leads anywhere."),
+
+    "DellPERCInitialization": ("storage", "built",
+            "A new disk array that can be used after a minute because only its beginning has been cleared: the rest is done behind your back for days, while you already work on it."),
+
+    "DellPortMirroring": ("network", "built",
+            "A switch that sends a copy of one line to a watching computer: a busy line carries traffic both ways, the copy has one way to go, and what doesn't fit is missing from the recording and not from the line."),
+
+    "DellOneFSSMBEncryption": ("resilience", "built",
+            "File storage that encrypts the line to every computer that can do it: one switch then decides whether old computers that can't are let in unsealed or turned away."),
+
+    "DellBIOSUpdateBitLocker": ("client", "built",
+            "A firmware update that looks to the lock on the disk like a break-in: delivered one way the lock is paused first, and delivered another way the PC stops and asks for 48 digits."),
+
+    "DellCableLock": ("client", "built",
+            "One kind of cable lock bought for a whole office: it holds the laptops and falls out of the monitors, because the two have slots of different shapes."),
+
+    "DellNICPartitioning": ("server", "built",
+            "One network port that shows a server four, each with a share that nobody can take from it: the shares hold for what the server sends, and a guest moved in from another server still pushes its disks aside."),
+
+    "DellSwitchMTU": ("network", "built",
+            "Two switches between a server and its storage, replaced and never set for large packets: the ping comes back, the disk is visible, and every file vanishes, because all that was tested is small."),
+
+    "DellOneFSSmartFlash": ("storage", "built",
+            "Flash in a storage node that catches what its memory has just dropped: on its first day it is empty and nothing is faster, after some days repeated reading is, and it outlives a restart that empties the memory."),
+
+    "DellWakeOnLAN": ("client", "built",
+            "A call over the network that starts a sleeping PC at two in the morning: the network chip has to stay a little awake to hear it, and the setting that saves the most power puts that to sleep too."),
+
+    "DellDesktopDustFilter": ("client", "built",
+            "A PC that reminds you to clean its dust filter by counting days: it doesn't measure dust, so a clean office and a workshop get the same note, and so does a PC with no filter in it."),
+
+    "DellUSBPowerShare": ("client", "built",
+            "A laptop that charges your phone from its own battery while it sleeps and stops at a line you set; shut down and without its charger, it gives the phone nothing."),
+
+    "DellSpanningTree": ("network", "built",
+            "Switches joined in a ring that leave one good cable unused on purpose: used, it would let messages circle for ever, and when another cable breaks it opens, within milliseconds if the break is plain."),
+
+    "DellOneFSSmartDedupe": ("storage", "built",
+            "A job that finds data stored twice long after it was written: the first round takes weeks, the space comes back only then, and not at all while an old snapshot holds the blocks."),
+
+    "DellPowerLossThrottle": ("server", "built",
+            "A server that brakes its processors the moment one power cord is out, so that the other supply isn't overloaded: it slows down for a while, and with one early firmware it stayed slow after the cord was back."),
+
+    "DellDynamicBacklightControl": ("client", "built",
+            "A laptop screen that turns down the lamp behind a dark picture and opens the picture wider, so it looks the same: one small white window needs the whole lamp again, and the screen seems to breathe."),
 }
 
 #: Former directory names. scripts/dev.sh and scripts/smoke.sh accept them, so a

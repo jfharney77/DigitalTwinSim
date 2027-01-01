@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://en.wikipedia.org/wiki/Intel_Display_Power_Saving_Technology",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "For its own function Intel claims 70% less power for the backlight while a DVD plays. This is a maker's figure, and no figure for Dell's function was found."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/previous-versions/windows/hardware/design/dn613995%28v=vs.85%29?redirectedfrom=MSDN",
+  "label": null,
+  "publisher": "Microsoft Learn",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "How such functions work: the backlight is lowered, and the contrast of single pixels is raised to make up for it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://support.microsoft.com/windows/content-adaptive-brightness-control-in-windows-292d1f7f-9e02-4b37-a9c8-dab3e1727e78",
+  "label": null,
+  "publisher": "Microsoft Support",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Windows 11 has such a control on some PCs: Settings, System, Display, Brightness, \"Change brightness based on content\", with Off, Always and On Battery Only. Sudden changes can be distracting, it says."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-au/000135009/lcd-brightness-constantly-changing-with-intel-display-power-setting-enabled",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Intel's graphics have a function of their own, Display Power Saving Technology, with the same effect and a switch in Intel's own program."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000125391/problemer-med-lysstyrke-p%C3%A5-xps-9343-9350-9360-9370-og-9365-2-i-1-lcd?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Dynamic Backlight Control changes the brightness of the display according to what is on the screen, to save energy. Dell says it is working as designed and recommends leaving it on.",
+   "It is noticed most on plain white areas and on screens that mix dark and plain white.",
+   "On the XPS 13 9370 it can be turned off in the BIOS, under Video. On the 9350, 9360 and 9365 with the finer QHD+ screen it takes a tool from Dell's support.",
+   "It \"cannot be modified or turned off on FHD display panels\", the plainer screens of these models."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

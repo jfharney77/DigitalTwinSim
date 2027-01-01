@@ -370,6 +370,24 @@
       }
     },
     {
+      "name": "DellAutoOnTime",
+      "displayName": "Dell Auto On Time",
+      "directory": "DellAutoOnTime",
+      "family": "client",
+      "status": "built",
+      "description": "A BIOS setting that starts a room full of computers before anybody comes: it knows the time and the day of the week, not the holidays, and nothing about turning them off again.",
+      "backendPort": 8399,
+      "frontendPort": 5572,
+      "traceEndpoint": "/api/seven-oclock",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellAutoOnTime/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellAvamar",
       "displayName": "Dell Avamar",
       "directory": "DellAvamar",
@@ -388,6 +406,24 @@
       }
     },
     {
+      "name": "DellBIOSUpdateBitLocker",
+      "displayName": "Dell BIOS update",
+      "directory": "DellBIOSUpdateBitLocker",
+      "family": "client",
+      "status": "built",
+      "description": "A firmware update that looks to the lock on the disk like a break-in: delivered one way the lock is paused first, and delivered another way the PC stops and asks for 48 digits.",
+      "backendPort": 8414,
+      "frontendPort": 5587,
+      "traceEndpoint": "/api/two-postmen",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellBIOSUpdateBitLocker/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellBreakoutCable100To25",
       "displayName": "Dell 100GbE to 4x25GbE breakout cable",
       "directory": "DellBreakoutCable100To25",
@@ -403,6 +439,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellBreakoutCable100To25/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellCableLock",
+      "displayName": "Dell cable lock",
+      "directory": "DellCableLock",
+      "family": "client",
+      "status": "built",
+      "description": "One kind of cable lock bought for a whole office: it holds the laptops and falls out of the monitors, because the two have slots of different shapes.",
+      "backendPort": 8415,
+      "frontendPort": 5588,
+      "traceEndpoint": "/api/one-lock-for-all",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellCableLock/frontend/public/thumb.svg"
       }
     },
     {
@@ -839,6 +893,24 @@
       }
     },
     {
+      "name": "DellDHCPSnooping",
+      "displayName": "PowerSwitch DHCP snooping",
+      "directory": "DellDHCPSnooping",
+      "family": "network",
+      "status": "built",
+      "description": "A switch that believes an offer of a network address only if it comes through a door marked as trusted: a stranger's box is ignored, and so is the real server if nobody marked its door.",
+      "backendPort": 8407,
+      "frontendPort": 5580,
+      "traceEndpoint": "/api/right-door",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellDHCPSnooping/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellDataDestruction",
       "displayName": "Dell Data Destruction",
       "directory": "DellDataDestruction",
@@ -872,6 +944,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellDataDomainCloudTier/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellDataDomainEncryption",
+      "displayName": "Data Domain encryption",
+      "directory": "DellDataDomainEncryption",
+      "family": "resilience",
+      "status": "built",
+      "description": "A backup store that encrypts what arrives from now on: the old backups stay readable on the disks until somebody orders a cleaning run that writes them all again.",
+      "backendPort": 8409,
+      "frontendPort": 5582,
+      "traceEndpoint": "/api/from-now-on",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellDataDomainEncryption/frontend/public/thumb.svg"
       }
     },
     {
@@ -1055,6 +1145,24 @@
       }
     },
     {
+      "name": "DellDesktopDustFilter",
+      "displayName": "Dell desktop dust filter",
+      "directory": "DellDesktopDustFilter",
+      "family": "client",
+      "status": "built",
+      "description": "A PC that reminds you to clean its dust filter by counting days: it doesn't measure dust, so a clean office and a workshop get the same note, and so does a PC with no filter in it.",
+      "backendPort": 8420,
+      "frontendPort": 5593,
+      "traceEndpoint": "/api/tear-off-calendar",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellDesktopDustFilter/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellDiskLibraryDLm8700",
       "displayName": "Disk Library DLm8700",
       "directory": "DellDiskLibraryDLm8700",
@@ -1088,6 +1196,42 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellDisplayPeripheralManager/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellDriveBlank",
+      "displayName": "PowerEdge drive blank",
+      "directory": "DellDriveBlank",
+      "family": "server",
+      "status": "built",
+      "description": "A piece of plastic that closes an empty drive slot: air takes the easiest way, so open slots draw it away from the drives, and even fans at twice the speed don't make up for it in this simple model.",
+      "backendPort": 8408,
+      "frontendPort": 5581,
+      "traceEndpoint": "/api/easy-way",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellDriveBlank/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellDynamicBacklightControl",
+      "displayName": "Dell Dynamic Backlight Control",
+      "directory": "DellDynamicBacklightControl",
+      "family": "client",
+      "status": "built",
+      "description": "A laptop screen that turns down the lamp behind a dark picture and opens the picture wider, so it looks the same: one small white window needs the whole lamp again, and the screen seems to breathe.",
+      "backendPort": 8425,
+      "frontendPort": 5598,
+      "traceEndpoint": "/api/lamp-and-blind",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellDynamicBacklightControl/frontend/public/thumb.svg"
       }
     },
     {
@@ -1289,6 +1433,24 @@
       }
     },
     {
+      "name": "DellIDRACCertificateEnrollment",
+      "displayName": "iDRAC Automatic Certificate Enrollment",
+      "directory": "DellIDRACCertificateEnrollment",
+      "family": "management",
+      "status": "built",
+      "description": "A thousand servers that renew their own certificates before they run out: nobody types one by hand any more, and if the office that issues them closes, nothing stops for two weeks, until the certificates run out one after the other.",
+      "backendPort": 8400,
+      "frontendPort": 5573,
+      "traceEndpoint": "/api/papers",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellIDRACCertificateEnrollment/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellIDRACHeatAllowance",
       "displayName": "iDRAC inlet temperature history",
       "directory": "DellIDRACHeatAllowance",
@@ -1340,6 +1502,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellIDRACSharedPort/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellIDRACVideoCapture",
+      "displayName": "iDRAC video capture",
+      "directory": "DellIDRACVideoCapture",
+      "family": "management",
+      "status": "built",
+      "description": "A server's management chip that films its last three starts and its last crash: in the morning you can read what the screen said at night, unless a fourth start has taped over the first or somebody restarted the chip before looking.",
+      "backendPort": 8401,
+      "frontendPort": 5574,
+      "traceEndpoint": "/api/night-film",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellIDRACVideoCapture/frontend/public/thumb.svg"
       }
     },
     {
@@ -1757,6 +1937,24 @@
       }
     },
     {
+      "name": "DellMonitorOffCharging",
+      "displayName": "Dell USB-C hub monitor",
+      "directory": "DellMonitorOffCharging",
+      "family": "client",
+      "status": "built",
+      "description": "A monitor that goes dark when you press its button and goes on charging the laptop: handy overnight, and the one button doesn't turn off everything behind it.",
+      "backendPort": 8405,
+      "frontendPort": 5578,
+      "traceEndpoint": "/api/lights-out",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellMonitorOffCharging/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellMonitorP2424HT",
       "displayName": "Dell Pro 24 Plus Touch Monitor P2424HT",
       "directory": "DellMonitorP2424HT",
@@ -1826,6 +2024,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellMouseMS526C/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellNICPartitioning",
+      "displayName": "PowerEdge NIC partitioning",
+      "directory": "DellNICPartitioning",
+      "family": "server",
+      "status": "built",
+      "description": "One network port that shows a server four, each with a share that nobody can take from it: the shares hold for what the server sends, and a guest moved in from another server still pushes its disks aside.",
+      "backendPort": 8416,
+      "frontendPort": 5589,
+      "traceEndpoint": "/api/four-lanes",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellNICPartitioning/frontend/public/thumb.svg"
       }
     },
     {
@@ -1941,6 +2157,24 @@
       }
     },
     {
+      "name": "DellOneFSSMBEncryption",
+      "displayName": "OneFS SMB encryption",
+      "directory": "DellOneFSSMBEncryption",
+      "family": "resilience",
+      "status": "built",
+      "description": "File storage that encrypts the line to every computer that can do it: one switch then decides whether old computers that can't are let in unsealed or turned away.",
+      "backendPort": 8413,
+      "frontendPort": 5586,
+      "traceEndpoint": "/api/seal",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellOneFSSMBEncryption/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellOneFSSmallFiles",
       "displayName": "PowerScale Small File Storage Efficiency",
       "directory": "DellOneFSSmallFiles",
@@ -1959,6 +2193,42 @@
       }
     },
     {
+      "name": "DellOneFSSmartDedupe",
+      "displayName": "OneFS SmartDedupe",
+      "directory": "DellOneFSSmartDedupe",
+      "family": "storage",
+      "status": "built",
+      "description": "A job that finds data stored twice long after it was written: the first round takes weeks, the space comes back only then, and not at all while an old snapshot holds the blocks.",
+      "backendPort": 8423,
+      "frontendPort": 5596,
+      "traceEndpoint": "/api/night-round",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellOneFSSmartDedupe/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellOneFSSmartFlash",
+      "displayName": "OneFS SmartFlash",
+      "directory": "DellOneFSSmartFlash",
+      "family": "storage",
+      "status": "built",
+      "description": "Flash in a storage node that catches what its memory has just dropped: on its first day it is empty and nothing is faster, after some days repeated reading is, and it outlives a restart that empties the memory.",
+      "backendPort": 8418,
+      "frontendPort": 5591,
+      "traceEndpoint": "/api/basket",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellOneFSSmartFlash/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellOneFSTransferLimits",
       "displayName": "PowerScale SmartPools transfer limits",
       "directory": "DellOneFSTransferLimits",
@@ -1974,6 +2244,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellOneFSTransferLimits/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellOneFSWritableSnapshots",
+      "displayName": "OneFS writable snapshots",
+      "directory": "DellOneFSWritableSnapshots",
+      "family": "storage",
+      "status": "built",
+      "description": "Ten testers who each get ten terabytes of their own out of the same ten: only what they change takes room, and the old state can't be thrown away until the last of them has finished.",
+      "backendPort": 8404,
+      "frontendPort": 5577,
+      "traceEndpoint": "/api/ten-readers",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellOneFSWritableSnapshots/frontend/public/thumb.svg"
       }
     },
     {
@@ -2176,6 +2464,24 @@
       }
     },
     {
+      "name": "DellPERCInitialization",
+      "displayName": "PERC fast initialization",
+      "directory": "DellPERCInitialization",
+      "family": "storage",
+      "status": "built",
+      "description": "A new disk array that can be used after a minute because only its beginning has been cleared: the rest is done behind your back for days, while you already work on it.",
+      "backendPort": 8411,
+      "frontendPort": 5584,
+      "traceEndpoint": "/api/first-week",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPERCInitialization/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPERCPatrolRead",
       "displayName": "PERC Patrol Read",
       "directory": "DellPERCPatrolRead",
@@ -2191,6 +2497,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPERCPatrolRead/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPERCReplaceMember",
+      "displayName": "PERC Replace Member",
+      "directory": "DellPERCReplaceMember",
+      "family": "server",
+      "status": "built",
+      "description": "A RAID card that copies a failing disk while it still runs: one disk is read and not three, the array never stands without protection, and if the old disk dies halfway everything has to be worked out after all.",
+      "backendPort": 8396,
+      "frontendPort": 5569,
+      "traceEndpoint": "/api/last-hours",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPERCReplaceMember/frontend/public/thumb.svg"
       }
     },
     {
@@ -2227,6 +2551,60 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPeakShift/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPortMirroring",
+      "displayName": "PowerSwitch port mirroring",
+      "directory": "DellPortMirroring",
+      "family": "network",
+      "status": "built",
+      "description": "A switch that sends a copy of one line to a watching computer: a busy line carries traffic both ways, the copy has one way to go, and what doesn't fit is missing from the recording and not from the line.",
+      "backendPort": 8412,
+      "frontendPort": 5585,
+      "traceEndpoint": "/api/copy",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPortMirroring/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPortSecurity",
+      "displayName": "PowerSwitch port security",
+      "directory": "DellPortSecurity",
+      "family": "network",
+      "status": "built",
+      "description": "A switch socket that lets in one device by its address and turns away the next: it stops the box somebody brought from home, and can't tell a stranger who uses the same address.",
+      "backendPort": 8397,
+      "frontendPort": 5570,
+      "traceEndpoint": "/api/one-name-a-socket",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPortSecurity/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPortSignIn",
+      "displayName": "PowerSwitch 802.1X",
+      "directory": "DellPortSignIn",
+      "family": "network",
+      "status": "built",
+      "description": "A switch that asks each device who it is before it may say anything else: a printer that can't answer waits about 90 seconds and is then looked up by its address, and if the sign-in server is down nobody gets in.",
+      "backendPort": 8402,
+      "frontendPort": 5575,
+      "traceEndpoint": "/api/who-is-there",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPortSignIn/frontend/public/thumb.svg"
       }
     },
     {
@@ -3440,6 +3818,24 @@
       }
     },
     {
+      "name": "DellPowerLossThrottle",
+      "displayName": "PowerEdge power-loss throttle",
+      "directory": "DellPowerLossThrottle",
+      "family": "server",
+      "status": "built",
+      "description": "A server that brakes its processors the moment one power cord is out, so that the other supply isn't overloaded: it slows down for a while, and with one early firmware it stayed slow after the cord was back.",
+      "backendPort": 8424,
+      "frontendPort": 5597,
+      "traceEndpoint": "/api/brake",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerLossThrottle/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerManager",
       "displayName": "OME Power Manager",
       "directory": "DellPowerManager",
@@ -4018,6 +4414,60 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerStoreElite/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerStoreImport",
+      "displayName": "PowerStore import",
+      "directory": "DellPowerStoreImport",
+      "family": "storage",
+      "status": "built",
+      "description": "A volume that moves to a new storage array while programs go on using it: both arrays get every write until somebody says done, so until then you can still turn back.",
+      "backendPort": 8398,
+      "frontendPort": 5571,
+      "traceEndpoint": "/api/both-ways",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerStoreImport/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerStoreVolumeGroup",
+      "displayName": "PowerStore volume group",
+      "directory": "DellPowerStoreVolumeGroup",
+      "family": "resilience",
+      "status": "built",
+      "description": "Five volumes of one database photographed in the same instant: five good pictures taken one after another don't fit together, and a group gives one picture that does.",
+      "backendPort": 8403,
+      "frontendPort": 5576,
+      "traceEndpoint": "/api/one-shutter",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerStoreVolumeGroup/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerStoreWriteProtect",
+      "displayName": "PowerStore Write Protect Mode",
+      "directory": "DellPowerStoreWriteProtect",
+      "family": "storage",
+      "status": "built",
+      "description": "A storage array that refuses every write, from every server, when its last space is gone: everything can still be read, and deleting helps only hours later, once the deleted space has been collected.",
+      "backendPort": 8406,
+      "frontendPort": 5579,
+      "traceEndpoint": "/api/full",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerStoreWriteProtect/frontend/public/thumb.svg"
       }
     },
     {
@@ -5644,6 +6094,24 @@
       }
     },
     {
+      "name": "DellSpanningTree",
+      "displayName": "PowerSwitch spanning tree",
+      "directory": "DellSpanningTree",
+      "family": "network",
+      "status": "built",
+      "description": "Switches joined in a ring that leave one good cable unused on purpose: used, it would let messages circle for ever, and when another cable breaks it opens, within milliseconds if the break is plain.",
+      "backendPort": 8422,
+      "frontendPort": 5595,
+      "traceEndpoint": "/api/barrier",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellSpanningTree/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellSpeakerphoneSP325",
       "displayName": "Dell Pro 3 Wired Speakerphone SP325",
       "directory": "DellSpeakerphoneSP325",
@@ -5749,6 +6217,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellSupportAssistOSRecovery/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellSwitchMTU",
+      "displayName": "PowerSwitch MTU",
+      "directory": "DellSwitchMTU",
+      "family": "network",
+      "status": "built",
+      "description": "Two switches between a server and its storage, replaced and never set for large packets: the ping comes back, the disk is visible, and every file vanishes, because all that was tested is small.",
+      "backendPort": 8417,
+      "frontendPort": 5590,
+      "traceEndpoint": "/api/low-bridge",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellSwitchMTU/frontend/public/thumb.svg"
       }
     },
     {
@@ -5952,6 +6438,24 @@
       }
     },
     {
+      "name": "DellUSBPowerShare",
+      "displayName": "Dell USB PowerShare",
+      "directory": "DellUSBPowerShare",
+      "family": "client",
+      "status": "built",
+      "description": "A laptop that charges your phone from its own battery while it sleeps and stops at a line you set; shut down and without its charger, it gives the phone nothing.",
+      "backendPort": 8421,
+      "frontendPort": 5594,
+      "traceEndpoint": "/api/jug",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellUSBPowerShare/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellUltraSharp326K",
       "displayName": "Dell UltraSharp 32 6K Monitor",
       "directory": "DellUltraSharp326K",
@@ -6150,6 +6654,24 @@
       }
     },
     {
+      "name": "DellWakeOnLAN",
+      "displayName": "Dell Wake-on-LAN",
+      "directory": "DellWakeOnLAN",
+      "family": "client",
+      "status": "built",
+      "description": "A call over the network that starts a sleeping PC at two in the morning: the network chip has to stay a little awake to hear it, and the setting that saves the most power puts that to sleep too.",
+      "backendPort": 8419,
+      "frontendPort": 5592,
+      "traceEndpoint": "/api/two-in-the-morning",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellWakeOnLAN/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellWebcamWB526",
       "displayName": "Dell Pro 5 Webcam 2K WB526",
       "directory": "DellWebcamWB526",
@@ -6165,6 +6687,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellWebcamWB526/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellWirelessRadioControl",
+      "displayName": "Dell Wireless Radio Control",
+      "directory": "DellWirelessRadioControl",
+      "family": "client",
+      "status": "built",
+      "description": "A laptop that turns off its Wi-Fi as soon as a network cable is in: it is never on two networks at once, and it doesn't ask whether the cable leads anywhere.",
+      "backendPort": 8410,
+      "frontendPort": 5583,
+      "traceEndpoint": "/api/one-foot",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellWirelessRadioControl/frontend/public/thumb.svg"
       }
     },
     {

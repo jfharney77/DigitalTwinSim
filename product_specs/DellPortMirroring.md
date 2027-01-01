@@ -1,6 +1,6 @@
 # PowerSwitch port mirroring: copies a line into a port of the same speed, and a line is two lines
 
-- **Twin:** `DellPortMirroring` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellPortMirroring/`](../DellPortMirroring/README.md) · **Family:** network · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** The spec for `DellSFlow` asks a few packets and reckons the rest. It says in one sentence that copying everything needs a second line. This one is about that second line, and why it has to be thicker than the first. `PhysicsFabric` drops packets that were on their way to somebody.
 
 ## The idea

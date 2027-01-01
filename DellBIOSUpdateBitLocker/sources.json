@@ -1,0 +1,91 @@
+[
+ {
+  "url": "https://www.dell.com/community/XPS/XPS-13-9360-Asks-for-BitLocker-after-Update/td-p/8017862/page/10",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In 2021 the owner of an XPS 13 9360 found no key anywhere after such an update. Resetting the BIOS and the repair tools didn't help."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/latitude/bitlocker-suspended-by-dell-command-bios-update/647f9cbcf4ccf8a8de0e7548",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "After an update by Dell Command Update the lock stays suspended until the laptop has been restarted, an administrator reports."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/000134415",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "If BitLocker isn't suspended before a BIOS update, \"the computer asks for this recovery key on each reboot.\" Dell's steps: suspend protection, update, resume protection.",
+   "\"If the recovery key is unknown, this can result in data loss or an unnecessary operating system reinstall.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000125409/how-to-enable-or-disable-bitlocker-with-tpm-in-windows?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Suspending is \"a temporary state - it does not decrypt the drive.\" Meanwhile the drive opens without the chip having to agree."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000216539/bios-update-through-windows-update-fails-on-computers-with-a-discrete-graphics-processing-unit-gpu",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"Dell tools like Dell Command Update and Dell Update contain integrated logic that automatically suspends BitLocker\". In the same article, about laptops with a graphics card of their own: Windows Update has no such logic.",
+   "\"Most computers enable BitLocker during the Windows Out of Box Experience\", the questions that a new laptop asks on its first day."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000358493/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "BIOS 1.2.0 for the Dell 14 Plus (DB14255), its 2-in-1 (DB04255) and the 16 Plus (DB16255) could end at the recovery screen when it came through Windows Update. \"Updating the BIOS changes security settings, which can make BitLocker ask for a recovery key\", and Windows Update doesn't pause BitLocker by itself.",
+   "Through Dell SupportAssist, or downloaded from Dell.com, it doesn't happen.",
+   "Dell took this update out of Windows Update. The article expected it back around November 2025, was changed in May 2026 and still says that it is unavailable there.",
+   "The recovery key is \"a 48-digit number\". It can be in a Microsoft account, a work or school account, on a printout or on a USB stick. The first eight digits of its ID show which key belongs to the laptop."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

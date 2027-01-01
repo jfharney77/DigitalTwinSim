@@ -1,6 +1,6 @@
 # PowerSwitch spanning tree: holds a good cable back on purpose, so that the ring isn't a ring
 
-- **Twin:** `DellSpanningTree` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellSpanningTree/`](../DellSpanningTree/README.md) · **Family:** network · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerSwitchS5448F` makes two switches look like one so that no cable has to be held back. The spec for `DellStormControl` stands in the middle of the storm with a counter. This one sees to it that there is no storm, and pays with a cable.
 
 ## The idea

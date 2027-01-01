@@ -1,0 +1,54 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/next-generation-storage-efficiency-with-dell-powerscale-inline-data-reduction",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Many PowerScale nodes can also find doubles while data comes in, among them F910, F900, F600, F200, H700 and A300. On new clusters with OneFS 9.4 or later that is on by default."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/next-generation-storage-efficiency-with-dell-powerscale-smartdedupe",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "It works after the writing: data is stored first and looked through later, so that writing isn't slowed down.",
+   "Dell's own rough guide to savings: 35% for the disks of virtual machines, 10% for media files. Real results vary widely.",
+   "Only one such job can run at a time, and it walks through the folders that were chosen for it.",
+   "It compares blocks of 8 KB. By default it picks one block in sixteen to look for a match, and before it shares anything it compares the blocks byte by byte.",
+   "\"SmartDedupe does not attempt to deduplicate files smaller than 32 KB.\"",
+   "The single copies lie in shadow stores of about 2 GB each. One block there can serve up to 32,000 files.",
+   "\"SmartDedupe typically processes around 1 TB of data per day, per node.\" The paper doesn't say for which node.",
+   "After the first round Dell recommends another one every two weeks, as a general rule.",
+   "A trial run estimates the gain and changes nothing. It needs no license. SmartDedupe itself has to be activated with a license key.",
+   "Files that are copied to another cluster arrive there in full size. The job can then run on that cluster too."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/resources/en-us/asset/white-papers/products/storage/h12395-isilon-smartdedupe-wp.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Data in a snapshot isn't deduplicated. \"Running deduplication before enabling snapshots saves more space on a cluster.\"",
+   "If people keep writing to the files, little is saved, \"because the deduplicated blocks are constantly being removed from the shadow store\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

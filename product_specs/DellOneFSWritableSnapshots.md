@@ -1,6 +1,6 @@
 # OneFS writable snapshots: give ten testers ten terabytes each out of the same ten, and hold on to the old state until the last has gone
 
-- **Twin:** `DellOneFSWritableSnapshots` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellOneFSWritableSnapshots/`](../DellOneFSWritableSnapshots/README.md) · **Family:** storage · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** the spec for `DellPowerScaleSnapshotIQ` keeps what somebody deleted, and nobody may touch it. The one for `DellAppSync` makes copies of a database. `DellPowerScale` shows how one file is spread over the nodes. Here ten people scribble in the same book, and each sees only their own notes.
 
 ## The idea

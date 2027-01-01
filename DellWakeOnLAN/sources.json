@@ -1,0 +1,75 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/precision-3650-workstation_Owners-Manual_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On the Precision 3650 deep sleep is off as delivered, and so is waking by network."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/article/us/en/04/sln307243/newer-dell-system-models-will-not-wake-on-lan-with-deep-sleep-control-set-to-s5-in-the-windows?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On a list of OptiPlex desktops, the 3040, 5050 and 7050 among them, deep sleep is \"Enabled by Default\", and with it they don't wake from being off. Dell's remedy is to switch it off."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000129137/wake-on-lan-wol-troubleshooting-best-practices",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "A computer can be woken from sleep, from hibernation or when it has been shut down, depending on the model. \"WOL does not work when the computer is running on battery. This is by design.\" WOL is short for Wake-on-LAN, and the BIOS is the small program that starts a computer before Windows.",
+   "\"Deep Sleep must be deactivated in the BIOS if the option is present.\" Windows's fast startup has to be switched off too. The article was last changed on September 15, 2026.",
+   "\"Confirm that the link light remains on when the computer is powered off.\" That is the light at the network socket.",
+   "The number in the call has to be that of the computer's wired network port. If a call to one address doesn't arrive, Dell advises sending it to the whole network."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000144618/no-wake-on-lan-with-usb-type-c-dock?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The old WD15 dock woke a computer only from sleep until a newer version, A04. The DA200 adapter never could do more. The TB16 can from all three states, and the WD19 with some Dell computers."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000210472/dock-wakes-up-laptop-from-hibernate-even-with-bios-wake-on-lan-and-operating-system-wake-up-on-magic-packet-disabled",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The opposite happens too. Some docks woke a laptop from hibernation although waking was switched off in the BIOS and in Windows. A third setting was to blame."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

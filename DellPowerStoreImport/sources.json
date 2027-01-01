@@ -1,0 +1,37 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/pwrstr-import_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"Cancel allows you to cancel the import process with the click of a button and change the active path back to the source.\" What had been copied is removed.",
+   "\"Any I/O failures or network outages can cause import to fail during any of the states.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerstore-migration-technologies",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "At the start the servers' paths are turned to the PowerStore. \"A background copy of the data from the source system to the PowerStore system starts.\"",
+   "\"Any new writes from the clients are made to PowerStore and forwarded to the source system to ensure rollback.\"",
+   "The last step is called cutover. It is allowed only when both systems are equal. After it the copying and the forwarding stop. \"Once the systems cut over, there is no rollback.\"",
+   "Without an interruption it works only with a helper program on each server, called a host plug-in. \"A reboot might be required as part of the installation of the host plug-in.\" Without the helper there is a short interruption when the paths are turned.",
+   "Old systems it takes volumes from: Dell's Unity, SC, PS, VNX2, XtremIO, VMAX3 and PowerMax, and NetApp AFF. Since PowerStoreOS 4.0 there is a general way for others, without the helper.",
+   "When file shares are imported and somebody reads what hasn't been copied yet, \"PowerStore recalls the data from the source\".",
+   "The paper's advice: \"Anticipate performance impacts during import\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

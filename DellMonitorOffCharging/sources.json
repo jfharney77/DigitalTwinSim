@@ -1,0 +1,86 @@
+[
+ {
+  "url": "https://manualowl.com/m/Dell/P2425HE/Manual/731129?page=80",
+  "label": null,
+  "publisher": "Dell P2425HE User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "With Dell laptops that have Power Button Sync, the line in the P2425HE's menu can't be chosen, and it is fixed at On in Off Mode."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://manualowl.com/m/Dell/U2724DE/Manual/712782?page=70",
+  "label": null,
+  "publisher": "Dell U2724DE User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The guide of the U2724DE has the same line in its menu, for up to 90 W."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/latitude/how-to-disable-usb-c-charging-on-dell-u2723qe/647f9fc9f4ccf8a8de4b183d",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Owners of a U2723QE report that the line works only while the monitor is off or on standby. Charging can't be stopped while there is a picture."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000192322/dell-u3821dw-monitor-usb-charging-issues",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "A line in the menu, USB-C charging, has two settings for the time when the monitor is off. On in Off Mode \"allows charge to the personal computer over Type C cable while the monitor power button is turned off.\" Off in Off Mode doesn't. Dell's article doesn't say which one a new monitor has."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000218558",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "With Power Button Sync a short press on the monitor's button also sends the laptop on the cable to rest, and a press of ten seconds shuts it down."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/3362214/Dell-P2724deb.html?page=21",
+  "label": null,
+  "publisher": "Dell P2724DEB User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The P2724DEB uses 0.3 W when it is off and when it is on standby, 0.9 W on standby with a network, 26 W with a picture and 210 W at most. The 210 W are with full brightness and with \"maximum power loading on all USB ports\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

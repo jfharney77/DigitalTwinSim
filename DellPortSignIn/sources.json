@@ -1,0 +1,89 @@
+[
+ {
+  "url": "https://dell.com/community/en/conversations/networking-general/dell-emc-networking-os10-enterprise-configuring-mac-authentication-dot1x/65818784dac47011b36c68d6",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On switches with OS10, going by the address \"doesn't look to be listed or supported\", a Dell moderator wrote."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc759077%28v=ws.10%29",
+  "label": null,
+  "publisher": "Microsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "EAP-TLS works with certificates on the devices. PEAP with MS-CHAPv2 works with a user's password and is the easiest to set up."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/Networking-General/N3048P-Missing-the-radius-fallback-vlan-option/td-p/8194012/highlight/true",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On the N3048P, with software 6.5.4.18, there is no command that lets devices in while the server can't be reached. An N2048P had one. Dell's engineers said that it comes with software 6.6, which doesn't exist for the N3048P."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/networking-general/n3048p-decrease-mab-failover-timeout-after-dot1x/647f975ef4ccf8a8dea52878",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "On an N3048P the switch's log showed \"MAB timer (90) seconds expired for client\", and only then did the switch go by the device's address. The owner had measured about a minute and three quarters in all. The setting, guest-vlan-period, doesn't show in the ordinary list of settings.",
+   "With the same setting at 10 seconds, devices that can't answer were let in by their address after about 10 seconds."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/article/how10775",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "A device on such a socket is \"disallowed from sending or receiving packets on the network until its identity can be verified.\" The switch carries the questions and answers between the device and a RADIUS server, the only kind of sign-in server that it works with here.",
+   "The ways to sign in that the article lists include EAP-TLS and PEAP with MS-CHAPv2.",
+   "If the first RADIUS server stops answering, the switch turns to a second one, if one has been set up."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ca/000218833/dell-networking-sonic-how-to-configure-port-security",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Without any sign-in server a switch can also be told to let only known addresses speak on a socket. On SONiC this is called port security."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

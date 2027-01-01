@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellDesktopDustFilter anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="32.4" y="26" width="255.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="37.5" y="31.1" width="68.9" height="137.8" rx="2" fill="#59626e"/>
+<rect x="110.8" y="31.1" width="68.9" height="137.8" rx="2" fill="#59626e"/>
+<rect x="184" y="31.1" width="68.9" height="137.8" rx="2" fill="#59626e"/>
+<rect x="259.5" y="31.1" width="23" height="137.8" rx="2" fill="#59626e"/>
+<rect x="40.6" y="130.6" width="62.8" height="35.2" rx="2" fill="#59626e"/>
+<rect x="113.8" y="130.6" width="62.8" height="35.2" rx="2" fill="#59626e"/>
+<rect x="187" y="130.6" width="62.8" height="35.2" rx="2" fill="#59626e"/>
+<rect x="40.6" y="84.7" width="26.3" height="35.7" rx="2" fill="#59626e"/>
+<rect x="77.1" y="84.7" width="26.3" height="35.7" rx="2" fill="#59626e"/>
+<rect x="113.8" y="84.7" width="26.3" height="35.7" rx="2" fill="#59626e"/>
+<rect x="150.3" y="84.7" width="26.3" height="35.7" rx="2" fill="#59626e"/>
+<rect x="187" y="84.7" width="26.3" height="35.7" rx="2" fill="#59626e"/>
+<rect x="223.5" y="84.7" width="26.3" height="35.7" rx="2" fill="#59626e"/>
+<rect x="40.6" y="41.3" width="26.3" height="33.2" rx="2" fill="#59626e"/>
+<rect x="77.1" y="41.3" width="26.3" height="33.2" rx="2" fill="#59626e"/>
+<rect x="113.8" y="41.3" width="26.3" height="33.2" rx="2" fill="#59626e"/>
+<rect x="150.3" y="41.3" width="26.3" height="33.2" rx="2" fill="#59626e"/>
+<rect x="187" y="41.3" width="26.3" height="33.2" rx="2" fill="#59626e"/>
+<rect x="223.5" y="41.3" width="26.3" height="33.2" rx="2" fill="#59626e"/>
+</g>
+</svg>

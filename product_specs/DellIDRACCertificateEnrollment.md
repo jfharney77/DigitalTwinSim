@@ -1,6 +1,6 @@
 # iDRAC Automatic Certificate Enrollment: renews the identity papers of a thousand servers, until the office that issues them is closed
 
-- **Twin:** `DellIDRACCertificateEnrollment` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellIDRACCertificateEnrollment/`](../DellIDRACCertificateEnrollment/README.md) · **Family:** management · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellIDRAC` shows how the management chip starts. The spec for `DellSecureEnterpriseKeyManager` keeps the keys of drives in one place, and there a missing office stops the data. Here only trust runs out, and it does so on a date that was known from the first day.
 
 ## The idea

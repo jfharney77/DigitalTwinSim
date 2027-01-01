@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellMonitorOffCharging anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="39.7" y="26" width="240.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="109.5" y="30.8" width="105.9" height="96.3" rx="2" fill="#59626e"/>
+<rect x="44.5" y="137.9" width="115.5" height="31.3" rx="2" fill="#59626e"/>
+<rect x="114.3" y="42.8" width="42.1" height="79.4" rx="2" fill="#59626e"/>
+<rect x="232.2" y="30.8" width="43.3" height="43.3" rx="2" fill="#59626e"/>
+<rect x="232.2" y="83.8" width="43.3" height="43.3" rx="2" fill="#59626e"/>
+<rect x="44.5" y="30.8" width="48.1" height="31.3" rx="2" fill="#59626e"/>
+<rect x="169.6" y="137.9" width="45.7" height="31.3" rx="2" fill="#59626e"/>
+<rect x="232.2" y="137.9" width="43.3" height="31.3" rx="2" fill="#59626e"/>
+<rect x="172" y="42.8" width="38.5" height="33.7" rx="2" fill="#59626e"/>
+<rect x="172" y="88.6" width="38.5" height="33.7" rx="2" fill="#59626e"/>
+<rect x="44.5" y="70.5" width="48.1" height="24.1" rx="2" fill="#a9b1b6"/>
+<rect x="44.5" y="103" width="48.1" height="24.1" rx="2" fill="#a9b1b6"/>
+</g>
+</svg>

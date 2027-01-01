@@ -1,6 +1,6 @@
 # PowerEdge NIC partitioning: shares out what a server sends, and has no say in what it is sent
 
-- **Twin:** `DellNICPartitioning` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellNICPartitioning/`](../DellNICPartitioning/README.md) · **Family:** server · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `NvidiaMIG` cuts a graphics chip into slices, and each slice is closed on every side. `DellPowerEdgeMX7000` hands out identities in a chassis. The spec for `DellIDRACSharedPort` puts two users on one socket. Here one cable becomes four, and the fence stands on one side only.
 
 ## The idea

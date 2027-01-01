@@ -1,6 +1,6 @@
 # Dell cable lock: holds the laptop and falls out of the monitor, because the two slots aren't the same
 
-- **Twin:** `DellCableLock` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellCableLock/`](../DellCableLock/README.md) · **Family:** client · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellThunderboltDock` is about what goes through a cable. The spec for `DellChassisIntrusion` notices that somebody has opened a lid. This one is about a cable through which nothing goes, and about a hole 3 mm wide.
 
 ## The idea

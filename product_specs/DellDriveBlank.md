@@ -1,6 +1,6 @@
 # PowerEdge drive blank: closes an empty slot with a piece of plastic, because air takes the easy way and forgets the drives
 
-- **Twin:** `DellDriveBlank` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellDriveBlank/`](../DellDriveBlank/README.md) · **Family:** server · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerEdgeC6600` says that an empty place for a whole sled must be closed. `DellPowerEdgeR760Thermal` works out how fast the fans must turn. The spec for `DellForeignCardCooling` is about fans that turn too fast for a card they don't know. This one is about a part that does nothing but be there.
 
 ## The idea

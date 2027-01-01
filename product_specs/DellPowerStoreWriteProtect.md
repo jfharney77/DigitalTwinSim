@@ -1,6 +1,6 @@
 # PowerStore Write Protect Mode: stops every write when the last space is gone, and needs a little space before it can win any back
 
-- **Twin:** `DellPowerStoreWriteProtect` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPowerStoreWriteProtect/`](../DellPowerStoreWriteProtect/README.md) · **Family:** storage · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `PhysicsStorage` shows how a system gets slower as it fills. `DellPowerScaleSmartQuotas` promises more than there is. This one begins where both stop: on the day it is really full.
 
 ## The idea

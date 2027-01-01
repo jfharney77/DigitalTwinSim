@@ -1,6 +1,6 @@
 # Dell BIOS update: opens as usual or stops at a 48-digit number, depending on who delivered it
 
-- **Twin:** `DellBIOSUpdateBitLocker` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellBIOSUpdateBitLocker/`](../DellBIOSUpdateBitLocker/README.md) · **Family:** client · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPro14Premium` brings back a laptop that won't start, from a distance. The spec for `DellTPMModule` is about a server that has got a new board. The spec for `DellTrustedUpdateExperience` is about the day on which an update comes. This one is about two postmen with the same parcel.
 
 ## The idea

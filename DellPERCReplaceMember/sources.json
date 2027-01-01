@@ -1,0 +1,88 @@
+[
+ {
+  "url": "https://dell.com/SUPPORT/KBDOC/en-in/000128053/dell-perc-controllerens-auto-erc-medlem-udskiftes-ved-forudsigelsesfejl?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "It has to be switched on in Dell's storage management program: \"Auto replace member on predictive failure\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/poweredge-rc-h740p_Users-Guide_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"This prevents the array from reaching degraded state.\" The guide for the generation before says the same.",
+   "If a new disk is put into the old one's slot, the card copies the data back to it, and the spare is a spare again. \"A Replace Member operation typically causes a temporary impact to disk performance.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/systems-management-general/perccli-commands-to-replace-a-failing-disk/647f8500f4ccf8a8de3e7732",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "A helper of Dell's advised the opposite in the forum: take the sick disk out of the array first, so \"that the bad blocks on the Predicted Failure drive don't get moved to the replacement drive\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000128635",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "In RAID 5 the other disks hold enough to work out what one failed disk held, and in RAID 6 enough for two."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-ca/perc-h755/perc11_ug/automatic-replace-member-with-predicted-failure?guid=guid-bed78800-38ff-4a4e-9fd2-ac066c04818b&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The card starts to copy at the first SMART error, which is a disk's own warning that it will fail. The sick disk is marked as failed only after the copy has succeeded, so the array doesn't lose its protection. Written for the PERC H755, H750, H355 and H350.",
+   "The disk that receives the copy has to be a hot spare, a disk that stands ready and would also do for a rebuild."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/600037/Dell-6-Series.html?page=38",
+  "label": null,
+  "publisher": "Dell PERC 6 User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The cards of the PERC 6 family did it already, in the same words."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

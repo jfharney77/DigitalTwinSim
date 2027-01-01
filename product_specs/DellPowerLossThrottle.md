@@ -1,6 +1,6 @@
 # PowerEdge power-loss throttle: brakes the processors the moment a cord is out, and with an early firmware went on braking when it was back in
 
-- **Twin:** `DellPowerLossThrottle` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellPowerLossThrottle/`](../DellPowerLossThrottle/README.md) · **Family:** server · **Status:** built 2027-01-01. Where the twin differs from this page, its README says so.
 - **Nearest twin:** The spec for `DellPowerEdgeC6525` slows four servers so that one supply can carry them all, and it ends when the supply is changed. `DellPowerEdgeR860` asks whether one supply is enough at all. This one is about the end of the braking, which somebody has to announce.
 
 ## The idea

@@ -1,0 +1,63 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/pwrstr-cfg-vols_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "To put it back, the group has to have the volumes that it had when the snapshot was taken. A volume that was added since has to be taken out of the group first.",
+   "\"All members of a volume group must be hosted from a single appliance.\" For the snapshot the array holds back the writes to all members for a moment."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h18156-dell-powerstore-snapshots-and-thin-clones.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "With write-order consistency turned on, \"the system takes a snapshot at the exact same time across all objects\" of a volume group. \"This setting is enabled by default.\"",
+   "With the setting turned off, the snapshots of the single volumes can be taken at slightly different times, \"with possibly newly written data\" in between. How far apart they are isn't said.",
+   "A snapshot that was taken in one instant can only be put back for the whole group, whatever the setting is now. One that wasn't can be put back for single volumes.",
+   "A separate copy made from a snapshot of the group, a thin clone, always contains all its volumes, and it stays when the group is deleted. If only the group is deleted, its snapshots go with it.",
+   "Before putting back, PowerStore offers a snapshot of the present state, and the box for it is ticked already. Putting back is quick, because only pointers change. A timetable for snapshots is given to the group and not to a volume in it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.postgresql.org/docs/17/backup-file.html",
+  "label": null,
+  "publisher": "PostgreSQL 17",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "If journal and data are on different disks, \"the snapshots must be simultaneous\". A copy from one instant looks to the database like a crash, and \"this is not a problem\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.postgresql.org/docs/18/wal-intro.html",
+  "label": null,
+  "publisher": "PostgreSQL 18",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "A database writes down each change in its journal before it changes the data, so that after a crash it can work out what was half done."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

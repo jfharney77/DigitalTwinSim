@@ -1,0 +1,87 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/poweredge-r650_owners-manual_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "\"To maintain proper system cooling, drive blanks must be installed in all empty drive slots.\" And: \"All system bays and fans must always be populated with a component or a blank.\"",
+   "The same manual lets the R650 run without its cover for no more than five minutes. It gives no time for an open drive slot."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.oracle.com/en/servers/x86/x8-8/service-manual/component-filler-panels-and-non-powered-components.html",
+  "label": null,
+  "publisher": "Oracle Server X8-8 Service Manual",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Another maker gives the reasons: such panels \"help control noise, EMI, and airflow\", and a server that runs with an empty slot \"might overheat due to improper airflow\". EMI is radio noise."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://inverterdrive.com/HowTo/Understanding-Fan-Power-Increasing-With-Speed",
+  "label": null,
+  "publisher": "Inverter Drive",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "Air follows the speed of a fan almost in step, and the power it needs follows the cube of the speed. Twice as fast is about eight times the power."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-aw/000227912/poweredge-how-to-identify-and-troubleshoot-some-common-causes-of-fan-noise?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "When a second processor is added, blanks have to come out and often a fan has to be added. Fans also get louder when a fan or the cover is missing, when a part isn't certified by Dell, when the air can't pass or when the room is warm. The article doesn't name a missing drive blank as a cause."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/PowerEdge-R760XA/Manual/705342?page=80",
+  "label": null,
+  "publisher": "PowerEdge R760xa manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The R760xa has the same rule for its blanks."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/3262237/Dell-E76s.html?page=55",
+  "label": null,
+  "publisher": "PowerEdge T550 manual",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "So has the T550, and there: \"Mixing drive blanks from previous generations of PowerEdge servers is not supported.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

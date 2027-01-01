@@ -1,0 +1,89 @@
+[
+ {
+  "url": "https://content.etilize.com/Additional-pdf4/1077245192.pdf",
+  "label": null,
+  "publisher": "content.etilize.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The filter is clipped onto the front from outside and pried off at its lower edge."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/optiplex-7080-desktop_Setup-Guide9_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The reminder can be set to one of seven intervals, \"15, 30, 60, 90, 120, 150, or 180 days\". \"Default setting: Disabled.\" It is set in the BIOS, the small program that starts a computer before Windows.",
+   "\"Alerts are generated only during a system reboot and not during normal operating system operation.\"",
+   "The filter is cleaned with a brush or a gentle vacuum cleaner and wiped with a moist cloth."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/precision-3650-workstation_Owners-Manual_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The reminder is off as delivered on the Precision 3650 too, where the BIOS calls it Dust Filter Maintenance."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://edshop.edsystem.cz/fileshare/products/datasheet/del/dell-pro-tower-qct1255-owners-manual-en-us%28937225%29.pdf",
+  "label": null,
+  "publisher": "Dell Pro Tower QCT1255",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "The manual of a desktop of today, the Dell Pro Tower QCT1255, still shows how to take the dust filter off and put it back, \"if applicable\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/optiplex-desktops/dust-filter-alert/678c59130f992710fc05758d",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2027-01-01",
+  "supports": [
+   "In January 2025 the owner of an OptiPlex 5050 saw \"alert! dust filter is due to be replaced or cleaned\" at the start. \"My PC doesn't come with a dust filter\", they wrote.",
+   "Another customer answered there: \"There is no way the BIOS can detect a filter is installed or not.\" It is a reminder by the calendar. This is a user's word and not Dell's."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/OptiPlex-7090-Tower/Manual/705324?page=6",
+  "label": null,
+  "publisher": "Dell OptiPlex 7090 Tower dust filter sheet",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's sheet for the OptiPlex 7090 Tower says the same about the days, the restart and the cleaning."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

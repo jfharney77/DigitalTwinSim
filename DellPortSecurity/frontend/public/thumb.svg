@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPortSecurity anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="27.9" y="26" width="264.3" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="146.8" y="31.3" width="60.8" height="92.5" rx="2" fill="#59626e"/>
+<rect x="33.1" y="125.1" width="79.3" height="43.6" rx="2" fill="#59626e"/>
+<rect x="33.1" y="31.3" width="79.3" height="41" rx="2" fill="#59626e"/>
+<rect x="33.1" y="78.9" width="79.3" height="34.4" rx="2" fill="#59626e"/>
+<rect x="146.8" y="134.4" width="60.8" height="34.4" rx="2" fill="#59626e"/>
+<rect x="241.9" y="81.5" width="44.9" height="42.3" rx="2" fill="#59626e"/>
+<rect x="241.9" y="31.3" width="44.9" height="39.6" rx="2" fill="#59626e"/>
+<rect x="241.9" y="134.4" width="44.9" height="34.4" rx="2" fill="#59626e"/>
+</g>
+</svg>
