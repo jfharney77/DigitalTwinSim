@@ -44,14 +44,11 @@ Under the map the reader sets "The ten disks" (4 choices) and "Size of each disk
 **Read elsewhere**
 
 - One 10 TB hard disk is rated at 249 MB/s. [StorageReview, HGST Ultrastar He10 10TB review](https://www.storagereview.com/review/hgst-ultrastar-he10-10tb-enterprise-hard-drive-review), read 2026-12-29.
+- A hard disk is slower towards its center. One 10 TB disk reads 249 MB/s at the outer edge and 171 at the inner. The twin uses 200 MB/s for the whole disk. [Oracle, 10 TB SAS disk specification](https://docs.oracle.com/cd/E86845_01/html/E86846/grtjq.html), read 2026-12-30.
 
 **Worked out from those**
 
 - 10 TB at 200 MB/s take 50,000 seconds, or 13.9 hours. Ten old disks one after the other take 5.8 days. In five minutes an old disk writes over 60 GB.
-
-**From memory, not checked**
-
-- A hard disk is slower towards its center, so 200 MB/s is a fair average over the whole disk.
 
 **Chosen for this example**
 

@@ -8,7 +8,7 @@ CATALOG = [
     category("copies", "Copies", "The choice this twin is about.", "Chosen when the store is made; changing it means moving the data", ["drives-a", "drives-b", "piece", "data"],
              option("four-copies", "Four, two in each server", "A server and a drive may go together.", "A quarter of the drives can be used, less what is kept free. Microsoft recommends it for two servers."),
              option("two-copies", "Two, one in each server", "One fault at a time.", "Twice the space. Dell's example for two servers uses it, so ask for the other form if you want it."),
-             option("three-copies", "Three, each on another server", "For three servers or more.", "A third of the space can be used, and two faults at a time are survived."),
+             option("three-copies", "Three, each on another server", "For three servers or more.", "A third of the space can be used, and a server and a drive may fail at the same time."),
              option("with-parity", "Four copies of some, sums for the rest", "A mixed form.", "About 35 to 40% can be used. Microsoft describes the plain four copies as the faster form.")),
     category("size", "Number of servers", "Two is the smallest cluster.", "Four copies are offered for exactly two servers", ["server-a", "server-b"],
              option("a-pair", "Two", "For a branch office.", "The hour with one server off is the weak spot."),

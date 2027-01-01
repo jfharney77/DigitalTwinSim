@@ -7,7 +7,7 @@ the ledger cannot show that: two of its steps are the same to the last digit.
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import DRIVE_TB, DRIVES, NESTED, PLAIN, RESERVE, SERVERS
 from .leveling import L
@@ -156,5 +156,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="The one piece of data the story follows",
+    second="Copies the drives hold",
+    good="Working as it should",
+    warn="Dead, stopped or shut out",
+    ledger={"Holding copies": "second", "Free": "rest", "Out of reach": "off"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

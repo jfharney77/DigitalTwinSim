@@ -232,7 +232,7 @@ def build() -> dict:
     linked = {e["from"] for e in edges} | {e["to"] for e in edges}
     families = [f for f in FAMILY_ORDER if any(c["family"] == f for c in comps)]
     families += sorted({c["family"] for c in comps} - set(families))
-    nodes = [{"id": c["directory"], "name": c["name"], "family": c["family"], "status": c["status"],
+    nodes = [{"id": c["directory"], "name": c["displayName"], "family": c["family"], "status": c["status"],
               "frontendPort": c.get("frontendPort"), "description": c["description"],
               **pos[c["directory"]]} for c in sorted(comps, key=lambda c: c["directory"])]
     counts = {r: sum(1 for e in edges if e["relation"] == r) for r in RELATIONS}

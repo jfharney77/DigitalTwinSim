@@ -38,14 +38,11 @@ Under the map the reader sets "Limit for each person" (4 choices) and "People wh
 - A quota can count what lies on the disks, protection included, or only the files. [Dell PowerScale OneFS SmartQuotas, white paper H10575](https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h10575-wp-powerscale-onefs-smartquotas.pdf), read 2026-12-29.
 - Up to 500,000 quotas in a cluster from OneFS 8.2 on. The root user and system work can pass a limit. A folder that holds files can't be moved to a place with other limits. [Dell PowerScale OneFS SmartQuotas, white paper H10575](https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h10575-wp-powerscale-onefs-smartquotas.pdf), read 2026-12-29.
 - Showing the limit as the size of a shared folder is an option of hard limits, according to an answer on Dell's forum. [Dell Community, SmartQuotas disk size reported to users](https://www.dell.com/community/en/conversations/isilon/smartquotas-disk-size-reported-to-users/647f540af4ccf8a8ded73240), read 2026-12-29.
+- Dell says a cluster can get slower once it is more than 95% full, and advises keeping 10% free. The twin leaves that out and lets it fill to the last terabyte. [Dell PowerScale OneFS best practices](https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices), read 2026-12-30.
 
 **Worked out from those**
 
 - 1,000 people times 500 GB is 500 TB, two and a half times the 200. With a quarter on top for protection, 200 TB on the disks holds 160 TB of files, or 160 GB a person.
-
-**From memory, not checked**
-
-- A cluster gets slower before it is full, and administrators keep some room back. The twin leaves that out and lets it fill to the last terabyte.
 
 **Chosen for this example**
 

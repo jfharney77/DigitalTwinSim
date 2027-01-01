@@ -35,7 +35,7 @@ const page_html = (c, svg) => `<!doctype html><meta charset="utf-8"><style>
   p{font-size:25px;line-height:1.4;margin:0;color:#aab6c8;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
   small{display:block;margin-top:22px;font-size:20px;color:#7a8aa0}
 </style><div class="wrap"><div class="map">${svg}</div>
-<div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><small>DigitalTwinSim · ${esc(c.family)}</small></div></div>`;
+<div><h1>${esc(c.displayName)}</h1><p>${esc(c.description)}</p><small>DigitalTwinSim · ${esc(c.family)}</small></div></div>`;
 
 let exe; try { exe = chromium.executablePath(); } catch { exe = ""; }
 const browser = await chromium.launch(

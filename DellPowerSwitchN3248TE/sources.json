@@ -30,6 +30,34 @@
   ]
  },
  {
+  "url": "https://www.dell.com/community/en/conversations/networking-general/n3248te-on-dac-100g-vlt-domain/668fbfe745b2fb6eebfb8b94",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "This switch can run three systems: OS6, OS10 or SONiC. Written by a Dell moderator in July 2024."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/networking-general/stack-2x-4148t-on-switches/652eb3fb35c28c5d4c079fe9",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "OS10 can't join switches into a stack. Written by a Dell moderator in October 2023, about another switch."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-hk/shop/ipovw/networking-n3200-series",
   "label": null,
   "publisher": "Dell Technologies",

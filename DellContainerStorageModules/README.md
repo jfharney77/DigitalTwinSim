@@ -43,14 +43,11 @@ Under the map the reader sets "Dell's module" (2 choices) and "What runs there" 
 - From the design page: if this is switched on, the array is asked whether the disks "are still doing I/O. If so, cleanup is aborted". Otherwise the server is cut off from the disks first, and the pods are deleted after that. [Dell Container Storage Modules documentation, version 1, Resiliency design](https://dell.github.io/csm-docs/v1/concepts/resiliency/design/), read 2026-12-29.
 - For PowerFlex that question is asked by default. The array notices a lost connection in about two seconds and watches for writes over five. [Dell Container Storage Modules documentation, PowerFlex recommendations](https://dell.github.io/csm-docs/docs/getting-started/installation/helm/modules/resiliency/powerflex), read 2026-12-29.
 - In OpenShift an administrator can mark a server as out of service, and its databases then start elsewhere. The page warns against it while the server is still running, because the files can be damaged. [Red Hat, OpenShift 4.21, Detach volumes after non-graceful node shutdown](https://docs.redhat.com/en/documentation/openshift_container_platform/4.21/html/storage/ephemeral-storage-csi-vol-detach-non-graceful-shutdown), read 2026-12-29.
+- Kubernetes itself replaces ordinary copies of a program when their server fails. [Kubernetes, ReplicaSet](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/), read 2026-12-30.
 
 **Worked out from those**
 
 - 3 times 4 is 12 databases. With one server gone 8 are left, the other two servers take 2 each, and then they carry 6.
-
-**From memory, not checked**
-
-- Programs that keep nothing on a disk are started again elsewhere by Kubernetes itself. Two copies of such a program do no harm.
 
 **Chosen for this example**
 

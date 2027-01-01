@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: Dell's own figures: how far each server reaches behind the front rail.
 R250_MM = 563.0
@@ -56,7 +56,9 @@ FACTS = [
     worked_out("A disk on cables inside the case has no way out while the server runs, so the twin switches the server off to change it. Dell's list calls these disks cabled "
                "and only the small ones hot-swappable."),
     worked_out("That the big sliding disks were given up to save the length is this twin's reading. Dell calls the R260 short and does not say what paid for it."),
-    from_memory("Large disks cost less for each terabyte than small drives."),
+    from_other("Hard disks cost far less per terabyte than SSDs. In August 2026 a 30 TB business SSD cost about $22,600 and a similar hard disk $1,216.",
+               "Notebookcheck, prices of business SSDs and hard disks",
+               "https://www.notebookcheck.net/Enterprise-SSDs-now-cost-18-6x-more-than-HDDs-prices-soar-6-5x-in-a-year.1374822.0.html", "2026-12-30"),
     illustrative("The cabinet: 600 mm from the front rail to the back wall, a shelf to carry the server, and 75 mm for cables to turn a corner. Measure your own."),
     illustrative("The two customers on the use-case page."),
 ]

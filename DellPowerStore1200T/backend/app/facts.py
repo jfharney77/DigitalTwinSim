@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: Invented for the story: 100 virtual machines, half at each site, 50 km of cable between the sites.
 MACHINES = 100
@@ -31,7 +31,9 @@ FACTS = [
     from_dell("The 1200T has \"Native Metro Volume\" with a \"3rd-site Witness\", two active nodes in 2U and 21 drive slots. No price is on the page.", *_SHOP, "2026-12-29"),
     worked_out("50 km there and back is 100 km of glass, which light crosses in half a millisecond. Every write waits at least that long. 800 km makes 8 ms, more than Dell allows. 5 ms is 500 km "
                "at the very best, and real lines are slower."),
-    from_memory("Light covers about 200,000 km a second in glass fibre."),
+    from_other("In glass fibre, light travels at about two thirds of its speed in empty space, or roughly 200,000 km a second.",
+               "Dissecting latency in the internet's fiber infrastructure, arXiv",
+               "https://arxiv.org/pdf/1811.10737", "2026-12-30"),
     illustrative("100 virtual machines, half at each site, 50 km between the sites, and room at either site to run all 100. Servers use the array in their own building only."),
     illustrative("The two customers on the use-case page. How long it takes to start the machines again was not found, so no time is given."),
 ]

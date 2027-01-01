@@ -50,6 +50,7 @@ The pictures are Dell's. They are loaded from `dl.dell.com` each time the page o
 
 - The R250 was sold with four 3.5-inch disks that slide out while it runs, and also with four or two on cables. [Dell EMC PowerEdge R250 Technical Guide, on a shop's site](https://cdn.shopify.com/s/files/1/0248/8539/5502/files/dell-emc-poweredge-r250-technical-guide.pdf), read 2026-12-29.
 - One processor of up to eight cores, four memory slots, 128 GB at most. The 700 W supply slides in; the 450 W one is on a cable. [Dell PowerEdge R260 Technical Guide, on a reseller's site](https://szerverplaza.eu/pdf/R260-Technical%20Guide.pdf), read 2026-12-29.
+- Hard disks cost far less per terabyte than SSDs. In August 2026 a 30 TB business SSD cost about $22,600 and a similar hard disk $1,216. [Notebookcheck, prices of business SSDs and hard disks](https://www.notebookcheck.net/Enterprise-SSDs-now-cost-18-6x-more-than-HDDs-prices-soar-6-5x-in-a-year.1374822.0.html), read 2026-12-30.
 
 **Worked out from those**
 
@@ -57,10 +58,6 @@ The pictures are Dell's. They are loaded from `dl.dell.com` each time the page o
 - Counted only to its rear wall, the R250 would leave 65 mm in the same cabinet. That is still under 75.
 - A disk on cables inside the case has no way out while the server runs, so the twin switches the server off to change it. Dell's list calls these disks cabled and only the small ones hot-swappable.
 - That the big sliding disks were given up to save the length is this twin's reading. Dell calls the R260 short and does not say what paid for it.
-
-**From memory, not checked**
-
-- Large disks cost less for each terabyte than small drives.
 
 **Chosen for this example**
 

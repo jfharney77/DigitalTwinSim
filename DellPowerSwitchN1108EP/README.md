@@ -41,14 +41,11 @@ Under the map the reader sets "Cables that bring power" (3 choices) and "Its own
 
 - For its devices the switch has "25W with one 60W PoE uplink, 75W with two" and "up to 137W with external power adapter". This is Dell's sheet, read at a reseller. [Dell N1108EP-ON spec sheet, at a reseller](https://netsolutionworks.com/datasheets/dell_emc_networking_N1108EP-ON_specsheet.pdf), read 2026-12-29.
 - It can draw its power "from an uplink PoE device without needing a dedicated power supply". With cable and adapter together, one covers for the other. [Dell N1108EP-ON spec sheet, at a reseller](https://netsolutionworks.com/datasheets/dell_emc_networking_N1108EP-ON_specsheet.pdf), read 2026-12-29.
+- A PoE+ port gives up to 30 W. Ports of 60 W follow a newer standard, or Cisco's UPOE, so the switch above needs one of those. Dell's pages don't say what the N1108EP-ON does on 30. [Cisco UPOE+ white paper, table 1](https://www.cisco.com/c/en/us/solutions/collateral/enterprise-networks/nb-06-upoe-plus-it-ot-wp-cte-en.html), read 2026-12-30.
 
 **Worked out from those**
 
 - One cable: 60 = 19.5 for itself + 25 for devices + 15.5 unused. Two: 120 = 19.5 + 75 + 25.5. So the second cable adds 50 W for devices, twice what the first gave.
-
-**From memory, not checked**
-
-- An ordinary PoE+ port gives 30 W, so the switch above has to be one of those that give 60 W on a port. Dell's pages don't say what the N1108EP-ON does on 30.
 
 **Chosen for this example**
 
@@ -74,5 +71,6 @@ Pages were read through a tool that sums them up, so check a figure on the page 
 - the second cable brings twice what the first did
 - without a cable and without the adapter nothing runs
 - the switch serves itself first
+- the bar is the ledger and the camera fits only with the second cable
 
 The other suites hold what every one-idea twin shares (`twinkit/oneidea_checks.py`): the ledger closes on every step, labels fit their blocks, every line has room, the what-if answers differ, and the tour asks before it shows.

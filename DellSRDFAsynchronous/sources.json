@@ -14,6 +14,34 @@
   ]
  },
  {
+  "url": "https://www.dell.com/community/en/conversations/host-systems/some-srdf-questions/647e9e7cf4ccf8a8de8ac08b",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "When the link is down for long, waiting data can be moved from memory to disk, according to a 2009 answer on Dell's forum."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powermax-and-vmware-vsphere-configuration-guide-1",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A set is collected, sent to the far side, and then applied there. Then the cycle repeats. The twin shortens this."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/infohub/articles/implementing-dell-srdf-sra-with-vmware-live-site-recovery",
   "label": null,
   "publisher": "Dell Technologies",

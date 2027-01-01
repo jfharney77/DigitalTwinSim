@@ -1,0 +1,104 @@
+[
+ {
+  "url": "https://content.etilize.com/Additional-pdf1/1073531068.pdf",
+  "label": null,
+  "publisher": "Dell SCV 1.5 Reference Guide for Servers",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Parts on the list: mainboard, processors, memory, power supplies, drives, network cards, iDRAC, TPM and PCIe cards. The program runs on Linux and on a small Windows that starts from a stick.",
+   "Parts that only trade places are reported when the program is started with --enforceorder.",
+   "\"Current implementation supports direct ship customers and does not include VAR or Part Replacement scenarios.\" This is version 1.5, of 2022."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-technologies-supply-chain-security-secured-component-verification-for-poweredge",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"A cryptographic certificate is generated in the factory, capturing component data at the point of origin.\" It is signed by Dell and stored in the server's iDRAC.",
+   "The result is \"either a perfect match, or a list of components not in compliance with those used at time of build\".",
+   "Any component change after the server leaves the factory \"will show up as a mismatch in the resulting report\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000348267",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On servers with iDRAC10, the Enterprise and Datacenter licences include this one. With the Core licence it is separate."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-vn/000190662/how-to-get-support-for-secured-component-verification",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Component changes are not supported with Secured Component Verification.\" Before asking for help, check whether you added memory or swapped a drive."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/secure-comp-verification/scv_ug_pub/key-guidelines-and-recommendations?guid=guid-be398731-68e5-4667-ade0-5f9236653f2d&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The guide of November 2026 calls it an acceptance test: \"No hardware or firmware changes allowed before this test.\" Buy the licence for each server with the order. The TPM must be on, and only version 2.0 will do. Added and removed hardware is named in the mismatch summary."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/secure-comp-verification/scv_ug_pub/secured-component-verification?guid=guid-8907c354-6566-4c7e-b64b-d181f06120f7&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The program also checks Dell's signature on the list, and that the list belongs to this very machine."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/de-de/products/servers/briefs-summaries/dell-emc-poweredge-cyber-resilient-architecture-2-0-infographic.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Chassis intrusion is a separate protection: the server can report that its lid was opened."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -2,8 +2,8 @@ import { useMemo } from "react";
 import { MapFrame, useAccessibleMap } from "../a11y";
 import { kindActiveFills, kindStyles } from "../legend";
 import { usePanZoom } from "../panzoom";
-import { CAPTION, MARGIN, TONES, layoutLines, layoutRegions, type TextRow } from "./layout";
-import type { IdeaAnatomy, IdeaLine, IdeaLook } from "./types";
+import { CAPTION, MARGIN, SIGNS, TONES, cellMarks, layoutBar, layoutLines, layoutRegions, type BarLayout, type TextRow } from "./layout";
+import type { IdeaAnatomy, IdeaBar, IdeaLine, IdeaLook } from "./types";
 
 const NONE: never[] = [];
 
@@ -13,6 +13,35 @@ function Row({ row, fill, bold }: { row: TextRow; fill: string; bold?: boolean }
     <text x={row.x} y={row.y} textAnchor="middle" fill={fill} fontSize={row.size} fontWeight={bold ? 700 : 400}>
       {row.text}
     </text>
+  );
+}
+
+const size = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x, y: b.y, width: b.w, height: b.h });
+
+/** A block's stacked bar, its limits, and in outline what does not get a place. */
+function Stack({ bar }: { bar: BarLayout }) {
+  return (
+    <g className="idea-stack">
+      <rect {...size(bar.frame)} fill="#0d1420" stroke="#33425a" strokeWidth={0.2} />
+      {bar.parts.map(({ tone, label, ...box }, i) => (
+        <g key={i} data-tone={tone}>
+          <rect {...size(box)} fill={TONES[tone].gauge} stroke={TONES[tone].stroke} strokeWidth={0.2} />
+          {label.map((row, k) => <Row key={k} row={row} fill="#ffffff" />)}
+        </g>
+      ))}
+      {bar.outlines.map(({ label, ...box }, i) => (
+        <g key={i} className="idea-unplaced">
+          <rect {...size(box)} fill="#0d1420" fillOpacity={0.75} stroke="#ffffff" strokeWidth={0.3} strokeDasharray="0.9 0.6" />
+          {label.map((row, k) => <Row key={k} row={row} fill="#ffffff" />)}
+        </g>
+      ))}
+      {bar.marks.map((m, i) => (
+        <g key={i} className="idea-limit">
+          <line x1={m.x} x2={m.x + m.w} y1={m.y} y2={m.y} stroke="#ffffff" strokeWidth={0.45} />
+          {m.label.map((row, k) => <Row key={k} row={row} fill="#dbe4f0" />)}
+        </g>
+      ))}
+    </g>
   );
 }
 
@@ -27,6 +56,7 @@ export function IdeaMap({
   active,
   looks = NONE,
   lines = NONE,
+  bars = NONE,
   selected,
   highlighted,
   onSelect,
@@ -38,6 +68,7 @@ export function IdeaMap({
   active?: Set<string>;
   looks?: readonly IdeaLook[];
   lines?: readonly IdeaLine[];
+  bars?: readonly IdeaBar[];
   selected?: string | null;
   highlighted?: string | null;
   onSelect?: (id: string | null) => void;
@@ -49,7 +80,8 @@ export function IdeaMap({
     const kinds = [...new Set(anatomy.regions.map((r) => r.kind))];
     return { styles: kindStyles(kinds), lit: kindActiveFills(kinds) };
   }, [anatomy]);
-  const blocks = useMemo(() => layoutRegions(anatomy, looks), [anatomy, looks]);
+  const blocks = useMemo(() => layoutRegions(anatomy, looks, new Set(bars.map((b) => b.regionId))), [anatomy, looks, bars]);
+  const stacks = useMemo(() => new Map(bars.map((b) => [b.regionId, layoutBar(anatomy.regions.find((r) => r.id === b.regionId)!, b)])), [anatomy, bars]);
   const paths = useMemo(() => layoutLines(anatomy, lines), [anatomy, lines]);
   // A block's reading is part of its name for a screen reader.
   const named = useMemo(() => {
@@ -137,8 +169,10 @@ export function IdeaMap({
                         strokeWidth={0.12}
                       />
                     ))}
+                    <path d={cellMarks(cells)} fill="none" stroke="#0d1420" strokeWidth={Math.min(cells[0].w, cells[0].h) * 0.16} strokeLinecap="round" />
                   </g>
                 )}
+                {stacks.has(r.id) && <Stack bar={stacks.get(r.id)!} />}
                 {!onHover && <title>{r.label}</title>}
                 {label.map((row, i) => (
                   <Row key={`l${i}`} row={row} fill={words} />
@@ -158,7 +192,7 @@ export function IdeaMap({
                       strokeDasharray={line.moving ? undefined : "0.8 1"} strokeLinejoin="round" />
                 {line.moving && (
                   <g className="flow-mid">
-                    <path d={d} fill="none" stroke={tone.text} strokeWidth={Math.min(width * 0.45, 0.6)} strokeDasharray="1.2 1.8" />
+                    <path d={d} fill="none" stroke={tone.text} strokeWidth={Math.min(width * 0.45, 0.6)} strokeDasharray={SIGNS[line.tone].dash} />
                   </g>
                 )}
                 {line.moving && <polygon points={head.map((p) => p.join(",")).join(" ")} fill={tone.stroke} />}
@@ -166,6 +200,30 @@ export function IdeaMap({
               </g>
             );
           })}
+          {/* Each tone's second sign, over the arrowheads so that none hides it. */}
+          <g className="idea-signs" aria-hidden="true" pointerEvents="none">
+            {blocks.map(({ region: r, look }) => {
+              if (!look || look.tone === "off") return null;
+              const { stroke } = TONES[look.tone];
+              const sign = SIGNS[look.tone];
+              const moved = regionLook?.(r.id);
+              return (
+                <g key={r.id} style={moved ? { opacity: moved.opacity, transform: `translate(${moved.dx}px, ${moved.dy}px)` } : undefined}>
+                  <g className="idea-sign" transform={`translate(${r.x + r.w - 2} ${r.y - 0.9})`}>
+                    <circle cx={0.9} cy={0.9} r={1} fill="#0d1420" stroke={stroke} strokeWidth={0.2} />
+                    <path
+                      d={sign.glyph}
+                      transform="translate(0.3 0.3) scale(0.12)"
+                      fill={sign.filled ? stroke : "none"}
+                      fillRule="evenodd"
+                      stroke={sign.filled ? "none" : stroke}
+                      strokeWidth={1.9}
+                    />
+                  </g>
+                </g>
+              );
+            })}
+          </g>
         </g>
         <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7}>
           {anatomy.leftCaption}

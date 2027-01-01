@@ -140,5 +140,19 @@
    "README.md",
    "backend/app/facts.py"
   ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Enterprise-SSDs-now-cost-18-6x-more-than-HDDs-prices-soar-6-5x-in-a-year.1374822.0.html",
+  "label": null,
+  "publisher": "Notebookcheck",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Hard disks cost far less per terabyte than SSDs. In August 2026 a 30 TB business SSD cost about $22,600 and a similar hard disk $1,216."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
  }
 ]

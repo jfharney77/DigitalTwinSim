@@ -90,8 +90,8 @@
   "url": "https://www.dell.com/en-us/blog/faster-more-confident-recovery-starts-on-primary-storage/",
   "label": "Dell — faster, more confident recovery starts on primary storage",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
+  "howRead": "opened",
+  "dateAccessed": "2026-12-30",
   "supports": [],
   "citedIn": [
    "README.md",
@@ -205,6 +205,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/dell-powermaxos-10-5-powerpath-cyber-detect-opentelemetry-nvme-tcp",
+  "label": "StorageReview — PowerMaxOS 10.5 checks snapshots with Cyber Detect (November 18, 2026)",
+  "publisher": "storagereview.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "PowerMaxOS 10.5 is available and checks PowerMax snapshots with Cyber Detect"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
   ]
  }
 ]

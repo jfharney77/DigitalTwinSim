@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import DATABASES, EACH, SERVERS, SILENT
 from .leveling import L
@@ -191,5 +191,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Known to be working",
+    second="The module, and what it moves",
+    good="Safe to go on",
+    warn="Silent, and nobody knows why",
+    ledger={"Known to be working": "on", "In doubt": "warn", "On the move": "second"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

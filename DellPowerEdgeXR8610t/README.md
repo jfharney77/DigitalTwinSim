@@ -49,15 +49,13 @@ The pictures are Dell's. They are loaded from `dl.dell.com` each time the page o
 **Read elsewhere**
 
 - Both sleds take the same processors, up to 205 W, and the same memory. [Dell PowerEdge XR8620t technical guide, at a dealer](https://www.highendcompute.com.au/datasheets/poweredge-xr8620t-compute-sled.pdf), read 2026-12-29.
+- NVIDIA's L4 card draws up to 72 W, too much for a 45 W slot. [NVIDIA L4](https://www.nvidia.com/en-us/data-center/l4/), read 2026-12-30.
+- Smaller cards exist: NVIDIA's A2 can be set to 40 W. Dell lists none for this sled. [NVIDIA A2](https://www.nvidia.com/en-us/data-center/products/a2/), read 2026-12-30.
 
 **Worked out from those**
 
 - Four flat sleds: 128 cores, 2 TB and 4 slots. Two tall ones: 64 cores, 1 TB and 6 slots. One tall and two flat: 96 cores, 1.5 TB and 5 slots.
 - When one sled stops, the others go on. Each has its own processor, memory, drives and fans, and only the supplies are shared, so this follows. Dell's pages say that sleds are serviced separately and do not say in so many words that the others keep running meanwhile.
-
-**From memory, not checked**
-
-- Cards that speed up radio or pictures draw 70 W or more. The smallest NVIDIA card for servers, the L4, is a 70 W card.
 
 **Chosen for this example**
 

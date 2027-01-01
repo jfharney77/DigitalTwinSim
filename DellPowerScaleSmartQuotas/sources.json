@@ -14,6 +14,20 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell says a cluster can get slower once it is more than 95% full, and advises keeping 10% free. The twin leaves that out and lets it fill to the last terabyte."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
   "url": "https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h10575-wp-powerscale-onefs-smartquotas.pdf",
   "label": null,
   "publisher": "Dell Technologies",

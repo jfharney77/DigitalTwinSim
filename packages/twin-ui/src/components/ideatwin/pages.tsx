@@ -28,7 +28,6 @@ const KNOWN: { known: IdeaFact["known"]; title: string }[] = [
   { known: "dell", title: "Read on Dell's pages" },
   { known: "other", title: "Read elsewhere" },
   { known: "arithmetic", title: "Worked out from those" },
-  { known: "memory", title: "From memory, not checked" },
   { known: "illustrative", title: "Chosen for this example" },
 ];
 
@@ -131,7 +130,7 @@ export function InsidePage({ api, level }: { api: IdeaApi; level: number }) {
           ))}
         </section>
         <section className="an-panel">
-          <Legend regions={anatomy.regions} kindLabel={kind} />
+          <Legend regions={anatomy.regions} kindLabel={kind} dashed="Not in use, or not there" />
         </section>
         <PhotoComparison regions={anatomy.regions} onSelect={setRegionId} />
         {anatomy.sources.length > 0 && (

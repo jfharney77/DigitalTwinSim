@@ -1,4 +1,5 @@
-import type { ServerAnatomy, ServerRegion, RegionKind } from "../types";
+import type { RoomState, ServerAnatomy, ServerRegion, RegionKind } from "../types";
+import { GpuVerdicts, verdictWords } from "./GpuVerdicts";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven block-map renderer: draws whatever regions the backend sends,
@@ -24,6 +25,7 @@ export function ServerView({
   onHover,
   camera: tourCamera,
   regionLook,
+  room,
 }: {
   anatomy: ServerAnatomy;
   active?: Set<string>;
@@ -36,6 +38,8 @@ export function ServerView({
   // floorplan draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // This step's verdict on both builds, written on the GPU blocks.
+  room?: RoomState | null;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -71,7 +75,7 @@ export function ServerView({
     <svg
       {...a11yMap.svgProps}
       viewBox={viewBox}
-      aria-label={`${anatomy.name} block map`}
+      aria-label={`${anatomy.name} block map${room ? `. ${verdictWords(room)}` : ""}`}
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -160,6 +164,7 @@ export function ServerView({
           </g>
         );
       })}
+      {room && <GpuVerdicts regions={anatomy.regions} margin={MARGIN} state={room} look={regionLook} />}
       <text x={MARGIN} y={H + 4.6} fill="#8a9bb2" fontSize={1.6} letterSpacing={0.3}>
         LEFT: the front, drives and fans
       </text>

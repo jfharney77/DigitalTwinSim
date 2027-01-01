@@ -28,6 +28,20 @@
   ]
  },
  {
+  "url": "https://registry.npmjs.org/@capsizecss/metrics/-/metrics-3.5.0.tgz",
+  "label": null,
+  "publisher": "Capsize font metrics 3.5.0",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In the typeface Arial a capital is 1,467 units high of the 2,048 in the type size, and a line is 2,355."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/shop/dell-86-4k-interactive-touch-monitor-p8624qt/apd/210-bjzj/monitors-monitor-accessories",
   "label": null,
   "publisher": "Dell Technologies",
@@ -63,6 +77,20 @@
   "dateAccessed": "2026-12-29",
   "supports": [
    "85.6 inches from corner to corner, 3840 x 2160 dots. The picture is 1,895 mm wide and 1,066 mm high, and one dot is 0.4935 mm. 350 cd/m2, 87 kg, two 20 W speakers, a holder for a small computer and a USB-C port that gives up to 90 W."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.webvision.pitt.edu/?p=156",
+  "label": null,
+  "publisher": "Webvision",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Normal eyesight, 20/20, means seeing strokes one minute of arc wide."
   ],
   "citedIn": [
    "README.md",

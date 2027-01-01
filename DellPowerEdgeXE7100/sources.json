@@ -28,6 +28,20 @@
   ]
  },
  {
+  "url": "https://www.cyberpowersystems.com/product/pdus/metered/pdu30mvt24f/",
+  "label": null,
+  "publisher": "cyberpowersystems.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One tall power strip for a rack, with 24 outlets, weighs 5.17 kg."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-sg/blog/the-poweredge-xe7100-significantly-improves-scalability-and-efficiency/",
   "label": null,
   "publisher": "Dell Technologies",
@@ -105,6 +119,20 @@
   "dateAccessed": "2026-12-29",
   "supports": [
    "Dell told the reviewer that its standard rack is fine for eight, standing, with a small margin, and that the rack's own weight counts. A network switch weighed about 22 pounds."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.techtarget.com/searchdatacenter/news/252490325/Dell-EMC-PowerEdge-XE7100-seeks-to-corral-unstructured-data",
+  "label": null,
+  "publisher": "TechTarget",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The XE7100 came out in October 2020."
   ],
   "citedIn": [
    "README.md",

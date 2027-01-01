@@ -43,17 +43,14 @@ Under the map the reader sets "Copies of everything" (2 choices) and "Server A" 
 - Four copies, two in each server on different drives. A quarter of the space is usable. A mixed form with parity gives about 35 to 40%. [Nested resiliency for Azure Local, Microsoft](https://learn.microsoft.com/en-us/azure/azure-local/concepts/nested-resiliency), read 2026-12-29.
 - It is offered for exactly two servers. A plain mirror cannot be turned into it later: new space is made and the data moved. Each server needs at least four drives. [Nested resiliency for Azure Local, Microsoft](https://learn.microsoft.com/en-us/azure/azure-local/concepts/nested-resiliency), read 2026-12-29.
 - Microsoft recommends it for two servers doing real work, and advises keeping one drive for each server free. A plain mirror across two servers gives half the space, and three copies, for three servers or more, a third. [Plan volumes on Azure Local, Microsoft](https://learn.microsoft.com/en-us/azure/azure-local/concepts/plan-volumes), read 2026-12-29.
+- With three copies on three servers, a server and a drive can fail at the same time and the data stays available. Two of three servers failing at once is too much. [Microsoft, fault tolerance and storage efficiency](https://learn.microsoft.com/en-us/azure/azure-local/concepts/fault-tolerance), read 2026-12-30.
+- A witness is an extra vote kept outside the two servers. When they lose contact, it settles which one goes on. Microsoft requires one for two servers. [Microsoft, cluster and pool quorum](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/quorum), read 2026-12-30.
 
 **Worked out from those**
 
 - 2 x 8 x 4 is 64 TB. One free drive in each server is 8. The other 56 hold 14 TB of data four times, or 28 TB twice.
 - Data and free room are spread evenly over all drives, so a dead drive takes 3.5 TB of copies and 0.5 TB of free room with it.
 - That missing copies are made again while the other server is off is this twin's assumption. The pages describe the free room and not what happens in that hour.
-
-**From memory, not checked**
-
-- Three copies on three servers survive two faults at a time.
-- A witness is a small vote kept outside the two servers. It settles which one goes on when they lose sight of each other.
 
 **Chosen for this example**
 

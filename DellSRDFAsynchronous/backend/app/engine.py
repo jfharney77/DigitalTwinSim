@@ -7,7 +7,7 @@ not made yet.
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import CYCLE_S, DISTANCE_KM, FIRE_AT_S, MINUTE_S, PER_SECOND, ROUND_TRIP_MS
 from .leveling import L
@@ -174,5 +174,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Made, and still on its way",
+    second="The other way to do it",
+    good="Safe at the far site",
+    warn="Burned, lost or thrown away",
+    ledger={"Safe at the far site": "good", "Made, and not safe there": "on", "Not made yet": "rest", "Arrived in part, and thrown away": "warn", "Never arrived": "warn"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

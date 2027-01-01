@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: Places in the box, counted in flat sleds.
 PLACES = 4
@@ -42,7 +42,12 @@ FACTS = [
     worked_out("Four flat sleds: 128 cores, 2 TB and 4 slots. Two tall ones: 64 cores, 1 TB and 6 slots. One tall and two flat: 96 cores, 1.5 TB and 5 slots."),
     worked_out("When one sled stops, the others go on. Each has its own processor, memory, drives and fans, and only the supplies are shared, so this follows. Dell's pages say that sleds are serviced separately "
                "and do not say in so many words that the others keep running meanwhile."),
-    from_memory("Cards that speed up radio or pictures draw 70 W or more. The smallest NVIDIA card for servers, the L4, is a 70 W card."),
+    from_other("NVIDIA's L4 card draws up to 72 W, too much for a 45 W slot.",
+               "NVIDIA L4",
+               "https://www.nvidia.com/en-us/data-center/l4/", "2026-12-30"),
+    from_other("Smaller cards exist: NVIDIA's A2 can be set to 40 W. Dell lists none for this sled.",
+               "NVIDIA A2",
+               "https://www.nvidia.com/en-us/data-center/products/a2/", "2026-12-30"),
     illustrative("The sites, what runs on them and which sled stops."),
 ]
 

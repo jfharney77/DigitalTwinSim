@@ -10,7 +10,7 @@ from __future__ import annotations
 from itertools import groupby
 from math import ceil
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import ALIGNED_95, LEFT_OUT, LOOKS_AN_HOUR, MACHINES, MONTH_END, MORNING, MOST_DAYS, ORDINARY, SUM_OF_PEAKS
 from .leveling import L
@@ -210,8 +210,17 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Counted by this way of adding",
+    second="Busy, but not at its worst",
+    good="An answer that is large enough",
+    warn="Left out, or an answer that is too small",
+    ledger={"Counted as needed": "on", "Busiest moments, left out": "warn", "Never seen together": "rest"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)
 
 
 assert QUICK == SUM_OF_PEAKS and DAY == ALIGNED_95

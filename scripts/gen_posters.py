@@ -123,7 +123,7 @@ def gather(component: dict[str, Any], level: int = 3) -> dict[str, Any]:
     data: dict[str, Any] = {
         "name": component["name"],
         "directory": component["directory"],
-        "title": component["name"],
+        "title": component["displayName"],
         "idea": component.get("description") or "",
         "family": component.get("family") or "",
         "frontendPort": component.get("frontendPort"),

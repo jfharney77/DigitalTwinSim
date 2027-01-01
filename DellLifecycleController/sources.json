@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://kb.netapp.com/on-prem/ontap/OHW/OHW-KBs/Is_the_SP_firmware_auto_update_after_Motherboard_replacement",
+  "label": null,
+  "publisher": "NetApp Knowledge Base",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A replacement part can arrive with newer or older firmware than the one it replaces. NetApp's instructions for swapping a mainboard cover both cases."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/manuals/en-qa/enterprise-solution-resources/eemi_automated_2024/swusoftware-change-event-messages",
   "label": null,
   "publisher": "Dell Technologies",

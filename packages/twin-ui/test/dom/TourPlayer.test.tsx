@@ -348,7 +348,9 @@ describe("moving by hand", () => {
     mount();
     click(button("Next"));
     const ticks = [...document.querySelectorAll(".tour-tick")] as HTMLElement[];
-    expect(ticks.map((t) => t.style.left)).toEqual(["0%", `${(2000 / TOTAL) * 100}%`, `${(5000 / TOTAL) * 100}%`]);
+    // jsdom rounds a length the way a browser does, so compare the numbers.
+    [0, 2000, 5000].forEach((ms, i) => expect(parseFloat(ticks[i].style.left)).toBeCloseTo((ms / TOTAL) * 100, 3));
+    expect(ticks).toHaveLength(3);
     expect(ticks.map((t) => t.classList.contains("tour-tick-past"))).toEqual([true, true, false]);
   });
 });

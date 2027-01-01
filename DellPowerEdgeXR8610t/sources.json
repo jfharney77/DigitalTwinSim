@@ -128,5 +128,33 @@
    "README.md",
    "backend/app/facts.py"
   ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/data-center/l4/",
+  "label": null,
+  "publisher": "nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "NVIDIA's L4 card draws up to 72 W, too much for a 45 W slot."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/data-center/products/a2/",
+  "label": null,
+  "publisher": "nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Smaller cards exist: NVIDIA's A2 can be set to 40 W. Dell lists none for this sled."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
  }
 ]

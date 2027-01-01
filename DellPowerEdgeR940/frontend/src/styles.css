@@ -654,3 +654,19 @@ select:hover {
 .ledger .ledger-total td {
   font-weight: 700;
 }
+
+/* The server cut across, with its two floors (TwoFloors.tsx). */
+svg.two-floors {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+}
+.floor-module {
+  transition: transform 0.9s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .floor-module {
+    transition: none;
+  }
+}

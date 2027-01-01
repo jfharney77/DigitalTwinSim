@@ -1,0 +1,77 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/r4715_ism/images/GUID-95428770-F671-40E5-B2E9-7F052DC91949-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Where the outlined parts are in the machine"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-nz/shop/ipovw/poweredge-r4715",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-27",
+  "supports": [
+   "On sale, with eight 2.5-inch or four 3.5-inch drive bays."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/from-database-and-virtualized-workloads-to-backup-dell-poweredge-r4715-and-r5715-for-smb-realities",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "New orders a minute in the test that leans on the processor: 480,818 with 8 cores, 737,445 with 16, 1,017,429 with 24 and 1,133,714 with 32.",
+   "The same database in the test that leans on the drives: 296,105, 493,093, 740,574 and 910,321.",
+   "The test machine: MariaDB, 384 GB of memory and eight NVMe drives. The report does not say how large the database was.",
+   "The processors: EPYC 9015 with 8 cores, 125 W and 64 MB of cache; 9135 with 16, 200 W and 64 MB; 9255 with 24, 200 W and 128 MB; 9335 with 32, 210 W and 128 MB."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r4715/r4715_ism/inside-the-system?guid=guid-fff3b41f-fdb8-4981-9d57-25ad3353da81&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Inside, front to rear: drives, backplane, cooling fans, memory on both sides of one processor, boot module, network card, management card and two supplies.",
+   "Dell's names for the parts in its picture"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-poweredge-r4715-review-1u-amd-epyc-built-for-the-midmarket",
+  "label": null,
+  "publisher": "StorageReview",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One socket in 1U and 32 cores at most. 24 memory slots, 1.5 TB at most. Eight fan modules, air cooling only, supplies of 800 or 1,100 W."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

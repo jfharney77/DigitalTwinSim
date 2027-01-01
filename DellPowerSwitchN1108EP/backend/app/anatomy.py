@@ -1,7 +1,4 @@
 """A corridor cut open: the cabinet at the left, the small switch in the middle, its devices at the right.
-
-One small square in the switch's power grid is about 1 W, rounded so that the
-squares add to the 120 W that two cables can bring.
 """
 
 from __future__ import annotations
@@ -34,10 +31,11 @@ REGIONS = [
     _r("feed-1", "port", "Port 9 takes power", (31.5, 7, 12, 17.5), _FEED, parent="small-switch"),
     _r("feed-2", "port", "Port 10 takes power", (31.5, 27, 12, 17.5), _FEED, parent="small-switch"),
     _r("power", "energy", "Where the watts go", (48, 7, 18, 37.5), dict(
-        novice="The watts that reach the switch, one small square for each. Yellow runs the switch itself, blue goes on to its devices, green arrives and isn't used. Empty squares are watts "
-               "that a second cable could still bring.",
-        standard="About one watt to a square, 120 in all. Yellow is the switch itself, blue its devices, green arrives and is not handed on, dark is not connected.",
-        expert="Budget grid, 1 W per cell: base load, PoE load, headroom, absent."), parent="small-switch", grid=[8, 15]),
+        novice="The watts that reach the switch, stacked in one bar with room for two cables. Yellow runs the switch itself, blue goes on to its devices, green arrives and isn't used. The empty part is what "
+               "a second cable could still bring. A dashed box is a device that wants power and gets none.",
+        standard="One bar for the 120 W that two cables can bring. Yellow is the switch itself, blue its devices, green arrives and is not handed on. One line shows where the first cable ends, the other how far the "
+                 "devices may go. A dashed box is a device that does not fit.",
+        expert="Budget bar, 0 to 120 W: base load, PoE load, headroom. Marks: first feed, PoE budget. Dashed: denied load."), parent="small-switch"),
     _r("outlets", "outlet", "8 outlets", (70.5, 7, 11, 37.5), dict(
         novice="Eight sockets for devices. Each can send data and power, as long as there is power left to give.",
         standard="Eight 1 Gb/s ports that give up to 30 W each, within what the feeds leave for them.", expert="8 × 1GbE PoE+, shared budget."), parent="small-switch", grid=[1, 8]),

@@ -28,7 +28,7 @@ CATALOG: list[CatalogCategory] = [
             "isolated vault — the choice that sets how early an answer is "
             "possible."
         ),
-        limits="Cyber Detect for Storage: PowerStore (Q3 2026), PowerMax (planned 2H 2026); Cyber Detect for PowerProtect in the vault",
+        limits="Cyber Detect for Storage: PowerStore (July 2026), PowerMax (reported November 2026); Cyber Detect for PowerProtect in the vault",
         region_ids=["array"],
         options=[
             CatalogOption(
@@ -652,7 +652,7 @@ CATALOG: list[CatalogCategory] = [
             "Which systems the analysis reaches, and what happens to the "
             "ones it does not."
         ),
-        limits="Announced: PowerStore, PowerMax (planned 2H 2026), PowerProtect Cyber Recovery vault. File and object: illustrative",
+        limits="PowerStore, PowerMax (reported November 2026), PowerProtect Cyber Recovery vault. File and object: illustrative",
         region_ids=["array"],
         options=[
             CatalogOption(

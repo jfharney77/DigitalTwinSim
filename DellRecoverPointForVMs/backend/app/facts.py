@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out  # noqa: F401
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out, worked_out  # noqa: F401
 
 #: Invented for the story.
 JOURNAL_GB = 100
@@ -44,8 +44,10 @@ FACTS = [
               "notified if the current window is less than the required window\". Read in the guide for version 5.2.", *_OLD_GUIDE, "2026-12-29"),
     from_dell("It protects virtual machines that run on VMware.", *_PRODUCT, "2026-12-27"),
     worked_out("A journal of 100 GB with a fifth kept for tests holds 80 GB of writes. At 20 GB a day that is four days, and at 80 GB a day it is one."),
-    from_memory("The parts between the machine and the copy: a piece of software on the VMware host that copies each write, and helper machines on both sides that "
-                "send and receive."),
+    from_other("A piece of software in the VMware host copies each write. Virtual helper machines, called vRPAs, pass the copies on. One helper can both send and "
+               "receive.",
+               "Futurum Group, Dell RecoverPoint product brief",
+               "https://futurumgroup.com/wp-content/uploads/documents/EGL1_Dell_RecoverPoint-2.pdf", "2026-12-30"),
     illustrative("The journal of 100 GB, days of 20 and 80 GB, the week of the story, and the two customers on the use-case page. Real journals can also "
                  "compress what they hold, which the twin leaves out."),
 ]

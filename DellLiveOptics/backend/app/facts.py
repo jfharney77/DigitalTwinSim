@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, illustrative, worked_out
+from twinkit.oneidea import from_dell, illustrative, worked_out
 
 #: Dell's example: virtual machines, the sum of their peaks, and the 95th percentile of the added curves, in operations a second.
 MACHINES, SUM_OF_PEAKS, ALIGNED_95 = 344, 4_454, 1_219
@@ -50,7 +50,8 @@ FACTS = [
     from_dell("It \"runs only in system memory\", \"does not install\", and changes nothing on the servers. The result can also be kept as a file on the spot.",
               *_BASICS, "2026-12-29"),
     from_dell("It is free, with no subscription and no license. Dell says that it takes system measurements and no personal data.", *_PRODUCT, "2026-12-29"),
-    from_memory("The report also shows the share of reads and writes, how long an operation takes, and how full the disks are."),
+    illustrative("In this twin the report also shows the share of reads and writes, how long an operation takes, and how full the disks are. A report from 2019 has all "
+                 "three."),
     illustrative("The six groups, their hours and the last day of the month. The groups' curves are made so that they give Dell's 4,454 and 1,219. The 1,640 at two in the morning "
                  "and the 2,000 at the end of the month are the twin's own."),
     worked_out("4,454 less 1,219 is 3,235, which is 73%. One look in twenty is 72 minutes of a day and 8.4 hours of a week."),

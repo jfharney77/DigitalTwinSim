@@ -6,7 +6,7 @@ what Dell's list does not pass on.
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import LAPTOP_W, LAPTOP_WH, PASS_ON, SCREEN_MAX_W, SCREEN_TYPICAL_W, SMALL_CHARGER_W, SMALL_PASS_ON_W
 from .leveling import L
@@ -164,5 +164,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="The charger and the screen",
+    second="What reaches the laptop",
+    good="The laptop's battery fills",
+    warn="Drains the battery, or is not passed on",
+    ledger={"To the screen": "on", "To the laptop": "second", "Not passed on": "warn"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

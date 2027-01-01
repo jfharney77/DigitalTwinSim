@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://docs.oracle.com/cd/E86845_01/html/E86846/grtjq.html",
+  "label": null,
+  "publisher": "Oracle",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A hard disk is slower towards its center. One 10 TB disk reads 249 MB/s at the outer edge and 171 at the inner. The twin uses 200 MB/s for the whole disk."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/infohub/articles/instant-scramble-erase",
   "label": null,
   "publisher": "Dell Technologies",

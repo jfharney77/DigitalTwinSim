@@ -12,7 +12,7 @@ import re
 from typing import Any, Iterable, Sequence
 from urllib.parse import urlparse
 
-from .oneidea import SETUP, IdeaAnatomy, IdeaRegion, IdeaState, WhatIf
+from .oneidea import ColourKey, SETUP, IdeaAnatomy, IdeaRegion, IdeaState, WhatIf
 from .poweredge import LIVE_PICTURE_HOSTS
 
 # --- how text fits a block --------------------------------------------------
@@ -65,6 +65,12 @@ def label_box(r: IdeaRegion, has_children: bool, has_reading: bool) -> tuple[flo
 
 def reading_box(r: IdeaRegion) -> tuple[float, float]:
     return r.w - 1.2, GRID_READING if r.grid else (r.h - 1.0) * 0.5
+
+
+def bar_rooms(r: IdeaRegion) -> tuple[float, float, float]:
+    """A bar block: the width of the bar, the room beside it for the names of its limits, and its height."""
+    w = r.w - 1.6
+    return w * 0.6, w * 0.4 - 0.5, r.h - STRIP - 1.7
 
 
 def cell_size(r: IdeaRegion, has_reading: bool) -> tuple[float, float]:
@@ -186,6 +192,24 @@ def assert_trace(trace: Sequence[IdeaState], anatomy: IdeaAnatomy, act_phase: st
                 assert sum(c.count for c in k.cells) <= r.grid[0] * r.grid[1], f"step {s.step}: more cells than {r.id} has"
             if k.fill is not None:
                 assert r.gauge != "none", f"step {s.step}: {r.id} has no gauge to fill"
+        barred = [b.region_id for b in s.bars]
+        assert len(barred) == len(set(barred)) and set(barred) <= set(by_id), f"step {s.step}: bars {barred}"
+        for b in s.bars:
+            r = by_id[b.region_id]
+            assert not r.grid and r.gauge == "none" and r.id not in parents, f"step {s.step}: {r.id} has no room for a bar"
+            assert not any(k.region_id == r.id and k.text for k in s.looks), f"step {s.step}: {r.id} has a bar, so a reading has no room in it"
+            wide, beside, high = bar_rooms(r)
+            assert sum(p.share for p in b.parts) <= 1 + 1e-6, f"step {s.step}: more in {r.id} than its bar holds"
+            for p in b.parts:
+                assert p.share * high < 1.6 or not p.label or fit(p.label, wide - 0.4, p.share * high, 1.5, 1.05, 2), (
+                    f"step {s.step}: {p.label!r} does not fit its part of {r.id}")
+            for m in b.marks:
+                assert fit(m.label, beside, 3.2, 1.35, 1.05, 2), f"step {s.step}: {m.label!r} does not fit beside {r.id}"
+            for o in b.outlines:
+                assert o.start + o.share <= 1 + 1e-6 and fit(o.label, wide - 0.4, o.share * high, 1.5, 1.05, 2), (
+                    f"step {s.step}: the outline {o.label!r} does not fit in {r.id}")
+            at = sorted(m.at for m in b.marks)
+            assert all((q - p) * high >= 3.0 for p, q in zip(at, at[1:])), f"step {s.step}: the limits of {r.id} are too close to name"
         for n in s.lines:
             assert n.source in by_id and n.target in by_id and n.source != n.target, f"step {s.step}: line {n.source} to {n.target}"
             a, b = by_id[n.source], by_id[n.target]
@@ -201,6 +225,46 @@ def assert_trace(trace: Sequence[IdeaState], anatomy: IdeaAnatomy, act_phase: st
         if not moving_total:
             assert abs(b.total - first.total) < 1e-6, f"step {s.step}: the total moved from {first.total} to {b.total}"
     assert len({tuple(r.value for r in b.rows) for b in books}) > 1, "the ledger never changes, so it shows nothing"
+
+
+def assert_colours(key: ColourKey, trace: Sequence[IdeaState], what_if: WhatIf | None = None) -> None:
+    """The legend explains every colour the map uses, and a ledger row has the colour of the thing it counts.
+
+    A row's colour has to be on the map on a step where the row is not zero;
+    grey and hollow rows count what is not there, so the map need not show them."""
+    used: set[str] = set()
+    seen: dict[str, set[str]] = {}
+    for s in trace:
+        here = {k.tone for k in s.looks} | {c.tone for k in s.looks for c in k.cells} | {n.tone for n in s.lines} | {p.tone for b in s.bars for p in b.parts}
+        used |= here
+        for r in s.ledger.rows if s.ledger else []:
+            seen.setdefault(r.label, set())
+            if r.value > 0:
+                seen[r.label] |= here
+    assert used <= set(key.meanings), f"the map uses {sorted(used - set(key.meanings))} and the legend does not say what for"
+    unused = set(key.meanings) - used - {"off"}
+    assert not unused, f"the legend explains {sorted(unused)}, which the map never uses"
+    assert all(0 < len(m) <= 48 for m in key.meanings.values()), "a meaning is a few words"
+    rows = set(seen) | {r.label for c in (what_if.cells if what_if else []) for r in c.ledger.rows}
+    assert rows == set(key.ledger), f"rows without a colour, or colours without a row: {sorted(rows ^ set(key.ledger))}"
+    for label, there in seen.items():
+        tone = key.ledger[label]
+        assert tone in ("off", "rest") or not there or tone in there, f"{label!r} is {tone} in the ledger and never on the map"
+
+
+def assert_story_in_what_if(trace: Sequence[IdeaState], what_if: WhatIf, same: dict[str, str]) -> None:
+    """A step and the what-if answer for the same choices give the same ledger.
+
+    ``same`` maps a step's label to a cell's key. Rows at zero are left out of the
+    comparison: a what-if may have a row the story never needs."""
+    assert same, "name at least one step that the what-if can reproduce"
+    steps = {s.label: s for s in trace}
+    cells = {c.key: c for c in what_if.cells}
+    for label, key in same.items():
+        assert label in steps and steps[label].ledger is not None, f"no step called {label!r} with a ledger"
+        assert key in cells, f"{label!r}: the what-if has no answer {key!r}"
+        told, answered = ({r.label: r.value for r in b.rows if r.value} for b in (steps[label].ledger, cells[key].ledger))
+        assert told == answered, f"{label!r} says {told} and the what-if ({key}) says {answered}"
 
 
 def assert_what_if(w: WhatIf) -> None:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: What one network cable brings, and how many the switch can be fed through.
 FEED_W = 60.0
@@ -35,7 +35,10 @@ FACTS = [
     from_dell("A user's switch kept losing its feed from another maker's switch. Fed by a second N1108EP-ON it worked, and the user praised the design. Nobody in the thread names a wattage.",
               *_FORUM, "2026-12-29"),
     from_dell("1,491.76 dollars on 2026-11-09. The page doesn't say whether the adapter is in the box.", *_SHOP, "2026-12-29"),
-    from_memory("An ordinary PoE+ port gives 30 W, so the switch above has to be one of those that give 60 W on a port. Dell's pages don't say what the N1108EP-ON does on 30."),
+    from_other("A PoE+ port gives up to 30 W. Ports of 60 W follow a newer standard, or Cisco's UPOE, so the switch above needs one of those. Dell's pages don't say "
+               "what the N1108EP-ON does on 30.",
+               "Cisco UPOE+ white paper, table 1",
+               "https://www.cisco.com/c/en/us/solutions/collateral/enterprise-networks/nb-06-upoe-plus-it-ot-wp-cte-en.html", "2026-12-30"),
     worked_out("One cable: 60 = 19.5 for itself + 25 for devices + 15.5 unused. Two: 120 = 19.5 + 75 + 25.5. So the second cable adds 50 W for devices, twice what the first gave."),
     illustrative("The radio at 18 W, the telephone at 7, the camera at 12, and the corridor. That the unused watts are held back for losses in the cable and as a reserve is a guess."),
 ]

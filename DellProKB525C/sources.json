@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://dell.com/support/kbdoc/en-us/000221475/dell-premier-collaboration-keyboard-touch-controls-not-working-with-microsoft-teams",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The link to Teams had to be switched on in Teams and allowed in the first meeting. It did \"not work with Teams on the web\". The keys serve one meeting program at a time. Written for the sister model KB900."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://gzhls.at/blob/ldb/7/3/1/f/3bb33f9d42eb8a7ada9bc83fc4ee1bebc132.pdf",
+  "label": null,
+  "publisher": "Dell KB525C user's guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's program has to be \"installed and running\". Zoom must be the desktop program, version 5.9.3 or later: \"control keys are not supported for the Zoom web browser version\". The keys light up \"after successfully joining\" a meeting."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://mc.merill.net/message/MC1266901",
+  "label": null,
+  "publisher": "Microsoft message MC1266901",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Microsoft announced it for the Teams desktop program on Windows and Mac: \"external applications or devices will no longer be able to control Teams meeting or calling functionality\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/keyboards-mice/apd/dell-pro-silent-wired-collaboration-keyboard-kb525c-us-english/dwhmf/-",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "$34.99, up to 15 programmable keys, one cable for USB-C with an adapter for USB-A. \"Microsoft Teams support for the collaboration touch controls is supported only through 30 June 2026.\" Read from a copy of 2026-10-19."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000438619/upcoming-retirement-of-microsoft-teams-third-party-api-integration-for-dell-collaboration-keyboards",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The way in that Dell's keys used in Teams ends on 30 June 2026. After it the keys for microphone, camera, share and chat \"no longer function during a Microsoft Teams meeting\". They still work in Zoom. The article was last changed on 12 August 2026.",
+   "From version 2.3.0.x on, Dell's program no longer supports the touch keys in Teams.",
+   "Dell's advice is three Teams shortcuts on programmable keys: camera, microphone and share. They work only while the Teams meeting is the active window."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

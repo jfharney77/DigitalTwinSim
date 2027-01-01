@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { describeState, flipText, gauge, supplyBars, verdictAt, verdictText } from "../src/feedBars.ts";
+import { byOutlet, describeState, flipText, gauge, supplyBars, verdictAt, verdictText } from "../src/feedBars.ts";
 import type { FeedResponse } from "../src/types.ts";
 
 const feed = JSON.parse(
@@ -63,4 +63,17 @@ test("the table has a cell for every build, supply and voltage", () => {
   assert.equal(flipText(verdictAt(feed.matrix, "full", "2400", "low")!), "no estimate changes it");
   assert.equal(flipText(verdictAt(feed.matrix, "full", "2400", "high")!), "flips at 1.13 × the estimates");
   assert.equal(flipText(verdictAt(feed.matrix, "full", "2800", "low")!), "");
+});
+
+test("the full build is above one supply's bar on low voltage and below it on high, whichever is in use", () => {
+  for (const phase of ["full-build", "low-line"]) {
+    const s = at(phase);
+    const [high, low] = byOutlet(s, feed.supplies);
+    assert.ok(high.output! >= s.buildWatts && high.carries, phase);
+    assert.ok(low.output! < s.buildWatts && !low.carries, phase);
+    assert.equal([high, low].find((o) => o.here)!.line, s.line);
+    assert.equal([high, low].find((o) => o.here)!.output, s.singleSupplyWatts);
+  }
+  const unrated = feed.supplies.find((r) => r.lowLineWatts === null)!;
+  assert.equal(byOutlet({ ...at("full-build"), supplyId: unrated.id }, feed.supplies)[1].output, null);
 });

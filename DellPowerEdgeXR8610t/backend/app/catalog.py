@@ -11,7 +11,7 @@ CATALOG = [
              option("mixed", "One tall and two flat", "Three servers and five slots.", "For one job that needs several cards beside smaller jobs.")),
     category("cards", "Cards", "What goes into a slot.", "Up to 45 W in a flat sled", ["slot-1", "extra-slots"],
              option("network-card", "A network card", "More or faster ports.", "Fits a flat sled if it stays within 45 W."),
-             option("accelerator", "A card that computes", "For radio signals or pictures.", "Usually 70 W or more. Dell lists none for the flat sled.")),
+             option("accelerator", "A card that computes", "For radio signals or pictures.", "Many need more than 45 W. Dell lists none for the flat sled.")),
     category("compute", "Processor and memory", "The same choice in both kinds.", "One processor, up to 32 cores, up to 512 GB", ["processor", "memory"],
              option("cores-16", "Up to 16 cores", "For tills, cameras and doors.", "Less heat in a closed cabinet."),
              option("cores-32", "32 cores", "For radio or many small jobs.", "Up to 205 W of heat in a flat case. Dell's guide has a table that says how warm the place may get.")),

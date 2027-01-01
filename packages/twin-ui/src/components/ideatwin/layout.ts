@@ -3,7 +3,7 @@
 // The text fit is the same arithmetic as twinkit/oneidea_checks.py, which
 // refuses a label that would not fit; both are held to
 // twinkit/tests/idea_text_fit.json.
-import type { IdeaAnatomy, IdeaLine, IdeaLook, IdeaRegion, Tone } from "./types";
+import type { IdeaAnatomy, IdeaBar, IdeaLine, IdeaLook, IdeaRegion, Tone } from "./types";
 
 export const GLYPH = 0.56;
 export const LINE = 1.18;
@@ -29,6 +29,32 @@ export const TONES: Record<Tone, { stroke: string; text: string; gauge: string }
   warn: { stroke: "#ff8a4c", text: "#ffc3a1", gauge: "#6e3216" },
   off: { stroke: "#727a84", text: "#a9b1bb", gauge: "#2a313b" },
 };
+
+/**
+ * The second sign of each tone, so none rests on colour alone: a glyph drawn in
+ * a box of 10 by 10, and the dash of a moving line (each repeats every 3 units,
+ * which is what the shared flow animation needs). "off" has a dashed edge.
+ */
+export const SIGNS: Record<Tone, { glyph: string; filled: boolean; dash: string }> = {
+  on: { glyph: "M5 2.4 A2.6 2.6 0 1 1 4.99 2.4 Z", filled: true, dash: "1.2 1.8" },
+  second: { glyph: "M5 1.2 L8.8 5 L5 8.8 L1.2 5 Z M5 3.6 L3.6 5 L5 6.4 L6.4 5 Z", filled: true, dash: "2.2 0.8" },
+  good: { glyph: "M1.8 5.4 L4.2 7.8 L8.4 2.6", filled: false, dash: "0.5 1" },
+  warn: { glyph: "M5 1 L9.2 8.6 L0.8 8.6 Z", filled: true, dash: "1.2 0.5 0.5 0.8" },
+  off: { glyph: "", filled: false, dash: "" },
+};
+
+/** Dark marks over the coloured cells of a grid, one path per tone; yellow cells stay plain. */
+export function cellMarks(cells: RegionLayout["cells"]): string {
+  const n = (v: number) => Math.round(v * 1000) / 1000;
+  return cells
+    .map(({ x, y, w, h, tone }) => {
+      if (tone === "second") return `M${n(x + w * 0.2)} ${n(y + h / 2)}h${n(w * 0.6)}`;
+      if (tone === "warn") return `M${n(x + w * 0.2)} ${n(y + h * 0.8)}L${n(x + w * 0.8)} ${n(y + h * 0.2)}`;
+      if (tone === "good") return `M${n(x + w * 0.5)} ${n(y + h / 2)}h0.001`;
+      return "";
+    })
+    .join("");
+}
 
 export interface Fitted {
   size: number;
@@ -103,7 +129,7 @@ function layoutCells(r: IdeaRegion, look: IdeaLook | null): RegionLayout["cells"
 }
 
 /** Every block of a step: its label, its reading and its gauge, in map units. */
-export function layoutRegions(anatomy: IdeaAnatomy, looks: readonly IdeaLook[]): RegionLayout[] {
+export function layoutRegions(anatomy: IdeaAnatomy, looks: readonly IdeaLook[], barred: ReadonlySet<string> = new Set()): RegionLayout[] {
   const parents = new Set(anatomy.regions.map((r) => r.parent).filter(Boolean));
   const byId = new Map(looks.map((k) => [k.regionId, k]));
   // Outer blocks first, so what they hold is drawn over them.
@@ -116,7 +142,7 @@ export function layoutRegions(anatomy: IdeaAnatomy, looks: readonly IdeaLook[]):
     const inner = region.h - 1.0;
     const text = holds ? "" : (look?.text ?? "");
     const cells = layoutCells(region, look);
-    const label = holds || cells.length
+    const label = holds || cells.length || barred.has(region.id)
       ? centred(fit(region.label, w, STRIP, MAX_LABEL, MIN_LABEL), cx, region.y + 0.3, STRIP)
       : text
         ? centred(fit(region.label, w, inner * 0.46, MAX_LABEL, MIN_LABEL), cx, region.y + 0.5, inner * 0.46)
@@ -135,6 +161,50 @@ export function layoutRegions(anatomy: IdeaAnatomy, looks: readonly IdeaLook[]):
           : { x: region.x, y: region.y, w: region.w * fill, h: region.h };
     return { region, look, holds, label, reading, gauge, cells };
   });
+}
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface BarLayout {
+  regionId: string;
+  frame: Box;
+  parts: (Box & { tone: Tone; label: TextRow[] })[];
+  marks: { x: number; y: number; w: number; label: TextRow[] }[];
+  outlines: (Box & { label: TextRow[] })[];
+}
+
+/** A block's bar: the parts stacked from the foot, limits across it with their names beside it. */
+export function layoutBar(r: IdeaRegion, bar: IdeaBar): BarLayout {
+  const room = r.w - 1.6;
+  const frame = { x: r.x + 0.8, y: r.y + STRIP + 0.9, w: room * 0.6, h: r.h - STRIP - 1.7 };
+  const beside = room * 0.4 - 0.5;
+  const box = (from: number, share: number): Box => ({ x: frame.x, y: frame.y + frame.h * (1 - from - share), w: frame.w, h: frame.h * share });
+  const inside = (b: Box, text: string) => (text ? centred(fit(text, b.w - 0.4, b.h, 1.5, 1.05, 2), b.x + b.w / 2, b.y, b.h) : []);
+  let from = 0;
+  const parts = bar.parts.map((p) => {
+    const b = box(from, p.share);
+    from += p.share;
+    return { ...b, tone: p.tone, label: inside(b, p.label) };
+  });
+  const marks = bar.marks.map((m) => {
+    const y = frame.y + frame.h * (1 - m.at);
+    return {
+      x: frame.x,
+      y,
+      w: frame.w + 0.5,
+      label: centred(fit(m.label, beside, 3.2, 1.35, 1.05, 2), frame.x + frame.w + 0.5 + beside / 2, y - 1.6, 3.2),
+    };
+  });
+  const outlines = bar.outlines.map((o) => {
+    const b = box(o.start, o.share);
+    return { ...b, label: inside(b, o.label) };
+  });
+  return { regionId: r.id, frame, parts, marks, outlines };
 }
 
 export interface LineLayout {

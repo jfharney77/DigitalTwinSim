@@ -153,12 +153,12 @@
     var port = c.frontendPort;
     var href = "http://localhost:" + port + "/";
     var photo = c.thumbnail && c.thumbnail.kind === "photo" && c.thumbnail.credit;
-    box.setAttribute("aria-label", c.name + (photo ? ". Photo: " + c.thumbnail.credit : ""));
+    box.setAttribute("aria-label", c.displayName + (photo ? ". Photo: " + c.thumbnail.credit : ""));
     box.appendChild(picture(c, href));
     var body = document.createElement("div");
     body.className = "body";
     body.innerHTML =
-      '<div class="top"><h3><a href="' + href + '">' + c.name + "</a></h3>" +
+      '<div class="top"><h3><a href="' + href + '"></a></h3>' +
       '<span class="chip unknown">checking…</span></div>' +
       '<div class="idea"></div>' +
       // On the hosted site there is nothing to start, so the dev command is
@@ -167,6 +167,7 @@
         ? '<div class="meta">' + c.family + "</div>"
         : '<div class="meta">:' + port + " · <code>scripts/dev.sh " + c.directory + "</code></div>");
     box.appendChild(body);
+    box.querySelector("h3 a").textContent = c.displayName;
     box.querySelector(".idea").textContent = c.description;
     box.querySelector("h3 a").setAttribute("data-twin-start", c.directory);
     grid.appendChild(box);
@@ -237,7 +238,7 @@
       built.sort(function (a, b) {
         var fa = FAMILY_ORDER.indexOf(a.family), fb = FAMILY_ORDER.indexOf(b.family);
         if (fa !== fb) return (fa < 0 ? 99 : fa) - (fb < 0 ? 99 : fb);
-        return a.name < b.name ? -1 : 1;
+        return a.displayName < b.displayName ? -1 : 1;
       });
       built.forEach(card);
       filters(built);

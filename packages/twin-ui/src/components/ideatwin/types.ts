@@ -4,6 +4,12 @@ import type { LivePicture } from "../livecompare";
 
 export type Tone = "on" | "second" | "good" | "warn" | "off";
 
+/** What the map's colours stand for here, and the colour of each ledger row ("rest" is an empty place). */
+export interface IdeaColours {
+  meanings: Partial<Record<Tone, string>>;
+  ledger: Record<string, Tone | "rest">;
+}
+
 export interface IdeaStat {
   label: string;
   value: string;
@@ -26,7 +32,7 @@ export interface IdeaRegion {
 
 export interface IdeaFact {
   text: string;
-  known: "dell" | "other" | "arithmetic" | "memory" | "illustrative";
+  known: "dell" | "other" | "arithmetic" | "illustrative";
   source: { label: string; url: string } | null;
   readOn: string;
 }
@@ -57,6 +63,14 @@ export interface IdeaLook {
   cells: { tone: Tone; count: number }[];
 }
 
+/** A block drawn as one upright bar. Every number is a share of the bar, 0 to 1. */
+export interface IdeaBar {
+  regionId: string;
+  parts: { tone: Tone; share: number; label: string }[];
+  marks: { at: number; label: string }[];
+  outlines: { start: number; share: number; label: string }[];
+}
+
 export interface IdeaLine {
   source: string;
   target: string;
@@ -85,6 +99,7 @@ export interface IdeaState {
   looks: IdeaLook[];
   lines: IdeaLine[];
   readouts: IdeaStat[];
+  bars?: IdeaBar[];
   ledger: IdeaLedger | null;
   cycleCost: number;
 }
@@ -102,6 +117,7 @@ export interface IdeaResponse {
   actTitle: string;
   trace: IdeaState[];
   whatIf: IdeaWhatIf | null;
+  colours?: IdeaColours | null;
 }
 
 export interface IdeaCategory {

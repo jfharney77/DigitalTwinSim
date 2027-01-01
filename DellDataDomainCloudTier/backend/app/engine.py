@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from itertools import groupby
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import BLOCK_TB, BOX_TB, OLD_NEED_TB, SHARED_TB
 from .leveling import L
@@ -167,5 +167,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="New backups and the box at home",
+    second="Old backups and the cloud",
+    good="Shared pieces, or room won back",
+    warn="Dead pieces, or no room left",
+    ledger={"In use": "on", "Dead, waiting for the clean-up": "warn", "Free": "rest"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

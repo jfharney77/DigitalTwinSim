@@ -40,15 +40,16 @@ Under the map the reader sets "A set is collected for" (3 choices) and "The line
 - The default was once 30 seconds and is 15 on newer arrays. A set also waits for the one before it to be received, according to an answer on Dell's forum. [Dell Community, SRDF/A cycle switch](https://www.dell.com/community/VMAX/SRDF-A-cycle-switch/m-p/7125421), read 2026-12-29.
 - On a PowerMax one set is collected while one or more finished sets wait to be sent. Each set reaches the far side in one commit. The far side holds two: one being received and one being applied. [Dell SRDF Introduction for PowerMax 8500, PowerMaxOS or HYPERMAX OS](https://www.dell.com/support/manuals/en-us/powermax-8500/esd_p_srdf_intro/powermaxos-or-hypermax-os?guid=guid-c48b7646-ad94-4956-b783-5cda60b438f1&lang=en-us), read 2026-12-29.
 - The interval in which writes are collected can be configured, and the copy is kept consistent "across any distance". [Dell EMC SRDF Introduction, September 2019](https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/docu95482.pdf), read 2026-12-29.
+- A set is collected, sent to the far side, and then applied there. Then the cycle repeats. The twin shortens this. [Dell PowerMax and VMware vSphere Configuration Guide](https://www.dell.com/en-us/infohub/articles/dell-powermax-and-vmware-vsphere-configuration-guide-1), read 2026-12-30.
+
+**Read elsewhere**
+
+- When the link is down for long, waiting data can be moved from memory to disk, according to a 2009 answer on Dell's forum. [Dell community, some SRDF questions](https://www.dell.com/community/en/conversations/host-systems/some-srdf-questions/647e9e7cf4ccf8a8de8ac08b), read 2026-12-30.
 
 **Worked out from those**
 
 - 100 bookings a second are 1,500 in a set and 6,000 in a minute. At second 50, two sets with 3,000 bookings are safe, 1,500 are on the way and 500 have not left. 2,000 are lost, which is 20 seconds.
 - Light in glass covers about 200,000 km in a second, so 2,000 km there and back takes at least 20 milliseconds.
-
-**From memory, not checked**
-
-- Real arrays use several stages before a set counts as safe, and can keep waiting sets on disk when memory runs short.
 
 **Chosen for this example**
 

@@ -42,18 +42,16 @@ Under the map the reader sets "Servers in the rack" (6 choices) and "First rule"
 **Read elsewhere**
 
 - Setting a limit on eight servers took 49 seconds with Power Manager 3.0 and 288 seconds by hand. [Principled Technologies, OpenManage Power Manager, 2022 (paid for by Dell)](https://www.principledtechnologies.com/Dell/OpenManage-Power-Manager-1122.pdf), read 2026-12-29.
+- Under the American electrical code, a load that runs three hours or more may usually take only 80% of a fuse's or breaker's rating. [IAEI Magazine, choosing overcurrent protection](https://iaeimagazine.org/2016/may2016/100-vs-80-choosing-the-right-ocpd-solution/), read 2026-12-30.
 
 **Worked out from those**
 
 - 12,000 / 900 is 13 servers with 300 W left over. 12,000 / 600 is 20 servers with nothing left over. Ten servers that want 900 W and get 600 W go short by 3,000 W.
 
-**From memory, not checked**
-
-- An electrician loads a fuse to less than its rating when the load runs for hours; 80% is the usual American rule. The 12,000 W here are what may be used after that.
-
 **Chosen for this example**
 
 - The rack: 12,000 W behind its fuse, twenty places, servers that can draw 900 W and draw 500 W on most days, and ten of them that want all 900 W at the end of the month.
+- The 12,000 W are what is left to use after that rule.
 
 Pages were read through a tool that sums them up, so check a figure on the page itself before quoting it.
 

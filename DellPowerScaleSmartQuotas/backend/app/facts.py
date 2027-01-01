@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out  # noqa: F401
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out, worked_out  # noqa: F401
 
 #: Dell's own example: 1,000 people, 500 GB each, 200 TB bought, an alarm at 75 percent.
 PEOPLE = 1000
@@ -39,7 +39,10 @@ FACTS = [
     from_dell("Showing the limit as the size of a shared folder is an option of hard limits, according to an answer on Dell's forum.", *_FORUM, "2026-12-29"),
     worked_out("1,000 people times 500 GB is 500 TB, two and a half times the 200. With a quarter on top for protection, 200 TB on the disks holds 160 TB of "
                "files, or 160 GB a person."),
-    from_memory("A cluster gets slower before it is full, and administrators keep some room back. The twin leaves that out and lets it fill to the last terabyte."),
+    from_dell("Dell says a cluster can get slower once it is more than 95% full, and advises keeping 10% free. The twin leaves that out and lets it fill to the last "
+              "terabyte.",
+              "Dell PowerScale OneFS best practices",
+              "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices", "2026-12-30"),
     illustrative("Protection takes a quarter on top of the files. The real share depends on the number of nodes and on the setting, and compression can win some back."),
     illustrative("Who uses how much and when, the team of 100, the eight weeks for new nodes, and the two customers on the use-case page."),
 ]

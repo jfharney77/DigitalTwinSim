@@ -50,7 +50,7 @@ def block(c: dict, indent: str = "    ") -> str:
     def meta(key: str, value: str, attr: str = "property") -> str:
         return f'{indent}<meta {attr}="{key}" content="{html.escape(value, quote=True)}" />'
 
-    title = f"{c['name']}: a digital twin"
+    title = f"{c['displayName']}: a digital twin"
     lines = [
         indent + START,
         meta("og:type", "website"),
@@ -59,7 +59,7 @@ def block(c: dict, indent: str = "    ") -> str:
         meta("og:image", IMAGE),
         meta("og:image:width", str(WIDTH)),
         meta("og:image:height", str(HEIGHT)),
-        meta("og:image:alt", f"The anatomy map of the {c['name']} twin, drawn as coloured blocks."),
+        meta("og:image:alt", f"The anatomy map of the {c['displayName']} twin, drawn as coloured blocks."),
         meta("twitter:card", "summary_large_image", "name"),
         indent + END,
     ]

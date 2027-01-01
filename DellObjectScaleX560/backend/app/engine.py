@@ -7,7 +7,7 @@ together, in the space of one.
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import NODE_TB, NODES, PIECES, RAW_TB, SPARE_PIECES
 from .leveling import L
@@ -161,8 +161,17 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Protection against losing a building",
+    second="Your data",
+    good="Protection inside each building",
+    warn="Burnt",
+    ledger={"Your data": "second", "Protection inside each building": "good", "Protection against losing a building": "on", "Burnt with a building": "warn", "Disk that stays empty": "rest"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)
 
 
 assert RAW_TB == NODES * NODE_TB == 2304

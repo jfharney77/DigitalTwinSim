@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: The example laptop and its working day.
 BATTERY_WH = 60.0
@@ -40,7 +40,9 @@ FACTS = [
     from_dell("Dell Command PowerShell Provider sets it on many laptops from afar. Version 2.10.2 is from July 2026.", *_TOOL, "2026-12-29"),
     from_dell("In March 2026 the owner of a Precision 5560 wrote that the battery ran down to 4 percent although the level was set to 35. A Dell community manager answered that the schedule is no longer "
               "offered in Dell's Windows programs and is unlikely to return there. It can still be set in the BIOS.", *_FORUM, "2026-12-29"),
-    from_memory("Laptop batteries are usually rated for several hundred full charges."),
+    from_other("HP says most laptop batteries last 300 to 1,000 full charges before they hold noticeably less.",
+               "HP, laptop battery guide",
+               "https://www.hp.com/us-en/tech-takes/laptops/glossary/battery.html", "2026-12-30"),
     worked_out("Nine hours at 10 W are 90 Wh. Three of those hours are 30 Wh, half of a 60 Wh battery. To put 30 Wh back, about 34 leave the wall socket. For 1,000 laptops that is 10 kW less for three "
                "hours, or 30 kWh. At 15 cents less by night this saves $4.50 a day before the loss in charging. 250 days of half a battery are 125 full charges a year."),
     illustrative("The 60 Wh battery, the 10 W, the hours, the 20 percent, the 1,000 laptops, the 15 cents, the $15 a kilowatt, the 88 percent that arrives in the battery, and the two customers."),

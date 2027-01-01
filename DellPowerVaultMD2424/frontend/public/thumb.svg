@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerVaultMD2424 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="30.2" y="26" width="259.6" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="123.6" y="31.2" width="72.7" height="137.6" rx="2" fill="#59626e"/>
+<rect x="35.4" y="31.2" width="70.1" height="106.5" rx="2" fill="#70bbfb"/>
+<rect x="214.5" y="31.2" width="70.1" height="106.5" rx="2" fill="#70bbfb"/>
+<rect x="127.5" y="97.4" width="64.9" height="44.1" rx="2" fill="#e3c24c"/>
+<rect x="35.4" y="145.4" width="70.1" height="23.4" rx="2" fill="#59626e"/>
+<rect x="214.5" y="145.4" width="70.1" height="23.4" rx="2" fill="#59626e"/>
+<rect x="127.5" y="41.6" width="64.9" height="22.1" rx="2" fill="#70bbfb"/>
+<rect x="127.5" y="68.8" width="64.9" height="22.1" rx="2" fill="#70bbfb"/>
+<rect x="73" y="41.6" width="28.6" height="49.3" rx="2" fill="#59626e"/>
+<rect x="218.4" y="41.6" width="28.6" height="49.3" rx="2" fill="#59626e"/>
+<rect x="39.3" y="85.7" width="27.3" height="48" rx="2" fill="#e3c24c"/>
+<rect x="253.5" y="85.7" width="27.3" height="48" rx="2" fill="#e3c24c"/>
+<rect x="73" y="96.1" width="28.6" height="37.6" rx="2" fill="#59626e"/>
+<rect x="218.4" y="96.1" width="28.6" height="37.6" rx="2" fill="#59626e"/>
+<rect x="39.3" y="41.6" width="27.3" height="38.9" rx="2" fill="#59626e"/>
+<rect x="253.5" y="41.6" width="27.3" height="38.9" rx="2" fill="#59626e"/>
+<rect x="127.5" y="146.7" width="29.9" height="18.2" rx="2" fill="#f25751"/>
+<rect x="162.6" y="146.7" width="29.9" height="18.2" rx="2" fill="#f25751"/>
+</g>
+</svg>

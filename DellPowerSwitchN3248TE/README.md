@@ -41,17 +41,16 @@ Under the map the reader sets "Switches in the pile" (7 choices) and "Cables" (2
 - The sheet of this series also promises firmware upgrades without time offline, and lists a way to run switches as a pair. It does not say that a joined pile can be upgraded that way. [Dell PowerSwitch N3200 series spec sheet, June 2023 (in German)](https://www.delltechnologies.com/asset/de-ch/products/networking/technical-support/dell-networking-n3200-powerswitch-specsheet.pdf), read 2026-12-29.
 - The steps for the older N2000 and N3000 end with a cable from the last switch back to the top one. [Dell support, How to stack N2000 or N3000 switches](https://www.dell.com/support/kbdoc/en-us/000116644/dell-emc-networking-how-n2000-lub-n3000?lang=en), read 2026-12-29.
 - The series was still shown on Dell's page for Hong Kong in October 2026. [Dell Hong Kong, N3200 series](https://www.dell.com/en-hk/shop/ipovw/networking-n3200-series), read 2026-12-29.
+- This switch can run three systems: OS6, OS10 or SONiC. Written by a Dell moderator in July 2024. [Dell community, N3248TE-ON](https://www.dell.com/community/en/conversations/networking-general/n3248te-on-dac-100g-vlt-domain/668fbfe745b2fb6eebfb8b94), read 2026-12-30.
+- OS10 can't join switches into a stack. Written by a Dell moderator in October 2023, about another switch. [Dell community, stacking and OS10](https://www.dell.com/community/en/conversations/networking-general/stack-2x-4148t-on-switches/652eb3fb35c28c5d4c079fe9), read 2026-12-30.
 
 **Worked out from those**
 
 - 8 × 48 = 384 sockets. A chain of eight has 7 cables and a ring has 8. One cut turns a ring into a chain of eight, and a chain into two pieces.
 
-**From memory, not checked**
-
-- That the N3248TE-ON picks a new switch in charge and restarts as the N4000 does. Both run the same line of network software. Check it with Dell.
-
 **Chosen for this example**
 
+- The twin assumes that this switch runs OS6, and that it hands over and restarts the way Dell describes for the older N4000. Dell's guide for this model could not be opened.
 - The office with eight switches, the name and address on the plate, and which cable fails.
 
 Pages were read through a tool that sums them up, so check a figure on the page itself before quoting it.

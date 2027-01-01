@@ -17,6 +17,7 @@ nobody finished. Everything else is scanned.
 
 from __future__ import annotations
 
+import html
 import json
 import pathlib
 import re
@@ -646,6 +647,90 @@ EDITORIAL: dict[str, tuple[str, str, str]] = {
 
     "DellAX770": ("platform", "built",
             "Two servers that keep every piece of data four times, so that one can be off for an update while a drive dies in the other: the work goes on, and of four terabytes bought one holds something."),
+
+    "DellPowerProtectDDReadyNode": ("resilience", "built",
+            "A backup store on an ordinary 2U server that comes in one size, 220 TB: a second box starts knowing nothing, so whatever both of them meet is stored twice, and which jobs go where decides how much."),
+
+    "DellProSmartDock": ("client", "built",
+            "A dock with a Wi-Fi radio of its own: a building full of them takes an update at two in the morning with no laptop attached, once each has been introduced by one cable, to a registered PC or a prepared network."),
+
+    "DellLatitude7455": ("client", "built",
+            "A business laptop with an Arm processor that runs programs built for Intel by translating them as they go, which cannot be done for a driver: a company's forty programs fall into three piles, and the smallest sets the date."),
+
+    "DellProWebcamWB5023": ("client", "built",
+            "A webcam that follows a face by cutting the picture smaller: up to 1.33 times zoom every pixel of a 1080p call is still from the lens, and at 4 times only one in nine is."),
+
+    "DellPro24AllInOnePlus": ("client", "built",
+            "An all-in-one PC that lends its screen to a laptop with one cable and one press: the picture changes hands, the keyboard, mouse and camera do not, and nobody promises that the screen works once its own computer has failed."),
+
+    "DellPrecision7875Tower": ("client", "built",
+            "A Threadripper PRO tower whose 12-core processor lights up every slot the 96-core one does: the dearest processor adds cores and cache, and not one lane."),
+
+    "DellAlienware27DualResolution": ("client", "built",
+            "A 4K monitor that turns into a 1080p one at 360 Hz with a joystick: four dots then act as one, the graphics card draws half as much a second, and the processor gets half the time for each picture."),
+
+    "DellSecuredComponentVerification": ("resilience", "built",
+            "A signed list of a server's parts, closed at the factory and compared on arrival: it proves the journey changed nothing, and a year later it cannot tell a thief from your own technician."),
+
+    "DellPowerEdgeR4715": ("server", "built",
+            "A 1U one-socket AMD server that stops at 32 cores: on one measured database 24 cores did nine tenths of the 32-core's work, and the last eight cores brought a tenth, or almost a fifth when the data was on the drives."),
+
+    "DellUltraSharp32QDOLED": ("client", "built",
+            "A studio monitor with a colour meter in its lower edge that measures and corrects itself at night: the colours are no better than a careful person would get, but nobody has to remember to do it."),
+
+    "DellProEducation11": ("client", "built",
+            "A school laptop whose keyboard comes out through the top: nine screws that stay in their holes and one cable, where the mainboard takes 23. One missing key is still a whole keyboard, and Dell's manual lists it as a technician's part."),
+
+    "DellPowerVaultMD2424": ("storage", "built",
+            "A shelf of 24 drives with no controller of its own: when its one server dies the data is whole and nobody can reach it until somebody moves two cables to a spare."),
+
+    "DellSecureEnterpriseKeyManager": ("resilience", "built",
+            "The keys to a server's drives kept on another machine: a stolen server asks at every cold start and is not answered, and neither is your own when the key server is still dark."),
+
+    "DellProPrecision9T4": ("client", "built",
+            "A workstation that runs a 129 GB model 2.8 times as fast with a second 96 GB graphics card: the card adds little speed of its own, and takes away the part that waited in ordinary memory."),
+
+    "DellS3225QC": ("client", "built",
+            "A monitor that finds your head and aims five loudspeakers at it, so that a sound can seem to come from beside you: the best seat moves with you, and there is only one."),
+
+    "DellPowerSwitchSN5600D": ("network", "built",
+            "A 64-port 800GbE switch with no power supply of its own, fed from the rack's 48 V bar: it is lighter and has fewer parts to fail, and four of them go dark together when the bar does."),
+
+    "DellPowerFlexPublicCloud": ("platform", "built",
+            "Block storage on rented servers in three zones of a cloud region: a whole zone can go dark without a restore, because a third of what is rented is kept empty for the new copies."),
+
+    "DellProTravelHubDA326": ("client", "built",
+            "A travel hub with no supply of its own that keeps at least 15 W of the charger before the laptop is asked: 100 W becomes up to 85 W, which nobody notices until the charger is a small one."),
+
+    "DellConnectrixMP7850B": ("network", "built",
+            "A box at each end of a long storage line that answers \"may I send\" on the near side: a write to a city 1,000 km away takes one journey instead of two, and the second cannot be saved."),
+
+    "DellNetWorker": ("resilience", "built",
+            "Backup software whose machine in the middle no longer carries the data: each server sends only what the store lacks, straight to it, and the machine that has almost nothing to do still cannot be missed."),
+
+    "DellAlienware34QDOLED": ("client", "built",
+            "A QD-OLED monitor that sets its red, green and blue in a row and not in a triangle: small black letters lose their pink and green edges, with no pixel added."),
+
+    "DellProKB525C": ("client", "built",
+            "A keyboard with four meeting keys that only ask: a press passes through Dell's program on the PC and then Zoom or Teams, and since Microsoft closed its way in on 30 June 2026 the keys do nothing in Teams."),
+
+    "DellIntegratedRackController": ("management", "built",
+            "A controller that lets a leak in a water-cooled rack drip for up to five minutes: the servers can be shut down before their water is cut, and the price is counted in litres on the floor."),
+
+    "DellPowerProtectDataManager": ("resilience", "built",
+            "Backup software that copies a running virtual machine without making it stand still, through a small piece in the host: after an upgrade underneath it falls back to the old way by itself, and nothing turns red."),
+
+    "DellPowerEdgeR9815": ("server", "built",
+            "A one-socket server whose sixteen memory slots take the big modules or the fast ones: 4 TB, or 1.6 times the speed and 2 TB, and work that does not fit makes the fast ones the slower choice."),
+
+    "DellConnectrixDS8820B": ("network", "built",
+            "A 128G Fibre Channel switch whose optics speak three speeds each: the newest reach back to 32G and leave a 16G server dark, so the part in each port has to match what is at the other end."),
+
+    "DellPro5HeadsetWH527": ("client", "built",
+            "An office headset that silences the fan and lets the colleague through: electronics take the low bands, the cushion takes the high ones, and speech is clearest in the gap between them. Dell gives no figures, so the numbers come from similar headsets."),
+
+    "DellConnectrixDS7730B": ("network", "built",
+            "A Fibre Channel switch that carries 128 links through 112 holes, because sixteen holes take an optic with two links in it: more fits on the same front, and one repair darkens both."),
 }
 
 #: Former directory names. scripts/dev.sh and scripts/smoke.sh accept them, so a
@@ -799,6 +884,39 @@ def thumbnail(directory: pathlib.Path) -> dict | None:
     return None
 
 
+#: Reader-facing names for what has no page of its own, or whose page title does
+#: not say which product it is.
+DISPLAY = {
+    "DellAIDataPlatform": "Dell AI Data Platform",
+    "DellAPEX": "Dell APEX",
+    "DellAutomationStudio": "Dell Automation Studio",
+    "DellExascale": "Dell Exascale Storage",
+    "DellIR7000": "IR7000 and PowerCool",
+    "DellMDR": "Dell Managed Detection and Response",
+    "DellPowerEdgeR760Thermal": "PowerEdge R760 Power & Thermal Simulator",
+    "DellPowerEdgeT560": "PowerEdge T560",
+    "DellPowerEdgeXE7745": "PowerEdge XE7745",
+    "DellTelecomBlocks": "Dell Telecom Infrastructure Blocks",
+    "compose": "Composed Twins",
+}
+
+
+def display_name(name: str, directory: pathlib.Path) -> str:
+    """The product's name for a reader: the page's own <title>, without the words
+    that say it is a twin."""
+    if name in DISPLAY:
+        return DISPLAY[name]
+    page = directory / "frontend" / "index.html"
+    found = re.search(r"<title>(.*?)</title>", page.read_text(), re.S) if page.is_file() else None
+    if not found:
+        raise SystemExit(f"{name}: no page title to take a name from; add it to DISPLAY in scripts/gen_components.py")
+    title = re.sub(r"(: a digital twin| Digital Twin| Inside)$", "", html.unescape(found.group(1)).strip()).replace(" · ", ": ")
+    # Some titles say "Dell PowerEdge" and some "PowerEdge"; one form keeps a line together when sorted.
+    title = re.sub(r"^Dell (?=Power)", "", title)
+    # What the twin shows of the product, not part of its name.
+    return re.sub(r" (Two Fabrics|VLT Pair|Leaf Pair|Intent|Baseline|Control Plane|Scheduling|(?<=-LD )Rack|(?<=-ON )Fabric)$", "", title)
+
+
 def build() -> dict:
     ports = json.loads((ROOT / "ports.json").read_text())["twins"]
     components = []
@@ -819,6 +937,7 @@ def build() -> dict:
         port = ports.get(entry.name, {})
         components.append({
             "name": entry.name,
+            "displayName": display_name(entry.name, entry),
             "directory": str(entry.relative_to(ROOT)),
             "family": family,
             "status": status,
@@ -848,7 +967,7 @@ def build() -> dict:
         "_comment": (
             "Generated by scripts/gen_components.py — do not hand-edit. "
             "Ports come from ports.json, trace endpoints from each backend's main.py, "
-            "and the family/status/description from the EDITORIAL table in that script. "
+            "and the family/status/description from the EDITORIAL table in that script; displayName is the page's title. "
             "The optional thumbnail is a locked photo (photos.lock.json) or the map icon "
             "scripts/gen_thumbnails.py draws. "
             "Statuses are documented in docs/LIFECYCLE.md."

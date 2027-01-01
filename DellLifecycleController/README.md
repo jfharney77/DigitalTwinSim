@@ -41,13 +41,13 @@ Under the map the reader sets "Firmware of the old part" (3 choices) and "Settin
 - For servers with iDRAC10 the licensing guide lists Part Replacement in all three licenses: Core, Enterprise and Datacenter. [Dell OpenManage licensing guide](https://www.delltechnologies.com/asset/en-my/products/unified-workspace/briefs-summaries/openmanage-licensing-guide.pdf), read 2026-12-29.
 - Dell's list of log messages has a group of its own for part replacement, and a kind of alert for firmware "upgrades and downgrades". The wording of the messages was not read. [Dell event and error message guide, 2024](https://www.dell.com/support/manuals/en-qa/enterprise-solution-resources/eemi_automated_2024/swusoftware-change-event-messages), read 2026-12-29.
 
+**Read elsewhere**
+
+- A replacement part can arrive with newer or older firmware than the one it replaces. NetApp's instructions for swapping a mainboard cover both cases. [NetApp Knowledge Base, firmware after a mainboard replacement](https://kb.netapp.com/on-prem/ontap/OHW/OHW-KBs/Is_the_SP_firmware_auto_update_after_Motherboard_replacement), read 2026-12-30.
+
 **Worked out from those**
 
 - 24 + 16 = 40 settings. The machine restores 24 and 12, which is 36, and leaves 4 to a person.
-
-**From memory, not checked**
-
-- A new part usually comes with whatever firmware was current when it was packed, so it is often newer than the one it replaces.
 
 **Chosen for this example**
 

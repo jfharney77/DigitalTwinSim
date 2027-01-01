@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, from_other, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: The picture of the 86-inch screen, in millimetres and in dots.
 SCREEN_INCH = 85.6
@@ -33,8 +33,13 @@ FACTS = [
     from_dell("The 75-inch P7525QT is newer: $3,999.99, 400 cd/m2, the same number of dots, and also \"currently unavailable\". (Seen in a stored copy of 2026-12-17.)", *_SMALLER, "2026-12-29"),
     from_other("How large a letter has to look: a US military standard asks for 15 minutes of arc from the main seat and 10 from the furthest. An ANSI standard asks for at least 16 and "
                "advises 20 to 22.", *_RULE, "2026-12-29"),
-    from_memory("A capital letter in 11-point type is about 2.8 mm high on paper, in a common typeface. A line of text takes about 1.7 times the height of its capitals. A good eye separates points "
-                "about one minute of arc apart."),
+    from_other("Normal eyesight, 20/20, means seeing strokes one minute of arc wide.",
+               "Webvision, Visual Acuity",
+               "https://www.webvision.pitt.edu/?p=156", "2026-12-30"),
+    from_other("In the typeface Arial a capital is 1,467 units high of the 2,048 in the type size, and a line is 2,355.",
+               "Capsize font metrics 3.5.0, Arial",
+               "https://registry.npmjs.org/@capsizecss/metrics/-/metrics-3.5.0.tgz", "2026-12-30"),
+    worked_out("So a capital in 11-point Arial is 2.8 mm high on paper, and a line of text takes about 1.6 times the height of a capital."),
     worked_out("An A4 page as high as the screen is 3.6 times its size on paper, so a capital is 10 mm high and about 20 dots. Fifteen minutes of arc is 4.4 mm for every metre of distance, so 10 mm "
                "reads easily to 2.3 m, and to 3.45 m at the limit."),
     illustrative("Six rows of five, 2 to 9.5 m away, everybody straight in front, and the two customers."),

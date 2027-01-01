@@ -15,6 +15,20 @@
   ]
  },
  {
+  "url": "https://iaeimagazine.org/2016/may2016/100-vs-80-choosing-the-right-ocpd-solution/",
+  "label": null,
+  "publisher": "IAEI Magazine",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Under the American electrical code, a load that runs three hours or more may usually take only 80% of a fuse's or breaker's rating."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/dt/solutions/openmanage/power-management.htm",
   "label": null,
   "publisher": "Dell Technologies",

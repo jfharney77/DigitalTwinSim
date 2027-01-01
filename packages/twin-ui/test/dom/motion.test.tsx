@@ -162,6 +162,7 @@ describe("useReducedMotion", () => {
   }
 
   it("is false where the browser has no matchMedia", () => {
+    vi.stubGlobal("matchMedia", undefined);
     expect(typeof window.matchMedia).toBe("undefined");
     expect(renderHook(() => useReducedMotion()).result.current).toBe(false);
   });

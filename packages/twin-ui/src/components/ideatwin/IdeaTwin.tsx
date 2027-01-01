@@ -9,7 +9,9 @@ import { Legend } from "../legend";
 import { TraceViz } from "../charts";
 import { IdeaMap } from "./IdeaMap";
 import { LedgerBook, LedgerStrip } from "./LedgerBook";
+import { ToneKey } from "./ToneKey";
 import { WhatIfPanel } from "./WhatIfPanel";
+import { defaultPicks, hashFor, picksFromHash, stepFromHash } from "./hash";
 import { InsidePage, OptionsPage, UseCasesPage } from "./pages";
 import type { IdeaAnatomy, IdeaCategory, IdeaResponse, IdeaUseCase } from "./types";
 
@@ -53,17 +55,6 @@ function tourStepFromHash(): string | null {
   return window.location.hash.match(/^#tour\/([a-z0-9-]+)$/i)?.[1] ?? null;
 }
 
-// Deep link into the trace: /#step=N or /#phase=<name>.
-function stepFromHash(states: { phase: string }[]): number | null {
-  if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/#phase=([a-z0-9_-]+)$/i);
-  const i = phase ? states.findIndex((s) => s.phase === phase[1]) : -1;
-  return i >= 0 ? i : null;
-}
-
 /**
  * The whole page of a one-idea twin (backend: twinkit/oneidea.py): the trace
  * over the map, the ledger beside it, the reader's own numbers under it, the
@@ -87,6 +78,11 @@ export function IdeaTwin({ title, api, useLevel, controls }: IdeaTwinProps) {
   const traceRef = useRef(trace);
   traceRef.current = trace;
   const hashApplied = useRef(false);
+  const whatIf = response?.whatIf ?? null;
+  const whatIfRef = useRef(whatIf);
+  whatIfRef.current = whatIf;
+  const [picks, setPicks] = useState<number[] | null>(null); // null: as the panel came
+  const [linked, setLinked] = useState(false);
 
   useEffect(() => {
     document.body.classList.add("dell-body");
@@ -103,7 +99,10 @@ export function IdeaTwin({ title, api, useLevel, controls }: IdeaTwinProps) {
         // A deep link places the cursor once; a change of reading level does not move it.
         if (!hashApplied.current) {
           hashApplied.current = true;
-          setCursor(stepFromHash(tr.trace) ?? 0);
+          setCursor(stepFromHash(window.location.hash, tr.trace) ?? 0);
+          const asked = picksFromHash(window.location.hash, tr.whatIf);
+          setPicks(asked);
+          setLinked(asked !== null);
         }
       })
       .catch((e) => live && setError(String(e)));
@@ -148,17 +147,28 @@ export function IdeaTwin({ title, api, useLevel, controls }: IdeaTwinProps) {
         tourStart.current = beat;
         setTourKey((k) => k + 1);
       }
-      const start = stepFromHash(traceRef.current);
+      const start = stepFromHash(window.location.hash, traceRef.current);
       if (start !== null) goTo(start);
+      const asked = picksFromHash(window.location.hash, whatIfRef.current);
+      if (asked) setPicks(asked);
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [goTo]);
 
+  // The reader's own what-if choices stay in the address, so a reload or a copied link opens on them.
+  useEffect(() => {
+    if (page !== "trace" || !whatIf || !picks) return;
+    const to = hashFor(cursor, picks, whatIf);
+    if (to) window.history.replaceState(null, "", to);
+    else if (window.location.hash.includes("if=")) window.history.replaceState(null, "", `#step=${cursor}`);
+  }, [page, whatIf, picks, cursor]);
+
+  const colours = response?.colours;
   const state = trace[cursor] ?? null;
   const selected = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const phaseName = state ? (state.phase === "setup" ? "getting ready" : (response?.actTitle ?? state.phase)) : "";
-  const legend = anatomy && <Legend regions={anatomy.regions} kindLabel={(k) => anatomy.kindLabels[k] ?? k} />;
+  const legend = anatomy && <Legend regions={anatomy.regions} kindLabel={(k) => anatomy.kindLabels[k] ?? k} dashed="Not in use, or not there" />;
 
   return (
     <div className="app dell idea tw-viz">
@@ -202,6 +212,7 @@ export function IdeaTwin({ title, api, useLevel, controls }: IdeaTwinProps) {
                   active={stage.lit}
                   looks={state?.looks}
                   lines={state?.lines}
+                  bars={state?.bars}
                   selected={regionId}
                   onSelect={(id) => {
                     setRegionId(id);
@@ -218,7 +229,8 @@ export function IdeaTwin({ title, api, useLevel, controls }: IdeaTwinProps) {
                       On the map: <strong>{state.label}</strong>, {state.when}
                     </p>
                   )}
-                  {state?.ledger && <LedgerBook ledger={state.ledger} heading="h3" />}
+                  {state?.ledger && <LedgerBook ledger={state.ledger} colours={colours} heading="h3" />}
+                  {state && colours && <ToneKey state={state} colours={colours} heading="h3" />}
                   {selected && (
                     <div>
                       <h2>{selected.label}</h2>
@@ -250,6 +262,7 @@ export function IdeaTwin({ title, api, useLevel, controls }: IdeaTwinProps) {
                   active={new Set(state?.activeRegions ?? [])}
                   looks={state?.looks}
                   lines={state?.lines}
+                  bars={state?.bars}
                   selected={regionId}
                   onSelect={setRegionId}
                 />
@@ -260,9 +273,11 @@ export function IdeaTwin({ title, api, useLevel, controls }: IdeaTwinProps) {
                 </div>
               )}
               <TraceViz viz={null} trace={trace} cursor={cursor} onCursor={goTo} />
-              <LedgerStrip trace={trace} cursor={cursor} onCursor={goTo} />
+              <LedgerStrip trace={trace} colours={colours} cursor={cursor} onCursor={goTo} />
             </div>
-            {response?.whatIf && <WhatIfPanel whatIf={response.whatIf} />}
+            {whatIf && (
+              <WhatIfPanel whatIf={whatIf} colours={colours} picks={picks ?? defaultPicks(whatIf)} onPicks={setPicks} linked={linked} />
+            )}
           </div>
 
           <aside className="controls">
@@ -289,7 +304,12 @@ export function IdeaTwin({ title, api, useLevel, controls }: IdeaTwinProps) {
             />
             {state?.ledger && (
               <section className="an-panel">
-                <LedgerBook ledger={state.ledger} />
+                <LedgerBook ledger={state.ledger} colours={colours} />
+              </section>
+            )}
+            {state && colours && (
+              <section className="an-panel">
+                <ToneKey state={state} colours={colours} />
               </section>
             )}
             {state && (

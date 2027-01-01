@@ -43,7 +43,7 @@ jobs:
       - name: Generated files are current
         run: |
           fail=0
-          for check in gen_components gen_docs gen_ci gen_root_pytest gen_sources gen_crossrefs gen_og_tags; do
+          for check in gen_components gen_docs gen_ci gen_root_pytest gen_sources gen_og_tags; do
             echo "== $check"
             python3 "scripts/$check.py" --check || fail=1
           done

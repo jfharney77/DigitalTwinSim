@@ -59,9 +59,11 @@ cp components.json "$SITE/components.json" 2>/dev/null || true
 # generated media/ is published as it is. Nothing is recorded here.
 if [ -d media ]; then mkdir -p "$SITE/media" && cp -r media/. "$SITE/media/"; fi
 # The cross-reference map: one page and the JSON scripts/gen_crossrefs.py writes.
-cp crossrefs.html crossrefs.json "$SITE/" 2>/dev/null || true
+python3 scripts/gen_crossrefs.py
+cp crossrefs.html crossrefs.json "$SITE/"
 # The glossary and search: one page and the two files scripts/gen_glossary.py writes.
-cp glossary.html glossary.json glossary-index.json "$SITE/" 2>/dev/null || true
+python3 scripts/gen_glossary.py
+cp glossary.html glossary.json glossary-index.json "$SITE/"
 # The R740 to R770 layouts (DCI-406): one page and the JSON scripts/gen_server_layouts.py writes.
 cp server-layouts.html server_layouts.json "$SITE/" 2>/dev/null || true
 # index.html shows each component's thumbnail by the repo-relative path

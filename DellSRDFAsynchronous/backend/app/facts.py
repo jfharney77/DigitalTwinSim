@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from twinkit.oneidea import from_dell, from_memory, illustrative, worked_out
+from twinkit.oneidea import from_dell, from_other, illustrative, worked_out
 
 #: Dell's default length of a cycle.
 CYCLE_S = 15
@@ -41,7 +41,12 @@ FACTS = [
     worked_out("100 bookings a second are 1,500 in a set and 6,000 in a minute. At second 50, two sets with 3,000 bookings are safe, 1,500 are on the way and 500 have "
                "not left. 2,000 are lost, which is 20 seconds."),
     worked_out("Light in glass covers about 200,000 km in a second, so 2,000 km there and back takes at least 20 milliseconds."),
-    from_memory("Real arrays use several stages before a set counts as safe, and can keep waiting sets on disk when memory runs short."),
+    from_dell("A set is collected, sent to the far side, and then applied there. Then the cycle repeats. The twin shortens this.",
+              "Dell PowerMax and VMware vSphere Configuration Guide",
+              "https://www.dell.com/en-us/infohub/articles/dell-powermax-and-vmware-vsphere-configuration-guide-1", "2026-12-30"),
+    from_other("When the link is down for long, waiting data can be moved from memory to disk, according to a 2009 answer on Dell's forum.",
+               "Dell community, some SRDF questions",
+               "https://www.dell.com/community/en/conversations/host-systems/some-srdf-questions/647e9e7cf4ccf8a8de8ac08b", "2026-12-30"),
     illustrative("The bank, 100 bookings a second, the fire at second 50, and the rule that a set needs exactly one cycle to arrive and is safe from then on. The two "
                  "customers on the use-case page."),
 ]

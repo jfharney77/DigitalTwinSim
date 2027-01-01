@@ -2,7 +2,7 @@
 // on each supply, the one-supply line on the gauge, and the verdict table.
 // Every input is a field of GET /api/feed; no number here is the twin's own.
 // Pure and type-only, so `npm test` runs it under node.
-import type { BuildId, FeedState, Line, VerdictRow } from "./types";
+import type { BuildId, FeedState, Line, SupplyRow, VerdictRow } from "./types";
 
 export function watts(w: number): string {
   return `${w.toLocaleString("en-US")} W`;
@@ -54,6 +54,16 @@ export function gauge(s: FeedState, axisWatts: number) {
       ? `one supply carries it, ${watts(s.headroomWatts)} spare`
       : `one supply is ${watts(-s.headroomWatts)} short`,
   };
+}
+
+/** What one supply gives on each kind of outlet, with the build's load on the
+ * same axis. ``output`` is null where Dell does not rate the supply. */
+export function byOutlet(s: FeedState, supplies: readonly SupplyRow[]) {
+  const row = supplies.find((r) => r.id === s.supplyId);
+  return (["high", "low"] as const).map((line) => {
+    const output = row ? (line === "high" ? row.highLineWatts : row.lowLineWatts) : null;
+    return { line, output, here: line === s.line, carries: output !== null && output >= s.buildWatts };
+  });
 }
 
 /** One sentence for the map's accessible name. */

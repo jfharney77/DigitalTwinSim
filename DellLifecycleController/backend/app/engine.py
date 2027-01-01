@@ -7,7 +7,7 @@ act and the reader's panel both use it.
 
 from __future__ import annotations
 
-from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, ledger, line, look, number, readout, step, what_if
+from twinkit.oneidea import SETUP, IdeaResponse, IdeaState, colour_key, ledger, line, look, number, readout, step, what_if
 
 from .facts import CARD_NEWER, CARD_NOTED, CARD_OLDER, CARD_SETTINGS, RAID_BY_HAND, RAID_NEWER, RAID_NOTED, RAID_SETTINGS
 from .leveling import L
@@ -161,5 +161,14 @@ WHAT_IF = what_if(
     _answer)
 
 
+#: What the map's colours stand for, and the colour of each row of the ledger.
+COLOURS = colour_key(
+    on="Changing right now",
+    second="Waiting for a person",
+    good="As somebody chose it",
+    warn="As it left the factory",
+    ledger={"As somebody chose them": "good", "As they left the factory": "warn", "Waiting for a person": "second"})
+
+
 def respond() -> IdeaResponse:
-    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF)
+    return IdeaResponse(intro=INTRO, act_phase=ACT_PHASE, act_title=ACT_TITLE, trace=simulate(), what_if=WHAT_IF, colours=COLOURS)

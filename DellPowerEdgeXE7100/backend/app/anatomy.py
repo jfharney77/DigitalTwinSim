@@ -1,4 +1,4 @@
-"""A rack from the front with its eight places, the two limits beside it, and one server opened to show its disks."""
+"""A rack from the front with its eight places, its weight stacked against two limits beside it, and one server opened to show its disks."""
 
 from __future__ import annotations
 
@@ -18,14 +18,20 @@ _SERVER = dict(novice="One server with a hundred disks. It slides into the rack 
                expert="XE7100, 5U, 142.81 kg; 75.8 kg without disks.")
 
 REGIONS = [
-    _r("rolling", "limit", "Limit on its wheels: 1,020 kg", (1.5, 1.5, 12.5, 51), dict(
-        novice="Not a part. This bar shows how much equipment is in the rack, against what it may carry while it is pushed on its wheels. When the bar is full, the rack must stay where it is.",
+    _r("scale", "limit", "Weight, stacked", (1.5, 1.5, 17, 51), dict(
+        novice="Not a part. The weight of everything, one piece on top of the other: the rack at the bottom, then its small equipment, then the servers. The lower white line is where rolling ends, "
+               "the upper one is the most the rack may carry standing.",
+        standard="Drawn here, not a part: the rack, its equipment and each server, stacked by weight. The upper line is the limit on its feet, 1,360 kg with the rack counted. The lower one is the limit "
+                 "on its wheels: 1,020 kg of equipment, drawn above the rack's own 124.",
+        expert="Gross mass, stacked. Lines at 1,360 static and 1,144, which is 1,020 dynamic plus the 124 kg rack.")),
+    _r("rolling", "limit", "Limit on its wheels: 1,020 kg", (20, 28, 11.5, 24.5), dict(
+        novice="Not a part. This is how much equipment is in the rack, against what it may carry while it is pushed on its wheels. Once it is over, the rack must stay where it is.",
         standard="Drawn here, not a part: the equipment in the rack against the limit for moving it, 1,020 kg. The rack's own weight is not counted, as its maker says.",
-        expert="Equipment mass against the dynamic rating."), gauge="up"),
-    _r("standing", "limit", "Limit on its feet: 1,360 kg", (16, 1.5, 12.5, 51), dict(
-        novice="Not a part. This bar shows the weight of the rack and everything in it, against what it may carry when it stands on its feet.",
+        expert="Equipment mass against the dynamic rating.")),
+    _r("standing", "limit", "Limit on its feet: 1,360 kg", (20, 1.5, 11.5, 24.5), dict(
+        novice="Not a part. This is the weight of the rack and everything in it, against what it may carry when it stands on its feet.",
         standard="Drawn here, not a part: the rack and all that is in it against the limit for standing on its feet, 1,360 kg.",
-        expert="Gross mass against the static rating."), gauge="up"),
+        expert="Gross mass against the static rating.")),
     _r("rack", "rack", "The rack, seen from the front", (33, 1.5, 31, 44.8), dict(
         novice="A tall metal cabinet that holds servers one above the other. This one is about two meters high and weighs 124 kilograms before anything is in it.",
         standard="Dell's 42-unit rack, 124 kg empty and 1,070 mm deep. Eight servers of five units use 40 of the 42.",
@@ -55,7 +61,7 @@ REGIONS = [
 
 ANATOMY = IdeaAnatomy(
     id="xe7100", name="PowerEdge XE7100", tagline="A server with a hundred disks, as heavy as two people",
-    height=54, left_caption="Two limits, drawn as bars", right_caption="The room next door, and one server opened",
+    height=54, left_caption="The weight, against two limits", right_caption="The room next door, and one server opened",
     kind_labels={"limit": "a limit, not a part", "rack": "the rack", "gear": "small equipment", "server": "servers", "place": "a room", "disks": "disks"},
     regions=REGIONS, facts=FACTS, sources=sources_of(FACTS),
     overview=L(

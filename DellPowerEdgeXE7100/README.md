@@ -43,6 +43,8 @@ Under the map the reader sets "Servers in the rack" (8 choices) and "Disks in ea
 - The rack's maker: the rolling limit is for the equipment in the rack, on a level and smooth floor. To move a rack that is over it, equipment has to be taken out first. A third, separate limit applies to shipping. [Schneider Electric, static, dynamic and shipping loads of a NetShelter](https://www.se.com/us/en/faqs/FA294888), read 2026-12-29.
 - The rack's maker again: no limit may be exceeded, and the limits "do not include the weight of the cabinet". [Schneider Electric, can the load rating of a cabinet be exceeded](https://www.se.com/us/en/faqs/FA368023), read 2026-12-29.
 - A 3.5-inch disk of 16 TB weighs 670 g. [Seagate Exos X16 data sheet](https://www.seagate.com/files/www-content/datasheets/pdfs/exos-x16-DS2011-1-1904US-en_IN.pdf), read 2026-12-29.
+- One tall power strip for a rack, with 24 outlets, weighs 5.17 kg. [CyberPower PDU30MVT24F](https://www.cyberpowersystems.com/product/pdus/metered/pdu30mvt24f/), read 2026-12-30.
+- The XE7100 came out in October 2020. [TechTarget, Dell EMC PowerEdge XE7100](https://www.techtarget.com/searchdatacenter/news/252490325/Dell-EMC-PowerEdge-XE7100-seeks-to-corral-unstructured-data), read 2026-12-30.
 
 **Worked out from those**
 
@@ -50,13 +52,9 @@ Under the map the reader sets "Servers in the rack" (8 choices) and "Disks in ea
 - The sources disagree on whether the rack's own 124 kg count. The twin counts them for standing, as Dell told the reviewer, and not for rolling, as the maker says. Counted both times, six servers may still be rolled and seven may not, so the story stays the same.
 - With seven servers and nothing else at all in it, the rack would be 20 kg under the rolling limit. One pair of switches uses that up.
 
-**From memory, not checked**
-
-- A power strip for a rack weighs about 5 kg. Two of them and two switches make the 30 kg of this twin. Rails and cables would come on top.
-- The XE7100 came out in 2020. Dell's support pages still have it, and no shop page was found, so it may be off sale.
-
 **Chosen for this example**
 
+- Two strips of 5 kg and two switches of 10 kg make 30 kg. Rails and cables would come on top.
 - The room where the rack was filled, the move, and the two customers on the use-case page.
 
 Pages were read through a tool that sums them up, so check a figure on the page itself before quoting it.
@@ -81,5 +79,6 @@ Pages were read through a tool that sums them up, so check a figure on the page 
 - a rack over the limit never moves
 - taking out disks leaves the server around them alone
 - three servers is the least that have to be unloaded
+- the stack is the ledger and crosses only the rolling line from the seventh server
 
 The other suites hold what every one-idea twin shares (`twinkit/oneidea_checks.py`): the ledger closes on every step, labels fit their blocks, every line has room, the what-if answers differ, and the tour asks before it shows.

@@ -41,13 +41,13 @@ Under the map the reader sets "Size of the journal" (5 choices) and "Written on 
 - Merging is an option that has to be selected, and it leaves the last two days alone unless changed. A required window can be set, and "you will be notified if the current window is less than the required window". Read in the guide for version 5.2. [RecoverPoint for VMs 5.2 Administrator's Guide](https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/docu89973.pdf), read 2026-12-29.
 - It protects virtual machines that run on VMware. [Dell, RecoverPoint for Virtual Machines](https://www.dell.com/en-us/lp/dt/data-protection-suite-recoverpoint-for-virtual-machines), read 2026-12-27.
 
+**Read elsewhere**
+
+- A piece of software in the VMware host copies each write. Virtual helper machines, called vRPAs, pass the copies on. One helper can both send and receive. [Futurum Group, Dell RecoverPoint product brief](https://futurumgroup.com/wp-content/uploads/documents/EGL1_Dell_RecoverPoint-2.pdf), read 2026-12-30.
+
 **Worked out from those**
 
 - A journal of 100 GB with a fifth kept for tests holds 80 GB of writes. At 20 GB a day that is four days, and at 80 GB a day it is one.
-
-**From memory, not checked**
-
-- The parts between the machine and the copy: a piece of software on the VMware host that copies each write, and helper machines on both sides that send and receive.
 
 **Chosen for this example**
 

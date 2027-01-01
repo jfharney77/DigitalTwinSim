@@ -632,39 +632,118 @@ select:hover {
   font-size: 16px;
   font-weight: 500;
 }
-.ledger table {
-  width: 100%;
-  border-collapse: collapse;
+/* The name has the full width; the bar and the number share the line under it. */
+.ledger ul,
+.idea-tones ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.ledger th,
-.ledger td {
-  padding: 5px 0;
+.ledger li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
   color: var(--dell-text);
   font-size: 13px;
-  font-weight: 400;
-  text-align: left;
-  vertical-align: middle;
+  line-height: 1.35;
 }
-.ledger th .mini {
+.ledger-name {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ledger-name .mini {
   display: block;
 }
-.ledger .ledger-bar {
-  width: 32%;
-  padding: 0 10px;
-}
-.ledger .ledger-bar span {
+.ledger-bar span {
   display: block;
   height: 8px;
   border-radius: 2px;
 }
-.ledger .ledger-num {
+.ledger-num {
+  min-width: 8ch;
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.ledger .ledger-total th,
-.ledger .ledger-total td {
+.ledger .ledger-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   font-weight: 700;
+}
+.ledger-total .ledger-name {
+  flex: 1 1 110px;
+}
+.ledger-total .ledger-num {
+  margin-left: auto;
+}
+
+/* --- The map's colours, said in words --- */
+.idea-tones h2,
+.idea-tones h3 {
+  margin-top: 0;
+}
+.idea-tones ul {
+  gap: 6px;
+}
+.idea-tones li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--dell-text);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.app.dell svg.idea-tone {
+  flex: none;
+  width: 14px;
+  min-width: 0;
+  height: 14px;
+  margin-top: 2px;
+}
+
+/* A ledger row in the colour of the thing it counts on the map (TONES in
+   layout.ts), with a pattern as its second sign. The edge keeps yellow visible
+   on a white page. */
+.idea [data-tone] {
+  --tone-edge: #000;
+  --tone-mark: #0d142073;
+  --tone-dot: #0d142099;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--tone) 60%, var(--tone-edge));
+  background: var(--tone);
+}
+.idea [data-tone="on"] {
+  --tone: #ffd23f;
+}
+.idea [data-tone="second"] {
+  --tone: #7cc4ff;
+  background: repeating-linear-gradient(0deg, var(--tone-mark) 0 1px, var(--tone) 1px 4px);
+}
+.idea [data-tone="good"] {
+  --tone: #6fdc8c;
+  background: radial-gradient(circle at 3px 3px, var(--tone-dot) 1px, transparent 1.4px) 0 0 / 6px 6px var(--tone);
+}
+.idea [data-tone="warn"] {
+  --tone: #ff8a4c;
+  background: repeating-linear-gradient(135deg, var(--tone-mark) 0 1.5px, var(--tone) 1.5px 5px);
+}
+.idea [data-tone="off"] {
+  --tone: #727a84;
+}
+.idea [data-tone="rest"] {
+  --tone: #727a84;
+  border-style: dashed;
+  background: none;
+}
+.idea-bar-stack [data-tone] {
+  min-height: 3px;
 }
 
 /* One colour per ledger row, the same in the table, the strip and the key. The
@@ -691,7 +770,8 @@ select:hover {
   display: inline-block;
   width: 10px;
   height: 10px;
-  margin-right: 6px;
+  flex: none;
+  margin-top: 4px;
   border-radius: 2px;
 }
 
@@ -701,7 +781,7 @@ select:hover {
 }
 .idea-strip-bars {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 10px;
 }
 .app.dell .idea-bar {
@@ -749,6 +829,10 @@ select:hover {
   margin-top: 8px;
   color: var(--dell-muted);
   font-size: 12px;
+}
+.idea-strip-key > span {
+  display: flex;
+  gap: 6px;
 }
 
 /* --- The reader's own numbers --- */
