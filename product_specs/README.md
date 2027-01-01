@@ -1,6 +1,6 @@
-# Product specs: 375 more Dell products
+# Product specs: 380 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 164 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 169 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -602,3 +602,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 373 | [Data Domain physical capacity measurement](DellDataDomainCapacityMeasurement.md) | resilience | proposed | Gives each department a true bill, and the bills don't add up to the disk | `both-bills-are-right-the-sum-is-not` |
 | 374 | [A new Dell laptop's built-in programs](DellFirstStartOffline.md) | client | proposed | Come partly in name only, until the laptop has once been online | `there-in-name-only` |
 | 375 | [iDRAC pending settings](DellIDRACPendingSettings.md) | management | proposed | Wait for the next restart like a sealed letter, and until then no second one is accepted | `the-letter-is-already-sealed` |
+| 376 | [PowerSwitch management network](DellSwitchManagementVRF.md) | network | proposed | Gets an address book of its own, and every program has to be told which book to open | `the-right-name-in-the-wrong-book` |
+| 377 | [PowerVault ME52 controller](DellVaultMemoryStepDown.md) | storage | proposed | Falls once, gets up and walks more slowly from then on, so that it won't fall again | `the-slower-pace-is-the-repair` |
+| 378 | [PowerScale security scan](DellSecurityScanLabel.md) | resilience | proposed | Reads the label on the door and not the lock, so a hole that was mended long ago is reported every night | `twelve-again-tomorrow` |
+| 379 | [Latitude touchpad border](DellTouchpadBorder.md) | client | proposed | A strip at the edge that feels like the rest and does nothing, because palms come from there | `the-strip-cannot-tell-a-finger` |
+| 380 | [PowerEdge access control between cards](DellPCIeAccessControl.md) | server | proposed | Makes two neighbors write to each other by way of the head office, for safety and at a price | `neighbors-by-way-of-the-head-office` |
