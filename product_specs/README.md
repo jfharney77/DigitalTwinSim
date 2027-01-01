@@ -1,6 +1,6 @@
-# Product specs: 325 more Dell products
+# Product specs: 330 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 315 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 320 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -337,3 +337,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 323 | [PowerEdge system ID light](DellServerIDLight.md) | server | proposed | Blinks blue at the front and at the back at once, so that you come round the rack to the same server | `the-same-box-on-both-sides` |
 | 324 | [PowerSwitch Energy Efficient Ethernet](DellEnergyEfficientEthernet.md) | network | proposed | Puts a port to sleep between two packets, and waking it takes longer than sending the packet | `the-carpet-is-longer-than-the-packet` |
 | 325 | [Dell PC storage mode](DellStorageControllerMode.md) | client | proposed | Makes Windows lose its own disk when one word in the BIOS is changed, though nothing on the disk has changed | `the-other-key-is-inside-the-drawer` |
+| 326 | [PowerEdge virtual AC cycle](DellVirtualACCycle.md) | server | proposed | Pulls the server's plug from another city, because switching it off leaves some of it on | `two-lamps-before-the-switch` |
+| 327 | [OneFS file names](DellOneFSFilenameCase.md) | storage | proposed | Keep Report and report apart for Linux, and then Windows opens one of the two and can't say which | `two-folders-one-name` |
+| 328 | [PowerSwitch MAC address table](DellMACAddressAging.md) | network | proposed | Forgets whoever has been silent for a while, and then shouts their mail through the whole house | `only-speaking-turns-the-glass` |
+| 329 | [Dell monitor sRGB mode](DellMonitorSRGBMode.md) | client | proposed | Gives up a quarter of its colours on purpose, so that the rest are right | `the-lid-on-the-outermost-pots` |
+| 330 | [PowerProtect DD security officer](DellDataDomainSecurityOfficer.md) | resilience | proposed | Lets nobody destroy the backups alone, as long as the two keys aren't on one ring | `the-first-key-turns-and-nothing-happens` |
