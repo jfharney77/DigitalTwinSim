@@ -549,7 +549,8 @@ GUIDED_SCENARIOS = [
                 ),
                 standard=(
                     "A CDU supply excursion at t=300 s: 25 → 42 °C. "
-                    "ΔT is unchanged (same heat, same flow), so the "
+                    "ΔT hardly moves (same heat, same litres; warmer "
+                    "water is a little lighter, 12.2 to 12.3 °C), so the "
                     "whole loop translates upward and the return "
                     "approaches the 65 °C throttle line. Every tray "
                     "takes the same warmer inlet, so all of them lose "
@@ -559,7 +560,7 @@ GUIDED_SCENARIOS = [
                     "scenario in rule form."
                 ),
                 expert=(
-                    "Supply +17 K, ΔT const → every tray and the return "
+                    "Supply +17 K, ΔT 12.2 → 12.3 K (ρ) → every tray and the return "
                     "+17 K toward the 65 °C line. Economization = margin sold for "
                     "chiller savings."
                 ),

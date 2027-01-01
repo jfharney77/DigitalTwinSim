@@ -209,8 +209,9 @@ activity ramps registered in `e2e/diagram_contrast.json`, sampled at 11 points.
 | `routes` | yes | Non-empty list. Each route becomes one test, loaded fresh at `BASE_URL/` + `hash`. |
 | `routes[].hash` | yes | `""` for the landing page, otherwise the hash with its `#` (`"#anatomy"`, `"#usecases"`, `"#live/tour"`). |
 | `routes[].name` | no | Screenshot file name. Defaults to the hash with unsafe characters replaced, or `root`. |
-| `routes[].svg` | no | `true` requires at least one visible `<svg>` of at least 100×80 px, so a diagram and not just an icon. Set it on diagram pages. |
+| `routes[].svg` | no | `true` requires at least one visible `<svg>` of at least 100×80 px, so a diagram and not just an icon (24 px tall is enough with `--mobile`). Set it on diagram pages. |
 | `routes[].visible` | no | CSS/Playwright selectors, each of which must match a visible element. These are also the "page has rendered" wait, with a 15 s limit per item. |
+| `routes[].visibleOnDesktop` | no | The same, but not waited for with `--mobile`: a phone shows one map of a comparison at a time. |
 | `routes[].text` | no | Strings that must appear visibly on the page (substring match, first match used). Use headings that only exist once data has loaded. |
 | `routes[].play` | no | Interaction check. Reads the text of `watch`, clicks `click` `times` times (default 1, 150 ms apart), then requires `watch`'s text to change. |
 | `routes[].ignoreConsole` | no | Regexes; a problem line matching one is ignored for this route. |

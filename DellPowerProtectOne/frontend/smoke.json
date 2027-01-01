@@ -113,8 +113,10 @@
       "name": "compare-stitches",
       "svg": true,
       "visible": [
+        "[data-seam='two-updates'].seam-closed >> visible=true"
+      ],
+      "visibleOnDesktop": [
         "[data-seam='two-updates'].seam-open >> visible=true",
-        "[data-seam='two-updates'].seam-closed >> visible=true",
         "[data-seam='identity-twice'].seam-open >> visible=true"
       ],
       "text": [
