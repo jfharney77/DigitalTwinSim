@@ -205,6 +205,27 @@ for (const route of manifest.routes) {
       expect(overflow, "the route scrolls horizontally at phone width").toBeNull();
     }
 
+    // No page text under --text-min (11 px, packages/twin-ui/src/tokens.css).
+    // Text inside an <svg> is in drawing units; a superscript is small on purpose.
+    const small = await page.evaluate(() => {
+      const found = new Map<string, string>();
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const el = walker.currentNode.parentElement;
+        const text = walker.currentNode.textContent?.trim();
+        if (!el || !text || el.closest("svg, sup, sub, script, style, noscript")) continue;
+        const px = parseFloat(getComputedStyle(el).fontSize);
+        if (px >= 10.99 || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 1 || r.height <= 1) continue; // text for screen readers only
+        const cls = typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : "";
+        const key = `${el.tagName.toLowerCase()}${cls} ${px}px`;
+        if (!found.has(key)) found.set(key, `${key} ("${text.slice(0, 30)}")`);
+      }
+      return [...found.values()].slice(0, 8);
+    });
+    expect(small, "page text smaller than --text-min (11 px)").toEqual([]);
+
     // The opening state, before the route's play action moves the trace.
     const svgScans: { state: string; verdict: Verdict; ms: number }[] = [];
     const svgScan = async (state: string) => {
@@ -232,7 +253,9 @@ for (const route of manifest.routes) {
         // A control (button, link, form field) must be thumb-sized; a part of
         // the diagram that happens to be clickable is whatever size it is drawn.
         const isControl = await click.evaluate((el) => el instanceof HTMLElement && el.matches("button, a, input, select, [role=button]"));
-        const box = await click.boundingBox();
+        // A tick box is hit through its label.
+        const label = click.locator('xpath=self::input[@type="checkbox" or @type="radio"]/ancestor::label[1]');
+        const box = await ((await label.count()) ? label : click).boundingBox();
         if (isControl) {
           expect(box && Math.min(box.width, box.height), `touch target for "${route.play.click}" is under 44 px`).toBeGreaterThanOrEqual(44);
         }

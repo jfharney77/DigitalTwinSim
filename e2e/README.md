@@ -34,6 +34,8 @@ can run the spec on its own:
 COMPONENT=GPU BASE_URL=http://localhost:5173 npx playwright test -c e2e/playwright.config.ts
 ```
 
+`SMOKE_PYTHON=python3` runs a component that has no `backend/.venv` with that
+interpreter instead of making one; it needs fastapi and uvicorn.
 `SMOKE_MANIFEST=path/to/other.json` swaps in a different manifest, and
 `SMOKE_CHROME=/usr/bin/google-chrome` forces a browser binary.
 `@playwright/test` is pinned to 1.63.0 because that release uses the
@@ -90,6 +92,10 @@ accessibility scan's contrast check then runs against the dark tokens.
 route also fails if the page scrolls sideways (a wide table scrolling inside
 its own box is fine), and a manifest's `play` control is tapped instead of
 clicked and must be at least 44 px in both directions.
+
+Every route also fails if visible page text is smaller than 11 px
+(`--text-min` in `packages/twin-ui/src/tokens.css`). Text inside an `<svg>`,
+superscripts and text for screen readers are not counted.
 
 ## Keyboard-only and the reader's camera (`keyboard.spec.ts`)
 

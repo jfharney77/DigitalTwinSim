@@ -352,7 +352,7 @@ export function ChassisView({
                             x={rx(profile) + 1.7}
                             y={y}
                             fontSize={1.15}
-                            fill={shown ? "#f2f6fc" : "#aab8cc"}
+                            fill={shown ? "#f2f6fc" : "#bfcbdc"}
                             stroke="#0d1420"
                             strokeWidth={0.35}
                             strokeLinejoin="round"
