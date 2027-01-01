@@ -1,0 +1,101 @@
+[
+ {
+  "url": "https://dl.dell.com/topicspdf/openmanage-mobile_Users-Guide6_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "With the app at the server one can \"assign IP address and modify iDRAC password\". Changes always need the server's user name and password."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/idrac10-direct-usb-access-for-full-poweredge-server-control",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Without the radio there is a socket at the front of every PowerEdge server. A laptop and a USB cable there reach the small computer with no network, \"as a replacement to traditional crash cart or KVM switch approaches\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/mastering-openmanage-mobile-server-management-from-your-mobile-device",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The radio is a module called Quick Sync 2, \"an optional hardware module\" since the 14G servers. A button on the server wakes it, and its lamp then turns steady white. Five blinks and dark means that it has been disabled. Dell's app version 5.0 and later speaks to iDRAC9 and iDRAC10."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-pf/000176046/support-for-dell-emc-openmanage-mobile",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's support article lists the servers that take the module and gives no end of life for the app."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000177212/idrac-user-guide",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "An address can be typed in at the server while it starts, or on the small display that some fronts have. In the setup program an address that the network hands out by itself is the default. Where a network does that, a new server can get one with nobody standing there."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-my/products/servers/technical-support/poweredge-r770-technical-guide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The R770 of today can be ordered with the left front panel that carries Quick Sync 2.0. The plain panel is what comes by default."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/industry-market/idrac_quick_sync.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The signal is weakened \"to about 1m prior to authentication\". After signing in, \"typical range is 10m\". It falls asleep after 2 to 60 minutes without use, if that is switched on.",
+   "Bluetooth for small things. Wi-Fi is started only when something large is wanted, such as the server's screen. The owner can allow reading and writing, reading only, or nothing at all."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

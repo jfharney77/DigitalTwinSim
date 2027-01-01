@@ -1,6 +1,6 @@
 # Enterprise SONiC Distribution by Dell: restarts one part of a switch while the traffic runs on, except for the two parts everything leans on
 
-- **Twin:** `DellEnterpriseSONiC` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellEnterpriseSONiC/`](../DellEnterpriseSONiC/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerSwitchE3200` installs a system like this one on an empty switch and stops when it runs. `DellPowerSwitchS5448F` reloads a whole switch while its neighbour carries on. This twin looks inside one switch that is not reloaded at all.
 
 ## The idea

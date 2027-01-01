@@ -1,6 +1,6 @@
 # PowerScale A3100: lets you pull out four disks to change one, because no two of the four belong together
 
-- **Twin:** `DellPowerScaleA3100` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellPowerScaleA3100/`](../DellPowerScaleA3100/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerScaleH710` compares a hybrid and an archive node on the same disks. `DellPowerScale` works out how likely it is to lose data, with groups of disks as given. This one shows how the groups are laid out, and why it matters to the person with the screwdriver.
 
 ## The idea

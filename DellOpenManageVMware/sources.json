@@ -1,0 +1,46 @@
+[
+ {
+  "url": "https://knowledge.broadcom.com/external/article/434779/esxi-host-maintenance-mode-fails-due-to.html",
+  "label": null,
+  "publisher": "Broadcom KB 434779",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A server cannot be emptied when the others have too little unreserved memory for its virtual machines. One way out that VMware names is to add a server first."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/dell-openmanage-enterprise/update-firmware-of-multiple-esxi-hosts-at-once-with-omevv/692f01b3cf96c94fe42b495a",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A customer who started several servers at once saw one go ahead and the others wait. Dell's answer: \"this is expected behavior\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-au/000176981/openmanage-integration-for-vmware-vcenter",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The program \"can update every server in an entire VM Ware cluster sequentially\". VMware's DRS keeps the virtual machines running meanwhile. Up to 15 clusters can be done side by side.",
+   "It is for clusters that VMware's own Lifecycle Manager does not look after. For those that it does, the program hands Dell's firmware to VMware instead.",
+   "Version 1.10 is the newest named. It takes PowerEdge servers from the 14th generation on, vSphere 8.0 or later, and an Advanced+ licence for each server."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

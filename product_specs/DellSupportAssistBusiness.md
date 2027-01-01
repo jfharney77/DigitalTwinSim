@@ -1,6 +1,6 @@
 # SupportAssist for Business PCs: sends for the repairer while the laptop still works, and is sometimes wrong
 
-- **Twin:** `DellSupportAssistBusiness` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellSupportAssistBusiness/`](../DellSupportAssistBusiness/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellSecureConnectGateway` carries the news of a drive that has failed. The spec for `DellTechDirect` is about ordering a part when you know what is broken. Here nothing is broken yet, and that makes it a question of chance.
 
 ## The idea

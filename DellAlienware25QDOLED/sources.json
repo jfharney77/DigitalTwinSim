@@ -1,0 +1,116 @@
+[
+ {
+  "url": "https://gamingpromax.com/tools/fov-calculator/cs2/",
+  "label": null,
+  "publisher": "GamingProMax",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In Counter-Strike 2 the square shape shows 90 degrees from side to side and the wide one 106.26. Up and down it is 73.74 degrees in both."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://medium.com/@lurppis/the-16-9-vs-4-3-aspect-ratio-argument-667bd771b342",
+  "label": null,
+  "publisher": "lurppis",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In the wide shape \"the top and bottom remain the same, but more is drawn at the horizontal edges\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://pcmonitors.info/dell/dell-alienware-aw2527hx-560hz-fhd-qd-oled/",
+  "label": null,
+  "publisher": "PC Monitors",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "24.5 inches, 1920 × 1080, one DisplayPort 2.1 and two HDMI 2.1 ports. The stand moves up and down by 155 mm."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://prosettings.net/blog/cs2-resolutions/",
+  "label": null,
+  "publisher": "ProSettings",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Of the professionals in Counter-Strike 2, 71% play a stretched picture, 15% keep black bars, and 53% use 1280 × 960."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.club386.com/alienware-aw2527hx-hands-on-ifa/",
+  "label": null,
+  "publisher": "Club386",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A button switches the picture to 1280 × 960 and stretches it over the whole panel, \"so everything is wider\". Team Liquid's players argue \"that wider targets are easier to hit\".",
+   "Not on sale yet. Expected in the first quarter of 2027, without a price.",
+   "A colour mode \"washes out the colours\" for players who are used to older screens."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.mobiflip.de/wp-content/uploads/2026/09/aw2527hx_fact-sheet.pdf",
+  "label": null,
+  "publisher": "Alienware's fact sheet for the AW2527HX",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The fact sheet calls it \"a dedicated esports button for stretched aspect ratios (4:3 / 3:2)\". A 3-year warranty covers burn-in."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/nvdsp/Adjust_Desktop_Size_and_Position_-_Windows_Vista_and_Later.htm",
+  "label": null,
+  "publisher": "NVIDIA Control Panel Help",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A graphics card can do it too. NVIDIA's control panel has a full-screen setting that \"stretches the desktop to fill the entire display screen\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.pcworld.com/article/3222270/alienwares-560hz-oled-gives-esports-players-what-tn-monitors-cant.html",
+  "label": null,
+  "publisher": "PCWorld",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "560 pictures a second on a QD-OLED panel. The stand tilts by up to 45 degrees and has a small foot."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

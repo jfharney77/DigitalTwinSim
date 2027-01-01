@@ -1,6 +1,6 @@
 # SmartFabric Storage Software: gives sixty servers one address to ask, and tells each only about the storage it may use
 
-- **Twin:** `DellSmartFabricStorageSoftware` · **Family:** network · **Status:** proposed
+- **Twin:** [`DellSmartFabricStorageSoftware/`](../DellSmartFabricStorageSoftware/README.md) · **Family:** network · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellConnectrixDCX7` does this for Fibre Channel, where the switch itself keeps the register and guards the way. `DellSmartFabricManager` sets up the switches of an Ethernet network. Here storage runs over ordinary Ethernet, whose switches know nothing about it, and the register is a program at the side.
 
 ## The idea

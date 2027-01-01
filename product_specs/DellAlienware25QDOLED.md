@@ -1,6 +1,6 @@
 # Alienware 25 560Hz QD-OLED (AW2527HX): makes the target a third wider by showing less of the world
 
-- **Twin:** `DellAlienware25QDOLED` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellAlienware25QDOLED/`](../DellAlienware25QDOLED/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellAlienware25` is about the cable that sets how often the picture changes. `DellAlienware27QDOLED` weighs fine detail against speed. Both take the picture as it is. This one changes its shape.
 
 ## The idea

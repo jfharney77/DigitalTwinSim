@@ -1,0 +1,72 @@
+[
+ {
+  "url": "https://i.dell.com/images/us/segments/bsd/ena/lease%20terms.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In Dell's lease terms a contract whose machines are not sent back goes on \"on a continuing month-to-month basis\", at the same rent, until they are delivered. The return has to be announced 90 days ahead."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Legal_Docs/en/id/dell-apex-pc-as-a-service-pcaas-sd-id.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Giving back some machines early is called Flex-Down. It is possible after the middle of the contract, for a share that is fixed when it is signed, and not in every country."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://tei.forrester.com/go/dell/ApexPCaaS",
+  "label": null,
+  "publisher": "Forrester",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A study paid for by Dell and Verizon models a company that rents 4,000 devices with 8,000 accessories for 36 months at about 2.42 million dollars a year. Its rented devices are 18 months newer on average than owned ones."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/pcaas",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One price for each month covers the PC, accessories, setting up, help and taking back. \"At the end of the contract, the customer may renew the contract or return the equipment to DFS\", Dell's finance arm."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/no-no/solutions/business-solutions/briefs-summaries/PC_as_a_Service_Brochure.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"96% of all systems returned to Dell Financial Services gained a second life by being refurbished and reused\", February 2024 to January 2025. Systems here means PCs, workstations, servers and storage together. Contracts run for 1 to 5 years."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

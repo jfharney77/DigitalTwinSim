@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellOpenManageAnsible anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="24.2" y="26" width="271.6" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="165.4" y="31.4" width="124.9" height="99.9" rx="2" fill="#70bbfb"/>
+<rect x="29.7" y="31.4" width="54.3" height="99.9" rx="2" fill="#59626e"/>
+<rect x="100.3" y="31.4" width="48.9" height="99.9" rx="2" fill="#70bbfb"/>
+<rect x="103.5" y="42.3" width="42.4" height="48.9" rx="2" fill="#70bbfb"/>
+<rect x="29.7" y="142.2" width="54.3" height="26.3" rx="2" fill="#59626e"/>
+<rect x="103.5" y="95" width="42.4" height="33.1" rx="2" fill="#70bbfb"/>
+<rect x="100.3" y="142.2" width="48.9" height="26.3" rx="2" fill="#59626e"/>
+<rect x="165.4" y="142.2" width="38" height="26.3" rx="2" fill="#59626e"/>
+<rect x="208.9" y="142.2" width="38" height="26.3" rx="2" fill="#59626e"/>
+<rect x="252.3" y="142.2" width="38" height="26.3" rx="2" fill="#59626e"/>
+<rect x="32.9" y="41.2" width="47.8" height="15.5" rx="2" fill="#59626e"/>
+<rect x="32.9" y="58.9" width="47.8" height="15.5" rx="2" fill="#59626e"/>
+<rect x="32.9" y="76.5" width="47.8" height="15.5" rx="2" fill="#59626e"/>
+<rect x="32.9" y="94.2" width="47.8" height="15.5" rx="2" fill="#59626e"/>
+<rect x="32.9" y="111.8" width="47.8" height="15.5" rx="2" fill="#59626e"/>
+</g>
+</svg>

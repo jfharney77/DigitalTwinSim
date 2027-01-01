@@ -1,6 +1,6 @@
 # Dell Chromebook 11 (C1126M): has its last day fixed before the first is sold, and buying late buys less
 
-- **Twin:** `DellChromebook11` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellChromebook11/`](../DellChromebook11/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellChromebook14` is about a cart with thirty chargers and one circuit. The spec for `DellProEducation11` is about a school laptop with Windows. No twin counts how long a device will be looked after.
 
 ## The idea

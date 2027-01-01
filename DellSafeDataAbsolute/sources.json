@@ -1,0 +1,143 @@
+[
+ {
+  "url": "https://absolute.com/partners/device-manufacturers/dell",
+  "label": null,
+  "publisher": "Absolute",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"A BIOS setting of Enabled only means the device is ready.\" A license and the program can be added at purchase."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://help.absolute.com/corporate/html5/en-us/Content/PDFs/EN/ABSSIEMEventDetails.en.pdf",
+  "label": null,
+  "publisher": "Absolute",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "An order to lock a laptop is logged with date and time, and so is the moment at which the laptop reports that it is locked."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://help.absolute.com/corporate/html5/en/Content/AgentInstallation/Introduction.htm",
+  "label": null,
+  "publisher": "Absolute",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The part becomes active when the program is installed and connects to Absolute's server for the first time. The program needs an internet connection and nothing else."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://help.absolute.com/corporate/html5/en/Content/Device%20Actions/DA_DeleteFiles.htm",
+  "label": null,
+  "publisher": "Absolute",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The state of an order to delete files can be followed in the console's History. A laptop carries the order out the next time it connects."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://help.eu2.absolute.com/consumer/HTML5/en/GettingStarted/Technology.htm",
+  "label": null,
+  "publisher": "Absolute Home & Office",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The program comes back \"even if the firmware is flashed, the device is reimaged, or the hard drive is replaced\". It calls in every 15 minutes. This page is about the home version."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/visibility-is-an-absolute-must-for-security/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell can install and enable the program at the factory. Absolute can also put back other programs, among them Dell Trusted Device, Dell Encryption and CrowdStrike."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/000130396/what-is-absolute",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's article on Absolute lists Windows as the system it is about, and says that the program is installed again after the laptop is reimaged or the program is removed."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/de-de/000142862/computrace-replaced-by-absolute-module-in-newest-bios-revisions?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The BIOS has an entry called Absolute with three settings: enabled, disabled, and permanently disabled, which can't be changed again. New laptops come with it enabled.",
+   "Enabled isn't awake. Absolute's server has to send a signed packet, and only if the BIOS accepts it is the part activated. From then on the entry is greyed out."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000131245/how-to-uninstall-absolute",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The program is removed from a laptop with \"Unenroll Device\" in Absolute's console, and not at the laptop."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ee/products/security/technical-support/absolute-visibility-control-resilience-datasheet.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell sells it under the name SafeData in three plans: Visibility, Control and Resilience. Locking a laptop and deleting its data from afar need Control or Resilience."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,128 @@
+[
+ {
+  "url": "https://dl.dell.com/manuals/all-products/esuprt_electronics_accessories/esuprt_electronics_accessories_monitor/esuprt_monitor_e_series/dell-e2422hs-monitor_User%27s-Guide_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On an older model: \"Auto Adjust allows the monitor to self-adjust to the incoming video signal\", and it does nothing without a signal."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/VGA_connector",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The VGA socket dates from 1987, from IBM's PS/2. No standard says how good a cable has to be for which picture, and a short cable spoils the signal less than a long one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.bhphotovideo.com/c/product/2000221-REG/dell_e2426h_pro_24_full_hd.html",
+  "label": null,
+  "publisher": "Dell Pro E2426H",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "23.8 inches, IPS, 300 nits, one HDMI, one DisplayPort and one VGA socket. The stand tilts and does nothing else."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/210-BTPT/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-28",
+  "supports": [
+   "The larger sister, E2726HS, has a VGA socket as well and costs 169.99 dollars."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ca/000203421/dell-e2423h-monitor-usage-and-troubleshooting-guide",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "With DisplayPort \"the positioning adjustments are not available\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000123937/dell-e2420h-monitor-usage-and-troubleshooting-guide",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "For a torn or scrambled picture Dell says to use Auto Adjust, or to set Phase and Pixel Clock by hand."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/1424364/Hp-E243m.html?page=31",
+  "label": null,
+  "publisher": "HP E243m user guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "HP gives its monitors the same two settings for VGA, Clock and Phase. Clock has to be right first, because Phase depends on it. For the best result HP wants a test picture of its own on the screen while they are adjusted."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/4629307/Dell-E2426h.html",
+  "label": null,
+  "publisher": "Dell E2426H User's Manual",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Over VGA the monitor shows 1,920 x 1,080 at up to 60 pictures a second, over HDMI and DisplayPort up to 120. Its menu has Auto Adjust, and Pixel Clock and Phase for VGA only: the clock is the coarse setting."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.mediaexpert.pl/products/files/14/14810792/Instrukcja-obslugi-DELL-E2426HS.pdf",
+  "label": null,
+  "publisher": "Dell E2426HS User's Guide in Polish",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "1,920 x 1,080 at 60 pictures a second is listed with 67.50 thousand lines and 148.50 million points a second. Auto Adjust works with the VGA socket only. The guide is for the E2426HS, the same monitor on a taller stand."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

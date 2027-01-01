@@ -1,0 +1,88 @@
+[
+ {
+  "url": "https://pubs.lenovo.com/sr655/thermal_info",
+  "label": null,
+  "publisher": "Lenovo ThinkSystem SR655",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Class A3 allows air of 5 to 40 °C in front of a server. Class A2 stops at 35 °C. The page is from another maker, and the classes are the same for all."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.beeindia.gov.in/sites/default/files/3Ch7.pdf",
+  "label": null,
+  "publisher": "Bureau of Energy Efficiency",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A cooling tower can't cool water below the wet-bulb temperature, which is high when the air is hot and damp. The water usually stays 2.8 to 5.5 degrees above it. In the guide's example it is 32.2 °C."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/cut-ai-cooling-costs-with-dell-powercool-erdhx/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Up to eight dense AI servers in a rack with this door, and two in a rack cooled by air. The blog names two dates for the start of sales, December 2025 and April 2026."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-integrated-rack-scalable-systems-simplified-reliable-efficient-liquid-cooling-for-modern-data-centers",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Up to 80 kW from one rack, with water of 36 °C and air for the servers as class A3 allows.",
+   "The rack is \"completely enclosed\", and fans \"recirculate that now-cooler air back to the front of the rack\".",
+   "The water may be 32 to 36 °C and can come from a cooling tower. Ordinary rear doors rely on chillers for water of 20 °C."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/servers/sf/poweredge-power-cooling-servers",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's claim: up to 60 percent less energy for cooling."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.energysage.com/electricity/house-watts/how-many-watts-does-a-hair-dryer-use/",
+  "label": null,
+  "publisher": "EnergySage",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "A hair dryer uses 1,500 to 2,000 watts."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

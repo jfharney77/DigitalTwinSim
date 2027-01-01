@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPCaaS anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="36.7" y="26" width="246.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="41.6" y="122.2" width="115.9" height="46.9" rx="2" fill="#59626e"/>
+<rect x="162.5" y="122.2" width="115.9" height="46.9" rx="2" fill="#59626e"/>
+<rect x="127.9" y="30.9" width="64.1" height="34.5" rx="2" fill="#59626e"/>
+<rect x="127.9" y="77.8" width="64.1" height="32.1" rx="2" fill="#59626e"/>
+<rect x="41.6" y="30.9" width="59.2" height="34.5" rx="2" fill="#59626e"/>
+<rect x="219.2" y="30.9" width="59.2" height="34.5" rx="2" fill="#59626e"/>
+<rect x="41.6" y="77.8" width="59.2" height="32.1" rx="2" fill="#59626e"/>
+<rect x="219.2" y="77.8" width="59.2" height="32.1" rx="2" fill="#59626e"/>
+</g>
+</svg>

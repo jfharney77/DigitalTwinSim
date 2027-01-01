@@ -1,0 +1,86 @@
+[
+ {
+  "url": "https://delltechnologies.com/asset/ja-jp/services/support/industry-market/principled-technologies-comparison-report-of-prosupport-plus-vs-manual-approach.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In a test that Dell paid for, a scan runs once a week unless you change it. It works out 641 hours saved in a year for 1,000 devices, from ten laptops and without the repairs."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/supportassist-business-pcs_Administrator-Guide2_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Parts that have already failed are reported for more kinds: memory, cables, fans, heat sinks and video cards as well. Warnings can be held back until an administrator has looked at them."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/topicspdf/supportassist-business-pcs_Users-Guide3_en-us.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Predictive analysis failure detection includes hard drives, solid state drives, and batteries.\" After a warning \"a Dell Technical Support agent contacts you to ship the replacement part\". It comes with the ProSupport plans and not with the Basic one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ie/lp/dt/supportassist-business-PC",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell on its own warnings: \"it is an indication of risk, not a guarantee that a failure will occur.\" The program costs nothing extra with a ProSupport plan and is run from TechDirect, Dell's web page for a company's PCs."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-hk/services/support/industry-market/supportassist-for-business-pcs-security-white-paper.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Once every 24 hours the program sends Dell the model and service tag, the use of processor and memory, free disk space and any alerts."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.usenix.org/legacy/events/fast07/tech/full_papers/pinheiro/pinheiro_html/",
+  "label": null,
+  "publisher": "Pinheiro",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Google looked at its own hard drives in 2007: of those that failed, more than a third had shown no sign in any of the drive's own counters except heat."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

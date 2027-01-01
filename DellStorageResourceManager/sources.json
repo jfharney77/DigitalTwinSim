@@ -1,0 +1,72 @@
+[
+ {
+  "url": "https://www.dell.com/community/en/conversations/vipr/reclaiming-storage-resources/647f492cf4ccf8a8de1896cd",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A customer wrote in Dell's forum in 2014 that the report on volumes without reading or writing looked at the past month unless told otherwise, and that each find has to be looked into."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-au/lp/dt/storage-resource-manager",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It gathers capacity, speed and settings, and does \"capacity planning and chargeback reporting for Dell and multivendor storage environments\"."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/000308274/dell-srm-storage-monitoring-and-reporting-5-1-x-x-product-documentation-index",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Version 5.1 is current, with guides from 2025, and no end of life is given."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ie/000183385/srm-chargeback-reporting",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The bill for a volume is \"calculated per LUN capacity\", at a price for each class of storage, usually once a day."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-mk/products/storage/technical-support/h12350-storage-resource-management-suite-ds.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It shows the way \"end to end\", from a program over the server to the storage. It shows \"where you can reclaim unused storage (LUNs with no IOPs, unmasked LUNs)\": volumes that nobody reads or writes, and volumes that no server can see."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

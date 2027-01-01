@@ -1,0 +1,119 @@
+[
+ {
+  "url": "https://cdn.iceshop.nl/objects/mmo_146620885_1780663812_0072_3531767.pdf",
+  "label": null,
+  "publisher": "Dell Pro Active Pen PN526 User's Guide",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The screen notices the tip at a height of 5 to 10 mm on AES. The guide names two causes for a pen that does not write, an unsupported laptop and an empty battery. It gives no way to change the kind of signal."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Active_pen",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-28",
+  "supports": [
+   "A pen with a battery makes a signal that the touch layer of the screen picks up, and sends pressure and buttons along with it."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Universal_Stylus_Initiative",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "USI was started in 2015 by makers of computers, pens and touch circuits together. Google, Intel, Lenovo and Samsung are among them, and the first Chromebooks with it came in 2019."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/p/APD/750-BBWX/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The PN526 sends five kinds of signal: AES 1.0, AES 2.0, WGP, USI 2.0 and MPP 2.0. It costs $39.99.",
+   "One AAAA battery lasts up to 12 months, and up to 8 months on laptops that use MPP.",
+   "The pen is 5.5 inches long (14 cm) and weighs about 0.37 oz (10 g). Spare tips, a tool to pull the tip and a battery are in the box.",
+   "4,096 steps of pressure, two buttons, a tip that can be replaced. For Windows 10, Windows 11 and ChromeOS.",
+   "Dell's settings program for pens does not support this pen on laptops that use USI or MPP."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000126601/dell-active-pen-identification-control-panel-installation-and-troubleshooting",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "\"Using the wrong protocol means the pen will not be detected at all.\"",
+   "Dell's guide for pens names the kinds: Wacom AES, WGP, Microsoft Pen Protocol, or MPP for short, and USI."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000134974/dell-active-pen-pn579x-not-working-with-supported-inspiron-systems?lang=en",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An older pen, the PN579X, knows AES and MPP. On an Inspiron that uses MPP it does not write until both buttons have been held for two seconds."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000197901/dell-premier-rechargeable-active-pen-pn7522w-support-center",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Dell's page for the PN7522W pen calls WGP a protocol of Wacom's."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/electronics-and-accessories/briefs-summaries/Dell_Pen_Compatibility_Brochure.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's PN5122W and PN7522W pens know AES 1.0, AES 2.0 and WGP. Its PN350M knows MPP."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

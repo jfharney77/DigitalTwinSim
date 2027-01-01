@@ -1,6 +1,6 @@
 # PowerCool eRDHx: lets a rack breathe its own warm air in a circle, and so gets by without cold water
 
-- **Twin:** `DellPowerCoolERDHx` · **Family:** facility · **Status:** proposed
+- **Twin:** [`DellPowerCoolERDHx/`](../DellPowerCoolERDHx/README.md) · **Family:** facility · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellIR7000` has this door as one part of its loop, where it catches what the cold plates leave over. It shows that the heat adds up. It does not ask why the door has to be closed, and that is the idea here.
 
 ## The idea

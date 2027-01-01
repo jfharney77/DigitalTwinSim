@@ -1,6 +1,6 @@
 # APEX PC as a Service: takes the laptop back while somebody else still wants it
 
-- **Twin:** `DellPCaaS` · **Family:** lifecycle · **Status:** proposed
+- **Twin:** [`DellPCaaS/`](../DellPCaaS/README.md) · **Family:** lifecycle · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellCircularDesign` follows the material of a laptop until it becomes a new one. The spec for `DellChromebook11` counts the months in which it still gets updates. This one counts who sits in front of it, month by month.
 
 ## The idea

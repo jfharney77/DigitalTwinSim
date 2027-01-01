@@ -1,0 +1,103 @@
+[
+ {
+  "url": "https://docs.moogsoft.com/en/correlation-time-window.html",
+  "label": null,
+  "publisher": "Moogsoft documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "An alert in the second half of that time prolongs it by half its length, up to 24 hours in all."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.moogsoft.com/moogsoft-cloud/en/alert-correlation-example.html",
+  "label": null,
+  "publisher": "Moogsoft Cloud documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "In the makers' example alerts join when their region is at least 75% alike, so \"us-east2\" goes with \"us-east-2\", and when they name the same service.",
+   "The time in which alerts can join is 65 minutes unless somebody changes it. A later one opens a new incident."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.moogsoft.com/moogsoft-cloud/en/deduplicate-events-to-reduce-noise--.html",
+  "label": null,
+  "publisher": "Moogsoft Cloud documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "About 1,700 events from three monitoring tools became 29 alerts and then 3 incidents. It is the makers' demonstration and not a customer.",
+   "One of the three incidents holds 10 alerts and 169 events. The other two are not described.",
+   "Two events are the same when source, class and check match completely, and the service too if the event names one."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Legal_Docs/en/us/dell-apex-aiops-incident-management-sd-en.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The service is sold for a year at a time, paid in advance, and can't be cancelled within the year. It correlates events from many sources and filters noise."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/it-operations-needs-a-new-wardrobe/",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "It comes from Dell's purchase of Moogsoft. Dell speaks of more than 99% less noise at customers and gives no method."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/lp/legal/apex-ai-ops-incident-management",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Dell's page of terms for it was refreshed on 2026-10-27 and names no end of sale."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.moogsoft.com/dell-technologies-acquires-moogsoft",
+  "label": null,
+  "publisher": "Moogsoft",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "\"Dell Technologies has acquired Moogsoft on September 17, 2023.\" The makers' pages cited here still stand under the old name."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

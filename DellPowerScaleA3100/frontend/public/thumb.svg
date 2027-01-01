@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerScaleA3100 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="33.5" y="26" width="253" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="243.5" y="53.8" width="37.9" height="86.8" rx="2" fill="#59626e"/>
+<rect x="81.6" y="53.8" width="34.2" height="86.8" rx="2" fill="#e3c24c"/>
+<rect x="120.8" y="53.8" width="34.2" height="86.8" rx="2" fill="#e3c24c"/>
+<rect x="160" y="53.8" width="34.2" height="86.8" rx="2" fill="#e3c24c"/>
+<rect x="199.2" y="53.8" width="34.2" height="86.8" rx="2" fill="#e3c24c"/>
+<rect x="38.6" y="148.7" width="116.4" height="20.2" rx="2" fill="#59626e"/>
+<rect x="165.1" y="148.7" width="116.4" height="20.2" rx="2" fill="#e3c24c"/>
+<rect x="38.6" y="61.8" width="35.4" height="16.4" rx="2" fill="#59626e"/>
+<rect x="38.6" y="79.5" width="35.4" height="16.4" rx="2" fill="#59626e"/>
+<rect x="38.6" y="97.2" width="35.4" height="16.4" rx="2" fill="#59626e"/>
+<rect x="38.6" y="114.9" width="35.4" height="16.4" rx="2" fill="#59626e"/>
+<rect x="81.6" y="31.1" width="30.4" height="15.2" rx="2" fill="#70bbfb"/>
+<rect x="124.6" y="31.1" width="30.4" height="15.2" rx="2" fill="#70bbfb"/>
+<rect x="160" y="31.1" width="30.4" height="15.2" rx="2" fill="#70bbfb"/>
+<rect x="203" y="31.1" width="30.4" height="15.2" rx="2" fill="#70bbfb"/>
+</g>
+</svg>

@@ -1,6 +1,6 @@
 # Dell SafeData with Absolute: grows back after the disk has been wiped, provided somebody has planted it
 
-- **Twin:** `DellSafeDataAbsolute` · **Family:** resilience · **Status:** proposed
+- **Twin:** [`DellSafeDataAbsolute/`](../DellSafeDataAbsolute/README.md) · **Family:** resilience · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellSafeBIOS` checks from outside whether the firmware is still the right one. `DellSafeID` keeps a key off the disk. Here the firmware does something. It puts back a program that somebody has removed.
 
 ## The idea

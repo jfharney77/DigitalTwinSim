@@ -1,0 +1,61 @@
+[
+ {
+  "url": "https://americas.kioxia.com/en-ca/business/ssd/solution/edsff/e3.html",
+  "label": null,
+  "publisher": "Kioxia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "An E3.L drive is 142.2 mm long and an E3.S drive 112.75 mm."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r8815",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Up to 20 bays for long E3.L drives of 245.76 TB, 4.91 PB in all. Or up to 20 short E3.S drives of 61.44 TB, 1.23 PB in all. Sold through Contact Sales, with no price shown.",
+   "1U high and 95.9 cm deep. One 6th generation AMD EPYC processor with up to 256 cores, 16 memory slots, up to 3 PCIe slots of the 6th generation. At most 23.28 kg.",
+   "The slot for the usual network card, OCP 3.0, is of the 4th generation and four lanes wide.",
+   "Two power supplies that cover for each other, 800 to 1,800 W."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.kioxia.com/en-jp/business/ssd/enterprise-ssd/lc9-e3l.html",
+  "label": null,
+  "publisher": "Kioxia LC9 E3.L drives",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "A Kioxia E3.L drive of 245.76 TB reads 12,000 MB/s and writes 3,500 MB/s in long pieces, may be filled about 0.3 times a day in pieces of 16 KiB and 0.075 times in pieces of 4 KiB, and takes 30 W at work."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.truenas.com/docs/references/performance/interconnect-data-rates/",
+  "label": null,
+  "publisher": "TrueNAS",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Four lanes of PCIe 4 carry about 7.9 GB/s each way. 400 Gb/s are 50, so such a network card has to go into one of the three wide slots."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

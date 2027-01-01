@@ -1,6 +1,6 @@
 # Dell Pro 5 Wired Fingerprint ESS Mouse (MS526C): is let in where other plug-in fingerprint readers are turned away
 
-- **Twin:** `DellMouseMS526C` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellMouseMS526C/`](../DellMouseMS526C/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellSafeID` shows a fingerprint kept in a chip inside the laptop, out of reach of everything else. The question here is what happens when the reader is not inside, and hangs on a cable that anybody can pull.
 
 ## The idea

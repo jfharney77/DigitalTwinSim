@@ -1,6 +1,6 @@
 # PowerEdge R8815: holds 4.9 petabytes in one rack unit, so that one dead box is a day of copying
 
-- **Twin:** `DellPowerEdgeR8815` · **Family:** server · **Status:** proposed
+- **Twin:** [`DellPowerEdgeR8815/`](../DellPowerEdgeR8815/README.md) · **Family:** server · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellPowerEdgeR7725xd` shows that 24 fast drives read more than a network can carry. `DellPowerEdgeR5715` lets slow disks set the clock. Here nothing is slow. There is simply so much behind one lid that losing the lid is the event.
 
 ## The idea

@@ -1,6 +1,6 @@
 # Dell OpenManage Ansible Modules: ask for a state and not for a step, so that running it twice changes nothing
 
-- **Twin:** `DellOpenManageAnsible` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellOpenManageAnsible/`](../DellOpenManageAnsible/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellOpenManageEnterprise` compares firmware with a list and closes the gap at a chosen hour. The spec for `DellOpenServerManager` puts a common language into the server. This one is about how to ask, and what happens when you ask again.
 
 ## The idea

@@ -1,6 +1,6 @@
 # Storage Resource Manager: asks both ends of the cable, and finds the storage that was given away and never used
 
-- **Twin:** `DellStorageResourceManager` · **Family:** storage · **Status:** proposed
+- **Twin:** [`DellStorageResourceManager/`](../DellStorageResourceManager/README.md) · **Family:** storage · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellCloudIQ` watches the health of machines and warns. The spec for `DellPowerPath` is about the ways between a server and its disks. This one is about bookkeeping: who has been given how much, and who uses it.
 
 ## The idea

@@ -1,6 +1,6 @@
 # OpenManage Mobile: talks to a server that is on no network yet, if you stand in front of it and press a button
 
-- **Twin:** `DellOpenManageMobile` · **Family:** management · **Status:** proposed
+- **Twin:** [`DellOpenManageMobile/`](../DellOpenManageMobile/README.md) · **Family:** management · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellIDRAC` shows the small computer that watches over a server, and how it comes to life. `DellPowerSwitchS3248T` is about the separate network by which it is reached. This one is about the hour in which that network does not exist, or has just gone.
 
 ## The idea

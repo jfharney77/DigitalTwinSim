@@ -1,0 +1,61 @@
+[
+ {
+  "url": "https://i.dell.com/sites/csdocuments/legal_docs/en/us/basic-hardware-service-commercial-sd-en.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "On a call Dell goes \"through a series of troubleshooting steps to help diagnose the issue\" before it sends a part."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/doccontent/shared-content/services/en/Documents/fast-track-dispatch.pdf",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The terms of Fast-Track Dispatch, a Dell programme of the same kind, measure firms by repeat orders and by parts that turn out to have been fine. Dell may ask for a new test or end the contract. Parts ordered online come on the next business day at the earliest. That these terms hold for TechDirect as well was not found."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-gb/lp/dt/tech-direct",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "One customer says that TechDirect \"cut the time in half\" for repairs. It is one voice and not a measurement."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/contents/article/product-support/self-support-knowledgebase/technologies-and-tools/techdirect/self-dispatch-and-apis",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"It can take up to 3 minutes to create a self-dispatch request in TechDirect versus an average 27 minutes when you call Technical Support.\" The page does not say whether waiting in the queue is part of the 27.",
+   "Free training has to be passed before the first order. A program can order as well, through one of three interfaces: warranty, support and parts.",
+   "Most laptops, desktops and servers in warranty are covered. Most storage and all data protection products are not.",
+   "Firms that do the repair themselves can be paid for the work, for a fee of $1,500 a year."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

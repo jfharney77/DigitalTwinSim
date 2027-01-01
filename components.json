@@ -81,6 +81,24 @@
       }
     },
     {
+      "name": "DellAIOpsIncidentManagement",
+      "displayName": "Dell AIOps Incident Management",
+      "directory": "DellAIOpsIncidentManagement",
+      "family": "management",
+      "status": "built",
+      "description": "A service that folds one night's 1,700 messages into three tickets: rules decide what counts as alike, and a rule that is too loose folds two troubles into one, which is worse than a ticket too many.",
+      "backendPort": 8250,
+      "frontendPort": 5423,
+      "traceEndpoint": "/api/fold",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellAIOpsIncidentManagement/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellAX770",
       "displayName": "AX-770 for Azure Local",
       "directory": "DellAX770",
@@ -132,6 +150,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellAlienware25/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellAlienware25QDOLED",
+      "displayName": "Alienware 25 560Hz QD-OLED AW2527HX",
+      "directory": "DellAlienware25QDOLED",
+      "family": "client",
+      "status": "built",
+      "description": "A gaming monitor, announced for early 2027, with a button that stretches an almost square picture across the screen: every target gets a third wider, and sixteen degrees of the world at the edges are gone.",
+      "backendPort": 8255,
+      "frontendPort": 5428,
+      "traceEndpoint": "/api/stretch",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellAlienware25QDOLED/frontend/public/thumb.svg"
       }
     },
     {
@@ -262,6 +298,24 @@
       }
     },
     {
+      "name": "DellChromebook11",
+      "displayName": "Dell Chromebook 11 C1126M",
+      "directory": "DellChromebook11",
+      "family": "client",
+      "status": "built",
+      "description": "A school laptop whose last update is fixed at June 2036 whenever you buy it: the ten years run in the shop and the store room too, so buying late buys less.",
+      "backendPort": 8261,
+      "frontendPort": 5434,
+      "traceEndpoint": "/api/years",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellChromebook11/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellChromebook14",
       "displayName": "Dell Chromebook 14",
       "directory": "DellChromebook14",
@@ -313,6 +367,42 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellCloudIQ/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellCloudLink",
+      "displayName": "Dell CloudLink",
+      "directory": "DellCloudLink",
+      "family": "resilience",
+      "status": "built",
+      "description": "Keys for encrypted virtual machines that are handed out only to a call from an approved network: a stolen copy stays noise, and your own machines wait too if you change their addresses.",
+      "backendPort": 8276,
+      "frontendPort": 5449,
+      "traceEndpoint": "/api/ask-for-the-key",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellCloudLink/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellCloudSnapshotManager",
+      "displayName": "PowerProtect Cloud Snapshot Manager",
+      "directory": "DellCloudSnapshotManager",
+      "family": "resilience",
+      "status": "built",
+      "description": "Cloud backup by label: a machine made on Tuesday with the right word is saved that night, and one with a spelling mistake is passed over while the nightly report shows no errors.",
+      "backendPort": 8267,
+      "frontendPort": 5440,
+      "traceEndpoint": "/api/label",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellCloudSnapshotManager/frontend/public/thumb.svg"
       }
     },
     {
@@ -497,6 +587,24 @@
       }
     },
     {
+      "name": "DellDataDomainVirtualEdition",
+      "displayName": "PowerProtect Data Domain Virtual Edition",
+      "directory": "DellDataDomainVirtualEdition",
+      "family": "resilience",
+      "status": "built",
+      "description": "A backup store in the cloud that keeps data on cheap storage and its list on fast disks: the better the data squeezes, the sooner the list is full, with half of the cheap storage still empty.",
+      "backendPort": 8258,
+      "frontendPort": 5431,
+      "traceEndpoint": "/api/index",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellDataDomainVirtualEdition/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellDataLakehouse",
       "displayName": "Dell Data Lakehouse",
       "directory": "DellDataLakehouse",
@@ -512,6 +620,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellDataLakehouse/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellDataSearchEngine",
+      "displayName": "Dell Data Search Engine",
+      "directory": "DellDataSearchEngine",
+      "family": "platform",
+      "status": "built",
+      "description": "A search by meaning over a hundred million passages that keeps notes 29 times shorter than the originals in memory, and opens thirty originals from disk to put ten answers in order; very large collections need more.",
+      "backendPort": 8271,
+      "frontendPort": 5444,
+      "traceEndpoint": "/api/notes",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellDataSearchEngine/frontend/public/thumb.svg"
       }
     },
     {
@@ -548,6 +674,42 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellDiskLibraryDLm8700/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellE2426H",
+      "displayName": "Dell Pro 24 Monitor E2426H",
+      "directory": "DellE2426H",
+      "family": "client",
+      "status": "built",
+      "description": "An office monitor that still has a VGA socket, on which the picture arrives without pixels: the monitor must guess where each of 1,920 begins, and a guess two too long leaves upright bands of blur.",
+      "backendPort": 8274,
+      "frontendPort": 5447,
+      "traceEndpoint": "/api/comb",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellE2426H/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellEnterpriseSONiC",
+      "displayName": "Enterprise SONiC Distribution by Dell",
+      "directory": "DellEnterpriseSONiC",
+      "family": "network",
+      "status": "built",
+      "description": "Switch software made of ten separate parts around one small database: seven can be restarted while the chip forwards from the table it has, and three stop the traffic because the table is written anew.",
+      "backendPort": 8252,
+      "frontendPort": 5425,
+      "traceEndpoint": "/api/parts",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellEnterpriseSONiC/frontend/public/thumb.svg"
       }
     },
     {
@@ -731,6 +893,24 @@
       }
     },
     {
+      "name": "DellMouseMS526C",
+      "displayName": "Dell Pro 5 Wired Fingerprint ESS Mouse MS526C",
+      "directory": "DellMouseMS526C",
+      "family": "client",
+      "status": "built",
+      "description": "A mouse with a fingerprint reader that Windows' strictest sign-in accepts, because it compares the finger itself and carries a certificate from the factory: at another desk you are back to your PIN.",
+      "backendPort": 8266,
+      "frontendPort": 5439,
+      "traceEndpoint": "/api/certificate",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellMouseMS526C/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellNativeEdge",
       "displayName": "NativeEdge",
       "directory": "DellNativeEdge",
@@ -807,6 +987,24 @@
       }
     },
     {
+      "name": "DellOpenManageAnsible",
+      "displayName": "OpenManage Ansible Modules",
+      "directory": "DellOpenManageAnsible",
+      "family": "management",
+      "status": "built",
+      "description": "Modules that are told how 200 servers should be and not what to do: running the same file twice changes nothing the second time, and a mistake in the file reaches all 200 just as surely.",
+      "backendPort": 8254,
+      "frontendPort": 5427,
+      "traceEndpoint": "/api/desired",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellOpenManageAnsible/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellOpenManageEnterprise",
       "displayName": "OpenManage Enterprise",
       "directory": "DellOpenManageEnterprise",
@@ -822,6 +1020,78 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellOpenManageEnterprise/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellOpenManageMobile",
+      "displayName": "OpenManage Mobile",
+      "directory": "DellOpenManageMobile",
+      "family": "management",
+      "status": "built",
+      "description": "A phone that sets up a server with no network address yet, over a short-range radio that wakes only when somebody presses a button on the front: whoever ordered the server without the radio fetches the trolley.",
+      "backendPort": 8269,
+      "frontendPort": 5442,
+      "traceEndpoint": "/api/nearby",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellOpenManageMobile/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellOpenManageVMware",
+      "displayName": "OpenManage Enterprise Integration for VMware vCenter",
+      "directory": "DellOpenManageVMware",
+      "family": "management",
+      "status": "built",
+      "description": "A cluster of eight servers updated one at a time while the virtual machines move out of the way: nobody notices, as long as the other seven have room for the eighth one's work.",
+      "backendPort": 8259,
+      "frontendPort": 5432,
+      "traceEndpoint": "/api/rolling",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellOpenManageVMware/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellOptimizer",
+      "displayName": "Dell Optimizer",
+      "directory": "DellOptimizer",
+      "family": "client",
+      "status": "built",
+      "description": "A laptop that locks a minute after its camera sees no face: far better than a timer when you leave, and wrong when you have only turned your head.",
+      "backendPort": 8260,
+      "frontendPort": 5433,
+      "traceEndpoint": "/api/presence",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellOptimizer/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPCaaS",
+      "displayName": "APEX PC as a Service",
+      "directory": "DellPCaaS",
+      "family": "lifecycle",
+      "status": "built",
+      "description": "Laptops that are rented for three years and go back while somebody else still wants them: the same machine works longer in all, and one forgotten in a drawer goes on costing rent.",
+      "backendPort": 8272,
+      "frontendPort": 5445,
+      "traceEndpoint": "/api/second-desk",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPCaaS/frontend/public/thumb.svg"
       }
     },
     {
@@ -877,6 +1147,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPortableMonitorP1425/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerCoolERDHx",
+      "displayName": "PowerCool eRDHx",
+      "directory": "DellPowerCoolERDHx",
+      "family": "facility",
+      "status": "built",
+      "description": "A rack that breathes its own air in a circle through a cooler in its door: the air may stay near 40 degrees, so water of 34 is cold enough, and there is no room to help out when the door stops.",
+      "backendPort": 8265,
+      "frontendPort": 5438,
+      "traceEndpoint": "/api/circle",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerCoolERDHx/frontend/public/thumb.svg"
       }
     },
     {
@@ -1547,6 +1835,24 @@
       }
     },
     {
+      "name": "DellPowerEdgeR8815",
+      "displayName": "PowerEdge R8815",
+      "directory": "DellPowerEdgeR8815",
+      "family": "server",
+      "status": "built",
+      "description": "A 1U server for 4.9 petabytes in twenty drives: the space is saved every day, and on the day the box dies the others need more than a day of full network to give every piece a second home again.",
+      "backendPort": 8251,
+      "frontendPort": 5424,
+      "traceEndpoint": "/api/rebuild",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR8815/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerEdgeR940",
       "displayName": "PowerEdge R940",
       "directory": "DellPowerEdgeR940",
@@ -2199,6 +2505,24 @@
       }
     },
     {
+      "name": "DellPowerScaleA3100",
+      "displayName": "PowerScale A3100",
+      "directory": "DellPowerScaleA3100",
+      "family": "storage",
+      "status": "built",
+      "description": "A storage box whose disks lie four to a drawer: pulling a drawer to change one disk takes four away, but each belongs to a different group, so every group misses one, can bear another, and all files stay readable.",
+      "backendPort": 8264,
+      "frontendPort": 5437,
+      "traceEndpoint": "/api/drawer",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerScaleA3100/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerScaleAzure",
       "displayName": "PowerScale for Microsoft Azure",
       "directory": "DellPowerScaleAzure",
@@ -2545,6 +2869,24 @@
       }
     },
     {
+      "name": "DellPowerSwitchSN5400",
+      "displayName": "PowerSwitch SN5400",
+      "directory": "DellPowerSwitchSN5400",
+      "family": "network",
+      "status": "built",
+      "description": "A 64-port 400GbE switch that can look at 33.3 billion packets a second: it keeps its cables full down to packets of about 76 bytes, where a switch with the same ports needs about 300.",
+      "backendPort": 8256,
+      "frontendPort": 5429,
+      "traceEndpoint": "/api/packets",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerSwitchSN5400/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerSwitchSN5600D",
       "displayName": "PowerSwitch SN5600D",
       "directory": "DellPowerSwitchSN5600D",
@@ -2870,6 +3212,24 @@
       }
     },
     {
+      "name": "DellProActivePenPN526",
+      "displayName": "Dell Pro Active Pen PN526",
+      "directory": "DellProActivePenPN526",
+      "family": "client",
+      "status": "built",
+      "description": "A pen that sends five kinds of signal because every laptop screen listens for one: a pen of the wrong kind leaves no mark and no message, and on one of the five the battery lasts eight months instead of twelve.",
+      "backendPort": 8248,
+      "frontendPort": 5421,
+      "traceEndpoint": "/api/match",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellProActivePenPN526/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellProEducation11",
       "displayName": "Dell Pro Education 11",
       "directory": "DellProEducation11",
@@ -3177,6 +3537,24 @@
       }
     },
     {
+      "name": "DellProPrecision9T6",
+      "displayName": "Dell Pro Precision 9 T6",
+      "directory": "DellProPrecision9T6",
+      "family": "client",
+      "status": "built",
+      "description": "A tower with room for five 300 W graphics cards and a supply that gives its 2,400 W only from 200 V up: at an American office's 120 V it gives 1,500 W, which feeds three of the five.",
+      "backendPort": 8257,
+      "frontendPort": 5430,
+      "traceEndpoint": "/api/outlet",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellProPrecision9T6/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellProPremiumHeadset",
       "displayName": "Dell Pro Premium Wireless ANC Headset",
       "directory": "DellProPremiumHeadset",
@@ -3394,6 +3772,24 @@
       }
     },
     {
+      "name": "DellSafeDataAbsolute",
+      "displayName": "Dell SafeData with Absolute",
+      "directory": "DellSafeDataAbsolute",
+      "family": "resilience",
+      "status": "built",
+      "description": "A watching program that comes back after the disk is wiped or replaced, because a small part of it sleeps in the firmware: it wakes only if somebody installed the program once before the laptop was lost.",
+      "backendPort": 8263,
+      "frontendPort": 5436,
+      "traceEndpoint": "/api/regrow",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellSafeDataAbsolute/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellSafeID",
       "displayName": "Dell SafeID",
       "directory": "DellSafeID",
@@ -3484,6 +3880,78 @@
       }
     },
     {
+      "name": "DellSmartFabricStorageSoftware",
+      "displayName": "SmartFabric Storage Software",
+      "directory": "DellSmartFabricStorageSoftware",
+      "family": "network",
+      "status": "built",
+      "description": "A register for storage over Ethernet: sixty servers ask one address and each gets its own list, instead of 480 entries typed by hand, but it gives out addresses and guards no door.",
+      "backendPort": 8268,
+      "frontendPort": 5441,
+      "traceEndpoint": "/api/register",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellSmartFabricStorageSoftware/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellStorageDirect",
+      "displayName": "Storage Direct Protection for PowerStore",
+      "directory": "DellStorageDirect",
+      "family": "resilience",
+      "status": "built",
+      "description": "A backup that goes from the array straight to the backup store with no server in between: volumes no longer need the porter, and file shares still do.",
+      "backendPort": 8273,
+      "frontendPort": 5446,
+      "traceEndpoint": "/api/straight",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellStorageDirect/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellStorageResourceManager",
+      "displayName": "Storage Resource Manager",
+      "directory": "DellStorageResourceManager",
+      "family": "storage",
+      "status": "built",
+      "description": "A program that asks the array and the server about the same terabyte: one knows what was given away, the other what is used, and between the two answers lies the space nobody missed.",
+      "backendPort": 8270,
+      "frontendPort": 5443,
+      "traceEndpoint": "/api/both-ends",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellStorageResourceManager/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellSupportAssistBusiness",
+      "displayName": "SupportAssist for Business PCs",
+      "directory": "DellSupportAssistBusiness",
+      "family": "management",
+      "status": "built",
+      "description": "A program that sends for the spare disk while the laptop still works, because the signs look bad: a strict rule misses some disks and a lenient one replaces healthy ones, and no line gets rid of both.",
+      "backendPort": 8277,
+      "frontendPort": 5450,
+      "traceEndpoint": "/api/before-it-breaks",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellSupportAssistBusiness/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellSystemErase",
       "displayName": "PowerEdge System Erase",
       "directory": "DellSystemErase",
@@ -3499,6 +3967,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellSystemErase/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellTechDirect",
+      "displayName": "Dell TechDirect",
+      "directory": "DellTechDirect",
+      "family": "management",
+      "status": "built",
+      "description": "A form that orders a spare part in up to three minutes where a call takes 27 on average: nobody checks your guess, so it suits the faults you have seen before, and a wrong part costs at least another day.",
+      "backendPort": 8262,
+      "frontendPort": 5435,
+      "traceEndpoint": "/api/dispatch",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellTechDirect/frontend/public/thumb.svg"
       }
     },
     {
@@ -3648,6 +4134,24 @@
       }
     },
     {
+      "name": "DellUniversalDockD6000S",
+      "displayName": "Dell Universal Dock D6000S",
+      "directory": "DellUniversalDockD6000S",
+      "family": "client",
+      "status": "built",
+      "description": "A dock that puts three screens on any USB socket by having the laptop's processor squeeze and send only what changed: nearly free for office work, and not for a film on every screen.",
+      "backendPort": 8275,
+      "frontendPort": 5448,
+      "traceEndpoint": "/api/patches",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellUniversalDockD6000S/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellVxRail",
       "displayName": "VxRail",
       "directory": "DellVxRail",
@@ -3681,6 +4185,24 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellXPS14/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellXPS16CreatorEdition",
+      "displayName": "XPS 16 Creator Edition",
+      "directory": "DellXPS16CreatorEdition",
+      "family": "client",
+      "status": "built",
+      "description": "A laptop with one soldered memory for processor and graphics, divided by a setting: at 128 GB it holds a language model no laptop graphics card could, and at 32 GB it has less room than an ordinary laptop with a card.",
+      "backendPort": 8249,
+      "frontendPort": 5422,
+      "traceEndpoint": "/api/one-pool",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellXPS16CreatorEdition/frontend/public/thumb.svg"
       }
     },
     {

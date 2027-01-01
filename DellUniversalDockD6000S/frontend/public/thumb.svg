@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellUniversalDockD6000S anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="27.9" y="26" width="264.3" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="33.1" y="31.3" width="89.9" height="137.4" rx="2" fill="#70bbfb"/>
+<rect x="160" y="31.3" width="68.7" height="137.4" rx="2" fill="#59626e"/>
+<rect x="38.4" y="41.9" width="79.3" height="50.2" rx="2" fill="#59626e"/>
+<rect x="165.3" y="41.9" width="58.1" height="66.1" rx="2" fill="#59626e"/>
+<rect x="129.6" y="41.9" width="25.1" height="81.9" rx="2" fill="#59626e"/>
+<rect x="247.2" y="33.9" width="39.6" height="39.6" rx="2" fill="#59626e"/>
+<rect x="247.2" y="80.2" width="39.6" height="39.6" rx="2" fill="#59626e"/>
+<rect x="247.2" y="126.4" width="39.6" height="39.6" rx="2" fill="#59626e"/>
+<rect x="165.3" y="118.5" width="31.7" height="44.9" rx="2" fill="#70bbfb"/>
+<rect x="202.3" y="118.5" width="21.1" height="44.9" rx="2" fill="#59626e"/>
+<rect x="38.4" y="137" width="34.4" height="26.4" rx="2" fill="#70bbfb"/>
+<rect x="83.4" y="137" width="34.4" height="26.4" rx="2" fill="#87e8a2"/>
+<rect x="38.4" y="102.6" width="34.4" height="23.8" rx="2" fill="#59626e"/>
+<rect x="83.4" y="102.6" width="34.4" height="23.8" rx="2" fill="#70bbfb"/>
+</g>
+</svg>

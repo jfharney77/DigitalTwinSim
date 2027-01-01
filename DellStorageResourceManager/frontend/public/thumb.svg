@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellStorageResourceManager anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="32.4" y="26" width="255.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="149.8" y="31.1" width="71.4" height="97" rx="2" fill="#e3c24c"/>
+<rect x="37.5" y="31.1" width="61.2" height="97" rx="2" fill="#70bbfb"/>
+<rect x="37.5" y="138.3" width="183.7" height="30.6" rx="2" fill="#59626e"/>
+<rect x="234" y="31.1" width="48.5" height="29.3" rx="2" fill="#59626e"/>
+<rect x="234" y="67.3" width="48.5" height="29.3" rx="2" fill="#a9b1b6"/>
+<rect x="234" y="103.6" width="48.5" height="29.3" rx="2" fill="#59626e"/>
+<rect x="234" y="139.6" width="48.5" height="29.3" rx="2" fill="#a9b1b6"/>
+<rect x="153.6" y="147.2" width="63.8" height="19.1" rx="2" fill="#59626e"/>
+<rect x="41.3" y="41.3" width="53.6" height="19.1" rx="2" fill="#59626e"/>
+<rect x="41.3" y="63" width="53.6" height="19.1" rx="2" fill="#59626e"/>
+<rect x="41.3" y="84.7" width="53.6" height="19.1" rx="2" fill="#59626e"/>
+<rect x="41.3" y="106.4" width="53.6" height="19.1" rx="2" fill="#59626e"/>
+<rect x="41.3" y="147.2" width="53.6" height="19.1" rx="2" fill="#59626e"/>
+<rect x="109" y="147.2" width="30.6" height="19.1" rx="2" fill="#59626e"/>
+</g>
+</svg>

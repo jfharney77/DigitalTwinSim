@@ -1,6 +1,6 @@
 # Dell Universal Dock D6000S: gives any laptop three screens through a plain USB socket, by having the processor paint them
 
-- **Twin:** `DellUniversalDockD6000S` · **Family:** client · **Status:** proposed
+- **Twin:** [`DellUniversalDockD6000S/`](../DellUniversalDockD6000S/README.md) · **Family:** client · **Status:** built 2026-12-30. Where the twin differs from this page, its README says so.
 - **Nearest twin:** `DellThunderboltDock` passes on the picture that the graphics chip has made, and the handshake decides how much power comes back. Here no picture arrives from the graphics chip at all. The dock gets parcels of data, like a disk.
 
 ## The idea

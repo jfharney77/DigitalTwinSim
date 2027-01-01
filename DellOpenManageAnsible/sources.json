@@ -1,0 +1,130 @@
+[
+ {
+  "url": "https://docs.ansible.com/projects/ansible/latest/collections/dellemc/openmanage/idrac_attributes_module.html",
+  "label": null,
+  "publisher": "Ansible documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "Time servers and other settings of iDRAC, the small computer that looks after the server, have a module of their own. Its page names no restart of the server."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.ansible.com/projects/ansible/latest/collections/dellemc/openmanage/idrac_bios_module.html",
+  "label": null,
+  "publisher": "Ansible documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "The BIOS module can be run as a trial. Unless the file says otherwise it applies changes at once, which restarts the server. The other choices are the next restart or a time window.",
+   "The BIOS module waits up to 1,200 seconds, or 20 minutes, for a change to finish.",
+   "Resetting the whole BIOS \"will always report as changes found\". Running that twice does it twice."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.ansible.com/projects/ansible/latest/collections/dellemc/openmanage/idrac_user_module.html",
+  "label": null,
+  "publisher": "Ansible documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-31",
+  "supports": [
+   "The module for accounts works on iDRAC too, and its page names no restart either."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.ansible.com/projects/ansible/latest/collections/dellemc/openmanage/index.html",
+  "label": null,
+  "publisher": "Ansible documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Separate modules set the BIOS, the users, the network and the firmware, and one add-on takes the list of servers from OpenManage Enterprise."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_intro.html",
+  "label": null,
+  "publisher": "Ansible documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "\"Most Ansible modules check whether the desired final state has already been achieved and exit without performing any actions if that state has been achieved.\" The same page warns: \"not all playbooks and not all modules behave this way.\""
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_strategies.html",
+  "label": null,
+  "publisher": "Ansible documentation",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Ansible works on 5 servers at a time unless it is told another number."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://github.com/dell/dellemc-openmanage-ansible-modules",
+  "label": null,
+  "publisher": "github.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Covered: iDRAC9 from firmware 7.10.90.00 and iDRAC10 from 1.20.50.50, and OpenManage Enterprise 4.2, 4.4 and 4.5. Dell's own article still names iDRAC 7, 8 and 9."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://github.com/dell/dellemc-openmanage-ansible-modules/releases",
+  "label": null,
+  "publisher": "github.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Version 11.0.1 came out on 14 December. It repairs a trial run that was not safe in one function for disks, and a wait that was ignored when a change was applied at once."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-au/000177308/dell-emc-openmanage-ansible-modules",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-30",
+  "supports": [
+   "Free modules under the GPL v3 licence that set up and update PowerEdge servers through iDRAC and OpenManage Enterprise, with nothing installed on the server."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/facts.py"
+  ]
+ }
+]

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellDataDomainVirtualEdition anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="23" y="26" width="274.1" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="86" y="31.5" width="109.6" height="137" rx="2" fill="#59626e"/>
+<rect x="217.6" y="31.5" width="74" height="137" rx="2" fill="#59626e"/>
+<rect x="138.1" y="91.8" width="49.3" height="68.5" rx="2" fill="#59626e"/>
+<rect x="28.4" y="31.5" width="41.1" height="76.7" rx="2" fill="#59626e"/>
+<rect x="94.2" y="45.2" width="93.2" height="32.9" rx="2" fill="#59626e"/>
+<rect x="28.4" y="121.9" width="41.1" height="46.6" rx="2" fill="#59626e"/>
+<rect x="94.2" y="94.5" width="35.6" height="27.4" rx="2" fill="#59626e"/>
+<rect x="94.2" y="132.9" width="35.6" height="27.4" rx="2" fill="#59626e"/>
+</g>
+</svg>

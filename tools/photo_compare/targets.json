@@ -2420,6 +2420,218 @@
    "urls": [],
    "pages": [],
    "exclude": []
+  },
+  "DellProActivePenPN526": {
+   "hardware": true,
+   "product": "Dell Pro Active Pen PN526",
+   "model": [
+    "pn526"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellXPS16CreatorEdition": {
+   "hardware": true,
+   "product": "XPS 16 Creator Edition",
+   "model": [
+    "xps 16"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAIOpsIncidentManagement": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPowerEdgeR8815": {
+   "hardware": true,
+   "product": "PowerEdge R8815",
+   "model": [
+    "r8815"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellEnterpriseSONiC": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellOpenManageAnsible": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellAlienware25QDOLED": {
+   "hardware": true,
+   "product": "Alienware 25 AW2527HX",
+   "model": [
+    "aw2527hx"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchSN5400": {
+   "hardware": true,
+   "product": "PowerSwitch SN5400",
+   "model": [
+    "sn5400"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProPrecision9T6": {
+   "hardware": true,
+   "product": "Dell Pro Precision 9 T6",
+   "model": [
+    "9 t6"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellDataDomainVirtualEdition": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellOpenManageVMware": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellOptimizer": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellChromebook11": {
+   "hardware": true,
+   "product": "Dell Chromebook 11 C1126M",
+   "model": [
+    "c1126m"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellTechDirect": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellSafeDataAbsolute": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPowerScaleA3100": {
+   "hardware": true,
+   "product": "PowerScale A3100",
+   "model": [
+    "a3100"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerCoolERDHx": {
+   "hardware": true,
+   "product": "PowerCool eRDHx",
+   "model": [
+    "erdhx"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellMouseMS526C": {
+   "hardware": true,
+   "product": "Dell Pro 5 Wired Fingerprint ESS Mouse MS526C",
+   "model": [
+    "ms526c"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellCloudSnapshotManager": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellSmartFabricStorageSoftware": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellOpenManageMobile": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellStorageResourceManager": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellDataSearchEngine": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellPCaaS": {
+   "hardware": false,
+   "reason": "a rental contract: the map shows where the laptops are, not a box"
+  },
+  "DellStorageDirect": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellE2426H": {
+   "hardware": true,
+   "product": "Dell Pro 24 Monitor E2426H",
+   "model": [
+    "e2426h"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellUniversalDockD6000S": {
+   "hardware": true,
+   "product": "Dell Universal Dock D6000S",
+   "model": [
+    "d6000s"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellCloudLink": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
+  },
+  "DellSupportAssistBusiness": {
+   "hardware": false,
+   "reason": "software: the map shows what it does, not a box"
   }
  }
 }
