@@ -1,6 +1,6 @@
-# Product specs: 350 more Dell products
+# Product specs: 355 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 139 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 144 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -577,3 +577,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 348 | [PowerSwitch minimum links](DellPortChannelMinLinks.md) | network | proposed | Shuts a bundle with one good cable left, so that the traffic takes the other bundle and arrives | `fewer-cables-more-arrives` |
 | 349 | [PowerEdge boot mode](DellServerBootMode.md) | server | proposed | One word in the settings decides whether a server finds its own system, which lies there untouched | `asleep-and-not-at-home` |
 | 350 | [Dell wireless mouse receiver](DellWirelessReceiverNoise.md) | client | proposed | Goes deaf beside a fast USB stick, and hears again at the end of a short cable | `two-good-things-side-by-side` |
+| 351 | [Rugged touch modes](DellRuggedTouchModes.md) | client | proposed | Take raindrops for fingers until somebody tells the screen that it is raining, and then sometimes miss the finger | `still-set-to-yesterdays-rain` |
+| 352 | [iDRAC host name check](DellIDRACNameCheck.md) | management | proposed | Turns away whoever calls it by a name it doesn't know, though they stand at the right door with the right password | `wrong-name-right-door` |
+| 353 | [PowerSwitch OS10 licence](DellOS10TrialLicense.md) | network | proposed | Goes when a switch's system is installed anew, and nobody misses it for 120 days | `quiet-until-day-120` |
+| 354 | [PowerEdge power button](DellServerPowerButton.md) | server | proposed | Once it is disabled, still switches the server on, and no longer off, not even when somebody means it | `the-moon-stays-dark` |
+| 355 | [OneFS and the company directory](DellOneFSDirectoryOutage.md) | storage | proposed | One node that restarted at the wrong moment knows nobody, while the other three let the same people in | `the-third-porter-has-no-card` |
