@@ -3,8 +3,8 @@
   "url": "https://community.ibm.com/community/user/blogs/nezih-boyacioglu/2022/09/21/brocade-gen7-64g-san-switch-sfp-dd-ports",
   "label": null,
   "publisher": "IBM community",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "The small plugs need cables of their own, and a user reports that these do not come with the switch."
   ],
@@ -25,14 +25,15 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The address now opens a list of documents instead of this one."
  },
  {
   "url": "https://docs.broadcom.com/doc/HD-Cabling-DG",
   "label": null,
   "publisher": "Broadcom",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "One of the two cables can be pulled out by itself: the optic \"is locked into the cage and does not come out unless you pull the optic handle\". To connect cables to an empty double optic, the guide has it taken out of the switch first."
   ],
@@ -45,8 +46,8 @@
   "url": "https://docs.broadcom.com/doc/SFP-DD-64G-SWL-PB",
   "label": null,
   "publisher": "Broadcom",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "\"Each transceiver supports two independent connections of 64G Fibre Channel\". It has two SN plugs and can be changed while the switch runs. It reaches up to 100 metres."
   ],
@@ -59,8 +60,8 @@
   "url": "https://www.dell.com/en-us/lp/dt/storage-connectrix-switches",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "Two rack units, 48 ports and up to 128, up to 64 Gb/s."
   ],
@@ -82,6 +83,7 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  }
 ]

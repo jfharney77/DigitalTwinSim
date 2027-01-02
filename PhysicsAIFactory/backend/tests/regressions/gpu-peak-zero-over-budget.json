@@ -1,8 +1,8 @@
 {
-  "property": "accepted-runs",
-  "reason": "gpuPeakW has no bound in the model; 0 W makes peak minus idle zero, and the power-cap solve at engine.py:251 divides by it on the first hour the facility is over budget (ZeroDivisionError, a 500 from POST /api/simulate)",
+  "property": "refused",
+  "reason": "fixed 2027-01-01; was: gpuPeakW has no bound in the model; 0 W makes peak minus idle zero, and the power-cap solve at engine.py:251 divides by it on the first hour the facility is over budget (ZeroDivisionError, a 500 from POST /api/simulate)",
   "found": "2026-12-05",
-  "xfail": true,
+  "xfail": false,
   "scenario": {
     "config": {
       "compute": {

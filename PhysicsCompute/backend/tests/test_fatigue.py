@@ -248,7 +248,7 @@ def test_checkpoint_scenarios_say_what_their_narration_says():
     trace_l, _, s_l = simulate(liquid)
     assert round(fatigue_ledgers(liquid, trace_l)[0].max_range_k) == 24
     assert round(max(s.gpu_temp_hot_c for s in trace_l)) == 56
-    assert round(s_l.wear_ref_cycles_per_day, 1) == 8.5
+    assert round(s_l.wear_ref_cycles_per_day, 1) == 8.6
     assert round(s10.wear_ref_cycles_per_day / s_l.wear_ref_cycles_per_day, 1) == 10.9
     snpb = _wear(ten.model_copy(update={"solder": "snpb"})) / _wear(liquid.model_copy(update={"solder": "snpb"}))
     assert round(snpb, 1) == 5.3

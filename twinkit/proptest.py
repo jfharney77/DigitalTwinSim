@@ -453,7 +453,19 @@ def _wild_event_strategy(
             info.annotation, info.metadata, _field_key(event_model, name),
             overrides, True,
         )
-    return _build(event_model, parts)
+
+    @st.composite
+    def one(draw: Any) -> Any:
+        drawn = {name: draw(s) for name, s in parts.items()}
+        try:
+            return event_model(**drawn)
+        except ValidationError:
+            # A validator ties the value to the action and refuses this pair: an
+            # event without a value is what is left of it.
+            optional = {n: None for n in drawn if event_model.model_fields[n].default is None}
+            return event_model(**{**drawn, **optional})
+
+    return one()
 
 
 def scenarios(

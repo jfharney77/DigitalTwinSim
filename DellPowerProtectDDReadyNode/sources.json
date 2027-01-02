@@ -3,8 +3,8 @@
   "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-all-flash-ready-node",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "The Ready Node \"comes fully populated with all the disks with a maximum capacity of 220TBu\". It has no cloud tier.",
    "Twenty 15.36 TB flash drives hold the data, ten on each of two PERC H965i cards in RAID 6. Four of 3.84 TB are the cache. A BOSS-N1 card holds the hypervisor.",
@@ -21,8 +21,8 @@
   "url": "https://www.dell.com/en-us/shop/ipovw/power-protect-dd-af-ready-node",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "2U, 1,260 W with 24 SSDs and the boot card, and up to 11 PB of backups before blocks are shared."
   ],
@@ -44,7 +44,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-domain-family-datasheet.pdf",
@@ -58,7 +59,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.delltechnologies.com/asset/en-us/products/data-protection/technical-support/docu85190.pdf",
@@ -72,6 +74,7 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  }
 ]

@@ -140,12 +140,11 @@ ANATOMY = ChassisMap(
             id="cpu2", kind="cpu", label="CPU 2",
             x=24, y=24, w=18, h=11,
             description=(
-                "The second socket, populated in 2-CPU builds. Note the "
-                "airflow reality the zone model encodes: this CPU inhales "
-                "air the drive bay and DIMM bank have already warmed — "
-                "the front-to-back path means downstream parts always run "
-                "against a warmer inlet than the badge on the front of "
-                "the rack suggests."
+                "The second socket, populated in 2-CPU builds. Both CPUs "
+                "sit side by side behind the drive bay and take in air "
+                "that the drives have already warmed, so their inlet is "
+                "warmer than the room. The model gives the two sockets one "
+                "air temperature and one die temperature."
             ),
         ),
         ThermalRegion(

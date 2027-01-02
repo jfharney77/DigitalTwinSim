@@ -139,7 +139,7 @@ def test_design_flow_is_what_lab_three_turns_on():
     assert not r.passed
     assert "no-throttle" in [c.id for c in r.criteria if not c.passed]
     warmer = ref.model_copy(update={
-        "config": ref.config.model_copy(update={"coolant_supply_c": 44}),
+        "config": ref.config.model_copy(update={"coolant_supply_c": 43}),
     })
     hot = grade_scenario("warm-water-pump-down", warmer)
     assert not hot.passed

@@ -3,8 +3,8 @@
   "url": "https://www.dell.com/en-us/infohub/articles/refresh-14th-generation-poweredge-fleets-at-13-1-or-better-with-the-poweredge-r9815-technical-note",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "Peak memory speed 1,024 GB/s with RDIMM and 1,638.4 GB/s with MRDIMM. The article is dated 11 November 2026."
   ],
@@ -17,11 +17,11 @@
   "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r9815",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "One 6th generation AMD EPYC processor with up to 256 cores. RDIMM up to 4 TB at up to 8,000 MT/s. MRDIMM up to 2 TB at up to 12,800 MT/s.",
-   "2U, up to 16 or 24 E3.S drives of the sixth PCIe generation, up to four fans, two supplies of 800 to 3,200 W, air or liquid cooling. The page speaks of \"1U compute density\" in another place."
+   "2U, up to 16 or 24 E3.S drives of the sixth PCIe generation, up to four fans, two supplies of 800 to 3,200 W, air or liquid cooling."
   ],
   "citedIn": [
    "README.md",
@@ -40,7 +40,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-gb/poweredge-r9815/r9815_ism/system-memory-guidelines?guid=guid-cdcb7b7e-7d3f-453b-aa01-3d5aa0d2a65b&lang=en-us",
@@ -54,14 +55,15 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.servnetuk.com/datasheet/dell-poweredge-r9815",
   "label": null,
   "publisher": "Servnet UK",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "A reseller quoting Dell's manual: in rooms rated for more heat than usual (classes A3 and A4), MRDIMMs and RDIMMs of 96 GB and more are not supported."
   ],

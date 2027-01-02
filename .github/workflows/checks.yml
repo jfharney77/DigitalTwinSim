@@ -3,7 +3,9 @@
 #
 # No component is listed here: scripts/gen_ci.py works each shard's list out
 # from components.json at run time, so a new twin is covered with no edit.
-# Browser smoke tests are not run here (scripts/smoke.sh runs them locally).
+# `browser` opens five fixed apps and the components a pull request changed
+# (scripts/smoke_sample.py, which has the limit). `scripts/smoke.sh --all` opens
+# every app and is run by hand.
 #
 # `checks` at the end is the one job to require in branch protection. It passes
 # only if every other job did, so shard counts can change without touching it.
@@ -48,6 +50,8 @@ jobs:
             python3 "scripts/$check.py" --check || fail=1
           done
           exit $fail
+      - name: Every twin follows the pattern
+        run: python3 tools/check_twins.py
 
   backends:
     name: backends ${{ matrix.shard }}/8
@@ -110,9 +114,54 @@ jobs:
       - name: Component frontends
         run: scripts/test_frontends.sh
 
+  browser:
+    name: browser ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The list of changed components needs the history back to the base.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # One interpreter for every backend, so no component makes its own.
+      - run: pip install -q $PYTHON_DEPS "uvicorn[standard]>=0.29"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Open the apps
+        env:
+          SMOKE_PYTHON: python3
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: |
+          fail=0
+          for name in $(python3 scripts/smoke_sample.py ${BASE:+--base "$BASE"} --shard ${{ matrix.shard }}/4); do
+            echo "::group::$name"
+            scripts/smoke.sh "$name" || { fail=1; echo "::error::$name failed its browser run"; }
+            echo "::endgroup::"
+          done
+          exit $fail
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-${{ matrix.shard }}
+          path: |
+            e2e/artifacts
+            e2e/test-results
+          retention-days: 7
+
   checks:
     if: always()
-    needs: [registries, backends, frontends, frontend-tests]
+    needs: [registries, backends, frontends, frontend-tests, browser]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed

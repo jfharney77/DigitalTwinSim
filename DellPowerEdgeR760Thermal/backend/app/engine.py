@@ -1031,12 +1031,13 @@ def _simulate(
             cap_unmet_before, cap_unmet = cap_unmet, False
             if cap_w is not None:
                 # The clamp value at which every part is down at idle.
-                lowest = min(
+                # With nothing that can step down, the clamp stays open.
+                lowest = min((
                     min(free, idle) / free
                     for free, idle in ((cpu_free_w, idle_cpu_w),
                                        (gpu_free_w, idle_gpu_w))
                     if free > 0
-                )
+                ), default=1.0)
                 # Once it is holding something back it aims a guard band
                 # under the cap, so the fan loop's ripple stays below it. A
                 # run that never passes the cap itself is never touched.

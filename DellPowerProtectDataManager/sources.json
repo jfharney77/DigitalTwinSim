@@ -3,8 +3,8 @@
   "url": "https://www.dell.com/en-us/infohub/articles/powerprotect-data-manager-vmware-virtual-machine-protection-using-transparent-snapshots",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "VMware's way \"pauses the execution of the VM\" to finish what is on its way to the disk. Transparent Snapshots track changes in the host and send only those to the store.",
    "\"Reduce VM latency by up to five times.\" Dell's own test of August 2021, with version 19.9."
@@ -26,7 +26,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site refused the request."
  },
  {
   "url": "https://www.dell.com/support/kbdoc/en-us/000357327/ppdm-support-for",
@@ -40,7 +41,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-al/powerprotect-software/pp-dm_20.1_vmware_vm_ug/data-mover-protection-mechanisms?guid=guid-62ac3cf7-9945-41e8-b712-faaf0dd6f2b5&lang=en-us",
@@ -55,7 +57,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.delltechnologies.com/asset/en-bg/products/data-protection/industry-market/h18884-vmware-vm-protection-using-powerprotect-data-manager-transparent-snapshots.pdf",
@@ -69,6 +72,7 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site refused the request."
  }
 ]

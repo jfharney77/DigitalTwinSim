@@ -76,7 +76,7 @@ header .sub {
   color: var(--accent);
 }
 .badge {
-  font-size: 10px;
+  font-size: var(--text-min);
   letter-spacing: 0.16em;
   padding: 3px 8px;
   border-radius: 4px;
@@ -116,7 +116,7 @@ svg {
   }
 }
 .controls h2 {
-  font-size: 10px;
+  font-size: var(--text-min);
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--txt-dim);
@@ -221,7 +221,7 @@ label.check input {
   letter-spacing: 0.06em;
 }
 .mini {
-  font-size: 10px;
+  font-size: var(--text-min);
   color: var(--txt-dim);
   line-height: 1.5;
 }
@@ -248,7 +248,7 @@ label.check input {
   border: 1px solid var(--wire);
   background: var(--die);
   color: var(--txt-dim);
-  font-size: 10px;
+  font-size: var(--text-min);
   font-style: italic;
   font-weight: 700;
   line-height: 1;
@@ -402,7 +402,7 @@ label.check input {
 }
 .an-photo figcaption {
   margin-top: 6px;
-  font-size: 10px;
+  font-size: var(--text-min);
   line-height: 1.5;
   color: var(--txt-dim);
 }
@@ -412,7 +412,7 @@ label.check input {
 .an-credit {
   display: block;
   margin-top: 3px;
-  font-size: 9px;
+  font-size: var(--text-min);
   letter-spacing: 0.08em;
   color: var(--wire);
 }
@@ -641,7 +641,7 @@ label.check input {
   border: 1px solid var(--dell-border);
   background: var(--dell-surface);
   color: var(--dell-muted);
-  font-size: 10px;
+  font-size: var(--text-min);
   font-weight: 700;
 }
 .app.dell .infodot:hover {
@@ -780,7 +780,7 @@ label.check input {
   gap: 6px;
 }
 .matrix-label {
-  font-size: 10px;
+  font-size: var(--text-min);
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--txt-dim);
@@ -807,7 +807,7 @@ label.check input {
   min-width: 15px;
   height: 15px;
   padding: 0 2px;
-  font-size: 9px;
+  font-size: var(--text-min);
 }
 /* operand cells resident in shared memory, feeding the current MAC step */
 .cell.op-active {
@@ -925,7 +925,7 @@ label.check input {
   align-items: center;
   justify-content: center;
   color: var(--wire);
-  font-size: 10px;
+  font-size: var(--text-min);
   letter-spacing: 2px;
 }
 .link-strip span {
@@ -1701,7 +1701,7 @@ label.check input {
   flex: 1 1 100%;
 }
 .app.dell .moe-panel .moe-table {
-  font-size: 10px;
+  font-size: var(--text-min);
   font-variant-numeric: tabular-nums;
 }
 .app.dell .moe-panel .moe-table th,
@@ -1891,7 +1891,7 @@ label.check input {
   margin-top: 8px;
 }
 .app.dell .num-panel .num-table {
-  font-size: 10px;
+  font-size: var(--text-min);
   font-variant-numeric: tabular-nums;
 }
 .app.dell .num-panel .num-table th,

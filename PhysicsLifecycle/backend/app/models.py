@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from twinkit.models import CamelModel
 
@@ -84,6 +84,12 @@ class SimEvent(CamelModel):
     at_d: int = Field(ge=0)
     action: EventAction
     value: float | None = None
+
+    @model_validator(mode="after")
+    def _at_least_one_site(self):
+        if self.action == "deploy-sites" and self.value is not None and not self.value >= 1:
+            raise ValueError("deploy-sites takes a value of 1 or more")
+        return self
 
 
 class Scenario(CamelModel):

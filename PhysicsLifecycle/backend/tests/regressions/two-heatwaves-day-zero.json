@@ -1,8 +1,8 @@
 {
   "property": "availability-floor",
-  "reason": "two 45 C heatwaves on day 0 charge 2 x 30 sites x 76 h of outage against 100 sites x 24 h elapsed: availability_pct is -90 at t_d=0",
+  "reason": "fixed 2027-01-01; was: two 45 C heatwaves on day 0 charge 2 x 30 sites x 76 h of outage against 100 sites x 24 h elapsed: availability_pct is -90 at t_d=0",
   "found": "2026-12-05",
-  "xfail": true,
+  "xfail": false,
   "scenario": {
     "config": {
       "product": "telecomblocks",

@@ -44,20 +44,20 @@ SPEC = TwinUnits(
         # A count, carried as a quantity so ``sites * 24.0`` is typed.
         "LifecycleConfig.sites": "1",
     },
-    module_units={"engine": {"DT_D": "day"}},
+    module_units={"engine": {"DT_D": "day", "DAY_H": "h"}},
     literal_units={"engine": [
         _USE_FINDING,
         ("heat_until = t + 3", 3, "day"),
         ("down_until.append(t + 3 + mttr / 24.0)", 3, "day"),
         ("updating_until = t + 2", 2, "day"),
         ("updating_until = t + 7", 7, "day"),
-        ("outage_site_hours += lost * (72.0 + mttr)", 72.0, "h"),
+        ("dark.append((lost, 72.0 + mttr))", 72.0, "h"),
         ("hours_cum += sites * 0.1", 0.1, "h"),
         ("hours_cum += sites * (0.5 if", 0.5, "h"),
         ("hours_cum += sites * (0.5 if", 1.5, "h"),
-        ("outage_site_hours += sites * 0.5", 0.5, "h"),
+        ("brief_owed += sites * 0.5", 0.5, "h"),
         # Site-hours: each site is on the air 24 h a tick.
-        ("site_hours += sites * 24.0", 24.0, "h"),
+        ("day_hours = sites * 24.0", 24.0, "h"),
         # The integration gauge: 50 h of work is one percent.
         ('"integration": round(min(100.0, hours_cum / 50.0)', 50.0, "h/%"),
         # Whole years in the run: a count of years, used as a loop bound.

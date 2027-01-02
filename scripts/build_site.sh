@@ -4,6 +4,7 @@
 #   scripts/build_site.sh                       every static-ready component
 #   scripts/build_site.sh DellPowerStore PhysicsME5   just these (plus the static pages)
 #   SITE_DIR=/tmp/site scripts/build_site.sh    somewhere other than ./site
+#   BUILD_JOBS=8 scripts/build_site.sh          eight components at a time (default 2)
 #   SITE_POSTERS=1 scripts/build_site.sh        also print a one-page A3 poster per component into site/posters/
 #
 # A component is static-ready when its frontend/src/api.ts uses apiFetch
@@ -32,21 +33,27 @@ fi
 rm -rf "$SITE"; mkdir -p "$SITE"
 built=(); skipped=()
 
-for comp in "${wanted[@]}"; do
-  comp="${comp%/}"
-  if ! grep -q "apiFetch" "$comp/frontend/src/api.ts" 2>/dev/null; then
-    skipped+=("$comp"); continue
-  fi
-  echo "== $comp"
-  out="$REPO/$comp/frontend/dist-static"
+# One component: the bundle, then the snapshots. BUILD_JOBS of these run at a time.
+build_one() {
+  set -euo pipefail
+  local comp="$1" out="$REPO/$1/frontend/dist-static"
   rm -rf "$out"
   # --base=./ makes the bundle relocatable: /<Component>/ on GitLab Pages,
   # /<repo>/<Component>/ on GitHub Pages, no per-host configuration.
   (cd "$comp/frontend" && npx tsc --noEmit && VITE_STATIC=1 npx vite build --base=./ --outDir dist-static --emptyOutDir >/dev/null)
   python3 scripts/build_static.py "$comp" --out "$out"
   cp -r "$out" "$SITE/$comp"
-  built+=("$comp")
+  echo "== $comp"
+}
+export -f build_one; export REPO SITE
+
+for comp in "${wanted[@]}"; do
+  comp="${comp%/}"
+  if grep -q "apiFetch" "$comp/frontend/src/api.ts" 2>/dev/null; then built+=("$comp"); else skipped+=("$comp"); fi
 done
+if [ "${#built[@]}" -gt 0 ]; then
+  printf '%s\0' "${built[@]}" | xargs -0 -P "${BUILD_JOBS:-2}" -I{} bash -c 'build_one "$1"' _ {}
+fi
 
 # The static pages: copies, with the hosted-link resolver injected.
 cp index.html "$SITE/index.html"

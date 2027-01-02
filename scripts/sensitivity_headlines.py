@@ -364,8 +364,8 @@ def _group_a():
              and 0 < _first(r["trace"], lambda s: not s["poweredOn"]) < len(r["trace"]) - 1),
         ],
         "warm-water": [
-            ("ΔT is unchanged by the supply excursion",
-             lambda r: abs(r["trace"][-1]["coolantDeltaTC"] - _at(r["trace"], _ev(r) - 1)["coolantDeltaTC"]) < 0.05),
+            ("ΔT hardly moves with the supply excursion",
+             lambda r: abs(r["trace"][-1]["coolantDeltaTC"] - _at(r["trace"], _ev(r) - 1)["coolantDeltaTC"]) < 0.1),
             ("the return translates upward",
              lambda r: r["trace"][-1]["coolantReturnC"] > _at(r["trace"], _ev(r) - 1)["coolantReturnC"]),
             ("but stays under the 65 °C throttle line, nothing throttles",

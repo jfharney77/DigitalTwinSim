@@ -279,6 +279,8 @@ def posture_note(cfg: DeviceConfig, env: Environment) -> str:
 def sink_note(cfg: DeviceConfig, charger_w: float) -> str:
     """The log line for what a charger gives a laptop with a charging window."""
     took = sink_available_w(cfg, charger_w)
+    if took <= 0 and cfg.sink_min_w is None:
+        return f"{float(charger_w):g} W charger: there is nothing for this laptop to take"
     if took <= 0:
         return (
             f"{float(charger_w):g} W charger is under this laptop's {float(cfg.sink_min_w):g} W floor — "
@@ -476,6 +478,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         covered = laptop and (env.on_lap or (rule is not None and not rule.intake_open))
         pl1_bound = False
 
+        # A machine that powers off during this tick still drew power in it.
+        drew_power = powered_on
         if powered_on:
             # --- Demands under the current power limits -------------------
             cpu_util = wl.cpu_pct / 100.0
@@ -914,7 +918,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             cpu_power_w=round(cpu_w, 1),
             gpu_power_w=round(gpu_w, 1),
             npu_power_w=round(npu_w, 1),
-            base_power_w=round(base_w if powered_on else 0.0, 1),
+            base_power_w=round(base_w if drew_power else 0.0, 1),
             fan_power_w=round(fan_w, 1),
             system_power_w=round(system_w, 1),
             ac_input_w=round(ac_w, 1),

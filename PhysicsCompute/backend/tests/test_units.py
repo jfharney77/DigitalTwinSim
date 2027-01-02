@@ -30,11 +30,6 @@ _EVENT_VALUE = {
     "degrade-pump": "1",
 }
 
-# FINDING (strict xfail below): the loop's mass flow takes water as exactly
-# 1 kg/L, so this 60 is (L/min)/(kg/s), not just minutes to seconds. Declared
-# here so the rest of the liquid path is still checked.
-_DENSITY_FINDING = ("m_dot = max(flow_lpm, 1.0) / 60.0", 60.0, "L·s/(min·kg)")
-
 SPEC = TwinUnits(
     scenario_units={
         "SimEvent.value": lambda ev: _EVENT_VALUE.get(ev.action),
@@ -49,9 +44,11 @@ SPEC = TwinUnits(
         ("t_cpu - 20", 20, "K"),
         ("t_gpu[0] - 8", 8, "K"),
         ('C("gpu_throttle_c") - 4', 4, "K"),
-        _DENSITY_FINDING,
+        # Minutes to seconds, in the loop's mass flow.
+        ("m_dot = max(flow_lpm, 1.0) / 60.0", 60.0, "s/min"),
     ]},
-    module_units={"engine": {"DT": "s"}},
+    module_units={"engine": {
+        "DT": "s", "ZERO_C": "°C", "KELVIN": "K"}},
     field_units={
         "t": "s",
         # Named ``_c`` but a rise, not a temperature.
@@ -98,20 +95,3 @@ def test_a_heat_capacity_copied_in_kilojoules_is_caught_by_name() -> None:
         check_engine(app=app, scenario=_liquid(), spec=SPEC, modules=MODULES,
                      overrides={"water_cp": (4.186, "kJ/(kg·K)")})
     assert "water_cp" in str(err.value)
-
-
-@pytest.mark.xfail(strict=True, raises=DimensionError, reason=(
-    "FINDING: engine.py computes the loop's mass flow as flow_lpm / 60 and "
-    "calls it kg/s, taking the coolant as exactly 1 kg/L with no density "
-    "constant. Numerically within 0.2% for water; dimensionally it is a "
-    "volume flow. Fixing it (a rho constant) changes the default trace."))
-def test_finding_the_loop_mass_flow_carries_no_density() -> None:
-    spec = dataclasses.replace(SPEC, literal_units={"engine": [
-        e for e in SPEC.literal_units["engine"] if e is not _DENSITY_FINDING]})
-    check_engine(app=app, scenario=_liquid(), spec=spec, modules=MODULES)
-
-
-def test_the_finding_declaration_is_what_keeps_the_liquid_path_clean() -> None:
-    # Guard against the xfail above passing for the wrong reason.
-    with pytest.raises(UnitError):
-        test_finding_the_loop_mass_flow_carries_no_density()

@@ -33,6 +33,12 @@
   --mem: #1b2740;
   --mem-active: #4f7cff;
 
+  /* The smallest text a page may use outside a drawing (IMP-1267). A caption,
+   * a credit or a tag takes this token; e2e/smoke.spec.ts fails a route whose
+   * visible HTML text is smaller. Text inside an <svg> is in drawing units and
+   * is not covered. */
+  --text-min: 11px;
+
   /* Geometry. The skin's radii are small on purpose — 2px for controls,
    * 4px for panels. Anything rounder reads as a different product. */
   /* Diagram-side literals that the twins' stylesheets used to spell out.

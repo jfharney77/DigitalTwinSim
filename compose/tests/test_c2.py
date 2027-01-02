@@ -30,9 +30,11 @@ def test_closed_loop_converges_and_is_deterministic():
     # is absorbed, so the preset day also starves the facility branch to 18%
     # at 300 s, and the loop takes 16 passes. Re-pinned 2026-12-10
     # (DCI-125): PhysicsCDU now reads Dow's 30% propylene-glycol table every
-    # tick, and the same preset day takes 17 passes.
+    # tick, and the same preset day takes 17 passes. Re-pinned 2027-01-01
+    # (IMP-982): PhysicsCompute's water has the density of its temperature,
+    # so the rack returns a little warmer and the loop takes 19 passes.
     assert first.converged and 1 < first.iterations <= K.value("fixed_point_max_iter")
-    assert first.iterations == 17
+    assert first.iterations == 19
     assert first.residual_history[-1] < 0.005
     # It rings, but inside a shrinking envelope: each third of the history
     # peaks lower than the one before.

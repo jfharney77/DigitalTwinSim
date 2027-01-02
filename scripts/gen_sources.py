@@ -39,7 +39,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HOW_READ = ["opened", "summarised", "search-excerpt", "mirror", "not-opened", "unrecorded"]
 URL = re.compile(r"https?://[^\s\"'<>)\]`]+")
 LOCAL = re.compile(r"https?://(localhost|127\.0\.0\.1|0\.0\.0\.0)")
-HAND_FIELDS = ("publisher", "howRead", "dateAccessed", "supports")
+HAND_FIELDS = ("publisher", "howRead", "dateAccessed", "supports", "note")
 
 #: The twin's own words for how a source was read, most cautious first.
 WORDING = [

@@ -29,6 +29,12 @@ def _cell(text: str) -> str:
     return text.replace("|", "\\|")
 
 
+def source_checks(twin: str) -> dict[str, dict]:
+    """What came of asking for a twin's cited pages again, by address (``source_checks.json``)."""
+    path = REPO / "source_checks.json"
+    return json.loads(path.read_text()).get(twin, {}) if path.exists() else {}
+
+
 class Twin:
     """One twin's served content, read from its imported ``app`` package."""
 
@@ -93,7 +99,11 @@ class Twin:
     # ---- sources.json --------------------------------------------------------------
 
     def sources(self) -> str:
-        """Every page the facts and pictures cite: read through a summary, or a picture looked at."""
+        """Every page the facts and pictures cite: read through a summary, or a picture looked at.
+
+        ``source_checks.json`` at the repo root says which of them were later opened and compared
+        with the facts word for word, and why the others could not be.
+        """
         pages: dict[str, dict] = {}
 
         def add(url: str, label: str, how: str, date: str, supports: str, where: str) -> None:
@@ -114,6 +124,12 @@ class Twin:
         for url, e in pages.items():
             # A URL built from pieces is not one literal; citedIn names files where the whole address stands.
             e["citedIn"] = sorted({w for w, text in app.items() if url in text} | {"README.md"})
+            check = source_checks(self.dir.name).get(url)
+            if check:  # the page itself was asked for again and compared with the facts
+                if check["opened"]:
+                    e["howRead"], e["dateAccessed"] = "opened", check["checked"]
+                if "note" in check:
+                    e["note"] = f"{check['checked']}: {check['note']}"
         return json.dumps([pages[u] for u in sorted(pages)], indent=1, ensure_ascii=False) + "\n"
 
     # ---- README.md --------------------------------------------------------------------

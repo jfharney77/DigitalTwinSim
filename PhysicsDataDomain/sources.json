@@ -109,10 +109,10 @@
   "url": "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-domain-family-datasheet.pdf",
   "label": null,
   "publisher": "delltechnologies.com",
-  "howRead": "not-opened",
-  "dateAccessed": "2026-12-05",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2027-01-01",
   "supports": [
-   "DD6410 logical up to 16.6 PB at up to 65x deduplication (as recorded in DCI-052; HTTP 403 on 2026-12-05)"
+   "DD6410 logical up to 16.6 PB at up to 65x deduplication, usable 12 to 256 TB. The PDF refuses automated reads (2026-12-05, 2027-01-01). A search on 2027-01-01 returned the same figures from Dell's spec sheets, and 19.2 PB from its shop pages"
   ],
   "citedIn": [
    "backend/app/constants.py"

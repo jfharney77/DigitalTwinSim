@@ -1,8 +1,8 @@
 {
-  "property": "accepted-runs",
-  "reason": "batteryWh has no bound in the model; 0 Wh makes the pack capacity zero and the battery-percent readout at engine.py:383 divides by it on the first tick of a laptop (ZeroDivisionError, a 500 from POST /api/simulate)",
+  "property": "refused",
+  "reason": "fixed 2027-01-01; was: batteryWh has no bound in the model; 0 Wh makes the pack capacity zero and the battery-percent readout at engine.py:383 divides by it on the first tick of a laptop (ZeroDivisionError, a 500 from POST /api/simulate)",
   "found": "2026-12-05",
-  "xfail": true,
+  "xfail": false,
   "scenario": {
     "config": {
       "product": "alienware",

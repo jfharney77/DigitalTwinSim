@@ -17,8 +17,8 @@
   "url": "https://www.dell.com/en-us/blog/smart-or-wired-docks-a-practical-guide-for-it/",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "A smart dock can be updated \"even if the laptop is powered off or away from the dock\". A wired dock gets updates \"when the laptop is connected and powered on\", and suits places that restrict Wi-Fi."
   ],
@@ -31,8 +31,8 @@
   "url": "https://www.dell.com/en-us/shop/dell-pro-smart-dock-sd25/apd/210-brqc/docks",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "Dell's console \"configures, deploys, and updates smart docks over Wi-Fi\". The dock cost $299.99 on a stored copy of the page from 2026-12-16."
   ],
@@ -53,7 +53,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site refused the request."
  },
  {
   "url": "https://www.dell.com/support/kbdoc/en-us/000502283/how-to-enroll-a-dell-pro-smart-dock-using-dell-device-management-console",
@@ -68,7 +69,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/kbdoc/nl-be/000501776/smart-dock-zero-touch-provisioning-configureren?lang=en",
@@ -82,7 +84,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/dell-pro-sd25-dock/sd25_adminguide/approximate-firmware-update-duration?guid=guid-12a64f7d-bd53-4d35-8287-48e44d4814dd&lang=en-us",
@@ -96,7 +99,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/sd25/sd25_usersguide/back?guid=guid-1ef7c4ef-4586-4d1a-9582-581adacb55ed&lang=en-us",
@@ -112,7 +116,8 @@
    "README.md",
    "backend/app/anatomy.py",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/sd25/sd25_usersguide/product-specifications?guid=guid-a939eb05-2705-41e6-8720-d9fba1cab5ba&lang=en-us",
@@ -126,6 +131,7 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  }
 ]
