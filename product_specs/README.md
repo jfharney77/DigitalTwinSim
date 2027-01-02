@@ -1,6 +1,6 @@
-# Product specs: 425 more Dell products
+# Product specs: 430 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 214 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 219 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -652,3 +652,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 423 | [Dell laptop on a monitor](DellMonitorSound.md) | client | proposed | Sends its sound along with the picture, also to a screen that has no speakers | `played-in-full-and-heard-by-no-one` |
 | 424 | [PERC dedicated hot spare](DellDedicatedHotSpare.md) | storage | proposed | Waits for one array only, and stays seated when the neighbor has none left | `seated-and-ready-for-someone-else` |
 | 425 | [Avamar backup helper](DellBackupProxyDisk.md) | resilience | proposed | Borrows a machine's disk for the night, forgets to give it back, and the machine writes on a slip that grows | `three-where-there-should-be-two` |
+| 426 | [Connectrix domain number](DellConnectrixDomainID.md) | network | proposed | Keeps a new switch outside with its lamp lit, because somebody in the fabric already has its number | `green-lamp-shut-gate` |
+| 427 | [Dell monitor with several USB-C sockets](DellMonitorUSBCPorts.md) | client | proposed | Takes a picture at one of them, and the others that look just like it only know mice | `three-cables-in-the-same-hole` |
+| 428 | [PowerStore restore](DellPowerStoreRestore.md) | storage | proposed | Takes a picture of the broken state before it goes back, so that going back can be undone as well | `somebody-asks-about-one-o-clock` |
+| 429 | [PowerEdge Secure Boot with its own policy](DellCardFirmwareTrust.md) | server | proposed | Stops at its own RAID card after an update, because the list of stamps wasn't updated with it | `success-with-something-left-out` |
+| 430 | [Avamar checkpoint](DellAvamarCheckpoint.md) | resilience | proposed | Keeps the old state while the cleaning is done, so a big cleaning makes the store fuller first | `less-inside-and-more-taken` |
