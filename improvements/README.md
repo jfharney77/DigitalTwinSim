@@ -16,7 +16,7 @@ Found while writing the specs. Nothing here has been fixed.
 - `stop_all.sh` kills whatever holds the port. GPU's kills :8000, which an unrelated project uses on this machine (IMP-054).
 - The dev backends listen on every interface (IMP-055).
 - `tools/check_twins.py` exits 1, and nothing runs it (IMP-052).
-- The GitLab `deploy-frontend` job points at a `frontend/` directory that does not exist (IMP-053).
+- The GitLab `deploy-frontend` job points at a `frontend/` directory that does not exist (IMP-053; the job was removed on 2027-01-01).
 - Concurrent posts to GPU's live ingest can leave a recording that will not replay (IMP-086).
 - 9 of 10 CustomerSetup drawings have text spilling out of boxes (IMP-035).
 - compose prints unequal values joined by "=" (IMP-036).

@@ -1,5 +1,7 @@
 # IMP-053 The deploy-frontend job targets a directory that does not exist and ignores the tests
 
+**Status (2027-01-01): built.** The job is removed; the Railway site is deployed by hand with `scripts/deploy_railway.sh`.
+
 - **Category:** Engineering
 - **Visual:** no
 - **Priority:** P1
