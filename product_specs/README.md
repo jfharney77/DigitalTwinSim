@@ -1,6 +1,6 @@
-# Product specs: 405 more Dell products
+# Product specs: 410 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 194 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 199 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -632,3 +632,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 403 | [PowerStore and PowerVault volume reservation](DellVolumeReservation.md) | storage | proposed | Lets in only the hosts on a list, and lets in nobody when the list is gone and the lock has stayed | `nobody-on-the-list-and-locked` |
 | 404 | [Dell laptop battery calibration](DellBatteryCalibration.md) | client | proposed | Runs the battery empty once so that the gauge learns the truth, and gives not one minute more | `twenty-percent-of-nothing` |
 | 405 | [Dell parts return](DellPartsReturn.md) | lifecycle | proposed | Sends the new part first, on trust, and makes the dead one worth its full price if it is forgotten on a shelf | `everything-runs-and-four-are-owed` |
+| 406 | [PowerVault ME5 quarantine](DellME5Quarantine.md) | storage | proposed | Locks a group of disks that isn't all there, and waits for the rest before it believes that they are dead | `locked-and-nothing-lost` |
+| 407 | [NetWorker bootstrap](DellNetWorkerBootstrap.md) | resilience | proposed | Saves its own catalog among the backups it lists, and mails you the number, because without the catalog nobody could find it | `all-there-and-nothing-to-be-found` |
+| 408 | [Dell BIOS recovery](DellBIOSRecovery.md) | client | proposed | Wakes a dead PC with a spare copy from its own disk, unless somebody has tidied the disk | `tidied-away-with-the-rest` |
+| 409 | [PowerSwitch and foreign optics](DellThirdPartyOptics.md) | network | proposed | Turns off a plug it doesn't know, and lets it shine if you say that you will answer for it | `whole-and-dark` |
+| 410 | [VxRail express patch](DellVxRailExpressPatch.md) | platform | proposed | Closes an urgent hole before the tested parcel is ready, and carries a red mark until the parcel comes | `red-and-safer` |
