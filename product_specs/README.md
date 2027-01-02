@@ -1,6 +1,6 @@
-# Product specs: 415 more Dell products
+# Product specs: 420 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 204 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 209 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -642,3 +642,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 413 | [PowerScale netgroups](DellOneFSNetgroups.md) | storage | proposed | Goes on letting in guests from a list that was switched off, until the next restart turns them all away | `nothing-broke-because-nobody-asked` |
 | 414 | [Dell DisplayPort monitor at night](DellMonitorWindowShuffle.md) | client | proposed | Says nothing when it goes dark, and the PC takes it for gone and carries your windows away | `both-are-back-and-the-order-is-not` |
 | 415 | [PowerProtect DD3300 cache battery](DellDataDomainWriteBattery.md) | resilience | proposed | Slows down a whole backup night when a small battery tires, and uses the same alarm for a health check | `honest-and-slow` |
+| 416 | [PowerEdge filter bezel](DellFilterBezel.md) | edge | proposed | Blows all its fans at full speed for a moment, because only then can it feel how dirty its filter is | `asleep-between-two-breaths` |
+| 417 | [Data Domain DD Boost user](DellDDBoostPassword.md) | resilience | proposed | Lets the backup program's password run out after ninety days, and gives the warning only to people | `the-notice-hangs-at-the-other-door` |
+| 418 | [Dell laptop Wi-Fi roaming](DellWiFiRoaming.md) | client | proposed | Holds on to the access point it knows, while you sit right under a better one | `two-meters-below-the-better-one` |
+| 419 | [Connectrix optics readings](DellConnectrixSFPReadings.md) | network | proposed | Measures the light at both ends, and finds the guilty part by moving one plug there and back | `the-third-reading-turns-it-round` |
+| 420 | [PowerStore first replication](DellPowerStoreFirstSync.md) | storage | proposed | Begins with its oldest snapshot, and begins again each time that one runs out on the way | `eight-hours-and-as-empty-as-before` |
