@@ -68,3 +68,10 @@ def test_the_reduced_motion_check_runs_on_every_frontend_shard():
     assert f"parallel: {total}" in block
     assert "e2e/run_check.sh reduced_motion" in block
     assert (ROOT / "e2e" / "reduced_motion.check.mjs").is_file()
+
+
+def test_no_job_deploys_to_railway():
+    """The live site is uploaded by hand (scripts/deploy_railway.sh); a pipeline
+    that also uploads to that service would replace it (IMP-053)."""
+    commands = [line for line in CI.splitlines() if not line.lstrip().startswith("#")]
+    assert not [line for line in commands if "railway" in line.lower()]
