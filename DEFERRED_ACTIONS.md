@@ -128,24 +128,6 @@ tarball if the skill is not saved anywhere else.
 
 ## 4. Repair or remove the frontend deploy jobs in `.gitlab-ci.yml`
 
-**What.** `validate-frontend` runs `cd frontend` at the repo root, and
-`deploy-frontend` pushes to Railway. The repo root has no `frontend/`
-directory, so `validate-frontend` fails on every pipeline, and the deploy
-never runs. These jobs predate this pass. The new `component-index`,
-`root-pytest-conftests` and `pytest` jobs are in the same stage and do not
-depend on them.
-
-**Why.** The spec asks for CI that runs the suite. A stage that always goes
-red hides whether the new jobs pass.
-
-**Commands.** Either point the jobs at a real frontend, for example
-`cd GPU/frontend`, or remove both jobs:
-
-```bash
-# edit .gitlab-ci.yml: delete the validate-frontend and deploy-frontend jobs,
-# and drop "deploy" from stages if nothing else uses it
-```
-
-**Check first.** Whether the Railway service `DigitalTwinSim-frontend` is
-still live and what it was deploying. Removing the job stops future deploys.
-Do not touch the Railway service itself from here.
+Done. `validate-frontend` was removed earlier and `deploy-frontend` on
+2027-01-01; the Railway site is deployed by hand with
+`scripts/deploy_railway.sh` (`docs/STATIC_HOSTING.md`).

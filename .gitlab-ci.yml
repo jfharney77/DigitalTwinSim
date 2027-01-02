@@ -677,18 +677,6 @@ budgets:
       - budgets-report.txt
 # END CI-FRONTENDS
 
-deploy-frontend:
-  stage: deploy
-  image: node:20
-  needs: [build-frontends]
-  script:
-    - npm install -g @railway/cli
-    - railway status
-    - rm -rf frontend/dist
-    - railway up --service DigitalTwinSim-frontend
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-
 # Browser smoke tests: start each component's backend + frontend, load every
 # route in its frontend/smoke.json in Chromium, and fail on page errors,
 # console errors, failed /api calls or an error fallback (see e2e/README.md).

@@ -226,8 +226,9 @@ with `site/` copied in. Nothing is built on Railway and no backend runs there, s
 the local ports of `ports.json` don't matter. The script uploads to the project
 that `railway link` chose for the checkout and replaces what the service
 `DigitalTwinSim-frontend` shows; the dashboard can redeploy the version before.
-A push to GitLab's `main` still runs the older `deploy-frontend` job, which
-targets the same service.
+No pipeline deploys there: the old GitLab `deploy-frontend` job, which targeted
+the same service, was removed on 2027-01-01. GitLab runs the pipeline file of the
+commit it is given, so don't push an older commit to GitLab's `main`.
 
 ## Degraded on the hosted site
 

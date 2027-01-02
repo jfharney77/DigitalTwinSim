@@ -479,7 +479,7 @@ Every narrative twin (353 of them; not GPU, whose `app/tour.py` is the older spe
 - `origin` → `git@github.com:jfharney77/DigitalTwinSim.git` (SSH; HTTPS password auth is no longer accepted and no token is configured)
 - `gitlab` → `git@gitlab.com:metsfan77/DigitalTwinSim.git`
 
-`gitlab`'s `main` is still the July snapshot. Updating it runs a Railway deploy job (`deploy-frontend` in `.gitlab-ci.yml`), so do that only when asked. A push to GitHub's `main` starts the hosted-site build (`pages.yml`), which can publish only once Pages is enabled for the repository. `add-ai-factory-twins`, the long-lived branch used until 2026-12-27, is merged.
+`gitlab`'s `main` is still the July snapshot. Update it only when asked, and only to a commit without the `deploy-frontend` job (removed 2027-01-01): GitLab runs the pipeline file of the commit it is given, and that job would replace the Railway site. A push to GitHub's `main` starts the hosted-site build (`pages.yml`), which can publish only once Pages is enabled for the repository. `add-ai-factory-twins`, the long-lived branch used until 2026-12-27, is merged.
 
 ### What landed in December 2026
 
