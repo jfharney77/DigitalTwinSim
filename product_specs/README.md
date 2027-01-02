@@ -1,6 +1,6 @@
-# Product specs: 410 more Dell products
+# Product specs: 415 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 199 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 204 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -637,3 +637,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 408 | [Dell BIOS recovery](DellBIOSRecovery.md) | client | proposed | Wakes a dead PC with a spare copy from its own disk, unless somebody has tidied the disk | `tidied-away-with-the-rest` |
 | 409 | [PowerSwitch and foreign optics](DellThirdPartyOptics.md) | network | proposed | Turns off a plug it doesn't know, and lets it shine if you say that you will answer for it | `whole-and-dark` |
 | 410 | [VxRail express patch](DellVxRailExpressPatch.md) | platform | proposed | Closes an urgent hole before the tested parcel is ready, and carries a red mark until the parcel comes | `red-and-safer` |
+| 411 | [PowerStore and PowerMax acclimation](DellHardwareAcclimation.md) | facility | proposed | Has to stand in the room for up to sixteen hours before anyone may switch it on | `paid-for-the-question-mark` |
+| 412 | [PowerSwitch cable test](DellCopperCableTest.md) | network | proposed | Calls into a dead copper cable and hears from the echo how many meters away the break is | `the-break-is-the-mirror` |
+| 413 | [PowerScale netgroups](DellOneFSNetgroups.md) | storage | proposed | Goes on letting in guests from a list that was switched off, until the next restart turns them all away | `nothing-broke-because-nobody-asked` |
+| 414 | [Dell DisplayPort monitor at night](DellMonitorWindowShuffle.md) | client | proposed | Says nothing when it goes dark, and the PC takes it for gone and carries your windows away | `both-are-back-and-the-order-is-not` |
+| 415 | [PowerProtect DD3300 cache battery](DellDataDomainWriteBattery.md) | resilience | proposed | Slows down a whole backup night when a small battery tires, and uses the same alarm for a health check | `honest-and-slow` |
