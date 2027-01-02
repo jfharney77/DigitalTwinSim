@@ -1,6 +1,6 @@
-# Product specs: 420 more Dell products
+# Product specs: 425 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 209 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 214 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -647,3 +647,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 418 | [Dell laptop Wi-Fi roaming](DellWiFiRoaming.md) | client | proposed | Holds on to the access point it knows, while you sit right under a better one | `two-meters-below-the-better-one` |
 | 419 | [Connectrix optics readings](DellConnectrixSFPReadings.md) | network | proposed | Measures the light at both ends, and finds the guilty part by moving one plug there and back | `the-third-reading-turns-it-round` |
 | 420 | [PowerStore first replication](DellPowerStoreFirstSync.md) | storage | proposed | Begins with its oldest snapshot, and begins again each time that one runs out on the way | `eight-hours-and-as-empty-as-before` |
+| 421 | [Dell fiber links](DellFiberPolarity.md) | network | proposed | Light up only if the two strands change sides an odd number of times on the way | `every-piece-is-good` |
+| 422 | [PowerFlex maintenance modes](DellPowerFlexMaintenance.md) | platform | proposed | Lets a server step out in a moment and goes without a second copy, or copies for hours first | `the-thread-between-these-two` |
+| 423 | [Dell laptop on a monitor](DellMonitorSound.md) | client | proposed | Sends its sound along with the picture, also to a screen that has no speakers | `played-in-full-and-heard-by-no-one` |
+| 424 | [PERC dedicated hot spare](DellDedicatedHotSpare.md) | storage | proposed | Waits for one array only, and stays seated when the neighbor has none left | `seated-and-ready-for-someone-else` |
+| 425 | [Avamar backup helper](DellBackupProxyDisk.md) | resilience | proposed | Borrows a machine's disk for the night, forgets to give it back, and the machine writes on a slip that grows | `three-where-there-should-be-two` |
