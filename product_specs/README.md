@@ -1,6 +1,6 @@
-# Product specs: 395 more Dell products
+# Product specs: 400 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 184 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 189 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -622,3 +622,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 393 | [Backup multiplexing into a Data Domain](DellDataDomainMultiplexing.md) | resilience | proposed | Shuffles four servers into one stream for the sake of a tape that isn't there, and the vault recognizes nothing | `every-word-known` |
 | 394 | [A Thunderbolt dock before sign-in](DellDockBeforeSignIn.md) | client | proposed | Stays silent until you have signed in, and the keyboard you wanted to sign in with hangs on it | `the-key-is-behind-the-door` |
 | 395 | [PowerEdge confidential virtual machine](DellConfidentialVM.md) | server | proposed | Lives in a house whose owner can't look into its room, and for that it can no longer be carried out asleep | `noise-to-the-landlord` |
+| 396 | [PowerSwitch route table](DellRouteTableFull.md) | network | proposed | Learns 40,000 ways and has room in its chip for 32,768, so it knows the rest and can't use them | `in-the-atlas-not-on-the-card` |
+| 397 | [Seeding a Data Domain copy](DellReplicationSeeding.md) | storage | proposed | Sends the first hundred terabytes by truck, because the line would need three months for what the truck does in two days | `faster-than-the-line` |
+| 398 | [PowerEdge GPU row remapping](DellGPURowRemap.md) | server | proposed | Has spare rows for bad memory, puts them in only at a reset, and throws the card out with 504 of them unused | `the-plan-is-right-and-not-in-force` |
+| 399 | [Dell P3424WEB and a Dell Pro laptop](DellMonitorPowerTalk.md) | client | proposed | A cable that should bring power, two ends that don't finish talking, and a battery that runs down on the plug | `two-hours-on-the-mains-two-hours-lighter` |
+| 400 | [Changed block tracking](DellChangedBlockTracking.md) | platform | proposed | Keeps a list of what has changed, tears it up after a power cut, and reads everything again because it can't be sure | `nine-hundred-eighty-to-be-safe` |
