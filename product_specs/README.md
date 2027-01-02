@@ -1,6 +1,6 @@
-# Product specs: 400 more Dell products
+# Product specs: 405 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 189 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 194 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -627,3 +627,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 398 | [PowerEdge GPU row remapping](DellGPURowRemap.md) | server | proposed | Has spare rows for bad memory, puts them in only at a reset, and throws the card out with 504 of them unused | `the-plan-is-right-and-not-in-force` |
 | 399 | [Dell P3424WEB and a Dell Pro laptop](DellMonitorPowerTalk.md) | client | proposed | A cable that should bring power, two ends that don't finish talking, and a battery that runs down on the plug | `two-hours-on-the-mains-two-hours-lighter` |
 | 400 | [Changed block tracking](DellChangedBlockTracking.md) | platform | proposed | Keeps a list of what has changed, tears it up after a power cut, and reads everything again because it can't be sure | `nine-hundred-eighty-to-be-safe` |
+| 401 | [PowerSwitch route dampening](DellRouteDampening.md) | network | proposed | Gives a road that comes and goes a bad mark, and stays away from it for half an hour after it is sound again | `mended-and-still-avoided` |
+| 402 | [PowerEdge PCIe link check](DellPCIeLinkDowngrade.md) | server | proposed | Counts the lanes once at the start, and doesn't look up when the road is halved an hour later | `checked-at-seven` |
+| 403 | [PowerStore and PowerVault volume reservation](DellVolumeReservation.md) | storage | proposed | Lets in only the hosts on a list, and lets in nobody when the list is gone and the lock has stayed | `nobody-on-the-list-and-locked` |
+| 404 | [Dell laptop battery calibration](DellBatteryCalibration.md) | client | proposed | Runs the battery empty once so that the gauge learns the truth, and gives not one minute more | `twenty-percent-of-nothing` |
+| 405 | [Dell parts return](DellPartsReturn.md) | lifecycle | proposed | Sends the new part first, on trust, and makes the dead one worth its full price if it is forgotten on a shelf | `everything-runs-and-four-are-owed` |
