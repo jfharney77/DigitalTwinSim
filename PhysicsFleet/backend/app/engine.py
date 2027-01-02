@@ -40,6 +40,8 @@ from .models import (
 )
 
 DT_D = 1.0
+#: The minutes one site can be down in one day.
+DAY_MIN = 1440.0
 
 
 def demand_multiplier(curve: str, day: int) -> float:
@@ -137,6 +139,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     truck_rolls = 0
     drift = 0.0
     outage_min = 0.0
+    # Downtime an event has caused and the clock has not reached yet.
+    outage_owed = 0.0
     version_current = 1.0              # fraction of fleet on latest software
     backlog_h = 0.0                    # ops work waiting for hours
     hours_cum = 0.0
@@ -267,7 +271,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         ),
                     ))
                 else:
-                    outage_min += C("bad_change_outage_minutes")
+                    outage_owed += C("bad_change_outage_minutes")
                     backlog_h += 8.0
                     log.append(LogEntry(
                         t_d=t, severity="critical",
@@ -311,7 +315,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     ))
             if not ro_charged and t - ro_start >= ro_stop:
                 ro_charged = True
-                outage_min += C("bad_change_outage_minutes") * ro_hit / max(ro_nodes, 1)
+                outage_owed += C("bad_change_outage_minutes") * ro_hit / max(ro_nodes, 1)
                 backlog_h += 8.0
                 log.append(LogEntry(
                     t_d=t, severity="critical",
@@ -393,17 +397,16 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         # site; the fleet's figure is that site's minutes over all sites.
         if edge and not cfg.two_node_ha:
             if new_faults > 0:
-                outage_min += C("edge_truck_outage_minutes") / max(sites, 1) \
+                outage_owed += C("edge_truck_outage_minutes") / max(sites, 1) \
                     * new_faults
-                truck_rolls += new_faults
         else:
             for site, landed in struck.items():
                 down = down_at[site]
                 if nodes_per - down >= 1 and down <= tolerated \
                         and (nodes_per - down) * wl.vm_size_capacity >= site_demand:
-                    outage_min += C("ha_failover_minutes") * landed / max(sites, 1)
+                    outage_owed += C("ha_failover_minutes") * landed / max(sites, 1)
                 else:
-                    outage_min += C("no_headroom_outage_minutes") / max(sites, 1)
+                    outage_owed += C("no_headroom_outage_minutes") / max(sites, 1)
         # Exposure: served but unprotected, site by site. vSAN re-protects a
         # lost node's data onto a spare host the day it fails, if one exists:
         # FTT=n places 2n+1 components on distinct hosts, so re-protection
@@ -458,6 +461,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             per_fault = C("remediate_auto_h") if automated else C("remediate_manual_h")
             if edge and not automated:
                 per_fault += C("truck_roll_h")
+            # One truck a fault: a site with no second node always needs one,
+            # a two-node site only when nobody can fix it remotely.
+            if edge and (not cfg.two_node_ha or not automated):
                 truck_rolls += new_faults
             backlog_h += per_fault * new_faults
 
@@ -527,7 +533,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 t_d=t, severity="critical",
                 message="Capacity outage — demand above installed capacity",
             ))
-            outage_min += 120.0
+            outage_owed += 120.0
         headroom = 100.0 * (capacity - demand_now) / capacity if capacity else 0.0
 
         # --- APEX economics -------------------------------------------------
@@ -553,13 +559,18 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         vm_hours_acc += served_asvc * 24.0
         util = 100.0 * served_asvc / base if base else 0.0
         if p == "apex" and demand_now > buffer_cap:
-            outage_min += 60.0
+            outage_owed += 60.0
             if t % 7 == 0:
                 log.append(LogEntry(
                     t_d=t, severity="critical",
                     message="Demand above base+buffer — capacity outage (the too-small buffer)",
                 ))
 
+        # A day holds one day of downtime: what an event costs beyond that is
+        # charged on the days that follow (IMP-1007).
+        outage_today = min(outage_owed, DAY_MIN)
+        outage_min += outage_today
+        outage_owed -= outage_today
         # outage_min is already per average site, so the denominator is one
         # site's minutes.
         total_min = (t + 1) * 24 * 60

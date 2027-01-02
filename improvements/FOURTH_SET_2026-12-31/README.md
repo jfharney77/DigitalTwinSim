@@ -1,6 +1,6 @@
 # Improvements, fourth set: IMP-301 to IMP-1300 (2026-12-31)
 
-1,000 proposals, none built. They continue the numbering in [`../README.md`](../README.md). Every one of the 240 runnable twins has at least one item, and 240 items are about the repository as a whole.
+1,000 proposals. The 18 P1 items are built (2027-01-01, see [the batch record](../BATCH_2027-01-01.md)); the rest are not. They continue the numbering in [`../README.md`](../README.md). Every one of the 240 runnable twins has at least one item, and 240 items are about the repository as a whole.
 
 P1 18, P2 733, P3 249. 240 are visual and 760 are not. Effort for a person is S (under 2 hours) 265, M (2 to 6 hours) 730, or L (more than 6 hours) 5. P1 means that something is wrong or misleading today, or that the item protects other work.
 
@@ -23,7 +23,7 @@ P1 18, P2 733, P3 249. 240 are visual and 760 are not. Effort for a person is S 
 
 ## Build first
 
-The P1 items:
+The P1 items, all built on 2027-01-01:
 
 - [IMP-403](servers.md): `DellPowerEdgeR7725`: Decide how local the DIMM tier is on two sockets (M)
 - [IMP-967](physics-gpu-compose.md): `PhysicsAIFactory`: Stop a GPU peak of 0 W from crashing the power cap (S)

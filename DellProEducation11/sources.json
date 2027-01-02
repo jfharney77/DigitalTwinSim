@@ -17,8 +17,8 @@
   "url": "https://media2store2.blob.core.windows.net/storage/item_spec/26/266400.pdf",
   "label": null,
   "publisher": "Dell Pro Education 11 sales sheet",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "\"Screwless top-mount keyboard\", \"tamper and spill resistant\", and drops of up to 48 inches. The sheet says batteries and keyboards are made for customers to get at."
   ],
@@ -31,8 +31,8 @@
   "url": "https://services.google.com/fh/files/misc/chromebook_repair_best_practices_guide.pdf",
   "label": null,
   "publisher": "Google",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "Google's repair guide for schools names \"disappearing keys\" beside cracked screens and broken hinge caps."
   ],
@@ -45,8 +45,8 @@
   "url": "https://www.dell.com/en-us/shop/laptop-computers/spd/dellproeducation11pe11260",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "$1,001 as a clamshell and $1,050 as a 2-in-1. The basic warranty is by post for 12 months; repair on site costs extra. A stored copy of the page from 2026-12-18."
   ],
@@ -67,7 +67,8 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pe11260-education-2-in-1-laptop/dell-pro-edu-11-pe11260-2in1-service-manual/removing-the-battery?guid=guid-b223f805-8185-4cba-8072-bcca4fa1af38&lang=en-us",
@@ -81,7 +82,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pe11260-education-2-in-1-laptop/dell-pro-edu-11-pe11260-2in1-service-manual/removing-the-keyboard?guid=guid-c080bbf6-f0ec-41c0-9987-fcef8b4051e6&lang=en-us",
@@ -96,7 +98,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pe11260-education-2-in-1-laptop/dell-pro-edu-11-pe11260-2in1-service-manual/removing-the-system-board?guid=guid-fe028b4c-336c-4a0f-865a-ffc1790e8db7&lang=en-us",
@@ -110,7 +113,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pe11260-education-2-in-1-laptop/dell-pro-edu-11-pe11260-2in1-service-manual/screw-list?guid=guid-48628ab5-5d26-4568-a4e4-f8b5a7a737ff&lang=en-us",
@@ -124,6 +128,7 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  }
 ]

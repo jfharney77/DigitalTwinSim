@@ -430,7 +430,7 @@ GUIDED_SCENARIOS = [
                     "law for SAC solder, the hour is worth about 93 "
                     "reference cycles per day. The A/B panel runs the same "
                     "job on the liquid-cooled XE9712: a 24 K swing peaking "
-                    "at 56 °C, about 8.5 reference cycles per day, 11 "
+                    "at 56 °C, about 8.6 reference cycles per day, 11 "
                     "times less. The liquid swing is not the cold plate "
                     "alone: when all 72 GPUs pause, the water warming "
                     "inside each tray cools too. Comparative solder-joint wear only, "
@@ -439,7 +439,7 @@ GUIDED_SCENARIOS = [
                 expert=(
                     "XE9680 B200, 60 s pause per 600 s: ΔT ≈ 50 K at "
                     "88 °C peak, 6 cycles/h, ≈ 93 ref cycles/day (SAC). "
-                    "XE9712: 24 K at 56 °C, ≈ 8.5. Ratio 11× (5.3× SnPb)."
+                    "XE9712: 24 K at 56 °C, ≈ 8.6. Ratio 11× (5.3× SnPb)."
                 ),
             ),
         ],
@@ -549,7 +549,8 @@ GUIDED_SCENARIOS = [
                 ),
                 standard=(
                     "A CDU supply excursion at t=300 s: 25 → 42 °C. "
-                    "ΔT is unchanged (same heat, same flow), so the "
+                    "ΔT hardly moves (same heat, same litres; warmer "
+                    "water is a little lighter, 12.2 to 12.3 °C), so the "
                     "whole loop translates upward and the return "
                     "approaches the 65 °C throttle line. Every tray "
                     "takes the same warmer inlet, so all of them lose "
@@ -559,7 +560,7 @@ GUIDED_SCENARIOS = [
                     "scenario in rule form."
                 ),
                 expert=(
-                    "Supply +17 K, ΔT const → every tray and the return "
+                    "Supply +17 K, ΔT 12.2 → 12.3 K (ρ) → every tray and the return "
                     "+17 K toward the 65 °C line. Economization = margin sold for "
                     "chiller savings."
                 ),

@@ -379,7 +379,8 @@ def test_the_maps_are_two_and_the_xr7620s_is_well_formed():
                     or a.y + a.h <= b.y or b.y + b.h <= a.y), f"{a.id} overlaps {b.id}"
     by_id = {r.id: r for r in m.regions}
     assert by_id["cpu1"].x + by_id["cpu1"].w <= by_id["gpu-1"].x, "cards sit behind the processors"
-    assert any("Not opened" in src["label"] for src in m.sources)
+    # N+1 fans rests on a review that was read, not on Dell's refused guide (IMP-1291).
+    assert any("StorageReview" in src["label"] for src in m.sources)
 
 
 # --- the lesson -----------------------------------------------------------------------

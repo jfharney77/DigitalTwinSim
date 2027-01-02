@@ -15,6 +15,9 @@ TI-127 (the rack's trays fed in parallel rather than in series) moved every
 XE9712 case on purpose: ``air-vs-liquid``, ``populate``, ``warm-water``,
 ``pump-down`` and the warm-water lab. The XE7745 and XE9680 digests are the
 ones pinned before it.
+
+IMP-982 gave the rack's water its density (it was taken as 1 kg/L), which
+moved the same five XE9712 cases again, by 0.3 to 1% of the coolant's rise.
 """
 
 from __future__ import annotations
@@ -55,13 +58,13 @@ PINNED = {
     "guided:positional": "b2c4230b503f6cdb",
     "guided:power-plant": "be3237c78122358e",
     "guided:starved": "bb37522f992239db",
-    "guided:air-vs-liquid": "70c0ab0e379cb8fd",
-    "guided:populate": "c3c6e936aaf15bea",   # trip tick's base load, then TI-127
-    "guided:warm-water": "953d5dfd8f4a54cd",
-    "guided:pump-down": "951624a2169d0597",
+    "guided:air-vs-liquid": "81c67735327a201e",
+    "guided:populate": "fe4df397b6d94229",   # trip tick's base load, then TI-127
+    "guided:warm-water": "52840cd76ac0a6a8",
+    "guided:pump-down": "2595239d01b6463f",
     "lab:worst-seat": "b2c4230b503f6cdb",
     "lab:starved-not-stalled": "0d7d20c401a1d3fd",
-    "lab:warm-water-pump-down": "e132500dae43f598",
+    "lab:warm-water-pump-down": "e938869bb6c036f1",
 }
 
 

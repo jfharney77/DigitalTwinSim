@@ -17,8 +17,8 @@
   "url": "https://www.dell.com/en-us/infohub/articles/rack-scale-management-protection-and-automation-for-ai-infrastructure-with-dell-integrated-rack-controller",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "The rope sensors know two states, fluid or none. With a cooling unit in the row the controller closes the valve and sends the orders, and with one inside the rack it only sends the orders."
   ],
@@ -39,7 +39,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-nz/integrated-rack-controller/irc_1.1.0_ug/policy-settings?guid=guid-54d83a21-3bb4-4934-b765-968ff228684f&lang=en-us",
@@ -55,7 +56,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/integrated-rack-controller/irc_1.0.0_ug/About-Integrated-Rack-Controller?guid=guid-e3a06dc3-62c1-4945-9c71-e98dd5a4a149&lang=en-us",
@@ -69,7 +71,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/integrated-rack-controller/irc_1.0.0_ug/policy-settings?guid=guid-54d83a21-3bb4-4934-b765-968ff228684f&lang=en-us",
@@ -83,7 +86,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/integrated-rack-controller/pe_irc_ism_pub/integrated-rack-controller-overview?guid=guid-e7cce43e-3ec7-4db8-9256-ba276cfda1a1&lang=en-us",
@@ -99,6 +103,7 @@
    "README.md",
    "backend/app/anatomy.py",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  }
 ]

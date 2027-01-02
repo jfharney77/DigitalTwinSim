@@ -1,30 +1,45 @@
-"""An open question, kept visible (DCI-220), not a change.
+"""Which reading of two sockets the twin serves (DCI-220, IMP-403).
 
-The R7725 has two sockets, yet its trace sends every DIMM access to local
-memory at 100 ns. Split the DIMM tier by socket with the R960's interleave
-rule (half of an interleaved pool on the other socket) and its illustrative
-ratio of 1.7, and the DIMM tier averages 135 ns, the ``spill`` step reads
-162.5 ns and the ``tier`` step 139.1 ns. Whether to model that is the
-owner's decision: the lesson here is the CXL tier, and the first-touch
-placement the twin describes may keep most DIMM accesses local.
-
-The test below is a strict xfail, so modelling it turns this file red until
-the question is closed here.
+Every DIMM access is counted as local, the first-touch case the twin tells.
+The README also gives the figures for a program that interleaves its memory
+over both sockets, with the R960's rule (half of an interleaved pool on the
+other socket) and its illustrative ratio of 1.7. Both are held here.
 """
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
-from app.engine import simulate
+from app.engine import CXL_NS, DIMM_NS, simulate
+from twinkit import numa
+
+README = Path(__file__).parents[2] / "README.md"
+REMOTE_RATIO = 1.7
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="waiting on the owner: the DIMM tier is treated as all local on two sockets "
-    "(it would read 162.5 ns at spill and 139.1 ns at tier, not 133 and 105)",
-)
-def test_dimm_accesses_are_split_by_socket():
+def _interleaved_ns(cxl_share: float) -> float:
+    dimm = 1 - cxl_share
+    return float(numa.mean_cost(
+        {numa.NEAR: dimm / 2, numa.FAR: dimm / 2, "cxl": cxl_share},
+        {numa.NEAR: numa.Tier("near", DIMM_NS),
+         numa.FAR: numa.Tier("far", DIMM_NS * REMOTE_RATIO),
+         "cxl": numa.Tier("cxl", CXL_NS)},
+    ))
+
+
+def test_the_served_latencies_are_the_first_touch_case():
     by_phase = {s.phase: s for s in simulate()}
-    assert abs(by_phase["spill"].mean_access_ns - 162.5) <= 0.5
-    assert abs(by_phase["tier"].mean_access_ns - 139.1) <= 0.5
+    assert by_phase["spill"].mean_access_ns == 133
+    assert by_phase["tier"].mean_access_ns == 105
+
+
+@pytest.mark.parametrize("share,ns", [(0.0, 135.0), (1 / 6, 162.5), (0.025, 139.1)])
+def test_the_interleaved_figures_in_the_readme_are_worked_out(share, ns):
+    assert _interleaved_ns(share) == pytest.approx(ns, abs=0.05)
+    assert f"{ns:g}" in README.read_text()
+
+
+def test_tiering_lowers_the_mean_either_way():
+    assert _interleaved_ns(0.025) < _interleaved_ns(1 / 6)

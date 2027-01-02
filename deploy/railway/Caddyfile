@@ -1,0 +1,19 @@
+{
+	admin off
+	auto_https off
+}
+
+# Railway names the port to listen on; its edge does HTTPS.
+:{$PORT:8080} {
+	root * /srv
+	encode zstd gzip
+	# Bundles carry a hash in their name and never change; the rest is asked for again.
+	@hashed path_regexp hashed /assets/[^/]+-[A-Za-z0-9_-]{8}\.(js|css)$
+	header Cache-Control "no-cache"
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	header X-Content-Type-Options nosniff
+	file_server
+	handle_errors {
+		respond "{err.status_code} {err.status_text}" {err.status_code}
+	}
+}

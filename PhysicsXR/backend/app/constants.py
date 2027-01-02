@@ -188,7 +188,7 @@ CONSTANTS: dict[str, Constant] = {
     ),
     "xr7620_fan_count": Constant(
         value=6, unit="fans",
-        source="PowerEdge XR7620 Installation and Service Manual (dell.com, read 2026-12-10): 'The PowerEdgeXR7620 system supports six cooling fans'; 'Hot-swap fans are not supported' (thermal restriction matrix). N+1 is the technical guide's, which was not opened",
+        source="PowerEdge XR7620 Installation and Service Manual (dell.com, read 2026-12-10): 'The PowerEdgeXR7620 system supports six cooling fans'; 'Hot-swap fans are not supported' (thermal restriction matrix). N+1 is from StorageReview's review (read 2027-01-01): 'It supports N+1 fan redundancy'",
         estimated=False,
         blurb="Fan population on the XR7620.",
     ),

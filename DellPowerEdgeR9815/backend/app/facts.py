@@ -36,8 +36,7 @@ FACTS = [
     from_dell("\"DIMM mixing configurations are not supported. All DIMM slots must be populated with the exact same DIMMs.\" 1, 2, 4, 8, 12 or 16 modules.",
               *_RULES, "2026-12-30"),
     from_dell("Peak memory speed 1,024 GB/s with RDIMM and 1,638.4 GB/s with MRDIMM. The article is dated 11 November 2026.", *_NOTE, "2026-12-30"),
-    from_dell("2U, up to 16 or 24 E3.S drives of the sixth PCIe generation, up to four fans, two supplies of 800 to 3,200 W, air or liquid cooling. The page "
-              "speaks of \"1U compute density\" in another place.", *_PRODUCT, "2026-12-30"),
+    from_dell("2U, up to 16 or 24 E3.S drives of the sixth PCIe generation, up to four fans, two supplies of 800 to 3,200 W, air or liquid cooling.", *_PRODUCT, "2026-12-30"),
     from_other("A reseller quoting Dell's manual: in rooms rated for more heat than usual (classes A3 and A4), MRDIMMs and RDIMMs of 96 GB and more are not supported.",
                "Servnet UK, Dell PowerEdge R9815 data sheet", "https://www.servnetuk.com/datasheet/dell-poweredge-r9815", "2026-12-30"),
     worked_out("16 channels x 8 bytes x 8,000 million is 1,024 GB/s, or 4 GB/s for each of 256 cores. At 12,800 it is 1,638.4 GB/s, or 6.4 for each core."),

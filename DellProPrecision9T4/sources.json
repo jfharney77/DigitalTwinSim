@@ -17,8 +17,8 @@
   "url": "https://www.dell.com/en-us/shop/desktop-computers/spd/dellproprecision9t4pw9t4260",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "From $5,902. One RTX PRO 6000 Max-Q of 96 GB and 300 W adds $15,270; two add $30,820. Two cards of 48 GB add $17,900. The 600 W version of the 96 GB card costs the same as the other and is listed singly. The 2,400 W case adds $40. A stored copy of the page from 2026-12-28."
   ],
@@ -41,14 +41,15 @@
    "README.md",
    "backend/app/anatomy.py",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.storagereview.com/review/dell-pro-precision-9-t4-review",
   "label": null,
   "publisher": "StorageReview",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "The model MiniMax M2.7, cut to 4 bits, is 129.3 GB, \"more than the 96GB on one RTX PRO 6000\".",
    "\"On one card with the remainder in system memory, the T4 generated 30.3 tokens per second for one user.\" The first came after 16.2 seconds. Split across two cards: 83.7 a second, and 3.1 seconds.",

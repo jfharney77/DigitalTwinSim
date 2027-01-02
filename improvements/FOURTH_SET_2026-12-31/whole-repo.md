@@ -1032,6 +1032,8 @@ P2, effort M, not visual
 
 #### IMP-1188. Refuse a power supply of 0 W in `DellPowerEdgeR760Thermal`
 
+**Status (2027-01-01): built.** `psu_capacity_w` must be at least 1 W; 0 is refused with a 422.
+
 P1, effort S, not visual
 
 - **Problem:** A strict expected failure records a division by zero with `psu_capacity_w` at 0.
@@ -1039,6 +1041,8 @@ P1, effort S, not visual
 - **Done when:** The saved case returns 422 and the mark is removed.
 
 #### IMP-1189. Correct the sentence about the second processor in `DellPowerEdgeR760Thermal`
+
+**Status (2027-01-01): built.** The description puts the two processors side by side, in the same air, as the engine does.
 
 P1, effort S, not visual
 
@@ -1194,6 +1198,8 @@ P2, effort M, not visual
 
 #### IMP-1208. Point the front-page check at `components.json`
 
+**Status (2027-01-01): built.** `tools/check_twins.py` reads the hub's list from `components.json`, passes on every twin and runs on each pull request.
+
 P1, effort S, not visual
 
 - **Problem:** `tools/check_twins.py` reports 240 names missing from `index.html`, but the page reads them from `components.json` when it loads.
@@ -1201,6 +1207,8 @@ P1, effort S, not visual
 - **Done when:** The tool reports only real faults and can be run in CI.
 
 #### IMP-1209. Open a few apps in a browser on every pull request
+
+**Status (2027-01-01): built.** Each pull request opens five fixed apps and the ones it changed, up to 32 in all (`scripts/smoke_sample.py`).
 
 P1, effort M, not visual
 
@@ -1217,6 +1225,8 @@ P2, effort M, not visual
 - **Done when:** Failures open one issue.
 
 #### IMP-1211. Open the other 179 apps on Vite 6 once
+
+**Status (2027-01-01): built.** The results are in [`../BROWSER_SWEEP_2027-01-01.md`](../BROWSER_SWEEP_2027-01-01.md).
 
 P1, effort M, not visual
 
@@ -1672,6 +1682,8 @@ P2, effort S, not visual
 
 #### IMP-1267. Raise the smallest text on the pages
 
+**Status (2027-01-01): built.** Page text is at least 11 px (`--text-min`), and the browser check fails a smaller one. Text inside drawings is not covered.
+
 P1, effort M, not visual
 
 - **Problem:** 801 rules in 188 style files set text at 9 or 10 pixels.
@@ -1860,6 +1872,8 @@ P3, effort M, not visual
 
 #### IMP-1290. Open the pages behind the 28 newest twins
 
+**Status (2027-01-01): built.** 96 of the 179 pages were opened and compared. The other 83 could not be read, and `source_checks.json` says why for each.
+
 P1, effort M, not visual
 
 - **Problem:** 179 of their 189 recorded sources were read only as summaries.
@@ -1867,6 +1881,8 @@ P1, effort M, not visual
 - **Done when:** `howRead` says `opened` with a date, or the reason that it can't be.
 
 #### IMP-1291. Open the sources marked "not opened" in the physics apps
+
+**Status (2027-01-01): built.** No physics app cites an unread page. One claim moved to a page that was read, one source was dropped, and four are now read from search results.
 
 P1, effort M, not visual
 

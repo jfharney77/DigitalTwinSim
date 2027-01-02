@@ -71,17 +71,13 @@ INVALID = invalid_payloads(Scenario, SCENARIOS)
 
 # Nothing in this trace is a signed quantity by design: counts, hours,
 # kilograms, dollars, percentages, and an ambient temperature that is 22 °C
-# or a heatwave peak. The four fields listed are here only because the engine
-# can report them below zero when heatwaves overlap (findings: see
-# test_sites_up_stay_between_zero_and_the_fleet and
-# test_availability_is_never_negative); their arithmetic is still checked on
-# every tick.
-SIGNED = ("sites_up", "coverage_pct", "subscribers_served_k", "availability_pct")
+# or a heatwave peak.
+SIGNED: tuple[str, ...] = ()
 
-# Both findings need heatwaves that overlap on a standard-temperature fleet,
+# Two defects fixed on 2027-01-01 needed heatwaves that overlap on a standard-temperature fleet,
 # which a draw over every event and both products reaches rarely. This draw
-# stays there, so the properties that carry the xfail marks fail on the first
-# few examples instead of passing by luck.
+# stays there, so their properties would fail on the first few examples
+# if either came back.
 OVERLAPPING_HEATWAVES = st.builds(
     lambda config, days, peaks: Scenario(
         config=config.model_copy(update={
@@ -98,8 +94,8 @@ OVERLAPPING_HEATWAVES = st.builds(
     st.lists(st.floats(41.0, C("extended_temp_limit_c")), min_size=5, max_size=5),
 )
 
-# For the properties that carry a finding: the shrunk example is already
-# saved as a fixture, so do not spend the budget shrinking it again each run.
+# The shrunk examples of those defects are saved as fixtures, so these
+# properties search and do not shrink.
 FIND_ONLY = settings(property_settings(), phases=(Phase.explicit, Phase.generate))
 
 MONOTONE = (
@@ -125,6 +121,9 @@ def check_telecom(scenario: Scenario, trace, summary) -> None:
     mismatches = 0
     outage_h = 0.0
     site_hours = 0.0
+    waves: list[tuple[int, int, float]] = []  # (day it struck, sites it took, hours each is dark)
+    down = 0  # sites dark now; they come back together, when the last wave's are repaired
+    brief = 0.0  # short outages not yet lived through
     heat_until, heat_peak = -1, 22.0
     for s in trace:
         t = s.t_d
@@ -140,7 +139,7 @@ def check_telecom(scenario: Scenario, trace, summary) -> None:
                     failed = n // int(C("diy_mismatch_every_n"))
                     mismatches += failed
                     hours += n * C("diy_validate_h_site") + failed * C("mismatch_penalty_h")
-                    outage_h += failed * C("mismatch_outage_h")
+                    brief += failed * C("mismatch_outage_h")
             elif ev.action == "heatwave":
                 heat_until, heat_peak = t + 3, ev.value
                 if not cfg.extended_temp and ev.value > C("standard_temp_limit_c"):
@@ -148,13 +147,22 @@ def check_telecom(scenario: Scenario, trace, summary) -> None:
                         C("site_mttr_remote_h") if cfg.remote_remediation
                         else C("site_mttr_truck_h")
                     )
-                    outage_h += int(sites * C("heatwave_site_fraction")) * (72.0 + mttr)
+                    lost = int((sites - down) * C("heatwave_site_fraction"))
+                    down += lost
+                    waves.append((t, lost, 72.0 + mttr))
             elif ev.action == "bundle-update":
                 if cfg.deploy_mode == "blocks" and cfg.spare_capacity:
                     hours += sites * 0.1
                 else:
                     hours += sites * (0.5 if cfg.deploy_mode == "blocks" else 1.5)
-                    outage_h += sites * 0.5
+                    brief += sites * 0.5
+        if all(d + h / 24.0 <= t for d, _, h in waves):
+            down = 0
+        # A site is dark 24 h a day at most; what is left of an outage falls on the next days.
+        dark = sum(n * min(24.0, max(0.0, h - 24.0 * (t - d))) for d, n, h in waves)
+        now = max(0.0, min(brief, sites * 24.0 - dark))
+        brief -= now
+        outage_h += dark + now
         site_hours += sites * 24.0
 
         # The integration-effort ledger: hours and mismatches, to the event.
@@ -328,18 +336,6 @@ def test_identities_hold_on_every_tick_of_every_generated_scenario(scenario):
     check_every_tick(scenario)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "finding 2026-12-05: each heatwave takes 30% of the whole fleet dark "
-        "without asking how many sites are still up, so overlapping "
-        "heatwaves on a standard-temperature fleet push sites_up, coverage "
-        "and subscribers below zero (four at once: -20 of 100 sites, region "
-        "load 120). Saved as regressions/four-heatwaves-at-once.json. The "
-        "engine is not this test's to change."
-    ),
-)
 @FIND_ONLY
 @given(OVERLAPPING_HEATWAVES)
 def test_sites_up_stay_between_zero_and_the_fleet(scenario):
@@ -347,17 +343,6 @@ def test_sites_up_stay_between_zero_and_the_fleet(scenario):
     check_site_counts(scenario)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "finding 2026-12-05: a heatwave charges its whole outage (dark sites "
-        "x (72 h + repair)) on the day it starts, so two heatwaves on day 0 "
-        "report availability -90% against 24 elapsed hours. Saved as "
-        "regressions/two-heatwaves-day-zero.json. The engine is not this "
-        "test's to change."
-    ),
-)
 @FIND_ONLY
 @given(OVERLAPPING_HEATWAVES)
 def test_availability_is_never_negative(scenario):
@@ -409,3 +394,10 @@ def test_saved_availability_floor_regressions(payload):
 @pytest.mark.parametrize("payload", regression_params(__file__, "accepted-runs"))
 def test_saved_accepted_runs_regressions(payload):
     simulate(Scenario.model_validate(payload))
+
+
+@pytest.mark.parametrize("value", [0, -2, float("nan")])
+def test_deploying_no_sites_is_refused(value):
+    """Two sites fewer than one left the engine dividing by no sites at all."""
+    with pytest.raises(ValueError):
+        SimEvent(at_d=0, action="deploy-sites", value=value)

@@ -41,8 +41,8 @@ FACTS = [
     worked_out("Six servers of 30 TB are 180 TB, 60 to a zone. One zone's worth stays empty, and the other 120 hold two copies of 60 TB. A lost zone takes 40 TB of copies with it. "
                "At 5,439 MB/s they are written again in about 2 hours and 3 minutes."),
     from_other("AWS charges for traffic between zones, $0.01 a gigabyte in each direction when this was read. The twin does not add it up.",
-               "AWS, overview of data transfer costs for common architectures",
-               "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures", "2026-12-31"),
+               "Amazon EC2 on-demand pricing, data transfer",
+               "https://aws.amazon.com/ec2/pricing/on-demand/", "2027-01-01"),
     illustrative("Data that fills the servers to the last terabyte the empty third allows, blocks of one terabyte, and which zone fails. The two buyers on the use-case page."),
 ]
 

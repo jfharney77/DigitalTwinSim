@@ -183,8 +183,8 @@ Standard charges to 100 %, Primarily AC Use limits charge to 50 to 80 %,
 Adaptive learns usage patterns, ExpressCharge charges to 80 % in about an
 hour, Custom stops at a set limit. The aging law's form is Schmalstieg et
 al., J. Power Sources 257 (2014) 325-334
-(https://doi.org/10.1016/j.jpowsour.2014.02.012), **not opened**: the
-paper is paywalled and no open copy was found, so its constants are the
+(https://doi.org/10.1016/j.jpowsour.2014.02.012), known only from
+its abstract: the paper is paywalled and no open copy was found, so its constants are the
 values DCI-063 wrote down from memory and are carried as estimates. The
 open-circuit voltage table, the Adaptive approximation and the pack
 temperatures are estimates too.

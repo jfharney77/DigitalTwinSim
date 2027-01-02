@@ -25,7 +25,7 @@ How to read a flip. Most references are the leanest build that passes (the fewes
 | PhysicsAIFactory | 20 | 20 | 9 | 0 | 2 | 2 | 7 | yes |
 | PhysicsCDU | 38 | 27 | 16 | 3 | 0 | 15 | 4 | yes |
 | PhysicsClient | 73 | 71 | 18 | 0 | 11 | 35 | 9 | yes |
-| PhysicsCompute | 66 | 55 | 15 | 2 | 7 | 24 | 18 | yes |
+| PhysicsCompute | 67 | 55 | 11 | 2 | 9 | 27 | 18 | yes |
 | PhysicsData | 16 | 11 | 5 | 0 | 1 | 7 | 3 | yes |
 | PhysicsDataDomain | 21 | 17 | 7 | 3 | 2 | 5 | 4 | yes |
 | PhysicsDisplay | 83 | 42 | 9 | 3 | 7 | 31 | 33 | yes |
@@ -38,7 +38,7 @@ How to read a flip. Most references are the leanest build that passes (the fewes
 | PhysicsResilience | 13 | 13 | 5 | 0 | 0 | 4 | 4 | yes |
 | PhysicsStorage | 45 | 32 | 6 | 4 | 3 | 18 | 14 | yes |
 | PhysicsXR | 84 | 59 | 23 | 5 | 3 | 24 | 29 | yes |
-| **All** | **769** | **594** | **165** | **34** | **67** | **296** | **207** | |
+| **All** | **770** | **594** | **161** | **34** | **69** | **299** | **207** | |
 
 Apps with graded labs that were not swept, because their constants are not in a registry the sweep can move: DellAlienware, DellPowerSwitchE3200, DellPro7Webcam, DellThinClient, NvidiaGSync, NvidiaKyber800VDC, NvidiaMIG, NvidiaRunAI, NvidiaTriton. Their engines hold their numbers inline; covering them means moving those numbers into a `constants.py` first.
 
@@ -69,14 +69,14 @@ For each lab and each scenario headline, the estimated constants that flip it in
 - **PhysicsClient** scenario `on-lap`: `budget_laptop_base_w` 0.8× ("fans ramp before the skin governor steps in" becomes False; estimate); `skin_r_th` 1.25× ("fans ramp before the skin governor steps in" becomes error: ValueError; estimate); `skin_r_th` 1.25× ("the skin governor engages only after the move on-lap" becomes False; estimate).
 - **PhysicsClient** scenario `quiet-cost`: `budget_laptop_base_w` 1.25× ("and costs GPU watts and FPS" becomes False; estimate); `budget_laptop_base_w` 1.25× ("quiet mode lowers the noise" becomes False; estimate); `skin_r_th` 1.25× ("and costs GPU watts and FPS" becomes False; estimate); `skin_r_th` 1.25× ("quiet mode lowers the noise" becomes False; estimate).
 - **PhysicsCompute** lab `starved-not-stalled` (Starved, not stalled): `gpu_r_th_sxm` 1.25× (reference fails; estimate); `util_exponent` 0.8× (reference fails; estimate).
-- **PhysicsCompute** lab `warm-water-pump-down` (Warm water, one pump down): `coolant_throttle_c` -2 K (reference fails; estimate); `nvswitch_tray_w` 1.25× (reference fails; estimate); `nvswitch_trays` 1.25× (reference fails; **sourced**); `residual_air_fraction` 0.8× (reference fails; estimate); `tray_base_w` 1.25× (reference fails; estimate); `tray_cpu_w` 1.25× (reference fails; estimate); `tray_gpu_w` 1.25× (reference fails; estimate); `util_exponent` 0.8× (reference fails; estimate); `water_cp` 0.8× (reference fails; **sourced**); `water_cp` 1.25× (gaming `warmest water at full load` passes; **sourced**).
+- **PhysicsCompute** lab `warm-water-pump-down` (Warm water, one pump down): `coolant_throttle_c` -2 K (reference fails; estimate); `tray_gpu_w` 1.25× (reference fails; estimate); `water_cp` 0.8× (reference fails; **sourced**); `water_cp` 1.25× (gaming `warmest water at full load` passes; **sourced**); `water_rho` 0.8× (reference fails; **sourced**); `water_rho` 1.25× (gaming `warmest water at full load` passes; **sourced**).
 - **PhysicsCompute** lab `worst-seat` (Keep the worst seat cool) (*course M4*): `fan_floor_pct` 0.8× (reference fails; estimate); `fan_kp` 0.8× (reference fails; estimate); `gpu_r_th_pcie` 0.8× (gaming `ride the throttle line` passes; estimate); `gpu_r_th_pcie` 1.25× (reference fails; estimate); `gpu_target_c` +2 K (reference fails; estimate); `gpu_tau` 0.8× (reference fails; estimate); `gpu_throttle_c` -2 K (reference fails; estimate); `positional_preheat_c` 1.25× (reference fails; estimate); `util_exponent` 0.8× (reference fails; estimate).
 - **PhysicsCompute** scenario `air-vs-liquid`: `tray_gpu_w` 1.25× ("most of the heat leaves in the liquid loop" becomes False; estimate); `tray_gpu_w` 1.25× ("the measured return rise lags the settled ΔT, then catches up" becomes False; estimate).
 - **PhysicsCompute** scenario `checkpoint-every-10-min`: `gpu_r_th_sxm` 0.8× ("rainflow finds one full cycle per checkpoint" becomes False; estimate); `gpu_r_th_sxm` 1.25× ("rainflow finds one full cycle per checkpoint" becomes False; estimate).
 - **PhysicsCompute** scenario `checkpoint-every-30-min`: `gpu_r_th_sxm` 0.8× ("every cycle is the same swing" becomes False; estimate); `gpu_r_th_sxm` 0.8× ("rainflow finds one full cycle per checkpoint" becomes False; estimate); `gpu_r_th_sxm` 1.25× ("every cycle is the same swing" becomes False; estimate); `gpu_r_th_sxm` 1.25× ("rainflow finds one full cycle per checkpoint" becomes False; estimate).
 - **PhysicsCompute** scenario `positional`: `gpu_r_th_pcie` 0.8× ("throttling starts with one position, not all at once" becomes False; estimate); `gpu_r_th_pcie` 1.25× ("throttling starts with one position, not all at once" becomes False; estimate); `gpu_throttle_c` +2 K ("throttling starts with one position, not all at once" becomes False; estimate); `gpu_throttle_c` -2 K ("throttling starts with one position, not all at once" becomes False; estimate).
 - **PhysicsCompute** scenario `power-plant`: `gpu_r_th_sxm` 0.8× ("and climbs further as the fans reach full speed" becomes False; estimate).
-- **PhysicsCompute** scenario `pump-down`: `coolant_throttle_c` -2 K ("the return crosses the 65 °C throttle line" becomes False; estimate); `tray_gpu_w` 0.8× ("it stays under the 75 °C trip, running at partial performance" becomes False; estimate); `tray_gpu_w` 0.8× ("protection steps every tray down together" becomes False; estimate); `tray_gpu_w` 0.8× ("the return crosses the 65 °C throttle line" becomes False; estimate); `tray_gpu_w` 1.25× ("a quarter of the flow roughly quadruples ΔT" becomes error: ZeroDivisionError; estimate); `tray_gpu_w` 1.25× ("it stays under the 75 °C trip, running at partial performance" becomes False; estimate); `tray_gpu_w` 1.25× ("protection steps every tray down together" becomes False; estimate); `tray_gpu_w` 1.25× ("the return crosses the 65 °C throttle line" becomes False; estimate); `water_cp` 1.25× ("it stays under the 75 °C trip, running at partial performance" becomes False; **sourced**); `water_cp` 1.25× ("protection steps every tray down together" becomes False; **sourced**); `water_cp` 1.25× ("the return crosses the 65 °C throttle line" becomes False; **sourced**).
+- **PhysicsCompute** scenario `pump-down`: `coolant_throttle_c` -2 K ("the return crosses the 65 °C throttle line" becomes False; estimate); `tray_gpu_w` 0.8× ("the return crosses the 65 °C throttle line" becomes False; estimate); `tray_gpu_w` 1.25× ("a quarter of the flow roughly quadruples ΔT" becomes error: ZeroDivisionError; estimate); `tray_gpu_w` 1.25× ("it stays under the 75 °C trip, running at partial performance" becomes False; estimate); `tray_gpu_w` 1.25× ("protection steps every tray down together" becomes False; estimate); `tray_gpu_w` 1.25× ("the return crosses the 65 °C throttle line" becomes False; estimate); `water_cp` 1.25× ("it stays under the 75 °C trip, running at partial performance" becomes False; **sourced**); `water_cp` 1.25× ("protection steps every tray down together" becomes False; **sourced**); `water_cp` 1.25× ("the return crosses the 65 °C throttle line" becomes False; **sourced**); `water_rho` 1.25× ("it stays under the 75 °C trip, running at partial performance" becomes False; **sourced**); `water_rho` 1.25× ("protection steps every tray down together" becomes False; **sourced**); `water_rho` 1.25× ("the return crosses the 65 °C throttle line" becomes False; **sourced**).
 - **PhysicsCompute** scenario `slowest-sets-the-step`: `gpu_r_th_pcie` 0.8× ("and DC power falls" becomes False; estimate); `gpu_r_th_pcie` 0.8× ("before steering the job runs below the mean of the GPUs' own rates" becomes False; estimate); `gpu_r_th_pcie` 0.8× ("the front GPUs busy-wait at the barrier" becomes False; estimate); `gpu_throttle_c` +2 K ("and DC power falls" becomes False; estimate); `gpu_throttle_c` +2 K ("before steering the job runs below the mean of the GPUs' own rates" becomes False; estimate); `gpu_throttle_c` +2 K ("the front GPUs busy-wait at the barrier" becomes False; estimate).
 - **PhysicsData** lab `feed-the-gpus` (Feed the GPUs for the least capacity): `base_sessions` 0.8× (reference fails; estimate); `kv_offload_multiplier` 0.8× (reference fails; estimate); `serve_store_headroom_tbh` 0.8× (reference fails; estimate).
 - **PhysicsData** lab `last-weeks-question` (The forecast answers last week's question): `issue_fill_pct_day` 0.8× (reference fails; estimate); `issue_fill_pct_day` 1.25× (reference fails; estimate).
@@ -283,29 +283,6 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsStorage | `iops_per_unit_powerstore_k` | 400 thousand IOPS | 2× | `find-the-knee`: the last step toward the ceiling costs more latency than the first | True → False | |
 | PhysicsStorage | `iops_per_unit_powerstore_k` | 400 thousand IOPS | 2× | `controller-failover`: latency jumps by an order of magnitude or more | True → False | |
 | PhysicsStorage | `iops_per_unit_powerstore_k` | 400 thousand IOPS | 2× | `same-load-fuller-array`: a capacity alert has fired by the time utilization passes 80% | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.5× | `warm-water-pump-down` gaming `warmest water at full load` | now passes | `no-throttle` -815 → +0; `work` -0.0567 → +0.12 |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.5× | `populate`: sustained overcurrent trips the shelves mid-run | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.5× | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.5× | `pump-down`: protection steps every tray down together | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.5× | `pump-down`: it stays under the 75 °C trip, running at partial performance | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.8× | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.8× | `pump-down`: protection steps every tray down together | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.8× | `pump-down`: it stays under the 75 °C trip, running at partial performance | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -814; `valid-build` +0 → -1; `work` +0.008 → -0.135 |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `air-vs-liquid`: most of the heat leaves in the liquid loop | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `air-vs-liquid`: the measured return rise lags the settled ΔT, then catches up | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `pump-down`: a quarter of the flow roughly quadruples ΔT | True → error: ZeroDivisionError | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `pump-down`: protection steps every tray down together | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `pump-down`: it stays under the 75 °C trip, running at partial performance | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `warm-water-pump-down` reference | now fails | `pump-down` +0.00111 → -1; `stays-up` +0 → -1; `valid-build` +0 → -1; `work` +0.008 → -0.976 |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `air-vs-liquid`: most of the heat leaves in the liquid loop | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `air-vs-liquid`: the measured return rise lags the settled ΔT, then catches up | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `jitter-grows-with-gpus`: and the barrier wait shows up as watts | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `pump-down`: a quarter of the flow roughly quadruples ΔT | True → error: ZeroDivisionError | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `pump-down`: protection steps every tray down together | True → False | |
-| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `pump-down`: it stays under the 75 °C trip, running at partial performance | True → False | |
 | PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0.111 |
 | PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.108; `no-capping` -520 → +0 |
 | PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.115 |
@@ -378,6 +355,27 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCompute | `gpu_r_th_sxm` | 0.05 K/W | 2× | `checkpoint-every-10-min`: rainflow finds one full cycle per checkpoint | True → False | |
 | PhysicsCompute | `gpu_r_th_sxm` | 0.05 K/W | 2× | `checkpoint-every-30-min`: rainflow finds one full cycle per checkpoint | True → False | |
 | PhysicsCompute | `gpu_r_th_sxm` | 0.05 K/W | 2× | `checkpoint-every-30-min`: every cycle is the same swing | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.5× | `warm-water-pump-down` gaming `warmest water at full load` | now passes | `no-throttle` -818 → +0; `work` -0.0695 → +0.12 |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.5× | `populate`: sustained overcurrent trips the shelves mid-run | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.5× | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.5× | `pump-down`: protection steps every tray down together | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.5× | `pump-down`: it stays under the 75 °C trip, running at partial performance | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 0.8× | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -802; `valid-build` +0 → -1; `work` +0.008 → -0.131 |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `air-vs-liquid`: most of the heat leaves in the liquid loop | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `air-vs-liquid`: the measured return rise lags the settled ΔT, then catches up | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `pump-down`: a quarter of the flow roughly quadruples ΔT | True → error: ZeroDivisionError | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `pump-down`: protection steps every tray down together | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 1.25× | `pump-down`: it stays under the 75 °C trip, running at partial performance | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `warm-water-pump-down` reference | now fails | `pump-down` +0.00111 → -1; `stays-up` +0 → -1; `valid-build` +0 → -1; `work` +0.008 → -0.976 |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `air-vs-liquid`: most of the heat leaves in the liquid loop | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `air-vs-liquid`: the measured return rise lags the settled ΔT, then catches up | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `jitter-grows-with-gpus`: and the barrier wait shows up as watts | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `pump-down`: a quarter of the flow roughly quadruples ΔT | True → error: ZeroDivisionError | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `pump-down`: protection steps every tray down together | True → False | |
+| PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `pump-down`: it stays under the 75 °C trip, running at partial performance | True → False | |
 | DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.5× | `lose-a-fan` gaming `max cpu preset at full load` | now passes | `no-throttle` -55 → +0 |
 | DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.5× | `350w-problem`: the CPUs throttle during the boost window | True → False | |
 | DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 0.5× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
@@ -650,13 +648,6 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.8× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00294; `no-capping` +0 → -343; `pump-budget` +0.05 → -0.485 |
 | PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 1.25× | `pump-down-warm-day` gaming `ignore the pump budget` | now passes | `pump-budget` -0.475 → +0.175 |
 | PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 2× | `pump-down-warm-day` gaming `ignore the pump budget` | now passes | `pump-budget` -0.475 → +0.8 |
-| PhysicsCompute | `util_exponent` | 1.3 — | 0.5× | `worst-seat` reference | now fails | `margin` +0.00169 → -0.0101 |
-| PhysicsCompute | `util_exponent` | 1.3 — | 0.5× | `starved-not-stalled` reference | now fails | `overhead` +0.395 → -1.83 |
-| PhysicsCompute | `util_exponent` | 1.3 — | 0.5× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -753; `work` +0.008 → -0.0867 |
-| PhysicsCompute | `util_exponent` | 1.3 — | 0.8× | `worst-seat` reference | now fails | `margin` +0.00169 → -0.00305 |
-| PhysicsCompute | `util_exponent` | 1.3 — | 0.8× | `starved-not-stalled` reference | now fails | `overhead` +0.395 → -0.185 |
-| PhysicsCompute | `util_exponent` | 1.3 — | 0.8× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -684; `work` +0.008 → -0.0207 |
-| PhysicsCompute | `util_exponent` | 1.3 — | 2× | `worst-seat` gaming `ride the throttle line` | now passes | `margin` -0.0103 → +0.00113 |
 | PhysicsDisplay | `edge_backlight_max_w` | 29 W | 0.5× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.244 |
 | PhysicsDisplay | `edge_backlight_max_w` | 29 W | 0.5× | `greener-control-room` gaming `keep the edge-lit panel twelve years` | now passes | `carbon` -0.16 → +0.124 |
 | PhysicsDisplay | `edge_backlight_max_w` | 29 W | 0.8× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.0911 |
@@ -780,11 +771,17 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsClient | `skin_cap_c` | 46 °C | -5 K | `quiet-cost`: and costs GPU watts and FPS | True → False | |
 | PhysicsClient | `skin_cap_c` | 46 °C | -2 K | `charge-while-you-play` reference | now fails | `no-throttle` +0 → -1.24e+03 |
 | PhysicsClient | `skin_cap_c` | 46 °C | -2 K | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -901; `work` +0.0299 → -0.0979 |
-| PhysicsCompute | `coolant_throttle_c` | 65 °C | -5 K | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -829; `work` +0.008 → -0.198 |
+| PhysicsCompute | `coolant_throttle_c` | 65 °C | -5 K | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -817; `work` +0.008 → -0.169 |
 | PhysicsCompute | `coolant_throttle_c` | 65 °C | -5 K | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
-| PhysicsCompute | `coolant_throttle_c` | 65 °C | -2 K | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -771; `work` +0.008 → -0.121 |
+| PhysicsCompute | `coolant_throttle_c` | 65 °C | -2 K | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -735; `work` +0.008 → -0.0537 |
 | PhysicsCompute | `coolant_throttle_c` | 65 °C | -2 K | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
-| PhysicsCompute | `coolant_throttle_c` | 65 °C | +5 K | `warm-water-pump-down` gaming `warmest water at full load` | now passes | `no-throttle` -815 → +0; `work` -0.0567 → +0.12 |
+| PhysicsCompute | `coolant_throttle_c` | 65 °C | +5 K | `warm-water-pump-down` gaming `warmest water at full load` | now passes | `no-throttle` -818 → +0; `work` -0.0695 → +0.12 |
+| PhysicsCompute | `util_exponent` | 1.3 — | 0.5× | `worst-seat` reference | now fails | `margin` +0.00169 → -0.0101 |
+| PhysicsCompute | `util_exponent` | 1.3 — | 0.5× | `starved-not-stalled` reference | now fails | `overhead` +0.395 → -1.83 |
+| PhysicsCompute | `util_exponent` | 1.3 — | 0.5× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -705; `work` +0.008 → -0.0216 |
+| PhysicsCompute | `util_exponent` | 1.3 — | 0.8× | `worst-seat` reference | now fails | `margin` +0.00169 → -0.00305 |
+| PhysicsCompute | `util_exponent` | 1.3 — | 0.8× | `starved-not-stalled` reference | now fails | `overhead` +0.395 → -0.185 |
+| PhysicsCompute | `util_exponent` | 1.3 — | 2× | `worst-seat` gaming `ride the throttle line` | now passes | `margin` -0.0103 → +0.00113 |
 | PhysicsData | `issue_fill_pct_day` | 2.5 %/day | 0.5× | `last-weeks-question` reference | now fails | `work` +0.0324 → -0.481 |
 | PhysicsData | `issue_fill_pct_day` | 2.5 %/day | 0.8× | `last-weeks-question` reference | now fails | `work` +0.0324 → -0.173 |
 | PhysicsData | `issue_fill_pct_day` | 2.5 %/day | 1.25× | `last-weeks-question` reference | now fails | `never-full` +0.00242 → -0.0526 |
@@ -1036,8 +1033,6 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCompute | `gpu_tau` | 20 s | 0.5× | `worst-seat` reference | now fails | `margin` +0.00169 → -0.0291; `no-throttle` +0 → -9 |
 | PhysicsCompute | `gpu_tau` | 20 s | 0.5× | `positional`: throttling starts with one position, not all at once | True → False | |
 | PhysicsCompute | `gpu_tau` | 20 s | 0.8× | `worst-seat` reference | now fails | `margin` +0.00169 → -0.00938 |
-| PhysicsCompute | `nvswitch_tray_w` | 500 W | 1.25× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -557; `work` +0.008 → -0.0154 |
-| PhysicsCompute | `nvswitch_tray_w` | 500 W | 2× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -717; `work` +0.008 → -0.0521 |
 | PhysicsCompute | `positional_preheat_c` | 1.1 °C per slot | 0.5× | `worst-seat` gaming `ride the throttle line` | now passes | `margin` -0.0103 → +0.000791 |
 | PhysicsCompute | `positional_preheat_c` | 1.1 °C per slot | 0.5× | `positional`: throttling starts with one position, not all at once | True → False | |
 | PhysicsCompute | `positional_preheat_c` | 1.1 °C per slot | 0.5× | `slowest-sets-the-step`: before steering the job runs below the mean of the GPUs' own rates | True → False | |
@@ -1045,12 +1040,6 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCompute | `positional_preheat_c` | 1.1 °C per slot | 0.5× | `slowest-sets-the-step`: and DC power falls | True → False | |
 | PhysicsCompute | `positional_preheat_c` | 1.1 °C per slot | 1.25× | `worst-seat` reference | now fails | `margin` +0.00169 → -0.00407 |
 | PhysicsCompute | `positional_preheat_c` | 1.1 °C per slot | 2× | `worst-seat` reference | now fails | `margin` +0.00169 → -0.0194; `no-throttle` +0 → -882 |
-| PhysicsCompute | `residual_air_fraction` | 0.12 fraction | 0.5× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -739; `work` +0.008 → -0.054 |
-| PhysicsCompute | `residual_air_fraction` | 0.12 fraction | 0.8× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -666; `work` +0.008 → -0.0199 |
-| PhysicsCompute | `tray_base_w` | 200 W | 1.25× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -390; `work` +0.008 → -0.00837 |
-| PhysicsCompute | `tray_base_w` | 200 W | 2× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -700; `work` +0.008 → -0.0507 |
-| PhysicsCompute | `tray_cpu_w` | 300 W | 1.25× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -595; `work` +0.008 → -0.017 |
-| PhysicsCompute | `tray_cpu_w` | 300 W | 2× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -729; `valid-build` +0 → -1; `work` +0.008 → -0.0531 |
 | PhysicsData | `base_sessions` | 40 concurrent long-context sessions | 0.5× | `feed-the-gpus` reference | now fails | `sessions` +0.0667 → -0.467 |
 | PhysicsData | `base_sessions` | 40 concurrent long-context sessions | 0.8× | `feed-the-gpus` reference | now fails | `sessions` +0.0667 → -0.147 |
 | PhysicsData | `issue_signal_sigma` | 1.2 σ per day active | 0.5× | `quiet-and-quick` reference | now fails | `mttd` +0.29 → -0.41 |
@@ -1202,8 +1191,8 @@ Constants marked as sourced (`estimated=False`) that flip an outcome at ×0.8 or
 - PhysicsCDU `cp_pg25` = 3.881 kJ/(kg·K): 0.8×: `ride-the-flow-loss` reference; 1.25×: `full-rack-lean-pumps` gaming `one notch too lean`; 1.25×: `ride-the-flow-loss` gaming `coordinated at the default setpoint`; 1.25×: `ride-the-flow-loss` gaming `more flow instead of a colder loop`.
 - PhysicsCDU `hx_rated_kw` = 220 kW: 0.8×: `full-rack-lean-pumps` reference; 0.8×: `ride-the-flow-loss` reference; 0.8×: `pump-down-warm-day` reference; 1.25×: `full-rack-lean-pumps` gaming `switch the controller off`; 1.25×: `full-rack-lean-pumps` gaming `one notch too lean`; 1.25×: `ride-the-flow-loss` gaming `coordinated at the default setpoint`; 1.25×: `ride-the-flow-loss` gaming `more flow instead of a colder loop`.
 - PhysicsCDU `rho_pg25` = 1.024 kg/L: 0.8×: `ride-the-flow-loss` reference; 1.25×: `full-rack-lean-pumps` gaming `one notch too lean`; 1.25×: `ride-the-flow-loss` gaming `coordinated at the default setpoint`; 1.25×: `ride-the-flow-loss` gaming `more flow instead of a colder loop`.
-- PhysicsCompute `nvswitch_trays` = 9 trays: 1.25×: `warm-water-pump-down` reference.
 - PhysicsCompute `water_cp` = 4186 J/(kg·K): 0.8×: `warm-water-pump-down` reference; 1.25×: `warm-water-pump-down` gaming `warmest water at full load`; 1.25×: `pump-down` the return crosses the 65 °C throttle line; 1.25×: `pump-down` protection steps every tray down together; 1.25×: `pump-down` it stays under the 75 °C trip, running at partial performance.
+- PhysicsCompute `water_rho` = 0.997 kg/L: 0.8×: `warm-water-pump-down` reference; 1.25×: `warm-water-pump-down` gaming `warmest water at full load`; 1.25×: `pump-down` the return crosses the 65 °C throttle line; 1.25×: `pump-down` protection steps every tray down together; 1.25×: `pump-down` it stays under the 75 °C trip, running at partial performance.
 - PhysicsDataDomain `container_mb` = 4 MiB: 0.8×: `branch-box-memory` reference.
 - PhysicsDataDomain `encrypted_entropy_pct` = 98 %: 0.8×: `late-alarm` reference.
 - PhysicsDataDomain `summary_vector_hashes` = 4 hash functions: 0.8×: `branch-box-memory` reference; 1.25×: `branch-box-memory` reference.
@@ -1264,11 +1253,13 @@ Flip an outcome only at ×0.5 or ×2 (±5 K).
 - PhysicsClient `tokps_gpu`: 0.5× `meeting-room` "and tokens/s is lower than on the GPU" → False; 2× `three-engines` "the NPU leads tok/J on engine watts" → False; 2× `three-engines` "counted on system watts the NPU lead shrinks but survives" → False.
 - PhysicsCompute `fan_count_9680`: 2× `starved-not-stalled` reference fails.
 - PhysicsCompute `fan_pmax_9680_w`: 2× `starved-not-stalled` reference fails.
-- PhysicsCompute `gpu_idle_fraction`: 2× `worst-seat` reference fails; 2× `warm-water-pump-down` reference fails.
-- PhysicsCompute `gpu_r_th_liquid`: 2× `warm-water-pump-down` reference fails; 2× `warm-water` "ΔT is unchanged by the supply excursion" → False; 2× `warm-water` "but stays under the 65 °C throttle line, nothing throttles" → False.
+- PhysicsCompute `gpu_idle_fraction`: 2× `worst-seat` reference fails.
+- PhysicsCompute `gpu_r_th_liquid`: 2× `warm-water-pump-down` reference fails; 2× `warm-water` "ΔT hardly moves with the supply excursion" → False; 2× `warm-water` "but stays under the 65 °C throttle line, nothing throttles" → False.
 - PhysicsCompute `hgx_board_per_gpu_w`: 2× `starved-not-stalled` reference fails.
 - PhysicsCompute `hgx_preheat_c`: 2× `starved-not-stalled` reference fails.
+- PhysicsCompute `residual_air_fraction`: 0.5× `warm-water-pump-down` reference fails.
 - PhysicsCompute `tray_coolant_lpm`: 2× `warm-water-pump-down` reference fails.
+- PhysicsCompute `tray_cpu_w`: 2× `warm-water-pump-down` reference fails.
 - PhysicsData `baseline_fill_pct_day`: 2× `last-weeks-question` reference fails.
 - PhysicsDataDomain `capacity_trend_window_days`: 0.5× `entropy-alarm` "capacity is slower: the capacity notice comes after the entropy alarm" → False.
 - PhysicsDataDomain `shelf_lead_time_days`: 0.5× `installed-ceiling` "the log warns about the installed ceiling before the shelf is ordered" → False.
@@ -1402,7 +1393,7 @@ Every guided scenario's event signature (each boolean trace field ever true or e
 - **PhysicsCompute** `checkpoint-every-30-min`: `gpu_r_th_sxm` 1.25× (gpuHoursWasted>0, throttleSeconds>0).
 - **PhysicsCompute** `positional`: `fan_floor_pct` 1.25× (limitCycleLossPct>0); `fan_kp` 1.25× (limitCycleLossPct>0); `gpu_r_th_pcie` 0.8× (gpuHoursWasted>0, limitCycleLossPct>0, stragglerLossPct>0, throttleSeconds>0); `gpu_target_c` -2 K (limitCycleLossPct>0); `gpu_tau` 1.25× (limitCycleLossPct>0); `gpu_throttle_c` +2 K (gpuHoursWasted>0, limitCycleLossPct>0, stragglerLossPct>0, throttleSeconds>0, wearRefCyclesPerDay>0); `positional_preheat_c` 0.8× (limitCycleLossPct>0).
 - **PhysicsCompute** `power-plant`: `gpu_r_th_sxm` 1.25× (gpuHoursWasted>0, throttleSeconds>0).
-- **PhysicsCompute** `pump-down`: `tray_gpu_w` 0.8× (gpuHoursWasted>0, throttleSeconds>0, wearRefCyclesPerDay>0); `tray_gpu_w` 1.25× (gpuHoursWasted>0, shutdown, steadyDcW>0, throttleSeconds>0, poweredOn); `water_cp` 1.25× (gpuHoursWasted>0, throttleSeconds>0, wearRefCyclesPerDay>0).
+- **PhysicsCompute** `pump-down`: `tray_gpu_w` 1.25× (gpuHoursWasted>0, shutdown, steadyDcW>0, throttleSeconds>0, poweredOn); `water_cp` 1.25× (gpuHoursWasted>0, throttleSeconds>0, wearRefCyclesPerDay>0); `water_rho` 1.25× (gpuHoursWasted>0, throttleSeconds>0, wearRefCyclesPerDay>0).
 - **PhysicsCompute** `slowest-sets-the-step`: `fan_floor_pct` 1.25× (limitCycleLossPct>0); `fan_kp` 1.25× (limitCycleLossPct>0); `gpu_r_th_pcie` 0.8× (barrierWaitWh>0, gpuHoursWasted>0, limitCycleLossPct>0, stragglerLossPct>0, throttleSeconds>0); `gpu_target_c` +2 K (limitCycleLossPct>0); `gpu_target_c` -2 K (limitCycleLossPct>0); `gpu_tau` 1.25× (limitCycleLossPct>0); `gpu_throttle_c` +2 K (barrierWaitWh>0, gpuHoursWasted>0, limitCycleLossPct>0, stragglerLossPct>0, throttleSeconds>0, wearRefCyclesPerDay>0); `positional_preheat_c` 0.8× (limitCycleLossPct>0).
 - **PhysicsCompute** `warm-water`: `tray_gpu_w` 1.25× (shutdown, steadyDcW>0, wearRefCyclesPerDay>0, poweredOn).
 - **PhysicsData** `days-to-full`: `issue_fill_pct_day` 1.25× (deviceStatusAllGreen).
@@ -1532,7 +1523,7 @@ Inert constants move numbers but flip nothing at any step. Unread constants move
 - **PhysicsAIFactory**: inert estimates 2; unread 7: `fabric_eff_ethernet`, `mem_bound_reference`, `mtbf_reference`, `oversub_penalty`, `pue_air`, `rack_overhead_kw`, `tokens_reference`.
 - **PhysicsCDU**: inert estimates 9; unread 4: `ashrae_w32_c`, `ashrae_w45_c`, `chiller_restart_s`, `tau_loop_s`.
 - **PhysicsClient**: inert estimates 33; unread 9: `budget_perf_factor`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `psu_efficiency_at_0pct_load`, `psu_efficiency_at_10pct_load`, `psu_trip_seconds`.
-- **PhysicsCompute**: inert estimates 21; unread 18: `air_cp`, `clamp_floor`, `coolant_trip_c`, `cpu_target_c`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`, `psu_trip_fraction`, `rack_fixed_weight_kg`, `rack_weight_limit_kg`, `restricted_flow_fraction`, `tray_weight_kg`.
+- **PhysicsCompute**: inert estimates 23; unread 18: `air_cp`, `clamp_floor`, `coolant_trip_c`, `cpu_target_c`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`, `psu_trip_fraction`, `rack_fixed_weight_kg`, `rack_weight_limit_kg`, `restricted_flow_fraction`, `tray_weight_kg`.
 - **PhysicsData**: inert estimates 5; unread 3: `fleet_arrays`, `fleet_servers`, `fleet_switches`.
 - **PhysicsDataDomain**: inert estimates 4; unread 4: `capacity_warn_pct`, `entropy_alarm_floor_pct`, `ssd_seq_read_mbps`, `ssd_seq_write_mbps`.
 - **PhysicsDisplay**: inert estimates 17; unread 33: `als_downstream_tb_w`, `als_hub_max_w`, `als_max_ac_w`, `als_operating_w`, `als_range_shift_pct`, `edge_hdr_peak_nits`, `edge_max_ac_w`, `grid_default_kgco2_per_kwh`, `hdr_boost_edge`, `ips_phi_half_deg`, `ipsblack_hdr_boost`, `ipsblack_hdr_peak_nits`, `laptop_total_kg`, `laptop_use_pct`, `mini_hdr_peak_nits`, `qhd_downstream_usbc_w`, `qhd_hdr_boost`, `qhd_hub_max_w`, `qhd_max_ac_w`, `qhd_operating_w`, `u40_max_ac_w`, `u40_operating_w`, `va_downstream_usbc_w`, `va_hdr_boost`, `va_hdr_operating_w`, `va_hub_max_w`, `va_max_ac_w`, `va_operating_w`, `va_panel_height_mm`, `va_speakers_w`, `va_usba_bc_w`, `va_usba_w`, `zone_floor_fraction`.
@@ -1576,11 +1567,11 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 
 - PhysicsCDU `group_kw` (40 kW): 12 outcome(s) flip inside the plausible range.
 - PhysicsStorage `iops_per_unit_powerstore_k` (400 thousand IOPS): 11 outcome(s) flip inside the plausible range.
-- PhysicsCompute `tray_gpu_w` (1400 W): 10 outcome(s) flip inside the plausible range.
 - PhysicsCDU `r_chip_k_per_kw` (0.5 K/kW): 9 outcome(s) flip inside the plausible range.
 - PhysicsCDU `flow_nominal_lpm` (340 L/min): 8 outcome(s) flip inside the plausible range.
 - PhysicsCDU `hx_ua0_kw_per_k` (47.4 kW/K): 8 outcome(s) flip inside the plausible range.
 - PhysicsCompute `gpu_r_th_sxm` (0.05 K/W): 8 outcome(s) flip inside the plausible range.
+- PhysicsCompute `tray_gpu_w` (1400 W): 8 outcome(s) flip inside the plausible range.
 - DellPowerEdgeR760Thermal `cpu_r_th_hp` (0.145 K/W): 7 outcome(s) flip inside the plausible range.
 - PhysicsCDU `fac_design_dt_c` (6 K): 7 outcome(s) flip inside the plausible range.
 - PhysicsCompute `gpu_r_th_pcie` (0.09 K/W): 7 outcome(s) flip inside the plausible range.
@@ -1601,7 +1592,6 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsXR `psu_input_nominal_v` (120 V): 4 outcome(s) flip inside the plausible range.
 - PhysicsCDU `loop_volume_l` (200 L): 3 outcome(s) flip inside the plausible range.
 - PhysicsCDU `pump_single_flow_lpm` (210 L/min): 3 outcome(s) flip inside the plausible range.
-- PhysicsCompute `util_exponent` (1.3 —): 3 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `edge_backlight_max_w` (29 W): 3 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `hub_efficiency` (0.9 fraction): 3 outcome(s) flip inside the plausible range.
 - PhysicsFabric `asic_base_w` (550 W): 3 outcome(s) flip inside the plausible range.
@@ -1622,6 +1612,7 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsClient `pl2_multiplier` (1.6 × PL1): 2 outcome(s) flip inside the plausible range.
 - PhysicsClient `skin_cap_c` (46 °C): 2 outcome(s) flip inside the plausible range.
 - PhysicsCompute `coolant_throttle_c` (65 °C): 2 outcome(s) flip inside the plausible range.
+- PhysicsCompute `util_exponent` (1.3 —): 2 outcome(s) flip inside the plausible range.
 - PhysicsData `issue_fill_pct_day` (2.5 %/day): 2 outcome(s) flip inside the plausible range.
 - PhysicsDataDomain `avg_chunk_kb` (8 KiB): 2 outcome(s) flip inside the plausible range.
 - PhysicsDataDomain `entropy_alarm_delta` (20 points): 2 outcome(s) flip inside the plausible range.
@@ -1682,11 +1673,7 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsCompute `fan_kp` (1 %rpm per K per tick): 1 outcome(s) flip inside the plausible range.
 - PhysicsCompute `gpu_target_c` (78 °C): 1 outcome(s) flip inside the plausible range.
 - PhysicsCompute `gpu_tau` (20 s): 1 outcome(s) flip inside the plausible range.
-- PhysicsCompute `nvswitch_tray_w` (500 W): 1 outcome(s) flip inside the plausible range.
 - PhysicsCompute `positional_preheat_c` (1.1 °C per slot): 1 outcome(s) flip inside the plausible range.
-- PhysicsCompute `residual_air_fraction` (0.12 fraction): 1 outcome(s) flip inside the plausible range.
-- PhysicsCompute `tray_base_w` (200 W): 1 outcome(s) flip inside the plausible range.
-- PhysicsCompute `tray_cpu_w` (300 W): 1 outcome(s) flip inside the plausible range.
 - PhysicsData `base_sessions` (40 concurrent long-context sessions): 1 outcome(s) flip inside the plausible range.
 - PhysicsData `issue_signal_sigma` (1.2 σ per day active): 1 outcome(s) flip inside the plausible range.
 - PhysicsData `kv_offload_multiplier` (4 ×): 1 outcome(s) flip inside the plausible range.

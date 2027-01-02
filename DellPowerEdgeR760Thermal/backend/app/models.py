@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field, model_serializer
+from pydantic import Field, model_serializer, model_validator
 
 from twinkit.models import CamelModel
 
@@ -57,17 +57,17 @@ DIMM_COUNTS = [8, 16, 24, 32]
 
 class ServerConfig(CamelModel):
     sockets: int = Field(2, ge=1, le=2)
-    cpu_tdp_w: int = 250          # one of CPU_TDP_TIERS (validated as a rule)
+    cpu_tdp_w: int = Field(250, ge=0)  # one of CPU_TDP_TIERS (validated as a rule)
     heatsink: Heatsink = "high-performance"
     fan_kit: FanKit = "standard"
-    dimms: int = 16               # one of DIMM_COUNTS
+    dimms: int = Field(16, ge=0)  # one of DIMM_COUNTS
     chassis: Chassis = "24x2.5"
     drives: int = Field(8, ge=0)  # populated front-bay drives
     gpus_double_wide: int = Field(0, ge=0, le=2)
     accels_single_wide: int = Field(0, ge=0, le=6)
     io_card_w: int = Field(25, ge=0, le=100)
     psu_count: int = Field(2, ge=1, le=2)
-    psu_capacity_w: int = 1400    # one of PSU_CAPACITIES
+    psu_capacity_w: int = Field(1400, ge=1)  # one of PSU_CAPACITIES
     redundancy: Redundancy = "1+1"
     # Hot spare (DCI-065). Only meaningful with two supplies in 1+1; in any
     # other build the engine ignores it and validation says so.
@@ -229,6 +229,17 @@ EventAction = Literal[
 ]
 
 
+#: The setting each event overwrites mid-run: its value keeps that setting's range.
+#: A room that loses its cooling goes past the 45 °C a server may start in.
+INLET_EVENT_C = (-40.0, 100.0)
+EVENT_SETS = {
+    "set-recirculation": "recirculation_pct",
+    "set-blocked-intake": "blocked_intake_pct",
+    "set-supply-ratio": "supply_ratio",
+    "set-leak-area": "leak_area_m2",
+}
+
+
 class SimEvent(CamelModel):
     """A timed intervention — the spec's interactive dials, made
     deterministic so the engine stays pure and the trace reproducible."""
@@ -238,6 +249,22 @@ class SimEvent(CamelModel):
     index: int | None = None
     value: float | None = None
     workload: Workload | None = None
+
+    @model_validator(mode="after")
+    def _value_in_range(self):
+        if self.value is None:
+            return self
+        if self.action == "set-inlet":
+            low, high = INLET_EVENT_C
+        elif self.action in EVENT_SETS:
+            limits = Environment.model_fields[EVENT_SETS[self.action]].metadata
+            low = next(m.ge for m in limits if hasattr(m, "ge"))
+            high = next(m.le for m in limits if hasattr(m, "le"))
+        else:
+            return self
+        if not low <= self.value <= high:
+            raise ValueError(f"{self.action} takes a value from {low} to {high}")
+        return self
 
 
 class Scenario(CamelModel):

@@ -1,0 +1,858 @@
+{
+ "DellAlienware27DualResolution": {
+  "https://digitaltrends.com/computing/alienware-aw2725qf-review": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://gzhls.at/blob/ldb/d/b/c/7/744b8eb4bc6eb901f72d665b2664a2699663.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://techradar.com/computing/monitors/alienware-aw2725qf-review-two-resolutions-one-monitor": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/monitors/apd/alienware-27-4k-dual-resolution-gaming-monitor-aw2725qf/aw2725qf_monitor/-": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.tomshardware.com/monitors/gaming-monitors/alienware-aw2725qf-27-inch-4k-dual-mode-gaming-monitor-review": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.tomshardware.com/monitors/gaming-monitors/alienware-aw2725qf-27-inch-4k-dual-mode-gaming-monitor-review/2": {
+   "checked": "2027-01-01",
+   "opened": true
+  }
+ },
+ "DellAlienware34QDOLED": {
+  "https://cinemaconfig.com/reference/qd-oled-triangular-subpixel": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site asked for fewer requests."
+  },
+  "https://heise.de/-11127454": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://learn.microsoft.com/en-us/typography/cleartype/": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://pcmonitors.info/articles/qd-oled-and-woled-fringing-issues/": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://tftcentral.co.uk/news/samsung-display-announce-mass-production-of-new-34-qd-oled-panel-with-v-stripe-sub-pixel-layout": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://tftcentral.co.uk/reviews/dell-alienware-aw3426dw": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/alienware-34-280hz-qd-oled-gaming-monitor-aw3426dw/apd/210-bwfr": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.github.com/microsoft/PowerToys/issues/25595": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.techspot.com/review/3145-dell-alienware-aw3426dw/": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  }
+ },
+ "DellConnectrixDS7730B": {
+  "https://community.ibm.com/community/user/blogs/nezih-boyacioglu/2022/09/21/brocade-gen7-64g-san-switch-sfp-dd-ports": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://docs.broadcom.com/doc/Gen7-Switch-FAQ": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The address now opens a list of documents instead of this one."
+  },
+  "https://docs.broadcom.com/doc/HD-Cabling-DG": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://docs.broadcom.com/doc/SFP-DD-64G-SWL-PB": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/lp/dt/storage-connectrix-switches": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/h18424-connectrix-b-series-ds-7700b-ss.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  }
+ },
+ "DellConnectrixDS8820B": {
+  "https://docs.broadcom.com/doc/G820-Switch-PB": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://kb.netapp.com/on-prem/Switches/Broadcom-KBs/Brocade_Switch_reports_No_Sync_due_to_mismatch_speeds": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://techdocs.broadcom.com/us/en/fibre-channel-networking/switches/g820-switch/1-0/device-overview-g820.html": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/lp/dt/storage-connectrix-switches": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.delltechnologies.com/asset/en-my/products/storage/technical-support/connectrix-b-series-ds-8820b-spec-sheet.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.marvell.com/blogs/the-tasting-notes-for-64g-fibre-channel.html": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  }
+ },
+ "DellConnectrixMP7850B": {
+  "https://community.cisco.com/t5/storage-networking/write-accelaration-and-how-it-works/td-p/487567": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  },
+  "https://docs.broadcom.com/doc/7850-Extension-PB": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://docs.broadcom.com/doc/Extension-Design-DG": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://learning.dell.com/content/dam/dell-emc/documents/en-us/KS2008_Holbrook-fibre_channel_fcip_holbrook.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.commscope.com/globalassets/digizuite/2799-latency-in-optical-fiber-systems-wp-111432-en.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The page is gone."
+  },
+  "https://www.dell.com/community/en/conversations/vplex/single-roundtrip-for-remote-transfers/647f2991f4ccf8a8dee4f37d": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/lp/dt/storage-connectrix-switches": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/product-details/en-us/product/connectrix-mp-7850b/overview": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.delltechnologies.com/asset/en-hk/products/networking/technical-support/h16568-mp-7800b-switches-ss.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  }
+ },
+ "DellIntegratedRackController": {
+  "https://www.dell.com/en-us/infohub/articles/rack-scale-management-protection-and-automation-for-ai-infrastructure-with-dell-integrated-rack-controller": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/manuals/en-nz/integrated-rack-controller/irc_1.1.0_ug/automated-system-shutdown?guid=guid-fb5066c6-c812-489d-9018-52e8f2835833&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-nz/integrated-rack-controller/irc_1.1.0_ug/policy-settings?guid=guid-54d83a21-3bb4-4934-b765-968ff228684f&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/integrated-rack-controller/irc_1.0.0_ug/About-Integrated-Rack-Controller?guid=guid-e3a06dc3-62c1-4945-9c71-e98dd5a4a149&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/integrated-rack-controller/irc_1.0.0_ug/policy-settings?guid=guid-54d83a21-3bb4-4934-b765-968ff228684f&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/integrated-rack-controller/pe_irc_ism_pub/integrated-rack-controller-overview?guid=guid-e7cce43e-3ec7-4db8-9256-ba276cfda1a1&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  }
+ },
+ "DellLatitude7455": {
+  "https://learn.microsoft.com/en-us/windows/arm/apps-on-arm-program-compat-troubleshooter": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://learn.microsoft.com/windows/arm/apps-on-arm-x86-emulation": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://prowessconsulting.com/wp-content/uploads/2024/09/230293-intel-windows-x64-or-windows-on-arm-best-user-experience-technical-research-report.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/laptop-computers/spd/latitude7455": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000242885": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/kbdoc/he-il/000267953/hp-printer-connected-to-latitude-or-xps-with-an-arm-processor-cannot-print": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-ng/latitude-14-7455-laptop/latitude-7455-owners-manual/major-components-of-latitude-7455-computers-shipped-with-wwan-support?guid=guid-79d29656-0277-4392-998e-11734214be47&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  }
+ },
+ "DellNetWorker": {
+  "https://aws.amazon.com/marketplace/pp/B07FSQY1C9": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/kbdoc/en-in/000031214/when-there-are-multiple-storage-node-resources-defined-for-the-networker-server": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000010035": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000068035/networker-client-direct-enabled-client-is-going-via-storage-node-rather-than-direct-to-the-dd": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/networker/networker_datadomainboost_integration_guide_19.10/client-direct-deduplication-environment?guid=guid-4481630b-ff35-431e-9c49-4b52e2f00829&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/networker/nw_p_ddboost_int_guide_19.8/client-direct-data-handling?guid=guid-27b75ec2-a097-461b-ace4-718e926a23cf&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  }
+ },
+ "DellPowerEdgeR4715": {
+  "https://www.dell.com/en-nz/shop/ipovw/poweredge-r4715": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/infohub/articles/from-database-and-virtualized-workloads-to-backup-dell-poweredge-r4715-and-r5715-for-smb-realities": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/manuals/en-us/poweredge-r4715/r4715_ism/inside-the-system?guid=guid-fff3b41f-fdb8-4981-9d57-25ad3353da81&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.storagereview.com/review/dell-poweredge-r4715-review-1u-amd-epyc-built-for-the-midmarket": {
+   "checked": "2027-01-01",
+   "opened": true
+  }
+ },
+ "DellPowerEdgeR9815": {
+  "https://www.dell.com/en-us/infohub/articles/refresh-14th-generation-poweredge-fleets-at-13-1-or-better-with-the-poweredge-r9815-technical-note": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/ipovw/poweredge-r9815": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/manuals/en-gb/poweredge-r9815/r9815_ism/general-memory-module-installation-guidelines?guid=guid-c083cc9e-310d-40ec-a1ff-0a5781bb4a4c&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-gb/poweredge-r9815/r9815_ism/system-memory-guidelines?guid=guid-cdcb7b7e-7d3f-453b-aa01-3d5aa0d2a65b&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.servnetuk.com/datasheet/dell-poweredge-r9815": {
+   "checked": "2027-01-01",
+   "opened": true
+  }
+ },
+ "DellPowerFlexPublicCloud": {
+  "https://www.dell.com/en-us/infohub/articles/dell-apex-block-storage-for-aws": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/infohub/articles/dell-apex-block-storage-for-aws-microsoft-sql-server-2022-on-linux-with-multi-az-resiliency": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/infohub/articles/performance-results-for-dell-powerflex-cloud-for-aws": {
+   "checked": "2027-01-01",
+   "opened": true,
+   "note": "The two response times are in charts that the text of the page does not repeat."
+  },
+  "https://www.dell.com/en-us/shop/data-storage/block-storage/sl/dell-powerflex-for-public-cloud": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000219120": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.delltechnologies.com/asset/en-uk/products/storage/technical-support/powerflex-5-0-specification-sheet.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://aws.amazon.com/ec2/pricing/on-demand/": {
+   "checked": "2027-01-01",
+   "opened": true
+  }
+ },
+ "DellPowerProtectDDReadyNode": {
+  "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-all-flash-ready-node": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/ipovw/power-protect-dd-af-ready-node": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.delltechnologies.com/asset/en-sg/products/data-protection/technical-support/h12927-dellemc-powerprotect-dd-ss.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-domain-family-datasheet.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.delltechnologies.com/asset/en-us/products/data-protection/technical-support/docu85190.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  }
+ },
+ "DellPowerProtectDataManager": {
+  "https://www.dell.com/en-us/infohub/articles/powerprotect-data-manager-vmware-virtual-machine-protection-using-transparent-snapshots": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/kbdoc/en-au/000215441/ppdm-snapshot-seem-to-disrupt-connection-to-the-machine": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000357327/ppdm-support-for": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-al/powerprotect-software/pp-dm_20.1_vmware_vm_ug/data-mover-protection-mechanisms?guid=guid-62ac3cf7-9945-41e8-b712-faaf0dd6f2b5&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.delltechnologies.com/asset/en-bg/products/data-protection/industry-market/h18884-vmware-vm-protection-using-powerprotect-data-manager-transparent-snapshots.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  }
+ },
+ "DellPowerSwitchSN5600D": {
+  "https://cdn.blueally.com/netsolutionworks/datasheets/powerswitch-sn5610-spec-sheet.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://networking-docs.nvidia.com/sn5000hw/fru-replacements": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://networking-docs.nvidia.com/sn5000hw/introduction": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://networking-docs.nvidia.com/sn5000hw/sn5600d-ocp-21-adapter-tray-installation-instructions": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://networking-docs.nvidia.com/sn5000hw/specifications": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/ipovw/powerswitch-sn5600d": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.delltechnologies.com/asset/en-au/products/servers/technical-support/poweredge-xe9712-technical-guide.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  }
+ },
+ "DellPowerVaultMD2424": {
+  "https://dl.dell.com/topicspdf/poweredge-rc-h740p,poweredge-rc-h840_Users-Guide_en-us.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  },
+  "https://infohub.delltechnologies.com/l/dell-powervault-me5-series-vmware-vsphere-best-practices/direct-attached-storage-14": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The address now leads to the Info Hub's start page."
+  },
+  "https://www.dell.com/en-us/shop/ipovw/storage-mdseries": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000225870/md24xx-series-foreign-configuration-on-all-drives": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/storage-md2424/md2412_md2424_om/connect-sas-cables?guid=guid-62b2dfc4-2213-49fc-9550-3df27b38475e&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/storage-md2424/md2412_md2424_om/system-overview?guid=guid-cb28f57e-697e-48cb-81a5-7b0451fb03af&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/storage-md2424/md24xx_sm/storage-enclosure-rules?guid=guid-21e333a5-afb7-40c9-a35c-1e95a5f47775&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  }
+ },
+ "DellPrecision7875Tower": {
+  "https://i.dell.com/sites/csdocuments/Merchandizing_Docs/en/precision-7875-spec-sheet.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://techpowerup.com/cpu-specs/threadripper-pro-7945wx.c3362": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  },
+  "https://www.amd.com/content/dam/amd/en/documents/partner-hub/threadripper/ryzen-threadripper-pro-7000-series-qrg.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site did not answer."
+  },
+  "https://www.amd.com/content/dam/amd/en/documents/processor-tech-docs/solution-briefs/threadripperpro7000-solutionguide-ss.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site did not answer."
+  },
+  "https://www.anandtech.com/show/16805/amd-threadripper-pro-review-an-upgrade-over-regular-threadripper/11": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site answered with a browser check instead of the article."
+  },
+  "https://www.dell.com/en-us/shop/desktop-computers/spd/precisiontower7875": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/manuals/en-us/precision-t7875-workstation/precision_7875_tower_om/internal-slots?guid=guid-97d4d247-eb0a-422e-8b30-106fe824f763&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/precision-t7875-workstation/precision_7875_tower_om/processor?guid=guid-fc16090c-53af-40bd-98c0-91a0c4539e77&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/precision-t7875-workstation/precision_7875_tower_om/system-board-callouts?guid=guid-8c8bf2ff-d799-49db-855a-e1afc7a9f4c3&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  }
+ },
+ "DellPro24AllInOnePlus": {
+  "https://www.dell.com/community/en/conversations/optiplex-desktops/can-dell-optiplex-7400-all-in-one-can-be-used-as-an-external-monitor-for-a-laptop/65b3dcb6a45eef362cabc8bd": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/community/en/conversations/optiplex-desktops/optiplex-7460-hdmi-input-without-boot-device/647f8bb3f4ccf8a8debd6bb7": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-24-all-in-one-plus-desktop/spd/dell-pro-qb24250-aio": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/manuals/en-bb/dell-pro-qb24250-aio/dell-pro-24-aio-plus-qb24250-owners-manual/back-panel?guid=guid-74b249f9-16e7-40fb-a4cf-330db006722e&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-bb/dell-pro-qb24250-aio/dell-pro-24-aio-plus-qb24250-owners-manual/bottom?guid=guid-d377e1f1-1d6e-45b5-a40c-ef9521a9e303&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-bb/dell-pro-qb24250-aio/dell-pro-24-aio-plus-qb24250-owners-manual/display?guid=guid-73e1ca36-2dcd-41d4-b0bd-abbae75a1deb&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-bb/dell-pro-qb24250-aio/dell-pro-24-aio-plus-qb24250-owners-manual/power-ratings?guid=guid-2c403374-a387-4716-b099-c1ac5b566c0e&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  }
+ },
+ "DellPro5HeadsetWH527": {
+  "https://en.wikipedia.org/wiki/Noise-cancelling_headphones": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://hub.sync.logitech.com/zonewireless/post/specifications---zone-wireless-WIuMK8gGql8QGov": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://hyperphysics.gsu.edu/hbase/Sound/loud.html": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC3548885": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.allion.com/anc-headphone/": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-au/shop/client-audio-video/apd/dell-pro-5-wired-anc-headset-wh527/95p2t/-": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/blog/dell-raises-the-bar-for-business-headsets-with-smarter-audio-and-lasting-comfort": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.fizziq.org/en/glossary/active-noise-reduction/": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.mdpi.com/2624-599X/6/4/60/html": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  }
+ },
+ "DellProEducation11": {
+  "https://media2store2.blob.core.windows.net/storage/item_spec/26/266400.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://services.google.com/fh/files/misc/chromebook_repair_best_practices_guide.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/laptop-computers/spd/dellproeducation11pe11260": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/manuals/en-us/dell-pro-pe11260-education-2-in-1-laptop/dell-pro-edu-11-pe11260-2in1-service-manual/major-components-of-dell-pro-education-11-pe11260-2-in-1?guid=guid-27d9f07c-1aed-4e69-827f-80ba449cf856&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/dell-pro-pe11260-education-2-in-1-laptop/dell-pro-edu-11-pe11260-2in1-service-manual/removing-the-battery?guid=guid-b223f805-8185-4cba-8072-bcca4fa1af38&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/dell-pro-pe11260-education-2-in-1-laptop/dell-pro-edu-11-pe11260-2in1-service-manual/removing-the-keyboard?guid=guid-c080bbf6-f0ec-41c0-9987-fcef8b4051e6&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/dell-pro-pe11260-education-2-in-1-laptop/dell-pro-edu-11-pe11260-2in1-service-manual/removing-the-system-board?guid=guid-fe028b4c-336c-4a0f-865a-ffc1790e8db7&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/dell-pro-pe11260-education-2-in-1-laptop/dell-pro-edu-11-pe11260-2in1-service-manual/screw-list?guid=guid-48628ab5-5d26-4568-a4e4-f8b5a7a737ff&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  }
+ },
+ "DellProKB525C": {
+  "https://dell.com/support/kbdoc/en-us/000221475/dell-premier-collaboration-keyboard-touch-controls-not-working-with-microsoft-teams": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  },
+  "https://gzhls.at/blob/ldb/7/3/1/f/3bb33f9d42eb8a7ada9bc83fc4ee1bebc132.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://mc.merill.net/message/MC1266901": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/keyboards-mice/apd/dell-pro-silent-wired-collaboration-keyboard-kb525c-us-english/dwhmf/-": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000438619/upcoming-retirement-of-microsoft-teams-third-party-api-integration-for-dell-collaboration-keyboards": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  }
+ },
+ "DellProPrecision9T4": {
+  "https://www.dell.com/en-us/shop/desktop-computers/spd/dellproprecision9t4pw9t4260": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/manuals/en-us/dell-pro-precision-xl-pw9t4260-desktop/dell-pro-precision-9tower-t4-pw9t4260_sm/major-components-of-dell-pro-precision-9-t4-pw9t4260?guid=guid-b3969941-b83a-409c-9ff9-0d71c0f704ce&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.storagereview.com/review/dell-pro-precision-9-t4-review": {
+   "checked": "2027-01-01",
+   "opened": true
+  }
+ },
+ "DellProSmartDock": {
+  "https://www.dell.com/en-us/blog/smart-or-wired-docks-a-practical-guide-for-it/": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/dell-pro-smart-dock-sd25/apd/210-brqc/docks": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/contents/en-us/videos/videoplayer/how-to-update-the-dell-pro-smart-docks/6372064757112": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000502283/how-to-enroll-a-dell-pro-smart-dock-using-dell-device-management-console": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/kbdoc/nl-be/000501776/smart-dock-zero-touch-provisioning-configureren?lang=en": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/dell-pro-sd25-dock/sd25_adminguide/approximate-firmware-update-duration?guid=guid-12a64f7d-bd53-4d35-8287-48e44d4814dd&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/sd25/sd25_usersguide/back?guid=guid-1ef7c4ef-4586-4d1a-9582-581adacb55ed&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/sd25/sd25_usersguide/product-specifications?guid=guid-a939eb05-2705-41e6-8720-d9fba1cab5ba&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  }
+ },
+ "DellProTravelHubDA326": {
+  "https://gzhls.at/blob/ldb/2/4/a/b/16437070074cefe47e42a25c89c6d2a9dc71.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/cables-adapters/apd/dell-pro-7-in-1-usb-c-travel-hub-da326/50c79/-": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000198817": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.oktabit.gr/media/products/pdf/209-50-DESDA326/dell-pro-7-in-1-usb-c-travel-hub-da326-datasheet.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  }
+ },
+ "DellProWebcamWB5023": {
+  "https://gzhls.at/blob/ldb/8/4/2/2/85a0b056564f99d1df279c86eb8bbd4c188a.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-webcam-wb5023-2k-qhd/phk58/-": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The address now leads to Dell's home page, so the price could not be checked."
+  },
+  "https://www.dell.com/support/kbdoc/en-in/000203050/&": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000189066": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.delltechnologies.com/asset/en-in/products/electronics-and-accessories/technical-support/dell-pro-webcam-wb5023-product-guide.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.notebookcheck.net/Dell-Pro-2K-Webcam-WB5023-review-Zoom-and-Teams-certified-webcam-with-HDR-and-AI-Auto-Framing.654152.0.html": {
+   "checked": "2027-01-01",
+   "opened": true
+  }
+ },
+ "DellS3225QC": {
+  "https://gzhls.at/blob/ldb/2/9/8/c/4dfd3355295d99ff518e44158aba4035d276.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://research.chalmers.se/publication/514868/file/514868_Fulltext.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://soundguys.com/i-tested-amphi-hi-d-the-ai-audio-tech-that-rivals-dolby-atmos-131133": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/monitors/apd/dell-s-32-4k-usb-c-monitor-s3225qc/s3225qc_monitor/-": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/kbdoc/en-ca/000294124/dell-s3225qc-3d-spatial-audio-user-self-test-instructions": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  },
+  "https://www.expertreviews.co.uk/technology/monitors/dell-32-plus-review": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.techradar.com/audio/i-tried-the-tech-that-gives-you-personal-dolby-atmos-sound-without-headphones-and-its-game-changing": {
+   "checked": "2027-01-01",
+   "opened": true
+  }
+ },
+ "DellSecureEnterpriseKeyManager": {
+  "https://cpl.thalesgroup.com/sites/default/files/content/integration_guides/field_document/2023-01/servers-solution-resources-users-guide77.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://dl.dell.com/manuals/common/dell-emc-dfd-perc-sed-support-faq.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000335175/idrac-sekm-secured-drives-behind-boss-n1-do-not-unlock-after-ac-power-cycle?lang=en": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000348267": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/poweredge-r6715/idrac10_1.xx_scg/secure-enterprise-key-manager-sekm-security?guid=guid-5875ac0c-63ab-4ab8-b445-37abe4401bac&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  }
+ },
+ "DellSecuredComponentVerification": {
+  "https://content.etilize.com/Additional-pdf1/1073531068.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/infohub/articles/dell-technologies-supply-chain-security-secured-component-verification-for-poweredge": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/support/kbdoc/en-us/000348267": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/kbdoc/en-vn/000190662/how-to-get-support-for-secured-component-verification": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/secure-comp-verification/scv_ug_pub/key-guidelines-and-recommendations?guid=guid-be398731-68e5-4667-ade0-5f9236653f2d&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.dell.com/support/manuals/en-us/secure-comp-verification/scv_ug_pub/secured-component-verification?guid=guid-8907c354-6566-4c7e-b64b-d181f06120f7&lang=en-us": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "Not requested again: this site had just refused four other pages."
+  },
+  "https://www.delltechnologies.com/asset/de-de/products/servers/briefs-summaries/dell-emc-poweredge-cyber-resilient-architecture-2-0-infographic.pdf": {
+   "checked": "2027-01-01",
+   "opened": false,
+   "note": "The site refused the request."
+  }
+ },
+ "DellUltraSharp32QDOLED": {
+  "https://itworkshop.lv/documents/catalog/2404214/other-digital-assets-e776935cf604516271721ad9a6da48a6.pdf": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-32-4k-qd-oled-monitor-u3226q/u3226q/-": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.expertreviews.co.uk/technology/monitors/dell-ultrasharp-u3226q-review": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.itpro.com/uk/hardware/monitors/dell-ultrasharp-u3226q-monitor-review-qd-oled-goes-pro": {
+   "checked": "2027-01-01",
+   "opened": true
+  },
+  "https://www.pcworld.com/article/3100082/dell-ultrasharp-32-u3226q-review.html": {
+   "checked": "2027-01-01",
+   "opened": true
+  }
+ }
+}

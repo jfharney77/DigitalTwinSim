@@ -890,6 +890,8 @@ P3, effort M, not visual
 
 #### IMP-403. Decide how local the DIMM tier is on two sockets
 
+**Status (2027-01-01): built.** The served 133 and 105 ns stay, and the twin says that they are the local case. The interleaved figures are in the README and under test. The owner can turn this round.
+
 P1, effort M, not visual
 
 - **Problem:** A strict expected failure in `test_numa_question.py` says the served latencies would be 162.5 and 139.1 ns, not 133 and 105, if accesses were split by socket.

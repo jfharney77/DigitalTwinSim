@@ -179,7 +179,7 @@ def check_every_tick(scenario: Scenario) -> None:
             # of the three reported figures, nothing more.
             assert s.mass_flow_kgps > 0, f"t={s.t}: powered on with no air mass flow"
             rise = s.air_heat_w / (s.mass_flow_kgps * C("air_cp"))
-            tol = 0.02 + rise * (5.1e-6 / s.mass_flow_kgps) + 0.051 / (
+            tol = 0.02 + rise * 5.1e-6 / (s.mass_flow_kgps - 5.1e-6) + 0.051 / (
                 s.mass_flow_kgps * C("air_cp")
             )
             assert_close(s.delta_t_c, rise, tol, "exhaust rise vs air heat / (m_dot cp)", at=s.t)
@@ -233,16 +233,6 @@ def test_the_http_edge_answers_an_invalid_scenario_with_422(case):
     assert_http_rejects(CLIENT, "/api/simulate", payload, label)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=ZeroDivisionError,
-    reason=(
-        "finding 2026-12-05: ServerConfig.psu_capacity_w is unbounded in the "
-        "model, and 0 W with two PSUs in 1+1 divides by zero in the engine. "
-        "Saved as regressions/psu-capacity-zero.json. The engine is not this "
-        "test's to change; remove the mark when the model bounds the field."
-    ),
-)
 @property_settings()
 @known_failures(__file__, "accepted-runs", Scenario)
 @given(ANYTHING)
@@ -258,6 +248,8 @@ def test_saved_every_tick_regressions(payload):
     check_every_tick(Scenario.model_validate(payload))
 
 
-@pytest.mark.parametrize("payload", regression_params(__file__, "accepted-runs"))
-def test_saved_accepted_runs_regressions(payload):
-    simulate(Scenario.model_validate(payload))
+@pytest.mark.parametrize("payload", regression_params(__file__, "refused"))
+def test_saved_crashes_are_refused_at_the_edge(payload):
+    """These once passed validation and crashed the engine with a 500."""
+    response = CLIENT.post("/api/simulate", json=payload)
+    assert response.status_code == 422, response.text

@@ -3,10 +3,10 @@
   "url": "https://doi.org/10.1016/j.jpowsour.2014.02.012",
   "label": null,
   "publisher": "Elsevier (Journal of Power Sources)",
-  "howRead": "not-opened",
-  "dateAccessed": null,
+  "howRead": "search-excerpt",
+  "dateAccessed": "2027-01-01",
   "supports": [
-   "functional form of the calendar and cycle aging law (constants carried as estimates, not checked)"
+   "The paper's title, authors, pages and abstract: a model of calendar and cycle aging fitted to more than 60 cells. The text is behind a paywall, so the form of the law and its constants are carried as estimates, not checked"
   ],
   "citedIn": [
    "README.md"
@@ -467,10 +467,10 @@
   "url": "https://www.dell.com/en-us/shop/dell-100w-usb-c-gan-ultra-slim-adapter/apd/492-bdnj/pc-accessories",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "not-opened",
-  "dateAccessed": "2026-12-19",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2027-01-01",
   "supports": [
-   "Requested 2026-12-19: redirected to the PC accessories category ('The page you tried cannot be found'); the UK and Irish 492-BDNM addresses did the same. No figure for the 100W USB-C GaN Ultra Slim Adapter was read; name, part, price, size, weight and ratings are quoted from the catalog item (DCI-282)"
+   "Size, weight and list price of the 100W USB-C GaN Ultra Slim Adapter: 4.01 x 2.17 x 0.87 inches, 0.73 lb (330 g) and $69.99, from shop listings returned by a search on 2027-01-01. Dell's own page redirected on 2026-12-19. The 0 to 40 °C rating is quoted from the catalog item (DCI-282)"
   ],
   "citedIn": [
    "backend/app/gan100.py"

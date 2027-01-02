@@ -194,11 +194,12 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         limiter = "arrival"
         for s in STAGES:
             capacity = rates[s]
-            demand_in = flow + backlogs[s]
+            # A backlog is a volume (TB); over one tick it asks for a rate.
+            demand_in = flow + backlogs[s] / DT_H
             passed = min(demand_in, capacity)
             if demand_in >= capacity:
                 limiter = s
-            backlogs[s] = max(0.0, demand_in - capacity)
+            backlogs[s] = max(0.0, demand_in - capacity) * DT_H
             flow = passed
         throughput = flow
         bottleneck = min(STAGES, key=lambda s: rates[s])
@@ -405,9 +406,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
 
         region_load = {
             "sources": round(min(100.0, wl.raw_arrival_tbh / max(rates["ingest"], 0.1) * 100.0), 1),
-            "ingest": round(min(200.0, (wl.raw_arrival_tbh + backlogs["ingest"]) / max(rates["ingest"], 0.1) * 100.0), 1),
-            "process": round(min(200.0, (wl.raw_arrival_tbh + backlogs["process"]) / max(rates["process"], 0.1) * 100.0), 1),
-            "index": round(min(200.0, (wl.raw_arrival_tbh + backlogs["index"]) / max(rates["index"], 0.1) * 100.0), 1),
+            "ingest": round(min(200.0, (wl.raw_arrival_tbh + backlogs["ingest"] / DT_H) / max(rates["ingest"], 0.1) * 100.0), 1),
+            "process": round(min(200.0, (wl.raw_arrival_tbh + backlogs["process"] / DT_H) / max(rates["process"], 0.1) * 100.0), 1),
+            "index": round(min(200.0, (wl.raw_arrival_tbh + backlogs["index"] / DT_H) / max(rates["index"], 0.1) * 100.0), 1),
             "serve": round(min(200.0, wl.gpu_read_demand_tbh / max(rates["serve"], 0.1) * 100.0), 1),
             "gpus": round(gpu_idle, 1),
             "kvcache": round(100.0 * active / max(capacity_sessions, 1), 1),

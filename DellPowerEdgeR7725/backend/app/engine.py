@@ -102,8 +102,9 @@ def mean_access_ns(cxl_share: float) -> int:
     """Mean memory access latency for a given share of accesses on CXL.
 
     Two tiers, ``twinkit.numa`` (DCI-220). Every DIMM access is counted as
-    local although there are two sockets; that question is open, see
-    ``tests/test_numa_question.py``."""
+    local: memory is placed on first touch, so each processor fills its own
+    DIMMs. Interleaved over both sockets it would be slower; the README and
+    ``tests/test_numa_question.py`` give those figures."""
     return round(numa.mean_cost(
         {numa.NEAR: 1 - cxl_share, "cxl": cxl_share},
         {numa.NEAR: numa.Tier("near", DIMM_NS), "cxl": numa.Tier("cxl", CXL_NS)},

@@ -24609,7 +24609,7 @@
      "headlines": {
       "but stays under the 65 °C throttle line, nothing throttles": true,
       "the return translates upward": true,
-      "ΔT is unchanged by the supply excursion": true
+      "ΔT hardly moves with the supply excursion": true
      },
      "signature": {
       "summary.barrierWaitWh>0": false,
@@ -25063,11 +25063,11 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -829.0
+           -817.0
           ],
           "work": [
            0.008,
-           -0.1984
+           -0.1694
           ]
          },
          "pair": "warm-water-pump-down|reference",
@@ -25091,11 +25091,11 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -771.0
+           -735.0
           ],
           "work": [
            0.008,
-           -0.1212
+           -0.05365
           ]
          },
          "pair": "warm-water-pump-down|reference",
@@ -25114,11 +25114,11 @@
         {
          "criteria": {
           "no-throttle": [
-           -815.0,
+           -818.0,
            0.0
           ],
           "work": [
-           -0.05667,
+           -0.06954,
            0.12
           ]
          },
@@ -26968,20 +26968,6 @@
          },
          "pair": "worst-seat|reference",
          "to": "fail"
-        },
-        {
-         "criteria": {
-          "no-throttle": [
-           0.0,
-           -537.0
-          ],
-          "work": [
-           0.008,
-           -0.01454
-          ]
-         },
-         "pair": "warm-water-pump-down|reference",
-         "to": "fail"
         }
        ],
        "moved": true,
@@ -27028,7 +27014,7 @@
        "headlineFlips": [
         {
          "from": true,
-         "headline": "ΔT is unchanged by the supply excursion",
+         "headline": "ΔT hardly moves with the supply excursion",
          "scenario": "warm-water",
          "to": false
         },
@@ -27044,11 +27030,11 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -1051.0
+           -886.0
           ],
           "work": [
            0.008,
-           -0.1427
+           -0.1346
           ]
          },
          "pair": "warm-water-pump-down|reference",
@@ -28959,7 +28945,7 @@
      "value": 30.0
     },
     "nvswitch_tray_w": {
-     "class": "load-bearing",
+     "class": "inert",
      "estimated": true,
      "mode": "scale",
      "steps": {
@@ -28981,22 +28967,6 @@
        "value": 400.0
       },
       "1.25": {
-       "labFlips": [
-        {
-         "criteria": {
-          "no-throttle": [
-           0.0,
-           -557.0
-          ],
-          "work": [
-           0.008,
-           -0.01537
-          ]
-         },
-         "pair": "warm-water-pump-down|reference",
-         "to": "fail"
-        }
-       ],
        "moved": true,
        "pinMoves": [
         {
@@ -29010,22 +28980,6 @@
        "value": 625.0
       },
       "2.0": {
-       "labFlips": [
-        {
-         "criteria": {
-          "no-throttle": [
-           0.0,
-           -717.0
-          ],
-          "work": [
-           0.008,
-           -0.05214
-          ]
-         },
-         "pair": "warm-water-pump-down|reference",
-         "to": "fail"
-        }
-       ],
        "moved": true,
        "pinMoves": [
         {
@@ -29043,7 +28997,7 @@
      "value": 500.0
     },
     "nvswitch_trays": {
-     "class": "load-bearing",
+     "class": "inert",
      "estimated": false,
      "mode": "scale",
      "steps": {
@@ -29065,22 +29019,6 @@
        "value": 7.2
       },
       "1.25": {
-       "labFlips": [
-        {
-         "criteria": {
-          "no-throttle": [
-           0.0,
-           -557.0
-          ],
-          "work": [
-           0.008,
-           -0.01537
-          ]
-         },
-         "pair": "warm-water-pump-down|reference",
-         "to": "fail"
-        }
-       ],
        "moved": true,
        "pinMoves": [
         {
@@ -29094,22 +29032,6 @@
        "value": 11.25
       },
       "2.0": {
-       "labFlips": [
-        {
-         "criteria": {
-          "no-throttle": [
-           0.0,
-           -717.0
-          ],
-          "work": [
-           0.008,
-           -0.05214
-          ]
-         },
-         "pair": "warm-water-pump-down|reference",
-         "to": "fail"
-        }
-       ],
        "moved": true,
        "pinMoves": [
         {
@@ -29511,7 +29433,7 @@
      "value": 1000.0
     },
     "residual_air_fraction": {
-     "class": "load-bearing",
+     "class": "moderate",
      "estimated": true,
      "mode": "logit",
      "steps": {
@@ -29521,11 +29443,11 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -739.0
+           -665.0
           ],
           "work": [
            0.008,
-           -0.05398
+           -0.01991
           ]
          },
          "pair": "warm-water-pump-down|reference",
@@ -29545,22 +29467,6 @@
        "value": 0.06383
       },
       "0.8": {
-       "labFlips": [
-        {
-         "criteria": {
-          "no-throttle": [
-           0.0,
-           -666.0
-          ],
-          "work": [
-           0.008,
-           -0.01995
-          ]
-         },
-         "pair": "warm-water-pump-down|reference",
-         "to": "fail"
-        }
-       ],
        "moved": true,
        "pinMoves": [
         {
@@ -29833,7 +29739,7 @@
      "value": 120.0
     },
     "tray_base_w": {
-     "class": "load-bearing",
+     "class": "inert",
      "estimated": true,
      "mode": "scale",
      "steps": {
@@ -29855,22 +29761,6 @@
        "value": 160.0
       },
       "1.25": {
-       "labFlips": [
-        {
-         "criteria": {
-          "no-throttle": [
-           0.0,
-           -390.0
-          ],
-          "work": [
-           0.008,
-           -0.008367
-          ]
-         },
-         "pair": "warm-water-pump-down|reference",
-         "to": "fail"
-        }
-       ],
        "moved": true,
        "pinMoves": [
         {
@@ -29884,22 +29774,6 @@
        "value": 250.0
       },
       "2.0": {
-       "labFlips": [
-        {
-         "criteria": {
-          "no-throttle": [
-           0.0,
-           -700.0
-          ],
-          "work": [
-           0.008,
-           -0.05071
-          ]
-         },
-         "pair": "warm-water-pump-down|reference",
-         "to": "fail"
-        }
-       ],
        "moved": true,
        "pinMoves": [
         {
@@ -29954,7 +29828,7 @@
      "value": 8.0
     },
     "tray_cpu_w": {
-     "class": "load-bearing",
+     "class": "moderate",
      "estimated": true,
      "mode": "scale",
      "steps": {
@@ -29976,22 +29850,6 @@
        "value": 240.0
       },
       "1.25": {
-       "labFlips": [
-        {
-         "criteria": {
-          "no-throttle": [
-           0.0,
-           -595.0
-          ],
-          "work": [
-           0.008,
-           -0.01697
-          ]
-         },
-         "pair": "warm-water-pump-down|reference",
-         "to": "fail"
-        }
-       ],
        "moved": true,
        "pinMoves": [
         {
@@ -30010,7 +29868,7 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -729.0
+           -616.0
           ],
           "valid-build": [
            0.0,
@@ -30018,7 +29876,7 @@
           ],
           "work": [
            0.008,
-           -0.05314
+           -0.01785
           ]
          },
          "pair": "warm-water-pump-down|reference",
@@ -30077,11 +29935,11 @@
         {
          "criteria": {
           "no-throttle": [
-           -815.0,
+           -818.0,
            0.0
           ],
           "work": [
-           -0.05667,
+           -0.06954,
            0.12
           ]
          },
@@ -30127,18 +29985,6 @@
          "headline": "the return crosses the 65 °C throttle line",
          "scenario": "pump-down",
          "to": false
-        },
-        {
-         "from": true,
-         "headline": "protection steps every tray down together",
-         "scenario": "pump-down",
-         "to": false
-        },
-        {
-         "from": true,
-         "headline": "it stays under the 75 °C trip, running at partial performance",
-         "scenario": "pump-down",
-         "to": false
         }
        ],
        "moved": true,
@@ -30149,16 +29995,6 @@
          "pin": 0,
          "rel": 0.1007,
          "to": 1.53
-        }
-       ],
-       "storyChanges": [
-        {
-         "events": [
-          "summary.gpuHoursWasted>0",
-          "summary.throttleSeconds>0",
-          "summary.wearRefCyclesPerDay>0"
-         ],
-         "scenario": "pump-down"
         }
        ],
        "value": 1120.0
@@ -30207,7 +30043,7 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -814.0
+           -802.0
           ],
           "valid-build": [
            0.0,
@@ -30215,7 +30051,7 @@
           ],
           "work": [
            0.008,
-           -0.1346
+           -0.131
           ]
          },
          "pair": "warm-water-pump-down|reference",
@@ -30444,11 +30280,11 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -753.0
+           -705.0
           ],
           "work": [
            0.008,
-           -0.08667
+           -0.02159
           ]
          },
          "pair": "warm-water-pump-down|reference",
@@ -30515,20 +30351,6 @@
           ]
          },
          "pair": "starved-not-stalled|reference",
-         "to": "fail"
-        },
-        {
-         "criteria": {
-          "no-throttle": [
-           0.0,
-           -684.0
-          ],
-          "work": [
-           0.008,
-           -0.0207
-          ]
-         },
-         "pair": "warm-water-pump-down|reference",
          "to": "fail"
         }
        ],
@@ -30682,7 +30504,7 @@
        "headlineFlips": [
         {
          "from": true,
-         "headline": "ΔT is unchanged by the supply excursion",
+         "headline": "ΔT hardly moves with the supply excursion",
          "scenario": "warm-water",
          "to": false
         },
@@ -30698,11 +30520,11 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -877.0
+           -875.0
           ],
           "work": [
            0.008,
-           -0.4324
+           -0.429
           ]
          },
          "pair": "warm-water-pump-down|reference",
@@ -30728,11 +30550,11 @@
          "criteria": {
           "no-throttle": [
            0.0,
-           -821.0
+           -811.0
           ],
           "work": [
            0.008,
-           -0.1651
+           -0.1338
           ]
          },
          "pair": "warm-water-pump-down|reference",
@@ -30767,11 +30589,11 @@
         {
          "criteria": {
           "no-throttle": [
-           -815.0,
+           -818.0,
            0.0
           ],
           "work": [
-           -0.05667,
+           -0.06954,
            0.12
           ]
          },
@@ -30817,11 +30639,11 @@
         {
          "criteria": {
           "no-throttle": [
-           -815.0,
+           -818.0,
            0.0
           ],
           "work": [
-           -0.05667,
+           -0.06954,
            0.12
           ]
          },
@@ -30845,9 +30667,182 @@
      },
      "unit": "J/(kg·K)",
      "value": 4186.0
+    },
+    "water_rho": {
+     "class": "load-bearing",
+     "estimated": false,
+     "mode": "scale",
+     "steps": {
+      "0.5": {
+       "headlineFlips": [
+        {
+         "from": true,
+         "headline": "ΔT hardly moves with the supply excursion",
+         "scenario": "warm-water",
+         "to": false
+        },
+        {
+         "from": true,
+         "headline": "but stays under the 65 °C throttle line, nothing throttles",
+         "scenario": "warm-water",
+         "to": false
+        }
+       ],
+       "labFlips": [
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -875.0
+          ],
+          "work": [
+           0.008,
+           -0.429
+          ]
+         },
+         "pair": "warm-water-pump-down|reference",
+         "to": "fail"
+        }
+       ],
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.gpuHoursWasted>0",
+          "summary.throttleSeconds>0",
+          "summary.wearRefCyclesPerDay>0"
+         ],
+         "scenario": "warm-water"
+        }
+       ],
+       "value": 0.4985
+      },
+      "0.8": {
+       "labFlips": [
+        {
+         "criteria": {
+          "no-throttle": [
+           0.0,
+           -811.0
+          ],
+          "work": [
+           0.008,
+           -0.1338
+          ]
+         },
+         "pair": "warm-water-pump-down|reference",
+         "to": "fail"
+        }
+       ],
+       "moved": true,
+       "value": 0.7976
+      },
+      "1.25": {
+       "headlineFlips": [
+        {
+         "from": true,
+         "headline": "the return crosses the 65 °C throttle line",
+         "scenario": "pump-down",
+         "to": false
+        },
+        {
+         "from": true,
+         "headline": "protection steps every tray down together",
+         "scenario": "pump-down",
+         "to": false
+        },
+        {
+         "from": true,
+         "headline": "it stays under the 75 °C trip, running at partial performance",
+         "scenario": "pump-down",
+         "to": false
+        }
+       ],
+       "labFlips": [
+        {
+         "criteria": {
+          "no-throttle": [
+           -818.0,
+           0.0
+          ],
+          "work": [
+           -0.06954,
+           0.12
+          ]
+         },
+         "pair": "warm-water-pump-down|warmest water at full load",
+         "to": "pass"
+        }
+       ],
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.gpuHoursWasted>0",
+          "summary.throttleSeconds>0",
+          "summary.wearRefCyclesPerDay>0"
+         ],
+         "scenario": "pump-down"
+        }
+       ],
+       "value": 1.246
+      },
+      "2.0": {
+       "headlineFlips": [
+        {
+         "from": true,
+         "headline": "the return crosses the 65 °C throttle line",
+         "scenario": "pump-down",
+         "to": false
+        },
+        {
+         "from": true,
+         "headline": "protection steps every tray down together",
+         "scenario": "pump-down",
+         "to": false
+        },
+        {
+         "from": true,
+         "headline": "it stays under the 75 °C trip, running at partial performance",
+         "scenario": "pump-down",
+         "to": false
+        }
+       ],
+       "labFlips": [
+        {
+         "criteria": {
+          "no-throttle": [
+           -818.0,
+           0.0
+          ],
+          "work": [
+           -0.06954,
+           0.12
+          ]
+         },
+         "pair": "warm-water-pump-down|warmest water at full load",
+         "to": "pass"
+        }
+       ],
+       "moved": true,
+       "storyChanges": [
+        {
+         "events": [
+          "summary.gpuHoursWasted>0",
+          "summary.throttleSeconds>0",
+          "summary.wearRefCyclesPerDay>0"
+         ],
+         "scenario": "pump-down"
+        }
+       ],
+       "value": 1.994
+      }
+     },
+     "unit": "kg/L",
+     "value": 0.997
     }
    },
-   "constantsTotal": 66,
+   "constantsTotal": 67,
    "estimatedTotal": 55,
    "importTimeReads": [],
    "labTitles": {

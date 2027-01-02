@@ -3,8 +3,8 @@
   "url": "https://gzhls.at/blob/ldb/2/9/8/c/4dfd3355295d99ff518e44158aba4035d276.pdf",
   "label": null,
   "publisher": "Dell S3225QC User's Guide",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "Sit 0.70 to 1.50 m from the screen, best between 0.70 and 1.20. From 1.20 to 1.50 m \"the audio effect can diminish\". The position sensor \"senses head position\", wants a well-lit room, and is off when Spatial Audio is off."
   ],
@@ -17,8 +17,8 @@
   "url": "https://research.chalmers.se/publication/514868/file/514868_Fulltext.pdf",
   "label": null,
   "publisher": "Ma",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "In a laboratory, a row of eight loudspeakers 1 m away sent one ear a sound 10 to 20 decibels louder than the other. Without tracking it holds for about 5 cm either side. The twin takes 10 decibels."
   ],
@@ -31,8 +31,8 @@
   "url": "https://soundguys.com/i-tested-amphi-hi-d-the-ai-audio-tech-that-rivals-dolby-atmos-131133",
   "label": null,
   "publisher": "SoundGuys",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "The method aims narrow beams and cancels what the wrong ear would hear. It is used in \"Dell's latest monitors\", which the article doesn't name."
   ],
@@ -45,8 +45,8 @@
   "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-s-32-4k-usb-c-monitor-s3225qc/s3225qc_monitor/-",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "Five loudspeakers of 5 W, \"AI-driven head-tracking\" and \"beamforming\". A 31.6-inch 4K screen at up to 120 Hz, and a USB-C cable that gives a laptop up to 90 W. No webcam. $599.99 on the copy of the page stored on 2026-12-28."
   ],
@@ -67,14 +67,15 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site refused the request."
  },
  {
   "url": "https://www.expertreviews.co.uk/technology/monitors/dell-32-plus-review",
   "label": null,
   "publisher": "Expert Reviews",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "In a review it worked well for games, where people sit close, and less well for films."
   ],
@@ -87,8 +88,8 @@
   "url": "https://www.techradar.com/audio/i-tried-the-tech-that-gives-you-personal-dolby-atmos-sound-without-headphones-and-its-game-changing",
   "label": null,
   "publisher": "techradar.com",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "The company whose method this is, Audioscenic, had it working for one person at a time and was working on more."
   ],

@@ -13,6 +13,20 @@
   ]
  },
  {
+  "url": "https://en.wikipedia.org/wiki/Density_of_air",
+  "label": "Density of air",
+  "publisher": "wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Specific gas constant of dry air, about 287.05 J/(kg·K)",
+   "Dry air at 20 °C and 101.325 kPa: 1.2041 kg/m³"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://en.wikipedia.org/wiki/Dew_point",
   "label": null,
   "publisher": "en.wikipedia.org",
@@ -252,22 +266,6 @@
   ]
  },
  {
-  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr7620-techincal-guide.pdf",
-  "label": null,
-  "publisher": "delltechnologies.com",
-  "howRead": "not-opened",
-  "dateAccessed": "2026-12-29",
-  "supports": [
-   "Not opened: HTTP 403 to an automated read on 2026-12-09 and 2026-12-10, and an error from Dell's other address for it on 2026-12-29. The twin takes no table figure from it; the manual's web topics replaced it",
-   "'N+1' fan redundancy is still only the guide's, as transcribed for DCI-107"
-  ],
-  "citedIn": [
-   "README.md",
-   "backend/app/anatomy.py",
-   "backend/app/xr7620_rules.py"
-  ]
- },
- {
   "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr8000-spec-sheet.pdf",
   "label": null,
   "publisher": "delltechnologies.com",
@@ -279,19 +277,6 @@
   ]
  },
  {
-  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr8000-technical-guide.pdf",
-  "label": null,
-  "publisher": "delltechnologies.com",
-  "howRead": "not-opened",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "Nothing: the request was refused with HTTP 403, so the Dell supply's dropout voltage is unconfirmed"
-  ],
-  "citedIn": [
-   "README.md"
-  ]
- },
- {
   "url": "https://www.delltechnologies.com/asset/nl-nl/products/servers/technical-support/poweredge-xr8000-technical-guide.pdf",
   "label": null,
   "publisher": "delltechnologies.com",
@@ -300,6 +285,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html",
+  "label": "Atmospheric Pressure vs. Elevation above Sea Level",
+  "publisher": "engineeringtoolbox.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "p = 101325 (1 - 2.25577e-5 h)^5.25588 Pa, the standard atmosphere's troposphere"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {
@@ -331,30 +329,17 @@
   ]
  },
  {
-  "url": "https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html",
-  "label": "Atmospheric Pressure vs. Elevation above Sea Level",
-  "publisher": "engineeringtoolbox.com",
+  "url": "https://www.storagereview.com/review/dell-poweredge-xr7620-review-acceleration-for-the-edge",
+  "label": null,
+  "publisher": "StorageReview",
   "howRead": "opened",
-  "dateAccessed": "2026-12-19",
+  "dateAccessed": "2027-01-01",
   "supports": [
-   "p = 101325 (1 - 2.25577e-5 h)^5.25588 Pa, the standard atmosphere's troposphere"
+   "'It supports N+1 fan redundancy, allowing the server to continue to operate with a single fan failure at a maximum of 40 C for a minimum of four hours'; 'Six cold swap cooling fans'"
   ],
   "citedIn": [
-   "README.md"
-  ]
- },
- {
-  "url": "https://en.wikipedia.org/wiki/Density_of_air",
-  "label": "Density of air",
-  "publisher": "wikipedia.org",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-19",
-  "supports": [
-   "Specific gas constant of dry air, about 287.05 J/(kg·K)",
-   "Dry air at 20 °C and 101.325 kPa: 1.2041 kg/m³"
-  ],
-  "citedIn": [
-   "README.md"
+   "README.md",
+   "backend/app/anatomy.py"
   ]
  }
 ]

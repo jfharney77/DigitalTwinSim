@@ -63,9 +63,9 @@
       "visible": [
         ".scenario-narration",
         ".rule-warning",
-        "g.supply [data-supply='source'][data-id='charger']",
-        "g.supply .supply-ribbons [data-ribbon='gpu']"
+        "g.supply [data-supply='source'][data-id='charger']"
       ],
+      "visibleOnDesktop": ["g.supply .supply-ribbons [data-ribbon='gpu']"],
       "text": [
         "The undersized charger",
         "The supply bar under the map"

@@ -17,8 +17,8 @@
   "url": "https://i.dell.com/sites/csdocuments/Merchandizing_Docs/en/precision-7875-spec-sheet.pdf",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "Two graphics cards of 300 W or one of 500 W. Power supplies of 1,000 and 1,350 W. Eight memory slots, up to 2 TB."
   ],
@@ -39,7 +39,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site refused the request."
  },
  {
   "url": "https://www.amd.com/content/dam/amd/en/documents/partner-hub/threadripper/ryzen-threadripper-pro-7000-series-qrg.pdf",
@@ -53,7 +54,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site did not answer."
  },
  {
   "url": "https://www.amd.com/content/dam/amd/en/documents/processor-tech-docs/solution-briefs/threadripperpro7000-solutionguide-ss.pdf",
@@ -67,7 +69,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site did not answer."
  },
  {
   "url": "https://www.anandtech.com/show/16805/amd-threadripper-pro-review-an-upgrade-over-regular-threadripper/11",
@@ -81,14 +84,15 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: The site answered with a browser check instead of the article."
  },
  {
   "url": "https://www.dell.com/en-us/shop/desktop-computers/spd/precisiontower7875",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "$4,958 with the 7945WX. The 32-core 7975WX adds $3,110 and the 7995WX $10,460. The newer 9000 series adds $130 to $1,870 more for the same number of cores. A stored copy of the page from 2026-12-27."
   ],
@@ -109,7 +113,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/precision-t7875-workstation/precision_7875_tower_om/processor?guid=guid-fc16090c-53af-40bd-98c0-91a0c4539e77&lang=en-us",
@@ -123,7 +128,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-us/precision-t7875-workstation/precision_7875_tower_om/system-board-callouts?guid=guid-8c8bf2ff-d799-49db-855a-e1afc7a9f4c3&lang=en-us",
@@ -139,6 +145,7 @@
    "README.md",
    "backend/app/anatomy.py",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  }
 ]

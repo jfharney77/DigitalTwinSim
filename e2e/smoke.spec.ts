@@ -13,6 +13,8 @@ type Route = {
   name?: string;
   svg?: boolean;
   visible?: string[];
+  /** Waited for only on the desktop viewport, such as the second map of a comparison. */
+  visibleOnDesktop?: string[];
   text?: string[];
   play?: Play;
   ignoreConsole?: string[];
@@ -145,7 +147,8 @@ for (const route of manifest.routes) {
     await page.goto((process.env.SMOKE_PATH ?? "/") + route.hash, { waitUntil: "load" });
 
     // Wait for the manifest's anchors first: they are the "page has rendered" signal.
-    for (const sel of route.visible ?? []) {
+    const onPhone = test.info().project.name === "mobile";
+    for (const sel of [...(route.visible ?? []), ...(onPhone ? [] : route.visibleOnDesktop ?? [])]) {
       await expect(page.locator(sel).first(), `visible: ${sel}`).toBeVisible();
     }
     for (const t of route.text ?? []) {
@@ -165,13 +168,14 @@ for (const route of manifest.routes) {
 
     if (route.svg) {
       // A diagram, not an icon: at least one visible <svg> of real size.
-      const big = await page.locator("svg").evaluateAll((els) =>
+      // A phone shrinks a wide strip, such as a switch's front, to a third.
+      const least = onPhone ? 24 : 80;
+      const big = await page.locator("svg").evaluateAll((els, h) =>
         els.some((el) => {
           const r = el.getBoundingClientRect();
-          return r.width >= 100 && r.height >= 80;
-        }),
-      );
-      expect(big, "expected a diagram <svg> (>=100x80) on this page").toBe(true);
+          return r.width >= 100 && r.height >= h;
+        }), least);
+      expect(big, `expected a diagram <svg> (>=100x${least}) on this page`).toBe(true);
     }
 
     // The phone project (future_enhancements/20): 390 px wide, touch. A route
@@ -205,6 +209,27 @@ for (const route of manifest.routes) {
       expect(overflow, "the route scrolls horizontally at phone width").toBeNull();
     }
 
+    // No page text under --text-min (11 px, packages/twin-ui/src/tokens.css).
+    // Text inside an <svg> is in drawing units; a superscript is small on purpose.
+    const small = await page.evaluate(() => {
+      const found = new Map<string, string>();
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const el = walker.currentNode.parentElement;
+        const text = walker.currentNode.textContent?.trim();
+        if (!el || !text || el.closest("svg, sup, sub, script, style, noscript")) continue;
+        const px = parseFloat(getComputedStyle(el).fontSize);
+        if (px >= 10.99 || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 1 || r.height <= 1) continue; // text for screen readers only
+        const cls = typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : "";
+        const key = `${el.tagName.toLowerCase()}${cls} ${px}px`;
+        if (!found.has(key)) found.set(key, `${key} ("${text.slice(0, 30)}")`);
+      }
+      return [...found.values()].slice(0, 8);
+    });
+    expect(small, "page text smaller than --text-min (11 px)").toEqual([]);
+
     // The opening state, before the route's play action moves the trace.
     const svgScans: { state: string; verdict: Verdict; ms: number }[] = [];
     const svgScan = async (state: string) => {
@@ -231,8 +256,12 @@ for (const route of manifest.routes) {
         await click.scrollIntoViewIfNeeded();
         // A control (button, link, form field) must be thumb-sized; a part of
         // the diagram that happens to be clickable is whatever size it is drawn.
-        const isControl = await click.evaluate((el) => el instanceof HTMLElement && el.matches("button, a, input, select, [role=button]"));
-        const box = await click.boundingBox();
+        // A link inside a sentence is as tall as its line (WCAG 2.5.8 excepts it).
+        const isControl = await click.evaluate((el) => el instanceof HTMLElement && el.matches("button, a, input, select, [role=button]")
+          && !(el.matches("p a") && getComputedStyle(el).display === "inline"));
+        // A tick box is hit through its label.
+        const label = click.locator('xpath=self::input[@type="checkbox" or @type="radio"]/ancestor::label[1]');
+        const box = await ((await label.count()) ? label : click).boundingBox();
         if (isControl) {
           expect(box && Math.min(box.width, box.height), `touch target for "${route.play.click}" is under 44 px`).toBeGreaterThanOrEqual(44);
         }

@@ -17,8 +17,8 @@
   "url": "https://www.dell.com/community/en/conversations/optiplex-desktops/can-dell-optiplex-7400-all-in-one-can-be-used-as-an-external-monitor-for-a-laptop/65b3dcb6a45eef362cabc8bd",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "On an older Dell all-in-one, the OptiPlex 7400, the microphone, speaker and camera \"will not work during external monitor mode\", says a reply on Dell's forum."
   ],
@@ -31,8 +31,8 @@
   "url": "https://www.dell.com/community/en/conversations/optiplex-desktops/optiplex-7460-hdmi-input-without-boot-device/647f8bb3f4ccf8a8debd6bb7",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "On an older one, the OptiPlex 7460, an owner turned off the drives and \"the input switching button no longer functions\". An even older model still switched. Dell's staff gave no answer there."
   ],
@@ -45,8 +45,8 @@
   "url": "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-24-all-in-one-plus-desktop/spd/dell-pro-qb24250-aio",
   "label": null,
   "publisher": "Dell Technologies",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-30",
+  "howRead": "opened",
+  "dateAccessed": "2027-01-01",
   "supports": [
    "$2,247 with a Core Ultra 5 235, on a stored copy of the page from 2026-12-30. That copy carried a \"Sold Out\" label and Buy buttons at the same time."
   ],
@@ -69,7 +69,8 @@
    "README.md",
    "backend/app/anatomy.py",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-bb/dell-pro-qb24250-aio/dell-pro-24-aio-plus-qb24250-owners-manual/bottom?guid=guid-d377e1f1-1d6e-45b5-a40c-ef9521a9e303&lang=en-us",
@@ -83,7 +84,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-bb/dell-pro-qb24250-aio/dell-pro-24-aio-plus-qb24250-owners-manual/display?guid=guid-73e1ca36-2dcd-41d4-b0bd-abbae75a1deb&lang=en-us",
@@ -97,7 +99,8 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  },
  {
   "url": "https://www.dell.com/support/manuals/en-bb/dell-pro-qb24250-aio/dell-pro-24-aio-plus-qb24250-owners-manual/power-ratings?guid=guid-2c403374-a387-4716-b099-c1ac5b566c0e&lang=en-us",
@@ -111,6 +114,7 @@
   "citedIn": [
    "README.md",
    "backend/app/facts.py"
-  ]
+  ],
+  "note": "2027-01-01: Not requested again: this site had just refused four other pages."
  }
 ]

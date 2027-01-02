@@ -92,7 +92,7 @@ svg {
   }
 }
 .controls h2 {
-  font-size: 10px;
+  font-size: var(--text-min);
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--txt-dim);
@@ -188,7 +188,7 @@ select:hover {
   letter-spacing: 0.06em;
 }
 .mini {
-  font-size: 10px;
+  font-size: var(--text-min);
   color: var(--txt-dim);
   line-height: 1.5;
 }
@@ -266,7 +266,7 @@ select:hover {
 }
 .an-photo figcaption {
   margin-top: 6px;
-  font-size: 10px;
+  font-size: var(--text-min);
   line-height: 1.5;
   color: var(--txt-dim);
 }
@@ -276,7 +276,7 @@ select:hover {
 .an-credit {
   display: block;
   margin-top: 3px;
-  font-size: 9px;
+  font-size: var(--text-min);
   letter-spacing: 0.08em;
   color: var(--wire);
 }
@@ -537,7 +537,7 @@ select:hover {
 
 .instr-accent { color: var(--dell-blue); }
 
-.instr-unit { font-size: 0.75em; color: var(--dell-muted); }
+.instr-unit { font-size: max(var(--text-min), 0.75em); color: var(--dell-muted); }
 
 .carbon-bar {
   display: flex;
@@ -663,4 +663,4 @@ select:hover {
 .response-table { border-collapse: collapse; font-size: 13px; }
 .response-table caption { caption-side: bottom; text-align: left; }
 .response-table th, .response-table td { padding: 3px 8px; text-align: right; vertical-align: top; }
-.response-table small { display: block; color: var(--dell-muted); }
+.response-table small { display: block; font-size: max(var(--text-min), 0.83em); color: var(--dell-muted); }

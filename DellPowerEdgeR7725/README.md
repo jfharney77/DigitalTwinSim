@@ -174,7 +174,7 @@ None. Wikimedia Commons was searched on 2026-11-27 by product name, product fami
 The trace page asks what the program is limited by. "Latency" is the view above. "Bandwidth" (`#limit=bandwidth`) draws the `bandwidthCurve` block of `GET /api/memory`: the ceiling `min(dimm/(1-share), cxl/share)` against the share of traffic on CXL, from `engine.mixed_ceiling()`. From the twin's own peaks (DIMMs 1,228.8 GB/s, four x8 cards 128 GB/s): 768 GB/s after the spill (16.7% on CXL, below DIMMs alone), 1,260 GB/s after tiering (2.5%), 1,357 GB/s at 9.4%. Mean latency at that split is 119 ns against 105 ns after tiering. Linux weighted interleave weights of 24, 24, 5 ask for it. Trace steps are unchanged.
 
 - **A limit of the peak:** reading all 7,200 GB evenly puts at least 16.7% of traffic on CXL (1,200 GB does not fit the DIMMs), so its ceiling stays 768 GB/s. An even scan can sit at the peak only up to about 6,625 GB. The 2.5% point is the 90/10 access mix.
-- **Assumed:** PCIe Gen5 x8 at about 4 GB/s a lane, card DRAM not binding, one DRAM pool across both sockets (the open DCI-220 question). Arithmetic peaks, not measurements.
+- **Assumed:** PCIe Gen5 x8 at about 4 GB/s a lane, card DRAM not binding, one DRAM pool across both sockets (see the section on two sockets below). Arithmetic peaks, not measurements.
 - **Versions:** weighted interleave arrived in Linux 6.9; Dell's card guide lists Ubuntu 24.04.01 and does not mention it; Ubuntu 24.04 shipped kernel 6.8. Whether that distribution backports the policy was not checked.
 - **Not modelled:** interleave and tiering running together.
 - Sources: https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html , https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-kernel-mm-mempolicy-weighted-interleave , https://kernelnewbies.org/Linux_6.9 , https://ubuntu.com/about/release-cycle
@@ -189,11 +189,17 @@ The trace page asks what the program is limited by. "Latency" is the view above.
 - **Not read:** Dell's R7725 thermal tables (refused), and no datasheet states WCTEMP or host thermal-management thresholds for these drives. The model does not say the build is supported at either temperature.
 - **Not robust:** with every estimate moved by up to 30%, the drives set the fans in 56 to 64% of draws at 20 W a drive.
 
-## An open question: two sockets (DCI-220)
+## Two sockets: DIMM accesses are counted as local (DCI-220, IMP-403)
 
-The latency figure is `twinkit/numa.py` over two tiers, DIMM and CXL, and every
-DIMM access counts as local although the server has two sockets. Splitting the
-DIMM tier with the R960's interleave rule and illustrative 1.7 ratio would give
-135 ns for DIMM, 162.5 ns at `spill` and 139.1 ns at `tier`, against 133 and 105
-today. `backend/tests/test_numa_question.py` holds that as a strict xfail until
-the owner decides.
+The latency figure is `twinkit/numa.py` over two tiers, DIMM and CXL. The
+server has two sockets, and the twin counts every DIMM access as local, at
+100 ns. That is the case it tells: memory is placed on first touch, so a
+program whose threads stay where they started fills and reads its own
+socket's DIMMs.
+
+It is the good case. A program that interleaves its memory over both sockets
+sends half of its DIMM accesses across the link. With the R960's illustrative
+ratio of 1.7 that makes the DIMM tier 135 ns, `spill` 162.5 ns and `tier`
+139.1 ns, against the 133 and 105 ns served. The lesson is the same either
+way: bringing the hot pages back from CXL is what lowers the mean.
+`backend/tests/test_numa_question.py` holds both sets of figures.

@@ -117,9 +117,9 @@ ROUND_TOL = 0.3
 RATE = {"cpu": "tokps_cpu", "gpu": "tokps_gpu", "npu": "tokps_npu"}
 
 
-# For a property that is a known, saved finding: enough draws to fail, and no
-# shrinking, because the shrunk example is already in tests/regressions/.
-KNOWN_FINDING = settings(
+# For a property whose one known defect is fixed and saved in
+# tests/regressions/: fewer draws and no shrinking.
+SAVED_FINDING = settings(
     property_settings(25), phases=[Phase.explicit, Phase.generate],
 )
 
@@ -364,18 +364,7 @@ def test_identities_hold_on_every_tick_of_every_generated_scenario(scenario):
     check_every_tick(scenario)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "finding 2026-12-05: on the tick the machine powers off, the engine "
-        "reports base_power_w as 0 while system_power_w still includes the "
-        "base load, so the component powers do not sum to the total on that "
-        "one tick. Saved as regressions/power-off-tick-drops-base.json. The "
-        "engine is not this test's to change."
-    ),
-)
-@KNOWN_FINDING
+@SAVED_FINDING
 @given(DYING)
 def test_power_balance_holds_on_the_power_off_tick(scenario):
     describe(scenario)
@@ -399,17 +388,6 @@ def test_the_http_edge_answers_an_invalid_scenario_with_422(case):
     assert_http_rejects(CLIENT, "/api/simulate", payload, label)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=ZeroDivisionError,
-    reason=(
-        "finding 2026-12-05: DeviceConfig.battery_wh is unbounded in the "
-        "model, and 0 Wh on a laptop divides by zero capacity in the "
-        "engine's battery-percent readout. Saved as regressions/battery- "
-        "capacity-zero.json. The engine is not this test's to change; "
-        "remove the mark when the model bounds the field. "
-    ),
-)
 @property_settings()
 @known_failures(__file__, "accepted-runs", Scenario)
 @given(ANYTHING)
@@ -430,6 +408,8 @@ def test_saved_power_off_tick_regressions(payload):
     check_power_off_tick_balances(Scenario.model_validate(payload))
 
 
-@pytest.mark.parametrize("payload", regression_params(__file__, "accepted-runs"))
-def test_saved_accepted_runs_regressions(payload):
-    simulate(Scenario.model_validate(payload))
+@pytest.mark.parametrize("payload", regression_params(__file__, "refused"))
+def test_saved_crashes_are_refused_at_the_edge(payload):
+    """These once passed validation and crashed the engine with a 500."""
+    response = CLIENT.post("/api/simulate", json=payload)
+    assert response.status_code == 422, response.text
