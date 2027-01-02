@@ -1,6 +1,6 @@
-# Product specs: 390 more Dell products
+# Product specs: 395 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 179 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. 211 are built and 184 are proposed, as the table says. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -617,3 +617,8 @@ Dell's list of network products also gives an end of sale of 2026-06-08 for the 
 | 388 | [Dell monitors and HDCP](DellMonitorHDCP.md) | client | proposed | Everything between the film and the screen has to know the same secret, and the oldest device decides what you see | `the-oldest-hand-decides` |
 | 389 | [A server SSD's reserve](DellSSDHoldUpPower.md) | storage | proposed | Says "saved" before it has saved, because it carries enough power for the last sentence, until the reserve itself fails | `the-candle-is-burned-down` |
 | 390 | [PowerEdge power budget](DellFanPowerBudget.md) | server | proposed | Can't read its fans any more, reckons them at full speed, and declares a good spare supply useless | `the-blind-is-down` |
+| 391 | [PowerSwitch policy routing in a pair](DellSwitchPolicyRouting.md) | network | proposed | Two switches with the same clever rule send a packet back and forth until it dies | `sixty-four-times-correct` |
+| 392 | [PowerScale opportunistic locks](DellOneFSOplocks.md) | storage | proposed | Lend a file to whoever is alone with it, and ring them up when somebody else is at the door | `the-shelf-has-the-old-copy` |
+| 393 | [Backup multiplexing into a Data Domain](DellDataDomainMultiplexing.md) | resilience | proposed | Shuffles four servers into one stream for the sake of a tape that isn't there, and the vault recognizes nothing | `every-word-known` |
+| 394 | [A Thunderbolt dock before sign-in](DellDockBeforeSignIn.md) | client | proposed | Stays silent until you have signed in, and the keyboard you wanted to sign in with hangs on it | `the-key-is-behind-the-door` |
+| 395 | [PowerEdge confidential virtual machine](DellConfidentialVM.md) | server | proposed | Lives in a house whose owner can't look into its room, and for that it can no longer be carried out asleep | `noise-to-the-landlord` |
